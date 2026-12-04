@@ -241,7 +241,7 @@ export function ShoppingListTab({ threads, beads, specialty, fabrics }: Shopping
                       )}
                     </span>
 
-                    <ColorSwatch hexColor={item.hexColor} size="sm" />
+                    {item.type !== "fabric" && <ColorSwatch hexColor={item.hexColor} size="sm" />}
 
                     <div className="min-w-0 flex-1">
                       <span

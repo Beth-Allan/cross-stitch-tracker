@@ -16,7 +16,6 @@ import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { Client } from "pg";
 import prismaConfig from "../prisma.config";
-import { applyCataloguesToNeon } from "./catalogues/neon";
 import {
   deployMigrations,
   readDeployTarget,
@@ -79,8 +78,27 @@ async function main(): Promise<number> {
   });
   if (code !== 0) return code;
 
-  await applyCataloguesToNeon(directUrl!, join(process.cwd(), "prisma/fixtures"), console.log);
+  await applyCatalogues(directUrl!);
   return 0;
+}
+
+/**
+ * Loaded only once the migrations are in, so nothing the loader imports can stop a deploy before
+ * it migrates, and a loader that fails to load is logged like any other skip.
+ */
+async function applyCatalogues(directUrl: string): Promise<void> {
+  try {
+    const { applyCataloguesToNeon } = await import("./catalogues/neon");
+    const { withinTimeLimit, CATALOGUE_TIME_LIMIT_MS } =
+      await import("./catalogues/load-catalogues");
+    await withinTimeLimit(
+      applyCataloguesToNeon(directUrl, join(process.cwd(), "prisma/fixtures"), console.log),
+      CATALOGUE_TIME_LIMIT_MS,
+      console.log,
+    );
+  } catch (error) {
+    console.log(`[catalogue] stopped: ${error instanceof Error ? error.message : String(error)}`);
+  }
 }
 
 main().then(

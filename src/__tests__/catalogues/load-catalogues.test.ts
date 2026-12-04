@@ -1,11 +1,12 @@
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMockPrisma, type MockPrisma } from "@/__tests__/mocks";
 import {
   applyCatalogues,
   loadCatalogues,
+  withinTimeLimit,
   type CatalogueDb,
   type CatalogueFile,
 } from "../../../prisma/catalogues/load-catalogues";
@@ -418,5 +419,44 @@ describe("applyCatalogues", () => {
     await applyCatalogues(db as unknown as CatalogueDb, folder, log);
 
     expect(logged).toEqual(["[catalogue] no fixtures found"]);
+  });
+});
+
+describe("withinTimeLimit", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it("waits for a load that finishes, logs nothing, and leaves no timer behind", async () => {
+    const logged: string[] = [];
+
+    await withinTimeLimit(Promise.resolve(), 1_000, (line) => logged.push(line));
+
+    expect(logged).toEqual([]);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("gives up on a database that never answers, so the build is not held", async () => {
+    const logged: string[] = [];
+    const settled = withinTimeLimit(new Promise<void>(() => {}), 1_000, (line) =>
+      logged.push(line),
+    );
+
+    await vi.advanceTimersByTimeAsync(1_000);
+    await settled;
+
+    expect(logged).toEqual([
+      "[catalogue] stopped: no answer within 1 seconds; the next deploy adds what is missing",
+    ]);
+  });
+
+  it("logs a load that throws instead of passing the error on", async () => {
+    const logged: string[] = [];
+
+    await withinTimeLimit(Promise.reject(new Error("socket closed")), 1_000, (line) =>
+      logged.push(line),
+    );
+
+    expect(logged).toEqual(["[catalogue] stopped: socket closed"]);
+    expect(vi.getTimerCount()).toBe(0);
   });
 });

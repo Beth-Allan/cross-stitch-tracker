@@ -37,6 +37,28 @@ describe("specialtyItemSchema", () => {
 
     expect(result.description).toBe("");
   });
+
+  it("trims the colour before checking it, the same rule the form applies", () => {
+    const result = specialtyItemSchema.parse({
+      brandId: "brand-1",
+      productCode: "KR-001",
+      colorName: "Gold braid",
+      hexColor: " #D4AF37 ",
+    });
+
+    expect(result.hexColor).toBe("#D4AF37");
+  });
+
+  it("still requires a colour, because a specialty item always has one", () => {
+    const result = specialtyItemSchema.safeParse({
+      brandId: "brand-1",
+      productCode: "KR-001",
+      colorName: "Gold braid",
+      hexColor: "",
+    });
+
+    expect(result.success).toBe(false);
+  });
 });
 
 describe("wording a screen shows, unchanged from Zod 3", () => {

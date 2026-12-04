@@ -89,7 +89,7 @@ export const specialtyItemSchema = z.object({
     .max(50, ZOD3_WORDING.tooLong(50)),
   colorName: z.string().trim().min(1, "Name is required").max(200, ZOD3_WORDING.tooLong(200)),
   description: z.string().max(2000, ZOD3_WORDING.tooLong(2000)).default(""),
-  hexColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Must be a valid hex color (e.g., #FF5733)"),
+  hexColor: z.string().trim().regex(HEX_COLOR, "Must be a valid hex color (e.g., #FF5733)"),
 });
 
 export type SpecialtyItemInput = z.input<typeof specialtyItemSchema>;

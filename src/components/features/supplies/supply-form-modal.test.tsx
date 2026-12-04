@@ -205,6 +205,33 @@ describe("SupplyFormModal", () => {
     });
   });
 
+  it("refuses a specialty item with no colour before it reaches the server", async () => {
+    const user = userEvent.setup();
+    const specialtyBrand = createMockSupplyBrand({
+      id: "brand-kreinik",
+      name: "Kreinik",
+      supplyType: "SPECIALTY",
+    });
+
+    render(
+      <SupplyFormModal
+        open={true}
+        onOpenChange={vi.fn()}
+        mode="create"
+        supplyType="specialty"
+        brands={[specialtyBrand]}
+      />,
+    );
+
+    await user.type(screen.getByLabelText(/Product Code/i), "KR-001");
+    await user.type(screen.getByLabelText(/Color Name|^Name/i), "Gold braid");
+    await user.clear(screen.getByLabelText(/Hex Color/i));
+    await user.click(screen.getByRole("button", { name: /Add Item/i }));
+
+    expect(await screen.findByText(/Must be a valid hex color/)).toBeInTheDocument();
+    expect(mockCreateSpecialtyItem).not.toHaveBeenCalled();
+  });
+
   it("shows Save Changes button in edit mode", () => {
     render(
       <SupplyFormModal

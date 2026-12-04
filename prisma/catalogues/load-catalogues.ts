@@ -33,7 +33,8 @@ export interface CatalogueFile {
 type Log = (message: string) => void;
 
 /**
- * Rows per `createMany`. A thread row binds at most eight values, so 500 rows is 4,000 — far under
+ * Rows per `createMany`. A thread row binds eleven values (Prisma fills in `id` and both
+ * timestamps itself), so 500 rows is 5,500 — far under
  * Postgres's limit of 65,535 and Prisma 7's own split at 32,766 — while a 1,000-row catalogue still
  * goes in as two statements.
  */
@@ -41,6 +42,13 @@ const CHUNK_SIZE = 500;
 
 /** Writing a few thousand rows over Neon's WebSocket can outlast Prisma's 5-second default. */
 const TRANSACTION_TIMEOUT_MS = 60_000;
+
+/**
+ * How long the deploy waits for the whole load. A database that never answers would otherwise hold
+ * the build until Vercel's own limit; three minutes leaves room for several fixtures' transactions.
+ * Giving up loses nothing, because the next deploy adds whatever is still missing.
+ */
+export const CATALOGUE_TIME_LIMIT_MS = 180_000;
 
 class Skip extends Error {}
 
@@ -218,4 +226,24 @@ export async function applyCatalogues(db: CatalogueDb, folder: string, log: Log)
     return;
   }
   await loadCatalogues(db, files, log);
+}
+
+/** Waits for `work` until it settles or `ms` pass, whichever is first. Never throws. */
+export async function withinTimeLimit(work: Promise<void>, ms: number, log: Log): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timedOut = new Promise<void>((resolve) => {
+    timer = setTimeout(() => {
+      log(
+        `[catalogue] stopped: no answer within ${ms / 1000} seconds; the next deploy adds what is missing`,
+      );
+      resolve();
+    }, ms);
+  });
+  try {
+    await Promise.race([work, timedOut]);
+  } catch (error) {
+    log(`[catalogue] stopped: ${reason(error)}`);
+  } finally {
+    clearTimeout(timer);
+  }
 }

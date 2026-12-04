@@ -292,8 +292,8 @@ March reached Neon by an out-of-band `prisma db push`.
   pre-push hook run plain `npm run build`, which never touches a database.
 - **Then the catalogues.** Once the migrations succeed, the same step runs the catalogue loader
   (`prisma/catalogues/`, item C-1) against the same database: it inserts any row of a
-  `prisma/fixtures/` catalogue that is missing, and it never updates, deletes or fails the build
-  (`prisma/fixtures/README.md`). Its `[catalogue]` lines in the build log say what each fixture
+  `prisma/fixtures/` catalogue that is missing, and it never updates, deletes or fails the build,
+  nor holds it past a three-minute limit (`prisma/fixtures/README.md`). Its `[catalogue]` lines in the build log say what each fixture
   added or why it was skipped. A first row with no colour value is a new state the outgoing code
   must survive, so it ships one deploy **after** the code that can show it.
 - **Build first, then migrate.** A failed `next build` leaves the database alone. A migration still

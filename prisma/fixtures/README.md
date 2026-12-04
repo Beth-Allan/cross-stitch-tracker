@@ -65,12 +65,19 @@ error. So is a code that appears twice in one line, or a line named twice.
   - more than one brand of the fixture's type has that name;
   - a line the fixture names does not exist under the brand (line names are compared exactly);
   - the database lookup or the write itself failed.
+
+  At deploy the whole load also has a time limit, three minutes (`CATALOGUE_TIME_LIMIT_MS`): a
+  database that has not answered by then is left, with a log line, so it cannot hold the build.
+  Each fixture's transaction either finishes or is rolled back, and the next deploy adds whatever
+  is still missing.
+
 - **Everything is checked before anything is written.** Every file is parsed first. Then, for each
   fixture, the brand and every line are found before its one transaction opens, so a missing
   second line means nothing from that fixture is written.
 - Every run logs `[catalogue] <maker>: <n> added, <m> already present` for each fixture, and the
-  same line for each line when a fixture has more than one. A PR's preview build runs the loader
-  against the preview copy of the data, so a skip is seen on the preview before anything merges.
+  same line for each line, followed by the maker's total, when a fixture has more than one. A
+  PR's preview build runs the loader against the preview copy of the data, so a skip is seen on
+  the preview before anything merges.
 - **Renaming a brand or line stops its fixture from loading.** The loader finds brands and lines by
   name, so after a rename in the app it skips that fixture, with a log line, until the fixture is
   renamed to match in a data PR. Rows already loaded are unaffected. If this ever becomes a
