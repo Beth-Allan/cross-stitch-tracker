@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { SupplyFormModal } from "./supply-form-modal";
 import { createMockSupplyBrand, createMockThread } from "@/__tests__/mocks";
 import type { SupplyBrand } from "@/generated/prisma/client";
+import { threadSchema } from "@/lib/validations/supply";
 
 const mockCreateThread = vi.fn();
 const mockUpdateThread = vi.fn();
@@ -135,6 +136,100 @@ describe("SupplyFormModal", () => {
     await waitFor(() => {
       expect(screen.getByText(/Must be a valid hex color/)).toBeInTheDocument();
     });
+  });
+
+  describe("a thread with no published colour", () => {
+    const colourless = {
+      id: "thread-k002",
+      brandId: "brand-dmc",
+      colorCode: "002",
+      colorName: "Gold",
+      hexColor: null,
+      colorFamily: null,
+    };
+
+    function renderEdit() {
+      render(
+        <SupplyFormModal
+          open={true}
+          onOpenChange={vi.fn()}
+          mode="edit"
+          supplyType="thread"
+          brands={brands}
+          initialData={colourless}
+        />,
+      );
+    }
+
+    it("opens with an empty colour box, Unclassified and the empty swatch", () => {
+      renderEdit();
+
+      expect(screen.getByLabelText(/Hex Color/i)).toHaveValue("");
+      expect(screen.getByLabelText(/Color Family/i)).toHaveDisplayValue("Unclassified");
+      expect(screen.getByRole("img", { name: "No published colour" })).toBeInTheDocument();
+    });
+
+    it("stays colourless when saved without picking a colour", async () => {
+      const user = userEvent.setup();
+      mockUpdateThread.mockResolvedValue({ success: true });
+      renderEdit();
+
+      await user.clear(screen.getByLabelText(/Color Name/i));
+      await user.type(screen.getByLabelText(/Color Name/i), "Gold Metallic");
+      await user.click(screen.getByRole("button", { name: /Save Changes/i }));
+
+      await waitFor(() => expect(mockUpdateThread).toHaveBeenCalledTimes(1));
+      const [id, payload] = mockUpdateThread.mock.calls[0];
+      expect(id).toBe("thread-k002");
+      expect(threadSchema.parse(payload)).toMatchObject({
+        colorName: "Gold Metallic",
+        hexColor: null,
+        colorFamily: null,
+      });
+    });
+
+    it("takes a colour Beth picks by hand", async () => {
+      const user = userEvent.setup();
+      mockUpdateThread.mockResolvedValue({ success: true });
+      renderEdit();
+
+      await user.type(screen.getByLabelText(/Hex Color/i), "#D4AF37");
+      await user.selectOptions(screen.getByLabelText(/Color Family/i), "YELLOW");
+      await user.click(screen.getByRole("button", { name: /Save Changes/i }));
+
+      await waitFor(() => expect(mockUpdateThread).toHaveBeenCalledTimes(1));
+      expect(threadSchema.parse(mockUpdateThread.mock.calls[0][1])).toMatchObject({
+        hexColor: "#D4AF37",
+        colorFamily: "YELLOW",
+      });
+    });
+  });
+
+  it("refuses a specialty item with no colour before it reaches the server", async () => {
+    const user = userEvent.setup();
+    const specialtyBrand = createMockSupplyBrand({
+      id: "brand-kreinik",
+      name: "Kreinik",
+      supplyType: "SPECIALTY",
+    });
+
+    render(
+      <SupplyFormModal
+        open={true}
+        onOpenChange={vi.fn()}
+        mode="create"
+        supplyType="specialty"
+        brands={[specialtyBrand]}
+      />,
+    );
+
+    await user.type(screen.getByLabelText(/Product Code/i), "KR-001");
+    await user.type(screen.getByLabelText(/Color Name|^Name/i), "Gold braid");
+    await user.clear(screen.getByLabelText(/Hex Color/i));
+    await user.click(screen.getByRole("button", { name: /Add Item/i }));
+
+    expect(await screen.findByText(/Must be a valid hex color/)).toBeInTheDocument();
+    expect(mockCreateSpecialtyItem).not.toHaveBeenCalled();
   });
 
   it("shows Save Changes button in edit mode", () => {

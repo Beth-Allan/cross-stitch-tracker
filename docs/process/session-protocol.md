@@ -164,6 +164,9 @@ The cores:
   `vercel.json`, `prisma.config.ts`, `prisma/migrate-deploy.ts`,
   `src/lib/utils/migration-baseline.ts`, plus the `build:deploy` line of `package.json` — since a wrong line there can record a migration as
   applied on production without running it (Beth's ruling **D-38**, 2026-10-25; item R-2)
+- `prisma/catalogues/**` — the catalogue loader the deploy step runs after `migrate deploy`, which
+  inserts shipped catalogue rows into every environment's database on every build (Beth's ruling
+  **D-52**, 2026-12-03; item C-1). The data it reads, `prisma/fixtures/`, is **not** gated
 - `proxy.ts`, `src/lib/auth.ts`, `src/lib/auth-guard.ts`, `src/lib/rate-limit.ts`,
   `src/lib/validations/auth.ts`, `src/app/(auth)/**`, `src/app/api/auth/**` — auth, session,
   rate limiting. `proxy.ts` carries the matcher that decides which routes are gated **at all**,

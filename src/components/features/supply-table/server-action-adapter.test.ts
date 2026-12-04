@@ -590,6 +590,24 @@ describe("ServerActionAdapter", () => {
       expect(mockGetThreads).toHaveBeenCalledWith(undefined, undefined, "310");
     });
 
+    it("keeps a colour with no published value as null, never a blank string", async () => {
+      mockGetThreads.mockResolvedValue([
+        {
+          id: "t-k",
+          colorCode: "002",
+          colorName: "Gold",
+          hexColor: null,
+          brandId: "brand-k",
+          brand: { id: "brand-k", name: "Kreinik" },
+          line: createMockThreadLine(),
+        },
+      ] as never);
+
+      const [result] = await adapter.searchSupplies("THREAD", "002");
+
+      expect(result.hexColor).toBeNull();
+    });
+
     it("calls getBeads for BEAD type", async () => {
       mockGetBeads.mockResolvedValue([]);
 

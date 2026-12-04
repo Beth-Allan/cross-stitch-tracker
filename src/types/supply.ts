@@ -83,4 +83,7 @@ export const COLOR_FAMILY_LABELS: Record<ColorFamily, string> = {
   NEUTRAL: "Neutral",
 };
 
+/** What a supply with no colour family is filed under: one with no published colour value. */
+export const UNCLASSIFIED_LABEL = "Unclassified";
+
 export const SUPPLY_TYPES: SupplyType[] = ["THREAD", "BEAD", "SPECIALTY"];

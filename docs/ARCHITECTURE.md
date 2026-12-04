@@ -130,7 +130,7 @@ Caching: `unstable_cache` keyed per user, tagged `"stats"`, invalidated by `reva
 - `prisma.config.ts` — Prisma 7 config: schema path, migrations path, seed command, and the `DIRECT_URL` datasource
 - `src/lib/db.ts` — Lazy singleton Prisma client via `Proxy` + `globalThis` (survives hot-reload)
 - `src/generated/prisma/` — Generated client (auto-generated, never edit)
-- `prisma/seed.ts` + `prisma/fixtures/` — Seeding
+- `prisma/seed.ts` + `prisma/fixtures/` + `prisma/catalogues/` — Seeding, and the catalogue loader the deploy step and the seed share
 
 ### Layer 8: Object Storage (R2)
 

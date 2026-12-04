@@ -6,6 +6,10 @@
  * The URL checked here is the one every Prisma command below uses: `prisma.config.ts`'s datasource,
  * imported rather than re-read from the environment, so the check and the migration cannot
  * disagree. The decisions live in `deployMigrations`, where they are tested; this file is I/O.
+ *
+ * Once the migrations are in, the catalogue loader applies the shipped fixtures to the same
+ * database (`prisma/catalogues/`). It only ever logs: a catalogue it cannot place never fails the
+ * build, so the exit code stays the migrations' own.
  */
 import { spawnSync } from "node:child_process";
 import { readdirSync } from "node:fs";
@@ -67,7 +71,34 @@ async function main(): Promise<number> {
   const folder = readdirSync(join(process.cwd(), "prisma/migrations"), { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name);
-  return deployMigrations(folder, { readState: () => readState(directUrl!), prisma, log });
+  const code = await deployMigrations(folder, {
+    readState: () => readState(directUrl!),
+    prisma,
+    log,
+  });
+  if (code !== 0) return code;
+
+  await applyCatalogues(directUrl!);
+  return 0;
+}
+
+/**
+ * Loaded only once the migrations are in, so nothing the loader imports can stop a deploy before
+ * it migrates, and a loader that fails to load is logged like any other skip.
+ */
+async function applyCatalogues(directUrl: string): Promise<void> {
+  try {
+    const { applyCataloguesToNeon } = await import("./catalogues/neon");
+    const { withinTimeLimit, CATALOGUE_TIME_LIMIT_MS } =
+      await import("./catalogues/load-catalogues");
+    await withinTimeLimit(
+      applyCataloguesToNeon(directUrl, join(process.cwd(), "prisma/fixtures"), console.log),
+      CATALOGUE_TIME_LIMIT_MS,
+      console.log,
+    );
+  } catch (error) {
+    console.log(`[catalogue] stopped: ${error instanceof Error ? error.message : String(error)}`);
+  }
 }
 
 main().then(

@@ -199,7 +199,7 @@ export class ServerActionAdapter implements SupplyTableAdapter {
           name: t.colorName,
           brandName: t.brand.name,
           brandId: t.brandId,
-          hexColor: t.hexColor ?? "",
+          hexColor: t.hexColor,
           line: skeinLineOf(t.line),
         }));
       }
@@ -212,7 +212,7 @@ export class ServerActionAdapter implements SupplyTableAdapter {
           name: b.colorName,
           brandName: b.brand.name,
           brandId: b.brandId,
-          hexColor: b.hexColor ?? "",
+          hexColor: b.hexColor,
           line: null,
         }));
       }
@@ -225,7 +225,7 @@ export class ServerActionAdapter implements SupplyTableAdapter {
           name: s.colorName,
           brandName: s.brand.name,
           brandId: s.brandId,
-          hexColor: s.hexColor ?? "",
+          hexColor: s.hexColor,
           line: null,
         }));
       }
@@ -255,7 +255,7 @@ export class ServerActionAdapter implements SupplyTableAdapter {
           name: result.record.thread.colorName,
           brandName: result.record.thread.brand.name,
           brandId: result.record.thread.brandId,
-          hexColor: result.record.thread.hexColor ?? "",
+          hexColor: result.record.thread.hexColor,
           line: skeinLineOf(result.record.thread.line),
         };
       }
@@ -279,7 +279,7 @@ export class ServerActionAdapter implements SupplyTableAdapter {
           name: result.record.bead.colorName,
           brandName: result.record.bead.brand.name,
           brandId: result.record.bead.brandId,
-          hexColor: result.record.bead.hexColor ?? "",
+          hexColor: result.record.bead.hexColor,
           line: null,
         };
       }
@@ -301,7 +301,7 @@ export class ServerActionAdapter implements SupplyTableAdapter {
           name: result.record.item.colorName,
           brandName: result.record.item.brand.name,
           brandId: result.record.item.brandId,
-          hexColor: result.record.item.hexColor ?? "",
+          hexColor: result.record.item.hexColor,
           line: null,
         };
       }

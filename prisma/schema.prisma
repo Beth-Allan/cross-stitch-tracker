@@ -219,8 +219,13 @@ model Thread {
   lineId         String
   colorCode      String
   colorName      String
-  hexColor       String
-  colorFamily    ColorFamily
+  /// Null when the maker publishes no colour value: an empty swatch, never a stand-in.
+  hexColor       String?
+  /// Null when unknown: the colour files under "Unclassified".
+  colorFamily    ColorFamily?
+  /// Discontinued by its maker; shown with `substituteNote` wherever the thread is named.
+  discontinued   Boolean         @default(false)
+  substituteNote String?
   projectThreads ProjectThread[]
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
@@ -234,8 +239,12 @@ model Bead {
   brandId      String
   productCode  String
   colorName    String
-  hexColor     String
-  colorFamily  ColorFamily
+  /// Null when the maker publishes no colour value, as on `Thread`.
+  hexColor     String?
+  colorFamily  ColorFamily?
+  /// The maker's line, as Beth names it (BEAD-001): a label and a filter, never a length — so text,
+  /// not a relation like a thread's line.
+  line         String?
   projectBeads ProjectBead[]
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt

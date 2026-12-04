@@ -48,6 +48,40 @@ describe("ShoppingListTab", () => {
     expect(screen.getByText("2 skeins")).toBeInTheDocument();
   });
 
+  it("keeps the swatch for a colour with no published value, so the row shows its empty state", () => {
+    render(
+      <ShoppingListTab
+        threads={[createNeed({ hexColor: null })]}
+        beads={[]}
+        specialty={[]}
+        fabrics={[]}
+      />,
+    );
+    expect(screen.getByTestId("swatch")).toBeInTheDocument();
+  });
+
+  it("shows no swatch on a fabric row, because fabric is not a colour that went unpublished", () => {
+    render(
+      <ShoppingListTab
+        threads={[]}
+        beads={[]}
+        specialty={[]}
+        fabrics={[
+          {
+            projectId: "p1",
+            projectName: "Forest Sampler",
+            stitchesWide: 100,
+            stitchesHigh: 80,
+            hasFabric: false,
+            fabricName: null,
+          },
+        ]}
+      />,
+    );
+    expect(screen.getByText("Fabric for Forest Sampler")).toBeInTheDocument();
+    expect(screen.queryByTestId("swatch")).not.toBeInTheDocument();
+  });
+
   describe("a thread line whose need is unknown (THR-011)", () => {
     it("is on the list, with Unknown as its quantity", () => {
       render(<ShoppingListTab threads={[unknownLine]} beads={[]} specialty={[]} fabrics={[]} />);

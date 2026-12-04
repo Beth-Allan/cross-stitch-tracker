@@ -21,21 +21,35 @@ const sizeConfig = {
 /* ─── Component ─────────────────────────────────────────────────────────────── */
 
 interface ColorSwatchProps {
-  hexColor: string;
+  /** Null when the maker publishes no colour value. */
+  hexColor: string | null;
   size?: "sm" | "md" | "lg";
   className?: string;
 }
 
+/**
+ * A filled circle in the supply's colour. With no published colour it is the ring alone, never a
+ * stand-in shade, and since the ring is then the only sign it carries a name for screen readers.
+ */
 export function ColorSwatch({ hexColor, size = "md", className }: ColorSwatchProps) {
   const config = sizeConfig[size];
-  const border = needsBorder(hexColor);
+
+  if (hexColor === null) {
+    return (
+      <div
+        role="img"
+        aria-label="No published colour"
+        className={cn(config.classes, "ring-border shrink-0 ring-1", className)}
+      />
+    );
+  }
 
   return (
     <div
       className={cn(
         config.classes,
         "shrink-0 shadow-sm",
-        border && "ring-border ring-1",
+        needsBorder(hexColor) && "ring-border ring-1",
         className,
       )}
       style={{ backgroundColor: hexColor }}

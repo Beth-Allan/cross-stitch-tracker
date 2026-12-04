@@ -29,7 +29,7 @@ function isValidSupplyRow(s: unknown): s is Omit<SupplyRow, "line"> & { line?: u
     typeof r.code === "string" &&
     typeof r.name === "string" &&
     typeof r.brandName === "string" &&
-    typeof r.hexColor === "string" &&
+    (typeof r.hexColor === "string" || r.hexColor === null) &&
     typeof r.stitchCount === "number" &&
     (typeof r.need === "number" || (r.need === null && r.type === "THREAD")) &&
     typeof r.have === "number" &&

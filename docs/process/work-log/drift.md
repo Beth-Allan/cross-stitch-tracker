@@ -30,23 +30,6 @@ words where possible. Rows are never deleted.
 
 ## Open — awaiting Beth's ruling
 
-### 2026-10-25 · the catalogue loader's folder joins the review-gated paths? — raised by `/plan-feature thread catalogues`; C-1 puts it to Beth when it opens
-
-**What needs a ruling.** Stage C's loader (`build-plan.md` §Stage C, item C-1) is deploy-time code:
-it runs after `migrate deploy` on every Vercel build and inserts catalogue rows into that
-environment's database. It is the same kind of code as the deploy step Beth gated in **D-38**, but
-it would live in its own folder (proposed `prisma/catalogues/`), which no line in
-`.claude/hooks/review-gated-paths.txt` matches. The fixtures it reads (`prisma/fixtures/`) are data.
-
-**The question, as C-1 will put it:** gate the loader's folder (so a change to how production data
-is written always gets a fresh `/review`) **and not** the fixtures folder (so C-2 and C-3, which add
-a data file and tests, stay ungated and merge on her word after a preview). The alternative is to
-gate neither and rely on C-1's review alone. A gate-list change is hers (hard rule 6).
-**Recommendation:** gate the folder, not the data.
-
-**Until ruled:** C-1 records her answer here (moving this row to Ruled as D-52 or later — D-45 and D-46 went to F-16a on 2026-10-31, D-47 to `/broken need marked as typed`, D-48 to `/broken bead need not saving`, D-49 to F-19, D-50 to `/review F-19`, D-51 to `/plan-feature discontinued colours`) before
-its branch opens; the path file and protocol §5 change in C-1's PR if she says yes.
-
 ### 2026-11-01 · the COUNT box on a project's Supplies tab moves the figures but saves nothing — raised by `/broken fabric link keeps old figures`; parked for `/cleanup`
 
 **What needs a ruling.** The Skein Calculator card has a COUNT box beside Strands, Over and Waste.
@@ -77,6 +60,63 @@ no assigned fabric — was **answered by Beth on 2026-08-17 inside P7** and is r
 on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; see Ruled below.)_
 
 ## Ruled
+
+### 2026-12-04 · D-54 · a catalogue colour deleted in the app comes back at the next deploy — ruled during `/review C-1`
+
+**What needed a ruling.** A spec gap found at review. D-42's loader adds every missing fixture
+row on every deploy, and `deleteThread` (like the bead delete) removes any row outright, so once C-1
+is live a catalogue colour Beth deletes is re-added by the next deploy. Before C-1 the seed ran
+only by hand, so a deletion stuck. Neither the brief nor the fixtures README said so. Nothing
+returns at C-1's own deploy: the `preview` copy of production read `0 added, 495 already present`.
+
+**Surfaced to Beth** as one question: it comes back and the README says so, a permanent removal
+being a fixture change (recommended); a deleted catalogue colour stays deleted (a remembered
+deletion, a schema change and its own gated item); or park it for `/cleanup`.
+
+**Her ruling: "Comes back; write it down (Recommended)".**
+
+**What it changed.** One rule in `prisma/fixtures/README.md` ("The loader's rules"), in C-1's PR.
+No code changed. A remembered deletion is the upgrade if it ever bites, in the same way a stable
+key is for renames (C-1 trap ⑤).
+
+### 2026-12-03 · D-52 · the catalogue loader's folder joins the review-gated paths; the fixtures do not — ruled when `/work-item C-1` opened
+
+**What needed a ruling.** Raised 2026-10-25 by `/plan-feature thread catalogues`. Stage C's loader
+(`build-plan.md` §Stage C, C-1) is deploy-time code: it runs after `migrate deploy` on every
+Vercel build and inserts catalogue rows into that environment's database, the same kind of code as
+the deploy step gated in **D-38**. Its folder, `prisma/catalogues/`, matched no line of
+`.claude/hooks/review-gated-paths.txt`. The fixtures it reads (`prisma/fixtures/`) are data. A
+gate-list change is hers (hard rule 6).
+
+**Surfaced to Beth** as one question: gate the loader's folder and not the fixtures (recommended),
+gate neither, or gate both (each catalogue item would then need its own fresh `/review`).
+
+**Her ruling: "Gate the program (Recommended)".**
+
+**What it changed.** `^prisma/catalogues/` joins `.claude/hooks/review-gated-paths.txt` and
+protocol §5 in C-1's PR. `prisma/fixtures/` stays ungated, so C-1b, C-1d, C-2 and C-3 stay data
+plus a preview and merge on her word.
+
+### 2026-12-03 · D-53 · C-1 splits: the line in the label, the sorter and the two stale texts become C-1a — ruled at C-1's size check
+
+**What needed a ruling.** Protocol §2's size check. C-1's brief (loader, schema and migration with
+its data steps, the null state in every reader of four colour columns, the sorter, the line in the
+label on seven surfaces, two stale texts, the fixtures README, a two-pass rehearsal and a preview)
+cannot fit one session inside D-14's budget. The brief's trap ⑨ names the label as the seam.
+
+**Surfaced to Beth** as one question: split off the line-in-the-label, the sorter and the two stale
+texts as C-1a after C-1's review (recommended); split the label only (the brief's own seam); or
+keep it whole.
+
+**Her ruling: "Split off C-1a (Recommended)".**
+
+**What it changed.** C-1 keeps the loader, the deploy step, `seed.ts`, the schema and migration
+(four nullable colour columns, `Bead.line`, the mark's two columns, "Size not listed", the eight
+marks), every null reader, the fixtures README and the rehearsal. **C-1a** — ungated, UI-touching,
+preview before merge — takes the sorter (`naturalSortByCode` to a true natural order), the line in a
+thread's and a bead's label on every surface the brief lists, and the two stale texts. It runs after
+`/review C-1` and before C-1m and C-1b: C-1b's suffixed codes need the sorter, and C-1b's lines are
+told apart only by the label (brief trap ⑥). `build-plan.md` and the queue follow.
 
 ### 2026-11-02 · D-51 · discontinued colours: the mark and its substitute, Kreinik's missing sizes, which DMC colours, and the rest of DMC's list — ruled during `/plan-feature discontinued colours`
 

@@ -372,7 +372,7 @@ function SupplyGroup({
 
           return (
             <div key={supply.junctionId} className="flex items-center gap-2.5 py-1.5">
-              {supply.hexColor && <ColorSwatch hexColor={supply.hexColor} size="sm" />}
+              <ColorSwatch hexColor={supply.hexColor} size="sm" />
               <div className="min-w-0 flex-1">
                 <span className="text-foreground text-sm font-medium">
                   {supply.brandName} {supply.code}

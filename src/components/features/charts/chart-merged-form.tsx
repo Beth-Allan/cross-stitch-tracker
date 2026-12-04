@@ -83,7 +83,7 @@ export function buildCreateFn() {
         name: result.thread.colorName,
         brandName: "",
         brandId: data.brandId,
-        hexColor: result.thread.hexColor ?? "#000000",
+        hexColor: result.thread.hexColor,
         line: skeinLineOf(result.thread.line),
       };
     }
@@ -104,7 +104,7 @@ export function buildCreateFn() {
         name: result.bead.colorName,
         brandName: "",
         brandId: data.brandId,
-        hexColor: result.bead.hexColor ?? "#000000",
+        hexColor: result.bead.hexColor,
         line: null,
       };
     }
@@ -122,7 +122,7 @@ export function buildCreateFn() {
       name: result.specialtyItem.colorName,
       brandName: "",
       brandId: data.brandId,
-      hexColor: result.specialtyItem.hexColor ?? "#000000",
+      hexColor: result.specialtyItem.hexColor,
       line: null,
     };
   };
@@ -190,7 +190,7 @@ export function ChartMergedForm({
           name: t.colorName,
           brandName: t.brand.name,
           brandId: t.brandId,
-          hexColor: t.hexColor ?? "",
+          hexColor: t.hexColor,
           line: skeinLineOf(t.line),
         }));
       }
@@ -203,7 +203,7 @@ export function ChartMergedForm({
           name: b.colorName,
           brandName: b.brand.name,
           brandId: b.brandId,
-          hexColor: b.hexColor ?? "",
+          hexColor: b.hexColor,
           line: null,
         }));
       }
@@ -215,7 +215,7 @@ export function ChartMergedForm({
         name: s.colorName,
         brandName: s.brand.name,
         brandId: s.brandId,
-        hexColor: s.hexColor ?? "",
+        hexColor: s.hexColor,
         line: null,
       }));
     };

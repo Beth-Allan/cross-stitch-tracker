@@ -1,7 +1,20 @@
 import { describe, expect, it } from "vitest";
-import dmcThreads from "../../../prisma/fixtures/dmc-threads.json";
+import dmcFixture from "../../../prisma/fixtures/dmc-threads.json";
+import { catalogueFixtureSchema } from "../../../prisma/catalogues/fixture-schema";
+
+const dmcThreads = dmcFixture.lines.flatMap((line) => line.threads);
 
 describe("DMC thread catalog", () => {
+  it("names its brand, its supply type and DMC's one line", () => {
+    expect(dmcFixture.brand).toBe("DMC");
+    expect(dmcFixture.supplyType).toBe("THREAD");
+    expect(dmcFixture.lines.map((line) => line.line)).toEqual([""]);
+  });
+
+  it("passes the catalogue loader's own schema", () => {
+    expect(catalogueFixtureSchema.safeParse(dmcFixture).success).toBe(true);
+  });
+
   it("contains Blanc entry", () => {
     expect(dmcThreads.find((t) => t.colorCode === "Blanc")).toBeDefined();
   });
@@ -31,5 +44,26 @@ describe("DMC thread catalog", () => {
   it("no duplicate codes", () => {
     const codes = dmcThreads.map((t) => t.colorCode);
     expect(new Set(codes).size).toBe(codes.length);
+  });
+
+  it("marks exactly the seven older discontinued colours, each with its usual swap", () => {
+    const marked = dmcThreads
+      .filter((t) => "discontinued" in t && t.discontinued)
+      .map((t) => [t.colorCode, "substituteNote" in t ? t.substituteNote : undefined]);
+    expect(marked).toEqual([
+      ["504", "Usual swap: 3813"],
+      ["731", "Usual swap: 732"],
+      ["776", "Usual swap: 3326"],
+      ["781", "Usual swap: 782"],
+      ["806", "Usual swap: 3760"],
+      ["971", "Usual swap: 740"],
+      ["3773", "Usual swap: 407"],
+    ]);
+  });
+
+  it("leaves 868 unmarked", () => {
+    const thread = dmcThreads.find((t) => t.colorCode === "868");
+    expect(thread).toBeDefined();
+    expect(thread).not.toHaveProperty("discontinued");
   });
 });

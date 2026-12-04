@@ -610,6 +610,17 @@ describe("CreationFlowAdapter", () => {
     });
   });
 
+  describe("a colour with no published value", () => {
+    it("reaches the row as null, never a stand-in black", async () => {
+      createFn.mockResolvedValueOnce(makeSearchResult({ id: "k-002", hexColor: null }));
+
+      await adapter.createSupply("THREAD", { name: "Gold", code: "002", brandId: "brand-1" });
+      await adapter.addThread("k-002", 100, 1);
+
+      expect(adapter.getRows()[0].hexColor).toBeNull();
+    });
+  });
+
   describe("supply cache fallback", () => {
     it("uses fallback metadata when supply not in cache", async () => {
       // Add without prior search — supply won't be in cache

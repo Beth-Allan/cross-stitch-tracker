@@ -12,7 +12,8 @@ import { SupplyTableView } from "./supply-table-view";
 import { SupplyFormModal, type InitialData } from "./supply-form-modal";
 import { DeleteConfirmationDialog } from "@/components/features/designers/delete-confirmation-dialog";
 import { deleteThread, deleteBead, deleteSpecialtyItem } from "@/lib/actions/supply-actions";
-import { COLOR_FAMILIES, COLOR_FAMILY_LABELS } from "@/types/supply";
+import { COLOR_FAMILIES, COLOR_FAMILY_LABELS, UNCLASSIFIED_LABEL } from "@/types/supply";
+import { optionFrom } from "@/lib/utils/select-option";
 import type { ThreadWithBrand, BeadWithBrand, SpecialtyItemWithBrand } from "@/types/supply";
 import type { SupplyBrand, ColorFamily } from "@/generated/prisma/client";
 
@@ -97,12 +98,17 @@ const THREAD_COLUMNS = [
     key: "family",
     label: "COLOR FAMILY",
     sortable: true,
-    accessor: (item: { colorFamily?: string }) =>
+    accessor: (item: { colorFamily?: string | null }) =>
       item.colorFamily
         ? (COLOR_FAMILY_LABELS[item.colorFamily as ColorFamily] ?? item.colorFamily)
         : "",
   },
 ];
+
+/** The filter's choice for threads with no colour family, which have no published colour. */
+const UNCLASSIFIED = "unclassified";
+const FAMILY_FILTERS = [...COLOR_FAMILIES, UNCLASSIFIED] as const;
+type FamilyFilter = (typeof FAMILY_FILTERS)[number];
 
 const BEAD_COLUMNS = [
   {
@@ -128,7 +134,7 @@ const BEAD_COLUMNS = [
     key: "family",
     label: "COLOR FAMILY",
     sortable: true,
-    accessor: (item: { colorFamily?: string }) =>
+    accessor: (item: { colorFamily?: string | null }) =>
       item.colorFamily
         ? (COLOR_FAMILY_LABELS[item.colorFamily as ColorFamily] ?? item.colorFamily)
         : "",
@@ -203,7 +209,7 @@ export function SupplyCatalog({
   }, [initialView]);
 
   const [search, setSearch] = useState("");
-  const [colorFamilyFilter, setColorFamilyFilter] = useState<ColorFamily | "">("");
+  const [colorFamilyFilter, setColorFamilyFilter] = useState<FamilyFilter | "">("");
   const [brandFilter, setBrandFilter] = useState<string>("");
 
   function setActiveTab(tab: SupplyTab) {
@@ -246,7 +252,8 @@ export function SupplyCatalog({
   const filteredThreads = useMemo(() => {
     let result = threads;
     if (brandFilter) result = result.filter((t) => t.brandId === brandFilter);
-    if (colorFamilyFilter) result = result.filter((t) => t.colorFamily === colorFamilyFilter);
+    if (colorFamilyFilter === UNCLASSIFIED) result = result.filter((t) => t.colorFamily === null);
+    else if (colorFamilyFilter) result = result.filter((t) => t.colorFamily === colorFamilyFilter);
     if (search) {
       const q = search.toLowerCase();
       result = result.filter(
@@ -580,7 +587,7 @@ export function SupplyCatalog({
         {activeTab === "threads" && (
           <select
             value={colorFamilyFilter}
-            onChange={(e) => setColorFamilyFilter(e.target.value as ColorFamily | "")}
+            onChange={(e) => setColorFamilyFilter(optionFrom(FAMILY_FILTERS, e.target.value) ?? "")}
             aria-label="Filter by color family"
             className="border-input bg-background ring-offset-background focus-visible:ring-ring rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
           >
@@ -590,6 +597,7 @@ export function SupplyCatalog({
                 {COLOR_FAMILY_LABELS[f]}
               </option>
             ))}
+            <option value={UNCLASSIFIED}>{UNCLASSIFIED_LABEL}</option>
           </select>
         )}
 
