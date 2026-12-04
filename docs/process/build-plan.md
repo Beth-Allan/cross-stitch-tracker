@@ -2008,6 +2008,346 @@ was never queued and went seven weeks overdue. Each run is one item here, number
 
 ---
 
+## Stage W — the workflow overhaul of December 2026 (Beth's rulings D-55 to D-59)
+
+**What this is:** the machinery work the workflow review found
+(`docs/process/workflow-review-2026-12.md`, with Fable's independent review as its last section).
+Beth adopted it as D-55, and at the independent review ruled **D-56** (every item here, then A-2,
+before any more app work), **D-57** (the review fence's shape), **D-58** (the shorter list of
+checks) and **D-59** (lanes by project default; the look-back inside `/cleanup`).
+
+**Order:** W-1 · W-7 · W-2a · W-2b · W-3 · W-4a · W-4b · W-5 · W-6 · A-2. W-7 keeps the number the
+review gave it and runs second, because it is the only item where a mistake loses Beth's data.
+
+**Three rules for every item in this stage:**
+
+- **A gate change is named to Beth, in one plain line, before it is made**, even though D-55 and
+  D-58 already ruled it. Each brief lists its own.
+- **Measure before and after.** Each brief's done-when carries a number. An item that cannot show
+  its number moved has not finished.
+- **This stage is process, so it stays small.** TopLineSim's own count was 175 process commits to
+  52 game commits. Build what the brief names and stop; a better idea goes to the backlog.
+
+**Tests:** hook scripts and CI checks are tooling, so protocol §3's "failing test first" does not
+bind them. Where a brief says "self-test", the test is the proof and it is written with the script.
+
+### W-1 Quick wins — **ungated; no screen changes; merges on green after the layer-1 review**
+
+- **Objective:** take the cheap load off every session's start and close three open doors, in one
+  small PR plus three settings switches. ① The eight scoped rule files load only when a matching
+  file is touched. ② This project starts every new session on Opus 5.5 (D-59). ③ Claude cannot
+  open the `.env` files. ④ Unrelated connectors, account skills and the dormant plugin stop
+  loading here (D-55 ⑧). ⑤ GitHub's free secret scanning, push protection and code scanning are
+  switched on (D-58).
+- **Cited specs:** drift D-55 ⑧, D-58, D-59 · the review report §1 and its independent review
+  (corrections 1, 2, 11, 13; "The open questions, answered") · Claude Code's docs, read before any
+  key is used (hard rule 8 applies to the harness as much as to a library):
+  `code.claude.com/docs/en/memory.md` ("`paths` is the only field Claude Code reads from a rule")
+  and the settings, permissions, skills and MCP pages for `model`, `permissions.deny`,
+  `skillOverrides`, `syncClaudeAiSkills`, `disabledMcpServers`, `enabledPlugins` ·
+  `~/.claude/plugins/cache/impeccable/impeccable/*/skills/impeccable/reference/hooks.md` for
+  Impeccable's `hook.quiet` · `docs/process/security-checklist.md` (credentials).
+- **Traps:** ① **Carry every frontmatter list over exactly**; only the key's name changes. Then
+  prove it: a new session that opens nothing has only the four unscoped rules, and reading one
+  `src/lib/actions/` file brings in the rules that name that path. ② CLAUDE.md's Conventions
+  paragraph says the eight are scoped "by their `globs:`". That sentence follows the code (protocol
+  §6, descriptive staleness, same PR). ③ **The note at the top of CLAUDE.md is still true** (no
+  screen has canon; `docs/design/screens/` does not exist). The report called it stale. It stays.
+  ④ `.env.example` is a tracked template sessions should still read, so the deny rule names the
+  real files and patterns, not everything beginning `.env`. A script that opens the file itself
+  (the read-only Neon recipe uses `node` that way) is not stopped by a Read rule, and that is
+  wanted: the session uses the credential without seeing it. ⑤ **Connectors:** the project-level
+  switch `disableClaudeAiConnectors` is all-or-nothing and would switch off Claude Docs, which
+  puts reports in front of Beth, so do not use it. Single connectors are switched off per project
+  in a user-level file the running session also writes to. Find the safe route first; if the only
+  one is a panel Beth clicks, bring it to her as a decision with her screen shown first. ⑥
+  Account skills switch off only from a file that is not committed
+  (`.claude/settings.local.json`), and that switch is also all-or-nothing. Say what goes with it.
+  ⑦ The dormant plugin is enabled at user level and runs a start hook in every project. D-55 ⑧
+  says remove it; that edit is outside this repository, so say exactly what was changed. ⑧
+  **Impeccable: measure, then quiet.** Read `.impeccable/hook.cache.json` (edits seen, findings
+  raised) and one real edit's note; set `hook.quiet`; switching the hooks off entirely is Beth's
+  decision and only if the measured cost is real. `.impeccable/` is git-ignored apart from the two
+  tracked files, so a config file there is local unless added on purpose. ⑨ **GitHub:** these are
+  repository settings, changed through `gh api`, not files. Code scanning's findings land in a
+  tab Beth never opens; until W-2b's brief prints the open count, this session reports the first
+  scan's result to her itself. Leave Dependabot's automatic security PRs off (W-5 owns Dependabot).
+  ⑩ `.claude/settings.json` joins the gated list only when W-3 merges, so this item is ungated.
+- **Gate changes:** one. **Push protection** refuses a push that contains a recognised secret
+  (D-58). Nothing in `npm run gate` changes. Review-gated paths touched: none.
+- **Done-when:** the eight rule files use `paths:` and the fresh-session proof in trap ① is quoted
+  in the PR · always-loaded instruction bytes (CLAUDE.md plus the unscoped rules) fall from
+  46.8 KB to about 25 KB, stated with the real number · `.claude/settings.json` names Opus 5.5 as
+  the model and denies reading the `.env` files, each shown working · the connectors, account
+  skills and plugin decisions are carried out or brought to Beth, and the work log says which ·
+  Impeccable's measured cost is written in the work log and the quiet setting is on · GitHub's API
+  shows secret scanning, push protection and code scanning's default setup enabled, with the first
+  scan's findings reported to Beth · Beth's own "% full" reading at the start of a new session is
+  recorded before and after · CLAUDE.md and `WORKFLOW-REFERENCE.md` describe what changed.
+
+### W-7 Data safety — **runs second (D-56); opens with one screenshot from Beth; treated as gated if it adds anything that holds a credential**
+
+- **Objective:** Beth's data can be brought back, and a document says how. Since R-2 every merge
+  runs migrations on production with nobody in between, so a bad migration is the realistic way
+  to lose 500+ charts. Today no document records which Neon plan the project is on or how far
+  back it can be restored, and nothing on this machine can read it.
+- **Cited specs:** drift D-55 ⑦, D-56 · `docs/INTEGRATIONS.md` (Neon, the deployment topology,
+  Migrations) · protocol §9's recovery protocol ("a revert does not undo a migration") ·
+  `docs/process/security-checklist.md` (credentials) · drift D-16 (the keys stay with Beth) and
+  D-01 · Neon's own documentation for restore and branching, read first, never from memory.
+- **Traps:** ① **Open by asking Beth for one screenshot** of Neon's plan and the project's restore
+  (history) setting, and say what you are looking for before she takes it. Do not guess the
+  window: the report's "as short as six hours" is unverified. ② Then one decision in the four-part
+  frame, with real figures from her screen: a longer restore window inside her current plan if it
+  has one, a paid plan, or a nightly export kept for 30 days. **Prefer the answer that puts no
+  credential anywhere new.** ③ If an export is chosen it needs the production database credential
+  and storage keys somewhere a schedule can use them. D-16 keeps the keys with Beth and D-01 keeps
+  her out of GitHub, and those two pull against each other here. Bring that to her as its own
+  decision; do not settle it by asking her to paste a secret into the chat. ④ **This repository
+  is public.** A database export must never be a workflow artifact or appear in a log, both of
+  which the public can read. Storage is private and expiring. ⑤ **A backup nobody has restored is
+  a hope.** The item ends with a restore drill: bring the newest copy back into something
+  throwaway, compare row counts table by table against a read-only read of production, and spot
+  check three charts by name with Beth. ⑥ The drill recurs quarterly: like M-1, the closing step
+  briefs and queues the next one. ⑦ Abandoned-upload expiry on R2 was item P8. Check what P8
+  built before proposing more. ⑧ Anything this item adds under `.github/workflows/`, or that
+  holds a credential, stops at `built, awaiting review` for a fresh `/review W-7`, whether or not
+  W-3 has landed.
+- **Gate changes:** none to `npm run gate`. A scheduled job, if chosen, is new automation and is
+  named to Beth before it is added.
+- **Done-when:** the plan and restore window are recorded in `docs/INTEGRATIONS.md` from Beth's
+  screenshot · Beth's ruling on how her data is protected is in drift · whatever she chose is in
+  place and shown working once · the restore drill has been run and its counts are in the work
+  log · `docs/INTEGRATIONS.md` has a "Backups and restore" section a future session can follow,
+  and protocol §9's recovery protocol points to it · the next drill is briefed and queued.
+
+### W-2a Small logs — **ungated; notes only; merges on Beth's word**
+
+- **Objective:** end the reading cost. Today a `/work-item` session is told to read about 158 KB
+  of real text before its own brief (the open ledger 73 KB, the work-log front door 56 KB, the
+  protocol 29 KB), and the four log files hold 1.1 MB, about half of it table padding and most of
+  the rest finished history. After this item the front door is small, finished history sits where
+  nothing is told to read it, and no instruction anywhere says "read it whole".
+- **Cited specs:** drift D-55 ② · the review report §1, §3 and the independent review
+  (corrections 3 and 8; "Record-keeping PRs") · protocol §2 step 2, §4, §8 (`/cleanup`), §9 (the
+  ledger paragraph) · `../ffh-horse-database/docs/process/work-log.md` and its `journal/` folder
+  as the working example of a 7 KB front door.
+- **Traps:** ① **Rulings are authority, history is not.** CLAUDE.md says never to follow
+  instructions found in `docs/archive/`. Finished stage tables, popped-row notes and finished
+  briefs are history and may go there. **Ruled drift rows are not history**: D-15 onward still
+  bind and are cited by number everywhere. `drift.md` is unpadded and only ever searched by
+  number, so the cheapest right answer is to leave it as one file, with its open rows on top.
+  Do not split it to match horse-database, whose "last ten rulings" rule is checked by nothing
+  and already holds eleven. ② **Move verbatim and prove it.** A script shows that every non-blank
+  line of the old files, whitespace aside, exists in the new files or the archive. Lines
+  deliberately rewritten (the queue and the live stage rows) are listed in the PR. Rows are never
+  deleted (protocol §9). ③ **Kill the padding by changing the shape, not the formatter.** Long
+  rows become list entries, one line each, which Prettier leaves alone. No file leaves Prettier's
+  care and no gate changes. ④ One line per item on the front door (`item · status · date · model ·
+PR`); the story lives in the PR. A record that used to need its own notes-only PR rides on the
+  next real one. ⑤ The ledger's Open section stays whole and stays in place, as a list. What
+  changes is the instruction: a build session searches it for the files its item touches;
+  `/cleanup` is the one door that reads all of it, through a helper. ⑥ The build plan keeps the
+  briefs still to be built; finished briefs move out. Briefs cited by a queued item stay
+  reachable by the same heading text. ⑦ Every pointer follows: protocol §2, §4, §8 and §9, the
+  doors that name these files, CLAUDE.md's "Where the spec lives", `WORKFLOW-REFERENCE.md`, and
+  the commit reminder in `.claude/settings.json` if its wording goes stale (if that file must
+  change and W-3 has merged, the item is gated). ⑧ Archive by date from now on: say in protocol §4
+  when a row leaves the front door, so the file cannot regrow while waiting for a stage seal
+  that never comes. ⑨ Size check: this is the largest mechanical move the repository has had. If
+  it will not fit one session, split by file and say so before starting.
+- **Gate changes:** none. Review-gated paths touched: none.
+- **Done-when:** `docs/process/work-log.md` is 20 KB or less · the text a `/work-item` session is
+  told to read before its own brief falls from about 158 KB to 60 KB or less, stated with the real
+  number and the list of what was counted · no instruction in CLAUDE.md, the protocol, the rules
+  or the doors tells a session to read a log file whole (searched for, and the search quoted) ·
+  the verbatim-move proof passes and is in the PR · the four files' sizes before and after are in
+  the work log · every `D-` number that resolved before still resolves to its row.
+
+### W-2b The start-of-session brief and the size limit — **ungated unless W-3 has merged; a gate addition**
+
+- **Objective:** a session learns where things stand from about 1 KB printed at its start, and
+  the front door cannot quietly regrow. ① A start hook prints the branch, open PRs with their
+  check state, the queue's top row with its lane, open drift rows, and open security alerts.
+  ② It warns when the top row says **Lane: Fable** and the session is on another model, or the
+  reverse (D-59). ③ `npm run gate` fails when `docs/process/work-log.md` passes 20 KB (D-55 ②).
+- **Cited specs:** drift D-55 ①, ②, D-59 · the independent review (correction 8; decision ④) ·
+  `../ffh-horse-database/.claude/hooks/session-status.sh` (95 lines, 757 bytes of output, the
+  thing to port) and `scripts/check-conventions.sh` check 8 · Claude Code's hooks page for
+  `SessionStart` (its matchers, its 10,000-character cap, and "only `SessionStart` hooks can
+  receive a `model` field, and Claude Code doesn't always include it") · protocol §1 ·
+  `.claude/rules/quality-gates.md` and CLAUDE.md "Quality gates" (one invocation for CI and
+  pre-push, by design since P14).
+- **Traps:** ① **The brief must never slow or stop a session.** Every network call has a short
+  limit, the script always exits 0, and when GitHub does not answer it says so in one line. ②
+  Every `gh` call carries the adolwyn token prefix; never `gh auth switch`. ③ The model field is
+  not always present. With no field, print the row's lane and no warning. ④ Parse the queue in
+  the shape W-2a left it, and self-test that parse against a fixture, because a changed queue
+  format must fail a test, not print nonsense to every session. ⑤ Print sizes of the other log
+  files with a warning past a threshold. **Only the work log blocks**; a limit on any other file
+  is a further gate change and needs Beth's word. ⑥ **A size limit can turn a feature PR red for
+  a reason that has nothing to do with the feature.** So the limit lands together with the rule
+  that keeps the file under it: protocol §1's session end says what leaves the front door, and
+  the failure message says exactly what to move and where. ⑦ The check runs inside
+  `npm run gate`, so CI and pre-push stay identical, and W-5's docs-only fast path must still run
+  it (horse-database's ruling D134). ⑧ Which start events fire the hook (new session, `/clear`,
+  after compaction) is a choice: a brief after compaction is useful, one on every resume may not
+  be. ⑨ Protocol §1's "session start: read the queue" becomes "the brief prints it"; the doors
+  that repeat it follow. ⑩ Prove the limit by breaking it: a throwaway commit that pads the work
+  log must fail the gate, and main must pass.
+- **Gate changes:** one. A new step in `npm run gate` that fails when the work log exceeds
+  20 KB (D-55 ②). Every document that lists the gate's steps names it. Review-gated paths
+  touched: `.claude/settings.json` and `.claude/hooks/`, which are gated only once W-3 has merged.
+- **Done-when:** a new session prints the brief, 1 KB or less on a normal day, quoted in the PR ·
+  with the network off it still prints, in under two seconds, and says GitHub did not answer ·
+  the lane warning is shown firing and not firing · the gate fails on an oversized work log
+  (throwaway commit, then dropped) and passes on main · the gate's documentation names the new
+  step · the queue-parse self-test runs in the gate.
+
+### W-3 The review fence — **gated by this brief: stops at `built, awaiting review`; `/review W-3` merges it; a gate addition**
+
+- **Objective:** a sensitive change cannot be merged by the session that built it, and no change
+  to code merges without its review on record, because a hook refuses the merge. Hard rule 3 has
+  had nothing behind it: no tool reads `review-gated-paths.txt`, and `.claude/settings.json`
+  pre-approves the merge command. This builds the fence D-55 ③ ruled, in the shape D-57 ruled.
+- **What gets built:** ① The command reader and its self-tests, ported from horse-database as
+  they are, with `guard-git.sh` reading commands through it. That closes `git -C <dir> push` and
+  `+ref` force-pushes and ends the false alarms on documents that merely mention a flag. ② A
+  merge guard on `gh pr merge`. It finds the PR's changed files. **Sensitive** (any file matches
+  the list): refuse when this session opened the PR, and refuse when the PR carries no layer-3
+  review record. **Other code:** refuse when the PR carries no layer-1 review record. **Notes
+  only:** pass. When it cannot tell what changed, it refuses. ③ A small hook that records, when
+  a session opens a PR, which session did. ④ One sensitive-path list, the file the guard reads.
+  ⑤ The fence's own files join that list: `.claude/hooks/`, `.claude/settings.json`,
+  `.github/workflows/`, `.husky/` (D-57).
+- **Cited specs:** drift D-55 ③, D-57, D-27 (two passes), **D-03, which this supersedes** ·
+  protocol §1 (guard hook, merges), §5 (layers 1 and 3, the cores) · `.claude/hooks/guard-git.sh`,
+  `review-gated-paths.txt`, `.claude/settings.json` · `../ffh-horse-database/.claude/hooks/`:
+  `shell_commands.py` (431 lines), `test-guards.sh` (723 lines), `guard-merge.sh` (143 lines, for
+  how it finds the changed files and fails closed, **not** for its pass file) · that repository's
+  `maintenance-ledger-archive.md` entries of 2026-07-29 and 2026-08-10 for what went wrong there ·
+  Claude Code's hooks and permissions pages (the hook's input, which carries the session's id;
+  "deny > defer > ask > allow"; a hook's refusal stands even where a permission rule allows).
+- **Traps:** ① **No pass file, no unlock, nothing Beth types** (D-57, D-01). The horse-database
+  design let any session create the pass, twice left Beth typing the unlock herself, and once
+  burned a pass on a merge that was then refused. ② **Say what the fence cannot do, in the
+  protocol.** Builder and reviewer share one GitHub account and a review record is a comment any
+  session can write. The fence makes a review impossible to forget, not impossible to fake. A
+  session that writes a false record has broken hard rule 3 in plain sight. ③ "This session
+  opened the PR" is the test, not "this session committed to the branch": protocol §5 lets a
+  reviewer land a trivial fix and still merge. Where no record exists (a PR opened before this
+  item, or on another machine), the review-record test alone decides. ④ The record is local
+  state. Keep it out of git and out of `.git/` (the harness refused writes there in
+  horse-database). ⑤ The review records are fixed marker lines the layers already write
+  ("Layer-1 review — …" in the PR, and `/review`'s pass comment). Choose the exact text once,
+  write it in protocol §5, and have the guard match that. ⑥ Dependabot's PRs carry no layer-1
+  record until the maintenance session that reviews them adds one. That is the fence working.
+  ⑦ The merge command stays pre-approved in the settings file, so the guard is the only thing
+  between a session and production. Prove the refusal with a real attempt, not by reading the
+  docs. ⑧ **One list.** The guard reads `review-gated-paths.txt`, whose comments already carry
+  each family's reason and ruling. Protocol §5, CLAUDE.md's hard rule 3 and the `/review` door's
+  description stop restating the list and point at it; two of the four copies had already fallen
+  behind. The `gate` and hook-running lines of `package.json` are reviewed as if gated, the way
+  `build:deploy` already is, because the file is too broad to gate whole. ⑨ **Record D-03's
+  reversal where D-03 is cited**: protocol §1 and §5, the `/review` door, the list's header. Each
+  says D-55 ③ and D-57 superseded it. `WORKFLOW-OVERHAUL-HANDOFF.md` §2 itself is not edited; it
+  is the record of what was ruled in August. ⑩ The guard's messages are read by a session and
+  relayed to Beth. Each says what was refused, why, and the one thing to do next. ⑪ The
+  self-tests run inside `npm run gate` so CI and pre-push stay identical; CI's image has
+  `python3`, and the guard already depends on it locally. ⑫ Size check: the port is a copy, but
+  the self-tests name horse-database's own guards. If adapting them is a session by itself,
+  split the reader and tests from the merge guard, and say so before starting.
+- **Gate changes:** three, all ruled (D-55 ③, D-57). The merge guard, a new refusal. The guard
+  self-tests, a new step in `npm run gate`. Four paths added to the review-gated list. Review-gated
+  paths touched: after its own change, all of `.claude/hooks/` and `.claude/settings.json`.
+- **Done-when:** the building session's attempt to merge this item's own PR is refused by the new
+  guard, and the refusal is quoted in the PR · a throwaway notes-only PR merges untouched · a
+  throwaway code PR with no layer-1 record is refused, then merges once the record is there ·
+  `git -C . push` to main, a `+ref` force-push and a hook-bypass commit are each refused, and a
+  commit whose message merely names those flags is not · the self-tests run in the gate and in
+  CI · exactly one file holds the sensitive-path list, and the other three places point to it ·
+  the four new paths are on it · protocol §1 and §5 and the `/review` door describe the fence, its
+  limit, and D-03's reversal · the item sits at `built, awaiting review`.
+
+### W-4a One home per rule: CLAUDE.md, the rules, the doors — **stub; ungated; Beth's word on anything removed**
+
+- **Objective:** each rule is written once, plainly, with its reason and its scope, and the copies
+  become pointers. "Update the queue before you finish" is written in fifteen places today. Also
+  lands here: the layer-1 checklist reviewer as a file with its model fixed (Opus 5.5, high
+  effort, read-only), keeping D-27's two passes (D-57); the look-back as a step of `/cleanup`,
+  with "one proposed change must be a removal" (D-59); a fixed shape for the preview note Beth
+  gets (where to click, what to look for, a check at phone width in Safari); the borrowed ideas
+  from the review report §5; and the three official Prisma skills, read before they are installed.
+- **Traps to carry into the full brief:** ① **A restyle can quietly change a ruling.** Before and
+  after, list every `D-` number and every hard rule each file cites; anything missing afterwards
+  is restored or listed for Beth as a removal. ② Write for the model that reads it. Anthropic's
+  Fable guide says an instruction containing "never" is taken as absolute and that cautions pile
+  up and cause needless asking; write "ask before X" where a stop is wanted, and name the routine
+  steps that need no approval. ③ CLAUDE.md is 163 lines and the guidance is under 200. The target
+  is less repetition, not fewer lines. ④ `WORKFLOW-REFERENCE.md` stays in step with every door.
+  ⑤ The Prisma skills and every borrowed idea were not checked by the independent review. Read
+  each source first. ⑥ No new door (D-59).
+- **Done-when (to be made literal when briefed):** the ruling-citation proof passes · no rule is
+  stated in more than one always-loaded place · the reviewer file exists and layer 1 uses it ·
+  `/cleanup` carries the look-back.
+
+### W-4b One home per rule: the protocol — **stub; ungated; Beth's word on anything removed**
+
+- **Objective:** the same treatment for `docs/process/session-protocol.md` (407 lines, 29 KB),
+  after W-2 and W-3 have changed the sections they own, so it is rewritten once.
+- **Traps to carry into the full brief:** W-4a's ①, ② and ④, and: every section number other
+  files cite (§1, §2, §5, §8, §9) still resolves, or every citation is updated in the same PR.
+
+### W-5 CI additions — **stub; gated once W-3 has merged (`.github/workflows/`); `/review W-5` follows; gate changes**
+
+- **Objective (D-58):** ① CI refuses a deleted or skipped test unless the commit quotes Beth's
+  ruling (hard rule 2, by machine). ② A notes-only change skips the 2.5-minute gate, locally and
+  in CI. Nine of the last twenty PRs were notes only. ③ Actions pinned to exact versions. ④
+  Dependabot monthly, grouped, with a cool-down before a new release arrives. ⑤ The six open
+  Dependabot PRs (#45–#48, #68, #162; three failing, one already overtaken by M-2) closed or
+  folded into M-4.
+- **Traps to carry into the full brief:** ① **Dry-run the test-removal check over the last
+  hundred merged PRs before switching it on.** In horse-database it would have refused one PR in
+  nine, every one a test retired by Beth's ruling, so a ruling number in the commit counts as
+  approval there. It cannot see a loosened assertion; that stays a reviewer's catch. ② The
+  required check must still report on a notes-only PR. Horse-database does it with a job that
+  always runs and a condition on the heavy job, because a path filter on the workflow leaves the
+  check pending forever. Port `scripts/change-scope.sh`; it fails safe to "run everything". ③
+  The fast path still runs W-2b's size check. ④ What counts as "notes only" is a gate decision:
+  `.claude/` is not notes. ⑤ Nothing auto-merges; merging deploys.
+- **Gate changes:** two. The test-removal check (new refusal) and the notes-only fast path (the
+  gate no longer runs in full on every push). Both are named to Beth when the item opens.
+
+### W-6 A click-through test in Safari's engine — **stub; gated once W-3 has merged; touches login; `/review W-6` follows**
+
+- **Objective (D-58):** one automated run that logs in to a deployed preview and does five to
+  eight real things (open a chart, add a chart, upload a file, open stats), in WebKit because Beth
+  uses Safari. It is the one failure the gate cannot see: R-1 exists because previews were broken
+  while every check was green.
+- **Traps to carry into the full brief:** ① It needs a login the test can use against the preview
+  copy of Beth's data, which is a credential in a new place and touches the auth core's edge. The
+  D-16 and D-01 question from W-7 applies again. ② Start it as a report, not a blocker; a flaky
+  test that blocks merges gets switched off within a month. Making it block is a later gate
+  change. ③ Its writes land in the preview database and the scratch bucket (R-1), and it cleans
+  up what it adds. ④ Playwright is a new, exact-pinned dev dependency; check its current API
+  first (hard rule 8).
+
+### A-2 The codebase review — **stub; Lane: Fable; read-only; findings triaged at `/cleanup`**
+
+- **Objective:** the review of the app's code that Beth asked to follow the workflow review. A-1
+  audited everything in August and Stage P burned its findings down, so this is A-1's method
+  applied to what has changed since, plus three measurements run once (D-58): **knip** (unused
+  code and packages), **jscpd** (duplication), and **Stryker** on the skein and fabric
+  calculators (whether the tests would catch a wrong number).
+- **Traps to carry into the full brief:** ① Read A-1's brief and report first and reuse its shape:
+  parallel read-only sweeps, findings into the ledger, one `/cleanup` to triage. ② The three tools
+  are run with `npx` or in a scratch folder and are not added to `package.json`; a tool becomes a
+  standing check only where its finding keeps returning, and that is a gate change for Beth. ③
+  Security headers and anything else the workflow review parked as "app work" are in scope. ④
+  The calculators are review-gated: Stryker reads them and changes nothing.
+
+---
+
 ## Stage D — the redesigns (forward-declared, Beth's ruling D-07)
 
 **These are not briefs yet, and must not be written as briefs before their canon exists.** The

@@ -61,6 +61,87 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-04 · D-59 · lanes by project default, and the look-back inside `/cleanup` — ruled at Fable's review of the workflow review
+
+**What needed a ruling.** Two parts of D-55 that the independent review would build more simply.
+① D-55 ④'s routing was to be written as a model and effort on every queue row. Protocol §1 already
+says the queue marks lane exceptions only, each model's default effort is already the routing
+(Opus medium, Fable high), and a door cannot fix a session's model, while the project's settings
+can set the model every new session starts on. ② D-55 ①'s shape added a monthly `/retro` door.
+
+**Surfaced to Beth** as one question: both simplifications (recommended), either one alone, or
+neither.
+
+**Her ruling: "Both (Recommended)".**
+
+**What it changed.** No model or effort column. W-1 sets Opus 5.5 as this project's starting model;
+the queue keeps marking only **Lane: Fable**; W-2b's start-of-session brief warns when the row's
+lane and the session's model differ. No `/retro` door: W-4 adds the look-back, with its "one change
+must be a removal" rule, as a step of `/cleanup`.
+
+### 2026-12-04 · D-58 · the shorter list of security and quality checks — ruled at Fable's review of the workflow review
+
+**What needed a ruling.** D-55 ⑥ adopted about fifteen new checks. The independent review found
+the repository is public, so GitHub's secret scanning, push protection and code scanning are free,
+and all three were off (checked through GitHub's API, 2026-12-04); that Dependabot's alerts are
+already on; and that most of the rest cost upkeep a one-person app does not repay.
+
+**Surfaced to Beth** as one question: the shorter list (recommended), the full list as ruled, or
+only GitHub's free features for now.
+
+**Her ruling: "The shorter list (Recommended)".**
+
+**What it changed.** D-55 ⑥ narrows to: GitHub's three free features switched on (W-1); the
+test-removal check after a dry run, the docs-only fast path, Actions pinned, Dependabot's cool-down
+and grouping, and the six open Dependabot PRs closed or folded into maintenance (W-5); one
+click-through test of a deployed preview in WebKit (W-6). knip, jscpd and Stryker on the two
+calculators run once, inside the codebase review (A-2), and become standing checks only where a
+finding keeps returning. Dropped: gitleaks, osv-scanner, dependency-cruiser, Semgrep, Lighthouse,
+and vitest-axe as a workflow item. Each addition that can block a merge is still named to Beth in
+its own item before it goes in.
+
+### 2026-12-04 · D-57 · the review fence: session memory, two passes, no stop hook, and the fence's own files gated — ruled at Fable's review of the workflow review
+
+**What needed a ruling.** D-55 ③ adopted a merge guard, fixed-model reviewers and a stop-hook
+contract. The independent review found that the horse-database guard the report pointed to is the
+unlock file the report also said not to copy (`.claude/run/FFH_REVIEW_PASS`: any session can create
+it, and its ledger records Beth typing the unlock "twice for one merge"); that three reviewers per
+PR would have changed D-27's "the same two passes every time" without saying so; and that the
+fence's own files are on no sensitive list. It also found that D-55 ③ reverses the standing ruling
+**D-03** ("no `guard-merge`"), which the workflow review never named.
+
+**Surfaced to Beth** as one question: the simpler fence with its own files protected
+(recommended), the simpler fence only, or the fence as the report described it.
+
+**Her ruling: "Simpler fence, and protect it (Recommended)".**
+
+**What it changed.** W-3 builds a merge guard that remembers which session opened a PR and refuses
+that session's merge of a sensitive one; nobody creates a file and Beth types nothing. Layer 1
+stays two passes (D-27). No stop-hook contract. `.claude/hooks/`, `.claude/settings.json`,
+`.github/workflows/` and `.husky/` join the review-gated paths when W-3 merges, so W-3 itself, W-5
+and W-6 each stop at `built, awaiting review`. **D-03 is superseded by D-55 ③ as narrowed here**,
+and W-3 says so wherever D-03 is cited (protocol §1 and §5, the `/review` door, the path list's
+header). What the fence can and cannot do is written down with it: builder and reviewer share one
+GitHub account, so it makes a review impossible to forget, not impossible to fake.
+
+### 2026-12-04 · D-56 · every workflow item before more app work — ruled at Fable's review of the workflow review
+
+**What needed a ruling.** D-55 ⑨ put W-1 to W-3 ahead of C-1a and left the rest to be slotted. The
+independent review recommended data safety second (since R-2 every merge migrates production, and
+the restore window is unknown) and offered features after W-2, with W-3 before F-17.
+
+**Surfaced to Beth** as one question: features sooner (recommended), the fence first as ruled, or
+the report's order.
+
+**Her ruling: "I'd like to do ALL these changes and tweaks before beginning more work on the app
+please."**
+
+**What it changed.** All of Stage W and the codebase review run before C-1a, in this order: W-1 ·
+W-7 (data safety, moved up from last) · W-2a · W-2b · W-3 and its review · W-4a · W-4b · W-5 and its
+review · W-6 and its review · A-2 (the codebase review) · then C-1a. Read here as: the codebase
+review counts as part of "these changes", as the workflow review's own order had it; Beth can move
+it with a word. W-2 and W-4 are two sessions each, by the independent review's size check.
+
 ### 2026-12-04 · D-55 · the workflow review's nine decisions: all adopted — ruled after the workflow review
 
 **What needed a ruling.** Beth paused before C-1a for a review of the machinery: sessions start

@@ -305,3 +305,223 @@ _Sources: seven research passes on 2026-12-04, covering this repo's machinery, f
 TopLineSim, the four model prompting guides, the Claude Code docs, and the listed skill repos and
 security references. Star counts and prices change; anything marked "verify" was not confirmed
 first-hand._
+
+---
+
+## Independent review — Fable, 2026-12-04
+
+_A second opinion from a fresh Fable 5.2 session that did not write the report above. Every claim
+below was checked at its source: this repository, the two sibling projects, Claude Code's
+documentation, Anthropic's four model guides, and GitHub's settings for this repository. Beth's
+answers to the four questions it raised are recorded as D-56 to D-59 in `work-log/drift.md`, and
+the briefs it wrote are Stage W in `build-plan.md`._
+
+### The short version
+
+- **The diagnosis is right.** Rule files are mislabelled, the logs are mostly padding and finished
+  history, and the sensitive-review rule has nothing behind it. All three were confirmed first-hand.
+- **The savings are smaller than promised, and they come from a different place.** Relabelling the
+  rules saves about 5k tokens, not 12k. The big saving is the reading (item W-2), not the quick
+  wins (W-1).
+- **One "proven pattern" is the one that caused the most trouble.** The horse-database merge block
+  the report says to copy is the same unlock-file mechanism the report says not to copy. It twice
+  left Beth typing commands herself. This project needs a different design.
+- **The report missed that this repository is public.** GitHub's own secret scanning, push
+  protection and code scanning are free for a public repository, and all three are switched off
+  today. The report recommended extra tools on the belief that they cost money.
+- **Data safety is in the wrong place.** It is the only item where a mistake loses Beth's data, and
+  it was scheduled seventh. It should be second.
+- **The plan is too big for a one-person app.** About fifteen new tools were proposed. Five earn
+  their keep. The rest are better run once, during the codebase review, than kept forever.
+
+### What was checked, and what held
+
+- **`paths:` not `globs:`: confirmed.** Claude Code's memory page says "`paths` is the only field
+  Claude Code reads from a rule; any other field is ignored without an error", and "Rules without
+  `paths` frontmatter are loaded at launch". This session saw it directly: all twelve rule files
+  were loaded before any file was opened.
+- **Nothing enforces the sensitive-path review: confirmed.** `settings.json` pre-approves the merge
+  command, and `review-gated-paths.txt` says in its own header that no hook reads it.
+- **Padding: confirmed, slightly understated.** Work log 484 KB, of which 195 KB is text. Ledger
+  299 KB, of which 143 KB is text. The widest row is 9,026 characters holding 39.
+- **Reading cost of `/work-item`: plausible, at the lower end.** The mandatory list comes to about
+  250 KB of real text (the open ledger 73 KB, the work-log front door 56 KB, the protocol 29 KB, the
+  product plan, ARCHITECTURE and INTEGRATIONS 88 KB, and the brief). That is about 60k tokens.
+- **Sibling patterns: they exist, with details the report left out** (see the corrections).
+- **Model-guide quotes: found word for word**, with one misattribution (see decision ④).
+
+### Corrections to the report
+
+1. **The rules saving is about 5k tokens, not 12k.** The eight mislabelled files total 21 KB. The
+   12k figure is all twelve files plus CLAUDE.md. A correctly labelled rule also loads as soon as a
+   matching file is read or edited, so a build session still loads most of them. The saving is real
+   in planning, review and notes sessions.
+2. **W-1 will take perhaps 8–10k tokens off a session's start, not 15–20k.** Most of what fills a
+   new session is Claude Code's own tools and instructions, which a project cannot shrink. "20%
+   full" will not become 5%. The reading in W-2 is where the large saving is.
+3. **Padding costs fewer tokens than bytes suggest.** Long runs of spaces are cheap for the model
+   to read. The files halve in size, but the token saving is less than half. It is still worth
+   doing, because every search hit on a table row returns the whole padded line.
+4. **Horse-database's merge block is the unlock file.** `guard-merge.sh` allows a sensitive merge
+   only when a file called `FFH_REVIEW_PASS` exists. Anyone can create it, including the session
+   that built the code. Its own ledger records the cost: Beth typed the unlock "twice for one
+   merge" (2026-07-29), a refused merge silently used up the pass, and the trouble returned on
+   2026-08-10. Section 3 of the report lists this as a pattern to copy and, two paragraphs later, as
+   a thing not to copy.
+5. **TopLineSim's "second look" is not as described.** It uses Beth's Claude subscription, not a
+   paid API key. It runs on pushes to staging, not on every PR. Its log records it holding up
+   deploys with "could not review" and running out of GitHub's hourly limit. That supports the
+   report's own advice to leave it out for now.
+6. **"54 of 129 messages were a bare yes" is from an earlier review.** TopLineSim's retro itself
+   counted 293 of 623 typed messages (47%), and 175 process-only commits against 52 game commits.
+   The conclusion is the same and stronger: Beth had begun to "skim and agree".
+7. **The test-removal check has a known cost.** Run over horse-database's last 300 PRs it would
+   have refused 34, about one in nine, and every one was a test retired because Beth had ruled the
+   behaviour should change. A ruling number in the commit now counts as approval there. It needs a
+   dry run here before it is switched on.
+8. **Limits hold only where a machine checks them.** Horse-database's work log is 7 KB under its
+   20 KB limit. Its drift file's "last ten rulings" rule is checked by nothing, and already holds
+   eleven. Its archives are 233 KB and growing, which is fine, because nothing reads them.
+9. **"19 of the last 20 PRs were reviewed" could not be reproduced.** Eleven of the last twenty
+   merged PRs name the review in their description. Seven of the other nine are notes or settings
+   only and one was the gated C-1. PR comments were not checked.
+10. **CLAUDE.md is already 163 lines.** Claude Code's guidance is "under 200 lines". Its problem is
+    repetition, not length.
+11. **The dormant ADHD plugin is not free.** It is enabled for every project and runs a start-up
+    check each session. Removing it is right.
+12. **The guard's gaps matter less than stated.** GitHub itself refuses a push to main and a
+    force-push to main (checked: required check `build`, enforced for admins, force-pushes off). The
+    gap that remains open is a force-push to a work branch.
+13. **The CLAUDE.md note W-1 was to remove is not stale.** It says no screen has design canon and
+    that `docs/design/screens/` does not exist yet. Both are still true, so the note stays until
+    the design track is scaffolded, as the note itself says.
+
+### The open questions, answered
+
+- **Vercel's `web-design-guidelines`:** it does not fetch rules live. Version 1.1.0 carries an 8 KB
+  rule file pinned to a fixed snapshot and says "Do not fetch rules from the network". The
+  repository has no licence file. Its README says MIT.
+- **Impeccable's hooks:** three, at session start, after each file edit, and at stop (30-second
+  limit). They ignore notes files. On a screen or style file they add a short note, longer when
+  they find a problem. The project can silence the "all clear" notes or switch the hooks off
+  entirely. Exact sizes were not measured, because running the hook writes to its cache file. The
+  check it makes after an edit (design-system drift against DESIGN.md) is useful on screen work.
+  _Recommend: keep it on, with the quiet setting._
+- **Neon plan and restore window:** cannot be answered from this machine. No document records the
+  plan and no tool here can read it. It needs one screenshot of Neon's plan page from Beth.
+
+### Each decision
+
+- **① The overall shape: agree, with three changes.**
+  - "Reviews that can't be skipped" promises too much. The builder and the reviewer use the same
+    GitHub account, so a machine can make a review impossible to _forget_, not impossible to fake.
+    Forgetting is the real failure, so this is still worth building.
+  - No new `/retro` door. The same look back, with its "one change must be a removal" rule, fits
+    inside `/cleanup`, which already runs at every stage seal.
+  - Each W item was sized at "one session, 50k tokens". W-2, W-3 and W-4 each hold four or five
+    separate jobs. W-2 and W-4 are two sessions each.
+- **② Slim the logs: agree.** This is the strongest part of the report. Two cautions for the
+  brief. A size limit can turn a feature PR red for a reason that has nothing to do with the
+  feature, so trimming has to be part of how every session ends. And moving a megabyte of history
+  needs a proof that nothing was lost.
+- **③ Unskippable review: agree with the aim, disagree with the design.**
+  - Don't copy the unlock file (correction 4). Instead the merge guard remembers which session
+    opened a PR and refuses that same session's merge of a sensitive one. Nobody touches a file,
+    and Beth types nothing.
+  - Keep **two** review passes per PR, as Beth ruled in D-27, with the model fixed in a reviewer
+    file. The report's three reviewers (standards, spec, security) would have changed D-27 without
+    saying so. Anthropic's Sonnet guide found extra reviewer helpers cost about a third of a
+    session.
+  - Drop the stop-hook contract. The merge guard already demands the review record, and a hook
+    that refuses to let a session stop collides with the stops this process wants, such as waiting
+    for Beth's word.
+  - Port horse-database's command reader and its tests as they are. They are written and proven,
+    and the merge guard needs them.
+  - **This reverses Beth's standing ruling D-03** ("no `guard-merge`"), and the report never said
+    so. D-55 ③ is her later ruling and it stands. The reversal now has to be written where D-03 is
+    cited: the protocol (§1, §5), the `/review` door, and the path list's header.
+  - The fence's own files (the hooks, the settings file, the CI file) are not on the sensitive
+    list. A routine PR could weaken them. _Beth ruled D-57: they join the list._
+- **④ Model routing: agree with who does what, simpler in how.**
+  - The routing matches the guides. Opus 5.5 is the default ("Most workloads start with Claude
+    Opus 5.5", "strongest on multistep work in a real repository"). Fable 5.2 is the "planner and
+    orchestrator".
+  - One misquote. "More bugs caught … and fewer false alarms" compares Opus 5.5 with the older
+    Opus 5, not with Fable. No guide says which model should review. Keeping Fable on sensitive
+    reviews is a judgment call, and a sound one: a different model from the builder makes different
+    mistakes.
+  - No effort column is needed. Opus's default effort is medium and Fable's is high, which is
+    exactly the routing.
+  - No model column is needed either. A door cannot fix the model for a whole session, but the
+    project's settings can make Opus the model every new session starts on. The start-of-session
+    brief then warns when the queue's row says "Lane: Fable" and the session is on something else.
+  - This is live today. Choosing Fable for this review saved it as the default, so the next
+    `/work-item` would run on Fable unless Beth switches back.
+- **⑤ Skills: agree.** The Vercel question is answered above. The three Prisma skills were not
+  checked here, so the brief has the building session read them first.
+- **⑥ Security and quality checks: disagree with the size.**
+  - **Switch on GitHub's own features first.** This repository is public, so secret scanning, push
+    protection and code scanning are free. All three are off. They need no code and no upkeep, and
+    they replace gitleaks. The report's "skip CodeQL, it is paid" was wrong for this repository.
+  - **Drop osv-scanner.** Dependabot's vulnerability alerts are already on and cover the same
+    ground.
+  - **Keep four:** the test-removal check (after a dry run), the docs-only fast path (nine of the
+    last twenty PRs here were notes only, each paying the 2.5-minute gate), pinned Actions, and
+    Dependabot's cool-down and grouping. Six Dependabot PRs are also sitting open, three of them
+    red and some since May. They should be closed or folded into the monthly maintenance item.
+  - **Keep one, later:** a Playwright smoke test of the deployed preview. It is the one thing the
+    gate cannot see. It should run in WebKit, because Beth uses Safari.
+  - **Run once, in the codebase review, rather than forever:** knip, jscpd, and Stryker on the two
+    calculators. Their findings become fix items. A standing check is worth adding only where one
+    of them finds something that keeps coming back.
+  - **Drop:** dependency-cruiser (Next.js already fails the build when browser code imports server
+    code), Semgrep, Lighthouse, and vitest-axe as a workflow item. Accessibility assertions belong
+    in the design-track rebuilds. Security headers are app work, and the codebase review should
+    raise them.
+- **⑦ Data safety: agree, and move it up.** Since R-2, every merge runs database migrations on
+  production with no human in between. A bad migration is the realistic way to lose data, and
+  nobody knows today how far back the database can be restored.
+- **⑧ Tidy what loads: agree, with smaller expectations** (correction 2) and two traps. The
+  project-level switch for account connectors is all-or-nothing, and it would switch off the Claude
+  Docs connector that puts reports like this one in front of Beth. Single connectors are switched
+  off in a user-level file instead. Account skills can only be switched off from a file that is
+  not committed.
+- **⑨ Order of work: change it.** Data safety second. The review recommended resuming features
+  after W-2, with W-3 before F-17, the next sensitive item. _Beth ruled D-56 instead: every
+  workflow item, then the codebase review, before any more app work._
+
+### What the report did not cover
+
+- **Whether the work succeeded.** No item had a number to hit. The briefs now carry one each: bytes
+  loaded at every start, bytes of mandatory reading, and Beth's own "% full" reading before and
+  after.
+- **The rewrite's risk (W-4).** CLAUDE.md, the rules and the protocol carry about fifty of Beth's
+  rulings. A restyle can quietly change what one of them says. The brief requires every ruling
+  number cited before to be cited after, or listed as removed with Beth's word.
+- **Record-keeping PRs.** Nearly half of recent PRs only record something. TopLineSim's retro
+  found the same and cut it. "One line per item, the story in the PR" (W-2) should let a record
+  ride on the next real PR.
+- **What Beth sees at a preview.** Nothing in the report improves the step where she checks a
+  screen. W-4 adds a fixed shape for the preview note: where to click, what to look for, and a
+  check at phone width in Safari.
+- **The repository is public.** The work log, the rulings and the sensitive-path list are readable
+  by anyone. That is the reason the free GitHub features above are available, and a free GitHub
+  account can only protect `main` on a public repository. Nothing needs changing, but it was
+  written down nowhere.
+- **The design track.** Beth's third requirement from August, the design overhaul, still has no
+  canon. Stage W should stay small so it does not push that further out.
+
+### Not checked
+
+The Prisma skills and the other skill repositories in §5. The security reference lists in §6. The
+count of "seventeen rules, four enforced". What Impeccable's hooks add, to the byte. PR comments,
+for the review count.
+
+### Beth's rulings on this review
+
+- **D-56, order:** "I'd like to do ALL these changes and tweaks before beginning more work on the
+  app please." Data safety moves to second.
+- **D-57, the review fence:** the simpler fence, with its own files on the sensitive list.
+- **D-58, checks:** the shorter list.
+- **D-59, simplifications:** Opus as the project's starting model with Fable marked only where
+  needed, and the look-back as a step of `/cleanup`.
