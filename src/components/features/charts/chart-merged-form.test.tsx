@@ -8,6 +8,8 @@ import {
   createMockDesigner,
   createMockGenre,
   createMockChartWithRelations,
+  createMockThread,
+  createMockThreadLine,
 } from "@/__tests__/mocks";
 import { DRAFT_KEY } from "./use-draft-persistence";
 
@@ -1144,6 +1146,27 @@ describe("ChartMergedForm", () => {
   // --- createFn field name tests (GAP 7) ---
 
   describe("createFn field mapping", () => {
+    it("createFn for THREAD hands back a thread with no published colour as null, never black", async () => {
+      const { createThread: mockCreateThreadFn } = await import("@/lib/actions/supply-actions");
+      vi.mocked(mockCreateThreadFn).mockResolvedValue({
+        success: true as const,
+        thread: {
+          ...createMockThread({ id: "new-k", hexColor: null, colorFamily: null }),
+          line: createMockThreadLine(),
+        },
+      });
+      const { buildCreateFn } = await import("./chart-merged-form");
+
+      const result = await buildCreateFn()("THREAD", {
+        name: "Gold",
+        code: "002",
+        brandId: "brand-1",
+        colorFamily: "YELLOW",
+      });
+
+      expect(result.hexColor).toBeNull();
+    });
+
     it("createFn for THREAD passes colorName, colorCode, hexColor, colorFamily, and brandId to createThread", async () => {
       const { createThread: mockCreateThreadFn } = await import("@/lib/actions/supply-actions");
       const mockCreateThread = vi.mocked(mockCreateThreadFn);
@@ -1157,6 +1180,8 @@ describe("ChartMergedForm", () => {
           colorFamily: "PURPLE",
           brandId: "brand-1",
           lineId: "line-1",
+          discontinued: false,
+          substituteNote: null,
           createdAt: new Date(),
           updatedAt: new Date(),
           line: {
@@ -1205,6 +1230,8 @@ describe("ChartMergedForm", () => {
           colorFamily: "PURPLE",
           brandId: "brand-custom",
           lineId: "line-custom",
+          discontinued: false,
+          substituteNote: null,
           createdAt: new Date(),
           updatedAt: new Date(),
           line: {
@@ -1242,6 +1269,7 @@ describe("ChartMergedForm", () => {
           hexColor: DEFAULT_SUPPLY_HEX,
           colorFamily: "RED",
           brandId: "brand-2",
+          line: null,
           createdAt: new Date(),
           updatedAt: new Date(),
         },

@@ -6,12 +6,17 @@
  * The URL checked here is the one every Prisma command below uses: `prisma.config.ts`'s datasource,
  * imported rather than re-read from the environment, so the check and the migration cannot
  * disagree. The decisions live in `deployMigrations`, where they are tested; this file is I/O.
+ *
+ * Once the migrations are in, the catalogue loader applies the shipped fixtures to the same
+ * database (`prisma/catalogues/`). It only ever logs: a catalogue it cannot place never fails the
+ * build, so the exit code stays the migrations' own.
  */
 import { spawnSync } from "node:child_process";
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { Client } from "pg";
 import prismaConfig from "../prisma.config";
+import { applyCataloguesToNeon } from "./catalogues/neon";
 import {
   deployMigrations,
   readDeployTarget,
@@ -67,7 +72,15 @@ async function main(): Promise<number> {
   const folder = readdirSync(join(process.cwd(), "prisma/migrations"), { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name);
-  return deployMigrations(folder, { readState: () => readState(directUrl!), prisma, log });
+  const code = await deployMigrations(folder, {
+    readState: () => readState(directUrl!),
+    prisma,
+    log,
+  });
+  if (code !== 0) return code;
+
+  await applyCataloguesToNeon(directUrl!, join(process.cwd(), "prisma/fixtures"), console.log);
+  return 0;
 }
 
 main().then(

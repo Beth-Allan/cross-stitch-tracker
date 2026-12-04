@@ -11,10 +11,10 @@ interface TableItem {
   colorCode?: string;
   productCode?: string;
   colorName: string;
-  hexColor: string;
+  hexColor: string | null;
   brand: { name: string };
   description?: string;
-  colorFamily?: string;
+  colorFamily?: string | null;
 }
 
 interface ColumnConfig {

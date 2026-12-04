@@ -287,6 +287,8 @@ export function createMockThread(overrides?: Partial<Thread>): Thread {
     colorName: "Black",
     hexColor: "#000000",
     colorFamily: "BLACK",
+    discontinued: false,
+    substituteNote: null,
     createdAt: new Date(),
     updatedAt: new Date(),
     ...overrides,
@@ -301,6 +303,7 @@ export function createMockBead(overrides?: Partial<Bead>): Bead {
     colorName: "Red",
     hexColor: "#FF0000",
     colorFamily: "RED",
+    line: null,
     createdAt: new Date(),
     updatedAt: new Date(),
     ...overrides,
@@ -732,6 +735,7 @@ export function createMockPrisma() {
     },
     thread: {
       create: vi.fn(),
+      createMany: vi.fn(),
       findMany: vi.fn(),
       findUnique: vi.fn(),
       update: vi.fn(),
@@ -740,6 +744,7 @@ export function createMockPrisma() {
     },
     bead: {
       create: vi.fn(),
+      createMany: vi.fn(),
       findMany: vi.fn(),
       findUnique: vi.fn(),
       update: vi.fn(),

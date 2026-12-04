@@ -27,7 +27,8 @@ import {
 } from "@/lib/actions/supply-actions";
 import { ColorSwatch } from "./color-swatch";
 import type { SupplyBrand, ColorFamily } from "@/generated/prisma/client";
-import { COLOR_FAMILIES, COLOR_FAMILY_LABELS } from "@/types/supply";
+import { COLOR_FAMILIES, COLOR_FAMILY_LABELS, UNCLASSIFIED_LABEL } from "@/types/supply";
+import { optionFrom } from "@/lib/utils/select-option";
 import type { SupplyType } from "@/types/supply";
 
 /* ─── Types ─────────────────────────────────────────────────────────────────── */
@@ -44,8 +45,8 @@ interface ThreadInitialData {
   brandId: string;
   colorCode: string;
   colorName: string;
-  hexColor: string;
-  colorFamily: string;
+  hexColor: string | null;
+  colorFamily: ColorFamily | null;
 }
 
 interface BeadInitialData {
@@ -53,8 +54,8 @@ interface BeadInitialData {
   brandId: string;
   productCode: string;
   colorName: string;
-  hexColor: string;
-  colorFamily: string;
+  hexColor: string | null;
+  colorFamily: ColorFamily | null;
 }
 
 interface SpecialtyInitialData {
@@ -117,9 +118,11 @@ export function SupplyFormModal({
   const [brandId, setBrandId] = useState(initialData?.brandId ?? brands[0]?.id ?? "");
   const [code, setCode] = useState(initCode);
   const [colorName, setColorName] = useState(initialData?.colorName ?? "");
-  const [hexColor, setHexColor] = useState(initialData?.hexColor ?? "#666666");
-  const [colorFamily, setColorFamily] = useState<ColorFamily>(
-    initialData && "colorFamily" in initialData ? (initialData.colorFamily as ColorFamily) : "GRAY",
+  // A new supply starts from a grey to adjust. A saved one with no published colour starts blank
+  // and stays colourless unless Beth picks one: a fallback here would save a stand-in swatch.
+  const [hexColor, setHexColor] = useState(initialData ? (initialData.hexColor ?? "") : "#666666");
+  const [colorFamily, setColorFamily] = useState<ColorFamily | "">(
+    initialData ? ("colorFamily" in initialData ? (initialData.colorFamily ?? "") : "") : "GRAY",
   );
   const [description, setDescription] = useState(
     initialData && "description" in initialData ? (initialData.description ?? "") : "",
@@ -162,7 +165,8 @@ export function SupplyFormModal({
       newErrors.code =
         supplyType === "thread" ? "Color code is required" : "Product code is required";
     if (!colorName.trim()) newErrors.colorName = "Color name is required";
-    if (!/^#[0-9A-Fa-f]{6}$/.test(hexColor)) {
+    const colourRequired = supplyType === "specialty";
+    if ((colourRequired || hexColor.trim() !== "") && !/^#[0-9A-Fa-f]{6}$/.test(hexColor.trim())) {
       newErrors.hexColor = "Must be a valid hex color (e.g., #FF5733)";
     }
 
@@ -252,7 +256,7 @@ export function SupplyFormModal({
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="bg-muted/50 flex items-center gap-4 rounded-lg p-3">
-            <ColorSwatch hexColor={hexColor} size="lg" />
+            <ColorSwatch hexColor={hexColor.trim() === "" ? null : hexColor} size="lg" />
             <div>
               <p className="text-foreground text-sm font-medium">
                 {code || "Code"} &mdash; {colorName || "Color Name"}
@@ -313,7 +317,7 @@ export function SupplyFormModal({
             <FormField
               label="Hex Color"
               htmlFor="supply-hex-color"
-              required
+              required={supplyType === "specialty"}
               error={errors.hexColor}
             >
               <div className="flex items-center gap-2">
@@ -340,9 +344,10 @@ export function SupplyFormModal({
                   id="supply-color-family"
                   aria-label="Color Family"
                   value={colorFamily}
-                  onChange={(e) => setColorFamily(e.target.value as ColorFamily)}
+                  onChange={(e) => setColorFamily(optionFrom(COLOR_FAMILIES, e.target.value) ?? "")}
                   className="border-input bg-background ring-offset-background focus-visible:ring-ring w-full rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
                 >
+                  <option value="">{UNCLASSIFIED_LABEL}</option>
                   {COLOR_FAMILIES.map((f) => (
                     <option key={f} value={f}>
                       {COLOR_FAMILY_LABELS[f]}

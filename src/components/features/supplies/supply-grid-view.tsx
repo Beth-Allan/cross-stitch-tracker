@@ -10,7 +10,7 @@ interface GridItem {
   colorCode?: string;
   productCode?: string;
   colorName: string;
-  hexColor: string;
+  hexColor: string | null;
   brand: { name: string };
 }
 

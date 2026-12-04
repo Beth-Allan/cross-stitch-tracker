@@ -209,6 +209,59 @@ describe("SupplyCatalog", () => {
     expect(screen.getByText("No threads in your catalog")).toBeInTheDocument();
   });
 
+  describe("a thread with no published colour", () => {
+    const colourless: ThreadWithBrand = {
+      ...createMockThread({
+        id: "t4",
+        colorCode: "002",
+        colorName: "Gold",
+        hexColor: null,
+        colorFamily: null,
+        brandId: "brand-dmc",
+      }),
+      brand: dmcBrand,
+      line: createMockThreadLine({ brandId: "brand-dmc" }),
+    };
+
+    function renderWithColourless() {
+      render(
+        <SupplyCatalog
+          threads={[...mockThreads, colourless]}
+          beads={mockBeads}
+          specialtyItems={mockSpecialty}
+          brands={brands}
+        />,
+      );
+    }
+
+    it("shows the empty swatch", () => {
+      renderWithColourless();
+
+      expect(screen.getByRole("img", { name: "No published colour" })).toBeInTheDocument();
+    });
+
+    it("is what the Unclassified choice of the colour family filter shows, and only it", async () => {
+      const user = userEvent.setup();
+      renderWithColourless();
+
+      await user.selectOptions(screen.getByLabelText("Filter by color family"), "Unclassified");
+
+      expect(screen.getByText("002")).toBeInTheDocument();
+      expect(screen.queryByText("310")).not.toBeInTheDocument();
+      expect(screen.queryByText("321")).not.toBeInTheDocument();
+    });
+
+    it("is left out by a named colour family", async () => {
+      const user = userEvent.setup();
+      renderWithColourless();
+
+      await user.selectOptions(screen.getByLabelText("Filter by color family"), "Black");
+
+      expect(screen.getByText("310")).toBeInTheDocument();
+      expect(screen.queryByText("002")).not.toBeInTheDocument();
+    });
+  });
+
   describe("SSR hydration safety", () => {
     it("does not read localStorage during state initialization", () => {
       localStorage.setItem("supply-view-threads", "table");

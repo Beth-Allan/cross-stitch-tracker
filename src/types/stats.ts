@@ -191,7 +191,7 @@ export interface ThreadInsight {
   brandName: string;
   colorCode: string;
   colorName: string;
-  hexColor: string;
+  hexColor: string | null;
   projectCount: number;
   totalStitches: number;
 }

@@ -48,6 +48,18 @@ describe("ShoppingListTab", () => {
     expect(screen.getByText("2 skeins")).toBeInTheDocument();
   });
 
+  it("keeps the swatch for a colour with no published value, so the row shows its empty state", () => {
+    render(
+      <ShoppingListTab
+        threads={[createNeed({ hexColor: null })]}
+        beads={[]}
+        specialty={[]}
+        fabrics={[]}
+      />,
+    );
+    expect(screen.getByTestId("swatch")).toBeInTheDocument();
+  });
+
   describe("a thread line whose need is unknown (THR-011)", () => {
     it("is on the list, with Unknown as its quantity", () => {
       render(<ShoppingListTab threads={[unknownLine]} beads={[]} specialty={[]} fabrics={[]} />);

@@ -337,6 +337,35 @@ describe("use-draft-persistence", () => {
       expect(result!.calcParams.fabricCount).toBe(16);
     });
 
+    it("restores a row whose colour has no published value", async () => {
+      const { loadDraftV2 } = await import("./use-draft-persistence");
+      const supplies = [
+        {
+          id: "row-1",
+          supplyId: "t1",
+          type: "THREAD",
+          code: "002",
+          name: "Gold",
+          brandName: "Kreinik",
+          hexColor: null,
+          stitchCount: 500,
+          need: 1,
+          have: 0,
+          isNeedOverridden: false,
+        },
+      ];
+      const calcParams = { fabricCount: 16, strandCount: 2, overCount: 1, wastePercent: 20 };
+      localStorage.setItem(
+        DRAFT_KEY,
+        JSON.stringify({ version: 2, form: createDraftValues(), supplies, calcParams }),
+      );
+
+      const result = loadDraftV2(createDefaultValues(), ["designer-1"], ["storage-1"], ["app-1"]);
+
+      expect(result!.supplies).toHaveLength(1);
+      expect(result!.supplies[0].hexColor).toBeNull();
+    });
+
     it("restores a thread whose need is unknown, with its line, and reads a row saved before rows carried a line as line unknown", async () => {
       const { loadDraftV2 } = await import("./use-draft-persistence");
       const row = {

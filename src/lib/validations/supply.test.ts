@@ -185,3 +185,34 @@ describe("createAndAddThreadSchema color family", () => {
     expect(messageFor("PURPLISH")).not.toBe("Color family is required");
   });
 });
+
+describe("a colour with no published value", () => {
+  const thread = { brandId: "b1", colorCode: "002", colorName: "Gold" };
+  const bead = { brandId: "b2", productCode: "00123", colorName: "Cream" };
+
+  it("is a thread with a null colour and family", () => {
+    const parsed = threadSchema.parse({ ...thread, hexColor: null, colorFamily: null });
+    expect(parsed).toMatchObject({ hexColor: null, colorFamily: null });
+  });
+
+  it("is a bead with a null colour and family", () => {
+    const parsed = beadSchema.parse({ ...bead, hexColor: null, colorFamily: null });
+    expect(parsed).toMatchObject({ hexColor: null, colorFamily: null });
+  });
+
+  it("is what a blank colour box and a blank family choice save as", () => {
+    const parsed = threadSchema.parse({ ...thread, hexColor: "  ", colorFamily: "" });
+    expect(parsed).toMatchObject({ hexColor: null, colorFamily: null });
+  });
+
+  it("still refuses a malformed colour", () => {
+    expect(threadSchema.safeParse({ ...thread, hexColor: "gold", colorFamily: null }).success).toBe(
+      false,
+    );
+  });
+
+  it("still requires the keys, so a caller cannot drop a colour by leaving it out", () => {
+    expect(threadSchema.safeParse(thread).success).toBe(false);
+    expect(beadSchema.safeParse(bead).success).toBe(false);
+  });
+});

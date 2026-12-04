@@ -23,6 +23,12 @@
 ^prisma\.config\.ts$
 ^prisma/migrate-deploy\.ts$
 ^src/lib/utils/migration-baseline\.ts$
+# The catalogue loader (item C-1; Beth's ruling D-52, 2026-12-03): the deploy step
+# runs it after migrate deploy, and it inserts shipped catalogue rows into the
+# database of every environment on every build. Gated by directory. The fixtures it
+# reads (prisma/fixtures/) are data and deliberately NOT gated, so a catalogue item
+# that only adds a fixture merges on Beth's word after a preview.
+^prisma/catalogues/
 
 # Auth, session, and rate limiting — the mechanisms AND the routes that apply them.
 # The route group and the API segment are gated as directories, per the lesson above:

@@ -58,6 +58,23 @@ describe("SupplyOverview", () => {
     expect(screen.getByText("DMC 310")).toBeInTheDocument();
   });
 
+  it("shows the empty swatch for a colour with no published value", () => {
+    render(
+      <SupplyOverview
+        threads={[createMockSupplyNeed({ brandName: "Kreinik", code: "002", hexColor: null })]}
+        beads={[]}
+        specialty={[]}
+        fabrics={[]}
+        onUpdateAcquired={vi.fn()}
+        pendingIds={new Set()}
+        failedIds={new Set()}
+        supplySearchQuery=""
+        onSupplySearchChange={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole("img", { name: "No published colour" })).toBeInTheDocument();
+  });
+
   it("shows pending state only on targeted supply, not others", () => {
     const threads = [
       createMockSupplyNeed({ junctionId: "j-1", supplyId: "s-1", code: "310" }),

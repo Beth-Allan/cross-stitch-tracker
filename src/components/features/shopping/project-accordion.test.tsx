@@ -329,6 +329,42 @@ describe("ProjectAccordion", () => {
       expect(screen.getByText("DMC 310")).toBeInTheDocument();
     });
 
+    it("keeps the swatch for a colour with no published value", async () => {
+      const user = userEvent.setup();
+      const project = makeProject({ projectId: "p1", status: "IN_PROGRESS" });
+      render(
+        <ProjectAccordion
+          {...defaultProps}
+          projects={[project]}
+          imageUrls={{}}
+          selectedIds={new Set(["p1"])}
+          threads={[
+            {
+              junctionId: "jt1",
+              supplyId: "s1",
+              brandName: "Kreinik",
+              code: "002",
+              colorName: "Gold",
+              hexColor: null,
+              quantityRequired: 1,
+              quantityAcquired: 0,
+              unit: "spools",
+              projectId: "p1",
+              projectName: "Test Project",
+            },
+          ]}
+          totalCount={1}
+          visibleCount={1}
+          selectedCount={1}
+          visibleSelectedCount={1}
+        />,
+      );
+
+      await user.click(screen.getByRole("button", { name: /Expand Test Project supplies/ }));
+
+      expect(screen.getByTestId("swatch")).toBeInTheDocument();
+    });
+
     it("shows a thread line whose need is unknown as Unknown, still to buy", async () => {
       const user = userEvent.setup();
       const project = makeProject({ projectId: "p1", status: "KITTING", threadCount: 1 });

@@ -41,7 +41,8 @@ export interface SupplyRow {
   code: string; // colorCode or productCode
   name: string; // colorName
   brandName: string;
-  hexColor: string;
+  /** Null when the maker publishes no colour value: the swatch shows its empty state. */
+  hexColor: string | null;
   stitchCount: number; // only meaningful for threads
   /**
    * quantityRequired. Null only for a thread whose line has no known length, strand structure
@@ -65,7 +66,8 @@ export interface SupplySearchResult {
   name: string;
   brandName: string;
   brandId: string;
-  hexColor: string;
+  /** Null when the maker publishes no colour value: the swatch shows its empty state. */
+  hexColor: string | null;
   /** The thread's line, which the skein calculator reads; null for beads and specialty. */
   line: SkeinLine | null;
 }

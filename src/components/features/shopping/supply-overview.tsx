@@ -266,7 +266,7 @@ function AggregatedSupplyRow({
         isFulfilled ? "border-selected-border bg-selected" : "border-border bg-card",
       )}
     >
-      {supply.hexColor && <ColorSwatch hexColor={supply.hexColor} size="sm" />}
+      <ColorSwatch hexColor={supply.hexColor} size="sm" />
       <div className="min-w-0 flex-1">
         <span className="text-foreground text-sm font-semibold">
           {supply.brandName} {supply.code}

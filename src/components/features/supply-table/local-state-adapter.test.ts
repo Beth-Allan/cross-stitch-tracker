@@ -204,6 +204,20 @@ describe("LocalStateAdapter", () => {
     });
   });
 
+  describe("a colour with no published value", () => {
+    it("reaches the row as null, never a stand-in black", async () => {
+      const colourless = new LocalStateAdapter(
+        [makeSearchResult({ id: "k-002", type: "THREAD", code: "002", hexColor: null })],
+        [],
+        [],
+      );
+
+      await colourless.addThread("k-002", 100, 1);
+
+      expect(colourless.getRows()[0].hexColor).toBeNull();
+    });
+  });
+
   describe("createSupply", () => {
     it("creates a new supply and returns SupplySearchResult", async () => {
       const result = await adapter.createSupply("THREAD", {

@@ -26,6 +26,28 @@ const requiredColorFamily = z.enum(COLOR_FAMILIES, {
   error: (issue) => (typeof issue.input === "string" ? undefined : "Color family is required"),
 });
 
+const HEX_COLOR = /^#[0-9A-Fa-f]{6}$/;
+
+/**
+ * A thread's or bead's colour value, or null when its maker publishes none: such a row shows an
+ * empty swatch until Beth picks a colour by hand. A blank colour box is that null. The key is
+ * still required, so an update that leaves it out is an error rather than a colour wiped.
+ */
+const publishedColor = z
+  .string()
+  .trim()
+  .transform((value) => (value === "" ? null : value))
+  .nullable()
+  .refine((value) => value === null || HEX_COLOR.test(value), {
+    message: "Must be a valid hex color (e.g., #FF5733)",
+  });
+
+/** A colour family, or null — "Unclassified" — which is what the blank choice in a picker sends. */
+const optionalColorFamily = z
+  .enum(COLOR_FAMILIES)
+  .or(z.literal("").transform(() => null))
+  .nullable();
+
 export const supplyBrandSchema = z.object({
   name: z.string().trim().min(1, "Brand name is required").max(200, "Brand name too long"),
   website: optionalUrl(),
@@ -38,8 +60,8 @@ export const threadSchema = z.object({
   brandId: z.string().min(1, "Brand is required"),
   colorCode: z.string().trim().min(1, "Color code is required").max(50, ZOD3_WORDING.tooLong(50)),
   colorName: z.string().trim().min(1, "Color name is required").max(200, ZOD3_WORDING.tooLong(200)),
-  hexColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Must be a valid hex color (e.g., #FF5733)"),
-  colorFamily: z.enum(COLOR_FAMILIES),
+  hexColor: publishedColor,
+  colorFamily: optionalColorFamily,
 });
 
 export type ThreadInput = z.input<typeof threadSchema>;
@@ -52,8 +74,8 @@ export const beadSchema = z.object({
     .min(1, "Product code is required")
     .max(50, ZOD3_WORDING.tooLong(50)),
   colorName: z.string().trim().min(1, "Color name is required").max(200, ZOD3_WORDING.tooLong(200)),
-  hexColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Must be a valid hex color (e.g., #FF5733)"),
-  colorFamily: z.enum(COLOR_FAMILIES),
+  hexColor: publishedColor,
+  colorFamily: optionalColorFamily,
 });
 
 export type BeadInput = z.input<typeof beadSchema>;
