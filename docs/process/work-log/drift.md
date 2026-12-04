@@ -61,6 +61,34 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-04 · D-55 · the workflow review's nine decisions: all adopted — ruled after the workflow review
+
+**What needed a ruling.** Beth paused before C-1a for a review of the machinery: sessions start
+about 20% full and most process rules rely on memory. The review
+(`docs/process/workflow-review-2026-12.md`) found that the eight path-scoped rules load every session
+(`globs:` is not a key Claude Code reads; `paths:` is), the log files are about half Prettier padding
+and mostly finished history, `/work-item` reads an estimated 50–100k tokens before code, and only
+four of about seventeen key rules are machine-checked. Sensitive-core review has nothing behind it:
+`review-gated-paths.txt` is read by no tool, and `settings.json` pre-allows `gh pr merge`.
+
+**Surfaced to Beth** as nine decisions, each recommended yes: ① the proposed shape (thin doors, one
+home per rule, machine-checked); ② slim the logs and cap the work log in CI (a gate change);
+③ unskippable review: fixed-model reviewer agents, a merge guard, a stop-hook contract, with a
+GitHub-side review only if the guard leaks; ④ model and effort routing (Opus 5.5 builds; Opus 5.5
+high review helpers; Fable 5.2 high for gated `/review`, planning, `/stage-review` and design;
+Sonnet 5.5 research; Haiku 5.5 lookups); ⑤ the official Prisma skills plus borrowed ideas, nothing
+else installed whole; ⑥ the security and quality checks, staged, each named in its item's brief;
+⑦ data safety (Neon window, nightly backup, quarterly restore drill); ⑧ switch off unrelated
+connectors and skills for this project, remove the dormant i-have-adhd plugin, measure Impeccable's
+hooks; ⑨ W-1 to W-3 before C-1a.
+
+**Her ruling: "I agree with your recommendations on all 9."** She also asked for a second
+perspective from Fable in a fresh session before the work starts.
+
+**What it changed.** The queue gains the Fable review session (which also writes Stage W's briefs),
+then W-1 to W-3, all ahead of C-1a. W-4 to W-7 and the codebase review are slotted with Beth by that
+session. Each gate change in ② and ⑥ is still named in its own item's brief, so Beth sees it there.
+
 ### 2026-12-04 · D-54 · a catalogue colour deleted in the app comes back at the next deploy — ruled during `/review C-1`
 
 **What needed a ruling.** A spec gap found at review. D-42's loader adds every missing fixture
