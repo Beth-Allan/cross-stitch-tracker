@@ -1483,7 +1483,7 @@ about 3 lost from each (THR-016) — which contradicts the 255, so F-19 follows 
 (D-44)._
 
 **Order (D-42 ②, D-43, D-44, D-51):** `/stitch-fact` → F-16a → `/review F-16a` → F-19 → `/review F-19`
-→ R-3 → `/plan-feature discontinued colours` → **C-1** → `/review C-1` → **C-1m** → **C-1b** →
+→ R-3 → `/plan-feature discontinued colours` → **C-1** → `/review C-1` → **C-1a** (D-53) → **C-1m** → **C-1b** →
 **C-1d** → `/plan-feature DMC's other threads` → **C-2** → **C-3** → F-16b. Kreinik colours are usable after C-1b merges. **P9b**
 (`/supplies` and the pickers load the whole catalogue — `getThreads()` unbounded, sorted and
 filtered in the browser) is not moved by this plan; each catalogue item checks the preview's load
@@ -1500,6 +1500,9 @@ passes ~2,000 rows).
   two columns and one new Kreinik line, so they join this item's migration, along with the marks on
   DMC colours that already exist. The mark's screens are **C-1m**, after this item's review, so this
   item stays one session.
+- **Split 2026-12-03 at the size check (D-53):** the sorter, the line in the label and the two stale
+  texts moved to **C-1a**, below. Their scope bullets stay here as written, for C-1a's brief to
+  cite. **The gate-list question below was answered "Gate the program" (D-52).**
 - **Opens with one question for Beth:** the loader's code is deploy-time code that writes
   production data on every build, so it belongs with D-38's gated deploy step — propose gating its
   directory (e.g. `^prisma/catalogues/`) **and not** `prisma/fixtures/`, so C-1b, C-1d, C-2 and C-3 stay
@@ -1635,6 +1638,26 @@ line "Very Fine #4 Braid" under brand "Kreinik"` — and the build goes on; the 
   the PR; Beth has seen the preview (the supplies pages unchanged; the swatch's empty state and the
   sorter's order on a throwaway row); gate green; stops at `built, awaiting review`; fresh
   `/review C-1`.
+
+### C-1a The line in the label and the natural sort — **ungated; UI-touching; preview before merge** (split from C-1 by D-53, 2026-12-03)
+
+- **Objective:** a thread of a several-line brand shows its line wherever it is named, and a bead
+  shows its `Bead.line`; suffixed codes (002HL, 002V) sort among the numbers instead of after them.
+  Lands after `/review C-1` merges and before C-1m and C-1b. C-1b's lines are told apart only by the
+  label (C-1 trap ⑥), and its suffixed codes need the sorter.
+- **Scope, exactly as C-1's brief wrote it:** C-1's three scope bullets **"The sorter."**, **"The
+  line in the label"** and **"The two stale texts"**, and their tests from C-1's test list (the
+  sorter; the label on each surface with a fixture thread of a two-line brand and a fixture bead
+  with a line). C-1 traps ⑥ (the picker's search returns one "002" per Kreinik line, so a unit
+  test proves the line is in the rendered text) and ⑨ apply. **Not** the stats page (backlog row
+  "The thread line on the stats page").
+- **Cited specs:** as C-1, plus C-1's schema as merged (`Bead.line`, nullable colours).
+  `.claude/rules/ui-design-reference.md`: a text change on existing surfaces, not a new screen.
+- **Done-when:** test-first, the sorter's new order is pinned and DMC's is unchanged (334 before
+  500 before 3761; Blanc and Ecru last); the line shows in a thread's label and a bead's label on
+  every surface C-1 listed, and DMC's labels are unchanged; the two stale texts are gone; Beth has
+  seen the preview (the sorter's order on a throwaway row; DMC's supplies pages unchanged); gate
+  green; merges on her word.
 
 ### C-1m The discontinued mark — **ungated (screens, one form, one schema); UI-touching; preview before merge**
 

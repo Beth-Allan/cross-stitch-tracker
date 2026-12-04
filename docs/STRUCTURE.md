@@ -23,11 +23,12 @@ cross-stitch-tracker/
 ├── docs/                      # Live docs — this directory, detailed below
 ├── prisma/
 │   ├── schema.prisma          # Database schema (source of truth)
-│   ├── seed.ts                # Database seeding script
-│   ├── migrate-deploy.ts      # Last step of every Vercel build — applies migrations (R-2)
+│   ├── seed.ts                # Fresh-database seed — brands no migration creates, then the loader
+│   ├── migrate-deploy.ts      # Last step of every Vercel build — migrations (R-2), then the loader (C-1)
+│   ├── catalogues/            # The catalogue loader — review-gated (D-52); see fixtures/README.md
 │   ├── check-migrations.ts    # Gate step — fails when the migrations do not build the schema (R-3)
 │   ├── check-migrations.config.ts # Its Prisma config — names only the throwaway database
-│   ├── fixtures/              # Seed fixture data
+│   ├── fixtures/              # Shipped catalogues, one self-describing file each — data, ungated
 │   └── migrations/            # Migration history — applied on deploy since R-2
 ├── product-plan/              # DesignOS source material (historical input)
 │   ├── sections/              # Component designs + screenshots per section

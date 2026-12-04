@@ -290,6 +290,12 @@ March reached Neon by an out-of-band `prisma db push`.
   against that environment's own `DIRECT_URL`. So a PR's preview build applies the migration to
   the Neon `preview` branch, and the merge's production build applies it to production. CI and the
   pre-push hook run plain `npm run build`, which never touches a database.
+- **Then the catalogues.** Once the migrations succeed, the same step runs the catalogue loader
+  (`prisma/catalogues/`, item C-1) against the same database: it inserts any row of a
+  `prisma/fixtures/` catalogue that is missing, and it never updates, deletes or fails the build
+  (`prisma/fixtures/README.md`). Its `[catalogue]` lines in the build log say what each fixture
+  added or why it was skipped. A first row with no colour value is a new state the outgoing code
+  must survive, so it ships one deploy **after** the code that can show it.
 - **Build first, then migrate.** A failed `next build` leaves the database alone. A migration still
   lands moments before Vercel switches traffic, so the outgoing code briefly runs against the new
   schema: every migration must be safe for the code it replaces — add before anything uses it,

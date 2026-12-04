@@ -94,6 +94,7 @@ mocks/module-mocks.ts MOCK_PATTERNS — documentation, not runtime
 mocks/index.ts        re-exports both
 mocks/factories.test.ts    self-test of the factories
 fixtures/dmc-threads.test.ts   validates prisma/fixtures/dmc-threads.json
+catalogues/*.test.ts           the catalogue loader and its fixture schema (prisma/catalogues/)
 ```
 
 **`setup.ts`** imports the jest-dom matchers and polyfills `ResizeObserver` and
@@ -104,9 +105,11 @@ the place to add theme/auth context when a test needs one. It re-exports everyth
 `@testing-library/react` and overrides `render`. Import from here, always.
 
 **`fixtures/`** is not infrastructure — it holds tests that assert on shipped _data_. Today that
-is the DMC thread catalogue (`prisma/fixtures/dmc-threads.json`): entry shape, and that known
-colour codes are present. Data files that seed the database belong under test here, not in a
-feature directory.
+is the DMC thread catalogue (`prisma/fixtures/dmc-threads.json`): that it passes the loader's own
+fixture schema, its brand block (name, type, line), known colour codes, and its seven discontinued
+marks. Every catalogue fixture added to `prisma/fixtures/` gets a test here, not in a feature
+directory. **`catalogues/`** tests the loader itself with the repo's Prisma mock: it lives in
+`prisma/catalogues/`, outside Vitest's `src/` include, so its tests sit here.
 
 ### Factories
 
