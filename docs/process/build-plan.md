@@ -2061,8 +2061,7 @@ bind them. Where a brief says "self-test", the test is the proof and it is writt
   puts reports in front of Beth, so do not use it. Single connectors are switched off per project
   in a user-level file the running session also writes to. Find the safe route first; if the only
   one is a panel Beth clicks, bring it to her as a decision with her screen shown first. ⑥
-  Account skills switch off only from a file that is not committed
-  (`.claude/settings.local.json`), and that switch is also all-or-nothing. Say what goes with it.
+  Account skills switch off only from a file that is not committed (`.claude/settings.local.json`), and that switch is also all-or-nothing. It would take the account's `docs` skill with it, which the Claude Docs connector expects to load first. Say what goes with it, and prefer a per-skill route if the docs give one.
   ⑦ The dormant plugin is enabled at user level and runs a start hook in every project. D-55 ⑧
   says remove it; that edit is outside this repository, so say exactly what was changed. ⑧
   **Impeccable: measure, then quiet.** Read `.impeccable/hook.cache.json` (edits seen, findings
@@ -2072,18 +2071,15 @@ bind them. Where a brief says "self-test", the test is the proof and it is writt
   repository settings, changed through `gh api`, not files. Code scanning's findings land in a
   tab Beth never opens; until W-2b's brief prints the open count, this session reports the first
   scan's result to her itself. Leave Dependabot's automatic security PRs off (W-5 owns Dependabot).
-  ⑩ `.claude/settings.json` joins the gated list only when W-3 merges, so this item is ungated.
-- **Gate changes:** one. **Push protection** refuses a push that contains a recognised secret
-  (D-58). Nothing in `npm run gate` changes. Review-gated paths touched: none.
-- **Done-when:** the eight rule files use `paths:` and the fresh-session proof in trap ① is quoted
-  in the PR · always-loaded instruction bytes (CLAUDE.md plus the unscoped rules) fall from
+  ⑩ `.claude/settings.json` joins the gated list only when W-3 merges, so this item is ungated. ⑪ **Most of this takes effect only in a new session**: rule loading, the model, the deny rule. The building session cannot see its own result. Prove what can be proved from inside (a headless `claude -p` run on the branch that reports its loaded rules and model, if that works here), and hand the rest on plainly: the queue's next row says its session opens by recording which rule files loaded, the model it started on, and Beth's "% full".
+- **Gate changes:** two, both D-58. **Push protection** refuses a push that contains a recognised secret. **Code scanning** adds a check to every PR; branch protection does not require it, so it cannot block a merge by itself, and a finding is handled like a review finding (fixed, ledgered, or dismissed with a reason) before the merge. Nothing in `npm run gate` changes. Review-gated paths touched: none.
+- **Done-when:** the eight rule files use `paths:`, with trap ①'s proof quoted in the PR or handed to the next session as trap ⑪ allows · always-loaded instruction bytes (CLAUDE.md plus the unscoped rules) fall from
   46.8 KB to about 25 KB, stated with the real number · `.claude/settings.json` names Opus 5.5 as
-  the model and denies reading the `.env` files, each shown working · the connectors, account
+  the model and denies reading the `.env` files, each shown working or handed on (trap ⑪) · the connectors, account
   skills and plugin decisions are carried out or brought to Beth, and the work log says which ·
   Impeccable's measured cost is written in the work log and the quiet setting is on · GitHub's API
   shows secret scanning, push protection and code scanning's default setup enabled, with the first
-  scan's findings reported to Beth · Beth's own "% full" reading at the start of a new session is
-  recorded before and after · CLAUDE.md and `WORKFLOW-REFERENCE.md` describe what changed.
+  scan's findings reported to Beth · Beth's own "% full" reading at the start of this session is recorded, and the next row is told to record the one after · CLAUDE.md and `WORKFLOW-REFERENCE.md` describe what changed.
 
 ### W-7 Data safety — **runs second (D-56); opens with one screenshot from Beth; treated as gated if it adds anything that holds a credential**
 
@@ -2107,10 +2103,8 @@ bind them. Where a brief says "self-test", the test is the proof and it is writt
   is public.** A database export must never be a workflow artifact or appear in a log, both of
   which the public can read. Storage is private and expiring. ⑤ **A backup nobody has restored is
   a hope.** The item ends with a restore drill: bring the newest copy back into something
-  throwaway, compare row counts table by table against a read-only read of production, and spot
-  check three charts by name with Beth. ⑥ The drill recurs quarterly: like M-1, the closing step
-  briefs and queues the next one. ⑦ Abandoned-upload expiry on R2 was item P8. Check what P8
-  built before proposing more. ⑧ Anything this item adds under `.github/workflows/`, or that
+  throwaway, compare row counts table by table, and spot check three charts by name with Beth. **A session never holds production's database key** (D-16, D-37), so the comparison is against the `preview` copy, reset from production by Beth the same day, read-only. ⑥ The drill recurs quarterly: like M-1, the closing step
+  briefs and queues the next one. ⑦ **Her files are not in the database.** Chart files and covers live in R2, and nothing Neon restores brings one back. Say what protects them today, and make "are the files covered too?" part of the decision in ②. Abandoned-upload expiry on R2 was item P8; check what P8 built before proposing more. ⑧ Anything this item adds under `.github/workflows/`, or that
   holds a credential, stops at `built, awaiting review` for a fresh `/review W-7`, whether or not
   W-3 has landed.
 - **Gate changes:** none to `npm run gate`. A scheduled job, if chosen, is new automation and is
@@ -2124,8 +2118,7 @@ bind them. Where a brief says "self-test", the test is the proof and it is writt
 ### W-2a Small logs — **ungated; notes only; merges on Beth's word**
 
 - **Objective:** end the reading cost. Today a `/work-item` session is told to read about 158 KB
-  of real text before its own brief (the open ledger 73 KB, the work-log front door 56 KB, the
-  protocol 29 KB), and the four log files hold 1.1 MB, about half of it table padding and most of
+  of real text before its own brief (the open ledger 73 KB, the work-log front door 56 KB, the protocol 29 KB; **these three are "the standing read"**, and the figure leaves out the brief and the documents it cites, about 90 KB more that this item does not change), and the four log files hold 1.1 MB, about half of it table padding and most of
   the rest finished history. After this item the front door is small, finished history sits where
   nothing is told to read it, and no instruction anywhere says "read it whole".
 - **Cited specs:** drift D-55 ② · the review report §1, §3 and the independent review
@@ -2157,9 +2150,7 @@ PR`); the story lives in the PR. A record that used to need its own notes-only P
   that never comes. ⑨ Size check: this is the largest mechanical move the repository has had. If
   it will not fit one session, split by file and say so before starting.
 - **Gate changes:** none. Review-gated paths touched: none.
-- **Done-when:** `docs/process/work-log.md` is 20 KB or less · the text a `/work-item` session is
-  told to read before its own brief falls from about 158 KB to 60 KB or less, stated with the real
-  number and the list of what was counted · no instruction in CLAUDE.md, the protocol, the rules
+- **Done-when:** `docs/process/work-log.md` is 20 KB or less · the standing read, as the objective defines it and measured in bytes of text with padding collapsed, falls from about 158 KB to 60 KB or less, stated with the real number · no instruction in CLAUDE.md, the protocol, the rules
   or the doors tells a session to read a log file whole (searched for, and the search quoted) ·
   the verbatim-move proof passes and is in the PR · the four files' sizes before and after are in
   the work log · every `D-` number that resolved before still resolves to its row.
@@ -2216,9 +2207,7 @@ PR`); the story lives in the PR. A record that used to need its own notes-only P
   merge guard on `gh pr merge`. It finds the PR's changed files. **Sensitive** (any file matches
   the list): refuse when this session opened the PR, and refuse when the PR carries no layer-3
   review record. **Other code:** refuse when the PR carries no layer-1 review record. **Notes
-  only:** pass. When it cannot tell what changed, it refuses. ③ A small hook that records, when
-  a session opens a PR, which session did. ④ One sensitive-path list, the file the guard reads.
-  ⑤ The fence's own files join that list: `.claude/hooks/`, `.claude/settings.json`,
+  only:** pass. When it cannot tell what changed, it refuses. ③ A record, written when a session opens a PR, of which session did. ④ The layer-3 review record itself: `/review` posts a fixed marker comment on the PR when it passes, which it does not do today. ⑤ One sensitive-path list, the file the guard reads. ⑥ The fence's own files join that list: `.claude/hooks/`, `.claude/settings.json`,
   `.github/workflows/`, `.husky/` (D-57).
 - **Cited specs:** drift D-55 ③, D-57, D-27 (two passes), **D-03, which this supersedes** ·
   protocol §1 (guard hook, merges), §5 (layers 1 and 3, the cores) · `.claude/hooks/guard-git.sh`,
@@ -2238,20 +2227,14 @@ PR`); the story lives in the PR. A record that used to need its own notes-only P
   reviewer land a trivial fix and still merge. Where no record exists (a PR opened before this
   item, or on another machine), the review-record test alone decides. ④ The record is local
   state. Keep it out of git and out of `.git/` (the harness refused writes there in
-  horse-database). ⑤ The review records are fixed marker lines the layers already write
-  ("Layer-1 review — …" in the PR, and `/review`'s pass comment). Choose the exact text once,
-  write it in protocol §5, and have the guard match that. ⑥ Dependabot's PRs carry no layer-1
+  horse-database). ⑤ The review records are fixed marker lines. Layer 1 already writes one in the PR ("Layer-1 review — …"). **Layer 3 writes none today**: on a pass `/review` merges and notes the work log. Choose both exact texts once, write them in protocol §5 and the `/review` door, and have the guard match them. The `/review W-3` session is the first to post the new one. ⑥ Dependabot's PRs carry no layer-1
   record until the maintenance session that reviews them adds one. That is the fence working.
-  ⑦ The merge command stays pre-approved in the settings file, so the guard is the only thing
-  between a session and production. Prove the refusal with a real attempt, not by reading the
-  docs. ⑧ **One list.** The guard reads `review-gated-paths.txt`, whose comments already carry
+  ⑦ **The guard must be live in the session that builds it, and proved live before it is trusted.** Claude Code reads its settings file when a session starts, so a hook added as a new settings entry does nothing until the next session, and the merge command is pre-approved: an attempt to merge with the guard not live is a real merge of unreviewed sensitive work to production. So everything here runs through the entry that is already registered (`guard-git.sh`, read from the working copy each time), including the note of who opened the PR. Before any real attempt, feed the guard the merge command by hand and read its refusal. ⑧ **One list.** The guard reads `review-gated-paths.txt`, whose comments already carry
   each family's reason and ruling. Protocol §5, CLAUDE.md's hard rule 3 and the `/review` door's
   description stop restating the list and point at it; two of the four copies had already fallen
-  behind. The `gate` and hook-running lines of `package.json` are reviewed as if gated, the way
-  `build:deploy` already is, because the file is too broad to gate whole. ⑨ **Record D-03's
+  behind. D-57 names four paths and no more. The `gate` line of `package.json` is the one part of the fence it leaves out; gating it is a further change for Beth, so raise it with her if it looks needed and do not add it unasked. ⑨ **Record D-03's
   reversal where D-03 is cited**: protocol §1 and §5, the `/review` door, the list's header. Each
-  says D-55 ③ and D-57 superseded it. `WORKFLOW-OVERHAUL-HANDOFF.md` §2 itself is not edited; it
-  is the record of what was ruled in August. ⑩ The guard's messages are read by a session and
+  says D-55 ③ and D-57 superseded it. `WORKFLOW-OVERHAUL-HANDOFF.md` §2 itself is not edited; it is the record of what was ruled in August. CLAUDE.md says those rulings bind, so its "Process authority" paragraph gains one line naming D-03 as superseded, or a session reading the two together still finds it in force. ⑩ The guard's messages are read by a session and
   relayed to Beth. Each says what was refused, why, and the one thing to do next. ⑪ The
   self-tests run inside `npm run gate` so CI and pre-push stay identical; CI's image has
   `python3`, and the guard already depends on it locally. ⑫ Size check: the port is a copy, but
@@ -2260,16 +2243,14 @@ PR`); the story lives in the PR. A record that used to need its own notes-only P
 - **Gate changes:** three, all ruled (D-55 ③, D-57). The merge guard, a new refusal. The guard
   self-tests, a new step in `npm run gate`. Four paths added to the review-gated list. Review-gated
   paths touched: after its own change, all of `.claude/hooks/` and `.claude/settings.json`.
-- **Done-when:** the building session's attempt to merge this item's own PR is refused by the new
-  guard, and the refusal is quoted in the PR · a throwaway notes-only PR merges untouched · a
-  throwaway code PR with no layer-1 record is refused, then merges once the record is there ·
+- **Done-when:** the guard, fed this item's own merge command by hand, refuses it and gives "this session opened the PR" as its reason; only then does the building session try the real merge, which is refused the same way, and both refusals are quoted in the PR · the self-tests, with GitHub's answers stubbed, show each branch of the guard: a notes-only PR passes, a code PR with no layer-1 record is refused and passes once the record is there, a sensitive PR is refused for its opener and for a missing layer-3 record, and an unknown answer refuses. **No throwaway PR is merged to prove any of this, and no review record is written for work nobody reviewed** ·
   `git -C . push` to main, a `+ref` force-push and a hook-bypass commit are each refused, and a
   commit whose message merely names those flags is not · the self-tests run in the gate and in
   CI · exactly one file holds the sensitive-path list, and the other three places point to it ·
   the four new paths are on it · protocol §1 and §5 and the `/review` door describe the fence, its
-  limit, and D-03's reversal · the item sits at `built, awaiting review`.
+  limit, and D-03's reversal, and `/review` posts its marker on a pass · the item sits at `built, awaiting review`.
 
-### W-4a One home per rule: CLAUDE.md, the rules, the doors — **stub; ungated; Beth's word on anything removed**
+### W-4a One home per rule: CLAUDE.md, the rules, the doors — **stub; Lane: Fable; ungated; Beth's word on anything removed**
 
 - **Objective:** each rule is written once, plainly, with its reason and its scope, and the copies
   become pointers. "Update the queue before you finish" is written in fifteen places today. Also
@@ -2291,7 +2272,7 @@ PR`); the story lives in the PR. A record that used to need its own notes-only P
   stated in more than one always-loaded place · the reviewer file exists and layer 1 uses it ·
   `/cleanup` carries the look-back.
 
-### W-4b One home per rule: the protocol — **stub; ungated; Beth's word on anything removed**
+### W-4b One home per rule: the protocol — **stub; Lane: Fable; ungated; Beth's word on anything removed**
 
 - **Objective:** the same treatment for `docs/process/session-protocol.md` (407 lines, 29 KB),
   after W-2 and W-3 have changed the sections they own, so it is rewritten once.
@@ -2304,7 +2285,7 @@ PR`); the story lives in the PR. A record that used to need its own notes-only P
   ruling (hard rule 2, by machine). ② A notes-only change skips the 2.5-minute gate, locally and
   in CI. Nine of the last twenty PRs were notes only. ③ Actions pinned to exact versions. ④
   Dependabot monthly, grouped, with a cool-down before a new release arrives. ⑤ The six open
-  Dependabot PRs (#45–#48, #68, #162; three failing, one already overtaken by M-2) closed or
+  Dependabot PRs (#45–#48, #68, #162; three failing, two already overtaken: #45 by M-2, #48 by the move to beta.32) closed or
   folded into M-4.
 - **Traps to carry into the full brief:** ① **Dry-run the test-removal check over the last
   hundred merged PRs before switching it on.** In horse-database it would have refused one PR in

@@ -383,8 +383,7 @@ the briefs it wrote are Stage W in `build-plan.md`._
    20 KB limit. Its drift file's "last ten rulings" rule is checked by nothing, and already holds
    eleven. Its archives are 233 KB and growing, which is fine, because nothing reads them.
 9. **"19 of the last 20 PRs were reviewed" could not be reproduced.** Eleven of the last twenty
-   merged PRs name the review in their description. Seven of the other nine are notes or settings
-   only and one was the gated C-1. PR comments were not checked.
+   merged PRs name the review in their description. Seven of the other nine are notes or settings only, one was the gated C-1, and one code PR (#153) does not name it there. PR comments were not checked.
 10. **CLAUDE.md is already 163 lines.** Claude Code's guidance is "under 200 lines". Its problem is
     repetition, not length.
 11. **The dormant ADHD plugin is not free.** It is enabled for every project and runs a start-up
@@ -440,7 +439,7 @@ the briefs it wrote are Stage W in `build-plan.md`._
   - **This reverses Beth's standing ruling D-03** ("no `guard-merge`"), and the report never said
     so. D-55 ③ is her later ruling and it stands. The reversal now has to be written where D-03 is
     cited: the protocol (§1, §5), the `/review` door, and the path list's header.
-  - The fence's own files (the hooks, the settings file, the CI file) are not on the sensitive
+  - The fence's own files (the hooks, the settings file, the CI file, the git hooks) are not on the sensitive
     list. A routine PR could weaken them. _Beth ruled D-57: they join the list._
 - **④ Model routing: agree with who does what, simpler in how.**
   - The routing matches the guides. Opus 5.5 is the default ("Most workloads start with Claude
@@ -471,8 +470,7 @@ the briefs it wrote are Stage W in `build-plan.md`._
     red and some since May. They should be closed or folded into the monthly maintenance item.
   - **Keep one, later:** a Playwright smoke test of the deployed preview. It is the one thing the
     gate cannot see. It should run in WebKit, because Beth uses Safari.
-  - **Run once, in the codebase review, rather than forever:** knip, jscpd, and Stryker on the two
-    calculators. Their findings become fix items. A standing check is worth adding only where one
+  - **Run once, in the codebase review, rather than forever:** knip (finds unused code), jscpd (finds copied code), and Stryker on the two calculators (it breaks the maths on purpose to see whether a test notices). Their findings become fix items. A standing check is worth adding only where one
     of them finds something that keeps coming back.
   - **Drop:** dependency-cruiser (Next.js already fails the build when browser code imports server
     code), Semgrep, Lighthouse, and vitest-axe as a workflow item. Accessibility assertions belong
