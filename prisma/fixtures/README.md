@@ -53,6 +53,10 @@ error. So is a code that appears twice in one line, or a line named twice.
   old name or colour. A fix is a small targeted migration, or Beth's own edit in the app. The same
   goes for a discontinued mark: a mark on an existing row is a migration's job, so a colour Beth
   has unticked is never re-marked on the next deploy.
+- **A catalogue colour deleted in the app comes back at the next deploy**, because to the loader it
+  is a missing row (Beth's ruling D-54, 2026-12-04). To remove one for good, take it out of its
+  fixture in a data PR too. A row Beth entered herself is never in a fixture, so it is never
+  affected.
 - **It never creates a brand or a line.** Those are made by migrations, `prisma/seed.ts`, or Beth
   in the app.
 - **It never fails a build.** A fixture it cannot place is **skipped**, with one log line giving

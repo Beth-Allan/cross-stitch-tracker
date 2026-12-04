@@ -61,6 +61,24 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-04 · D-54 · a catalogue colour deleted in the app comes back at the next deploy — ruled during `/review C-1`
+
+**What needed a ruling.** A spec gap found at review. D-42's loader adds every missing fixture
+row on every deploy, and `deleteThread` (like the bead delete) removes any row outright, so once C-1
+is live a catalogue colour Beth deletes is re-added by the next deploy. Before C-1 the seed ran
+only by hand, so a deletion stuck. Neither the brief nor the fixtures README said so. Nothing
+returns at C-1's own deploy: the `preview` copy of production read `0 added, 495 already present`.
+
+**Surfaced to Beth** as one question: it comes back and the README says so, a permanent removal
+being a fixture change (recommended); a deleted catalogue colour stays deleted (a remembered
+deletion, a schema change and its own gated item); or park it for `/cleanup`.
+
+**Her ruling: "Comes back; write it down (Recommended)".**
+
+**What it changed.** One rule in `prisma/fixtures/README.md` ("The loader's rules"), in C-1's PR.
+No code changed. A remembered deletion is the upgrade if it ever bites, in the same way a stable
+key is for renames (C-1 trap ⑤).
+
 ### 2026-12-03 · D-52 · the catalogue loader's folder joins the review-gated paths; the fixtures do not — ruled when `/work-item C-1` opened
 
 **What needed a ruling.** Raised 2026-10-25 by `/plan-feature thread catalogues`. Stage C's loader
