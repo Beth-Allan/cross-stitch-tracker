@@ -394,6 +394,95 @@ March reached Neon by an out-of-band `prisma db push`.
 - `pre-commit` — `npx lint-staged`
 - `pre-push` — `npm run gate`, the identical invocation CI runs
 
+## Backups and restore
+
+Item W-7, 2026-12-04; Beth's ruling D-60. **Restoring production is Beth's act in her Neon
+dashboard, from steps a session writes** (D-16), because no session is meant to hold production's
+database key (D-37 — but see the open drift row on shared passwords, below). Neon's own pages, read
+2026-12-04: `neon.com/docs/postgres/backup-restore/history-window`, `…/branch-restore`,
+`neon.com/docs/guides/backup-restore`.
+
+**What is in place** (from Beth's screenshots, 2026-12-04):
+
+- **Plan: Launch**, since 2026-12-04. It was Free, whose History window is at most 6 hours and
+  had no scheduled snapshots. Launch is billed by use with no minimum: compute $0.106/CU-hour,
+  storage $0.35/GB-month, history $0.20/GB-month, snapshots $0.09/GB-month (neon.com/pricing,
+  2026-12-04). The database is about 10 MB and a snapshot 41.54 MB, so nearly all of the bill is
+  compute, which scales to zero after 5 minutes idle.
+- **History window: 7 days** (Settings → Postgres → History window; "Applies to all branches"),
+  Launch's maximum. This is instant restore: any moment in the last 7 days.
+- **Daily snapshot of `production` at 07:00 UTC, kept 30 days** (production → Backup & Restore →
+  Edit schedule). Snapshots exist only for root branches, and `production` is the root.
+- **One manual snapshot, "production at 2026-12-05 00:48:16 UTC (manual)"**, the first drill's.
+  Manual snapshots never expire unless given a date.
+- **Compute autoscales 0.25 ↔ 8 CU** (seen 2026-12-04). One user rarely lifts it off the floor,
+  but on Launch a busy hour at the top is billed; capping the maximum at 2 CU is one setting if a
+  bill ever surprises.
+
+**What covers what:**
+
+| what went wrong                                    | covered by                                    |
+| -------------------------------------------------- | --------------------------------------------- |
+| bad data or a bad migration, noticed within 7 days | instant restore to the moment before          |
+| the same, noticed within 30 days                   | the newest daily snapshot from before it      |
+| noticed after 30 days                              | nothing, unless a manual snapshot predates it |
+| chart files, covers, session photos in R2          | **nothing restores a deleted object**         |
+| the `preview` branch                               | not a backup: every reset copies production   |
+
+R2 is built for eleven nines of durability, which is about hardware; Cloudflare's own page says it
+"does not prevent intentional or accidental deletion of data." Deleting a chart removes its objects
+on purpose (P8, above), and R2 shows no versioning, so a chart brought back by a database restore
+comes back without its pictures and PDFs. Beth keeps her own copies of the chart PDFs mostly
+elsewhere, so this waits (D-60; `backlog.md`, Deferred hardening).
+
+**How to restore production — the order matters:**
+
+1. **Stop merging.** Note when the damage happened; for a migration, that is the merge's
+   production deploy time in Vercel.
+2. **Look before touching production.** Bring the candidate copy into a throwaway branch and
+   check it, exactly as the drill below does. For a snapshot: production → Backup & Restore → the
+   snapshot's **Restore ▾ → Multi-step restore**, whose box says "Your production branch will remain
+   unchanged" and creates `branch_from_snapshot_<time>`. Do not press "Migrate connections and
+   settings" there; that is the step that swaps it into production.
+3. **Settle the code before the data.** A restore rewinds `_prisma_migrations` with everything
+   else, so the next deploy applies every migration after the restore point again, including one
+   that did the damage. Whatever main will deploy next must be safe against the restored database
+   first. That is a stop-and-ask, and `prisma/migrations/` is review-gated; how the deploy runner
+   treats a migration that is recorded but no longer in the repository has not been rehearsed.
+4. **Beth restores production.** From a snapshot: the snapshot's **Restore ▾ → One-step restore**
+   on `production` ("The current branch will be restored to the snapshot state"; the branch name
+   and connection string stay, the branch ID changes, the old state is kept as `production
+(old)`). From history: production → Backup & Restore → **Restore from history → From history**,
+   pick the time, **Restore** (the old state is kept as `production_old_<time>`). **Never restore
+   production "From another branch"**: that makes it a child of that branch, and snapshots and
+   schedules stop working on it.
+5. **After.** `preview` cannot be reset from `production` for up to 24 hours after a snapshot
+   restore of its parent. Delete the kept old branch only once the restore is confirmed; Launch
+   includes 10 branches per project.
+
+**The restore drill** (quarterly; first run 2026-12-04, counts in the work log):
+
+1. Beth takes a manual snapshot of `production` (Backup & Restore → **Create**) and resets
+   `preview` from its parent. Both now hold today's production data.
+2. The session counts every table on `preview`, read-only. There is no `psql` here: a CommonJS
+   script in the scratchpad uses the repo's own `pg`, run as `set -a; . ./.env.preview-db.local;
+set +a; NODE_PATH=$PWD/node_modules node <script>.cjs`, with everything inside `BEGIN READ
+ONLY` … `ROLLBACK`, and the URL never printed. It records `count(*)` for every table in
+   `information_schema.tables` (schema `public`), the newest finished `_prisma_migrations` row, and
+   three chart names.
+3. Beth runs **Multi-step restore** of the new snapshot and reads off the new branch's compute
+   name (Computes, `ep-…`), which is an address, not a secret.
+4. The session runs the same count against that host and diffs the two: the same URL with only
+   the first hostname label swapped for the new `ep-…`, refusing if the result is production's
+   endpoint (`ep-hidden-star…`). Identical is a pass.
+   Then Beth checks three charts by name in the app against what the restored copy holds.
+5. Beth deletes the `branch_from_snapshot_…` branch.
+
+**The drill reads the restored branch with the `preview` key.** A Neon branch is created "with the
+same Postgres roles and passwords as the parent branch", so a branch restored from production's
+snapshot accepts it, which the first drill showed. That same fact means the `preview` key very
+likely opens production too. It is an open drift row awaiting Beth's ruling, not settled here.
+
 ## Progressive Web App
 
 - Installable: `src/app/manifest.ts` serves the web manifest (standalone display, theme
