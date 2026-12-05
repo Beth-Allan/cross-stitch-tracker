@@ -379,7 +379,9 @@ March reached Neon by an out-of-band `prisma db push`.
     variable present, and no CI step reaches a real database
   - Steps: work out the change's scope (`scripts/change-scope.sh`) → `npm ci` → for a notes-only
     PR, `npm run gate:notes`; for anything else, the review fence's and the fast path's self-tests
-    as steps of their own, then `npm run gate`. Since P14 (2026-08-20) CI invokes the gate scripts
+    as steps of their own, then, on a pull request, the test-removal check (W-5c, D-71), then
+    `npm run gate`. The checkout fetches the whole history, which the check needs for the PR's
+    own commits. Since P14 (2026-08-20) CI invokes the gate scripts
     rather than re-listing their steps, so CI and the `pre-push` hook cannot drift apart; both are
     listed in `.claude/rules/quality-gates.md`, the one home of the gate. The
     workflow has no database service on purpose: `check:migrations` brings its own embedded

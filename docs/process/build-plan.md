@@ -1681,19 +1681,55 @@ contents: read`, both Actions pinned to a full commit SHA with a version comment
   `quality-gates.md`, `docs/INTEGRATIONS.md`, `docs/STACK.md` and the other docs that describe the
   pre-push hook say what it now does · `npm run gate` is green.
 
-### W-5c The test-removal check — **stub; gated (`.github/workflows/`); `/review W-5c` follows; gate change**
+### W-5c The test-removal check — **gated (`.github/workflows/`, and since D-71 the check's own files); `/review W-5c` follows; one gate change and a list change**
 
-- **Objective (D-58 ①):** CI refuses a deleted or skipped test unless the commit quotes Beth's
-  ruling (hard rule 2, by machine).
-- **Traps to carry into the full brief:** ① **Dry-run the check over the last hundred merged PRs
-  before switching it on.** In horse-database it would have refused one PR in nine, every one a
-  test retired by Beth's ruling, so a ruling number in the commit counts as approval there. It
-  cannot see a loosened assertion; that stays a reviewer's catch. ② Horse-database's
-  `scripts/check-test-removals.py` reads PHPUnit; this repo's tests are Vitest (`it`, `test`,
-  `describe`, `.skip`, `.todo`, `xit`), so the parse is rewritten, not copied. ③ If W-5b has
-  landed, the check can run in the heavy job: a notes-only PR touches no test file, so the fast
-  path never skips a deletion.
-- **Gate change:** one. The test-removal check (a new refusal). Named to Beth when the item opens.
+- **Objective (D-58 ①, D-71):** CI refuses a pull request that deletes, renames or skips a test
+  unless one of its commits carries a `Test-Removal-Approved:` trailer quoting Beth's ruling or her
+  dated words: hard rule 2, by machine. It cannot see a loosened assertion; that stays a
+  reviewer's catch, as does whether the quoted words are real.
+- **Cited specs:** drift D-58, D-62, D-66, D-70, D-71 · CLAUDE.md hard rule 2 ·
+  `.claude/rules/testing-requirements.md` · horse-database's `scripts/check-test-removals.py` and
+  its self-test (the model; its Vitest parse is a regex, rewritten here) · `git log`'s
+  `%(trailers:key=…,valueonly)` format and `git interpret-trailers`' rule that trailers live in a
+  message's last paragraph · `.claude/rules/quality-gates.md`.
+- **Traps:** ① **The dry run comes before the switch.** Horse-database's check over this
+  repository's last 100 merged changes would have refused 17 (D-71); the built check is run over
+  the same 100 and the count, with what each refusal was, goes in the PR. ② **The parse is the
+  TypeScript compiler's**, not a regex: comments vanish, so a commented-out test is a removal, and
+  `it.each(table)("name", …)`, `it.skipIf(c)(…)`, `test.concurrent` and an options object
+  (`{ skip: true }`) are read as calls rather than text. A literal `.each` table counts once per
+  row, so a row taken out is a removal (layer 1 found the gap). `typescript` is already a pinned dev
+  dependency. ③ **A name, not a place** (D-71): a test is matched by its own title across every
+  test file the change touches, so moving one to another file or `describe` passes, and a rename
+  is a removal. A removed common title such as "renders" that reappears in another touched file
+  reads as a move; that limit is written down, not engineered away. ④ **Skips counted:** `.skip`,
+  `.todo`, `.skipIf`, `.runIf`, `.only` (it switches the rest of its file off), `.fails`, `xit`,
+  `xtest`, `xdescribe`, a truthy `skip`/`todo`/`only`/`fails` option, and a `skip()` taken from the
+  test's own context, each counted against the test it skips, so moving a skip between two tests
+  of one file is a new skip. A test file counts only where Vitest runs it.
+  ⑤ **The approval must be a real trailer**: in the message's last paragraph, beside
+  `Co-Authored-By:`, or git does not read it; an empty one and one in the subject line do not
+  count. ⑥ **CI checks out the PR's merge commit with `fetch-depth: 2`**, which holds neither the
+  PR's earlier commits nor their trailers, so the checkout fetches the whole history (13 MB). ⑦
+  It runs on pull requests only, in the code path: a notes-only PR touches no test file (W-5b), and
+  main receives only merged PRs. The step calls the script directly, never through the ungated
+  `package.json` (D-62's reason). ⑧ It is not a step of `npm run gate`, whose CI run has no
+  `origin/main` to compare with; `npm run check:removals` runs it locally against `origin/main`.
+- **Gate change:** one, named to Beth as the item opened and ruled (D-71): the test-removal check
+  as a CI step. The review-gated list gains `scripts/check-test-removals.ts`,
+  `src/lib/utils/test-removals.ts` and its test (D-71), and the fence's self-test asserts them.
+- **Done-when:** `src/lib/utils/test-removals.ts` reads a Vitest file's test titles and skips
+  through the TypeScript compiler and decides refused, approved or clean for a change's files and
+  trailers, each rule of traps ② to ⑤ pinned in `test-removals.test.ts` (adding a test, a deleted
+  test, a deleted file, a renamed test, a moved test, a renamed file, a commented-out test, each
+  skip form, a non-test file, an approval trailer, an empty trailer, the words in the subject, a
+  trailer beside `Co-Authored-By:`) · `scripts/check-test-removals.ts` exits 0, 1 or 2 (clean or
+  approved, refused, could not tell) and says what to do when it refuses · `ci.yml` fetches the
+  whole history and runs it on pull requests in the code path, before the gate · the dry run over
+  the last 100 merged changes is in the PR, with its count · the three files are on the
+  review-gated list and the fence's self-test asserts it · `quality-gates.md`,
+  `testing-requirements.md` (the one home of how to remove a test) and `docs/TESTING.md` say what
+  the check does and how to record an approval · `npm run gate` is green.
 
 ### W-6 A click-through test in Safari's engine — **stub; gated once W-3 has merged; touches login; `/review W-6` follows**
 

@@ -84,6 +84,12 @@
 # would switch the gate off for code.
 ^scripts/change-scope\.sh$
 ^scripts/test-change-scope\.sh$
+# The test-removal check (item W-5c; Beth's ruling D-71, 2026-12-05): a wrong
+# "nothing removed" lets a deleted or skipped test merge unseen (hard rule 2), so
+# the script, the logic it runs and that logic's test are gated like the scope
+# scripts above.
+^scripts/check-test-removals\.ts$
+^src/lib/utils/test-removals(\.test)?\.ts$
 
 # RULED by Beth (2026-08-17, /cleanup; drift.md Ruled): the revalidateTag("stats")
 # caller files (chart-actions.ts, supply-actions.ts, session-actions.ts) are NOT

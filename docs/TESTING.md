@@ -2,7 +2,7 @@
 
 **Policy lives elsewhere.** `.claude/rules/testing-requirements.md` carries hard rule 2 and its
 teeth — the failing test comes first, always; never weaken, skip, or delete a test to get green;
-test removals need Beth's approval on the record; import from `@/__tests__/test-utils`, never
+test removals need Beth's approval on the record, which CI checks (the test-removal check); import from `@/__tests__/test-utils`, never
 `@testing-library/react`. It loads into every session. **This file is the mechanical map** — what
 exists, where, and how to write a test that matches the ones already here.
 

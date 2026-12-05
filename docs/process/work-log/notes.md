@@ -15,6 +15,17 @@ write yours with a clear "this is done when…" so a later session can tell.
 
 ---
 
+## A test that names the `docs` folder makes every doc code — any session writing a test · W-5b, W-5c
+
+Found the hard way at W-5c (2026-12-05). `scripts/change-scope.sh` counts a doc under `docs/` as
+read by a test when any tracked test file, outside a comment, names the `docs` folder as a quoted
+or relative path (`"docs/…"`, `'/docs'`). One example string, `isTestFile("docs/TESTING.md")`,
+turned every doc into code, and `check:scope` went red with five failures. **The gate passes before
+the commit and fails at pre-push**, because `git grep` reads tracked files only. Give a test that
+needs a doc-like path a neutral one (`notes/howto.md`), or have it read the file for real (it then
+belongs on the fast path's list). A test's file name as a bare string does the same to that one
+file. Never consumed: it holds as long as the fast path does.
+
 ## Editing `.claude/settings.json` — one ask to Beth, not a workaround
 
 **Tags:** settings.json · guard-git · permissions · hooks · auto mode · step 5
