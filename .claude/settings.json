@@ -1,6 +1,17 @@
 {
+  "model": "claude-opus-5-5",
   "permissions": {
-    "allow": ["Bash(GH_TOKEN=$(gh auth token --user adolwyn) gh pr merge:*)"]
+    "allow": [
+      "Bash(GH_TOKEN=$(gh auth token --user adolwyn) gh pr merge:*)"
+    ],
+    "deny": [
+      "Read(.env)",
+      "Read(.env.local)",
+      "Read(.env.*.local)",
+      "Read(.env.development)",
+      "Read(.env.production)",
+      "Read(.env.test)"
+    ]
   },
   "hooks": {
     "PreToolUse": [
@@ -29,6 +40,7 @@
   },
   "enabledPlugins": {
     "superpowers-laravel@superpowers-laravel-marketplace": false,
-    "hookify@claude-plugins-official": false
+    "hookify@claude-plugins-official": false,
+    "i-have-adhd@i-have-adhd": false
   }
 }

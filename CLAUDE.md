@@ -72,16 +72,21 @@ provenance tag says which. An undocumented constant is a **stop-and-ask, never a
   `GH_TOKEN=$(gh auth token --user adolwyn) gh ...`. Git push/pull via **`origin`** —
   `github-bethallan` is the SSH host alias inside origin's URL, not a remote name.
 - `.env.local`: bcrypt hashes must escape `$` as `\$`. Never commit `.env` files.
+- `.claude/settings.json` starts every session here on **Opus 5.5** (a **Lane: Fable** row
+  begins with `/model`) and **refuses Claude reading the `.env` files**; `.env.example` stays
+  readable. A script that opens one itself still works (the preview-reading recipe in `docs/process/work-log/notes.md`), so the key
+  is used without being seen: never print a variable it loads.
 - Prisma MCP tools (`Prisma-Studio`, `migrate-dev`, `migrate-status`) are available
   in-session — prefer them over the CLI when working interactively.
 
 ## Conventions
 
 `.claude/rules/` carries the detail and is loaded for you — do not re-derive what it already
-says. Four files have no `globs:` frontmatter and load every session (git workflow, quality
-gates, testing, comments); the other eight are scoped by their `globs:` to the paths they
-describe (Base UI, server/client split, component implementation, auth, forms, server actions,
-bleeding-edge libs, design reference). **Never rewrite a rule file without carrying its frontmatter over** — it is not
+says. Four files have no `paths:` frontmatter and load every session (git workflow, quality
+gates, testing, comments); the other eight load only when a file their `paths:` names is read or
+edited (Base UI, server/client split, component implementation, auth, forms, server actions,
+bleeding-edge libs, design reference). **`paths:` is the only key Claude Code reads from a rule** —
+any other key, `globs:` included, is silently ignored and the rule loads every session. **Never rewrite a rule file without carrying its frontmatter over** — it is not
 visible in the loaded copy. The always-true core:
 
 - Server Components by default — `"use client"` only for genuine interactivity.

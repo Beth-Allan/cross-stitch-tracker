@@ -1,5 +1,5 @@
 ---
-globs:
+paths:
   - "src/lib/auth*.ts"
   - "src/lib/actions/**/*.ts"
 ---

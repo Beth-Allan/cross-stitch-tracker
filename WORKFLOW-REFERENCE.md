@@ -13,6 +13,11 @@ Every session ends by telling you the one thing to type next. That running order
 work log, and `/progress` will read it back to you any time you have lost the thread. If you want
 a different order, say so — the queue is yours to reorder, in any session or at `/cleanup`.
 
+## Which Claude a session starts on
+
+Every new session here starts on **Opus 5.5** by itself. When the next row says **Lane: Fable**,
+type `/model` and pick Fable before the word — that is the only time you need it.
+
 ## Your words
 
 | Type this         | When                                                                                                                                                               |
