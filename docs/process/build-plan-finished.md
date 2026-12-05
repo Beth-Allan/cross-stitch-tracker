@@ -1,6 +1,6 @@
 # Build plan — finished briefs
 
-**History, not authority** (`docs/archive/README.md`). Moved verbatim from `docs/process/build-plan.md` at W-2a (2026-12-04); `build-plan.md` keeps a stub under each heading, so a search by heading text finds both. Briefs move here 30 days after their item finishes (protocol §4).
+**The record of what each finished item was asked to do** — moved verbatim from `docs/process/build-plan.md` at W-2a (2026-12-04), and from then on 30 days after an item finishes (protocol §4). `build-plan.md` keeps a stub under each heading, so a search by heading text finds both. Nothing tells a session to read this file whole; `/stage-review` reads the finished briefs of the stage it reviews here, as the spec it checks against, and a session tracing why something was built reads the one brief it needs.
 
 ### A-1 Whole-codebase quality + security audit
 

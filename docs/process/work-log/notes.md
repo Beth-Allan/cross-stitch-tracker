@@ -316,7 +316,7 @@ false`. Claude Docs, `docs`, `pdf`, `deep-research`, `skill-creator` and the bro
 
 ## Stage M — the two standing recurrences (moved from the work log's front door at W-2a, 2026-12-04)
 
-**Standing recurrence — the restore drill (quarterly; first run W-7, 2026-12-04; next due 2027-03-04 as M-D1, queue row 44).** It sits at the bottom of the queue because rows run in order, and **a date-driven row sinks**: M-4 went overdue that way. So every `/cleanup`, and every `/progress` from February 2027, names M-D1's date and moves the row up if the date is within a month. Its brief briefs and queues M-D2.
+**Standing recurrence — the restore drill (quarterly; first run W-7, 2026-12-04; next due 2027-03-04 as M-D1).** It sits at the bottom of the queue because rows run in order, and **a date-driven row sinks**: M-4 went overdue that way. So every `/cleanup`, and every `/progress` from February 2027, names M-D1's date and moves the row up if the date is within a month. Its brief briefs and queues M-D2.
 
 **Standing recurrence — dependency maintenance (~monthly; last run M-1, 2026-10-24; next due 2026-11-24 as M-4).** `npm audit` plus a
 dependency review, in **its own session, never as a side effect of other work** (protocol §9).

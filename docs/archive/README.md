@@ -16,7 +16,6 @@ Archived 2026-08-16 at workflow-overhaul step 5.
 | `superpowers/`                          | `docs/superpowers/`                       | two plan/spec pairs from the superpowers era (chart-form rebuild, code-quality infrastructure). Both shipped; the framework is not installed.                                        |
 | `tech-stack.md`                         | `docs/tech-stack.md`                      | the pre-build "recommended stack" research. It recommended things that were never installed (Zod 4, Serwist, dnd-kit, react-table, Radix). `docs/STACK.md` describes what is real.   |
 | `work-log-2026-12-04.md` | `docs/process/work-log.md` | the front door's old rules preamble, every stage table with its full notes, and the history section, as they stood before W-2a (2026-12-04) made the front door small. |
-| `build-plan-finished.md` | `docs/process/build-plan.md` | finished briefs, moved verbatim at W-2a and 30 days after each item finishes from now on (protocol §4); a stub keeps each heading in the build plan. |
 | `maintenance-ledger-resolved.md` | `docs/process/maintenance-ledger.md` | resolved ledger rows, moved verbatim at W-2a and the same session from now on (protocol §9). |
 | `workflow-overhaul-review-prompt.txt`   | `.review-prompt.txt` (untracked, repo root) | the brief Beth commissioned the overhaul's second review with. Its findings are `WORKFLOW-OVERHAUL-HANDOFF.md` §4b; the framing is worth keeping.                                    |
 

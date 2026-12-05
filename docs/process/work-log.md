@@ -30,10 +30,10 @@ where protocol §5 gates the item) → `accepted` (stage sealed after Beth's `/w
 - **Notes to future sessions** → `docs/process/work-log/notes.md`. Read only the notes whose `## ` header names your item or stage, **never the file whole**.
 - **Wishes and ideas** → `docs/process/work-log/backlog.md`. Read at `/cleanup`, `/tweak` and `/plan-feature`.
 - **Pre-existing warts** → `docs/process/maintenance-ledger.md`. A build session searches its Open list for the files its item touches; `/cleanup` is the one door that reads all of it (protocol §9).
-- **The plan** — briefs, objectives, traps, done-whens → `docs/process/build-plan.md`: **that file is the plan, this one is the state.**
-- **History** → `docs/archive/` (history, not authority): `work-log-2026-12-04.md` (every stage table with its full notes, before W-2a), `build-plan-finished.md`, `maintenance-ledger-resolved.md`; older history in `docs/process/work-log-archive.md` and git.
+- **The plan** — briefs, objectives, traps, done-whens → `docs/process/build-plan.md`: **that file is the plan, this one is the state.** Finished briefs → `docs/process/build-plan-finished.md`, the spec `/stage-review` checks against.
+- **History** → `docs/archive/` (history, not authority): `work-log-2026-12-04.md` (every stage table with its full notes, before W-2a), `maintenance-ledger-resolved.md`; older history in `docs/process/work-log-archive.md` and git.
 
-**Archive by date** (protocol §4): a finished item's line (`built`, `reviewed`, `done`, `accepted`) stays here 30 days after its date. The first session that ends after that moves the line, verbatim, to the foot of the current month's journal, and moves the item's brief to `docs/archive/build-plan-finished.md`, leaving its heading as a stub. A stage whose items have all left keeps one line. A handoff note (protocol §9) sits beside its item's line until the resuming session finishes, then moves to the journal.
+**Archive by date** (protocol §4): a finished item's line (`built`, `reviewed`, `done`, `accepted`) stays here 30 days after its date (`built, awaiting review`, `in progress` and `blocked` never leave by date). The first session that ends after that moves the line, verbatim, to the foot of the current month's journal, and moves the item's brief to `docs/process/build-plan-finished.md`, leaving its heading as a stub. A stage whose items have all left keeps one line. A handoff or failure note (protocol §9) sits beside its item's line until the resuming session finishes, then moves to the journal.
 
 ---
 
@@ -95,7 +95,7 @@ default**, and a row says otherwise only when it is otherwise (protocol §1).
 Gated items each add a `/review` row when they finish — the builder stops at `built, awaiting
 review` and the review session merges.
 
-**Standing recurrences** (detail in `docs/process/work-log/notes.md`, "Stage M — the two standing recurrences"): **dependency maintenance**, about monthly, in its own session, each run briefing the next as `M-<n>` — next M-4, due 2026-11-24. **The restore drill**, quarterly — next M-D1, due 2027-03-04.
+**Standing recurrences** (detail in `docs/process/work-log/notes.md`, "Stage M — the two standing recurrences"): **dependency maintenance**, about monthly, in its own session, each run briefing the next as `M-<n>` — next M-4, due 2026-11-24. **The restore drill**, quarterly — next M-D1, due 2027-03-04; a date-driven row sinks, so from February 2027 every `/cleanup` and `/progress` names M-D1's date and moves the row up within a month of it.
 
 ---
 
@@ -137,7 +137,7 @@ Briefs live in `docs/process/build-plan.md`. Finished lines leave after 30 days 
 - **Stage W — the workflow overhaul of December 2026** (D-55 to D-59; runs before any more app work, D-56)
   - **W-1** quick wins · built · 2026-12-04 · Opus 5.5 · PR #165
   - **W-7** data safety · built · 2026-12-04 · Opus 5.5 · PR #166
-  - **W-2a** small logs · in progress · 2026-12-04 · Opus 5.5
+  - **W-2a** small logs · built · 2026-12-04 · Opus 5.5 · PR #167
   - **W-2b** the start-of-session brief and the size limit · queued
   - **W-3** the review fence · queued · gated by its brief; `/review W-3` follows
   - **W-4a** one home per rule: CLAUDE.md, the rules, the doors · queued · stub; Lane: Fable

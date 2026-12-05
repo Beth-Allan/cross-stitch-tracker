@@ -66,7 +66,8 @@ communication contract and §9's session-wide rules.
    (`CROSS_STITCH_TRACKER_PLAN.md` sections, design canon in `docs/design/screens/`, the
    codebase docs in `docs/`) · the domain files the item touches (`docs/domain/`) · the
    work-log front door (`docs/process/work-log.md`) — rules + the live-stage lines · open
-   drift rows that touch this item (`docs/process/work-log/drift.md`) · only the
+   drift rows that touch this item (`docs/process/work-log/drift.md`) · the maintenance ledger's
+   Open list, searched for the files your item touches (§9) · only the
    `docs/process/work-log/notes.md` entries whose tags name this item or stage — never the
    file whole.
 3. **Confirm scope.** Restate the brief's done-when in your own words before writing code.
@@ -134,17 +135,19 @@ finds it and nothing is told to read it whole:
   read only those whose header names your item or stage), `backlog.md` (feature wishes + design
   backlog).
 - **History** sits in `docs/archive/` (history, not authority): the stage tables as they stood
-  before W-2a (`work-log-2026-12-04.md`), finished briefs (`build-plan-finished.md`) and resolved
-  ledger rows (`maintenance-ledger-resolved.md`); older history in
-  `docs/process/work-log-archive.md` and git.
+  before W-2a (`work-log-2026-12-04.md`) and resolved ledger rows
+  (`maintenance-ledger-resolved.md`); older history in `docs/process/work-log-archive.md` and git.
+- **Finished briefs** sit in `docs/process/build-plan-finished.md` — not history: they are the
+  spec `/stage-review` checks a stage against (§5).
 
 **Archive by date** — the rule that keeps the front door from regrowing while a stage waits for a
 seal: a finished item's line (`built`, `reviewed`, `done`, `accepted`) stays on the front door 30
-days after its date. The first session that ends after that moves the line, verbatim, to the foot
+days after its date. A line reading `built, awaiting review`, `in progress` or `blocked` never
+leaves by date. The first session that ends after that moves the line, verbatim, to the foot
 of the current month's journal, and moves the item's brief from `build-plan.md` to
-`docs/archive/build-plan-finished.md`, leaving its heading behind as a one-line stub so a search by
-heading text still lands. A stage whose items have all left keeps one line. A handoff note (§9)
-sits beside its item's line until the resuming session finishes, then moves to the journal.
+`docs/process/build-plan-finished.md`, leaving its heading behind as a one-line stub so a search by
+heading text still lands. A stage whose items have all left keeps one line. A handoff note or a failure note (§9) sits
+beside its item's line until the resuming session finishes, then moves to the journal.
 
 Statuses: `queued` → `in progress` → `built` → (`built, awaiting review` → `reviewed`, where §5
 requires) → `accepted` (stage sealed after Beth's walkthrough). Every session updates the log
@@ -227,21 +230,23 @@ app back to "All repositories" would put this repository back on its list**, and
 
 **Layer 4 — `/stage-review <stage>`:** when a stage's items are all `built`/`reviewed`, a fresh
 session — **Fable lane**, never one that built any of the stage's items — reviews the stage as
-one piece, before Beth's walkthrough. Read the stage's briefs, then the full stage diff (every
+one piece, before Beth's walkthrough. Read the stage's briefs (a finished item's brief is in
+`docs/process/build-plan-finished.md`, §4), then the full stage diff (every
 squash commit the stage landed on main). Sweep: ① the seams between items — each done-when
 still holding when the items meet ② convention drift beyond the gate's checks ③ schema and
 cache coherence for everything the stage touched ④ test honesty and adequacy across the stage
 (§3) ⑤ UI-touching stages: Impeccable critique/audit on the built surfaces — fidelity findings
 become `fix/` items, improvement ideas go to the backlog, never applied mid-review ⑥ an
 explicit `security-checklist.md` pass where the stage touched auth, input handling, uploads, or
-caching. Findings → `fix/` items + a STAGE REVIEW block in the journal (§4), pointed to from the stage's
-front-door line; clean → tell Beth the
+caching. Findings → `fix/` items + a STAGE REVIEW block in the session's PR description, pointed to by a
+dated journal line (§4); clean → tell Beth the
 stage is ready and her next step is `/walkthrough`.
 
 **Stage seal:** after a clean `/stage-review`, `/walkthrough <stage>` (Beth's door, §8) walks
 her through what the stage built — plain language, one step at a time — and confirms it does
-what she expects; passing seals the stage: statuses flip to `accepted` and `/cleanup` moves
-the stage's lines off the front door (§4).
+what she expects; passing seals the stage: the stage's front-door line reads `sealed <date>`, any of
+its item lines still there flip to `accepted` and leave with it, and a dated journal line records
+the seal (§4).
 
 ## 6. The drift rule
 
@@ -425,9 +430,9 @@ drive everything without reading logs, editing files, or opening GitHub.
      instant restore, 30 days of daily snapshots, and the order that keeps a restore from
      re-running the migration that caused it.
   2. _Bounded debugging._ Three distinct falsifiable hypotheses or ~45 minutes, whichever ends
-     first. Then stop and write the failure note in the work log: symptom, exact repro,
-     hypotheses eliminated, current suspicion. The next session reads it first — that's why it
-     exists.
+     first. Then stop and write the failure note on the work log's front door, as a block
+     beside the item's line (like a handoff note, §4): symptom, exact repro, hypotheses
+     eliminated, current suspicion. The next session reads it first — that's why it exists.
   3. _Escalate, don't grind._ Stuck twice → surface to Beth with options (re-scope, split, or a
      ruling via the drift rule).
   4. _Never push through blind._ Weakening a gate, skipping a test, or bypassing a convention

@@ -13,7 +13,8 @@ touched, test honesty and adequacy, an Impeccable critique or audit on UI-touchi
 explicit `docs/process/security-checklist.md` pass where the stage touched auth, input handling,
 uploads, or caching.
 
-Read the stage's briefs first, then the **full stage diff** — every squash commit the stage
+Read the stage's briefs first (a finished item's brief is in
+`docs/process/build-plan-finished.md`), then the **full stage diff** — every squash commit the stage
 landed on main — not the individual PRs one at a time. Seams are the whole point.
 
 Findings become `fix/` items; **improvement ideas go to the backlog, never applied mid-review**.

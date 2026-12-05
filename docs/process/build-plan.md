@@ -5,7 +5,7 @@ one squash commit (protocol §1–2). Each item carries a brief: **objective · 
 literal done-when**. Statuses live in `docs/process/work-log.md` — **this file is the plan, the
 log is the state.** The **Up-next queue** at the top of the work log holds the running order:
 what Beth types next. **This file keeps the briefs still to be built:** 30 days after an item
-finishes, its brief moves verbatim to `docs/archive/build-plan-finished.md` and its heading stays
+finishes, its brief moves verbatim to `docs/process/build-plan-finished.md` and its heading stays
 here as a one-line stub (protocol §4).
 
 **How items enter this plan, three ways:** seeded here (the 2026-08-16 workflow overhaul, from
@@ -39,7 +39,7 @@ Path list: `.claude/hooks/review-gated-paths.txt`.
 
 ### A-1 Whole-codebase quality + security audit
 
-Finished — the brief moved verbatim to `docs/archive/build-plan-finished.md`, under this heading (W-2a).
+Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, under this heading (W-2a).
 
 ## Stage P — the A-1 burn-down (adopted at the 2026-08-17 `/cleanup`)
 
@@ -52,35 +52,35 @@ only the rulings and cross-item wiring decided at triage. Rulings cited below ar
 
 ### P1 Outer fence + login rate limit — **gated (auth core)**
 
-Finished — the brief moved verbatim to `docs/archive/build-plan-finished.md`, under this heading (W-2a).
+Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, under this heading (W-2a).
 
 ### P2 R2 upload-action hardening — **gated (R2 core)**
 
-Finished — the brief moved verbatim to `docs/archive/build-plan-finished.md`, under this heading (W-2a).
+Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, under this heading (W-2a).
 
 ### P3 Delete the superseded shopping feature + orphans — **approved 2026-08-17**
 
-Finished — the brief moved verbatim to `docs/archive/build-plan-finished.md`, under this heading (W-2a).
+Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, under this heading (W-2a).
 
 ### P4 Session dates land one day early in stats — **partly gated (stats queries)**
 
-Finished — the brief moved verbatim to `docs/archive/build-plan-finished.md`, under this heading (W-2a).
+Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, under this heading (W-2a).
 
 ### P5 Stats cache invalidation: complete the writer side
 
-Finished — the brief moved verbatim to `docs/archive/build-plan-finished.md`, under this heading (W-2a).
+Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, under this heading (W-2a).
 
 ### P6 Honest failure states: stop rendering errors as zeros
 
-Finished — the brief moved verbatim to `docs/archive/build-plan-finished.md`, under this heading (W-2a).
+Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, under this heading (W-2a).
 
 ### P7 One fabric calculator — **absorbs F-2; gated (fabric calculator)**
 
-Finished — the brief moved verbatim to `docs/archive/build-plan-finished.md`, under this heading (W-2a).
+Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, under this heading (W-2a).
 
 ### P8 R2 orphan lifecycle — **gated (R2 core)**
 
-Finished — the brief moved verbatim to `docs/archive/build-plan-finished.md`, under this heading (W-2a).
+Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, under this heading (W-2a).
 
 ### P9 Query scale + data integrity: the unbounded-read batch — **split by Beth 2026-08-20**
 
@@ -96,11 +96,11 @@ charts. It is now carried by three items.
 
 #### P9a The invisible half, dashboard side — **built 2026-08-20**
 
-Finished — the brief moved verbatim to `docs/archive/build-plan-finished.md`, under this heading (W-2a).
+Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, under this heading (W-2a).
 
 #### P9a-2 The invisible half, gallery and Pattern Dive side — **built 2026-08-20**
 
-Finished — the brief moved verbatim to `docs/archive/build-plan-finished.md`, under this heading (W-2a).
+Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, under this heading (W-2a).
 
 #### P9b The two paginated lists — **UI-touching; preview before merge**
 
@@ -138,39 +138,39 @@ Finished — the brief moved verbatim to `docs/archive/build-plan-finished.md`, 
 
 ### P10 Dependency patch session
 
-Finished — the brief moved verbatim to `docs/archive/build-plan-finished.md`, under this heading (W-2a).
+Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, under this heading (W-2a).
 
 ### P11 Small honest fixes — **split by Beth 2026-08-19; batch one merged**
 
-Finished — the brief moved verbatim to `docs/archive/build-plan-finished.md`, under this heading (W-2a).
+Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, under this heading (W-2a).
 
 ### P11b The two rulings Beth made on 2026-08-17 — **gated; `/review` follows**
 
-Finished — the brief moved verbatim to `docs/archive/build-plan-finished.md`, under this heading (W-2a).
+Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, under this heading (W-2a).
 
 ### P12 Test-honesty repairs — **removals approved 2026-08-17**
 
-Finished — the brief moved verbatim to `docs/archive/build-plan-finished.md`, under this heading (W-2a).
+Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, under this heading (W-2a).
 
 ### P13 One validation boundary — **created at the 2026-08-17 `/cleanup`; split by Beth 2026-08-19 (D-20)**
 
-Finished — the brief moved verbatim to `docs/archive/build-plan-finished.md`, under this heading (W-2a).
+Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, under this heading (W-2a).
 
 ### P13b The upload half of one validation boundary — **gated; `/review` follows**
 
-Finished — the brief moved verbatim to `docs/archive/build-plan-finished.md`, under this heading (W-2a).
+Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, under this heading (W-2a).
 
 ### P14 Gate alignment — **gate-config changes pre-approved 2026-08-17**
 
-Finished — the brief moved verbatim to `docs/archive/build-plan-finished.md`, under this heading (W-2a).
+Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, under this heading (W-2a).
 
 ### P15 Optimize chart cover images — **created by Beth's ruling during P2 (2026-08-17)**
 
-Finished — the brief moved verbatim to `docs/archive/build-plan-finished.md`, under this heading (W-2a).
+Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, under this heading (W-2a).
 
 ### P16 Shrink the chart covers already in the library — **created by Beth's ruling during P15 (2026-08-17)**
 
-Finished — the brief moved verbatim to `docs/archive/build-plan-finished.md`, under this heading (W-2a).
+Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, under this heading (W-2a).
 
 ## Stage F — post-audit fixes (seeded from the dissolved Phase 41, Beth's ruling D-10)
 
@@ -186,27 +186,27 @@ not a promise that the diagnosis below is right.
 
 ### F-1 Series creation bugs — designerName and the dialog's pending text
 
-Finished — the brief moved verbatim to `docs/archive/build-plan-finished.md`, under this heading (W-2a).
+Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, under this heading (W-2a).
 
 ### F-2 Fabric matching excludes projects with no fabric assigned
 
-Finished — the brief moved verbatim to `docs/archive/build-plan-finished.md`, under this heading (W-2a).
+Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, under this heading (W-2a).
 
 ### F-4 Over-count is missing from the fabric size calculation
 
-Finished — the brief moved verbatim to `docs/archive/build-plan-finished.md`, under this heading (W-2a).
+Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, under this heading (W-2a).
 
 ### F-5 "Fits if you stitch it over one" — the qualifier, not the hiding
 
-Finished — the brief moved verbatim to `docs/archive/build-plan-finished.md`, under this heading (W-2a).
+Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, under this heading (W-2a).
 
 ### F-3 Supply stitch-total hint is invisible outside Details mode
 
-Finished — the brief moved verbatim to `docs/archive/build-plan-finished.md`, under this heading (W-2a).
+Rerouted to DS-2/D-2, not built (a design-track input in `backlog.md`) — the brief moved verbatim to `docs/process/build-plan-finished.md`, under this heading (W-2a).
 
 ### F-7 The chart form's calculator settings are never saved — **created at the 2026-10-24 `/cleanup`**
 
-Finished — the brief moved verbatim to `docs/archive/build-plan-finished.md`, under this heading (W-2a).
+Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, under this heading (W-2a).
 
 ### F-8 Housekeeping batch — **approved by Beth at the 2026-10-24 `/cleanup` (trivial-batch)**
 
@@ -435,7 +435,7 @@ answers. F-16a and F-16b each add their own scope and done-when.
 
 #### F-16a The right numbers — **gated (schema, migration, skein calculator); UI-touching; preview, then `/review`; re-briefed 2026-10-31 by production's data (D-45): no skein maths in the migration, 3887 moves under DMC, one session**
 
-Finished — the brief moved verbatim to `docs/archive/build-plan-finished.md`, under this heading (W-2a).
+Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, under this heading (W-2a).
 
 #### F-16b The brand form — **ungated if it stays off the gated paths; UI-touching; preview before merge; re-briefed 2026-10-25 by the catalogue plan (D-42): the line label and the two stale texts moved to C-1, and this item now follows C-3**
 
@@ -556,21 +556,21 @@ Finished — the brief moved verbatim to `docs/archive/build-plan-finished.md`, 
 
 ### F-19 The length Beth cuts — **created by Beth's answer at the 2026-10-29 `/stitch-fact` (THR-016, D-44); gated (the skein calculator, a migration for D-47, possibly schema) — `/review` follows; preview before merge**
 
-Finished — the brief moved verbatim to `docs/archive/build-plan-finished.md`, under this heading (W-2a).
+Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, under this heading (W-2a).
 
 ## Stage R — process-enabling fixes
 
 ### R-1 R2 on preview deployments
 
-Finished — the brief moved verbatim to `docs/archive/build-plan-finished.md`, under this heading (W-2a).
+Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, under this heading (W-2a).
 
 ### R-2 A migration pipeline — **created by Beth's ruling D-24 (2026-10-24 `/cleanup`); gated (schema + migrations)**
 
-Finished — the brief moved verbatim to `docs/archive/build-plan-finished.md`, under this heading (W-2a).
+Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, under this heading (W-2a).
 
 ### R-3 A check that the migrations add up to the schema — **created by Beth's ruling D-39 (2026-10-25, during R-2); a gate addition, ruled**
 
-Finished — the brief moved verbatim to `docs/archive/build-plan-finished.md`, under this heading (W-2a).
+Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, under this heading (W-2a).
 
 ## Stage C — the supply catalogues (created by the 2026-10-25 `/plan-feature thread catalogues`; Beth's rulings D-41, D-42)
 
@@ -1122,11 +1122,11 @@ was never queued and went seven weeks overdue. Each run is one item here, number
 
 ### M-1 Dependency maintenance — October 2026
 
-Finished — the brief moved verbatim to `docs/archive/build-plan-finished.md`, under this heading (W-2a).
+Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, under this heading (W-2a).
 
 ### M-2 Zod 3 → 4 (created by M-1, Beth's ruling 2026-10-24)
 
-Finished — the brief moved verbatim to `docs/archive/build-plan-finished.md`, under this heading (W-2a).
+Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, under this heading (W-2a).
 
 ### M-3 Vitest 3 → 4 (created by M-1, Beth's ruling 2026-10-24)
 
