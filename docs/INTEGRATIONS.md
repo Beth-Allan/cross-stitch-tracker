@@ -262,6 +262,13 @@ pull`, which writes `VERCEL_ENV="preview"`; no session here does. A missing or m
 - Vercel — auto-deploys the `main` branch; merging to `main` is deploying
 - Production URL: `https://cross-stitch-tracker-adolwyn.vercel.app`
 - Pull requests get a Vercel preview deployment
+- **After each preview deploys, the click-through test runs against it** (item W-6b): Vercel reports
+  the deployment to GitHub as a `deployment_status` with its own address and the environment
+  `Preview` or `Production` (Vercel leaves `production_environment` false on both, so the name is
+  what tells them apart). `.github/workflows/click-through.yml` runs on a successful `Preview` one
+  only, signs in with the preview-only test login (Authentication, above) and writes to the
+  `preview` copy and the scratch bucket, deleting what it adds. A report, not a required check:
+  `.claude/rules/quality-gates.md`, "The click-through test"
 
 **Deployment topology** (2026-08-17, item R-1 — the 2026-08-16 ledger row asked for this to be
 written down rather than assumed). All three rows are current fact as of 2026-08-17,

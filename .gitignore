@@ -182,3 +182,6 @@ src/generated/
 
 # The review fence's local state (item W-3): which session opened which PR. Never committed.
 .claude/run/
+
+# Playwright (the click-through test keeps nothing, but its scratch folder is still made)
+/e2e/.results/

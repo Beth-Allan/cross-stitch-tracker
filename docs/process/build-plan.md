@@ -1829,8 +1829,23 @@ half takes its own `/review`.
   cookie to the live site, and since W-6c previews seal cookies with their own `AUTH_SECRET`
   (D-74), so it opens no older copy either.
 - **Gate changes:** a new, non-required CI workflow (D-58 approved the test; blocking is not
-  part of it).
-- **Done-when:** to be made literal by the building session.
+  part of it). Review-gated paths touched: `.github/workflows/click-through.yml`, and
+  `.claude/rules/quality-gates.md` gains its section (not gated).
+- **Done-when** (made literal by the building session, 2026-12-05): `@playwright/test` is an
+  exact-pinned dev dependency with no install script, so `npm ci` downloads no browser; WebKit is
+  downloaded in the workflow alone · `.github/workflows/click-through.yml` runs on
+  `deployment_status`, only for a successful `Preview` deployment, against that deployment's own
+  address · **green on this PR's own preview:** signs in with the test login, opens a chart from the
+  gallery, opens stats, adds a chart with a working-copy file (uploaded to scratch), sees the file
+  on the chart's page, deletes the chart through the app, and its clean-up finds nothing left ·
+  **clean-up runs after a failure:** a run made to fail just after adding its chart (a temporary
+  commit, reverted) deletes it in clean-up · pointed at the live address or its alias it refuses
+  before a browser starts; a wrong password is reported as a password mismatch, and a throttled
+  sign-in as the rate limit, waited out and retried once (local runs with a wrong password; the real
+  one never leaves the secret) · nothing is uploaded, trace, screenshots and video are off, the log
+  carries step titles and one-line reasons only, and the password reaches the test step alone ·
+  branch protection still requires `build` alone · `quality-gates.md` says how a merging session
+  reads a red run; `docs/INTEGRATIONS.md`, `docs/TESTING.md` and `docs/STACK.md` name the test.
 
 ### A-2 The codebase review — **stub; Lane: Fable; read-only; findings triaged at `/cleanup`**
 

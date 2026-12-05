@@ -163,6 +163,24 @@ that expires in an hour or a local `blob:` preview — `next/image`'s optimizer 
 neither, and the shrinking happens at upload (`processAndStoreImage`), not at render. Both are
 Beth's rulings, 2026-08-20.
 
+## The click-through test — a report, never a gate
+
+**After each preview deploys, `.github/workflows/click-through.yml` signs in with the preview-only
+test login and clicks through the app in WebKit** (item W-6b; Beth's rulings D-58 and D-72): opens a
+chart and the stats page, adds a chart with a working-copy file, deletes it through the app, and
+deletes any test chart a failed run left. It shows on the PR as **Click-through**, a while after
+`build`, and only for a Preview deployment. **It is not a required check** (D-58: blocking is a
+later gate change for Beth), and it is not in `npm run gate`: it needs a deployed preview and the
+GitHub secret, so it never runs locally by default (`e2e/`, `playwright.config.ts`).
+
+**A merging session reads it before merging, and never merges past red unread.** Its log prints
+each step's title and a one-line reason, and nothing a page said (the repository and its logs are
+public). Red with "held off by the rate limit" is someone spending the public test address's
+attempts, not a broken preview: re-run it. Any other red step is a preview broken in a way the gate
+missed, the thing it exists to catch: fix it in the PR if the PR caused it, or route it (`/broken`,
+the ledger) if main already fails the same way. A clean-up step that fails means a test chart is
+left in the `preview` copy; the next run deletes it, and says so if it cannot.
+
 ## What the gate does not check
 
 Design fidelity, seam-level coherence, test *honesty*, and security posture. Those belong to the
