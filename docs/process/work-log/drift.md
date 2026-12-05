@@ -30,44 +30,6 @@ words where possible. Rows are never deleted.
 
 ## Open — awaiting Beth's ruling
 
-### 2026-12-05 · a preview's test cookie still opens older copies of the live site — D-72's premise — found at `/review W-6a`; W-6c opens with the ruling
-
-**What contradicts what.** D-72 rests on "the credential opens a preview, never the live site",
-which is what keeps it inside D-16 (Claude never holds credentials to the live site). W-6a's `jwt`
-check makes that true of the live address and of every deployment built from now on. It cannot be
-true of a deployment built before it: Vercel keeps each one running at its own address
-(`cross-stitch-tracker-<id>-adolwyn.vercel.app`) with the code and the variables it was built with,
-there is no Vercel login wall, and this repository is public, so GitHub's Deployments list
-publishes the addresses (the last 100 Production ones at least). Each older Production deployment
-holds the shared `AUTH_SECRET`, the real database and the real bucket, and no check.
-
-**Shown at the review, read-only.** A script signed in to PR #190's preview with the test login and
-carried the session cookie to `cross-stitch-tracker-op62ha604-adolwyn.vercel.app` (Production,
-commit `0c94987`, superseded): `/api/auth/session` answered the test user and `GET /` answered 200.
-Merging W-6a does not change that deployment.
-
-**How exposed it is today.** The cookie can only be earned with the test password, which is in
-`.env.preview-test.local` and the GitHub secret `PREVIEW_TEST_PASSWORD`; no workflow reads the
-secret yet and no cookie was kept. W-6b is what would put the password to work in CI on a public
-repository, so **W-6c runs before W-6b**.
-
-**Options to bring** (the reviewer's recommendation first): ① **previews get their own cookie key**:
-one Preview-only `AUTH_SECRET` in Vercel from Beth, its value put on her clipboard by a script and
-never shown, and then the few previews built while the test hash and the shared key overlapped are
-deleted in Vercel (they keep both). Nothing a preview issues then opens any copy of the live site,
-old or new, and the `jwt` check stays as the second lock. ② The same separation in code (a preview
-derives its own key from the shared one): no variable from Beth, but a second gated change to the
-login code with its own review, and the same deletions. ③ Vercel's deployment protection on
-everything but the live address: closes this and more, but puts a Vercel login in front of every
-preview, Beth's own checks included, and W-6b would need a bypass key.
-
-**Also for that conversation:** D-72 itself records that the summary Beth ruled on said the test
-login opens "a copy", while it also reads her real files from the real bucket. The record does not
-say she has heard that in plain words since.
-
-**Until ruled:** security checklist §2's line still says "opens previews and nothing else"; editing
-it is a gate-config change, so it waits for W-6c with the ruling.
-
 ### 2026-12-04 · the `preview` key very likely opens production too — D-37's premise — found during W-7
 
 **What contradicts what.** D-37 gave sessions "the preview copy's database key, never
@@ -139,6 +101,48 @@ no assigned fabric — was **answered by Beth on 2026-08-17 inside P7** and is r
 on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; see Ruled below.)_
 
 ## Ruled
+
+### 2026-12-05 · D-74 · previews get their own cookie key, and the five previews that held both are deleted — ruled as W-6c opened
+
+**What contradicted what.** D-72 rests on "the credential opens a preview, never the live site",
+which keeps it inside D-16 (Claude never holds credentials to the live site). W-6a's `jwt` check made
+that true of the live address and of every deployment built after it, but not of a deployment built
+before it: Vercel keeps each one running at its own address with the code and variables it was
+built with, there is no Vercel login wall, and this public repository's Deployments list publishes
+the addresses. Every older Production deployment held the `AUTH_SECRET` previews shared, the real
+database and the real bucket, and no check. `/review W-6a` showed it read-only: a cookie the test
+login earned on PR #190's preview opened `cross-stitch-tracker-op62ha604-adolwyn.vercel.app`
+(Production, `0c94987`, superseded). W-6c's session ran the same check again before the change,
+from W-6a's last preview (`7f1mqx7ta`): the old copy answered the test user and `GET /` gave 200;
+the live address answered `null`.
+
+**Surfaced to Beth** as three options: previews get their own cookie key, a Preview-only
+`AUTH_SECRET` in Vercel whose value a script puts on her clipboard, then the five previews from
+W-6a's PR deleted (recommended: closes every old copy at once, no code change, no extra review);
+the same separation made in the login code (no Vercel setting, but a second gated change with its
+own `/review`); or Vercel's deployment protection (broadest, but a Vercel login in front of every
+preview, the docs unclear on whether the live address itself would be walled, and W-6b needing a
+bypass key). The question also told her plainly that the test login reads her real pattern files
+and covers on a preview, and only its saves go to the copy (D-72 had recorded that her earlier
+summary said only "a copy").
+
+**Her ruling: "Separate preview key (Recommended)".**
+
+**What it changed.** Beth edited Vercel's `AUTH_SECRET` to Production only (its value unchanged)
+and added a second `AUTH_SECRET`, Preview only, as a Secret. The value was 32 random bytes from
+Node's `crypto`, piped to her clipboard and never displayed; the clipboard was emptied once she had
+saved, so the value exists only in Vercel. Her dialog was checked by screenshot before Save, with the
+value masked, and the variables list afterwards. **The five previews built from PR #190** (W-6a's,
+2026-12-05 19:04–19:25 UTC: `odwao5kn6`, `kskypwqvp`, `pqqy32tiu`, `8frkjk2cx`, `7f1mqx7ta`) held both
+the test hash and the old shared key, so a cookie earned there would still open an older Production
+copy; Beth deleted them in Vercel, and each address, the branch's own included, now answers 404
+`DEPLOYMENT_NOT_FOUND`. No other preview carries W-6a's code. The `jwt` check stays as the
+second lock. Recorded in `docs/INTEGRATIONS.md` (Authentication, Environment Configuration),
+`.env.example` and security checklist §2. **The checklist line is a gate-config change**, so it went
+to Beth on its own: "Update the line (Recommended)". It now names the separate key and makes giving
+Preview the Production key again a review finding; it loosens nothing. **Not changed:** the Production `AUTH_SECRET` is still a
+Config value Vercel flags as readable (maintenance ledger, 2026-10-25); rotating it signs Beth out
+of the live site everywhere, so it stays a `/cleanup` decision.
 
 ### 2026-12-05 · D-73 · W-6 is split in two: the preview-only login, then the test — ruled as W-6 opened
 

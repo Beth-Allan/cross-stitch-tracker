@@ -181,21 +181,30 @@ copied from Production. So a preview also accepts a second login:
 - **Accepted only where `VERCEL_ENV` is `preview`, at two points.** Vercel sets that variable to
   name the environment. `authorizeCredentials` refuses the password anywhere else, so on the live
   site it opens nothing even if its hash were copied into Production. **And the `jwt` callback
-  ends any session whose address is the test address anywhere else**, because Preview and
-  Production share `AUTH_SECRET`, the key that seals the session cookie: without that second
-  check, a cookie the test login earned on a preview would open the live site if copied there
-  (found by W-6a's layer-1 review). Off Vercel (local dev, CI) the variable is unset and both
+  ends any session whose address is the test address anywhere else**. It was added when Preview
+  and Production shared `AUTH_SECRET`, the key that seals the session cookie, so that a cookie the
+  test login earned on a preview could not open the live site if copied there (found by W-6a's
+  layer-1 review). Previews now have their own key (below), and the check stays as the second lock. Off Vercel (local dev, CI) the variable is unset and both
   points refuse, unless someone pulls Preview's variables into a local file with `vercel env
 pull`, which writes `VERCEL_ENV="preview"`; no session here does. A missing or malformed hash
   refuses rather than throwing, so it never reads as the server error Beth's own login reports.
-- **What the `jwt` check cannot reach: copies of the live site built before it** (found at
-  W-6a's review, 2026-12-05; an open drift row, to be closed by W-6c). Vercel keeps every
-  deployment running at its own address with the code and the variables it was built with, and
-  this repository is public, so GitHub's Deployments list publishes those addresses. A Production
-  deployment built before W-6a merged has the shared `AUTH_SECRET` and no check. Shown at the
-  review: a cookie the test login earned on a preview opened `/` on one of them, which reads and
-  writes the real database and the real bucket. So until W-6c lands, the test password must be
-  treated as a key to the live data, not only to a preview.
+- **Previews have their own `AUTH_SECRET`** (item W-6c, 2026-12-05; Beth's ruling D-74). The `jwt`
+  check could not reach copies of the live site built before it: Vercel keeps every deployment
+  running at its own address with the code and variables it was built with, and this repository is
+  public, so GitHub's Deployments list publishes those addresses. While the key was shared, a cookie
+  the test login earned on a preview opened `/` on an older Production deployment, with the real
+  database and the real bucket behind it (shown at W-6a's review). Vercel now holds two
+  `AUTH_SECRET` entries: Production's, unchanged, and a Preview-only one saved as a Secret, whose
+  value was generated onto Beth's clipboard and never displayed. A cookie any preview built since
+  then issues is sealed with a key no Production deployment holds, old or new, so it opens none of
+  them; the five previews from W-6a's PR, built while the test hash and the shared key overlapped,
+  were deleted. Earlier previews still hold the shared key, which matters only for Beth's own login,
+  whose password already opens the live site; none of them runs the test login's code. **Giving
+  Preview the Production key again reopens this** for every older Production deployment, whatever
+  the code says, and nothing would notice: the split is a Vercel setting no diff, test or check
+  sees. Rotating the Preview key signs Beth out of previews once and touches nothing else; the
+  Production one is still a Config value (maintenance ledger, 2026-10-25), and rotating it signs her
+  out of the live site.
 - **What it can reach is a preview's reach:** it signs in as the single user (`id` `"1"`), so it
   reads and writes the `preview` copy of the database, and it **reads Beth's real files**, which a
   preview shows from the real bucket (read real, write scratch, above); its uploads and deletes
@@ -573,7 +582,8 @@ likely opens production too. It is an open drift row awaiting Beth's ruling, not
 - `DATABASE_URL` - Neon pooled connection string
 - `DIRECT_URL` - Neon direct connection string (Prisma CLI, migrations) — every Vercel environment
   that builds needs its own, because the build migrates the database it names
-- `AUTH_SECRET` - Auth.js session encryption secret
+- `AUTH_SECRET` - Auth.js session encryption secret. **Vercel holds a different one for Preview**
+  than for Production (D-74), so a session cookie from a preview built since then opens no copy of the live site
 - `AUTH_USER_EMAIL` - Single-user login email
 - `AUTH_USER_PASSWORD_HASH` - Bcrypt hash (escape `$` as `\$`)
 

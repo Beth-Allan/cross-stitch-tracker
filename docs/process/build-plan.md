@@ -1770,25 +1770,34 @@ half takes its own `/review`.
   signed-in page, and the same sign-in to production is refused · `docs/INTEGRATIONS.md`,
   `.env.example` and security checklist §2 say what it is and how to replace or close it.
 
-### W-6c A preview's cookie opens no copy of the live site — **stub; opens with Beth's ruling on the open drift row of 2026-12-05; runs before W-6b**
+### W-6c A preview's cookie opens no copy of the live site — **ungated (Vercel settings and docs); two dashboard steps from Beth; runs before W-6b**
 
-- **Objective:** close what `/review W-6a` found. W-6a's `jwt` check protects the live address and
+- **Objective (D-74):** close what `/review W-6a` found. W-6a's `jwt` check protects the live address and
   every deployment built after it, but each older Production deployment still runs at its own
   public address with the shared `AUTH_SECRET` and no check, so a cookie the test login earns on a
   preview opens it, with the real database and the real bucket behind it.
-- **Traps to carry into the full brief:** ① The ruling comes first: the open drift row lists three
-  ways (a Preview-only `AUTH_SECRET` in Vercel, recommended; the same in code, which is gated;
-  Vercel's deployment protection). ② A variable change reaches new deployments only, so the
-  previews built while the test hash and the shared key overlapped keep both and are deleted in
-  Vercel, by Beth or on her word (D-16); list them for her by address and date. ③ A secret value is
-  never displayed: a script puts it on her clipboard. Her dialog is checked by screenshot before she
-  saves. ④ Changing a preview's key signs Beth out of previews once; say so before she does it. ⑤
-  Security checklist §2's line names the shared key; rewording it is a gate-config change for Beth.
-  ⑥ Say to Beth plainly that the test login reads her real files from the real bucket (D-72 records
-  that her ruling's summary said only "a copy").
-- **Done-when:** to be made literal by the building session; it includes the review's own script
-  result reversed: a cookie earned on a new preview is refused by an older Production deployment at
-  its own address.
+- **Cited specs:** drift D-74, D-72, D-16 · `docs/INTEGRATIONS.md` (Authentication) ·
+  `docs/process/security-checklist.md` §2 · Vercel's managing-environment-variables page ("Changes
+  to environment variables are not applied to previous deployments, they only apply to new
+  deployments"; read 2026-12-05).
+- **Traps:** ① The ruling came first: three ways, Beth chose a Preview-only `AUTH_SECRET` in Vercel.
+  ② A variable change reaches new deployments only, so the previews built while the test hash and
+  the shared key overlapped keep both and are deleted in Vercel by Beth (D-16), listed for her by
+  address and time. ③ The value is never displayed: a script pipes it to her clipboard and prints only
+  its length, and the clipboard is emptied after she saves. Her dialog is checked by screenshot before
+  Save, with the value masked; the existing Production entry's edit box shows the live key, so it is
+  never screenshotted. ④ Changing a preview's key signs Beth out of previews once. ⑤ Security checklist
+  §2's line names the shared key; rewording it is a gate-config change for Beth. ⑥ Beth is told plainly
+  that the test login reads her real files from the real bucket.
+- **Gate changes:** none to the gate; the checklist line is the one gate-config edit. Review-gated
+  paths touched: none.
+- **Done-when:** Vercel holds `AUTH_SECRET` twice, Production (value unchanged) and Preview (a
+  Secret), shown by Beth's screenshot of the list · the five previews from PR #190 no longer serve,
+  shown by a script · **a cookie earned with the test login on a preview built after the change is
+  refused by an older Production deployment at its own address** (`op62ha604`: no session, `GET /`
+  redirects to `/login`) and by the live address, while the same script run before the change from an
+  overlapping preview was answered with the test user (the script can fail) · `docs/INTEGRATIONS.md`,
+  `.env.example`, security checklist §2 and drift D-74 say what changed.
 
 ### W-6b The click-through test in Safari's engine — **gated (`.github/workflows/`); `/review W-6b` follows; reports, never blocks**
 
@@ -1817,8 +1826,8 @@ half takes its own `/review`.
   30 seconds. A sign-in refused by the rate limit is reported as that, distinctly from a broken
   preview, and may be retried once after the wait (W-6a's layer-1 review). ⑧ A session on the
   test address ends anywhere `VERCEL_ENV` is not `preview` (W-6a), so the run cannot carry its
-  cookie to the live site. Deployments built before W-6a have no such check, which is W-6c's to
-  close before this item is built.
+  cookie to the live site, and since W-6c previews seal cookies with their own `AUTH_SECRET`
+  (D-74), so it opens no older copy either.
 - **Gate changes:** a new, non-required CI workflow (D-58 approved the test; blocking is not
   part of it).
 - **Done-when:** to be made literal by the building session.
