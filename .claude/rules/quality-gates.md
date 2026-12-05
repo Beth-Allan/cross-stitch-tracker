@@ -24,15 +24,18 @@ check:work-log → format:check → vitest run src/lib/utils/work-log.test.ts
 
 **A change whose every file is notes runs this instead of the gate, in pre-push and in CI alike**
 (item W-5b; Beth's rulings D-58 and D-69). About six seconds. Notes are Markdown under `docs/` or
-at the top level, unless a test file names the path: that test reads it as a fixture, and only
-the full gate runs it. The three steps are what a notes-only change can still break: the work
-log's 20 KB limit, Prettier's formatting of Markdown, and the parse of the real work log. Anything
-else, `.claude/` included, runs the whole gate.
+at the top level, unless a test may read the file: only the full gate runs that test. A test may
+read it when, outside a comment, it names the file (the name alone, so a path built from parts
+counts) or, for a doc under `docs/`, the `docs` folder itself as a quoted or relative path. The
+fast path's own test is the exception. The three steps are what a notes-only change can still
+break: the work log's 20 KB limit, Prettier's formatting of Markdown, and the parse of the real
+work log. Anything else, `.claude/` included, runs the whole gate.
 
 `scripts/change-scope.sh` decides, from the branch's files against `origin/main` plus anything
 uncommitted (pre-push) or from the PR's merge commit (CI). Its answer fails safe: a list it cannot
 work out runs everything, and it reads a rename as a delete and an add, so code moved into `docs/`
-is still code. It and its self-test are review-gated (D-70), because a wrong answer switches the
+is still code. It judges the checked-out branch, so pre-push runs the whole gate for a push of
+anything else. It and its self-test are review-gated (D-70), because a wrong answer switches the
 gate off for code.
 
 This is a question about what the gate can find, not about review. A build-plan edit takes the fast

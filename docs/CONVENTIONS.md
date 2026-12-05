@@ -52,11 +52,8 @@ and CI do.
 
 ## Gates and hooks
 
-`npm run gate` is exactly what CI runs:
-
-```
-prisma generate → check:work-log → check:migrations → format:check → lint → tsc --noEmit → test → build
-```
+`npm run gate` is what CI runs, or `npm run gate:notes` for a change of notes only; their steps
+are listed once, in `.claude/rules/quality-gates.md`.
 
 **`prisma generate` runs first, always** — without it `tsc` validates against a stale client after
 any schema change. Git hooks are live: **pre-commit** runs `lint-staged` (`prettier --write` on

@@ -135,7 +135,9 @@ path and do only the pins and the self-test step.
 **Her ruling: "All documentation (Recommended)".**
 
 **What it changed.** Notes, to the gate, are Markdown under `docs/` or at the top level unless a
-tracked test file names the path outside a comment; the tests the fast path runs itself
+tracked test file may read it: outside a comment it names the file, or, for a doc under `docs/`,
+the `docs` folder itself (widened from "names the full path" at W-5b's layer-1 review, so a path
+built from parts or a folder read counts); the tests the fast path runs itself
 (`src/lib/utils/work-log.test.ts`) are the exception. The fast path is `npm run gate:notes`: the
 work log's size check, `format:check` (Prettier formats Markdown, so a note can fail it) and that
 one test. The fence's definition is unchanged: the two questions differ, what the gate can find

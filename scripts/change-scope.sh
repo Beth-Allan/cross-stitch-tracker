@@ -6,8 +6,10 @@
 # D-70 (this file and its self-test are review-gated, because a wrong answer here switches the
 # gate off). Self-tested by scripts/test-change-scope.sh.
 #
-# Notes are Markdown under docs/ or at the top level (D-69), unless a tracked test file names the
-# path outside a comment: that test reads it as a fixture, and only the full gate runs it. The
+# Notes are Markdown under docs/ or at the top level (D-69), unless a tracked test file may read
+# it: that test is a fixture's reader, and only the full gate runs it. A test may read a doc when,
+# outside a comment, it names the file (its name alone is enough, so a path built from parts
+# counts) or, for a doc under docs/, the docs folder itself as a quoted or relative path. The
 # fast path's own tests, FAST_TESTS, are the exception, because `gate:notes` runs them; the
 # self-test holds that list and `gate:notes` to the same files. This is a question about what the
 # gate can find, not about review: the merge fence's "notes only" is narrower (D-61).
@@ -30,14 +32,18 @@ all_code() {
 
 cd "$(dirname "$0")/.." || all_code
 
-# Whether a tracked test file, other than the fast path's own, names the path outside a comment.
+# Whether a tracked test file, other than the fast path's own, may read the file (see above).
 # Exit 0 named, 1 not named, 2 when git cannot answer. The `+` form of the excludes is for macOS's
 # bash 3.2, where an empty array is unbound under `set -u`: the search would die with status 1 and
 # read as "not named", the unsafe answer.
 named_by_a_test() {
-  local excludes=() t hits status
+  local excludes=() patterns=(-e "${1##*/}") t q hits status
   for t in $FAST_TESTS; do excludes+=(":(exclude)$t"); done
-  hits=$(git grep -hF -e "$1" -- '*.test.ts' '*.test.tsx' ${excludes[@]+"${excludes[@]}"} 2>/dev/null)
+  if [[ "$1" == docs/* ]]; then
+    for q in '"' "'" '`' '/'; do patterns+=(-e "${q}docs/" -e "${q}docs${q}"); done
+    patterns+=(-e '/docs"' -e "/docs'" -e '/docs`')
+  fi
+  hits=$(git grep -hF "${patterns[@]}" -- '*.test.ts' '*.test.tsx' ${excludes[@]+"${excludes[@]}"} 2>/dev/null)
   status=$?
   [ "$status" -gt 1 ] && return 2
   printf '%s\n' "$hits" | grep -vE '^[[:space:]]*(\*|/\*|//)' | grep -q .
@@ -67,8 +73,8 @@ case "${1:-}" in
     ;;
   "")
     committed=$(git diff --no-renames --name-only origin/main...HEAD 2>/dev/null) || all_code
-    uncommitted=$(git status --porcelain --no-renames 2>/dev/null | cut -c4-) || all_code
-    printf '%s\n%s\n' "$committed" "$uncommitted" | classify
+    uncommitted=$(git status --porcelain --no-renames 2>/dev/null) || all_code
+    printf '%s\n%s\n' "$committed" "$(printf '%s\n' "$uncommitted" | cut -c4-)" | classify
     ;;
   *)
     all_code

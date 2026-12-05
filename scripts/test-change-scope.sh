@@ -57,33 +57,57 @@ expect "the lockfile is code" 'package-lock.json\n' "code=true"
 expect "this script is code" 'scripts/change-scope.sh\n' "code=true"
 expect "an empty list runs everything" '' "code=true"
 
-# ---- a doc a test reads, in a throwaway repo whose tests are the case's own ---------------
-repo="$SCRATCH/repo"
-mkdir -p "$repo/scripts" "$repo/docs" "$repo/src/lib/utils" "$repo/src/app"
-cp scripts/change-scope.sh "$repo/scripts/"
-git -C "$repo" init -qb main
-commit() {
-  git -C "$repo" add -A
-  git -C "$repo" -c user.email=t@t -c user.name=t commit -qm "$1"
-  git -C "$repo" rev-parse HEAD
+# ---- a doc a test reads, in throwaway repos whose tests are the cases' own ----------------
+# commit_in <repo> <message> — prints the new commit. The machine's own git settings are kept out,
+# so a global signing or hooks setting cannot fail a commit here.
+commit_in() {
+  git -C "$1" add -A
+  git -C "$1" -c user.email=t@t -c user.name=t -c commit.gpgsign=false -c core.hooksPath=/dev/null \
+    commit -qm "$2"
+  git -C "$1" rev-parse HEAD
 }
-echo "# fixture" >"$repo/docs/fixture.md"
+newrepo() {
+  mkdir -p "$1/scripts" "$1/docs/domain" "$1/src/lib/utils" "$1/src/app"
+  cp scripts/change-scope.sh "$1/scripts/"
+  git -C "$1" init -qb main
+}
+
+repo="$SCRATCH/repo"
+newrepo "$repo"
+commit() { commit_in "$repo" "$1"; }
+echo "# named" >"$repo/docs/domain/named.md"
 echo "# commented" >"$repo/docs/commented.md"
 echo "# fast" >"$repo/docs/fast.md"
+echo "# other" >"$repo/docs/other.md"
 echo "export const page = 1;" >"$repo/src/app/page.ts"
 cat >"$repo/src/app/reads.test.ts" <<'EOF'
 // docs/commented.md is only mentioned in this comment
-const text = readFileSync("../../docs/fixture.md", "utf8");
+const text = readFileSync(join(root, folder, "named.md"), "utf8");
 EOF
 echo 'const live = readFileSync("docs/fast.md", "utf8");' >"$repo/src/lib/utils/work-log.test.ts"
 base=$(commit "first")
 
-expect "a doc a test reads is code" 'docs/fixture.md\n' "code=true" "$repo"
+expect "a doc a test reaches by its file name, the path built from parts, is code" \
+  'docs/domain/named.md\n' "code=true" "$repo"
+expect "a doc no test names stays notes" 'docs/other.md\n' "code=false" "$repo"
 expect "a doc named only in a test's comment stays notes" 'docs/commented.md\n' "code=false" "$repo"
 expect "a doc named only by a test the fast path runs stays notes" 'docs/fast.md\n' "code=false" "$repo"
 git -C "$repo" rm -q --cached src/app/reads.test.ts
-expect "an untracked test file is not read (the search is over tracked files)" 'docs/fixture.md\n' "code=false" "$repo"
+expect "an untracked test file is not read (the search is over tracked files)" \
+  'docs/domain/named.md\n' "code=false" "$repo"
 git -C "$repo" add src/app/reads.test.ts
+
+folder="$SCRATCH/folder"
+newrepo "$folder"
+echo "# a" >"$folder/docs/domain/a.md"
+echo "# top" >"$folder/TOP.md"
+echo 'const all = readdirSync(join(root, "docs", "domain"));' >"$folder/src/app/all.test.ts"
+commit_in "$folder" "first" >/dev/null
+expect "every doc is code once a test reads the docs folder" 'docs/domain/a.md\n' "code=true" "$folder"
+expect "top-level Markdown is not inside the docs folder a test reads" 'TOP.md\n' "code=false" "$folder"
+echo 'const all = readdirSync("../../docs/domain");' >"$folder/src/app/all.test.ts"
+commit_in "$folder" "a relative path" >/dev/null
+expect "a relative path to the docs folder counts too" 'docs/domain/a.md\n' "code=true" "$folder"
 
 # ---- --range: the files a CI merge commit changes -----------------------------------------
 echo "more" >>"$repo/docs/commented.md"
@@ -112,6 +136,10 @@ echo "// edit" >>"$repo/src/app/reads.test.ts"
 expect_run "local: an uncommitted code edit on a notes-only branch is code" "code=true" "$repo"
 git -C "$repo" checkout -q -- src/app/reads.test.ts
 expect_run "local: back to notes once the edit is gone" "code=false" "$repo"
+git -C "$repo" update-ref refs/remotes/origin/main HEAD
+git -C "$repo" mv src/app/reads.test.ts docs/moved.md
+commit "code moved into docs on the branch" >/dev/null
+expect_run "local: code moved into docs/ on the branch is code (the old name counts)" "code=true" "$repo"
 mkdir -p "$SCRATCH/plain/scripts"
 cp scripts/change-scope.sh "$SCRATCH/plain/scripts/"
 expect_run "outside a git repository, everything runs" "code=true" "$SCRATCH/plain"
@@ -126,10 +154,11 @@ else
   fail "wiring: npm run gate runs this self-test as check:scope"
 fi
 fast=$(sed -n 's/^FAST_TESTS="\(.*\)"$/\1/p' scripts/change-scope.sh)
-if [ -n "$fast" ] && grep -q "\"gate:notes\": \"[^\"]*vitest run $fast\"" package.json; then
+want="\"gate:notes\": \"npm run check:work-log && npm run format:check && vitest run $fast\","
+if [ -n "$fast" ] && grep -qxF "    $want" package.json; then
   pass
 else
-  fail "wiring: npm run gate:notes runs exactly the tests FAST_TESTS names ('$fast')"
+  fail "wiring: npm run gate:notes is exactly the size check, formatting and the tests FAST_TESTS names"
 fi
 for t in $fast; do
   if [ -f "$t" ]; then pass; else fail "wiring: the fast-path test $t exists"; fi
