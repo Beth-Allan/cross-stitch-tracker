@@ -1,6 +1,6 @@
 ---
 name: review
-description: The review gate for a built item that touched a sensitive core — any path in .claude/hooks/review-gated-paths.txt, the one list (schema and migrations, auth, the calculators, the stats cache layer, the R2 storage family, the fence's own hooks, settings and CI). Use when a work-log item sits at "built, awaiting review" or Beth asks for the review of a finished item. Never for work built in this same session.
+description: The review gate for a built item that touched a sensitive core — any path in .claude/hooks/review-gated-paths.txt, the one list (schema and migrations, auth, the calculators, the stats cache layer, the R2 storage family, the fence's own hooks, settings and CI, the fast path's scope scripts). Use when a work-log item sits at "built, awaiting review" or Beth asks for the review of a finished item. Never for work built in this same session.
 ---
 
 # /review — the review gate

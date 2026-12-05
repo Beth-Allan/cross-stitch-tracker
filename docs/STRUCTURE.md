@@ -20,7 +20,7 @@ cross-stitch-tracker/
 ├── .github/
 │   ├── workflows/ci.yml       # The required check on main
 │   └── dependabot.yml
-├── .husky/                    # pre-commit (lint-staged), pre-push (npm run gate)
+├── .husky/                    # pre-commit (lint-staged), pre-push (npm run gate, or gate:notes)
 ├── .impeccable/               # design.json sidecar + critique/ — design tool, not authority
 ├── docs/                      # Live docs — this directory, detailed below
 ├── prisma/

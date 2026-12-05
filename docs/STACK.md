@@ -82,7 +82,7 @@ into every session.
 - `@prisma/dev` 0.25.2 - The embedded Postgres `check:migrations` replays migrations into; also a
   dependency of `prisma`, declared here because the check imports it directly. The two versions
   need not match: the check reaches it over a connection string
-- Husky 9.1.7 - Git hooks (`pre-commit`: `lint-staged`; `pre-push`: `npm run gate`)
+- Husky 9.1.7 - Git hooks (`pre-commit`: `lint-staged`; `pre-push`: `npm run gate`, or `gate:notes` for notes only)
 - lint-staged 16.4.0 - Prettier on staged `ts,tsx,js,mjs,json,css,md`; `eslint --fix` on staged
   `ts,tsx`
 - Types: `@types/node` 22.20.1, `@types/react` 19.3.3, `@types/react-dom` 19.3.0,
@@ -146,21 +146,24 @@ Loaded at build time and self-hosted by Next.js; configured in `src/app/layout.t
 
 ## Scripts
 
-| Script                            | Runs                                                                                                                           |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `npm run dev`                     | `next dev`                                                                                                                     |
-| `npm run build`                   | `prisma generate && next build` — the generate step keeps the client fresh                                                     |
-| `npm start`                       | `next start`                                                                                                                   |
-| `npm run lint`                    | `eslint --max-warnings 0`                                                                                                      |
-| `npm run format` / `format:check` | `prettier --write .` / `prettier --check .`                                                                                    |
-| `npm run typecheck`               | `tsc --noEmit`                                                                                                                 |
-| `npm test` / `test:watch`         | `vitest run --reporter=verbose` / watch mode                                                                                   |
-| `npm run test:coverage`           | `vitest run --coverage`                                                                                                        |
-| `npm run check:work-log`          | `tsx scripts/check-work-log.ts` — fails when `docs/process/work-log.md` passes 20 KB, saying what to move                      |
-| `npm run check:migrations`        | `tsx prisma/check-migrations.ts` — fails when the migrations do not build `schema.prisma`                                      |
-| `npm run gate`                    | `prisma generate → check:work-log → check:migrations → format:check → lint → typecheck → test → build` — the full quality gate |
+| Script                            | Runs                                                                                                       |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                     | `next dev`                                                                                                 |
+| `npm run build`                   | `prisma generate && next build` — the generate step keeps the client fresh                                 |
+| `npm start`                       | `next start`                                                                                               |
+| `npm run lint`                    | `eslint --max-warnings 0`                                                                                  |
+| `npm run format` / `format:check` | `prettier --write .` / `prettier --check .`                                                                |
+| `npm run typecheck`               | `tsc --noEmit`                                                                                             |
+| `npm test` / `test:watch`         | `vitest run --reporter=verbose` / watch mode                                                               |
+| `npm run test:coverage`           | `vitest run --coverage`                                                                                    |
+| `npm run check:work-log`          | `tsx scripts/check-work-log.ts` — fails when `docs/process/work-log.md` passes 20 KB, saying what to move  |
+| `npm run check:migrations`        | `tsx prisma/check-migrations.ts` — fails when the migrations do not build `schema.prisma`                  |
+| `npm run check:guards`            | `bash .claude/hooks/test-guards.sh` — the guard hook's and the review fence's self-test                    |
+| `npm run check:scope`             | `bash scripts/test-change-scope.sh` — the notes-only decision's self-test                                  |
+| `npm run gate`                    | the full quality gate, step by step in `.claude/rules/quality-gates.md`                                    |
+| `npm run gate:notes`              | the notes-only fast path, in place of `gate` for a change of notes only (`.claude/rules/quality-gates.md`) |
 
-`npm run gate` is what CI runs and what the `pre-push` hook runs. Mechanics and policy are in
+`npm run gate` is what CI runs and what the `pre-push` hook runs, and `gate:notes` takes its place for a notes-only change. Mechanics and policy are in
 `.claude/rules/quality-gates.md`; do not duplicate them here.
 
 ## Configuration

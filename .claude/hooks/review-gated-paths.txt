@@ -79,6 +79,11 @@
 ^\.claude/settings\.json$
 ^\.github/workflows/
 ^\.husky/
+# What decides whether the gate runs at all (item W-5b; Beth's ruling D-70,
+# 2026-12-05): a notes-only answer skips it, locally and in CI, so a wrong one
+# would switch the gate off for code.
+^scripts/change-scope\.sh$
+^scripts/test-change-scope\.sh$
 
 # RULED by Beth (2026-08-17, /cleanup; drift.md Ruled): the revalidateTag("stats")
 # caller files (chart-actions.ts, supply-actions.ts, session-actions.ts) are NOT

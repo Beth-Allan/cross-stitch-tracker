@@ -270,3 +270,10 @@ Improvements to how sessions run — nothing contradicts, it could just be bette
   Vercel token scoped to logs, kept the way the preview key is (D-37), or a line the runner leaves
   where a signed-in page can show it. Until she rules, the ask stays a step in the reviewing
   session, recorded in the work log — not a rule written into protocol by a reviewer.
+
+- **A lockfile for the CI workflow's Actions** _(noticed 2026-12-05, W-5b)_: GitHub's "Secure use
+  reference" now ranks "lock your workflow dependencies with a lockfile" above SHA pinning, saying
+  it "supersedes SHA pinning for repositories that adopt it". W-5b pinned to commit SHAs, as its
+  brief asked, because the lockfile is new and its behaviour with Dependabot was not checked. Worth
+  a look at the next maintenance run once it has settled: what it locks that a SHA pin does not
+  (an action's own dependencies), and whether Dependabot keeps it current.

@@ -1,1 +1,14 @@
-npm run gate
+# A branch whose every change is notes runs the fast path, exactly as CI does (D-58, D-69;
+# scripts/change-scope.sh). Anything else runs the whole gate. The script judges the checked-out
+# branch, so a push of anything other than HEAD (another branch, a delete) runs the whole gate.
+head=$(git rev-parse HEAD)
+scope=notes
+while read -r _local_ref local_sha _remote_ref _remote_sha; do
+  [ "$local_sha" = "$head" ] || scope=code
+done
+if [ "$scope" = notes ] && bash scripts/change-scope.sh | grep -qx "code=false"; then
+  echo "Notes-only branch: the work log's size, formatting and the work-log test (CI runs the same)."
+  npm run gate:notes
+else
+  npm run gate
+fi

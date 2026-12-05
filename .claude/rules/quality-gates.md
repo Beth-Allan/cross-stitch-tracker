@@ -7,7 +7,7 @@
 ## `npm run gate` — exactly what CI runs
 
 ```
-prisma generate → check:work-log → check:guards → check:migrations → format:check → lint → tsc --noEmit → test → build
+prisma generate → check:work-log → check:guards → check:scope → check:migrations → format:check → lint → tsc --noEmit → test → build
 ```
 
 ~2.5 min end to end; the test suite itself is ~16s. **`prisma generate` runs first, always**
@@ -16,10 +16,35 @@ prisma generate → check:work-log → check:guards → check:migrations → for
 Green locally before you push. CI runs the same invocation as a required check on main, enforced
 for admins too, which is what holds "nothing merges red".
 
+## The notes-only fast path — `npm run gate:notes`
+
+```
+check:work-log → format:check → vitest run src/lib/utils/work-log.test.ts
+```
+
+**A change whose every file is notes runs this instead of the gate, in pre-push and in CI alike**
+(item W-5b; Beth's rulings D-58 and D-69). About six seconds. Notes are Markdown under `docs/` or
+at the top level, unless a test may read the file: only the full gate runs that test. A test may
+read it when, outside a comment, it names the file (the name alone, so a path built from parts
+counts) or, for a doc under `docs/`, the `docs` folder itself as a quoted or relative path. The
+fast path's own test is the exception. The three steps are what a notes-only change can still
+break: the work log's 20 KB limit, Prettier's formatting of Markdown, and the parse of the real
+work log. Anything else, `.claude/` included, runs the whole gate.
+
+`scripts/change-scope.sh` decides, from the branch's files against `origin/main` plus anything
+uncommitted (pre-push) or from the PR's merge commit (CI). Its answer fails safe: a list it cannot
+work out runs everything, and it reads a rename as a delete and an add, so code moved into `docs/`
+is still code. It judges the checked-out branch, so pre-push runs the whole gate for a push of
+anything else. It and its self-test are review-gated (D-70), because a wrong answer switches the
+gate off for code.
+
+This is a question about what the gate can find, not about review. A build-plan edit takes the fast
+path and still needs its layer-1 record; the merge fence's "notes only" is the records alone (D-61).
+
 ## Git hooks are live
 
 - **pre-commit** — `lint-staged`
-- **pre-push** — the full `npm run gate`
+- **pre-push** — `npm run gate`, or `npm run gate:notes` for a notes-only branch (above)
 
 The guard that refuses bypass flags and force-pushes is in `git-workflow.md`.
 
@@ -43,6 +68,24 @@ force-push forms, prose that merely names them, each class of PR the merge guard
 who opened a PR, and the hook's wiring in `.claude/settings.json`. Anything that changes a guard
 changes this file in the same PR. It needs `bash`, `git` and `/usr/bin/python3`, all present on
 CI's image.
+
+## What `check:scope` enforces
+
+**The notes-only decision behaves as the fast path above says** (item W-5b). `scripts/test-change-scope.sh`
+classifies this repo's own files (the work log and the build plan are notes; `.claude/`, the
+workflow and the lockfile are code), builds a throwaway repo for the cases that need commits (a doc
+a test reads, code moved into `docs/`, an uncommitted edit on a notes-only branch, an unknown
+commit), and checks that `gate:notes` runs exactly the tests the script trusts.
+
+## CI's own steps
+
+CI (`.github/workflows/ci.yml`) works out the change's scope first, then runs `npm run gate:notes`
+for a notes-only PR and, for anything else, the two self-tests as steps of their own and then
+`npm run gate`. The self-tests run twice in that case on purpose: their own steps are in the
+review-gated workflow file, so dropping one from the ungated `gate` line of `package.json` cannot
+stop CI running it (D-62, D-70). It is one job, so `build`, the required check, reports on every PR.
+Each Action is pinned to a full commit SHA with its version as a comment, which Dependabot updates
+together, and the job's token reads the repository and nothing else.
 
 ## What `check:migrations` enforces
 
