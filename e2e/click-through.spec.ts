@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { PREVIEW_TEST_EMAIL, TEST_CHART_PREFIX, previewPassword } from "./target";
+import { PREVIEW_TEST_EMAIL, TEST_CHART_PREFIX, previewPassword, previewUrl } from "./target";
 
 // A 1×1 PNG: the smallest file the working-copy picker accepts as itself (CHF-001).
 const WORKING_COPY = {
@@ -16,6 +16,19 @@ const WORKING_COPY = {
 const SWEEP_LIMIT = 10;
 
 const chartName = `${TEST_CHART_PREFIX} ${new Date().toISOString()}`;
+
+// Vercel's toolbar sits over the bottom of every preview, where the chart form's save bar is.
+// Its documented switch for automated tests is this header ("presence of the header itself"
+// turns it off). Sent to the preview alone: added to every request it would also reach the
+// storage buckets, where an unexpected header can fail a browser upload's CORS check.
+test.beforeEach(async ({ page }) => {
+  const origin = previewUrl();
+  await page.route(
+    (url) => url.origin === origin,
+    (route) =>
+      route.continue({ headers: { ...route.request().headers(), "x-vercel-skip-toolbar": "1" } }),
+  );
+});
 
 test("a signed-in visit to the preview, in WebKit", async ({ page }) => {
   await test.step("Sign in with the preview-only test login", () => signIn(page));
