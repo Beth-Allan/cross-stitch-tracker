@@ -48,7 +48,7 @@ The queue is **Beth's to reorder anytime** — say the word in any session, or a
 `/progress` reads this queue and never changes it. Model lanes are not a column: **Opus is the
 default**, and a row says otherwise only when it is otherwise (protocol §1).
 
-1. `/work-item M-4b` — **The November minor-and-patch updates** (split from M-4 by Beth, 2026-12-05) — Dependabot's #178 (14 updates left with no security reason) and #176 (`@prisma/dev`), Base UI 1.4 → 1.9 among them (every button, menu and dialog), the icons, the stats charts, Tailwind and Prettier. Ungated; Beth checks the screens on the preview before it merges. **Open first, two Dependabot answers M-4 left waiting:** #179 (`@types/node` 26) got `@dependabot ignore this major version` by Beth's word and had not closed after 10 minutes; if it is still open, close it by hand, then run `@dependabot show @types/node ignore conditions`. And `@dependabot show zod ignore conditions` was asked on #178 after #45 was closed by hand: if it shows an ignore on zod 4.x, the major main runs on, lift it with `@dependabot unignore zod`
+1. `/review M-4b` — the fresh review that merges M-4b (D-68: Prettier's rewrap touches a gated cover file), **once Beth has checked PR #186's preview and given her word**; if she has not, start by sending her the link. Also read the zod answer Dependabot owes on #185 (`@dependabot show zod ignore conditions`): an ignore on zod 4.x, the major main runs on, is lifted with `@dependabot unignore zod` — **Lane: Fable**
 2. `/work-item W-5b` — **The notes-only fast path, pinned Actions, the self-test step** (D-58, D-62; split from W-5, D-66) — notes-only changes skip the 2.5-minute gate, locally and in CI, while the work log's size check still runs; the automatic checks' own building blocks fixed to exact versions; the review fence's self-test as its own CI step. Brief is a stub. Two gate changes, named to Beth when it opens. Dependabot's #174 (checkout v7, which replaced #68) edits `ci.yml` and waits for this item's pinning. Stops at `built, awaiting review`
 3. `/review W-5b` — the fresh review that merges W-5b — **Lane: Fable**
 4. `/work-item W-5c` — **The test-removal check** (D-58; split from W-5, D-66) — a deleted or skipped test is refused unless Beth's ruling is quoted, tried first against the last hundred merged changes. Brief is a stub. One gate change, named to Beth when it opens. Stops at `built, awaiting review`
@@ -131,7 +131,7 @@ Briefs live in `docs/process/build-plan.md`. Finished lines leave after 30 days 
 - **Stage M — maintenance recurrences** · M-1 and M-2 finished; their lines have left. Live:
   - **M-3** Vitest 3 → 4 · queued
   - **M-4** dependency maintenance, November 2026 · built · 2026-12-05 · Opus 5.5 · PR #184
-  - **M-4b** the November minor-and-patch updates · queued
+  - **M-4b** the November minor-and-patch updates · built, awaiting review · 2026-12-05 · Opus 5.5 · PR #186
   - **M-5** dependency maintenance, December 2026 · queued · due 2026-12-24
   - **M-D1** restore drill, March 2027 · queued
 - **Stage W — the workflow overhaul of December 2026** (D-55 to D-59; runs before any more app work, D-56)
