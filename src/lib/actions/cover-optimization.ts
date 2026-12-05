@@ -14,8 +14,7 @@ import { discardStoredObjects } from "@/lib/r2";
 export const COVER_WARNING = "Cover photo saved, but a smaller copy could not be made";
 
 export type CoverOptimizationOutcome =
-  | { ok: true; coverKey: string; thumbnailKey: string | null }
-  | { ok: false; reason: string };
+  { ok: true; coverKey: string; thumbnailKey: string | null } | { ok: false; reason: string };
 
 /**
  * Puts a cover through the same pipeline session photos use — a 1200px WebP plus

@@ -1,6 +1,5 @@
 export type OptionalFocalPoint =
-  | { focalPointX: number; focalPointY: number }
-  | { focalPointX: null; focalPointY: null };
+  { focalPointX: number; focalPointY: number } | { focalPointX: null; focalPointY: null };
 
 /**
  * Maps raw Prisma focal point fields (independent nullable Ints) into a
