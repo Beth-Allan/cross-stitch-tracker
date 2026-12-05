@@ -309,8 +309,8 @@ false`. Claude Docs, `docs`, `pdf`, `deep-research`, `skill-creator` and the bro
   security updates left off for W-5). First scan, 2026-12-04 (2026-12-05 UTC, GitHub's date): **0 secrets; 8 code alerts** —
   #2–#4 (`r2.ts` log format) and #1 (`ci.yml` permissions, owner W-5) ledgered; #5–#7 (archived
   sketches) dismissed "won't fix"; #8 (session photo preview, a `blob:` URL) dismissed "false
-  positive". **Until W-2b's brief prints the open count, a session that merges reports new code
-  scanning alerts to Beth itself.**
+  positive". **W-2b's start-of-session brief now prints the open count** (code scanning, Dependabot
+  and secret scanning) every session; a session that sees it rise reports the new alerts to Beth.
 
 **Consumed when** W-4a has given each switch its one home in CLAUDE.md or the protocol.
 

@@ -146,18 +146,19 @@ Loaded at build time and self-hosted by Next.js; configured in `src/app/layout.t
 
 ## Scripts
 
-| Script                            | Runs                                                                                                          |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `npm run dev`                     | `next dev`                                                                                                    |
-| `npm run build`                   | `prisma generate && next build` — the generate step keeps the client fresh                                    |
-| `npm start`                       | `next start`                                                                                                  |
-| `npm run lint`                    | `eslint --max-warnings 0`                                                                                     |
-| `npm run format` / `format:check` | `prettier --write .` / `prettier --check .`                                                                   |
-| `npm run typecheck`               | `tsc --noEmit`                                                                                                |
-| `npm test` / `test:watch`         | `vitest run --reporter=verbose` / watch mode                                                                  |
-| `npm run test:coverage`           | `vitest run --coverage`                                                                                       |
-| `npm run check:migrations`        | `tsx prisma/check-migrations.ts` — fails when the migrations do not build `schema.prisma`                     |
-| `npm run gate`                    | `prisma generate → check:migrations → format:check → lint → typecheck → test → build` — the full quality gate |
+| Script                            | Runs                                                                                                                           |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `npm run dev`                     | `next dev`                                                                                                                     |
+| `npm run build`                   | `prisma generate && next build` — the generate step keeps the client fresh                                                     |
+| `npm start`                       | `next start`                                                                                                                   |
+| `npm run lint`                    | `eslint --max-warnings 0`                                                                                                      |
+| `npm run format` / `format:check` | `prettier --write .` / `prettier --check .`                                                                                    |
+| `npm run typecheck`               | `tsc --noEmit`                                                                                                                 |
+| `npm test` / `test:watch`         | `vitest run --reporter=verbose` / watch mode                                                                                   |
+| `npm run test:coverage`           | `vitest run --coverage`                                                                                                        |
+| `npm run check:work-log`          | `tsx scripts/check-work-log.ts` — fails when `docs/process/work-log.md` passes 20 KB, saying what to move                      |
+| `npm run check:migrations`        | `tsx prisma/check-migrations.ts` — fails when the migrations do not build `schema.prisma`                                      |
+| `npm run gate`                    | `prisma generate → check:work-log → check:migrations → format:check → lint → typecheck → test → build` — the full quality gate |
 
 `npm run gate` is what CI runs and what the `pre-push` hook runs. Mechanics and policy are in
 `.claude/rules/quality-gates.md`; do not duplicate them here.

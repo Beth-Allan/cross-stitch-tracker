@@ -376,7 +376,7 @@ March reached Neon by an out-of-band `prisma db push`.
     caching
   - Job env: `DATABASE_URL` is set to a dummy local Postgres string — the build needs the
     variable present, and no CI step reaches a real database
-  - Steps: `npm ci` → `npm run gate` (`prisma generate` → `check:migrations` → `format:check` →
+  - Steps: `npm ci` → `npm run gate` (`prisma generate` → `check:work-log` → `check:migrations` → `format:check` →
     `lint` → `tsc --noEmit` → `test` → `build`). Since P14 (2026-08-20) CI invokes the gate script
     rather than re-listing its steps, so CI and the `pre-push` hook cannot drift apart. The
     workflow has no database service on purpose: `check:migrations` brings its own embedded
