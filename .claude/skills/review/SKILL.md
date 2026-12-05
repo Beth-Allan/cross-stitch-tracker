@@ -23,8 +23,10 @@ a review. **Pass:** post the layer-3 record as a PR comment, its line reading ex
 
     Layer-3 review — passed in a fresh `/review` session
 
-then squash-merge, work-log status `reviewed`, a one-line REVIEW note in the journal (protocol
-§4). The fence reads that exact line; a merge refused anyway is the fence telling you why. **Findings:** PR comments plus a REVIEW block in the PR, pointed to by
+then squash-merge with `gh pr merge <number> --squash --delete-branch`, work-log status
+`reviewed`, a one-line REVIEW note in the journal (protocol §4). Post it after any fix you land:
+the fence counts only a record newer than the latest commit. A merge refused anyway is the fence
+telling you why. **Findings:** PR comments plus a REVIEW block in the PR, pointed to by
 a dated journal line; fixes land on the same branch
 (trivial ones the reviewer may fix); re-review only the delta.
 

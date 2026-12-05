@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Claude Code PreToolUse guard on every Bash call: the one hook entry the fence runs through.
 # Claude Code reads its settings when a session starts, so a new entry would do nothing until the
-# next one; this file is read from the working copy on every call instead (item W-3, trap ⑦).
+# next one; this file is read from the working copy on every call instead.
 #
 # ① The git fence (CLAUDE.md hard rules 1 + 6; session-protocol §1) refuses:
 #   - git commit with the hook-bypass flag or its -n short form, or with core.hooksPath set by -c
@@ -10,10 +10,12 @@
 #   - any git push while checked out on main (sessions branch first, always)
 #   - gh pr merge --admin (bypasses the required status checks)
 # ② The note of who opened a PR: each `gh pr create` adds this session's id and the PR's branch to
-#   .claude/run/pr-openers.tsv, which is git-ignored and outside .git/ (W-3 trap ④).
+#   .claude/run/pr-openers.tsv, which is git-ignored and kept out of .git/, where the harness has
+#   refused writes before.
 # ③ The review fence (Beth's rulings D-55 ③ and D-57, superseding D-03): each `gh pr merge` goes
 #   to merge_guard.py, which refuses a sensitive PR's merge by the session that opened it or
-#   without its layer-3 record, and a code PR's merge without its layer-1 record.
+#   without its records, and a code PR's merge without its layer-1 record. A merge must name its
+#   PR, and through `gh api` it is refused, so the PR checked is always the PR merged.
 #
 # Only commands that are actually run count: shell_commands.py splits the line into simple
 # commands, so a commit message, a heredoc or a grep that merely names a flag is not refused.
@@ -41,27 +43,37 @@ read_commands() {
   printf '%s' "$payload" | /usr/bin/python3 "$here/shell_commands.py" "$@" 2>/dev/null
 }
 
-branch="$(git -C "$root" branch --show-current 2>/dev/null)"
+[ -x /usr/bin/python3 ] ||
+  git_fence "/usr/bin/python3 cannot run, so no command can be read. Next: tell Beth; nothing passes until it runs again"
+
+# The session's id, and the folder the call runs in (a worktree, say), from the payload.
+facts="$(printf '%s' "$payload" | /usr/bin/python3 -c 'import json,sys
+try:
+    j = json.load(sys.stdin)
+    print(j.get("session_id") or "")
+    print(j.get("cwd") or "")
+except Exception:
+    pass' 2>/dev/null)"
+session="$(printf '%s\n' "$facts" | sed -n 1p)"
+where="$(printf '%s\n' "$facts" | sed -n 2p)"
+[ -d "$where" ] || where="$root"
+
+branch="$(git -C "$where" branch --show-current 2>/dev/null)"
 reason="$(read_commands git-guard "$branch")" ||
   git_fence "the command could not be read (shell_commands.py failed) — split it into simpler calls"
 [ -n "$reason" ] && git_fence "$reason"
-
-session="$(printf '%s' "$payload" | /usr/bin/python3 -c 'import json,sys
-try:
-    print(json.load(sys.stdin).get("session_id") or "")
-except Exception:
-    pass' 2>/dev/null)"
 
 creates="$(read_commands pr-creates)" ||
   refuse "review fence" "the command could not be read (shell_commands.py failed) — split it into simpler calls."
 if [ -n "$creates" ]; then
   if printf '%s\n' "$creates" | grep -qx 'switch:'; then
-    refuse "review fence" "this call changes branch and opens a PR, so the note of which session opened it could name the wrong branch. Next: switch branch in one call and run gh pr create in its own."
+    refuse "review fence" "this call changes branch or folder and opens a PR, so the note of which session opened it could name the wrong branch. Next: switch in one call and run gh pr create in its own."
   fi
   if [ -n "$session" ]; then
     mkdir -p "$root/.claude/run"
     while IFS= read -r line; do
       head="${line#create:}"
+      head="${head#*:}"
       [ -z "$head" ] && head="$branch"
       [ -n "$head" ] && printf '%s\t%s\t%s\n' "$session" "$head" "$(date -u +%Y-%m-%dT%H:%MZ)" >>"$root/.claude/run/pr-openers.tsv"
     done <<<"$creates"
@@ -71,6 +83,12 @@ fi
 merges="$(read_commands merges)" ||
   refuse "review fence" "the command could not be read (shell_commands.py failed) — split it into simpler calls."
 [ -z "$merges" ] && exit 0
+if printf '%s\n' "$merges" | grep -qx 'merge-elsewhere:'; then
+  refuse "review fence" "this merge names a repository with -R, which the fence does not check. Next: merge from this repository's folder with gh pr merge <number>."
+fi
+if printf '%s\n' "$merges" | grep -qx 'merge:'; then
+  refuse "review fence" "this merge names no PR, so the fence could check a different one from the one merged. Next: name it — gh pr merge <number> --squash --delete-branch."
+fi
 while IFS= read -r line; do
   verdict="$(/usr/bin/python3 "$here/merge_guard.py" "${line#merge:}" "$session" "$root" 2>&1)" ||
     refuse "review fence" "the merge guard itself failed, so nothing was checked: ${verdict:-no message}. Next: tell Beth; the fence refuses rather than guess."

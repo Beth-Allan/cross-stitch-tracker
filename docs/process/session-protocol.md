@@ -214,10 +214,18 @@ of `package.json` (D-38), reviewed as if gated whenever a diff touches it.
 `merge_guard.py`, which asks GitHub for the PR's changed files and records:
 
 - **Sensitive** (any file, or a renamed file's old name, is on the list): refused when this
-  session opened the PR, and refused while no PR comment carries the layer-3 record.
-- **Notes only** (every file is Markdown under `docs/`, Beth's ruling D-61): passes.
+  session opened the PR, refused while the PR lacks its layer-1 record, and refused while no PR
+  comment **posted after the latest commit** carries the layer-3 record. A push after the review
+  needs a fresh record.
+- **Notes only** — every file is a record: `docs/process/work-log.md` and its folder, the
+  maintenance ledger, `docs/process/work-log-archive.md` and `docs/archive/` (Beth's ruling D-61).
+  Passes. Everything that steers a later session (CLAUDE.md, `.claude/`, the protocol, the
+  checklist, the build plan, the codebase, domain and design docs) is not notes.
 - **Other code:** refused while neither the description nor a comment carries the layer-1 record.
 - **GitHub cannot say what changed:** refused. The fence never guesses.
+
+So that the PR checked is the PR merged, a merge must name its PR (`gh pr merge <number>`), and a
+merge with `-R` or through `gh api` is refused.
 
 "This session opened the PR" is the test, not "this session committed to the branch", so a
 reviewer may land a trivial fix and still merge. The note of who opened what is local state in
@@ -226,8 +234,11 @@ none, and the layer-3 record alone decides. There is no pass file and nothing fo
 **What the fence cannot do:** builder and reviewer share one GitHub account, and a record is a
 comment any session can write. The fence makes a review impossible to forget, not impossible to
 fake; a session that writes a record for work nobody reviewed has broken hard rule 3 in plain
-sight. Dependabot's PRs carry no layer-1 record until the session that reviews them adds one, and
-the fence refusing them until then is it working.
+sight. Nor does a record say which commits a layer-1 review read; only the layer-3 record is tied
+to the latest commit. A merge run some way the hook cannot read (a script calling `gh`, a `gh`
+alias) is out of its reach: it guards against a session drifting, not one working against Beth.
+Dependabot's PRs carry no layer-1 record until the session that reviews them adds one, and the
+fence refusing them until then is it working.
 
 **`/review` flow:** fresh session, **Fable lane**, never the session that built the item. Read
 the item's brief, the PR diff, and the cited docs. Check out the branch; run `npm run gate`.
@@ -239,8 +250,10 @@ reads exactly
 
     Layer-3 review — passed in a fresh `/review` session
 
-then squash-merge, status `reviewed`, one-line REVIEW note in the journal (§4). The comment goes
-on only after the review has passed, and never from the session that built the item. **Findings:** PR comments + a REVIEW block in the PR, pointed to by a
+then squash-merge (`gh pr merge <number> --squash --delete-branch`), status `reviewed`, one-line
+REVIEW note in the journal (§4). The comment goes on only after the review of the latest commit
+has passed, so any fix the reviewer lands comes first, and never from the session that built the
+item. **Findings:** PR comments + a REVIEW block in the PR, pointed to by a
 dated journal line; fixes land on the same branch
 (trivial ones the reviewer may fix); re-review the delta only.
 

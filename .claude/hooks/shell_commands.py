@@ -28,9 +28,10 @@ Usage, reading the hook payload on stdin:
                                       branch>`, or a bare `create:` for the checked-out branch;
                                       `switch:` too when the same call also changes branch
   shell_commands.py merges            one line per `gh pr merge` run — `merge:<its PR argument>`,
-                                      or a bare `merge:` for the checked-out branch's PR
+                                      a bare `merge:` for the checked-out branch's PR, or
+                                      `merge-elsewhere:` when it names a repository with -R
   shell_commands.py git-guard BRANCH  guard-git's refusal reason, or nothing when allowed
-  shell_commands.py commands          each simple command as a JSON list (for the self-test)
+  shell_commands.py commands          each simple command as a JSON list (for checking by hand)
 """
 
 import json
@@ -39,7 +40,16 @@ import shlex
 import sys
 
 SHELLS = {"sh", "bash", "zsh", "dash", "ksh"}
-WRAPPERS = {"command", "exec", "time", "nohup", "builtin", "nice"}
+WRAPPERS = {"command", "exec", "time", "nohup", "builtin", "nice", "timeout", "xargs", "watch",
+            "caffeinate", "stdbuf"}
+WRAPPER_VALUE_FLAGS = {
+    "timeout": {"-s", "--signal", "-k", "--kill-after"},
+    "xargs": {"-I", "-n", "-L", "-P", "-s", "-d", "-E", "-a", "--max-args", "--max-procs",
+              "--delimiter", "--arg-file", "--max-chars", "--max-lines", "--replace"},
+    "watch": {"-n", "--interval"},
+    "caffeinate": {"-t", "-w"},
+    "stdbuf": {"-i", "-o", "-e"},
+}
 KEYWORDS = {"{", "}", "!", "if", "then", "else", "elif", "fi", "do", "done", "while", "until"}
 PUNCTUATION = set("();<>|&\n")
 ENV_ASSIGNMENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
@@ -52,17 +62,46 @@ def program(word):
     return word.rsplit("/", 1)[-1]
 
 
+def quote_state(line, quote):
+    """The quote open at each position of a line, given the one open at its start.
+
+    Returns (a list of the quote before each character, the quote open after the line)."""
+    before = []
+    position = 0
+    while position < len(line):
+        char = line[position]
+        before.append(quote)
+        if quote == "'":
+            if char == "'":
+                quote = ""
+        elif char == "\\" and position + 1 < len(line):
+            before.append(quote)
+            position += 1
+        elif quote == '"':
+            if char == '"':
+                quote = ""
+        elif char in "'\"":
+            quote = char
+        position += 1
+    return before, quote
+
+
 def split_heredocs(command):
-    """The command with every heredoc body removed, plus the bodies a shell will run."""
+    """The command with every heredoc body removed, plus the bodies a shell will run.
+
+    A `<<WORD` inside quotes is text, not a heredoc: a commit message naming one must not swallow
+    the lines after it (W-3's layer-1 review)."""
     lines = command.split("\n")
     skeleton = []
     shell_bodies = []
+    quote = ""
     index = 0
     while index < len(lines):
         line = lines[index]
         skeleton.append(line)
         index += 1
-        starts = list(HEREDOC.finditer(line))
+        before, quote = quote_state(line, quote)
+        starts = [start for start in HEREDOC.finditer(line) if not before[start.start()]]
         if not starts:
             continue
         owner_is_shell = bool(SHELL_OWNER.search(line[: starts[0].start()]))
@@ -163,6 +202,24 @@ def is_punctuation(token):
     return bool(token) and set(token) <= PUNCTUATION
 
 
+PUNCTUATION_PIECE = re.compile(r"&>>?|[<>]+&?|&&|\|\||[;|()\n&]")
+
+
+def split_punctuation(tokens):
+    """Split the runs shlex glues together, so a separator beside a redirect still ends a command.
+
+    `<(` and `>(` open a process substitution, which runs a command of its own: each becomes a
+    plain `(`. Without this, `diff <(gh pr merge 1)` and `true;>out gh pr merge 1` hid the merge
+    (W-3's layer-1 review)."""
+    out = []
+    for token in tokens:
+        if not is_punctuation(token) or len(token) == 1:
+            out.append(token)
+            continue
+        out.extend(PUNCTUATION_PIECE.findall(token.replace("<(", "(").replace(">(", "(")))
+    return out
+
+
 def strip_prefix(words):
     """Drop what comes before the program: assignments, wrappers and shell keywords."""
     while words:
@@ -180,10 +237,14 @@ def strip_prefix(words):
                 takes_value = words[0] in ("-u", "-g", "-C", "-h", "-p", "-U", "-r", "-t")
                 words = words[2:] if takes_value else words[1:]
         elif program(head) in WRAPPERS:
+            name = program(head)
             words = words[1:]
-            if program(head) == "nice" and words[:1] == ["-n"]:
+            if name == "nice" and words[:1] == ["-n"]:
                 words = words[2:]
+            value_flags = WRAPPER_VALUE_FLAGS.get(name, set())
             while words and words[0].startswith("-"):
+                words = words[2:] if words[0] in value_flags else words[1:]
+            if name == "timeout" and words:
                 words = words[1:]
         else:
             break
@@ -192,11 +253,17 @@ def strip_prefix(words):
 
 def shell_code(args):
     """The `-c` operand a shell is handed, if any (`bash -c '…'`, `bash -lc '…'`)."""
-    for position, arg in enumerate(args):
-        if not arg.startswith("-"):
+    position = 0
+    while position < len(args):
+        arg = args[position]
+        if arg in ("-o", "+o", "-O", "+O"):
+            position += 2
+            continue
+        if not arg.startswith(("-", "+")):
             return None
         if not arg.startswith("--") and "c" in arg[1:]:
             return args[position + 1] if position + 1 < len(args) else None
+        position += 1
     return None
 
 
@@ -213,7 +280,7 @@ def simple_commands(command, depth=0):
         found.extend(simple_commands(inner, depth + 1))
 
     words = []
-    tokens = tokenize(text) + ["\n"]
+    tokens = split_punctuation(tokenize(text)) + ["\n"]
     position = 0
     while position < len(tokens):
         token = tokens[position]
@@ -230,6 +297,8 @@ def simple_commands(command, depth=0):
                     code = shell_code(words[1:])
                     if code is not None:
                         found.extend(simple_commands(code, depth + 1))
+                elif program(words[0]) == "eval":
+                    found.extend(simple_commands(" ".join(words[1:]), depth + 1))
             words = []
         else:
             words.append(token)
@@ -245,11 +314,37 @@ MERGE_VALUE_FLAGS = {
 }
 
 
+REPO_FLAGS = ("-R", "--repo")
+
+
 def merge_args(words):
-    """The arguments after `gh pr merge`, or None when the command is something else."""
-    if program(words[0]) != "gh" or words[1:3] != ["pr", "merge"]:
+    """The arguments after `gh pr merge`, or None when the command is something else.
+
+    A `-R <repo>` written between `pr` and `merge` is kept among the arguments it returns."""
+    if program(words[0]) != "gh" or words[1:2] != ["pr"]:
         return None
-    return words[3:]
+    rest = words[2:]
+    moved = []
+    while rest and (rest[0] in REPO_FLAGS or rest[0].startswith("--repo=")):
+        take = 1 if "=" in rest[0] else 2
+        moved, rest = moved + rest[:take], rest[take:]
+    if rest[:1] != ["merge"]:
+        return None
+    return rest[1:] + moved
+
+
+def names_other_repo(args):
+    return any(arg in REPO_FLAGS or arg.startswith(("--repo=", "-R")) for arg in args)
+
+
+API_MERGE = re.compile(r"pulls/[^/\s]+/merge\b|mergePullRequest")
+
+
+def api_merges(words):
+    """Whether a `gh api` call merges a PR (REST `pulls/<n>/merge`, or GraphQL's mutation)."""
+    return program(words[0]) == "gh" and words[1:2] == ["api"] and any(
+        API_MERGE.search(arg) for arg in words[2:]
+    )
 
 
 def merge_ref(args):
@@ -288,6 +383,10 @@ def create_head(words):
 
 
 def changes_branch(words):
+    """A command after which the checked-out branch may not be the one the hook read: a branch
+    switch, or a move to another folder (a worktree, say)."""
+    if program(words[0]) in ("cd", "pushd", "popd"):
+        return True
     git = git_parts(words)
     return git is not None and git[0] in ("checkout", "switch")
 
@@ -331,6 +430,11 @@ def switches_hooks_off(settings):
     return any(setting.lower().startswith("core.hookspath") for setting in settings)
 
 
+def skips_verify(arg):
+    """`--no-verify`, or a shortening git accepts for it (`--no-verif`, `--no-veri`)."""
+    return len(arg) >= len("--no-veri") and "--no-verify".startswith(arg)
+
+
 def commit_skips_hooks(args):
     position = 0
     while position < len(args):
@@ -338,7 +442,7 @@ def commit_skips_hooks(args):
         position += 1
         if arg == "--":
             return False
-        if arg == "--no-verify":
+        if skips_verify(arg):
             return True
         if arg.startswith("--"):
             if arg in COMMIT_VALUE_LONG:
@@ -406,7 +510,7 @@ def git_guard(commands, branch):
                 return "git commit --no-verify / -n"
             if subcommand == "push":
                 flags, operands = push_parts(args)
-                if "--no-verify" in flags:
+                if any(skips_verify(flag) for flag in flags):
                     return "git push --no-verify"
                 if push_forces(flags, operands):
                     return "git push --force / -f / --force-with-lease / +refspec"
@@ -417,6 +521,8 @@ def git_guard(commands, branch):
         merge = merge_args(words)
         if merge is not None and "--admin" in merge:
             return "gh pr merge --admin — it bypasses the required status checks; nothing merges red"
+        if api_merges(words):
+            return "a merge through gh api — merge with gh pr merge <number>, which the review fence can check"
     return ""
 
 
@@ -439,7 +545,7 @@ def main(argv):
         for words in commands:
             args = merge_args(words)
             if args is not None:
-                print("merge:" + merge_ref(args))
+                print("merge-elsewhere:" if names_other_repo(args) else "merge:" + merge_ref(args))
     elif query == "git-guard":
         reason = git_guard(commands, argv[2] if len(argv) > 2 else "")
         if reason:
