@@ -17,8 +17,9 @@ diff. The rule holds because the session honours it. That is exactly why it sits
 always-loaded tier of CLAUDE.md.
 
 Check out the branch and run the gate yourself — a review that trusts the builder's green is not
-a review. **Pass:** squash-merge, work-log status `reviewed`, a one-line REVIEW note.
-**Findings:** PR comments plus a REVIEW block in the work log; fixes land on the same branch
+a review. **Pass:** squash-merge, work-log status `reviewed`, a one-line REVIEW note in
+the journal (protocol §4). **Findings:** PR comments plus a REVIEW block in the PR, pointed to by
+a dated journal line; fixes land on the same branch
 (trivial ones the reviewer may fix); re-review only the delta.
 
 The bundled `/code-review` skill is a fine tool to lean on inside this door, and on ordinary PRs

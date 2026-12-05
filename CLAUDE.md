@@ -50,12 +50,14 @@ provenance tag says which. An undocumented constant is a **stop-and-ask, never a
    · `docs/domain/` (how cross-stitch works) · the codebase docs in `docs/` —
    `ARCHITECTURE`, `STRUCTURE`, `CONVENTIONS`, `TESTING`, `STACK`, `INTEGRATIONS`, `CONCERNS`
    (standing constraints, not a wart list — warts are the ledger).
-3. `docs/process/work-log.md` — the front door: the Up-next queue (the running order — the
-   literal thing Beth types next) plus what's built, in flight, awaiting review; `drift.md`,
-   `notes.md`, `backlog.md` beside it in `docs/process/work-log/`. The only memory between
-   sessions — read the slices your item needs, update it (queue included) before you finish,
-   and close by telling Beth the queue's next row.
-4. `docs/process/maintenance-ledger.md` — pre-existing warts. Noticing one creates the
+3. `docs/process/work-log.md` — the front door, 20 KB or less and read whole: the Up-next queue
+   (the running order — the literal thing Beth types next) plus one line per live item;
+   `drift.md`, `notes.md`, `backlog.md` and the dated `journal/` beside it in
+   `docs/process/work-log/`. The only memory between sessions — update it (queue included)
+   before you finish, put the session's dated note in the journal, and close by telling Beth
+   the queue's next row. Where each kind of record goes is its "Where things go" list.
+4. `docs/process/maintenance-ledger.md` — pre-existing warts. Search its Open list for the files
+   your item touches; never read it whole (`/cleanup` does that). Noticing a wart creates the
    obligation to log it.
 
 ## Stack facts
