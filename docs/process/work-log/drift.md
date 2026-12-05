@@ -110,16 +110,19 @@ independent review noted that none of those sources had been read. W-4c read eac
 were wrong or incomplete, and the Prisma repository has moved on: `prisma-postgres` is now a
 deprecated stub and new setups there default to Prisma 8.
 
-**Surfaced to Beth** as one question with the whole verdict list above it: as recommended, a
-walk-through one at a time, or add nothing.
+**Surfaced to Beth** as one question: as recommended, a walk-through one at a time, or add
+nothing. The question itself carried the three skills' verdicts with a reason each and the three
+additions in plain words; the declined ideas and their reasons were in the message above it, which
+her window may not show beside a question. The layer-1 review raised that, so the declined list was
+said back to her in plain text and the merge waited for her word on it.
 
 **Her ruling: "Yes, as recommended (Recommended)".**
 
 **What it changed.** Nothing is installed. Three passages went into homes that already existed:
 
 - **A test's expected value comes from somewhere other than the code under test** →
-  `.claude/rules/testing-requirements.md` (mattpocock/skills `72188b2`, the `tdd` skill, MIT; our
-  words).
+  `.claude/rules/testing-requirements.md` (mattpocock/skills `72188b2`, the `tdd` skill, MIT; adapted
+  closely from its wording).
 - **Layer 1's second pass reads the diff against the brief's done-when** →
   `.claude/agents/checklist-reviewer.md`, with protocol §5 saying so (the same repository's
   two-axis `code-review`; its other axis and its fresh reviewers were already here, D-27).
@@ -127,6 +130,8 @@ walk-through one at a time, or add nothing.
   `.claude/rules/bleeding-edge-libs.md`.
 
 **Declined, each for the reason given.** A later session does not re-propose one without a new fact.
+The report's §5 marks fourteen ideas "borrow"; one is split below, so there are fifteen verdicts
+(two adopted, thirteen declined). Beth was told "fifteen ideas" in session, a miscount.
 
 - `prisma-postgres` (prisma/skills `8bc720f`, MIT, markdown only): a 648-byte deprecated redirect
   to a skill for Prisma's hosted database; this project is on Neon.

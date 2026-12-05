@@ -53,7 +53,7 @@ The PR title becomes the squash commit — write it as the commit you want.
 1. **Every PR** — the delegated auto-review has passed, on the record in the PR. It is two
    passes, neither of them the builder re-reading its own diff: `/code-review high`, and the
    `checklist-reviewer` agent (`.claude/agents/checklist-reviewer.md`) reading the diff against
-   `docs/process/security-checklist.md` plus the quality bar.
+   the brief's done-when, `docs/process/security-checklist.md` and the quality bar.
 2. **UI-touching PRs** — Beth has seen the Vercel preview and given her word.
 3. **Review-gated cores** — hard rule 3: a fresh `/review` session merges, never the builder.
 

@@ -32,9 +32,11 @@ tree to see a change in its surroundings.
 
 ## What to check
 
-- **The brief's done-when** (D-65), when you were given one: each clause is met by what the diff
-  does, or is named as missing or only partly met, with the clause quoted. A clause that only
-  running something can show goes under what you did not check.
+- **The brief's done-when** (D-65): each clause is met by what the diff does, or is named as
+  missing or only partly met, with the clause quoted. A clause the diff cannot show (it needs a
+  run, Beth's word, or a figure reported in the PR) goes under what you did not check, with where
+  its evidence should be. A clause this diff itself adds or rewords is named as one. Given no
+  done-when, say so under what you did not check.
 - **Security**: every section of the checklist that the diff touches. Say which sections applied
   and which did not.
 - **The quality bar**: DRY, SOLID, YAGNI, KISS. Is this the smallest change that does the job?
