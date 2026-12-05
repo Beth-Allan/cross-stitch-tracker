@@ -1,0 +1,402 @@
+#!/usr/bin/env bash
+# Self-test for guard-git.sh, the reader it uses (shell_commands.py) and the review fence
+# (merge_guard.py). Item W-3 ported the harness and the command-reading cases from
+# ffh-horse-database, as they are, and added the fence's own. Each case feeds guard-git.sh the
+# stdin JSON a real Claude Code PreToolUse call carries and asserts allow (exit 0) or refuse
+# (exit 2). Branch-dependent cases use throwaway git repos; GitHub's answers come from a stub `gh`
+# put first on PATH, so no real PR is read, merged or commented on. `npm run gate` runs this, so
+# CI and pre-push run it too:
+#   bash .claude/hooks/test-guards.sh
+set -u
+
+HOOKS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PASS=0
+FAIL=0
+SCRATCH="$(mktemp -d)"
+trap 'rm -rf "$SCRATCH"' EXIT
+
+bash_payload() { /usr/bin/python3 -c 'import json,sys; print(json.dumps({"tool_name":"Bash","tool_input":{"command":sys.argv[1]}}))' "$1"; }
+# session_payload <session id> <command> — the payload with the session_id Claude Code sends.
+session_payload() { /usr/bin/python3 -c 'import json,sys; print(json.dumps({"session_id":sys.argv[1],"tool_name":"Bash","tool_input":{"command":sys.argv[2]}}))' "$1" "$2"; }
+# cwd_payload <session id> <folder> <command> — and the folder the call runs in.
+cwd_payload() { /usr/bin/python3 -c 'import json,sys; print(json.dumps({"session_id":sys.argv[1],"cwd":sys.argv[2],"tool_name":"Bash","tool_input":{"command":sys.argv[3]}}))' "$1" "$2" "$3"; }
+
+pass() { PASS=$((PASS + 1)); }
+fail() {
+  FAIL=$((FAIL + 1))
+  echo "FAIL: $1"
+}
+
+# check <label> <expected-exit> <hook> <payload> [CLAUDE_PROJECT_DIR]
+check() {
+  local label="$1" want="$2" hook="$3" payload="$4" dir="${5:-}"
+  local got
+  if [ -n "$dir" ]; then
+    printf '%s' "$payload" | CLAUDE_PROJECT_DIR="$dir" bash "$HOOKS/$hook" >/dev/null 2>&1
+  else
+    printf '%s' "$payload" | bash "$HOOKS/$hook" >/dev/null 2>&1
+  fi
+  got=$?
+  if [ "$got" -eq "$want" ]; then pass; else fail "$label (wanted exit $want, got $got)"; fi
+}
+
+# refuses_with <label> <payload> <CLAUDE_PROJECT_DIR> <text the refusal must contain>
+refuses_with() {
+  local label="$1" payload="$2" dir="$3" text="$4" said got
+  said="$(printf '%s' "$payload" | CLAUDE_PROJECT_DIR="$dir" bash "$HOOKS/guard-git.sh" 2>&1 >/dev/null)"
+  got=$?
+  if [ "$got" -ne 2 ]; then
+    fail "$label (wanted a refusal, got exit $got)"
+  elif [[ "$said" != *"$text"* ]]; then
+    fail "$label (the refusal does not say '$text': $said)"
+  else
+    pass
+  fi
+}
+
+# assert_wired <label> <event> <matcher> <hook script>
+# A guard only runs if .claude/settings.json points the event at it, and a config line can be
+# dropped by accident — so the wiring itself is asserted, not assumed.
+assert_wired() {
+  if /usr/bin/python3 -c '
+import json, sys
+settings, event, matcher, script = sys.argv[1:5]
+for group in json.load(open(settings)).get("hooks", {}).get(event, []):
+    if group.get("matcher") != matcher:
+        continue
+    for hook in group.get("hooks", []):
+        if hook.get("command", "").strip().endswith(script + "\""):
+            sys.exit(0)
+sys.exit(1)
+' "$HOOKS/../settings.json" "$2" "$3" "$4"; then pass; else fail "$1 ($4 is not wired to $2 / $3)"; fi
+}
+
+mkrepo() {
+  local dir branch="$1"
+  dir="$(mktemp -d "$SCRATCH/repo.XXXXXX")"
+  git -C "$dir" init -qb main
+  git -C "$dir" -c user.email=t@t -c user.name=t commit --allow-empty -qm base
+  [ "$branch" != "main" ] && git -C "$dir" checkout -qb "$branch"
+  echo "$dir"
+}
+
+repo_item="$(mkrepo item/test)"
+repo_main="$(mkrepo main)"
+
+# ---- guard-git ---------------------------------------------------------------
+check "allow git status"                 0 guard-git.sh "$(bash_payload 'git status')"
+check "allow clean commit"               0 guard-git.sh "$(bash_payload 'git commit -m "add feature"')"
+check "allow commit --amend"             0 guard-git.sh "$(bash_payload 'git commit --amend -m x')"
+check "deny commit --no-verify"          2 guard-git.sh "$(bash_payload 'git commit --no-verify -m x')"
+check "deny commit -nm"                  2 guard-git.sh "$(bash_payload 'git commit -nm x')"
+check "deny push --force"                2 guard-git.sh "$(bash_payload 'git push --force origin foo')"
+check "deny push -f"                     2 guard-git.sh "$(bash_payload 'git push -f')"
+check "deny push --force-with-lease"     2 guard-git.sh "$(bash_payload 'git push --force-with-lease')"
+check "deny push origin main"            2 guard-git.sh "$(bash_payload 'git push origin main')"
+check "deny push other-remote main"      2 guard-git.sh "$(bash_payload 'git push github-bethallan main')"
+check "deny push HEAD:main"              2 guard-git.sh "$(bash_payload 'git push origin HEAD:main')"
+check "deny merge --admin"               2 guard-git.sh "$(bash_payload 'GH_TOKEN=x gh pr merge 5 --squash --admin')"
+check "allow empty payload"              0 guard-git.sh '{}'
+check "allow push branch from branch"    0 guard-git.sh "$(bash_payload 'git push -u origin item/1.1-x')" "$repo_item"
+check "deny any push while on main"      2 guard-git.sh "$(bash_payload 'git push origin item/1.1-x')" "$repo_main"
+check "deny a tag push from main"        2 guard-git.sh "$(bash_payload 'git push origin v1.0')" "$repo_main"
+
+# ---- guard-git reads simple commands ---------------------------------------
+# It used to test the whole command line, so an `-n` or `-f` belonging to some other command on
+# the same line read as a bypass, and so did prose naming one (maintenance ledger, 2026-08-16).
+# Each false alarm is a case that now passes, and each real bypass hidden in a chain, a
+# subshell, a wrapper or a later line still fails.
+check "git: allow sed -n chained ahead of a commit" 0 guard-git.sh \
+  "$(bash_payload "sed -n '38,48p' scripts/check-work-log.ts && git commit -m x")"
+check "git: allow a commit beside an unrelated sed -n" 0 guard-git.sh \
+  "$(bash_payload 'git add -A && git commit -m "W-3: x" && sed -n 1,5p docs/process/work-log.md')"
+check "git: allow grep -n after a commit" 0 guard-git.sh "$(bash_payload 'git commit -m x && grep -n foo bar.txt')"
+check "git: allow head -n and sort -n beside a commit" 0 guard-git.sh "$(bash_payload 'head -n 5 a.txt | sort -n; git commit -m x')"
+check "git: allow a heredoc of prose about the bypasses" 0 guard-git.sh "$(bash_payload "cat >> docs/process/maintenance-ledger.md <<'EOF'
+| guard-git refuses a git commit whenever a sed -n sits beside it; never git commit --no-verify, never git push --force origin main |
+EOF")"
+check "git: allow a commit message naming the bypass" 0 guard-git.sh \
+  "$(bash_payload 'git commit -m "guard-git refuses git commit -n and --no-verify"')"
+check "git: allow a commit message naming every refused flag" 0 guard-git.sh \
+  "$(bash_payload 'git commit -m "refuses git -C . push origin main, git push origin +item/x, git push --force and --no-verify"')" "$repo_item"
+check "git: allow a message attached to -m" 0 guard-git.sh "$(bash_payload 'git commit -mnote')"
+check "git: allow -am" 0 guard-git.sh "$(bash_payload 'git commit -am "x"')"
+check "git: allow a push beside an rm -f" 0 guard-git.sh "$(bash_payload 'git push -u origin item/1.1-x && rm -f /tmp/x')" "$repo_item"
+check "git: allow --admin in prose" 0 guard-git.sh "$(bash_payload "echo 'never gh pr merge --admin' > /tmp/x")"
+check "git: allow a comment naming the bypass" 0 guard-git.sh "$(bash_payload 'git commit -m x  # not git commit --no-verify')"
+check "git: deny -n behind cd &&" 2 guard-git.sh "$(bash_payload 'cd /tmp && git commit -n -m x')"
+check "git: deny --no-verify after an env assignment" 2 guard-git.sh "$(bash_payload 'GIT_AUTHOR_NAME=x git commit --no-verify -m y')"
+check "git: deny -anm behind git -C" 2 guard-git.sh "$(bash_payload 'git -C /tmp/repo commit -anm x')"
+check "git: deny a commit inside bash -c" 2 guard-git.sh "$(bash_payload "bash -c 'git commit -n -m x'")"
+check "git: deny a commit on a later line" 2 guard-git.sh "$(bash_payload $'echo start\ngit commit --no-verify -m x')"
+check "git: deny a commit after a comment line" 2 guard-git.sh "$(bash_payload $'# a comment, don\'t mind me\ngit commit -n -m x')"
+check "git: deny a line-continued --no-verify" 2 guard-git.sh "$(bash_payload $'git commit \\\n  --no-verify -m x')"
+check "git: deny a commit a shell heredoc runs" 2 guard-git.sh "$(bash_payload "bash <<'EOF'
+git commit -n -m x
+EOF")"
+check "git: deny a commit in a quoted substitution" 2 guard-git.sh "$(bash_payload 'echo "$(git commit --no-verify -m x)"')"
+check "git: deny the hooks switched off by -c" 2 guard-git.sh "$(bash_payload 'git -c core.hooksPath=/dev/null commit -m x')"
+check "git: deny --force inside a subshell" 2 guard-git.sh "$(bash_payload '(cd /tmp && git push --force origin foo)')"
+check "git: deny a +refspec force-push" 2 guard-git.sh "$(bash_payload 'git push origin +item/1.1-x')" "$repo_item"
+check "git: deny git -C . push to main" 2 guard-git.sh "$(bash_payload 'git -C . push origin main')" "$repo_item"
+check "git: deny push --no-verify" 2 guard-git.sh "$(bash_payload 'git push --no-verify origin item/1.1-x')" "$repo_item"
+check "git: deny push to main after an env assignment" 2 guard-git.sh "$(bash_payload 'GIT_SSH_COMMAND=ssh git push origin main')"
+check "git: deny deleting main" 2 guard-git.sh "$(bash_payload 'git push origin --delete main')" "$repo_item"
+check "git: deny --admin behind the token" 2 guard-git.sh \
+  "$(bash_payload 'GH_TOKEN=$(gh auth token --user adolwyn) gh pr merge 5 --squash --admin')"
+
+# Holes W-3's layer-1 review found in the port, each now closed. The first was a regression:
+# the old text-matching guard refused it.
+check "git: deny a force-push behind timeout" 2 guard-git.sh "$(bash_payload 'timeout 600 git push --force origin item/x')" "$repo_item"
+check "git: deny a force-push behind caffeinate" 2 guard-git.sh "$(bash_payload 'caffeinate -i git push --force origin item/x')" "$repo_item"
+check "git: deny a force-push behind xargs" 2 guard-git.sh "$(bash_payload 'echo item/x | xargs -n 1 git push --force origin')" "$repo_item"
+check "git: deny a commit inside eval" 2 guard-git.sh "$(bash_payload 'eval "git commit --no-verify -m x"')"
+check "git: deny a shortened --no-verify on commit" 2 guard-git.sh "$(bash_payload 'git commit --no-verif -m x')"
+check "git: deny a shortened --no-verify on push" 2 guard-git.sh "$(bash_payload 'git push --no-veri origin item/x')" "$repo_item"
+check "git: deny a commit inside a process substitution" 2 guard-git.sh "$(bash_payload 'diff <(git commit -n -m x) y')"
+check "git: deny a commit after a separator glued to a redirect" 2 guard-git.sh "$(bash_payload 'true;>out git commit -n -m x')"
+check "git: deny a commit after a quoted <<EOF" 2 guard-git.sh "$(bash_payload $'grep -n "<<EOF" x.sh\ngit commit -n -m x')"
+check "git: deny a commit after a commit message naming <<EOF" 2 guard-git.sh "$(bash_payload $'git commit -m "x <<EOF"\ngit commit -n -m y')"
+check "git: allow a real heredoc still dropped after a quoted one" 0 guard-git.sh "$(bash_payload $'echo "<<EOF" && cat > /tmp/x <<\'TAG\'\ngit commit -n -m prose\nTAG')"
+check "git: deny a commit in bash -o pipefail -c" 2 guard-git.sh "$(bash_payload "bash -o pipefail -c 'git commit -n -m x'")"
+check "git: allow a shortened flag that is not --no-verify" 0 guard-git.sh "$(bash_payload 'git commit --no-ve -m x')"
+
+# ---- the stub `gh` -------------------------------------------------------------
+# It answers from the files in $STUB: view.json for `gh pr view`, files.tsv for `gh api` (one
+# changed file per line, a tab before a renamed file's old name), and fails both when a file
+# named `fail` is there. `gh auth token` always answers.
+mkdir -p "$SCRATCH/bin"
+cat >"$SCRATCH/bin/gh" <<'STUB'
+#!/usr/bin/env bash
+case "$1 $2" in
+  "auth token") echo stub-token; exit 0 ;;
+  "pr view") [ -f "$STUB/fail" ] && { echo "HTTP 502" >&2; exit 1; }; cat "$STUB/view.json" ;;
+  "api --paginate") [ -f "$STUB/fail" ] && { echo "HTTP 502" >&2; exit 1; }; cat "$STUB/files.tsv" ;;
+  *) echo "stub gh: unexpected $*" >&2; exit 1 ;;
+esac
+STUB
+chmod +x "$SCRATCH/bin/gh"
+export PATH="$SCRATCH/bin:$PATH"
+
+L1='Layer-1 review — `/code-review high` + checklist pass'
+L3='Layer-3 review — passed in a fresh `/review` session'
+
+# pr <head branch> <description> <comment …> — writes $STUB/view.json; files.tsv is set apart.
+# The latest commit is $LATEST and each comment is posted at $POSTED, so a record is fresh
+# unless a case moves one of them.
+LATEST=2026-12-05T02:00:00Z
+POSTED=2026-12-05T03:00:00Z
+pr() {
+  local head="$1" body="$2"
+  shift 2
+  /usr/bin/python3 -c '
+import json, sys
+head, body, out, latest, posted, *comments = sys.argv[1:]
+files = [line for line in open(out + "/files.tsv").read().splitlines() if line.strip()]
+json.dump({"number": 99, "headRefName": head, "body": body, "changedFiles": len(files),
+           "commits": [{"committedDate": "2026-12-05T01:00:00Z"}, {"committedDate": latest}],
+           "comments": [{"body": c, "createdAt": posted} for c in comments]},
+          open(out + "/view.json", "w"))
+' "$head" "$body" "$STUB" "$LATEST" "$POSTED" "$@"
+}
+# scenario <changed file …> — a fresh $STUB listing those files.
+scenario() {
+  export STUB
+  STUB="$(mktemp -d "$SCRATCH/stub.XXXXXX")"
+  printf '%s\n' "$@" >"$STUB/files.tsv"
+}
+
+merge_cmd="$(session_payload builder 'GH_TOKEN=$(gh auth token --user adolwyn) gh pr merge 99 --squash --delete-branch')"
+reviewer_merge="$(session_payload reviewer 'GH_TOKEN=$(gh auth token --user adolwyn) gh pr merge 99 --squash --delete-branch')"
+repo_fence="$(mkrepo item/W-9-sensitive)"
+mkdir -p "$repo_fence/.claude/run"
+printf 'builder\titem/W-9-sensitive\t2026-12-04T20:00Z\n' >"$repo_fence/.claude/run/pr-openers.tsv"
+
+# ---- the review fence: each branch of the merge guard ---------------------------
+scenario docs/process/work-log.md docs/process/work-log/journal/2026-12.md
+pr item/x "no records at all"
+check "fence: a notes-only PR passes with no record" 0 guard-git.sh "$merge_cmd" "$repo_fence"
+
+scenario docs/process/work-log.md src/app/page.tsx
+pr item/x "Summary only."
+refuses_with "fence: a code PR with no layer-1 record is refused" "$merge_cmd" "$repo_fence" "carries no layer-1 record"
+pr item/x $'Summary.\n\n## '"$L1"$'\n\nPass 1: nothing.'
+check "fence: a code PR passes once its description carries the layer-1 record" 0 guard-git.sh "$merge_cmd" "$repo_fence"
+pr item/x "Summary." "$L1"
+check "fence: a layer-1 record in a comment counts" 0 guard-git.sh "$merge_cmd" "$repo_fence"
+pr item/x "The guard looks for $L1 as a whole line."
+check "fence: a layer-1 record quoted inside a sentence does not count" 2 guard-git.sh "$merge_cmd" "$repo_fence"
+
+scenario CLAUDE.md
+pr item/x "Summary."
+check "fence: Markdown outside docs/ is not notes (D-61)" 2 guard-git.sh "$merge_cmd" "$repo_fence"
+scenario docs/process/session-protocol.md
+pr item/x "Summary."
+check "fence: a rulebook under docs/ is not notes (D-61)" 2 guard-git.sh "$merge_cmd" "$repo_fence"
+scenario docs/process/build-plan.md docs/domain/threads.md
+pr item/x "Summary."
+check "fence: a brief or a domain fact is not notes (D-61)" 2 guard-git.sh "$merge_cmd" "$repo_fence"
+scenario docs/process/maintenance-ledger.md docs/archive/old.md docs/process/work-log-archive.md docs/process/work-log/drift.md
+pr item/x "Summary."
+check "fence: the ledger, the archives and the work log's folder are notes (D-61)" 0 guard-git.sh "$merge_cmd" "$repo_fence"
+
+scenario src/app/page.tsx
+pr item/x $'Paste:\n\n```\n'"$L1"$'\n```'
+check "fence: a layer-1 record inside a fenced code block does not count" 2 guard-git.sh "$merge_cmd" "$repo_fence"
+pr item/x $'Paste:\n\n    '"$L1"
+check "fence: a layer-1 record in an indented code block does not count" 2 guard-git.sh "$merge_cmd" "$repo_fence"
+
+scenario prisma/schema.prisma docs/process/work-log.md
+pr item/W-9-sensitive "$L1"
+refuses_with "fence: a sensitive PR is refused for the session that opened it" "$merge_cmd" "$repo_fence" "this session opened the PR"
+pr item/W-9-sensitive "$L1" "$L3"
+refuses_with "fence: the opener stays refused even with the layer-3 record there" "$merge_cmd" "$repo_fence" "this session opened the PR"
+pr item/W-9-sensitive "$L1"
+refuses_with "fence: a sensitive PR is refused for a missing layer-3 record" "$reviewer_merge" "$repo_fence" "layer-3 record"
+pr item/W-9-sensitive $'## '"$L3"
+check "fence: a layer-3 record in the description does not count" 2 guard-git.sh "$reviewer_merge" "$repo_fence"
+pr item/W-9-sensitive "$L1" "Findings first." "$L3"
+check "fence: another session merges a sensitive PR once a comment carries the layer-3 record" 0 guard-git.sh "$reviewer_merge" "$repo_fence"
+pr item/W-9-sensitive "Summary only." "$L3"
+refuses_with "fence: a sensitive PR also needs its layer-1 record" "$reviewer_merge" "$repo_fence" "no layer-1 record"
+LATEST=2026-12-05T04:00:00Z
+pr item/W-9-sensitive "$L1" "$L3"
+refuses_with "fence: a layer-3 record older than the latest commit does not count" "$reviewer_merge" "$repo_fence" "posted since its latest commit"
+LATEST=2026-12-05T02:00:00Z
+pr item/W-9-sensitive "$L1" "$L3"
+check "fence: a PR from another machine has no opener note, so the record alone decides" 0 guard-git.sh \
+  "$(session_payload builder 'gh pr merge 99 --squash')" "$(mkrepo item/elsewhere)"
+
+scenario $'src/lib/storage/moved.ts\tsrc/lib/r2.ts'
+pr item/x "$L1"
+check "fence: a file renamed out of a gated path is still sensitive" 2 guard-git.sh "$reviewer_merge" "$repo_fence"
+
+for gated in .claude/hooks/guard-git.sh .claude/settings.json .github/workflows/ci.yml .husky/pre-push; do
+  scenario "$gated"
+  pr item/x "$L1"
+  check "fence: the fence's own file $gated is sensitive (D-57)" 2 guard-git.sh "$reviewer_merge" "$repo_fence"
+done
+
+scenario src/app/page.tsx
+touch "$STUB/fail"
+refuses_with "fence: an unknown answer from GitHub refuses" "$merge_cmd" "$repo_fence" "could not tell what"
+scenario src/app/page.tsx
+pr item/x "$L1"
+printf 'src/app/page.tsx\nsrc/app/other.tsx\n' >"$STUB/files.tsv"
+check "fence: a file count that disagrees with the PR refuses" 2 guard-git.sh "$merge_cmd" "$repo_fence"
+scenario docs/a.md
+echo "not json" >"$STUB/view.json"
+check "fence: an unreadable PR answer refuses" 2 guard-git.sh "$merge_cmd" "$repo_fence"
+scenario
+pr item/x "$L1"
+check "fence: a PR listing no files refuses" 2 guard-git.sh "$merge_cmd" "$repo_fence"
+
+# ---- the merge guard reads simple commands --------------------------------------
+# Only a `gh pr merge` that is actually run reaches GitHub. The stub fails every question here,
+# so a 0 proves the command was not read as a merge, and a 2 that one was.
+scenario src/app/page.tsx
+touch "$STUB/fail"
+m() { session_payload reviewer "$1"; }
+check "merge: allow a python heredoc writing a note that names the merge" 0 guard-git.sh "$(m "python3 - <<'PY'
+with open('docs/process/work-log.md', 'a') as log:
+    log.write('Merged with GH_TOKEN=\$(gh auth token --user adolwyn) gh pr merge 1001 --squash.\n')
+PY")" "$repo_fence"
+check "merge: allow a heredoc writing a brief that names it" 0 guard-git.sh "$(m "cat >> docs/process/build-plan.md <<'EOF'
+- **Done-when:** the guard, fed gh pr merge 170 --squash by hand, refuses it.
+EOF")" "$repo_fence"
+check "merge: allow a commit message naming it" 0 guard-git.sh \
+  "$(m 'git commit -m "Work log: W-3 merged (gh pr merge 1010 --squash)"')" "$repo_fence"
+check "merge: allow a grep for it" 0 guard-git.sh "$(m 'grep -n "gh pr merge" docs/process/session-protocol.md')" "$repo_fence"
+check "merge: allow single-quoted prose with a substitution in it" 0 guard-git.sh \
+  "$(m "echo 'run GH_TOKEN=\$(gh auth token --user adolwyn) gh pr merge 5 --squash' >> /tmp/notes.md")" "$repo_fence"
+check "merge: allow a comment naming it" 0 guard-git.sh "$(m 'gh pr view 99 --json state  # then gh pr merge 99')" "$repo_fence"
+check "merge: allow gh pr view" 0 guard-git.sh "$(m 'gh pr view 99 --json mergeable')" "$repo_fence"
+check "merge: deny the house form behind cd &&" 2 guard-git.sh \
+  "$(m 'cd /tmp && GH_TOKEN=$(gh auth token --user adolwyn) gh pr merge 99 --squash')" "$repo_fence"
+check "merge: deny a merge after checks" 2 guard-git.sh "$(m 'gh pr checks 99 --watch && gh pr merge 99 --squash')" "$repo_fence"
+check "merge: deny a full path to gh" 2 guard-git.sh "$(m '/opt/homebrew/bin/gh pr merge 99 --squash')" "$repo_fence"
+check "merge: deny a merge behind env" 2 guard-git.sh "$(m 'env GH_TOKEN=x gh pr merge 99 --squash')" "$repo_fence"
+check "merge: deny a merge inside bash -c" 2 guard-git.sh "$(m 'bash -c "gh pr merge 99 --squash"')" "$repo_fence"
+check "merge: deny a merge in a quoted substitution" 2 guard-git.sh "$(m 'echo "$(gh pr merge 99 --squash)"')" "$repo_fence"
+check "merge: deny a merge in backticks" 2 guard-git.sh "$(m 'echo `gh pr merge 99 --squash`')" "$repo_fence"
+check "merge: deny a merge a shell heredoc runs" 2 guard-git.sh "$(m "bash <<'EOF'
+gh pr merge 99 --squash
+EOF")" "$repo_fence"
+check "merge: deny a merge on a later line" 2 guard-git.sh "$(m $'git status\ngh pr merge 99 --squash')" "$repo_fence"
+check "merge: deny a line-continued merge" 2 guard-git.sh "$(m $'gh pr merge 99 \\\n  --squash')" "$repo_fence"
+check "merge: deny a merge after a comment line" 2 guard-git.sh "$(m $'# don\'t forget\ngh pr merge 99 --squash')" "$repo_fence"
+
+check "merge: deny a merge inside a process substitution" 2 guard-git.sh "$(m 'diff <(gh pr merge 99 --squash) x')" "$repo_fence"
+check "merge: deny a merge after a separator glued to a redirect" 2 guard-git.sh "$(m 'true;>out gh pr merge 99')" "$repo_fence"
+check "merge: deny a merge after a quoted <<EOF" 2 guard-git.sh "$(m $'git commit -m "x <<EOF"\ngh pr merge 99')" "$repo_fence"
+check "merge: deny a merge in bash -o pipefail -c" 2 guard-git.sh "$(m 'bash -o pipefail -c "gh pr merge 99"')" "$repo_fence"
+check "merge: deny a merge inside eval" 2 guard-git.sh "$(m 'eval gh pr merge 99')" "$repo_fence"
+check "merge: deny a merge behind timeout" 2 guard-git.sh "$(m 'timeout 60 gh pr merge 99')" "$repo_fence"
+
+# Every merge names its PR, so the PR checked is the PR merged; other routes are refused.
+refuses_with "merge: deny a merge that names no PR" "$(m 'gh pr merge --squash')" "$repo_fence" "names no PR"
+refuses_with "merge: deny a merge fed its PR by xargs" "$(m 'echo 99 | xargs gh pr merge')" "$repo_fence" "names no PR"
+refuses_with "merge: deny a merge naming another repo" "$(m 'gh pr merge 99 -R someone/else --squash')" "$repo_fence" "with -R"
+refuses_with "merge: deny -R written before merge" "$(m 'gh pr -R someone/else merge 99')" "$repo_fence" "with -R"
+check "merge: deny --admin with -R written before merge" 2 guard-git.sh "$(m 'gh pr -R someone/else merge 99 --admin')" "$repo_fence"
+refuses_with "merge: deny a REST merge through gh api" \
+  "$(m 'gh api -X PUT repos/{owner}/{repo}/pulls/99/merge -f merge_method=squash')" "$repo_fence" "through gh api"
+refuses_with "merge: deny a GraphQL merge through gh api" \
+  "$(m "gh api graphql -f query='mutation { mergePullRequest(input: {pullRequestId: \"x\"}) { clientMutationId } }'")" "$repo_fence" "through gh api"
+check "merge: allow gh api reading a PR's files" 0 guard-git.sh "$(m 'gh api repos/{owner}/{repo}/pulls/99/files')" "$repo_fence"
+
+# Which PR a merge names: the first operand, skipping the values flags take.
+# expect_lines <label> <query> <command> <expected lines>
+expect_lines() {
+  local got
+  got="$(bash_payload "$3" | /usr/bin/python3 "$HOOKS/shell_commands.py" "$2")"
+  if [ "$got" = "$4" ]; then pass; else fail "$1 (wanted '$4', got '$got')"; fi
+}
+expect_lines "refs: a number"                   merges 'gh pr merge 99 --squash' 'merge:99'
+expect_lines "refs: past a --subject value"     merges 'gh pr merge --subject "Item 12: x" 99 --squash' 'merge:99'
+expect_lines "refs: past -t and -b values"      merges 'gh pr merge -t x -b y 99' 'merge:99'
+expect_lines "refs: a --flag=value is one word" merges 'gh pr merge --subject=x 99' 'merge:99'
+expect_lines "refs: none means this branch"     merges 'gh pr merge --squash' 'merge:'
+expect_lines "refs: a branch name"              merges 'gh pr merge item/1.1-x --squash' 'merge:item/1.1-x'
+expect_lines "refs: two merges, two lines"      merges 'gh pr merge 98 --squash && gh pr merge 99 --squash' $'merge:98\nmerge:99'
+expect_lines "refs: prose names none"           merges 'echo "gh pr merge 99"' ''
+expect_lines "creates: the checked-out branch"  pr-creates 'gh pr create --title x --body-file /tmp/b' 'create:'
+expect_lines "creates: a --head branch"         pr-creates 'gh pr create -H item/y --title x' 'create:item/y'
+expect_lines "creates: a --head=branch"         pr-creates 'gh pr create --head=item/y' 'create:item/y'
+expect_lines "creates: prose names none"        pr-creates 'echo "then gh pr create"' ''
+
+# ---- the note of who opened a PR -------------------------------------------------
+repo_open="$(mkrepo item/W-9-open)"
+openers="$repo_open/.claude/run/pr-openers.tsv"
+check "opener: gh pr create is allowed" 0 guard-git.sh \
+  "$(session_payload s-one 'GH_TOKEN=$(gh auth token --user adolwyn) gh pr create --title x --body-file /tmp/b')" "$repo_open"
+if grep -q $'^s-one\titem/W-9-open\t' "$openers" 2>/dev/null; then pass; else fail "opener: the session and the checked-out branch are noted"; fi
+check "opener: a --head PR is allowed" 0 guard-git.sh "$(session_payload s-two 'gh pr create --head item/other')" "$repo_open"
+if grep -q $'^s-two\titem/other\t' "$openers" 2>/dev/null; then pass; else fail "opener: a --head PR notes that branch"; fi
+lines_before="$(wc -l <"$openers")"
+check "opener: prose naming it is allowed" 0 guard-git.sh "$(session_payload s-three 'echo "gh pr create"')" "$repo_open"
+if [ "$(wc -l <"$openers")" -eq "$lines_before" ]; then pass; else fail "opener: prose naming it notes nothing"; fi
+refuses_with "opener: a call that switches branch and opens a PR is refused" \
+  "$(session_payload s-four 'git checkout -b item/z && gh pr create --title x')" "$repo_open" "in its own"
+refuses_with "opener: a call that changes folder and opens a PR is refused" \
+  "$(session_payload s-four 'cd ../worktree && gh pr create --title x')" "$repo_open" "in its own"
+check "opener: an owner:branch --head is allowed" 0 guard-git.sh "$(session_payload s-five 'gh pr create --head adolwyn:item/q')" "$repo_open"
+if grep -q $'^s-five\titem/q\t' "$openers" 2>/dev/null; then pass; else fail "opener: an owner:branch --head notes the branch alone"; fi
+repo_worktree="$(mkrepo item/W-9-worktree)"
+check "opener: a PR opened from another folder is allowed" 0 guard-git.sh "$(cwd_payload s-six "$repo_worktree" 'gh pr create --title x')" "$repo_open"
+if grep -q $'^s-six\titem/W-9-worktree\t' "$openers" 2>/dev/null; then pass; else fail "opener: the note names the branch of the folder the call runs in"; fi
+if git -C "$HOOKS/../.." check-ignore -q .claude/run/pr-openers.tsv; then pass; else fail "opener: the note is git-ignored"; fi
+
+# ---- the wiring and the gate ------------------------------------------------------
+assert_wired "wiring: guard-git on Bash" PreToolUse Bash guard-git.sh
+if grep -q '"gate": "[^"]*npm run check:guards' "$HOOKS/../../package.json" &&
+  grep -q '"check:guards": "bash .claude/hooks/test-guards.sh"' "$HOOKS/../../package.json"; then
+  pass
+else
+  fail "wiring: npm run gate runs this self-test"
+fi
+
+echo "----------------------------------------"
+echo "guard self-test: $PASS passed, $FAIL failed"
+[ "$FAIL" -eq 0 ] || exit 1
+exit 0

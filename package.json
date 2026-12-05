@@ -17,9 +17,10 @@
     "test:watch": "vitest --reporter=verbose",
     "test:coverage": "vitest run --coverage",
     "typecheck": "tsc --noEmit",
+    "check:guards": "bash .claude/hooks/test-guards.sh",
     "check:migrations": "tsx prisma/check-migrations.ts",
     "check:work-log": "tsx scripts/check-work-log.ts",
-    "gate": "prisma generate && npm run check:work-log && npm run check:migrations && npm run format:check && npm run lint && npm run typecheck && npm run test && npm run build",
+    "gate": "prisma generate && npm run check:work-log && npm run check:guards && npm run check:migrations && npm run format:check && npm run lint && npm run typecheck && npm run test && npm run build",
     "prepare": "husky"
   },
   "dependencies": {

@@ -1,66 +1,97 @@
 #!/usr/bin/env bash
-# Claude Code PreToolUse guard (workflow overhaul 2026-08-16; ported from
-# ffh-horse-database). Refuses any Bash tool call that would bypass the gates or rewrite
-# protected history (CLAUDE.md hard rules 1 + 6; session-protocol §1):
-#   - ANY git command carrying the hook-bypass long flag (commit and push both run hooks)
-#   - git commit with the -n short form of it
-#   - git push with --force / -f / --force-with-lease
+# Claude Code PreToolUse guard on every Bash call: the one hook entry the fence runs through.
+# Claude Code reads its settings when a session starts, so a new entry would do nothing until the
+# next one; this file is read from the working copy on every call instead.
+#
+# ① The git fence (CLAUDE.md hard rules 1 + 6; session-protocol §1) refuses:
+#   - git commit with the hook-bypass flag or its -n short form, or with core.hooksPath set by -c
+#   - git push with a force flag, a +refspec or the hook-bypass flag
 #   - git push naming main as the target ref — main moves only by squash-merged PR
 #   - any git push while checked out on main (sessions branch first, always)
 #   - gh pr merge --admin (bypasses the required status checks)
-# Exit 2 blocks the call and returns the message to the model. These are also
-# blocked server-side by branch protection; this is the local, in-session guard
-# so a session cannot even attempt the bypass.
+# ② The note of who opened a PR: each `gh pr create` adds this session's id and the PR's branch to
+#   .claude/run/pr-openers.tsv, which is git-ignored and kept out of .git/, where the harness has
+#   refused writes before.
+# ③ The review fence (Beth's rulings D-55 ③ and D-57, superseding D-03): each `gh pr merge` goes
+#   to merge_guard.py, which refuses a sensitive PR's merge by the session that opened it or
+#   without its records, and a code PR's merge without its layer-1 record. A merge must name its
+#   PR, and through `gh api` it is refused, so the PR checked is always the PR merged.
+#
+# Only commands that are actually run count: shell_commands.py splits the line into simple
+# commands, so a commit message, a heredoc or a grep that merely names a flag is not refused.
+# Exit 2 blocks the call and hands the message to the session, which relays it to Beth.
 set -uo pipefail
 
-cmd="$(/usr/bin/python3 -c 'import json,sys
-try:
-    j = json.load(sys.stdin)
-    print(j.get("tool_input", {}).get("command", ""))
-except Exception:
-    pass' 2>/dev/null)"
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+root="${CLAUDE_PROJECT_DIR:-$(cd "$here/../.." && pwd)}"
+payload="$(cat)"
+[ -z "$payload" ] && exit 0
 
-[ -z "$cmd" ] && exit 0
+refuse() {
+  echo "BLOCKED by .claude guard ($1): $2" >&2
+  exit 2
+}
 
-deny() {
+git_fence() {
   echo "BLOCKED by .claude guard (guard-git): $1" >&2
   echo "Non-negotiable in this repo (CLAUDE.md hard rules 1 + 6; session-protocol §1)." >&2
   echo "Never bypass hooks, force-push, or move main directly — fix the underlying failure, work on a branch, and merge by squash-merged PR on green CI." >&2
   exit 2
 }
 
-if echo "$cmd" | grep -qE '(^|[[:space:]])git([[:space:]]|$)'; then
-  # The hook-bypass long flag is checked for ANY git command, not just commit: pre-push
-  # runs the whole gate, so push carries it too, and that is the expensive hook a session
-  # is most tempted to skip. The -n short form stays scoped to commit, where it means the
-  # same thing; on push it means --dry-run and is harmless.
-  if echo "$cmd" | grep -qE '(^|[[:space:]])--no-verify([[:space:]]|$)'; then
-    deny "a git command carrying the hook-bypass flag — the commit and push hooks are the gate"
+read_commands() {
+  printf '%s' "$payload" | /usr/bin/python3 "$here/shell_commands.py" "$@" 2>/dev/null
+}
+
+[ -x /usr/bin/python3 ] ||
+  git_fence "/usr/bin/python3 cannot run, so no command can be read. Next: tell Beth; nothing passes until it runs again"
+
+# The session's id, and the folder the call runs in (a worktree, say), from the payload.
+facts="$(printf '%s' "$payload" | /usr/bin/python3 -c 'import json,sys
+try:
+    j = json.load(sys.stdin)
+    print(j.get("session_id") or "")
+    print(j.get("cwd") or "")
+except Exception:
+    pass' 2>/dev/null)"
+session="$(printf '%s\n' "$facts" | sed -n 1p)"
+where="$(printf '%s\n' "$facts" | sed -n 2p)"
+[ -d "$where" ] || where="$root"
+
+branch="$(git -C "$where" branch --show-current 2>/dev/null)"
+reason="$(read_commands git-guard "$branch")" ||
+  git_fence "the command could not be read (shell_commands.py failed) — split it into simpler calls"
+[ -n "$reason" ] && git_fence "$reason"
+
+creates="$(read_commands pr-creates)" ||
+  refuse "review fence" "the command could not be read (shell_commands.py failed) — split it into simpler calls."
+if [ -n "$creates" ]; then
+  if printf '%s\n' "$creates" | grep -qx 'switch:'; then
+    refuse "review fence" "this call changes branch or folder and opens a PR, so the note of which session opened it could name the wrong branch. Next: switch in one call and run gh pr create in its own."
   fi
-  if echo "$cmd" | grep -qE 'git[[:space:]]+commit'; then
-    if echo "$cmd" | grep -qE '(^|[[:space:]])-[a-zA-Z]*n[a-zA-Z]*([[:space:]]|$)'; then
-      deny "git commit -n (the short form of the hook-bypass flag)"
-    fi
-  fi
-  if echo "$cmd" | grep -qE 'git[[:space:]]+push'; then
-    if echo "$cmd" | grep -qE '(^|[[:space:]])--force(-with-lease)?([[:space:]=]|$)' \
-      || echo "$cmd" | grep -qE '(^|[[:space:]])-[a-zA-Z]*f[a-zA-Z]*([[:space:]]|$)'; then
-      deny "git push --force / -f / --force-with-lease"
-    fi
-    if echo "$cmd" | grep -qE 'git[[:space:]]+push[^|;&]*([[:space:]]|:)main([[:space:]]|$|[;&|])'; then
-      deny "git push targeting main — main moves only by squash-merged PR"
-    fi
-    branch="$(git -C "${CLAUDE_PROJECT_DIR:-.}" branch --show-current 2>/dev/null)"
-    if [ "$branch" = "main" ]; then
-      deny "git push while checked out on main — branch first (hard rule 1), then push the branch"
-    fi
+  if [ -n "$session" ]; then
+    mkdir -p "$root/.claude/run"
+    while IFS= read -r line; do
+      head="${line#create:}"
+      head="${head#*:}"
+      [ -z "$head" ] && head="$branch"
+      [ -n "$head" ] && printf '%s\t%s\t%s\n' "$session" "$head" "$(date -u +%Y-%m-%dT%H:%MZ)" >>"$root/.claude/run/pr-openers.tsv"
+    done <<<"$creates"
   fi
 fi
 
-if echo "$cmd" | grep -qE 'gh[[:space:]]+pr[[:space:]]+merge'; then
-  if echo "$cmd" | grep -qE '(^|[[:space:]])--admin([[:space:]]|$)'; then
-    deny "gh pr merge --admin — it bypasses the required status checks; nothing merges red"
-  fi
+merges="$(read_commands merges)" ||
+  refuse "review fence" "the command could not be read (shell_commands.py failed) — split it into simpler calls."
+[ -z "$merges" ] && exit 0
+if printf '%s\n' "$merges" | grep -qx 'merge-elsewhere:'; then
+  refuse "review fence" "this merge names a repository with -R, which the fence does not check. Next: merge from this repository's folder with gh pr merge <number>."
 fi
-
+if printf '%s\n' "$merges" | grep -qx 'merge:'; then
+  refuse "review fence" "this merge names no PR, so the fence could check a different one from the one merged. Next: name it — gh pr merge <number> --squash --delete-branch."
+fi
+while IFS= read -r line; do
+  verdict="$(/usr/bin/python3 "$here/merge_guard.py" "${line#merge:}" "$session" "$root" 2>&1)" ||
+    refuse "review fence" "the merge guard itself failed, so nothing was checked: ${verdict:-no message}. Next: tell Beth; the fence refuses rather than guess."
+  [ -n "$verdict" ] && refuse "review fence" "$verdict"
+done <<<"$merges"
 exit 0

@@ -61,14 +61,23 @@ Before any merge, in order (protocol §5):
 3. **Review-gated cores** — merge only from a fresh `/review` session, never the builder
    (hard rule 3; paths in `.claude/hooks/review-gated-paths.txt`).
 
+The review fence checks the records mechanically: a merge without them is refused (below).
+
 ## The guard hook
 
 `.claude/hooks/guard-git.sh` runs as a `PreToolUse` fence and refuses, with a deny message:
 bypassing hooks with `--no-verify`, force-pushes, any push targeting or from main, and
-`gh pr merge --admin`. **A guard firing is the process working** — work with it, never around
-it. Gate weakening is drift and goes to Beth (hard rule 6).
+`gh pr merge --admin`. It also carries **the review fence** (protocol §5): `gh pr merge` on a
+sensitive PR is refused for the session that opened it and without its layer-3 record, and on
+any other code without its layer-1 record. **Name the PR in every merge** (`gh pr merge <n>`);
+one with `-R` or through `gh api` is refused. **Open a PR with `gh pr create` in its own call**:
+the hook notes which session opened which branch's PR, and refuses a call that also switches
+branch or folder.
+**A guard firing is the process working** — work with it, never around it. Gate weakening is
+drift and goes to Beth (hard rule 6).
 
-**Known trap:** the guard matches the *text* of a Bash command, so writing documentation that
-merely mentions a forbidden flag can trip it (maintenance-ledger row, 2026-08-16). When that
-happens, write the file with the Write/Edit tool instead of a shell heredoc — never reword the
-documentation to appease the matcher.
+The guard reads the commands a call actually runs (`shell_commands.py`, since W-3), so a commit
+message, a heredoc or a grep that merely names a forbidden flag passes. The old text-matching
+false alarm (maintenance ledger, 2026-08-16) is gone. Code run some other way, a Python script
+calling `subprocess` say, is out of its reach by design: the threat it guards against is a session
+drifting, not one working against Beth.

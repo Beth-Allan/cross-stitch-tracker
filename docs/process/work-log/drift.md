@@ -88,6 +88,48 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-04 · D-62 · the fence's self-test gets its own step in CI, built by W-5 — ruled during W-3
+
+**What needed a ruling.** W-3's `/code-review high` pass found that `check:guards`, the fence's
+self-test, runs from the `gate` line of `package.json`, a file not on the review-gated list, so a
+PR with only a layer-1 record could drop it. W-3's brief left that line ungated on purpose and said
+to raise it with Beth rather than add it.
+
+**Surfaced to Beth** with three options: W-5 adds a CI step that runs the self-test from the gated
+workflow file (recommended), gate all of `package.json` now (every dependency update would then
+need a fresh `/review`), or leave it.
+
+**Her ruling: "W-5 adds a CI step (Recommended)".**
+
+**What it changed.** W-5's brief gains objective ⑥ and a third gate change. W-3 is unchanged.
+
+### 2026-12-04 · D-61 · what "notes only" means to the review fence: the records — ruled during W-3
+
+**What needed a ruling.** W-3's brief has the merge guard pass a "notes only" PR with no review
+record, and refuse other code until its layer-1 record is there, but it never says which files are
+notes. Protocol §5 has every PR take layer 1, so the line decides which PRs the fence lets through
+unreviewed.
+
+**Surfaced to Beth** as one question with three options: Markdown inside `docs/` only
+(recommended: anything Claude follows as instructions, such as CLAUDE.md, the rules and the doors,
+steers every later session the way code does); any Markdown file anywhere; or the work log and its
+folder only.
+
+**Her ruling: "Docs folder only (Recommended)".**
+
+**Corrected the same session, at layer-1 review.** The checklist reviewer found the recommendation's
+own reason did not hold: the session protocol, the security checklist and the build plan are
+Markdown under `docs/`, so they would have merged with no review on record. Put back to Beth with
+three options: records only (recommended), `docs/` minus those three rulebooks, or the ruling as it
+stood. **Her ruling: "Records only (Recommended)".**
+
+**What it changed.** A PR whose every changed file is a record passes the fence with no review
+record: `docs/process/work-log.md` and `docs/process/work-log/`, `docs/process/maintenance-ledger.md`,
+`docs/process/work-log-archive.md` and `docs/archive/`. Everything else, including CLAUDE.md,
+`.claude/`, the protocol, the checklist, the build plan, the codebase docs and the domain and design
+docs, needs its layer-1 record. A sensitive path is sensitive whatever its extension. Written into
+`merge_guard.py` and protocol §5.
+
 ### 2026-12-04 · D-60 · how Beth's data is protected: Neon's paid plan, and files left as they are — ruled during W-7
 
 **What needed a ruling.** Beth's screenshot (2026-12-04): the Neon project is on the **Free plan**

@@ -1466,7 +1466,9 @@ PR`); the story lives in the PR. A record that used to need its own notes-only P
   in CI. Nine of the last twenty PRs were notes only. ③ Actions pinned to exact versions. ④
   Dependabot monthly, grouped, with a cool-down before a new release arrives. ⑤ The six open
   Dependabot PRs (#45–#48, #68, #162; three failing, two already overtaken: #45 by M-2, #48 by the move to beta.32) closed or
-  folded into M-4.
+  folded into M-4. ⑥ **CI runs the review fence's self-test as its own step**
+  (`bash .claude/hooks/test-guards.sh`), written in the gated workflow file, so dropping it
+  needs a fresh `/review` and not just an edit to `package.json`'s ungated `gate` line (D-62).
 - **Traps to carry into the full brief:** ① **Dry-run the test-removal check over the last
   hundred merged PRs before switching it on.** In horse-database it would have refused one PR in
   nine, every one a test retired by Beth's ruling, so a ruling number in the commit counts as
@@ -1475,9 +1477,11 @@ PR`); the story lives in the PR. A record that used to need its own notes-only P
   always runs and a condition on the heavy job, because a path filter on the workflow leaves the
   check pending forever. Port `scripts/change-scope.sh`; it fails safe to "run everything". ③
   The fast path still runs W-2b's size check. ④ What counts as "notes only" is a gate decision:
-  `.claude/` is not notes. ⑤ Nothing auto-merges; merging deploys.
-- **Gate changes:** two. The test-removal check (new refusal) and the notes-only fast path (the
-  gate no longer runs in full on every push). Both are named to Beth when the item opens.
+  `.claude/` is not notes. W-3's fence already defines the records it passes unreviewed (D-61); the
+  fast path should agree with it or say why not. ⑤ Nothing auto-merges; merging deploys.
+- **Gate changes:** three. The test-removal check (new refusal), the notes-only fast path (the
+  gate no longer runs in full on every push), and the self-test step in CI (D-62, ruled). All are
+  named to Beth when the item opens.
 
 ### W-6 A click-through test in Safari's engine — **stub; gated once W-3 has merged; touches login; `/review W-6` follows**
 
