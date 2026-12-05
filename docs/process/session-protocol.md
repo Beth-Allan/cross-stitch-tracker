@@ -6,10 +6,11 @@ carries the always-loaded summary; this file is the full authority — where the
 this file wins and the disagreement is a bug (fix CLAUDE.md).
 
 **Each rule has one home** (Beth's ruling D-55 ①). The rules every session loads are written once:
-in CLAUDE.md (the eight hard rules, the session-end rule, the routine steps that need nobody's
-approval) and in the four always-loaded files of `.claude/rules/` (git, the gate, testing,
-comments). This file points to them and does not repeat them. Everything else about how a session
-runs is written once here, and those files and the doors point to it. The repo skills
+in CLAUDE.md (the eight hard rules, the domain-facts rule, the session-end rule, the context
+budget, the routine steps that need nobody's approval) and in the four always-loaded files of `.claude/rules/` (git, the gate, testing,
+comments). This file points to them and does not repeat them, and a pointer states nothing: for a
+rule this file only points to, the home's wording is the rule. Everything else about how a
+session runs is written once here, and those files and the doors point to it. The repo skills
 (`.claude/skills/`) — the build doors `/work-item`, `/review`, `/stage-review`, and Beth's doors
 (§8) — are thin wrappers that point here. Every session, whichever door opened it, obeys §8's
 communication contract and §9's session-wide rules.
@@ -40,11 +41,13 @@ adds:
   is no per-row lane column.
 - **The machine.** The second `gh` account `git-workflow.md` warns about is LifeOSIA, another
   project's. `gh` lives at `/opt/homebrew/bin`; Node and npm come from Homebrew; `npm run dev`
-  starts the Next.js dev server.
+  starts the Next.js dev server. `DATABASE_URL` is in `.env.local`, and the `\$` escape CLAUDE.md
+  asks for there is because Next.js otherwise interpolates a bcrypt hash away.
 - **The guard hook and the review fence.** `.claude/hooks/guard-git.sh` is wired as a PreToolUse
   fence in `.claude/settings.json`. What it refuses is listed in `git-workflow.md`, and its
-  self-test, `npm run check:guards`, runs inside the gate and asserts every refused form. **The
-  same hook carries the review fence**, whose rules are §5. D-03 ("no `guard-merge`", August) is
+  self-test, `npm run check:guards`, runs inside the gate and asserts every refused form, a
+  `+ref` force-push and a `git -C <dir> push` to main among them. Branch protection on main requires a PR as well as the green
+  check, for admins too. **The same hook carries the review fence**, whose rules are §5. D-03 ("no `guard-merge`", August) is
   **superseded by D-55 ③ and D-57**.
 - **A PR's title** is the future squash commit: a plain imperative summary, prefixed with the
   item id when the work is a build-plan item. The before-merge order is listed in
@@ -54,10 +57,12 @@ adds:
   read `.env` files, and rules loading by `paths:`. The rest have their home here, so a session
   wondering why a tool is missing looks here first:
   - **A new `.env.<name>` file needs its own deny entry** in `.claude/settings.json` (a
-    review-gated file, §5). The deny list names files, and `.gitignore` ignores every `.env.*`,
-    so a new name would be ignored by git yet readable by Claude.
-  - **`i-have-adhd@i-have-adhd: false`**, committed in `.claude/settings.json`, switches that
-    plugin off in this repo only. Beth chose that over removing it from her account.
+    review-gated file, §5). The deny list names files and one pattern, `.env.*.local`, while
+    `.gitignore` ignores every `.env.*` but `.env.example`. A new name outside that pattern
+    would be ignored by git yet readable by Claude.
+  - **Three plugins are switched off in this repo only**, committed in `.claude/settings.json`:
+    `i-have-adhd` (W-1; Beth chose that over removing it from her account), and
+    `superpowers-laravel` and `hookify` from before it.
   - **Local only, in `.claude/settings.local.json`** (not committed: the names describe Beth's
     other work and this repository is public): `deniedMcpServers` for the claude.ai connectors
     unrelated to this project, `skillOverrides` turning off account skills by plain name, and
@@ -115,12 +120,10 @@ adds:
 
 ## 3. TDD + test policy
 
-**The rule is hard rule 2 in CLAUDE.md:** the failing test first for app behavior, and Beth's
-approval, on the record, before a test is removed, skipped or loosened. It is the project's
-oldest rule and survived the process change. **How** — what deserves a test and what does not,
-the test infrastructure, catching yourself writing implementation first, the per-mutation
-stats-invalidation rule — is `.claude/rules/testing-requirements.md`, always loaded. Neither is
-restated here.
+**The rule is hard rule 2 in CLAUDE.md**, the project's oldest, which survived the process
+change. **How** — what deserves a test and what does not, the test infrastructure, catching
+yourself writing implementation first, the per-mutation stats-invalidation rule — is
+`.claude/rules/testing-requirements.md`, always loaded.
 
 Where a review layer checks test honesty (§5), those two are what it reads the diff against.
 
@@ -304,9 +307,8 @@ a spec gap, a wrong assumption baked into either. Route by kind:
 
 ## 7. Domain facts — never assume
 
-**The rule is CLAUDE.md's "Never assume domain facts"**, always loaded: every domain constant
-traces to Beth or a documented source, an undocumented one is a stop-and-ask, and `docs/domain/`
-is the knowledgebase. What this section adds:
+**The rule is CLAUDE.md's "Never assume domain facts"**, always loaded, which also names the
+knowledgebase, `docs/domain/`. What this section adds:
 
 - **The scars the rule prevents** are in the backlog: 999.13 (a hardcoded 8m skein length that is
   wrong for Weeks Dye Works, Gentle Art, and Kreinik) and 999.14 (overCount inference
@@ -314,8 +316,8 @@ is the knowledgebase. What this section adds:
 - **The knowledgebase's topics:** `vocabulary`, `threads`, `beads`, `fabric`,
   `kitting-and-storage`, `chart-files`, `sessions-and-progress`, plus `open-questions.md`, the
   `/stitch-fact` queue tiered by what each gap blocks. `README.md` carries the ID scheme and the
-  provenance vocabulary. Most of it has not been said back to Beth yet, so a session that has her
-  attention should take a question off the queue.
+  provenance vocabulary. A session that has Beth's attention should take a question off the
+  queue.
 - **`/stitch-fact` is the only write path** (Beth's ruling D-12). Beth states a fact; it is
   recorded with provenance. Conflicts with recorded facts become drift rows for her ruling,
   never silent overwrites.
@@ -323,8 +325,8 @@ is the knowledgebase. What this section adds:
 ## 8. Beth's doors + the communication contract
 
 These doors exist so Beth can drive everything without reading logs, editing files, or opening
-GitHub. Her one-page card of them is `WORKFLOW-REFERENCE.md`, in her language; CLAUDE.md,
-"Working with Beth", says when it changes.
+GitHub. Her one-page card of them is `WORKFLOW-REFERENCE.md`, in her language; a session that
+changes a door updates the card in the same PR.
 
 **The communication contract (all Beth-facing output, every session):**
 
@@ -432,11 +434,11 @@ GitHub. Her one-page card of them is `WORKFLOW-REFERENCE.md`, in her language; C
   **Wanted stops:**
   - **Beth's word is needed** — every stop-and-ask this protocol names, including: scope
     ambiguity, a missing domain fact, drift, a screen with no design reference (hard rule 4),
-    an item too big for one session (§2 size check), the Vercel preview before a UI merge, a
+    an item too big for one session or holding separable jobs (§2 size check), the Vercel preview before a UI merge, a
     test removal, a gate change.
   - **The next step is protected from this session:** a review-gated diff waits for a fresh
     `/review`, and a guard-hook refusal is never something to route around.
-  - **The item is finished** — its close-out done (§1), the session ends by telling Beth the
+  - **The item is finished** — its close-out done (CLAUDE.md, "Session discipline"), the session ends by telling Beth the
     queue's next row. One item per session: the next row is announced, never started.
   - **The recovery protocol says stop** (below) — the debugging bound is reached, or you are
     stuck twice.
@@ -455,8 +457,7 @@ GitHub. Her one-page card of them is `WORKFLOW-REFERENCE.md`, in her language; C
   nothing (§8). A door that opened itself from her words (a skill matching a passing remark)
   is not that word: confirm she wants it acted on before changing anything.
 
-- **Merges by spoken approval** is §8's contract: wherever this process wants Beth's sign-off,
-  her in-session word is the ruling and Claude executes the merge.
+- **Merges by spoken approval** is §8's contract, its third point.
 - **Bleeding-edge library APIs** are hard rule 8; the known footguns are in
   `.claude/rules/bleeding-edge-libs.md`.
 - **Recovery protocol (something broke):**
@@ -476,8 +477,9 @@ GitHub. Her one-page card of them is `WORKFLOW-REFERENCE.md`, in her language; C
      eliminated, current suspicion. The next session reads it first — that's why it exists.
   3. _Escalate, don't grind._ Stuck twice → surface to Beth with options (re-scope, split, or a
      ruling via the drift rule).
-  4. _Never push through blind._ Hard rules 2 and 6 bind hardest here, where getting to green
-     is most tempting. Gate-config changes are drift and go to Beth.
+  4. _Never push through blind._ Weakening a gate, skipping a test, or bypassing a convention
+     to get green converts a visible failure into an invisible one (hard rules 2 and 6).
+     Gate-config changes are drift and go to Beth.
   5. _Environment breakage_ (Node, Neon, R2, Vercel): stop build work, restore known-good, log
      it. Dependency upgrades are their own maintenance sessions — a recurring ~monthly work-log
      row (`npm audit` + dependency review), never a side effect of other work.

@@ -1485,8 +1485,9 @@ PR`); the story lives in the PR. A record that used to need its own notes-only P
   the file being rewritten, and neither is worth a PR of its own):** ① every `D-` number and hard
   rule the protocol and `/plan-feature` cited before is cited after, or is on a plain list Beth
   has said yes to before the merge; additions are named, D-64 among them · ② §1 to §9 keep their
-  numbers and subjects, so every citation in another file still resolves and none is edited, the
-  review-gated hooks included · ③ the protocol restates no rule whose home is one of the five
+  numbers and subjects, so every citation in another file still resolves; one that would land
+  only on a pointer is repointed in the same PR where its file is ungated, and ledgered where it
+  is gated · ③ the protocol restates no rule whose home is one of the five
   always-loaded files and states none of its own twice; each copy that became a pointer is listed
   in the PR; the protocol's bytes are reported before (36,936 as the session opened; the 29 KB
   above was measured before W-2, W-3 and W-4a added to it) and after, and so are the

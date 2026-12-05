@@ -6,7 +6,8 @@ description: Record a cross-stitch domain fact from Beth into the domain knowled
 # /stitch-fact — record a domain fact from Beth
 
 Beth's knowledgebase door (protocol §8) and the **only** write path into `docs/domain/` (her
-ruling D-12). The never-assume rule is `docs/process/session-protocol.md` §7; the ID scheme,
+ruling D-12). The never-assume rule is CLAUDE.md's "Never assume domain facts", with its detail in
+`docs/process/session-protocol.md` §7; the ID scheme,
 provenance vocabulary, and the domain manifest live in `docs/domain/README.md` — read it before
 writing anything.
 
