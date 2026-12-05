@@ -313,3 +313,21 @@ false`. Claude Docs, `docs`, `pdf`, `deep-research`, `skill-creator` and the bro
   scanning alerts to Beth itself.**
 
 **Consumed when** W-4a has given each switch its one home in CLAUDE.md or the protocol.
+
+## Stage M — the two standing recurrences (moved from the work log's front door at W-2a, 2026-12-04)
+
+**Standing recurrence — the restore drill (quarterly; first run W-7, 2026-12-04; next due 2027-03-04 as M-D1).** It sits at the bottom of the queue because rows run in order, and **a date-driven row sinks**: M-4 went overdue that way. So every `/cleanup`, and every `/progress` from February 2027, names M-D1's date and moves the row up if the date is within a month. Its brief briefs and queues M-D2.
+
+**Standing recurrence — dependency maintenance (~monthly; last run M-1, 2026-10-24; next due 2026-11-24 as M-4).** `npm audit` plus a
+dependency review, in **its own session, never as a side effect of other work** (protocol §9).
+**P10 did not consume this row** — it was the audit's urgent one-off patch pass, which left the
+graph at zero advisories on 2026-08-17; the recurrence exists to keep it there.
+Versions are pinned exact, so nothing arrives unless a session goes and gets it; the stack is
+bleeding-edge and includes an Auth.js **beta**. **First real run: M-1, 2026-10-24.** It found 26
+advisories (4 critical, 8 in the production graph, Next.js critical among them) after nine weeks
+without a run. In-major patches cleared 21. The remaining 5 are two major bumps Beth queued as their
+own items: **M-2** (Zod 3→4, the one production advisory, reachable only after sign-in) and **M-3**
+(Vitest 3→4, dev-only); M-2 cleared the zod advisory on 2026-10-25 and merged at `/review M-2` (PR #138). The ledger rows for pinned deps and the `deepmerge-ts` override closed. One
+hold-back opened: the lint config stays a minor behind `next`. **Every run checks the open
+dependency ledger rows**, and writes its own brief `M-<n>` in `build-plan.md` Stage M when it is
+queued, so the recurrence never again waits for a `/cleanup` to brief it.

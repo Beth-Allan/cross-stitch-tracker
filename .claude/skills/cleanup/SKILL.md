@@ -13,7 +13,10 @@ recorded the moment it is made; "skip this one" and "stop for today" always acce
 
 Two rules that are easy to break here: **an approved batch becomes its own `fix/` branch — never
 code in the cleanup PR** (one concern per branch, protocol §9), and the log leaves every cleanup
-**smaller** than it arrived — sealed stages archived, consumed notes retired.
+**smaller** than it arrived — the archive-by-date rule applied (protocol §4), sealed stages
+archived, consumed notes retired. This is the one door that reads the whole maintenance ledger,
+and it reads it through a delegated subagent that returns the rows needing a decision (protocol
+§8).
 
 This door is also where Beth reorders the queue: it is hers to reorder anytime, and this is the
 natural moment to ask.

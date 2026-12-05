@@ -65,8 +65,9 @@ communication contract and §9's session-wide rules.
    `docs/process/build-plan.md`, including its traps · every doc the brief cites
    (`CROSS_STITCH_TRACKER_PLAN.md` sections, design canon in `docs/design/screens/`, the
    codebase docs in `docs/`) · the domain files the item touches (`docs/domain/`) · the
-   work-log front door (`docs/process/work-log.md`) — rules + the current stage table · open
-   drift rows that touch this item (`docs/process/work-log/drift.md`) · only the
+   work-log front door (`docs/process/work-log.md`) — rules + the live-stage lines · open
+   drift rows that touch this item (`docs/process/work-log/drift.md`) · the maintenance ledger's
+   Open list, searched for the files your item touches (§9) · only the
    `docs/process/work-log/notes.md` entries whose tags name this item or stage — never the
    file whole.
 3. **Confirm scope.** Restate the brief's done-when in your own words before writing code.
@@ -91,7 +92,8 @@ communication contract and §9's session-wide rules.
          gets `preview` reset from production first (`docs/INTEGRATIONS.md`, Migrations)
    - [ ] Descriptive docs the change makes stale are updated (§6); domain docs untouched
          without Beth's ruling (§7)
-   - [ ] Work log updated: status flip, one-line note, date, model
+   - [ ] Work log updated: status flip on the front door, a dated one-line note in the journal
+         (§4), date, model
 6. **Ship.** Push; open the PR. Run the per-PR auto-review and fix or ledger its findings
    (§5 layer 1). UI-touching? → send Beth the Vercel preview link with a plain note of what to
    look at, and wait for her word (§5 layer 2). Review-gated (§5 layer 3)? → stop, set work-log
@@ -119,16 +121,38 @@ communication contract and §9's session-wide rules.
 
 ## 4. The work log (`docs/process/work-log.md`)
 
-The project's only memory between sessions. Front door: rules + the Up-next queue (§1) + live
-stage tables (item · status · date · model · one-line note). Sub-files beside it in
-`docs/process/work-log/`: `drift.md` (drift & decisions), `notes.md` (notes to future
-sessions), `backlog.md` (feature wishes + design backlog). Statuses: `queued` → `in progress` →
-`built` → (`built, awaiting review` → `reviewed`, where §5 requires) → `accepted` (stage sealed
-after Beth's walkthrough). Notes append — the next session reads your last line. Every session
-updates the log before finishing; a session that can't finish honestly finishes by documenting
-(§9 handoff). _(Created at overhaul step 2, 2026-08-16 — it is live, and it supersedes
-`WORKFLOW-OVERHAUL-HANDOFF.md` §7 as the session-to-session memory. The handoff remains the spec
-for overhaul steps 3–5 only.)_
+The project's only memory between sessions. **The front door is small enough to read whole —
+20 KB or less (D-55 ②):** the rules, the Up-next queue (§1), and one line per live item
+(`item · status · date · model · PR`), grouped by stage. Everything else lives where a search
+finds it and nothing is told to read it whole:
+
+- **A session's dated note** (`YYYY-MM-DD · model · one line`) goes to the foot of
+  `docs/process/work-log/journal/YYYY-MM.md`, the current month — append-only, never required
+  reading. **The long story** (what was measured, tried and ruled) goes in the PR description; a
+  record that used to need its own notes-only PR rides on the next real one.
+- **Sub-files beside it** in `docs/process/work-log/`: `drift.md` (drift & decisions — open rows
+  on top; a ruling is found by searching its `D-` number), `notes.md` (notes to future sessions —
+  read only those whose header names your item or stage), `backlog.md` (feature wishes + design
+  backlog).
+- **History** sits in `docs/archive/` (history, not authority): the stage tables as they stood
+  before W-2a (`work-log-2026-12-04.md`) and resolved ledger rows
+  (`maintenance-ledger-resolved.md`); older history in `docs/process/work-log-archive.md` and git.
+- **Finished briefs** sit in `docs/process/build-plan-finished.md` — not history: they are the
+  spec `/stage-review` checks a stage against (§5).
+
+**Archive by date** — the rule that keeps the front door from regrowing while a stage waits for a
+seal: a finished item's line (`built`, `reviewed`, `done`, `accepted`) stays on the front door 30
+days after its date. A line reading `built, awaiting review`, `in progress` or `blocked` never
+leaves by date. The first session that ends after that moves the line, verbatim, to the foot
+of the current month's journal, and moves the item's brief from `build-plan.md` to
+`docs/process/build-plan-finished.md`, leaving its heading behind as a one-line stub so a search by
+heading text still lands. A stage whose items have all left keeps one line. A handoff note or a failure note (§9) sits
+beside its item's line until the resuming session finishes, then moves to the journal.
+
+Statuses: `queued` → `in progress` → `built` → (`built, awaiting review` → `reviewed`, where §5
+requires) → `accepted` (stage sealed after Beth's walkthrough). Every session updates the log
+before finishing; a session that can't finish honestly finishes by documenting (§9 handoff).
+_(Created at overhaul step 2, 2026-08-16; reshaped at W-2a, 2026-12-04.)_
 
 ## 5. Review policy — four layers + sensitive cores
 
@@ -192,7 +216,8 @@ Checklist: ① done-when literally verified ② conventions spot-check on the di
 matches `prisma/schema.prisma` intent and the migration is in the PR ④ tests honest and
 sufficient (§3) ⑤ domain facts trace to their source (§7) ⑥ `security-checklist.md` pass over
 the diff ⑦ work log/docs current. **Pass:** squash-merge, status `reviewed`, one-line REVIEW
-note. **Findings:** PR comments + a REVIEW block in the work log; fixes land on the same branch
+note in the journal (§4). **Findings:** PR comments + a REVIEW block in the PR, pointed to by a
+dated journal line; fixes land on the same branch
 (trivial ones the reviewer may fix); re-review the delta only.
 
 **CodeRabbit — retired (Beth's ruling D-50).** A trial of three gated reviews (D-33) found no
@@ -205,20 +230,23 @@ app back to "All repositories" would put this repository back on its list**, and
 
 **Layer 4 — `/stage-review <stage>`:** when a stage's items are all `built`/`reviewed`, a fresh
 session — **Fable lane**, never one that built any of the stage's items — reviews the stage as
-one piece, before Beth's walkthrough. Read the stage's briefs, then the full stage diff (every
+one piece, before Beth's walkthrough. Read the stage's briefs (a finished item's brief is in
+`docs/process/build-plan-finished.md`, §4), then the full stage diff (every
 squash commit the stage landed on main). Sweep: ① the seams between items — each done-when
 still holding when the items meet ② convention drift beyond the gate's checks ③ schema and
 cache coherence for everything the stage touched ④ test honesty and adequacy across the stage
 (§3) ⑤ UI-touching stages: Impeccable critique/audit on the built surfaces — fidelity findings
 become `fix/` items, improvement ideas go to the backlog, never applied mid-review ⑥ an
 explicit `security-checklist.md` pass where the stage touched auth, input handling, uploads, or
-caching. Findings → `fix/` items + a STAGE REVIEW block in the work log; clean → tell Beth the
+caching. Findings → `fix/` items + a STAGE REVIEW block in the session's PR description, pointed to by a
+dated journal line (§4); clean → tell Beth the
 stage is ready and her next step is `/walkthrough`.
 
 **Stage seal:** after a clean `/stage-review`, `/walkthrough <stage>` (Beth's door, §8) walks
 her through what the stage built — plain language, one step at a time — and confirms it does
-what she expects; passing seals the stage: statuses flip to `accepted` and `/cleanup` archives
-the stage block.
+what she expects; passing seals the stage: the stage's front-door line reads `sealed <date>`, any of
+its item lines still there flip to `accepted` and leave with it, and a dated journal line records
+the seal (§4).
 
 ## 6. The drift rule
 
@@ -279,7 +307,7 @@ drive everything without reading logs, editing files, or opening GitHub.
 ### The doors
 
 - **`/progress`** — where are we? Read-only, guaranteed. Reads branch/PR state, the work-log
-  stage table, open drift, the ledger and backlog counts. Output: a short plain brief — what
+  front door, open drift, the ledger and backlog counts. Output: a short plain brief — what
   shipped, what's in flight, what's waiting on Beth — ending with the Up-next queue's top row:
   the literal thing to type. Read the queue, never change it. "Nothing is waiting on you" is a
   complete answer.
@@ -297,8 +325,11 @@ drive everything without reading logs, editing files, or opening GitHub.
 - **`/cleanup`** — the triage ritual, runnable anytime and at every stage seal. One decision at
   a time through the four-part frame: open drift rows, parked questions, then
   maintenance-ledger triage (trivial-batch · own-fix-item · accept-and-record — approved
-  batches become their own `fix/` branch, never code in the cleanup PR). Log hygiene: archive
-  sealed stages, retire consumed notes — the log leaves every cleanup smaller than it arrived.
+  batches become their own `fix/` branch, never code in the cleanup PR). Log hygiene: apply §4's
+  archive-by-date rule, archive sealed stages, retire consumed notes — the log leaves every
+  cleanup smaller than it arrived. This is the one door that reads the whole ledger, through a
+  delegated read (a subagent that returns the rows needing a decision), so the triage list
+  arrives without the ledger's full text in the conversation.
   Every ruling is recorded the moment it's made; "skip this one" and "stop for today" are
   always acceptable.
 - **`/stitch-fact`** — the only write path into `docs/domain/` (§7). Beth states a fact; it's
@@ -322,14 +353,16 @@ drive everything without reading logs, editing files, or opening GitHub.
 
 - **The maintenance ledger** (`docs/process/maintenance-ledger.md`): noticing a pre-existing
   wart — a warning, deprecation, flaky behavior, dead code, silent failure, odd error — creates
-  an obligation to log it there (one row: date · where · what · noticed-by). The phrase
+  an obligation to log it there (one list line: date · where · what · noticed-by). The phrase
   "pre-existing, ignoring" is banned; the honest sentence is "pre-existing — not mine to fix
   mid-item, logged for `/cleanup`." Fixing unrelated code mid-item is equally forbidden (scope
   discipline); silence about it is too. **The ledger has three states:** **Open** — still owed,
   each row annotated with the item that will close it or why it waits; **Accepted** — Beth
   ruled it not worth work, so no session re-triages it (a _fresh instance_ is still a new row);
-  and resolved, which leaves the file verbatim for the archive. Rows are never deleted. Read
-  the live ledger whole — that is what keeping it small is for.
+  and resolved, which leaves the file verbatim for `docs/archive/maintenance-ledger-resolved.md`
+  the same session. Rows are never deleted. **A build session searches the Open list for the
+  files and surfaces its item touches** (a path or a component name) and reads the rows that
+  match; `/cleanup` is the one door that reads all of it (§8).
 - **One item per session, one concern per branch.** Warts to the ledger, wishes to the backlog,
   contradictions to drift — the branch carries only its own change.
 - **Context budget (Beth's ruling D-14): a conversation targets ≤150–200k tokens.** Fresh
@@ -397,9 +430,9 @@ drive everything without reading logs, editing files, or opening GitHub.
      instant restore, 30 days of daily snapshots, and the order that keeps a restore from
      re-running the migration that caused it.
   2. _Bounded debugging._ Three distinct falsifiable hypotheses or ~45 minutes, whichever ends
-     first. Then stop and write the failure note in the work log: symptom, exact repro,
-     hypotheses eliminated, current suspicion. The next session reads it first — that's why it
-     exists.
+     first. Then stop and write the failure note on the work log's front door, as a block
+     beside the item's line (like a handoff note, §4): symptom, exact repro, hypotheses
+     eliminated, current suspicion. The next session reads it first — that's why it exists.
   3. _Escalate, don't grind._ Stuck twice → surface to Beth with options (re-scope, split, or a
      ruling via the drift rule).
   4. _Never push through blind._ Weakening a gate, skipping a test, or bypassing a convention

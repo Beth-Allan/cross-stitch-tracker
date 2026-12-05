@@ -54,5 +54,6 @@ changes.
 ## If you ever want the detail
 
 You don't need it — but it exists: `docs/process/session-protocol.md` is the full rulebook every
-session follows, and `docs/process/work-log.md` is the running record of everything built. Both
+session follows, and `docs/process/work-log.md` is where things stand now — what's next and what's in flight, with the
+history kept beside it. Both
 are written for Claude, not for you.

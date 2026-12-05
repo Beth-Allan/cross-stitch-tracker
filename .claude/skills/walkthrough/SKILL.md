@@ -10,7 +10,9 @@ Beth's door. The spec is `docs/process/session-protocol.md` §5 (stage seal) and
 plain language, **one step at a time**, with what it means for her — not a changelog, and not a
 list of files.
 
-Her pass seals the stage: statuses flip to `accepted`, and `/cleanup` archives the stage block.
+Her pass seals the stage: the stage's front-door line reads `sealed <date>`, any of its item lines
+still there flip to `accepted` and leave with it, and a dated journal line records the seal
+(protocol §5).
 Anything she does not like is routed, not argued — a defect goes to `/broken`, a preference to
 `/tweak`, a spec gap to a drift row. **A stage does not seal on a "sort of".**
 
