@@ -21,7 +21,12 @@ communication contract and §9's session-wide rules.
   Branch names: `item/<id>-<slug>` (build-plan items) · `fix/<slug>` (bugs) · `chore/<slug>`
   (process/maintenance) · `docs/<slug>` (doc-only) · `design/<slug>` (design track).
 - **The Up-next queue.** The queue at the top of `docs/process/work-log.md` is the single
-  running order: what Beth types next and what it is. Session start: read it. Session end:
+  running order: what Beth types next and what it is. Session start: **the start-of-session
+  brief prints its top row** — a SessionStart hook (`.claude/hooks/session-brief.sh`, W-2b) that
+  fires on a new session, `/clear` and compaction and prints about 1 KB: the branch, open PRs with
+  their checks, row 1 with its lane, open drift rows, open security alerts and the log files'
+  sizes. It warns when row 1's lane and the session's model differ (D-59); after `/clear` Claude
+  Code sends no model, so it prints the lane and no warning. Session end:
   update it (pop the finished row, add rows this session created), and the closing message to
   Beth names the new top row — the literal thing she types. **No session ends without telling
   her the next one.** Model lanes: **Opus is the default build lane**; Fable keeps the judgment
@@ -56,7 +61,11 @@ communication contract and §9's session-wide rules.
   (§5 layer 1); UI-touching PRs have Beth's word on the Vercel preview (§5 layer 2);
   review-gated diffs (§5 layer 3) merge only from a fresh `/review` session.
 - **Session end:** the work log is updated (§4) — including the Up-next queue — before the
-  session finishes, and the closing message names the queue's next row. No exceptions.
+  session finishes, and the closing message names the queue's next row. No exceptions. **What
+  leaves the front door** at the same time: finished lines past 30 days, by §4's archive-by-date
+  rule, and a handoff or failure note whose item has resumed. The front door stays at 20 KB or
+  less because `npm run gate` refuses more (`check:work-log`), and its failure message lists what
+  to move and where.
 
 ## 2. Work-item session flow (`/work-item <id>`)
 
@@ -122,8 +131,9 @@ communication contract and §9's session-wide rules.
 ## 4. The work log (`docs/process/work-log.md`)
 
 The project's only memory between sessions. **The front door is small enough to read whole —
-20 KB or less (D-55 ②):** the rules, the Up-next queue (§1), and one line per live item
-(`item · status · date · model · PR`), grouped by stage. Everything else lives where a search
+20 KB or less (D-55 ②), which `npm run gate` enforces since W-2b (`check:work-log`):** the
+rules, the Up-next queue (§1), and one line per live item (`item · status · date · model · PR`),
+grouped by stage. Everything else lives where a search
 finds it and nothing is told to read it whole:
 
 - **A session's dated note** (`YYYY-MM-DD · model · one line`) goes to the foot of

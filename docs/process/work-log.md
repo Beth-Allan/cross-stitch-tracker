@@ -3,8 +3,8 @@
 **What this is:** the front door of the build — **the only memory that survives between
 sessions**, kept small enough to read whole: the rules, the Up-next queue, one line per live item.
 Every Claude Code session updates this file before it ends. No exceptions. A session that cannot
-finish honestly finishes by documenting (protocol §9). **It stays at 20 KB or less** (D-55 ②):
-history goes where a search finds it, never here.
+finish honestly finishes by documenting (protocol §9). **It stays at 20 KB or less** (D-55 ②),
+and `npm run gate` refuses more (W-2b): history goes where a search finds it, never here.
 
 **THE DRIFT RULE (read first, every session).** Contradictions found mid-session — doc vs code,
 doc vs doc, a spec gap, a wrong assumption — route per protocol §6: product / domain / calculation
