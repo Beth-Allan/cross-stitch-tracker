@@ -102,6 +102,25 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-05 · D-68 · M-4b goes through a fresh `/review`: its Prettier rewrap touches a gated cover file — ruled during M-4b
+
+**What contradicts what.** M-4b's brief said the item "stays ungated", because the package bump
+changes none of the R2 family's files. Its own trap ② lists the four files Prettier 3.10 with the
+0.8 Tailwind plugin rewraps, and one is `src/lib/actions/cover-optimization.ts`, which matches
+`^src/lib/actions/cover-[a-z-]+\.ts$` in `.claude/hooks/review-gated-paths.txt`. The change is
+formatting only, but the fence goes by the file, so the builder cannot merge it.
+
+**Surfaced to Beth** as three options: one PR, reviewed (recommended: one extra short session,
+and the Base UI 1.4 → 1.9 jump gets a second reader); split the Prettier pair and the rewrap into a
+second, reviewed PR, so the other 13 merge on her preview word; or hold Prettier back and fold it
+into F-13, which is reviewed anyway.
+
+**Her ruling: "One PR, reviewed (Recommended)".**
+
+**What it changed.** M-4b stops at `built, awaiting review` after Beth's preview check, and
+`/review M-4b` (Lane: Fable) is queued behind it to merge. The brief's "ungated" line was corrected
+to say so.
+
 ### 2026-12-04 · D-67 · Dependabot's wait is seven days, and its security updates are on — ruled during W-5a
 
 **What needed a ruling.** D-58 adopted Dependabot's cool-down without a number; the workflow review

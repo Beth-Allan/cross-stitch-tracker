@@ -1165,7 +1165,7 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
 - **Closing step:** write M-5's brief here, the same shape and due a month on, and queue it, so the
   recurrence always has its next run briefed and queued.
 
-### M-4b The November minor-and-patch updates (split from M-4, Beth's ruling at the size check, 2026-12-05) — **ungated; preview before merge**
+### M-4b The November minor-and-patch updates (split from M-4, Beth's ruling at the size check, 2026-12-05) — **preview before merge, then gated: Prettier rewraps a cover file (D-68)**
 
 - **Objective:** take Dependabot's #178, the 14 in-major updates M-4 left because none carries an
   advisory and several reach every screen: `@base-ui/react` 1.4.1 → 1.9.0 (the primitives behind
@@ -1188,7 +1188,7 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   (`project-detail/types.ts`, `cover-optimization.ts`, `types/focal-point.ts`, `types/stats.ts`).
   Commit that reformat on its own, so the review reads it as formatting only. ③ The AWS SDK talks to
   R2, whose files are review-gated (`r2.ts`, `upload-actions.ts`, the cover actions). The package
-  bump changes none of them, so the item stays ungated, but it reaches their behaviour, so upload,
+  bump changes none of them, but Prettier's rewrap (trap ②) touches `cover-optimization.ts`, so the item is gated after all (D-68). The bump reaches their behaviour too, so upload,
   cover and file download are part of the preview check, and the PR says so. ④ `lucide-react` jumped
   74 minors: grep the icon names `src/` imports against the new package, because a renamed icon
   fails the build and a silently changed one only shows on screen. ⑤ Patch, don't modernise: an

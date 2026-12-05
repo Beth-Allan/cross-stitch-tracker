@@ -39,15 +39,15 @@ into every session.
 
 **Styling:**
 
-- Tailwind CSS 4.2.3 - CSS-first configuration; there is no `tailwind.config.js`. The theme is
+- Tailwind CSS 4.3.5 - CSS-first configuration; there is no `tailwind.config.js`. The theme is
   declared in `src/app/globals.css` with `@import "tailwindcss"`, `@theme inline`, and
   `@custom-variant dark`
-- @tailwindcss/postcss 4.2.3 - The only PostCSS plugin (`postcss.config.mjs`)
+- @tailwindcss/postcss 4.3.5 - The only PostCSS plugin (`postcss.config.mjs`)
 - tw-animate-css 1.4.0 - Animation utilities, imported from `globals.css`
 
 **UI Component Library:**
 
-- `@base-ui/react` 1.4.1 - The headless primitives components are built on (shadcn/ui v4 moved
+- `@base-ui/react` 1.9.0 - The headless primitives components are built on (shadcn/ui v4 moved
   from Radix to Base UI)
 - `shadcn` 4.24.1 - The component-generator CLI, **and also a stylesheet the live site ships**: `globals.css` imports
   `shadcn/tailwind.css`, so a bump can change production CSS (4.22 added only opt-in `shimmer` /
@@ -76,10 +76,10 @@ into every session.
   to `eslint-config-next`: 16.4.x brings the 7.1 React
   Compiler rules, which raise six errors in existing code (maintenance-ledger row, 2026-10-24, carries
   the removal condition)
-- Prettier 3.8.3 + prettier-plugin-tailwindcss 0.7.2 - Formatting and Tailwind class ordering
-- tsx 4.23.12 - TypeScript execution, used by the Prisma seed script and the two runners beside it
+- Prettier 3.10.1 + prettier-plugin-tailwindcss 0.8.1 - Formatting and Tailwind class ordering
+- tsx 4.23.15 - TypeScript execution, used by the Prisma seed script and the two runners beside it
   (`prisma/migrate-deploy.ts`, `prisma/check-migrations.ts`)
-- `@prisma/dev` 0.24.17 - The embedded Postgres `check:migrations` replays migrations into; also a
+- `@prisma/dev` 0.25.2 - The embedded Postgres `check:migrations` replays migrations into; also a
   dependency of `prisma`, declared here because the check imports it directly. The two versions
   need not match: the check reaches it over a connection string
 - Husky 9.1.7 - Git hooks (`pre-commit`: `lint-staged`; `pre-push`: `npm run gate`)
@@ -106,7 +106,7 @@ into every session.
   `required_error`/`invalid_type_error` are retired), and a check with no message of its own
   speaks Zod 4's built-in wording. `z.email()` checks before `.trim()`, which is why
   `loginSchema` keeps `.email()`. Read `node_modules/zod` before using an API from memory
-- `@aws-sdk/client-s3` 3.1033.0 + `@aws-sdk/s3-request-presigner` 3.1033.0 - AWS S3 SDK used to
+- `@aws-sdk/client-s3` 3.1179.0 + `@aws-sdk/s3-request-presigner` 3.1179.0 - AWS S3 SDK used to
   interact with Cloudflare R2 via its S3-compatible API; see `src/lib/r2.ts`
 
 **UI Utilities:**
@@ -114,19 +114,19 @@ into every session.
 - class-variance-authority 0.7.1 - Component variant system (`cva`); used in
   `src/components/ui/button-variants.ts`, `badge.tsx`, `tabs.tsx`, `input-group.tsx`,
   `link-button.tsx`
-- clsx 2.1.1 + tailwind-merge 3.5.0 - Class merging; composed into `cn()` in `src/lib/utils.ts`
-- lucide-react 1.8.0 - Icon set used throughout UI components
+- clsx 2.1.1 + tailwind-merge 3.7.1 - Class merging; composed into `cn()` in `src/lib/utils.ts`
+- lucide-react 1.83.0 - Icon set used throughout UI components
 
 **Feature Libraries:**
 
-- recharts 3.8.0 - Statistics charts (`BarChart`, `PieChart`, etc.) in
+- recharts 3.11.2 - Statistics charts (`BarChart`, `PieChart`, etc.) in
   `src/components/features/stats/`, wrapped by `src/components/ui/chart.tsx`
-- nuqs 2.8.9 - URL search param state management (`useQueryState`) for gallery filters, tab
+- nuqs 2.10.3 - URL search param state management (`useQueryState`) for gallery filters, tab
   state, session history; adapter mounted in `src/app/layout.tsx`
-- date-fns 4.1.0 - Date arithmetic in the stats client components (`format`, `parseISO`,
+- date-fns 4.4.0 - Date arithmetic in the stats client components (`format`, `parseISO`,
   `isToday`) on browser-local values. Calendar dates never touch it: they go through
   `src/lib/utils/calendar-date.ts` (docs/ARCHITECTURE.md, "Calendar dates")
-- sonner 2.0.7 - Toast notifications; `<Toaster>` mounted in root layout
+- sonner 2.0.8 - Toast notifications; `<Toaster>` mounted in root layout
 - cmdk 1.1.1 - Command palette primitives in `src/components/ui/command.tsx`
 - next-themes 0.4.6 - Light/dark theme switching via `src/components/theme-provider.tsx`
 - canvas-confetti 1.9.4 - Confetti animation on personal bests in
