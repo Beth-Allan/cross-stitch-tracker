@@ -12,18 +12,19 @@ updates:
       interval: "monthly"
     cooldown:
       default-days: 7
-    # A dependency joins the first group it matches, so the catch-all groups come last. One
-    # failing family (a Prisma release, say) then holds back only its own pull request.
+    # A dependency joins the first group it matches, so the catch-all comes last. One failing
+    # family (a Prisma release, say) then holds back only its own pull request. Major bumps are in
+    # no group: each arrives alone, so one breaking major never holds back another.
     groups:
       next-react:
         patterns:
           - "next"
-          - "eslint-config-next"
           - "react"
           - "react-dom"
           - "@types/react"
           - "@types/react-dom"
         update-types: ["minor", "patch"]
+      # `@prisma/dev` is 0.x, but the `prisma` CLI pins it exactly, so the two move together.
       prisma:
         patterns:
           - "prisma"
@@ -44,10 +45,6 @@ updates:
         patterns:
           - "*"
         update-types: ["minor", "patch"]
-      majors:
-        patterns:
-          - "*"
-        update-types: ["major"]
     ignore:
       # Bleeding-edge libs — upgrade deliberately, not via bot
       - dependency-name: "next"
@@ -60,8 +57,11 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "@base-ui/react"
         update-types: ["version-update:semver-major"]
-    # One pull request per group at most: the six groups above.
-    open-pull-requests-limit: 6
+      # A hold-back, not a policy: its 16.4 line needs a react-hooks plugin that fails lint. It
+      # leaves with the hold-back's own maintenance-ledger row (2026-10-24, `eslint-config-next`).
+      - dependency-name: "eslint-config-next"
+    # Five groups, plus each major on its own.
+    open-pull-requests-limit: 10
 
   - package-ecosystem: "github-actions"
     directory: "/"

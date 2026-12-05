@@ -306,8 +306,8 @@ false`. Claude Docs, `docs`, `pdf`, `deep-research`, `skill-creator` and the bro
   on purpose (force-added, like `design.json`, because `.impeccable/` is ignored). Proved by
   feeding the hook a clean file: silent after, the note before.
 - **GitHub:** secret scanning, push protection and code scanning's default setup on (Dependabot
-  security updates left off for W-5). First scan, 2026-12-04 (2026-12-05 UTC, GitHub's date): **0 secrets; 8 code alerts** —
-  #2–#4 (`r2.ts` log format) and #1 (`ci.yml` permissions, owner W-5) ledgered; #5–#7 (archived
+  security updates left off for W-5; on since W-5a, D-67). First scan, 2026-12-04 (2026-12-05 UTC, GitHub's date): **0 secrets; 8 code alerts** —
+  #2–#4 (`r2.ts` log format) and #1 (`ci.yml` permissions, owner W-5b since the split, D-66) ledgered; #5–#7 (archived
   sketches) dismissed "won't fix"; #8 (session photo preview, a `blob:` URL) dismissed "false
   positive". **W-2b's start-of-session brief now prints the open count** (code scanning, Dependabot
   and secret scanning) every session; a session that sees it rise reports the new alerts to Beth.

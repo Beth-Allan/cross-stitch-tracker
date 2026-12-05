@@ -1360,7 +1360,7 @@ PR`); the story lives in the PR. A record that used to need its own notes-only P
   a reason that has nothing to do with the feature.** So the limit lands together with the rule
   that keeps the file under it: protocol §1's session end says what leaves the front door, and
   the failure message says exactly what to move and where. A handoff or failure note sits on the front door until its item resumes (protocol §4, added by W-2a), so one long note can push the file over; the message names that case too. ⑦ The check runs inside
-  `npm run gate`, so CI and pre-push stay identical, and W-5's docs-only fast path must still run
+  `npm run gate`, so CI and pre-push stay identical, and W-5b's docs-only fast path must still run
   it (horse-database's ruling D134). ⑧ Which start events fire the hook (new session, `/clear`,
   after compaction) is a choice: a brief after compaction is useful, one on every resume may not
   be. ⑨ Protocol §1's "session start: read the queue" becomes "the brief prints it"; the doors
@@ -1538,24 +1538,34 @@ the Dependabot half touches no review-gated path and merges on green; the two ha
   (`cooldown`, `groups`, `schedule`) and "Dependabot updates stopped" (the 90-day pause), read
   before any key is used (hard rule 8 applies to configuration too).
 - **Traps:** ① **A dependency joins the first group it matches**, so the named families come
-  before the catch-alls. ② The cool-down covers version updates only; GitHub states it never
+  before the catch-all. ② The cool-down covers version updates only; GitHub states it never
   delays a security update. ③ The bleeding-edge major-version ignores stay exactly as they are;
-  grouping majors into one PR is not a decision to take more of them. ④ **Dependabot pauses itself
-  after 90 days of untouched PRs**, security updates included; the API showed `paused: true` the
-  day this item opened. Closing a Dependabot PR is the activity that wakes it, so the six close
-  **after** the new file merges, and the woken Dependabot reads the monthly schedule, not the
-  weekly one. ⑤ #68 edits `ci.yml`; its two Action upgrades belong to W-5b's pinning, not here.
+  **major bumps go in no group**, so one breaking major (eslint 10 is one) never holds back the
+  rest. `eslint-config-next` is held back on purpose (ledger, 2026-10-24) and would turn the
+  Next/React group red every month, so it is ignored until that row closes, and the row says so.
+  ④ **Dependabot pauses itself after 90 days of untouched PRs**, security updates included; the
+  API showed `paused: true` the day this item opened. GitHub counts merging or closing one of its
+  PRs, or changing `dependabot.yml`, as the activity that wakes it, so **the merge itself may start
+  a run**: list the open Dependabot PRs after the merge before closing anything, and record the
+  real count, never an assumed 0. ⑤ **Closing a Dependabot PR by hand may store an ignore** for
+  that version; GitHub's docs do not say what a plain close stores. So the woken Dependabot is
+  given the first chance to close its own PRs, as up to date or superseded, and a hand close of a
+  single-dependency PR is followed by `@dependabot show <name> ignore conditions`, with anything
+  stored either lifted or handed on in writing. ⑥ #68 edits `ci.yml`; its two Action upgrades
+  belong to W-5b's pinning, not here.
 - **Gate changes:** none. `.github/dependabot.yml` is not on the review-gated list and nothing in
   `npm run gate` or CI changes. Review-gated paths touched: none.
 - **Done-when:** `.github/dependabot.yml` runs both ecosystems monthly with `cooldown.default-days:
-7`, groups npm into Next/React, Prisma, Auth.js, test tools, the remaining minor-and-patch
-  bumps and the majors, and passes SchemaStore's Dependabot schema (which rejects a misspelt key)
-  · security updates read `enabled: true` from GitHub's API, and `paused` is reported as read
-  after the six close · open Dependabot PRs fall from 6 to 0, each closed with a comment naming
-  where its update went: #45 (zod 4.4.3) and #48 (next-auth beta.31) overtaken on main; #46
-  (lint-staged 17), #47 (eslint 10) and #162 (the November minor-and-patch group) folded into M-4;
-  #68 (checkout and setup-node v7) folded into W-5b · protocol §1 and `docs/INTEGRATIONS.md` say
-  what the file and the setting now do.
+7`, groups npm minor and patch bumps into Next/React, Prisma, Auth.js, test tools and the rest,
+  leaves majors ungrouped, and passes SchemaStore's Dependabot schema (which rejects a misspelt
+  key) · security updates read `enabled: true` from GitHub's API · after the merge, each of the
+  six is closed, by Dependabot (up to date or superseded) or by hand with a comment naming where
+  its update went (#45 zod 4.4.3 and #48 next-auth beta.31 overtaken on main; #46 lint-staged 17,
+  #47 eslint 10 and #162 the November minor-and-patch group to M-4; #68 checkout and setup-node v7
+  to W-5b), and any ignore a hand close stored is shown and lifted or handed on · the post-merge
+  record, in a records-only PR: `paused` re-read, the Dependabot PRs open afterwards listed with
+  their owner (M-4 or W-5b) · protocol §1 and `docs/INTEGRATIONS.md` say what the file and the
+  setting now do.
 
 ### W-5b The notes-only fast path, pinned Actions, the self-test step — **stub; gated (`.github/workflows/`); `/review W-5b` follows; gate changes**
 

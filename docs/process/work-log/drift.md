@@ -90,7 +90,7 @@ reading PR #170.
 
 **The question.** ① Add `.claude/agents/` to `.claude/hooks/review-gated-paths.txt`, so any change
 to a reviewer needs a fresh `/review` (a gate change, and that list is itself gated, so it would
-ride on W-5, which is already gated). ② Leave it ungated and rely on the layer-1 review of any PR
+ride on W-5b or W-5c, which are already gated). ② Leave it ungated and rely on the layer-1 review of any PR
 that touches it. **Until ruled:** nothing changes: a PR that touches the file gets the layer-1 review like any other.
 
 ## Also open — the question known to be coming
