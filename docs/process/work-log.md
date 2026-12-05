@@ -140,7 +140,7 @@ Briefs live in `docs/process/build-plan.md`. Finished lines leave after 30 days 
   - **W-4a** one home per rule: CLAUDE.md, the rules, the doors · built · 2026-12-04 · Fable 5.2 · PR #170
   - **W-4b** one home per rule: the protocol · built · 2026-12-04 · Fable 5.2 · PR #171
   - **W-4c** the Prisma skills and the borrowed ideas · built · 2026-12-04 · Fable 5.2 · PR #172
-  - **W-5a** Dependabot: monthly, grouped, a week's wait, the open PRs cleared · built · 2026-12-04 · Opus 5.5 · PR #PRNUM
+  - **W-5a** Dependabot: monthly, grouped, a week's wait, the open PRs cleared · built · 2026-12-04 · Opus 5.5 · PR #173
   - **W-5b** the notes-only fast path, pinned Actions, the self-test step · queued · stub; `/review W-5b` follows
   - **W-5c** the test-removal check · queued · stub; `/review W-5c` follows
   - **W-6** a click-through test in Safari's engine · queued · stub; `/review W-6` follows
