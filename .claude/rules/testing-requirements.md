@@ -3,12 +3,11 @@
 > Policy lives in `docs/process/session-protocol.md` §3. This file is the mechanical detail for
 > writing a test in this repo. Where the two disagree, the protocol wins.
 
-The rule itself is hard rule 2 in CLAUDE.md (failing test first; no test removed or loosened
-without Beth's approval). This file is how.
+The rule itself is hard rule 2 in CLAUDE.md. This file is how. Catching yourself writing
+implementation first means stop, delete, start over.
 
 A work item demonstrates its done-when test-first, clause by clause. **Never a single "add tests"
-step at the end** — tests written after the fact describe what the code does, not what it should
-do.
+step at the end.**
 
 ## Test infrastructure
 

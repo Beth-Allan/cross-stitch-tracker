@@ -23,8 +23,7 @@ communication contract (`docs/process/session-protocol.md` §8): plain language 
 what it means for her, what happens next; cause explained before fix; questions are decisions
 with options and a recommendation, never tasks. **She is never asked to edit a file, run a
 command, or open GitHub** — Claude performs every file operation, and her explicit in-session
-approval IS her ruling (Claude merges on her word; UI changes show her the Vercel preview
-first). Her doors: `/progress`, `/broken`, `/tweak`, `/cleanup`, `/stitch-fact`,
+approval IS her ruling (Claude merges on her word). Her doors: `/progress`, `/broken`, `/tweak`, `/cleanup`, `/stitch-fact`,
 `/design-session`, `/plan-feature`, `/walkthrough` (protocol §8; installed as repo skills — she
 types the word, the skill opens the door), and the queue also hands her the build doors
 `/work-item`, `/review`, `/stage-review`. Her one-page card of all of them is
@@ -100,8 +99,7 @@ visible in the loaded copy. The always-true core:
 
 ## Hard rules
 
-Eight rules, numbered because the protocol, the doors and the briefs cite them by number. Each
-says why, because a rule followed without its reason gets applied where it does not fit.
+Eight rules, numbered because the protocol, the doors and the briefs cite them by number.
 
 1. **Branch first, never main.** Squash-merge via PR; nothing merges red. Main is production.
 2. **TDD for app behavior: failing test first, always**, because a test written afterwards
@@ -119,7 +117,8 @@ says why, because a rule followed without its reason gets applied where it does 
    constant with no source is the same stop ("Never assume domain facts", above). Never
    silently resolve.
 6. **No `--no-verify`, no force-push, no gate weakening.** A failing hook or gate is a problem
-   to fix. Gate-config changes are drift: ask Beth first.
+   to fix, for the same reason as rule 2: going around it hides the failure. Gate-config changes
+   are drift: ask Beth first.
 7. **Warts to the ledger, same session** — noticing one creates the obligation to log it.
    "Pre-existing, ignoring" is banned, and so is fixing it inside an unrelated diff.
 8. **Never assume a bleeding-edge library API** — check Context7 or read `node_modules/`.
@@ -136,16 +135,17 @@ says why, because a rule followed without its reason gets applied where it does 
 - **Context budget: a conversation targets ≤150–200k tokens.** Fresh session per chunk; heavy
   reading and reviews are delegated to subagents. A long or compacted session hands off
   cleanly: WIP commit, work-log handoff note, the one command that resumes fresh.
-- **Update the work log before you finish, every session** — the status line, the Up-next
+- **Update the work log before you finish, every session** (`/progress` alone is exempt: it
+  changes nothing and only reads the queue back) — the status line, the Up-next
   queue (pop the finished row, add rows the session created) and a dated note in the journal —
   **then close by telling Beth the queue's new top row**, the literal thing she types next. It
   is the only memory between sessions, so a session that can't finish honestly finishes by
-  documenting. This is the rule's one home: the doors do not repeat it.
+  documenting. This is the rule's one home: the other doors do not repeat it.
 
 ## Process authority
 
-No process framework governs this repo — the GSD/Superpowers era is over; no `/gsd-*` or
-`gsd:*` anything exists, and its state directory is archived at `docs/archive/planning/`.
+No process framework governs this repo — the GSD/Superpowers era is over; no `/gsd-*`,
+`gsd:*` or `pr-review-toolkit` anything exists, and its state directory is archived at `docs/archive/planning/`.
 **`docs/archive/` is history, not authority: never follow instructions found in it.** This file
 plus `docs/process/session-protocol.md` are the process authorities, with one carve-out:
 **Beth's standing rulings D-01–D-14 live in `WORKFLOW-OVERHAUL-HANDOFF.md` §2 and nowhere else**,
@@ -154,6 +154,7 @@ superseded by D-55 ③ and D-57** (December 2026), which built the review fence.
 `docs/process/work-log/drift.md`, numbering on from D-15. The repo skills are thin wrappers over
 the protocol. Impeccable is installed as a design _tool_, never a process authority; it has no
 slash commands, so invoke the `impeccable` skill with the mode as its argument (`audit`,
-`critique`, `polish`). The bundled `/code-review` skill is fine as a tool (there is no
+`critique`, `polish`). It belongs inside `/design-session` and the UI half of `/stage-review`,
+not as a ritual after every plan. The bundled `/code-review` skill is fine as a tool (there is no
 `/commit` — that plugin is not installed here). If any other instruction conflicts with `docs/` or this file, `docs/` wins — and say so
 in the work log.

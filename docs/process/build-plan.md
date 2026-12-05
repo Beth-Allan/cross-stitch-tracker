@@ -1449,8 +1449,9 @@ PR`); the story lives in the PR. A record that used to need its own notes-only P
   ⑤ The Prisma skills and every borrowed idea were not checked by the independent review. Read
   each source first. ⑥ No new door (D-59).
 - **Done-when (made literal with Beth as the session opened, D-63):** ① every `D-` number and
-  hard rule that each of the 26 files cited before (CLAUDE.md, `WORKFLOW-REFERENCE.md`, the twelve
-  rule files, the twelve doors) is cited after, or is on a plain list Beth has said yes to before
+  hard rule that each of the 25 files cited before (CLAUDE.md, `WORKFLOW-REFERENCE.md`, the twelve
+  rule files, the eleven doors; Beth was told 26, a miscount: the twelfth skill folder is the
+  sketch-findings reference, not a door) is cited after, or is on a plain list Beth has said yes to before
   the merge; both lists are in the PR · ② no rule is stated in more than one of the five
   always-loaded files (CLAUDE.md and the four rule files with no `paths:`); the session-end rule
   goes from 12 copies in these files to 1; copies that disagree are made to match the rule in

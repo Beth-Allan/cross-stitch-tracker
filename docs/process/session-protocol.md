@@ -182,7 +182,8 @@ run outside the builder's own context — a forked skill or a subagent — which
 session lean (§9):
 
 1. **`/code-review high`** on the PR — correctness bugs.
-2. **The `checklist-reviewer` agent** (`.claude/agents/checklist-reviewer.md`, W-4a, D-57) reads
+2. **The `checklist-reviewer` agent** (`.claude/agents/checklist-reviewer.md`, W-4a; D-55 ③ as
+   narrowed by D-57) reads
    the full diff against `security-checklist.md`, the quality bar, and test honesty — the parts a
    bug hunt does not cover. The file fixes its model (Opus 5.5), its effort (high) and its tools
    (read and search only), so this pass is the same every time rather than improvised. Hand it
@@ -203,7 +204,7 @@ layer-1 record the review fence looks for**; quoted inside a sentence it does no
 plain-language note of what to look at; her word ships it. **The note has one shape** (W-4a),
 so she never has to work out what she is being shown: ① the link; ② **where to click** — the
 steps from the page the link opens to the thing that changed; ③ **what to look for** — what is
-different now, and what beside it should look the same as before; ④ **the phone-width check in
+different now; ④ **the phone-width check in
 Safari** — the one thing to look at with the page narrow, on her phone or with the Safari
 window pulled thin, because Safari is her browser and the gate cannot see a layout. This is the walkthrough analogue at
 PR grain (stage-level `/walkthrough` still happens at seals, §8) and the safety valve on D-01,
@@ -374,8 +375,10 @@ drive everything without reading logs, editing files, or opening GitHub.
   batches become their own `fix/` branch, never code in the cleanup PR). Log hygiene: apply §4's
   archive-by-date rule, archive sealed stages, retire consumed notes — the log leaves every
   cleanup smaller than it arrived. **The look-back** (Beth's ruling D-59, in place of a `/retro`
-  door) is the last step, at most once a month: read the journal and the rulings since the last
-  `LOOK-BACK` journal line — where sessions stalled or handed off, which stops were needless
+  door) is the last step, at most once a month (due when the journal has no `LOOK-BACK` line yet):
+  read the journal and the rulings since the last
+  `LOOK-BACK` journal line (the first one reads from 2026-12-04, when W-4a added the step) — where
+  sessions stalled or handed off, which stops were needless
   asking, which rules, checks or records nobody used — and bring Beth **at most three proposed
   changes to the process, at least one of them a removal**, so the process cannot only grow. An
   accepted change becomes its own queued row (a gate change is drift, hard rule 6), and a dated

@@ -48,8 +48,8 @@ The queue is **Beth's to reorder anytime** — say the word in any session, or a
 `/progress` reads this queue and never changes it. Model lanes are not a column: **Opus is the
 default**, and a row says otherwise only when it is otherwise (protocol §1).
 
-1. `/work-item W-4a` — **One home per rule: CLAUDE.md, the rules and the doors** (D-55 ①, D-57, D-59) — each rule written once with its reason; the fixed-model reviewer file; the look-back as a step of `/cleanup`; the preview-note shape. Brief is a stub: opens by making its done-when literal with Beth. **Lane: Fable**
-2. `/work-item W-4b` — **One home per rule: the protocol** — the same treatment for the session protocol, after W-2 and W-3 have changed their sections. Brief is a stub. **Lane: Fable**
+1. `/work-item W-4b` — **One home per rule: the protocol** — the same treatment for the session protocol, after W-2 and W-3 have changed their sections; also gives the remaining W-1 switches their home. Brief is a stub. **Lane: Fable**
+2. `/work-item W-4c` — **The Prisma skills and the borrowed ideas** (split from W-4a, D-63) — the three official Prisma skills and each idea borrowed from another toolkit, read at its source first, then adopted into the one home its rule already has or declined; Beth sees what each would add. Brief is a stub. **Lane: Fable**
 3. `/work-item W-5` — **CI additions** (D-58) — a deleted test is refused unless Beth's ruling is quoted; notes-only changes skip the 2.5-minute gate; the automatic checks' own building blocks fixed to exact versions; Dependabot's update PRs monthly, each new release held back a few days before it is offered, and its six open PRs cleared; the review fence's self-test as its own CI step (D-62). Brief is a stub. Gate changes, named to Beth when it opens. Stops at `built, awaiting review`
 4. `/review W-5` — the fresh review that merges W-5 — **Lane: Fable**
 5. `/work-item M-4` — **Dependency maintenance, November** — due 2026-11-24; the monthly security check. **Moved up by Beth on 2026-12-04**, to follow W-5, which clears the Dependabot PRs it would otherwise meet
@@ -137,8 +137,9 @@ Briefs live in `docs/process/build-plan.md`. Finished lines leave after 30 days 
   - **W-2a** small logs · built · 2026-12-04 · Opus 5.5 · PR #167
   - **W-2b** the start-of-session brief and the size limit · built · 2026-12-04 · Opus 5.5 · PR #168
   - **W-3** the review fence · reviewed · 2026-12-04 · Opus 5.5 · PR #169
-  - **W-4a** one home per rule: CLAUDE.md, the rules, the doors · queued · stub; Lane: Fable
+  - **W-4a** one home per rule: CLAUDE.md, the rules, the doors · built · 2026-12-04 · Fable 5.2 · PR #170
   - **W-4b** one home per rule: the protocol · queued · stub; Lane: Fable
+  - **W-4c** the Prisma skills and the borrowed ideas · queued · stub; Lane: Fable (split from W-4a, D-63)
   - **W-5** CI additions · queued · stub; `/review W-5` follows
   - **W-6** a click-through test in Safari's engine · queued · stub; `/review W-6` follows
   - **A-2** the codebase review · queued · stub; Lane: Fable

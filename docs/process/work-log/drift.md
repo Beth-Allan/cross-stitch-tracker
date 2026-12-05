@@ -79,6 +79,20 @@ whether Beth ever settles a project's count before she has chosen the piece of f
 flow. Once ruled, a saved project may not need the effect at all, which would end the second round of
 writes it adds on the Supplies tab beside the server's rework (harmless: both reach the same figure).
 
+### 2026-12-04 · the layer-1 reviewer's own file is not on the review-gated list — raised by W-4a's layer-1 review; parked for `/cleanup`
+
+**What needs a ruling.** W-4a made layer 1's second pass a file,
+`.claude/agents/checklist-reviewer.md`, which fixes that pass's model (Opus 5.5), effort and tools.
+D-57 put the fence's own files on the review-gated list so a routine PR could not weaken them. This
+file now does the same kind of job and is not on the list, so a later ungated PR could give the
+reviewer a weaker model or other tools on its builder's word alone. Found by the reviewer itself,
+reading PR #170.
+
+**The question.** ① Add `.claude/agents/` to `.claude/hooks/review-gated-paths.txt`, so any change
+to a reviewer needs a fresh `/review` (a gate change, and that list is itself gated, so it would
+ride on W-5, which is already gated). ② Leave it ungated and rely on the layer-1 review of any PR
+that touches it. **Until ruled:** nothing changes: a PR that touches the file gets the layer-1 review like any other.
+
 ## Also open — the question known to be coming
 
 _(This section is empty. The question that used to sit here — fabric matching for a project with

@@ -69,7 +69,7 @@ A real migration file is still written against a throwaway Postgres (`docs/INTEG
 
 ## What lint mechanically enforces
 
-- `Button render={<Link>}` is banned — use `LinkButton` (`no-restricted-syntax`)
+- the `LinkButton` convention: `Button render={<Link>}` is a lint error (`no-restricted-syntax`)
 - importing `@/lib/auth` inside action files is banned — use `@/lib/auth-guard`
   (`no-restricted-imports`)
 - **a warning fails the step.** `npm run lint` is `eslint --max-warnings 0` since P14
@@ -91,9 +91,9 @@ Beth's rulings, 2026-08-20.
 Design fidelity, seam-level coherence, test *honesty*, and security posture. Those belong to the
 review layers (protocol §5), whose before-merge list is in `git-workflow.md`.
 
-## Changing the gate is drift
+## Changing the gate
 
-Adding, removing, or loosening a gate step is a gate-config change (hard rule 6): it gets a drift
-row and Beth's ruling before it is made. One addition is already planned — a grep banning
+Hard rule 6 covers it. What counts as a gate-config change: adding, removing, or loosening a gate
+step. One addition is already planned — a grep banning
 raw Tailwind colour scales outside an allowlist, which joins the gate when the design track's
 token swap (item D-1) lands.

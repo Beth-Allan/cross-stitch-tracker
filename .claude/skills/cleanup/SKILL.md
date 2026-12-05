@@ -22,7 +22,7 @@ This door is also where Beth reorders the queue: it is hers to reorder anytime, 
 natural moment to ask.
 
 **The look-back is this door's last step** (Beth's ruling D-59; there is no `/retro` door). At
-most once a month — the journal's last `LOOK-BACK` line says when — look at how the work has gone
+most once a month — the journal's last `LOOK-BACK` line says when, and with none it is due — look at how the work has gone
 since the previous one and bring Beth **at most three proposed changes to the process, at least
 one of which must be a removal**, each as a decision in the four-part frame. What to look at and
 where the outcome goes is in the `/cleanup` bullet (protocol §8).
