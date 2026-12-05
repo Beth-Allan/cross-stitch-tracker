@@ -71,10 +71,11 @@ jobs:
       # Hard rule 2 by machine (D-58 ①, D-71): a PR that deletes, renames or skips a test fails
       # unless a commit's Test-Removal-Approved: trailer quotes Beth's ruling. Pull requests only:
       # main receives nothing else, and a notes-only PR touches no test file. Not in `npm run
-      # gate`, whose CI run has no origin/main to compare with.
+      # gate`, whose CI run has no origin/main to compare with. Called directly, not through the
+      # ungated package.json, so switching it off needs a fresh /review (as D-62 for the fence).
       - name: Test-removal check
         if: github.event_name == 'pull_request' && steps.scope.outputs.code != 'false'
-        run: npm run check:removals -- --range HEAD^1 HEAD
+        run: npx tsx scripts/check-test-removals.ts --range HEAD^1 HEAD
 
       # One invocation, so CI and the pre-push hook cannot drift apart: `npm run gate` is prisma
       # generate → check:work-log → check:guards → check:scope → check:migrations → format:check →

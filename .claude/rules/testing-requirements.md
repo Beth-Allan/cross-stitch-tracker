@@ -19,8 +19,9 @@ skip fails** unless a commit carries her approval as a trailer (D-71; mechanics 
    behaviour the test pinned.
 2. Record her word in `docs/process/work-log/drift.md` (where test removals go), unless the ruling
    already says it.
-3. Put the trailer in a commit's **last paragraph, beside `Co-Authored-By:`** (git reads trailers
-   from nowhere else; an empty commit is fine for a late approval):
+3. Put the trailer in a commit's **last paragraph, beside `Co-Authored-By:`**, **on one line**
+   (git reads trailers from nowhere else, and a quote wrapped onto a second line breaks the block,
+   so the check refuses; an empty commit is fine for a late approval):
 
    ```
    Test-Removal-Approved: D-48 — Beth, 2026-11-20: "<her words, verbatim>"

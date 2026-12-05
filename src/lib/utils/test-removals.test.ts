@@ -1,7 +1,8 @@
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import ts from "typescript";
 import { afterEach, describe, expect, it } from "vitest";
 import { findRemovals, isTestFile, judge, readChange, readTests } from "./test-removals";
 
@@ -18,10 +19,42 @@ const APPROVAL =
   'Test-Removal-Approved: D-48 — Beth, 2026-11-20: "the bead box goes, and its tests with it"';
 
 describe("isTestFile", () => {
-  it("knows a Vitest file by its .test or .spec name", () => {
+  it("knows a file Vitest runs: a .test.ts or .test.tsx under src/", () => {
     expect(isTestFile("src/lib/utils/skein.test.ts")).toBe(true);
     expect(isTestFile("src/components/a/b.test.tsx")).toBe(true);
-    expect(isTestFile("src/x.spec.js")).toBe(true);
+  });
+
+  it("does not count a test file Vitest would not run, so moving one there is a removal", () => {
+    expect(isTestFile("src/x.spec.ts")).toBe(false);
+    expect(isTestFile("src/x.test.mts")).toBe(false);
+    expect(isTestFile("tests/x.test.ts")).toBe(false);
+    expect(isTestFile("a.test.ts")).toBe(false);
+  });
+
+  it("agrees with the files vitest.config.ts runs", () => {
+    const path = resolve(__dirname, "../../../vitest.config.ts");
+    const config = ts.createSourceFile(
+      path,
+      readFileSync(path, "utf8"),
+      ts.ScriptTarget.Latest,
+      true,
+    );
+    const keys = new Map<string, string>();
+    const visit = (node: ts.Node) => {
+      if (
+        ts.isPropertyAssignment(node) &&
+        ts.isObjectLiteralExpression(node.parent) &&
+        ts.isPropertyAssignment(node.parent.parent) &&
+        node.parent.parent.name.getText(config) === "test"
+      ) {
+        keys.set(node.name.getText(config), node.initializer.getText(config));
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(config);
+    expect(keys.get("include")).toBe('["src/**/*.test.ts", "src/**/*.test.tsx"]');
+    expect(keys.has("exclude")).toBe(false);
+    expect(keys.has("dir")).toBe(false);
   });
 
   it("does not count a helper, a mock or a doc", () => {
@@ -39,7 +72,7 @@ describe("readTests", () => {
       "reads a blank count as unknown",
       "rounds up a part skein",
     ]);
-    expect(readTests(BASE).skips).toBe(0);
+    expect(readTests(BASE).skipped).toEqual([]);
   });
 
   it("does not count a describe block as a test", () => {
@@ -53,7 +86,7 @@ describe("readTests", () => {
 
   it("reads a parameterised test by its title template", () => {
     const source = `it.each([1, 2])("pins %i", (n) => {});\ntest.each\`a\${1}\`("table $a", () => {});\ndescribe.each([1])("group %i", () => { it("inner", () => {}); });\n`;
-    expect(readTests(source).titles).toEqual(["pins %i", "table $a", "inner"]);
+    expect(readTests(source).titles).toEqual(["pins %i", "pins %i", "table $a", "inner"]);
   });
 
   it("reads a concurrent test and a template title with a placeholder", () => {
@@ -61,9 +94,29 @@ describe("readTests", () => {
     expect(readTests(source).titles).toEqual(["fast", "${label} saves"]);
   });
 
-  it("ignores a call to it or test with no title, and a method called it", () => {
-    const source = `it(name, () => {});\nfoo.it("not a test", () => {});\nexpect(x).test("nor this");\n`;
+  it("ignores a method called it or test", () => {
+    const source = `foo.it("not a test", () => {});\nexpect(x).test("nor this");\n`;
     expect(readTests(source).titles).toEqual([]);
+  });
+
+  it("reads a title worked out at run time as one test, so deleting the loop is a removal", () => {
+    const source = `for (const c of cases) {\n  it(c.name, () => {});\n}\n`;
+    expect(readTests(source).titles).toEqual(["(a title worked out when the test runs)"]);
+  });
+
+  it("reads each row of a literal .each table as its own test", () => {
+    const source = `it.each([[1, 2], [3, 4], [5, 6]])("adds %i", () => {});\n`;
+    expect(readTests(source).titles).toEqual(["adds %i", "adds %i", "adds %i"]);
+  });
+
+  it("reads the rows of a table kept in a const in the same file", () => {
+    const source = `const cases: Array<[string]> = [["a"], ["b"]];\nit.each(cases)("is %s", () => {});\nconst more = [1, 2, 3] as const;\ntest.each(more)("n %i", () => {});\n`;
+    expect(readTests(source).titles).toEqual(["is %s", "is %s", "n %i", "n %i", "n %i"]);
+  });
+
+  it("reads a table it cannot count as one test", () => {
+    const source = `it.each(loadCases())("is %s", () => {});\n`;
+    expect(readTests(source).titles).toEqual(["is %s"]);
   });
 
   it("reads JSX in a .tsx test", () => {
@@ -92,15 +145,29 @@ describe("readTests", () => {
       ["a todo option", `test("a", { todo: true }, () => {});`],
       ["an only option", `it("a", { only: true }, () => {});`],
       ["a fails option", `it("a", { fails: true }, () => {});`],
+      ["a quoted skip option", `it("a", { "skip": true }, () => {});`],
+      ["a shorthand skip option", `it("a", { skip }, () => {});`],
       ["ctx.skip() inside a test", `it("a", (ctx) => { ctx.skip(); });`],
+      ["a skip() taken from the test's context", `it("a", ({ skip }) => { skip(); });`],
     ];
 
     it.each(cases)("counts %s as a skip", (_label, source) => {
-      expect(readTests(source).skips).toBe(1);
+      expect(readTests(source).skipped).toHaveLength(1);
+    });
+
+    it("names the test or group a skip belongs to", () => {
+      expect(readTests(`it.skip("a", () => {});`).skipped).toEqual(["a"]);
+      expect(readTests(`it("b", (ctx) => { ctx.skip(); });`).skipped).toEqual(["b"]);
+      expect(readTests(`describe.skip("g", () => {});`).skipped).toEqual(["g (the whole group)"]);
     });
 
     it("does not count an option set to false", () => {
-      expect(readTests(`it("a", { skip: false, timeout: 50 }, () => {});`).skips).toBe(0);
+      expect(readTests(`it("a", { skip: false, timeout: 50 }, () => {});`).skipped).toEqual([]);
+    });
+
+    it("does not count a skip() that is not the test's own", () => {
+      const source = `it("pages", (ctx) => { results.skip(5); const page = query.skip(10); });\n`;
+      expect(readTests(source).skipped).toEqual([]);
     });
 
     it("still reads the title of a skipped test", () => {
@@ -114,45 +181,52 @@ describe("findRemovals", () => {
 
   it("finds nothing when a test is added", () => {
     const after = BASE.replace("});\n", '});\n  it("a new case", () => {});\n');
-    expect(findRemovals([file("a.test.ts", BASE, after)])).toEqual({ removed: [], skipped: [] });
+    expect(findRemovals([file("src/a.test.ts", BASE, after)])).toEqual({
+      removed: [],
+      skipped: [],
+    });
   });
 
   it("finds a deleted test, naming its file", () => {
     const after = BASE.replace("  it('reads a blank count as unknown', () => {});\n", "");
-    expect(findRemovals([file("a.test.ts", BASE, after)]).removed).toEqual([
-      "a.test.ts: reads a blank count as unknown",
+    expect(findRemovals([file("src/a.test.ts", BASE, after)]).removed).toEqual([
+      "src/a.test.ts: reads a blank count as unknown",
     ]);
   });
 
   it("finds every test of a deleted file", () => {
-    expect(findRemovals([file("a.test.ts", BASE, "")]).removed).toHaveLength(3);
+    expect(findRemovals([file("src/a.test.ts", BASE, "")]).removed).toHaveLength(3);
   });
 
   it("finds a renamed test, because its old title went", () => {
     const after = BASE.replace("rounds up a part skein", "rounds a part skein up");
-    expect(findRemovals([file("a.test.ts", BASE, after)]).removed).toEqual([
-      "a.test.ts: rounds up a part skein",
+    expect(findRemovals([file("src/a.test.ts", BASE, after)]).removed).toEqual([
+      "src/a.test.ts: rounds up a part skein",
     ]);
   });
 
   it("finds a test turned into a comment", () => {
     const after = BASE.replace("  test(`rounds", "  // test(`rounds");
-    expect(findRemovals([file("a.test.ts", BASE, after)]).removed).toEqual([
-      "a.test.ts: rounds up a part skein",
+    expect(findRemovals([file("src/a.test.ts", BASE, after)]).removed).toEqual([
+      "src/a.test.ts: rounds up a part skein",
     ]);
   });
 
   it("passes a test moved to another file, which keeps its title", () => {
     const after = BASE.replace("  it('reads a blank count as unknown', () => {});\n", "");
     const other = `it("reads a blank count as unknown", () => {});\n`;
-    expect(findRemovals([file("a.test.ts", BASE, after), file("b.test.ts", "", other)])).toEqual({
+    expect(
+      findRemovals([file("src/a.test.ts", BASE, after), file("src/b.test.ts", "", other)]),
+    ).toEqual({
       removed: [],
       skipped: [],
     });
   });
 
   it("passes a renamed test file, which arrives as a delete and an add", () => {
-    expect(findRemovals([file("old.test.ts", BASE, ""), file("new.test.ts", "", BASE)])).toEqual({
+    expect(
+      findRemovals([file("src/old.test.ts", BASE, ""), file("src/new.test.ts", "", BASE)]),
+    ).toEqual({
       removed: [],
       skipped: [],
     });
@@ -161,20 +235,54 @@ describe("findRemovals", () => {
   it("finds one of two tests sharing a title", () => {
     const twice = `it("renders", () => {});\nit("renders", () => {});\n`;
     const once = `it("renders", () => {});\n`;
-    expect(findRemovals([file("a.test.ts", twice, once)]).removed).toEqual(["a.test.ts: renders"]);
+    expect(findRemovals([file("src/a.test.ts", twice, once)]).removed).toEqual([
+      "src/a.test.ts: renders",
+    ]);
   });
 
-  it("finds an added skip, naming its file", () => {
+  it("finds an added skip, naming its file and test", () => {
     const after = BASE.replace("  it('reads", "  it.skip('reads");
-    expect(findRemovals([file("a.test.ts", BASE, after)])).toEqual({
+    expect(findRemovals([file("src/a.test.ts", BASE, after)])).toEqual({
       removed: [],
-      skipped: ["a.test.ts: 1 skip added"],
+      skipped: ["src/a.test.ts: reads a blank count as unknown"],
     });
+  });
+
+  it("finds a skip moved from one test to another in the same file", () => {
+    const before = `it.skip("x", () => {});\nit("y", () => {});\n`;
+    const after = `it("x", () => {});\nit.skip("y", () => {});\n`;
+    expect(findRemovals([file("src/a.test.ts", before, after)]).skipped).toEqual([
+      "src/a.test.ts: y",
+    ]);
+  });
+
+  it("passes a skipped test moved to another file", () => {
+    const skipped = `it.skip("x", () => {});\n`;
+    expect(
+      findRemovals([file("src/a.test.ts", skipped, ""), file("src/b.test.ts", "", skipped)]),
+    ).toEqual({ removed: [], skipped: [] });
+  });
+
+  it("finds a row taken out of a .each table", () => {
+    const before = `it.each([1, 2, 3])("n %i", () => {});\n`;
+    const after = `it.each([1, 2])("n %i", () => {});\n`;
+    expect(findRemovals([file("src/a.test.ts", before, after)]).removed).toEqual([
+      "src/a.test.ts: n %i",
+    ]);
+  });
+
+  it("finds every test of a file moved where Vitest does not run it", () => {
+    expect(
+      findRemovals([file("src/a.test.ts", BASE, ""), file("src/a.spec.ts", "", BASE)]).removed,
+    ).toHaveLength(3);
   });
 
   it("passes a skip taken away", () => {
     const skipped = BASE.replace("  it('reads", "  it.skip('reads");
-    expect(findRemovals([file("a.test.ts", skipped, BASE)])).toEqual({ removed: [], skipped: [] });
+    expect(findRemovals([file("src/a.test.ts", skipped, BASE)])).toEqual({
+      removed: [],
+      skipped: [],
+    });
   });
 
   it("ignores a file that is not a test, whatever it holds", () => {
@@ -186,7 +294,7 @@ describe("findRemovals", () => {
 });
 
 describe("judge", () => {
-  const removed = { removed: ["a.test.ts: rounds up a part skein"], skipped: [] };
+  const removed = { removed: ["src/a.test.ts: rounds up a part skein"], skipped: [] };
 
   it("is clean when nothing went", () => {
     const result = judge({ removed: [], skipped: [] }, []);
@@ -197,14 +305,14 @@ describe("judge", () => {
   it("refuses a removal with no approval, naming the test and the trailer to add", () => {
     const result = judge(removed, []);
     expect(result.verdict).toBe("refused");
-    expect(result.message).toContain("removed  a.test.ts: rounds up a part skein");
+    expect(result.message).toContain("removed  src/a.test.ts: rounds up a part skein");
     expect(result.message).toContain("Test-Removal-Approved:");
   });
 
   it("refuses an added skip with no approval", () => {
-    const result = judge({ removed: [], skipped: ["a.test.ts: 1 skip added"] }, []);
+    const result = judge({ removed: [], skipped: ["src/a.test.ts: y"] }, []);
     expect(result.verdict).toBe("refused");
-    expect(result.message).toContain("skipped  a.test.ts: 1 skip added");
+    expect(result.message).toContain("skipped  src/a.test.ts: y");
   });
 
   it("lets an approved removal through and prints the approval", () => {
@@ -331,7 +439,7 @@ describe("readChange", () => {
   it("does not count the words in the subject line", () => {
     start();
     git("rm", "-q", "src/b.test.ts");
-    commit("drop a test, Test-Removal-Approved: yes");
+    commit("Test-Removal-Approved: yes");
     expect(verdict()).toBe("refused");
   });
 
@@ -340,6 +448,24 @@ describe("readChange", () => {
     git("rm", "-q", "src/b.test.ts");
     commit("drop a test", APPROVAL, "Co-Authored-By: Claude <noreply@anthropic.com>");
     expect(verdict()).toBe("refused");
+  });
+
+  it("reads a path with characters git would otherwise quote", () => {
+    start();
+    put("src/résumé.test.ts", `it("é", () => {});\n`);
+    commit("add");
+    expect(readChange(repo, "main", "change").files.map((f) => f.path)).toEqual([
+      "src/résumé.test.ts",
+    ]);
+  });
+
+  it("throws when a file it must read cannot be read, rather than reading it as empty", () => {
+    start();
+    git("rm", "-q", "src/b.test.ts");
+    commit("drop a test");
+    const blob = git("rev-parse", "main:src/b.test.ts").trim();
+    rmSync(join(repo, ".git", "objects", blob.slice(0, 2), blob.slice(2)));
+    expect(() => readChange(repo, "main", "change")).toThrow();
   });
 
   it("throws when a revision does not exist, so the caller can say it could not tell", () => {

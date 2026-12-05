@@ -12,17 +12,21 @@
 import { execFileSync } from "node:child_process";
 import ts from "typescript";
 
-export const APPROVAL_TRAILER = "Test-Removal-Approved";
+const APPROVAL_TRAILER = "Test-Removal-Approved";
 
 const TEST_WORDS = new Set(["it", "test", "xit", "xtest"]);
 const SUITE_WORDS = new Set(["describe", "suite", "xdescribe"]);
 /** `.only` is here because it switches off every other test in its file. */
 const SKIP_MODIFIERS = new Set(["skip", "todo", "skipIf", "runIf", "only", "fails"]);
 const SKIP_OPTIONS = new Set(["skip", "todo", "only", "fails"]);
+/** Stands in for a title the code builds at run time, as a loop's `it(c.name, …)` does. */
+const COMPUTED_TITLE = "(a title worked out when the test runs)";
 
 export interface TestFileContents {
+  /** One entry per test, a `.each` table's title once per row it can count. */
   titles: string[];
-  skips: number;
+  /** One entry per skip: the skipped test's title, or a group's with " (the whole group)". */
+  skipped: string[];
 }
 
 export interface ChangedFile {
@@ -43,18 +47,33 @@ export interface Judgement {
   message: string;
 }
 
+/**
+ * A file Vitest runs: the `include` of `vitest.config.ts`, which a test pins. A test file moved
+ * anywhere else stops running, so its tests count as removed.
+ */
 export function isTestFile(path: string): boolean {
-  return /\.(?:test|spec)\.[cm]?[jt]sx?$/.test(path);
+  return /^src\/.+\.test\.tsx?$/.test(path);
+}
+
+interface Chain {
+  base: string;
+  modifiers: string[];
+  /** The argument of `.each(…)`, when the chain has one. */
+  table?: ts.Expression;
 }
 
 /** The callee's root name and the property names after it: `it.skip.each(t)` → it, [skip, each]. */
-function calleeChain(expr: ts.Expression): { base: string; modifiers: string[] } | null {
+function calleeChain(expr: ts.Expression): Chain | null {
   if (ts.isIdentifier(expr)) return { base: expr.text, modifiers: [] };
   if (ts.isPropertyAccessExpression(expr)) {
     const inner = calleeChain(expr.expression);
-    return inner && { base: inner.base, modifiers: [...inner.modifiers, expr.name.text] };
+    return inner && { ...inner, modifiers: [...inner.modifiers, expr.name.text] };
   }
-  if (ts.isCallExpression(expr)) return calleeChain(expr.expression);
+  if (ts.isCallExpression(expr)) {
+    const inner = calleeChain(expr.expression);
+    const isEach = inner?.modifiers.at(-1) === "each";
+    return inner && (isEach ? { ...inner, table: expr.arguments[0] } : inner);
+  }
   if (ts.isTaggedTemplateExpression(expr)) return calleeChain(expr.tag);
   return null;
 }
@@ -69,84 +88,182 @@ function isPartOfCallee(call: ts.CallExpression): boolean {
   );
 }
 
-function titleOf(arg: ts.Expression | undefined, file: ts.SourceFile): string | null {
-  if (!arg) return null;
-  if (ts.isStringLiteral(arg) || ts.isNoSubstitutionTemplateLiteral(arg)) return arg.text;
-  if (ts.isTemplateExpression(arg)) return arg.getText(file).slice(1, -1);
-  return null;
+function titleOf(arg: ts.Expression | undefined, file: ts.SourceFile): string {
+  if (arg && (ts.isStringLiteral(arg) || ts.isNoSubstitutionTemplateLiteral(arg))) return arg.text;
+  if (arg && ts.isTemplateExpression(arg)) return arg.getText(file).slice(1, -1);
+  return COMPUTED_TITLE;
+}
+
+function unwrap(expr: ts.Expression): ts.Expression {
+  let current = expr;
+  while (
+    ts.isAsExpression(current) ||
+    ts.isSatisfiesExpression(current) ||
+    ts.isParenthesizedExpression(current)
+  ) {
+    current = current.expression;
+  }
+  return current;
+}
+
+/** How many rows a `.each` table has, when the file says so: a literal, or a const holding one. */
+function rowCount(table: ts.Expression | undefined, consts: Map<string, ts.Expression>): number {
+  if (!table) return 1;
+  let value = unwrap(table);
+  if (ts.isIdentifier(value)) value = unwrap(consts.get(value.text) ?? value);
+  return ts.isArrayLiteralExpression(value) ? value.elements.length : 1;
+}
+
+function propertyName(name: ts.PropertyName): string | null {
+  return ts.isIdentifier(name) || ts.isStringLiteral(name) ? name.text : null;
 }
 
 function hasSkipOption(args: ts.NodeArray<ts.Expression>): boolean {
   return args.some(
     (arg) =>
       ts.isObjectLiteralExpression(arg) &&
-      arg.properties.some(
-        (prop) =>
-          ts.isPropertyAssignment(prop) &&
-          SKIP_OPTIONS.has(prop.name.getText()) &&
-          prop.initializer.kind !== ts.SyntaxKind.FalseKeyword,
-      ),
+      arg.properties.some((prop) => {
+        if (ts.isShorthandPropertyAssignment(prop)) return SKIP_OPTIONS.has(prop.name.text);
+        if (!ts.isPropertyAssignment(prop)) return false;
+        const name = propertyName(prop.name);
+        return (
+          name !== null &&
+          SKIP_OPTIONS.has(name) &&
+          prop.initializer.kind !== ts.SyntaxKind.FalseKeyword
+        );
+      }),
   );
 }
 
-/** Every test title in a Vitest file, in source order, and how many skips it holds. */
+/** Inside a test's callback: its title, and the names through which it can skip itself. */
+interface TestScope {
+  title: string;
+  context?: string;
+  skipNames: Set<string>;
+}
+
+function scopeOf(title: string, args: ts.NodeArray<ts.Expression>): TestScope {
+  const scope: TestScope = { title, skipNames: new Set() };
+  const callback = [...args]
+    .reverse()
+    .find((a) => ts.isArrowFunction(a) || ts.isFunctionExpression(a));
+  const param = callback && (callback as ts.ArrowFunction).parameters[0]?.name;
+  if (param && ts.isIdentifier(param)) scope.context = param.text;
+  if (param && ts.isObjectBindingPattern(param)) {
+    for (const element of param.elements) {
+      const key = element.propertyName ?? element.name;
+      if (ts.isIdentifier(key) && key.text === "skip" && ts.isIdentifier(element.name)) {
+        scope.skipNames.add(element.name.text);
+      }
+    }
+  }
+  return scope;
+}
+
+function isOwnSkip(call: ts.CallExpression, scope: TestScope | null): boolean {
+  if (!scope) return false;
+  const callee = call.expression;
+  if (ts.isIdentifier(callee)) return scope.skipNames.has(callee.text);
+  return (
+    ts.isPropertyAccessExpression(callee) &&
+    callee.name.text === "skip" &&
+    ts.isIdentifier(callee.expression) &&
+    callee.expression.text === scope.context
+  );
+}
+
+/** Every test title in a Vitest file, in source order, and every skip with what it skips. */
 export function readTests(source: string, path = "file.test.ts"): TestFileContents {
   const kind = /x$/.test(path) ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
   const file = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true, kind);
   const titles: string[] = [];
-  let skips = 0;
+  const skipped: string[] = [];
+  const consts = new Map<string, ts.Expression>();
 
-  const visit = (node: ts.Node) => {
+  const collect = (node: ts.Node) => {
+    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer) {
+      if (!consts.has(node.name.text)) consts.set(node.name.text, node.initializer);
+    }
+    ts.forEachChild(node, collect);
+  };
+  collect(file);
+
+  const visit = (node: ts.Node, scope: TestScope | null) => {
+    let inner = scope;
     if (ts.isCallExpression(node) && !isPartOfCallee(node)) {
       const chain = calleeChain(node.expression);
-      if (chain && (TEST_WORDS.has(chain.base) || SUITE_WORDS.has(chain.base))) {
-        const skipped =
+      const isTest = chain !== null && TEST_WORDS.has(chain.base);
+      const isSuite = chain !== null && SUITE_WORDS.has(chain.base);
+      if (chain && (isTest || isSuite)) {
+        const title = titleOf(node.arguments[0], file);
+        const rows = rowCount(chain.table, consts);
+        if (isTest) {
+          for (let row = 0; row < rows; row += 1) titles.push(title);
+          inner = scopeOf(title, node.arguments);
+        }
+        const isSkipped =
           chain.base.startsWith("x") ||
           chain.modifiers.some((m) => SKIP_MODIFIERS.has(m)) ||
           hasSkipOption(node.arguments);
-        if (skipped) skips += 1;
-        const title = TEST_WORDS.has(chain.base) ? titleOf(node.arguments[0], file) : null;
-        if (title !== null) titles.push(title);
-      } else if (ts.isPropertyAccessExpression(node.expression)) {
-        if (node.expression.name.text === "skip") skips += 1;
+        if (isSkipped) skipped.push(isTest ? title : `${title} (the whole group)`);
+      } else if (isOwnSkip(node, scope)) {
+        skipped.push(scope!.title);
       }
     }
-    ts.forEachChild(node, visit);
+    ts.forEachChild(node, (child) => visit(child, inner));
   };
-  visit(file);
-  return { titles, skips };
+  visit(file, null);
+  return { titles, skipped };
+}
+
+function tally(
+  counts: Map<string, number>,
+  where: Map<string, Set<string>>,
+  key: string,
+  path: string,
+) {
+  counts.set(key, (counts.get(key) ?? 0) + 1);
+  where.set(key, (where.get(key) ?? new Set()).add(path));
+}
+
+/** The keys whose count fell from `from` to `to`, each with the files it was counted in. */
+function fewer(
+  from: Map<string, number>,
+  to: Map<string, number>,
+  where: Map<string, Set<string>>,
+) {
+  return [...from]
+    .filter(([key, count]) => count > (to.get(key) ?? 0))
+    .map(([key]) => `${[...(where.get(key) ?? [])].sort().join(", ")}: ${key}`)
+    .sort();
 }
 
 /**
- * What a change removed or skipped, across every test file it touches. Titles are matched by
- * name, not place: a test moved to another file passes, a renamed one is a removal.
+ * What a change removed or skipped, across every test file it touches. Titles and skips are
+ * matched by name, not place: a test moved to another file passes, a renamed one is a removal,
+ * and a skip moved from one test to another is a new skip.
  */
 export function findRemovals(files: ChangedFile[]): Removals {
-  const before = new Map<string, number>();
-  const after = new Map<string, number>();
-  const where = new Map<string, Set<string>>();
-  const skipped: string[] = [];
-  const add = (counts: Map<string, number>, title: string) =>
-    counts.set(title, (counts.get(title) ?? 0) + 1);
+  const titlesBefore = new Map<string, number>();
+  const titlesAfter = new Map<string, number>();
+  const skipsBefore = new Map<string, number>();
+  const skipsAfter = new Map<string, number>();
+  const wasIn = new Map<string, Set<string>>();
+  const isIn = new Map<string, Set<string>>();
 
-  for (const { path, before: was, after: now } of files) {
-    if (!isTestFile(path)) continue;
-    const old = readTests(was, path);
-    const next = readTests(now, path);
-    for (const title of old.titles) {
-      add(before, title);
-      where.set(title, (where.get(title) ?? new Set()).add(path));
-    }
-    for (const title of next.titles) add(after, title);
-    const gained = next.skips - old.skips;
-    if (gained > 0) skipped.push(`${path}: ${gained} skip${gained === 1 ? "" : "s"} added`);
+  for (const { path, before, after } of files) {
+    const old = isTestFile(path) ? readTests(before, path) : { titles: [], skipped: [] };
+    const next = isTestFile(path) ? readTests(after, path) : { titles: [], skipped: [] };
+    for (const title of old.titles) tally(titlesBefore, wasIn, title, path);
+    for (const title of next.titles) tally(titlesAfter, isIn, title, path);
+    for (const key of old.skipped) tally(skipsBefore, new Map(), key, path);
+    for (const key of next.skipped) tally(skipsAfter, isIn, key, path);
   }
 
-  const removed = [...before]
-    .filter(([title, count]) => count > (after.get(title) ?? 0))
-    .map(([title]) => `${[...(where.get(title) ?? [])].sort().join(", ")}: ${title}`)
-    .sort();
-  return { removed, skipped };
+  return {
+    removed: fewer(titlesBefore, titlesAfter, wasIn),
+    skipped: fewer(skipsAfter, skipsBefore, isIn),
+  };
 }
 
 export function judge({ removed, skipped }: Removals, approvals: string[]): Judgement {
@@ -190,12 +307,10 @@ function git(cwd: string, args: string[]): string {
   });
 }
 
+/** A file's text at a revision; empty only when git says the path is not there. */
 function fileAt(cwd: string, rev: string, path: string): string {
-  try {
-    return git(cwd, ["show", `${rev}:${path}`]);
-  } catch {
-    return "";
-  }
+  const listed = git(cwd, ["ls-tree", "-z", "--name-only", rev, "--", path]);
+  return listed.split("\0").includes(path) ? git(cwd, ["show", `${rev}:${path}`]) : "";
 }
 
 /**
@@ -211,8 +326,8 @@ export function readChange(
 ): { files: ChangedFile[]; approvals: string[] } {
   const base = git(cwd, ["merge-base", baseRef, headRef]).trim();
   const head = git(cwd, ["rev-parse", "--verify", `${headRef}^{commit}`]).trim();
-  const changed = git(cwd, ["diff", "--no-renames", "--name-only", base, head])
-    .split("\n")
+  const changed = git(cwd, ["diff", "-z", "--no-renames", "--name-only", base, head])
+    .split("\0")
     .filter((path) => path && isTestFile(path));
   const files = changed.map((path) => ({
     path,

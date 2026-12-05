@@ -1697,19 +1697,23 @@ contents: read`, both Actions pinned to a full commit SHA with a version comment
   the same 100 and the count, with what each refusal was, goes in the PR. ② **The parse is the
   TypeScript compiler's**, not a regex: comments vanish, so a commented-out test is a removal, and
   `it.each(table)("name", …)`, `it.skipIf(c)(…)`, `test.concurrent` and an options object
-  (`{ skip: true }`) are read as calls rather than text. `typescript` is already a pinned dev
+  (`{ skip: true }`) are read as calls rather than text. A literal `.each` table counts once per
+  row, so a row taken out is a removal (layer 1 found the gap). `typescript` is already a pinned dev
   dependency. ③ **A name, not a place** (D-71): a test is matched by its own title across every
   test file the change touches, so moving one to another file or `describe` passes, and a rename
   is a removal. A removed common title such as "renders" that reappears in another touched file
   reads as a move; that limit is written down, not engineered away. ④ **Skips counted:** `.skip`,
   `.todo`, `.skipIf`, `.runIf`, `.only` (it switches the rest of its file off), `.fails`, `xit`,
-  `xtest`, `xdescribe`, a truthy `skip`/`todo`/`only`/`fails` option, and `ctx.skip()` inside a test.
+  `xtest`, `xdescribe`, a truthy `skip`/`todo`/`only`/`fails` option, and a `skip()` taken from the
+  test's own context, each counted against the test it skips, so moving a skip between two tests
+  of one file is a new skip. A test file counts only where Vitest runs it.
   ⑤ **The approval must be a real trailer**: in the message's last paragraph, beside
   `Co-Authored-By:`, or git does not read it; an empty one and one in the subject line do not
   count. ⑥ **CI checks out the PR's merge commit with `fetch-depth: 2`**, which holds neither the
   PR's earlier commits nor their trailers, so the checkout fetches the whole history (13 MB). ⑦
   It runs on pull requests only, in the code path: a notes-only PR touches no test file (W-5b), and
-  main receives only merged PRs. ⑧ It is not a step of `npm run gate`, whose CI run has no
+  main receives only merged PRs. The step calls the script directly, never through the ungated
+  `package.json` (D-62's reason). ⑧ It is not a step of `npm run gate`, whose CI run has no
   `origin/main` to compare with; `npm run check:removals` runs it locally against `origin/main`.
 - **Gate change:** one, named to Beth as the item opened and ruled (D-71): the test-removal check
   as a CI step. The review-gated list gains `scripts/check-test-removals.ts`,
