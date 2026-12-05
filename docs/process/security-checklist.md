@@ -56,6 +56,13 @@ gate-config change (drift, session-protocol §6).
       defect item P1 closed). `recordAttempt()` is the enforcing call and belongs there alone;
       `peekRateLimit()` is read-only and may be called for messaging. Any new public or
       unauthenticated endpoint is considered for it.
+- [ ] **The preview-only test login opens previews and nothing else** (D-72). The click-through
+      test signs in as `click-test@preview.invalid` with a password whose hash is
+      `AUTH_PREVIEW_TEST_PASSWORD_HASH`, set in Vercel's Preview variables alone.
+      `authorizeCredentials` accepts it only when `VERCEL_ENV` is `preview`, so a hash copied into
+      Production opens nothing, and it goes through the same rate limit. Its tests in
+      `src/lib/auth.test.ts` pin each refusal. A change that widens either condition, or a second
+      such login, is a review finding.
 
 ## 3. Inputs & data
 

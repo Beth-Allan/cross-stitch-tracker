@@ -14,6 +14,12 @@ import { loginSchema } from "@/lib/validations/auth";
  */
 const PUBLIC_PATHS = new Set(["/login"]);
 
+/**
+ * The address the click-through test signs in with on a preview. `.invalid` is
+ * reserved (RFC 2606), so no real mailbox can ever share it with Beth's.
+ */
+export const PREVIEW_TEST_EMAIL = "click-test@preview.invalid";
+
 /** A whole, unmangled bcrypt hash — the shape `.env`'s `$` interpolation destroys when it is not escaped. */
 const BCRYPT_HASH = /^\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}$/;
 
@@ -59,8 +65,29 @@ export async function authorizeCredentials(
     return { id: "1", name: "Stitcher", email };
   }
 
+  if (email === PREVIEW_TEST_EMAIL && (await matchesPreviewTestLogin(password))) {
+    return { id: "1", name: "Click-through test", email };
+  }
+
   // Generic failure: don't reveal which field is wrong.
   return null;
+}
+
+/**
+ * The preview-only test login: a second password that opens a Vercel preview —
+ * a copy of the data — and nothing else.
+ *
+ * Vercel sets `VERCEL_ENV` to name the environment a deployment runs in, so a
+ * hash copied into Production by mistake still opens nothing on the live site,
+ * and off Vercel, where it is unset, the door stays shut. A missing hash refuses quietly rather than throwing, as bcrypt does a
+ * mangled one: this door is optional, and its misconfiguration must never block
+ * Beth's own login.
+ */
+async function matchesPreviewTestLogin(password: string): Promise<boolean> {
+  if (process.env.VERCEL_ENV !== "preview") return false;
+  const hash = process.env.AUTH_PREVIEW_TEST_PASSWORD_HASH?.trim();
+  if (!hash) return false;
+  return bcrypt.compare(password, hash);
 }
 
 export const authConfig = {
