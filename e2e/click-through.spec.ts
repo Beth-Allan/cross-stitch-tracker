@@ -100,10 +100,6 @@ test("a signed-in visit to the preview, in WebKit", async ({ page }) => {
     }
   });
 
-  await test.step("TEMPORARY: fail on purpose after adding the chart", async () => {
-    throw new Error("Deliberate failure (a temporary commit) to show clean-up runs after one.");
-  });
-
   await test.step("Find the new chart and see its file on its page", async () => {
     await openGallery(page, chartName);
     await page.getByRole("link", { name: chartName, exact: true }).click();
@@ -213,7 +209,15 @@ async function sweep(page: Page): Promise<void> {
   for (let deleted = 0; ; deleted++) {
     await openGallery(page, TEST_CHART_PREFIX);
     const leftover = page.getByRole("link", { name: new RegExp(`^${TEST_CHART_PREFIX}`) });
-    if ((await leftover.count()) === 0) return;
+    if ((await leftover.count()) === 0) {
+      if (deleted > 0) {
+        test.info().annotations.push({
+          type: "swept",
+          description: `Deleted ${deleted} test chart${deleted === 1 ? "" : "s"} left behind.`,
+        });
+      }
+      return;
+    }
     if (deleted === SWEEP_LIMIT) {
       throw new Error(`Test charts are still listed after ${SWEEP_LIMIT} deletes.`);
     }
