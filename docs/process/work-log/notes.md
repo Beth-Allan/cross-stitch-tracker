@@ -274,3 +274,45 @@ without re-deriving it:
   has not described. The 3 inches lost stays a constant, `INCHES_LOST_PER_CUT`.
 
 Consumed when F-16b, C-1 and F-18 have all landed.
+
+---
+
+## W-1's switches — where each one lives, and what it proved
+
+**Tags:** W-1 · W-7 · W-2b · W-4a · `.claude/settings.json` · any session wondering why a tool is missing
+
+- **Rules load by `paths:`** (the eight scoped files). Proved from the branch with a headless
+  `claude -p` run and an `InstructionsLoaded` hook passed by `--settings`: a session that opens
+  nothing loads CLAUDE.md and the four unscoped rules; reading `src/lib/actions/session-actions.ts`
+  brings in `bleeding-edge-libs`, `auth-patterns`, `server-actions` and `form-patterns`, with
+  `load_reason: path_glob_match`. **Always-loaded instruction bytes: 46,791 → 25,816.**
+- **Committed, in `.claude/settings.json`:** `"model": "claude-opus-5-5"` (beats Beth's own
+  `/model` default in this repo, so a **Lane: Fable** row starts with `/model`); `Read` denied on
+  `.env`, `.env.local`, `.env.*.local`, `.env.development`, `.env.production`, `.env.test` —
+  `.env.example` stays readable; `i-have-adhd@i-have-adhd: false` (Beth chose "only switch off
+  here" over removing it from her account, so nothing outside the repo changed).
+- **What the `.env` rule does not stop, by design (brief trap ④):** proved on a dummy file, the
+  `Read` tool and `cat` are refused, but sourcing the file in a shell (`set -a; . ./file`) works.
+  That is the preview-reading recipe, which uses the key without printing it. Never echo a
+  variable it loads.
+- **Local only, in `.claude/settings.local.json`** (not committed: the names describe Beth's other
+  work and this repository is public): `deniedMcpServers` for seven claude.ai connectors unrelated
+  to this project; `skillOverrides` turning off nine account skills by plain name (it works on
+  synced account skills: they left the session's skill list); `cowork-plugin-management@synced:
+false`. Claude Docs, `docs`, `pdf`, `deep-research`, `skill-creator` and the browser skills stay.
+  **The harness reports the denied connectors as "blocked by the organization's managed policy".**
+  That message is this setting, not an administrator; delete the entry to bring one back.
+- **Impeccable:** measured from `.impeccable/hook.cache.json`, 8 sessions since 2026-10-31: 89
+  files scanned, 42 edits, **1 finding** (an 11px font size). The all-clear note is ~260 bytes
+  (~60 tokens) per screen-file edit; the start hook adds nothing; the plugin's always-on cost is
+  ~356 tokens. Not worth switching off: `hook.quiet: true` in `.impeccable/config.json`, tracked
+  on purpose (force-added, like `design.json`, because `.impeccable/` is ignored). Proved by
+  feeding the hook a clean file: silent after, the note before.
+- **GitHub:** secret scanning, push protection and code scanning's default setup on (Dependabot
+  security updates left off for W-5). First scan, 2026-12-05: **0 secrets; 8 code alerts** —
+  #2–#4 (`r2.ts` log format) and #1 (`ci.yml` permissions, owner W-5) ledgered; #5–#7 (archived
+  sketches) dismissed "won't fix"; #8 (session photo preview, a `blob:` URL) dismissed "false
+  positive". **Until W-2b's brief prints the open count, a session that merges reports new code
+  scanning alerts to Beth itself.**
+
+**Consumed when** W-4a has given each switch its one home in CLAUDE.md or the protocol.

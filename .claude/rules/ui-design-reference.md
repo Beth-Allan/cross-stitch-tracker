@@ -1,5 +1,5 @@
 ---
-globs:
+paths:
   - "src/components/features/**/*.tsx"
   - "docs/design/**/*"
   - "product-plan/**/*"

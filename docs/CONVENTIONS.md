@@ -1,9 +1,9 @@
 # Conventions
 
-**The authority is `.claude/rules/`.** Twelve rule files load into every session — four
-unconditionally (git workflow, quality gates, testing, comments) and eight scoped by their
-`globs:` to the paths they describe. They are already in front of you, so **this file does not
-restate them.** What follows is the tooling they assume, the conventions no rule file carries, and
+**The authority is `.claude/rules/`.** Twelve rule files — four load into every session
+(git workflow, quality gates, testing, comments) and eight load when a file their `paths:` names is
+read or edited. Whichever apply are already in front of you, so **this file does not restate
+them.** What follows is the tooling they assume, the conventions no rule file carries, and
 pointers to the ones that do.
 
 ## Tooling

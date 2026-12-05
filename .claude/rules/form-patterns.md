@@ -1,5 +1,5 @@
 ---
-globs:
+paths:
   - "src/lib/validations/**/*.ts"
   - "src/lib/actions/**/*.ts"
   - "src/components/features/**/*.tsx"

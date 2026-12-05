@@ -8,7 +8,7 @@
 cross-stitch-tracker/
 ├── .claude/                   # Claude Code configuration
 │   ├── hooks/                 # guard-git.sh (PreToolUse fence) + review-gated-paths.txt
-│   ├── rules/                 # 12 convention files; 4 always-on, 8 scoped by globs
+│   ├── rules/                 # 12 convention files; 4 always-on, 8 scoped by paths
 │   ├── skills/                # Beth's doors (/progress, /broken, /tweak, /cleanup,
 │   │                          #   /stitch-fact, /design-session, /plan-feature,
 │   │                          #   /walkthrough) plus the build doors (/work-item,
