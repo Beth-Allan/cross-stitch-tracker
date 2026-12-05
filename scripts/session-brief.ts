@@ -1,5 +1,5 @@
 /**
- * The start-of-session brief (W-2b, D-55 ②, D-59), run by `.claude/hooks/session-brief.sh` as a
+ * The start-of-session brief, run by `.claude/hooks/session-brief.sh` as a
  * SessionStart hook: about 1 KB of where things stand, which Claude Code adds to the session's
  * context. It must never slow or stop a session, so every network call has a short limit, a
  * failure costs one line, and nothing here throws past `main`.
@@ -12,7 +12,9 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import {
   checkLane,
   countOpenDrift,
+  formatAlerts,
   formatLogSizes,
+  journalMonth,
   formatPr,
   parseQueueTop,
   WORK_LOG_MAX_BYTES,
@@ -22,26 +24,30 @@ import {
 const WORK_LOG = "docs/process/work-log.md";
 const DRIFT = "docs/process/work-log/drift.md";
 
-/** Each GitHub call runs in parallel under this limit, so a hung network costs four seconds. */
+/**
+ * Each command runs under this limit. The token lookup comes first and the GitHub calls then run
+ * in parallel, so a hung network costs about eight seconds, inside the hook's fifteen.
+ */
 const NETWORK_LIMIT_MS = 4000;
 const STDIN_LIMIT_MS = 300;
 const PRS_SHOWN = 6;
 
 /**
  * The other log files, with the size past which the brief marks each: about half again past its
- * size when W-2b set them (2026-12-04), so a mark means the file is growing. They never block
- * (W-2b trap ⑤): only the work log has a limit, and another limit needs Beth's word.
+ * size when these were set (2026-12-04), so a mark means the file is growing. They never block:
+ * only the work log has a limit, and another limit is a gate change that needs Beth's word.
  */
 function watchedLogs(today: Date) {
   const KB = 1024;
+  const month = journalMonth(today);
   return [
     { label: "drift", path: DRIFT, warnBytes: 200 * KB },
     { label: "notes", path: "docs/process/work-log/notes.md", warnBytes: 40 * KB },
     { label: "backlog", path: "docs/process/work-log/backlog.md", warnBytes: 40 * KB },
     { label: "ledger", path: "docs/process/maintenance-ledger.md", warnBytes: 140 * KB },
     {
-      label: `journal ${today.toISOString().slice(0, 7)}`,
-      path: `docs/process/work-log/journal/${today.toISOString().slice(0, 7)}.md`,
+      label: `journal ${month}`,
+      path: `docs/process/work-log/journal/${month}.md`,
       warnBytes: 40 * KB,
     },
   ];
@@ -115,7 +121,7 @@ async function github(): Promise<string[]> {
         "--limit",
         "20",
         "--json",
-        "number,headRefName,statusCheckRollup",
+        "number,headRefName,author,statusCheckRollup",
       ],
       env,
     ),
@@ -136,17 +142,7 @@ async function github(): Promise<string[]> {
     prLine = list.length === 0 ? "none open" : `${list.length} open: ${shown}${more}`;
   }
 
-  const count = (answer: string | null) =>
-    answer === null ? "?" : answer === "100" ? "100+" : answer;
-  const total = [codeScanning, dependabot, secrets].reduce(
-    (sum, answer) => sum + (answer === null ? 0 : Number(answer)),
-    0,
-  );
-  const alertLine =
-    `${total} open — code scanning ${count(codeScanning)} · Dependabot ${count(dependabot)}` +
-    ` · secret scanning ${count(secrets)}`;
-
-  return [`PRs       ${prLine}`, `security  ${alertLine}`];
+  return [`PRs       ${prLine}`, `security  ${formatAlerts(codeScanning, dependabot, secrets)}`];
 }
 
 function branchLine(): Promise<string> {
@@ -167,11 +163,7 @@ function sizeOf(path: string): number | null {
 async function main(): Promise<string> {
   const today = new Date();
   const [model, branch, githubLines] = await Promise.all([readModel(), branchLine(), github()]);
-  const lines = [
-    "── Cross-Stitch Tracker · start-of-session brief (W-2b) ──",
-    branch,
-    ...githubLines,
-  ];
+  const lines = ["── Cross-Stitch Tracker · start-of-session brief ──", branch, ...githubLines];
 
   const workLog = existsSync(WORK_LOG) ? readFileSync(WORK_LOG, "utf8") : null;
   const top = workLog ? parseQueueTop(workLog) : null;

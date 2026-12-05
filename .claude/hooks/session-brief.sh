@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SessionStart hook (W-2b): prints the start-of-session brief from scripts/session-brief.ts, which
+# SessionStart hook: prints the start-of-session brief from scripts/session-brief.ts, which
 # Claude Code adds to the session's context. It must never slow or stop a session, so it always
 # exits 0 and says in one line what it could not do. Settings fire it on a new session, /clear and
 # compaction, not on a resume, whose context already holds a brief.

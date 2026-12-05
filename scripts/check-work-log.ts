@@ -1,5 +1,5 @@
 /**
- * A step of `npm run gate` (W-2b, D-55 ②), so CI and the pre-push hook run it identically: fails
+ * A step of `npm run gate`, so CI and the pre-push hook run it identically: fails
  * when `docs/process/work-log.md` passes 20 KB, and says what to move and where. The decision and
  * its message live in `src/lib/utils/work-log.ts`, where they are tested; this file is I/O.
  */

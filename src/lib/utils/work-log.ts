@@ -5,7 +5,7 @@
  * fails a test here instead of printing nonsense to every session. The two scripts are I/O.
  */
 
-/** D-55 ②: the front door is read whole by every session, so its size is paid every session. */
+/** The front door is read whole by every session, so its size is paid every session. */
 export const WORK_LOG_MAX_BYTES = 20 * 1024;
 
 /** Protocol §4: a finished item's line stays on the front door this many days after its date. */
@@ -72,8 +72,9 @@ export function parseQueueTop(workLog: string): QueueRow | null {
 }
 
 /**
- * D-59: the brief warns when the session's model is not the row's lane. Claude Code does not
- * always send the model (it omits it after `/clear`), and then there is nothing to compare.
+ * The brief warns when the session's model is not the row's lane. Claude Code does not always
+ * send the model (it omits it after `/clear`, and sometimes at startup), and then there is
+ * nothing to compare.
  */
 export function checkLane(
   lane: string,
@@ -136,14 +137,47 @@ export function summarizeChecks(checks: CheckState[]): string {
 export interface OpenPr {
   number: number;
   headRefName: string;
+  author: { login: string } | null;
   statusCheckRollup: CheckState[] | null;
 }
 
+/**
+ * Accounts whose branch names the brief prints. The repository is public, so anyone can open a
+ * PR, and a branch name printed here lands in every session's opening context as trusted text.
+ */
+const KNOWN_AUTHORS = new Set(["adolwyn", "Beth-Allan", "app/dependabot"]);
+
 export function formatPr(pr: OpenPr): string {
+  const checks = summarizeChecks(pr.statusCheckRollup ?? []);
+  if (!KNOWN_AUTHORS.has(pr.author?.login ?? "")) {
+    return `#${pr.number} from an outside author (${checks})`;
+  }
   const branch = pr.headRefName
     .replace(/^dependabot\/npm_and_yarn\//, "deps:")
     .replace(/^dependabot\/github_actions\//, "actions:");
-  return `#${pr.number} ${shorten(branch, 40)} (${summarizeChecks(pr.statusCheckRollup ?? [])})`;
+  return `#${pr.number} ${shorten(branch, 40)} (${checks})`;
+}
+
+/** The alert APIs are asked for one page of this size, so a full page means at least this many. */
+const ALERT_PAGE = 100;
+
+/** Open alert counts as `gh api … --jq length` returns them; null when GitHub did not answer. */
+export function formatAlerts(
+  codeScanning: string | null,
+  dependabot: string | null,
+  secrets: string | null,
+): string {
+  const answers = [codeScanning, dependabot, secrets];
+  const count = (answer: string | null) =>
+    answer === null ? "?" : Number(answer) >= ALERT_PAGE ? `${answer}+` : answer;
+  const total = answers.includes(null)
+    ? "?"
+    : `${answers.reduce((sum, answer) => sum + Number(answer), 0)}` +
+      (answers.some((answer) => Number(answer) >= ALERT_PAGE) ? "+" : "");
+  return (
+    `${total} open — code scanning ${count(codeScanning)} · Dependabot ${count(dependabot)}` +
+    ` · secret scanning ${count(secrets)}`
+  );
 }
 
 export interface LogSize {
@@ -167,8 +201,15 @@ export function formatLogSizes(logs: LogSize[]): string {
     .join(" · ");
 }
 
-function isoDate(date: Date): string {
-  return date.toISOString().slice(0, 10);
+/** `YYYY-MM-DD` on the local clock, which is the date a session writes in the log. */
+function localDate(date: Date): string {
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+/** `YYYY-MM` on the local clock: the name of the current journal file. */
+export function journalMonth(date: Date): string {
+  return localDate(date).slice(0, 7);
 }
 
 /**
@@ -178,8 +219,8 @@ function isoDate(date: Date): string {
  */
 export function archiveCandidates(workLog: string, today: Date): string[] {
   const cutoff = new Date(today);
-  cutoff.setUTCDate(cutoff.getUTCDate() - ARCHIVE_AFTER_DAYS);
-  const cutoffDay = isoDate(cutoff);
+  cutoff.setDate(cutoff.getDate() - ARCHIVE_AFTER_DAYS);
+  const cutoffDay = localDate(cutoff);
   return workLog
     .split("\n")
     .map((line) => line.trim())
@@ -191,12 +232,12 @@ export function archiveCandidates(workLog: string, today: Date): string[] {
 
 /**
  * Null when the work log is within its limit; otherwise the gate's failure message, which says
- * what to move and where, because the limit can turn an unrelated PR red (W-2b trap ⑥).
+ * what to move and where, because the limit can turn a PR red for a reason unrelated to it.
  */
 export function checkWorkLogSize(bytes: number, workLog: string, today: Date): string | null {
   if (bytes <= WORK_LOG_MAX_BYTES) return null;
   const n = (value: number) => value.toLocaleString("en-US");
-  const journal = `docs/process/work-log/journal/${isoDate(today).slice(0, 7)}.md`;
+  const journal = `docs/process/work-log/journal/${journalMonth(today)}.md`;
   const candidates = archiveCandidates(workLog, today);
   const listed =
     candidates.length > 0
