@@ -1265,7 +1265,7 @@ Beth adopted it as D-55, and at the independent review ruled **D-56** (every ite
 before any more app work), **D-57** (the review fence's shape), **D-58** (the shorter list of
 checks) and **D-59** (lanes by project default; the look-back inside `/cleanup`).
 
-**Order:** W-1 · W-7 · W-2a · W-2b · W-3 · W-4a · W-4b · W-4c (split from W-4a, D-63) · W-5a · W-5b · W-5c (split from W-5, D-66) · W-6a · W-6b (split from W-6, D-73) · A-2. W-7 keeps the number the
+**Order:** W-1 · W-7 · W-2a · W-2b · W-3 · W-4a · W-4b · W-4c (split from W-4a, D-63) · W-5a · W-5b · W-5c (split from W-5, D-66) · W-6a · W-6c (found at W-6a's review) · W-6b (split from W-6, D-73) · A-2. W-7 keeps the number the
 review gave it and runs second, because it is the only item where a mistake loses Beth's data.
 
 **Three rules for every item in this stage:**
@@ -1770,6 +1770,26 @@ half takes its own `/review`.
   signed-in page, and the same sign-in to production is refused · `docs/INTEGRATIONS.md`,
   `.env.example` and security checklist §2 say what it is and how to replace or close it.
 
+### W-6c A preview's cookie opens no copy of the live site — **stub; opens with Beth's ruling on the open drift row of 2026-12-05; runs before W-6b**
+
+- **Objective:** close what `/review W-6a` found. W-6a's `jwt` check protects the live address and
+  every deployment built after it, but each older Production deployment still runs at its own
+  public address with the shared `AUTH_SECRET` and no check, so a cookie the test login earns on a
+  preview opens it, with the real database and the real bucket behind it.
+- **Traps to carry into the full brief:** ① The ruling comes first: the open drift row lists three
+  ways (a Preview-only `AUTH_SECRET` in Vercel, recommended; the same in code, which is gated;
+  Vercel's deployment protection). ② A variable change reaches new deployments only, so the
+  previews built while the test hash and the shared key overlapped keep both and are deleted in
+  Vercel, by Beth or on her word (D-16); list them for her by address and date. ③ A secret value is
+  never displayed: a script puts it on her clipboard. Her dialog is checked by screenshot before she
+  saves. ④ Changing a preview's key signs Beth out of previews once; say so before she does it. ⑤
+  Security checklist §2's line names the shared key; rewording it is a gate-config change for Beth.
+  ⑥ Say to Beth plainly that the test login reads her real files from the real bucket (D-72 records
+  that her ruling's summary said only "a copy").
+- **Done-when:** to be made literal by the building session; it includes the review's own script
+  result reversed: a cookie earned on a new preview is refused by an older Production deployment at
+  its own address.
+
 ### W-6b The click-through test in Safari's engine — **gated (`.github/workflows/`); `/review W-6b` follows; reports, never blocks**
 
 - **Objective (D-58):** after each preview deploys, one automated run signs in with W-6a's login
@@ -1797,7 +1817,8 @@ half takes its own `/review`.
   30 seconds. A sign-in refused by the rate limit is reported as that, distinctly from a broken
   preview, and may be retried once after the wait (W-6a's layer-1 review). ⑧ A session on the
   test address ends anywhere `VERCEL_ENV` is not `preview` (W-6a), so the run cannot carry its
-  cookie to the live site.
+  cookie to the live site. Deployments built before W-6a have no such check, which is W-6c's to
+  close before this item is built.
 - **Gate changes:** a new, non-required CI workflow (D-58 approved the test; blocking is not
   part of it).
 - **Done-when:** to be made literal by the building session.

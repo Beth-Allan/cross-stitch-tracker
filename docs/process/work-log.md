@@ -48,7 +48,7 @@ The queue is **Beth's to reorder anytime** — say the word in any session, or a
 `/progress` reads this queue and never changes it. Model lanes are not a column: **Opus is the
 default**, and a row says otherwise only when it is otherwise (protocol §1).
 
-1. `/review W-6a` — the fresh review that merges W-6a, **the preview-only test login** (D-72): a second login that previews accept and the live site refuses — **Lane: Fable**
+1. `/work-item W-6c` — **A preview's cookie opens no copy of the live site** — found at W-6a's review: older copies of the live site, each still running at its own public address, accept a cookie the test login earns on a preview. Opens by asking Beth how to close it (open drift row, 2026-12-05; recommended: previews get their own cookie key, one Vercel setting from her). **Before W-6b**, which puts the test password to work
 2. `/work-item W-6b` — **A click-through test in Safari's engine** (D-58, split from W-6, D-73) — after each preview deploys, signs in with W-6a's login and does a handful of real things, reporting rather than blocking. Stops at `built, awaiting review`
 3. `/review W-6b` — the fresh review that merges W-6b — **Lane: Fable**
 4. `/work-item M-5` — **Dependency maintenance, December** — **due 2026-12-24**; the monthly security check, now also listing every major version the project is behind on and whether it is possible yet (Beth's question at M-4). **Move it up when the date nears**: date-driven rows sink, and M-4 went overdue that way
@@ -142,7 +142,8 @@ Briefs live in `docs/process/build-plan.md`. Finished lines leave after 30 days 
   - **W-5a** Dependabot: monthly, grouped, a week's wait, the open PRs cleared · built · 2026-12-04 · Opus 5.5 · PR #173
   - **W-5b** the notes-only fast path, pinned Actions, the self-test step · reviewed · 2026-12-05 · Opus 5.5 · PR #187
   - **W-5c** the test-removal check · reviewed · 2026-12-05 · Opus 5.5 · PR #189
-  - **W-6a** the preview-only test login · built, awaiting review · 2026-12-05 · Opus 5.5 · PR #190
+  - **W-6a** the preview-only test login · reviewed · 2026-12-05 · Opus 5.5 · PR #190
+  - **W-6c** a preview's cookie opens no copy of the live site · queued · stub; found at W-6a's review
   - **W-6b** a click-through test in Safari's engine · queued · split from W-6 (D-73); `/review W-6b` follows
   - **A-2** the codebase review · queued · stub; Lane: Fable
 - **Stage D — the redesigns** · forward-declared; a redesign item cannot be briefed before its canon exists (hard rule 4). D-1 token swap + the four hot files · D-2 chart form + detail · D-3 browse + gallery · D-4 dashboard + stats · D-5 supplies + shopping · D-6 reference data — all not yet briefed.

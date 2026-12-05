@@ -188,6 +188,14 @@ copied from Production. So a preview also accepts a second login:
   points refuse, unless someone pulls Preview's variables into a local file with `vercel env
 pull`, which writes `VERCEL_ENV="preview"`; no session here does. A missing or malformed hash
   refuses rather than throwing, so it never reads as the server error Beth's own login reports.
+- **What the `jwt` check cannot reach: copies of the live site built before it** (found at
+  W-6a's review, 2026-12-05; an open drift row, to be closed by W-6c). Vercel keeps every
+  deployment running at its own address with the code and the variables it was built with, and
+  this repository is public, so GitHub's Deployments list publishes those addresses. A Production
+  deployment built before W-6a merged has the shared `AUTH_SECRET` and no check. Shown at the
+  review: a cookie the test login earned on a preview opened `/` on one of them, which reads and
+  writes the real database and the real bucket. So until W-6c lands, the test password must be
+  treated as a key to the live data, not only to a preview.
 - **What it can reach is a preview's reach:** it signs in as the single user (`id` `"1"`), so it
   reads and writes the `preview` copy of the database, and it **reads Beth's real files**, which a
   preview shows from the real bucket (read real, write scratch, above); its uploads and deletes
