@@ -459,6 +459,16 @@ describe("readChange", () => {
     ]);
   });
 
+  it("reads the same files when it is run from a folder inside the repository", () => {
+    start();
+    put("src/a.test.ts", BASE.replace("  it('reads a blank count as unknown', () => {});\n", ""));
+    commit("drop a test");
+    const files = readChange(join(repo, "src"), "main", "change").files;
+    expect(files.map((f) => f.path)).toEqual(["src/a.test.ts"]);
+    expect(files[0].before).toBe(BASE);
+    expect(findRemovals(files).removed).toEqual(["src/a.test.ts: reads a blank count as unknown"]);
+  });
+
   it("throws when a file it must read cannot be read, rather than reading it as empty", () => {
     start();
     git("rm", "-q", "src/b.test.ts");

@@ -103,8 +103,8 @@ check:removals` runs it locally against `origin/main`, after a `git fetch`, sinc
 It reads every test file the change touches with the TypeScript compiler
 (`src/lib/utils/test-removals.ts`, tested beside it). **A test is matched by its title, not its
 place**: one moved to another file keeps its title and passes, and a renamed one is a removal
-(D-71). A `.each` table counts once per row when the file holds it as a literal, there or in a
-`const`; a title built at run time (a loop's `it(c.name, …)`) counts once. A test file counts only
+(D-71). An `it.each` or `test.each` table counts once per row when the file holds it as an array
+literal, there or in a `const`; a title built at run time (a loop's `it(c.name, …)`) counts once. A test file counts only
 where Vitest runs it, `src/**/*.test.ts(x)`, which a test pins against `vitest.config.ts`, so a
 file moved elsewhere loses its tests. A skip is any `.skip`, `.todo`, `.skipIf`, `.runIf`,
 `.only`, `.fails`, `x`-prefixed call, truthy option of those names, or a `skip()` the test takes
@@ -112,7 +112,9 @@ from its own context, each counted against the test or group it skips. A file gi
 stops the check ("could not tell") rather than reading as empty.
 
 **What it cannot see:** a loosened assertion; a row taken from a table it cannot count (one built
-by a function, or from another file) or a case taken from a loop; a common title such as
+by a function or kept in another file, a tagged-template table, a `describe.each` table, a `.for`
+table) or a case taken from a loop; a test moved into a group that is already skipped (the skip
+is counted against the group); a common title such as
 "renders" that vanishes from one touched file and appears in another; and whether the quoted words
 are Beth's. **One trailer approves every removal in its PR**, so the reviewer reads the list the
 check prints against the quote. Those are the reviewer's. The dry run over the 100 changes merged before it

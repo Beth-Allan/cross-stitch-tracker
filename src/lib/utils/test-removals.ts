@@ -307,9 +307,13 @@ function git(cwd: string, args: string[]): string {
   });
 }
 
-/** A file's text at a revision; empty only when git says the path is not there. */
+/**
+ * A file's text at a revision; empty only when git says the path is not there. `--full-tree`
+ * because the path is from the repository's root, as `git diff` gives it: without it `ls-tree`
+ * looks from the folder the check is run in, finds nothing, and every file reads as empty.
+ */
 function fileAt(cwd: string, rev: string, path: string): string {
-  const listed = git(cwd, ["ls-tree", "-z", "--name-only", rev, "--", path]);
+  const listed = git(cwd, ["ls-tree", "--full-tree", "-z", "--name-only", rev, "--", path]);
   return listed.split("\0").includes(path) ? git(cwd, ["show", `${rev}:${path}`]) : "";
 }
 
