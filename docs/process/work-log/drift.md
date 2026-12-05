@@ -102,6 +102,29 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-05 · D-71 · the test-removal check: strict, by name, and its own files review-gated — ruled as W-5c opened
+
+**What needed a ruling.** W-5c switches on a new refusal in CI (a gate change, D-58 ①): a pull
+request that deletes or skips a test fails unless a commit quotes Beth's ruling. A first dry run,
+horse-database's check pointed at this repository's last 100 merged changes, would have refused 17,
+4 of them among the last 50. Most were tests rewritten after a ruling (D-31, D-44, D-48), and
+several PRs said "no test was deleted" because their tests had only been renamed. A check that goes
+by name sees a rename as a removal. Separately, the check's own files are on no review-gated list,
+the same gap D-70 closed for the fast path's scripts.
+
+**Surfaced to Beth** as two questions: how strict (by name, renames included, recommended; by count,
+so renames pass but a deletion hidden behind a new test passes too; or not yet), and whether the
+check's own files join the review-gated list (recommended, as D-70).
+
+**Her rulings: "Strict, by name (Recommended)" and "Yes, protect them (Recommended)".**
+
+**What it changed.** W-5c's brief is written out from its stub. The check refuses a PR whose test
+files lose a test name, across every test file the PR touches (a test moved to another file keeps
+its name and passes), or gain a skip; a commit's `Test-Removal-Approved:` trailer quoting Beth's
+ruling or her dated words lets it through, and the reviewer checks the quote is real. The
+review-gated list gains `scripts/check-test-removals.ts` and `src/lib/utils/test-removals.ts` with
+its test, and the fence's self-test asserts all three are sensitive.
+
 ### 2026-12-05 · D-70 · the script that decides "notes only" is review-gated — ruled as W-5b opened
 
 **What needed a ruling.** W-5b's fast path rests on `scripts/change-scope.sh`: when it answers

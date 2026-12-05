@@ -27,8 +27,10 @@ jobs:
       # Each action is pinned to a full commit SHA, which its maker cannot move the way a tag can;
       # Dependabot updates the SHA and the version comment together (D-58, W-5b).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        # The whole history (13 MB): the scope step needs the merge commit's first parent, main,
+        # and the test-removal check needs the PR's own commits, whose trailers carry approvals.
         with:
-          fetch-depth: 2 # the PR's merge commit and its first parent, main, for the scope step
+          fetch-depth: 0
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -65,6 +67,14 @@ jobs:
       - name: Fast path self-test
         if: steps.scope.outputs.code != 'false'
         run: bash scripts/test-change-scope.sh
+
+      # Hard rule 2 by machine (D-58 ①, D-71): a PR that deletes, renames or skips a test fails
+      # unless a commit's Test-Removal-Approved: trailer quotes Beth's ruling. Pull requests only:
+      # main receives nothing else, and a notes-only PR touches no test file. Not in `npm run
+      # gate`, whose CI run has no origin/main to compare with.
+      - name: Test-removal check
+        if: github.event_name == 'pull_request' && steps.scope.outputs.code != 'false'
+        run: npm run check:removals -- --range HEAD^1 HEAD
 
       # One invocation, so CI and the pre-push hook cannot drift apart: `npm run gate` is prisma
       # generate → check:work-log → check:guards → check:scope → check:migrations → format:check →

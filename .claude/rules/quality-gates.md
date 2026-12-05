@@ -80,12 +80,32 @@ commit), and checks that `gate:notes` runs exactly the tests the script trusts.
 ## CI's own steps
 
 CI (`.github/workflows/ci.yml`) works out the change's scope first, then runs `npm run gate:notes`
-for a notes-only PR and, for anything else, the two self-tests as steps of their own and then
-`npm run gate`. The self-tests run twice in that case on purpose: their own steps are in the
+for a notes-only PR and, for anything else, the two self-tests as steps of their own, the
+test-removal check on a pull request (above), and then `npm run gate`. The self-tests run twice in that case on purpose: their own steps are in the
 review-gated workflow file, so dropping one from the ungated `gate` line of `package.json` cannot
 stop CI running it (D-62, D-70). It is one job, so `build`, the required check, reports on every PR.
 Each Action is pinned to a full commit SHA with its version as a comment, which Dependabot updates
 together, and the job's token reads the repository and nothing else.
+
+## The test-removal check — CI only
+
+**A pull request that deletes, renames or skips a test fails unless one of its commits carries a
+`Test-Removal-Approved:` trailer** (item W-5c; Beth's rulings D-58 ① and D-71). It is hard rule 2
+by machine; how to record an approval is in `testing-requirements.md`. CI runs it on every pull
+request in the code path, before the gate, over the PR's merge commit (`npm run check:removals --
+--range HEAD^1 HEAD`); the checkout fetches the whole history for the PR's own commits. It is not
+a step of `npm run gate`, whose CI run has no `origin/main`, so pre-push does not run it: `npm run
+check:removals` runs it locally against `origin/main`.
+
+It reads every test file the change touches with the TypeScript compiler
+(`src/lib/utils/test-removals.ts`, tested beside it). **A test is matched by its title, not its
+place**: one moved to another file keeps its title and passes, and a renamed one is a removal
+(D-71). A skip is any `.skip`, `.todo`, `.skipIf`, `.runIf`, `.only`, `.fails`, `x`-prefixed call,
+truthy option of those names, or `ctx.skip()`. **It cannot see a loosened assertion**, a common
+title such as "renders" that vanishes from one touched file and appears in another, or whether the
+quoted words are Beth's; those are the reviewer's. The dry run over the 100 changes merged before it
+(2026-12-05) would have refused 17, none since #155. The script, its logic and the logic's test are
+review-gated (D-71).
 
 ## What `check:migrations` enforces
 

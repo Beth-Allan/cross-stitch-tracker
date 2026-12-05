@@ -19,6 +19,7 @@
     "typecheck": "tsc --noEmit",
     "check:guards": "bash .claude/hooks/test-guards.sh",
     "check:migrations": "tsx prisma/check-migrations.ts",
+    "check:removals": "tsx scripts/check-test-removals.ts",
     "check:scope": "bash scripts/test-change-scope.sh",
     "check:work-log": "tsx scripts/check-work-log.ts",
     "gate:notes": "npm run check:work-log && npm run format:check && vitest run src/lib/utils/work-log.test.ts",

@@ -160,6 +160,7 @@ Loaded at build time and self-hosted by Next.js; configured in `src/app/layout.t
 | `npm run check:migrations`        | `tsx prisma/check-migrations.ts` — fails when the migrations do not build `schema.prisma`                  |
 | `npm run check:guards`            | `bash .claude/hooks/test-guards.sh` — the guard hook's and the review fence's self-test                    |
 | `npm run check:scope`             | `bash scripts/test-change-scope.sh` — the notes-only decision's self-test                                  |
+| `npm run check:removals`          | `tsx scripts/check-test-removals.ts` — refuses a deleted, renamed or skipped test with no approval (CI)    |
 | `npm run gate`                    | the full quality gate, step by step in `.claude/rules/quality-gates.md`                                    |
 | `npm run gate:notes`              | the notes-only fast path, in place of `gate` for a change of notes only (`.claude/rules/quality-gates.md`) |
 
