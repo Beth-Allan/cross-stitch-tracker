@@ -141,6 +141,10 @@ best-practices page.
 
 ## 5. Skills and plugins — verdicts
 
+> **Superseded for the Prisma skills and every "borrow" row by Beth's ruling D-65** (W-4c,
+> 2026-12-04, `docs/process/work-log/drift.md`): each source was read, none of the skills was
+> installed, and three passages were adopted. The table below is the review as written.
+
 | Repo                                   | Verdict                     | Why / what to take                                                                                                                                                                                                                                                                      |
 | -------------------------------------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **pbakaus/impeccable**                 | **Keep**                    | Already your design tool; covers critique, audit, polish, accessibility, UX copy and DESIGN.md. Check what its always-on hooks cost (§1).                                                                                                                                               |

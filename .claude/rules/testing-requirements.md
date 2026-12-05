@@ -29,6 +29,11 @@ step at the end.**
 
 Test failure modes, not just happy paths: auth expiry, network errors, missing data.
 
+**An expected value comes from somewhere other than the code under test** (D-65): a literal
+worked out by hand, a figure in `docs/domain/`, the spec's own example. An assertion that
+recomputes its answer the way the code does (`expect(total(a, b)).toBe(a + b)`) passes by
+construction and can never disagree with the code.
+
 ## The per-mutation stats-invalidation rule
 
 **Every stats-visible mutation carries a test asserting its own

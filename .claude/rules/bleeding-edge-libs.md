@@ -26,4 +26,5 @@ This project uses cutting-edge versions. Training data may be WRONG for these.
 - Auth.js: session.user.id requires explicit JWT callbacks → `.claude/rules/auth-patterns.md`
 - Base UI: Button+Link hydration mismatch → `.claude/rules/base-ui-patterns.md`
 - Tailwind v4: data-horizontal/data-vertical are custom variants, not broken → `.claude/rules/base-ui-patterns.md`
+- Prisma 7 (checked against 7.10.1's generated client, D-65): the client is imported from `@/generated/prisma/client`, not `@prisma/client`. That entry is server-only (it loads `node:` modules), so a `"use client"` file takes only `import type` from it and runtime values such as an enum's list from `@/generated/prisma/enums`. `Prisma.validator` no longer exists: write `satisfies Prisma.<Model>Select`. The official Prisma skills were read and not installed; their examples use another import path, adapter and client setup
 - Next.js 16: importing from `"use client"` modules in Server Components is a runtime error — keep shared utils (like `buttonVariants`) in non-client files → `.claude/rules/base-ui-patterns.md`

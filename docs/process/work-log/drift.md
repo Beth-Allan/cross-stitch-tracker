@@ -102,6 +102,69 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-04 · D-65 · the Prisma skills and the borrowed ideas: none installed, three passages adopted — ruled during W-4c
+
+**What needed a ruling.** D-55 ⑤ adopted "the official Prisma skills plus borrowed ideas", and the
+independent review noted that none of those sources had been read. W-4c read each at its source
+(shallow clones, 2026-12-04; nothing run or installed). Five of the report's one-line descriptions
+were wrong or incomplete, and the Prisma repository has moved on: `prisma-postgres` is now a
+deprecated stub and new setups there default to Prisma 8.
+
+**Surfaced to Beth** as one question with the whole verdict list above it: as recommended, a
+walk-through one at a time, or add nothing.
+
+**Her ruling: "Yes, as recommended (Recommended)".**
+
+**What it changed.** Nothing is installed. Three passages went into homes that already existed:
+
+- **A test's expected value comes from somewhere other than the code under test** →
+  `.claude/rules/testing-requirements.md` (mattpocock/skills `72188b2`, the `tdd` skill, MIT; our
+  words).
+- **Layer 1's second pass reads the diff against the brief's done-when** →
+  `.claude/agents/checklist-reviewer.md`, with protocol §5 saying so (the same repository's
+  two-axis `code-review`; its other axis and its fresh reviewers were already here, D-27).
+- **Three Prisma 7 facts checked against 7.10.1's generated client** →
+  `.claude/rules/bleeding-edge-libs.md`.
+
+**Declined, each for the reason given.** A later session does not re-propose one without a new fact.
+
+- `prisma-postgres` (prisma/skills `8bc720f`, MIT, markdown only): a 648-byte deprecated redirect
+  to a skill for Prisma's hosted database; this project is on Neon.
+- `prisma-upgrade-v7` (36 KB): the move to 7 is finished with nothing left over, and it teaches
+  `db push`, `migrate reset --force`, unpinned installs and a `directUrl` config key the
+  installed version does not have, against `docs/INTEGRATIONS.md` and CLAUDE.md.
+- `prisma-client-api` (40 KB): accurate for 7.10.1 where checked, but generic; its import path,
+  adapter (`PrismaPg`), eager singleton and inline `P2002` check all differ from ours, and its
+  description triggers on "create", "update" and "delete". 294 bytes in every session's list.
+- mattpocock: **tests only at seams agreed with the user** (a question about code interfaces,
+  against §8's contract) · **`handoff`** (five sentences saved to the temp folder; D-27's six-point
+  note in the work log is stricter) · **`grill-with-docs`** (asks every open question in one
+  round; §8 says one at a time; its glossary is `docs/domain/`).
+- obra/superpowers `22f0b46` (MIT): **"no completion claims without fresh verification
+  evidence"** (§2 step 5 and the pre-push gate hold it; written as an "Iron Law") · **reviewers
+  get the diff and a brief, never the history** (already here since W-4a).
+- garrytan/gstack `41750a2` (MIT): **the Stop hook**. D-57 already ruled no stop hook. At source it
+  blocks once and then lets the stop through, can be waived by the model, and its own README says
+  the procedure ran unreliably in a later pilot.
+- dietrichgebert/ponytail `ebd8654` (MIT): **the smallest-change ladder** (six rungs, not the four
+  described; the reviewer already asks for the smallest change, and its test rule is not
+  test-first; A-2's duplication figure is the fact that would reopen it) · **the `shortcut:`
+  comment** (a second wart list beside the ledger, hard rule 7).
+- trailofbits/skills `149d7b2` (CC BY-SA 4.0, so no text is copied): **differential review**
+  (written for smart-contract audits; a caller count by grep with fixed thresholds, and no real
+  coverage measure) · **`supply-chain-risk-auditor`** (needs `uv` and Python 3.11, neither here;
+  sends `gh auth token` for whichever account is active, which `git-workflow.md` forbids relying
+  on; D-58 dropped the scanner it wraps).
+- vercel-labs/agent-skills `5a37a63`: **`react-best-practices`** (MIT; 108 KB, performance only,
+  not a review reference) · **`web-design-guidelines`** (no licence on the skill; pinned and
+  offline as the independent review said; its house style on title case and curly quotes would
+  compete with canon, and Impeccable is the design tool).
+- blader/humanizer `a32f244` (MIT): **the "AI writing tells"** (33 KB aimed mostly at encyclopedia
+  and marketing prose; its rule for replies cuts the reasoning Beth has asked to see; it bans the
+  dashes these files use).
+- The report's one kept line from a toolkit it skips, "every changed line traces to the request":
+  already in `checklist-reviewer.md`.
+
 ### 2026-12-04 · D-64 · the size check asks for the smallest complete piece — ruled at the end of W-4a
 
 **What needed a ruling.** During W-4a Beth said: **"We always want to do the smallest possible job
