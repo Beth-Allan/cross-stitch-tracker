@@ -141,6 +141,10 @@ best-practices page.
 
 ## 5. Skills and plugins — verdicts
 
+> **Superseded for the Prisma skills and every "borrow" row by Beth's ruling D-65** (W-4c,
+> 2026-12-04, `docs/process/work-log/drift.md`): each source was read, none of the skills was
+> installed, and three passages were adopted. The table below is the review as written.
+
 | Repo                                   | Verdict                     | Why / what to take                                                                                                                                                                                                                                                                      |
 | -------------------------------------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **pbakaus/impeccable**                 | **Keep**                    | Already your design tool; covers critique, audit, polish, accessibility, UX copy and DESIGN.md. Check what its always-on hooks cost (§1).                                                                                                                                               |
@@ -276,7 +280,8 @@ Each has a recommendation. You can say "yes to all", or pick.
    out to leak; that one costs a little per PR.
 4. **The model routing in §7.6.** _Recommend yes._
 5. **Skills.** Install the three official Prisma skills, fold the borrowed ideas from §5 into our own
-   doors and rules, and install nothing else whole. _Recommend yes._
+   doors and rules, and install nothing else whole. _Recommend yes._ _(Once the sources were read,
+   D-65 installed none of the skills: the note at the head of §5.)_
 6. **The security and quality checks in §6.** Added in stages, each with its own drift row.
    _Recommend yes._
 7. **Data safety.** Check the Neon plan, add a nightly backup and a quarterly restore drill.
@@ -523,3 +528,5 @@ for the review count.
 - **D-58, checks:** the shorter list.
 - **D-59, simplifications:** Opus as the project's starting model with Fable marked only where
   needed, and the look-back as a step of `/cleanup`.
+- **D-65, the skills and the borrowed ideas (at W-4c, once each source was read):** no Prisma
+  skill installed; three passages adopted; the rest declined, each with its reason.

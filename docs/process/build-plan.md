@@ -1496,7 +1496,7 @@ PR`); the story lives in the PR. A record that used to need its own notes-only P
   `/plan-feature` ask for the smallest complete piece (D-64) · ⑥ Beth's card needs no change
   (no door behaves differently) or is changed in the same PR; `npm run gate` is green.
 
-### W-4c The Prisma skills and the borrowed ideas — **stub; Lane: Fable; ungated; split from W-4a (D-63)**
+### W-4c The Prisma skills and the borrowed ideas — **Lane: Fable; ungated; split from W-4a (D-63); verdicts ruled D-65**
 
 - **Objective (D-55 ⑤):** the three official Prisma skills (`prisma-client-api`,
   `prisma-upgrade-v7`, `prisma-postgres`) are read at their source and then installed or declined;
@@ -1510,9 +1510,16 @@ PR`); the story lives in the PR. A record that used to need its own notes-only P
   Each installed skill adds a line to every session's skill list; measure always-loaded bytes
   before and after. ④ W-4a's trap ② on wording: "ask before X", not a pile of "never". ⑤ Small:
   what is not clearly worth its bytes is declined (the stage's third rule).
-- **Done-when (to be made literal when briefed):** each of the three skills and each borrowed idea
-  has a verdict with its source read · what was adopted sits in one home · the ruling-citation
-  check passes · the bytes are reported.
+- **Done-when (made literal by the building session; the size check, D-64, found one piece: the
+  reading is the work, and what was adopted is three passages in existing files):** ① each of the
+  three skills and each of the fourteen ideas the report's §5 marks "borrow" has a verdict in
+  D-65, its source read at a named commit (one idea split in two, so fifteen verdicts, plus the
+  one line §5 keeps from a toolkit it skips) · ② Beth saw the verdicts and what each addition
+  says before any went in; each adopted passage sits in one existing home, with no new file, door
+  or skill · ③ the ruling-citation check (W-4a's script with the protocol in scope, as at W-4b)
+  shows none removed · ④ always-loaded bytes and the repo's skill-list bytes are reported before
+  and after · ⑤ Beth's card needs no change (no door behaves differently); `npm run gate` is
+  green.
 
 ### W-5 CI additions — **stub; gated once W-3 has merged (`.github/workflows/`); `/review W-5` follows; gate changes**
 

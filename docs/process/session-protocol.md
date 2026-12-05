@@ -172,7 +172,8 @@ because the process consults that file, never because Beth remembers to ask.
 
 **Layer 1 — every PR: delegated auto-review.** Before any merge, an independent pass reviews
 the full diff against `security-checklist.md` and the quality bar: DRY/SOLID/YAGNI/KISS, repo
-conventions (`.claude/rules/`), test honesty (§3). Independent means never the builder
+conventions (`.claude/rules/`), test honesty (§3), and since D-65 the brief's done-when, which
+on an ungated PR no one but the builder had checked. Independent means never the builder
 re-reading its own diff. **It is the same two passes every time** (Beth's ruling D-27), each
 run outside the builder's own context — a forked skill or a subagent — which also keeps the
 session lean (§9):
@@ -180,8 +181,8 @@ session lean (§9):
 1. **`/code-review high`** on the PR — correctness bugs.
 2. **The `checklist-reviewer` agent** (`.claude/agents/checklist-reviewer.md`, W-4a; D-55 ③ as
    narrowed by D-57) reads
-   the full diff against `security-checklist.md`, the quality bar, and test honesty — the parts a
-   bug hunt does not cover. The file fixes its model (Opus 5.5), its effort (high) and its tools
+   the full diff against the brief's done-when, `security-checklist.md`, the quality bar, and
+   test honesty — the parts a bug hunt does not cover. The file fixes its model (Opus 5.5), its effort (high) and its tools
    (read and search only), so this pass is the same every time rather than improvised. Hand it
    the diff as a file (`git diff origin/main...HEAD`) and the item's brief, never the builder's
    own account of the change.

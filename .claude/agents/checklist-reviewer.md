@@ -1,6 +1,6 @@
 ---
 name: checklist-reviewer
-description: Layer 1's second pass on every PR (session protocol §5). Reads a PR's full diff against the security checklist, the quality bar and test honesty, and reports findings. Read-only; never the builder's own re-read. Give it the path of a file holding the diff and the item's brief, not the builder's conclusions.
+description: Layer 1's second pass on every PR (session protocol §5). Reads a PR's full diff against the brief's done-when, the security checklist, the quality bar and test honesty, and reports findings. Read-only; never the builder's own re-read. Give it the path of a file holding the diff and the item's brief, not the builder's conclusions.
 tools: Read, Grep, Glob
 model: claude-opus-5-5
 effort: high
@@ -32,6 +32,11 @@ tree to see a change in its surroundings.
 
 ## What to check
 
+- **The brief's done-when** (D-65): each clause is met by what the diff does, or is named as
+  missing or only partly met, with the clause quoted. A clause the diff cannot show (it needs a
+  run, Beth's word, or a figure reported in the PR) goes under what you did not check, with where
+  its evidence should be. A clause this diff itself adds or rewords is named as one. Given no
+  done-when, say so under what you did not check.
 - **Security**: every section of the checklist that the diff touches. Say which sections applied
   and which did not.
 - **The quality bar**: DRY, SOLID, YAGNI, KISS. Is this the smallest change that does the job?
