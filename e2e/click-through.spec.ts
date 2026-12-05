@@ -58,14 +58,20 @@ test("a signed-in visit to the preview, in WebKit", async ({ page }) => {
 
   await test.step("Add a chart with a working-copy file", async () => {
     await open(page, "/charts/new");
-    await page.locator("#chart-name").fill(chartName);
+    // The form is drawn before its script runs, and a name typed in that gap is wiped when the
+    // script takes over, leaving Create disabled. So type it until Create comes alive.
+    const create = page.getByRole("button", { name: "Create", exact: true });
+    await expect(async () => {
+      await page.locator("#chart-name").fill(chartName);
+      await expect(create).toBeEnabled({ timeout: 2_000 });
+    }).toPass({ timeout: 30_000 });
     await page.getByLabel("Upload working copy files").setInputFiles(WORKING_COPY);
     await expect(page.getByText(WORKING_COPY.name, { exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Uploading..." })).toHaveCount(0);
     if (await page.getByText("Upload failed. Please try again.").isVisible()) {
       throw new Error("The file did not reach the scratch bucket (the upload was refused).");
     }
-    await page.getByRole("button", { name: "Create", exact: true }).click();
+    await create.click();
     await expect(page).toHaveURL(/\/charts$/);
   });
 
