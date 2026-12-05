@@ -80,6 +80,8 @@ test("a signed-in visit to the preview, in WebKit", async ({ page }) => {
         `Create stayed disabled after typing the name: the name box holds ${held} of ${chartName.length} characters, and the save bar says "${hint}".`,
       );
     }
+    // The form needs a size before it saves; any whole number will do for a test chart.
+    await page.locator("#stitch-count").fill("1000");
     await page.getByLabel("Upload working copy files").setInputFiles(WORKING_COPY);
     await expect(page.getByText(WORKING_COPY.name, { exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Uploading..." })).toHaveCount(0);
