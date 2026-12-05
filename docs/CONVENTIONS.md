@@ -8,7 +8,7 @@ pointers to the ones that do.
 
 ## Tooling
 
-### Formatter — Prettier 3.8.3
+### Formatter — Prettier 3.10.1
 
 `prettier.config.mjs`: double quotes, semicolons, 100-char width, trailing commas everywhere,
 `prettier-plugin-tailwindcss` sorting class lists. **Prettier owns formatting** — `format:check` is

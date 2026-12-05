@@ -67,12 +67,7 @@ export interface ProjectDetailProps {
 // ─── Overview Tab Section Ordering ──────────────────────────────────────────
 
 export type OverviewSection =
-  | "kitting"
-  | "progress"
-  | "completion"
-  | "patternDetails"
-  | "dates"
-  | "projectSetup";
+  "kitting" | "progress" | "completion" | "patternDetails" | "dates" | "projectSetup";
 
 export const SECTION_ORDER: Record<ProjectStatus, OverviewSection[]> = {
   UNSTARTED: ["kitting", "patternDetails", "dates", "projectSetup"],

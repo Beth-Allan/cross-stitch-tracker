@@ -65,18 +65,7 @@ export interface LocalDateBoundaries {
 // ─── Monthly Totals ─────────────────────────────────────────────────────────
 
 export type MonthLabel =
-  | "Jan"
-  | "Feb"
-  | "Mar"
-  | "Apr"
-  | "May"
-  | "Jun"
-  | "Jul"
-  | "Aug"
-  | "Sep"
-  | "Oct"
-  | "Nov"
-  | "Dec";
+  "Jan" | "Feb" | "Mar" | "Apr" | "May" | "Jun" | "Jul" | "Aug" | "Sep" | "Oct" | "Nov" | "Dec";
 
 export interface MonthlyTotal {
   month: MonthLabel;
