@@ -56,17 +56,19 @@ gate-config change (drift, session-protocol §6).
       defect item P1 closed). `recordAttempt()` is the enforcing call and belongs there alone;
       `peekRateLimit()` is read-only and may be called for messaging. Any new public or
       unauthenticated endpoint is considered for it.
-- [ ] **The preview-only test login opens previews and nothing else** (D-72). The click-through
-      test signs in as `click-test@preview.invalid` with a password whose hash is
+- [ ] **The preview-only test login opens previews and nothing else** (D-72). The click-through test
+      signs in as `click-test@preview.invalid` with a password whose hash is
       `AUTH_PREVIEW_TEST_PASSWORD_HASH`, set in Vercel's Preview variables alone.
       `authorizeCredentials` accepts it only when `VERCEL_ENV` is `preview`, so a hash copied into
-      Production opens nothing, and it goes through the same rate limit. **Previews seal cookies
-      with their own `AUTH_SECRET`** (D-74), so a preview's cookie opens no copy of the live site,
-      old or new, and **the `jwt` callback ends a test-address session anywhere else** as the
-      second lock. Its tests in `src/lib/auth.test.ts` pin each refusal. A change that widens any
-      of those conditions, removes the `jwt` check, or adds a second such login, is a review
-      finding; so is anything that gives Preview the Production `AUTH_SECRET` again, which
-      reopens every older Production deployment whatever the code says.
+      Production opens nothing, and it goes through the same rate limit. **Previews built since D-74
+      seal cookies with their own `AUTH_SECRET`**, so their cookies open no copy of the live site,
+      old or new (older previews keep the shared key, and none of them runs the test login), and
+      **the `jwt` callback ends a test-address session anywhere else** as the second lock. The
+      code's refusals are pinned by tests in `src/lib/auth.test.ts`; the key is a Vercel setting no
+      test or check sees. A change that widens any of those conditions, removes the `jwt` check, or
+      adds a second such login, is a review finding; so is anything that gives Preview the
+      Production `AUTH_SECRET` again, which reopens every older Production deployment whatever the
+      code says.
 
 ## 3. Inputs & data
 

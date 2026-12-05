@@ -188,20 +188,23 @@ copied from Production. So a preview also accepts a second login:
   points refuse, unless someone pulls Preview's variables into a local file with `vercel env
 pull`, which writes `VERCEL_ENV="preview"`; no session here does. A missing or malformed hash
   refuses rather than throwing, so it never reads as the server error Beth's own login reports.
-- **Previews have their own `AUTH_SECRET`** (item W-6c, 2026-12-05; Beth's ruling D-74). The
-  `jwt` check could not reach copies of the live site built before it: Vercel keeps every
-  deployment running at its own address with the code and variables it was built with, and this
-  repository is public, so GitHub's Deployments list publishes those addresses. While the key was
-  shared, a cookie the test login earned on a preview opened `/` on an older Production deployment,
-  with the real database and the real bucket behind it (shown at W-6a's review). Vercel now holds two
+- **Previews have their own `AUTH_SECRET`** (item W-6c, 2026-12-05; Beth's ruling D-74). The `jwt`
+  check could not reach copies of the live site built before it: Vercel keeps every deployment
+  running at its own address with the code and variables it was built with, and this repository is
+  public, so GitHub's Deployments list publishes those addresses. While the key was shared, a cookie
+  the test login earned on a preview opened `/` on an older Production deployment, with the real
+  database and the real bucket behind it (shown at W-6a's review). Vercel now holds two
   `AUTH_SECRET` entries: Production's, unchanged, and a Preview-only one saved as a Secret, whose
-  value was generated onto Beth's clipboard and never displayed. A cookie any preview issues is
-  sealed with a key no Production deployment holds, old or new, so it opens none of them; the five
-  previews from W-6a's PR, built while the test hash and the shared key overlapped, were deleted.
-  **Giving Preview the Production key again reopens this** for every older Production deployment,
-  whatever the code says. Rotating the Preview key signs Beth out of previews once and touches
-  nothing else; the Production one is still a Config value (maintenance ledger, 2026-10-25), and
-  rotating it signs her out of the live site.
+  value was generated onto Beth's clipboard and never displayed. A cookie any preview built since
+  then issues is sealed with a key no Production deployment holds, old or new, so it opens none of
+  them; the five previews from W-6a's PR, built while the test hash and the shared key overlapped,
+  were deleted. Earlier previews still hold the shared key, which matters only for Beth's own login,
+  whose password already opens the live site; none of them runs the test login's code. **Giving
+  Preview the Production key again reopens this** for every older Production deployment, whatever
+  the code says, and nothing would notice: the split is a Vercel setting no diff, test or check
+  sees. Rotating the Preview key signs Beth out of previews once and touches nothing else; the
+  Production one is still a Config value (maintenance ledger, 2026-10-25), and rotating it signs her
+  out of the live site.
 - **What it can reach is a preview's reach:** it signs in as the single user (`id` `"1"`), so it
   reads and writes the `preview` copy of the database, and it **reads Beth's real files**, which a
   preview shows from the real bucket (read real, write scratch, above); its uploads and deletes
@@ -580,7 +583,7 @@ likely opens production too. It is an open drift row awaiting Beth's ruling, not
 - `DIRECT_URL` - Neon direct connection string (Prisma CLI, migrations) — every Vercel environment
   that builds needs its own, because the build migrates the database it names
 - `AUTH_SECRET` - Auth.js session encryption secret. **Vercel holds a different one for Preview**
-  than for Production (D-74), so a preview's session cookie opens no copy of the live site
+  than for Production (D-74), so a session cookie from a preview built since then opens no copy of the live site
 - `AUTH_USER_EMAIL` - Single-user login email
 - `AUTH_USER_PASSWORD_HASH` - Bcrypt hash (escape `$` as `\$`)
 
