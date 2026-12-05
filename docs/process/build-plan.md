@@ -1463,7 +1463,7 @@ PR`); the story lives in the PR. A record that used to need its own notes-only P
   the phone-width check in Safari · ⑥ the card matches every door, `npm run gate` is green, and
   W-4c is briefed and queued.
 
-### W-4b One home per rule: the protocol — **stub; Lane: Fable; ungated; Beth's word on anything removed**
+### W-4b One home per rule: the protocol — **Lane: Fable; ungated; Beth's word on anything removed**
 
 - **Objective:** the same treatment for `docs/process/session-protocol.md` (407 lines, 29 KB),
   after W-2 and W-3 have changed the sections they own, so it is rewritten once.
@@ -1480,6 +1480,20 @@ PR`); the story lives in the PR. A record that used to need its own notes-only P
   and merged by itself, recommending a split when a brief holds separable jobs. A rewording of
   the existing check, not a new rule; it is an addition Beth has ruled, so it is named as one in
   that PR's citation check.
+- **Done-when (made literal by the building session, from W-4a's ruled finish line, D-63, and the
+  traps above; the size check, D-64, found one piece: the two additions are a paragraph each in
+  the file being rewritten, and neither is worth a PR of its own):** ① every `D-` number and hard
+  rule the protocol and `/plan-feature` cited before is cited after, or is on a plain list Beth
+  has said yes to before the merge; additions are named, D-64 among them · ② §1 to §9 keep their
+  numbers and subjects, so every citation in another file still resolves and none is edited, the
+  review-gated hooks included · ③ the protocol restates no rule whose home is one of the five
+  always-loaded files and states none of its own twice; each copy that became a pointer is listed
+  in the PR; the protocol's bytes are reported before (36,936 as the session opened; the 29 KB
+  above was measured before W-2, W-3 and W-4a added to it) and after, and so are the
+  always-loaded bytes (26,410) · ④ the W-1 switches CLAUDE.md does not carry have their home in
+  §1, and the note in `notes.md` is marked consumed · ⑤ §2 step 3's size check and
+  `/plan-feature` ask for the smallest complete piece (D-64) · ⑥ Beth's card needs no change
+  (no door behaves differently) or is changed in the same PR; `npm run gate` is green.
 
 ### W-4c The Prisma skills and the borrowed ideas — **stub; Lane: Fable; ungated; split from W-4a (D-63)**
 

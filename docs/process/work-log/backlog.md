@@ -246,7 +246,14 @@ Improvements to how sessions run — nothing contradicts, it could just be bette
   `quality-gates.md`), the gate sequence word-for-word in CLAUDE.md and `quality-gates.md`, TDD,
   warts-to-the-ledger, the context budget. Every copy costs context each session and the copies can
   drift apart. A tidy-up would keep each rule in one home and point to it from the others. It
-  touches CLAUDE.md and the always-loaded rule files, so it is Beth's to schedule.
+  touches CLAUDE.md and the always-loaded rule files, so it is Beth's to schedule. **Done
+  2026-12-04:** W-4a (CLAUDE.md, the rules, the doors; PR #170) and W-4b (the protocol; PR #171).
+- **The front door's own copies of the protocol** _(noticed 2026-12-04, W-4b)_: `work-log.md`
+  restates protocol §4 (where things go, archive by date, the status lifecycle) and §6 (the drift
+  rule), and `drift.md`'s header restates §6 again. W-4b left them: they are outside the protocol,
+  every session reads the front door whole, and the fence treats that file as notes (D-61), so
+  the protocol stays the home. Whether the front door keeps full copies or one-line pointers is a
+  question for a `/cleanup` look-back; it would save about 2 KB of the 20.
 - **Writing a migration without OrbStack** _(noticed 2026-11-02, R-3)_: `prisma migrate dev
 --create-only` needs a throwaway Postgres, and every migration session starts OrbStack, runs a
   container and stops it again (`docs/INTEGRATIONS.md`, Writing a migration). R-3's

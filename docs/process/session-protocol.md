@@ -3,72 +3,73 @@
 **Status:** Authoritative from the workflow overhaul (2026-08-16; `WORKFLOW-OVERHAUL-HANDOFF.md`, Beth's rulings D-01–D-14).
 **What this is:** the per-session playbook for every Claude Code session in this repo. CLAUDE.md
 carries the always-loaded summary; this file is the full authority — where they seem to disagree,
-this file wins and the disagreement is a bug (fix CLAUDE.md). The repo skills
-(`.claude/skills/`, installed at overhaul step 4, 2026-08-16) — the build doors `/work-item`,
-`/review`, `/stage-review`, and Beth's doors `/progress`, `/broken`, `/tweak`, `/cleanup`,
-`/stitch-fact`, `/design-session`, `/plan-feature`, `/walkthrough` (§8) — are thin wrappers that
-point here. `WORKFLOW-REFERENCE.md` is Beth's one-page card of the same list, in her language; a
-session that changes a door updates the card in the same PR. There is no `/deploy` door:
-**merging to main IS the deploy** (Vercel auto-deploys production on merge), which is why §5's
-before-merge discipline exists. Every session, whichever door opened it, obeys §8's
+this file wins and the disagreement is a bug (fix CLAUDE.md).
+
+**Each rule has one home** (Beth's ruling D-55 ①). The rules every session loads are written once:
+in CLAUDE.md (the eight hard rules, the session-end rule, the routine steps that need nobody's
+approval) and in the four always-loaded files of `.claude/rules/` (git, the gate, testing,
+comments). This file points to them and does not repeat them. Everything else about how a session
+runs is written once here, and those files and the doors point to it. The repo skills
+(`.claude/skills/`) — the build doors `/work-item`, `/review`, `/stage-review`, and Beth's doors
+(§8) — are thin wrappers that point here. Every session, whichever door opened it, obeys §8's
 communication contract and §9's session-wide rules.
 
 ---
 
 ## 1. Session mechanics (every session)
 
-- **Branch first, never main.** `git fetch origin main && git checkout -b <branch> origin/main`.
-  Branch names: `item/<id>-<slug>` (build-plan items) · `fix/<slug>` (bugs) · `chore/<slug>`
-  (process/maintenance) · `docs/<slug>` (doc-only) · `design/<slug>` (design track).
+The commands and their traps are in the always-loaded files and are not repeated here: branches,
+the `gh` identity prefix, commits, merging and what the guard hook refuses in
+`.claude/rules/git-workflow.md`; the gate and the git hooks in `.claude/rules/quality-gates.md`;
+the stack, the `.env` rules and the Prisma tools in CLAUDE.md, "Stack facts". What this section
+adds:
+
 - **The Up-next queue.** The queue at the top of `docs/process/work-log.md` is the single
   running order: what Beth types next and what it is. Session start: **the start-of-session
   brief prints its top row** — a SessionStart hook (`.claude/hooks/session-brief.sh`, W-2b) that
   fires on a new session, `/clear` and compaction and prints about 1 KB: the branch, open PRs with
   their checks, row 1 with its lane, open drift rows, open security alerts and the log files'
   sizes. It warns when row 1's lane and the session's model differ (D-59); when Claude Code sends no
-  model (after `/clear`, and sometimes at startup) it prints the lane and no warning. Session end:
-  update it (pop the finished row, add rows this session created), and the closing message to
-  Beth names the new top row — the literal thing she types. **No session ends without telling
-  her the next one.** Model lanes: **Opus is the default build lane**; Fable keeps the judgment
-  work — design sessions, `/plan-feature`, audits, and `/review`/`/stage-review` (the lane is
-  restated inside those doors, §5, because that is where it binds). The queue marks lane
-  exceptions only; there is no per-row lane column.
-- **GitHub identity:** two `gh` accounts coexist on this machine (LifeOSIA — another project's,
-  never touch — and **adolwyn**, this project's). Never run `gh auth switch`. Every `gh` command
-  here is prefixed: `GH_TOKEN=$(gh auth token --user adolwyn) gh ...` (`gh` lives at
-  `/opt/homebrew/bin`). Git push/pull works directly via **`origin`** — `github-bethallan` is
-  the SSH _host alias_ inside origin's URL (`git@github-bethallan:Beth-Allan/…`), not a remote
-  name, so `git push github-bethallan …` fails.
-- **Toolchain:** Node/npm from Homebrew. `npm run dev` for the Next.js dev server. Database:
-  PostgreSQL on Neon (`DATABASE_URL` in `.env.local`); file storage: Cloudflare R2. Prisma MCP
-  tools (`Prisma-Studio`, `migrate-dev`, `migrate-status`) are available in-session — prefer
-  them over the raw CLI when working interactively. `.env.local` gotcha: bcrypt hashes must
-  escape `$` as `\$` or Next.js interpolates them away.
-- **Git hooks are live:** pre-commit runs `lint-staged`; pre-push runs `npm run gate` (the full
-  gate — see `.claude/rules/quality-gates.md`; ~2.5 min, test suite itself is ~16s). A failing hook is
-  a problem to fix, never to bypass — `--no-verify` and force-pushes are forbidden, always.
-- **Guard hook is live** (`.claude/hooks/guard-git.sh`, wired as a PreToolUse fence in
-  `.claude/settings.json`): refuses `--no-verify`, force-pushes (a `+ref` included), any push
-  targeting or from main (a `git -C <dir> push` included), and `gh pr merge --admin`. It reads
-  the commands a call actually runs (`shell_commands.py`, ported from horse-database), so a
-  commit message or a note that merely names a flag passes. Branch protection on main requires
-  PR + green CI, enforced for admins too. **The same hook carries the review fence** (§5): it
-  notes which session runs each `gh pr create`, and refuses a `gh pr merge` that §5's records do
-  not allow. D-03 ("no `guard-merge`", August) is **superseded by D-55 ③ and D-57**. Its
-  self-test is `npm run check:guards`, inside the gate. A guard firing is the process working;
-  work with it, never around it.
-- **Merges:** squash-merge via PR (`GH_TOKEN=$(gh auth token --user adolwyn) gh pr merge <n>
---squash --delete-branch`). PR title = the future squash commit: a plain imperative summary,
-  prefixed with the item id when the work is a build-plan item. Nothing merges red.
-  **Merge = production deploy.** Before any merge, in order: the per-PR auto-review has passed
-  (§5 layer 1); UI-touching PRs have Beth's word on the Vercel preview (§5 layer 2);
-  review-gated diffs (§5 layer 3) merge only from a fresh `/review` session.
-- **Session end:** the work log is updated (§4) — including the Up-next queue — before the
-  session finishes, and the closing message names the queue's next row. No exceptions. **What
-  leaves the front door** at the same time: finished lines past 30 days, by §4's archive-by-date
-  rule, and a handoff or failure note whose item has resumed. The front door stays at 20 KB or
-  less because `npm run gate` refuses more (`check:work-log`), and its failure message lists what
-  to move and where.
+  model (after `/clear`, and sometimes at startup) it prints the lane and no warning. Session end
+  is CLAUDE.md's "Session discipline", the one home of that rule: the queue is updated and the
+  closing message names its new top row. What leaves the front door at the same time is §4's
+  archive-by-date rule.
+- **Model lanes.** **Opus is the default build lane**; Fable keeps the judgment work — design
+  sessions, `/plan-feature`, audits, and `/review`/`/stage-review` (the lane is restated inside
+  those doors, §5, because that is where it binds). The queue marks lane exceptions only; there
+  is no per-row lane column.
+- **The machine.** The second `gh` account `git-workflow.md` warns about is LifeOSIA, another
+  project's. `gh` lives at `/opt/homebrew/bin`; Node and npm come from Homebrew; `npm run dev`
+  starts the Next.js dev server.
+- **The guard hook and the review fence.** `.claude/hooks/guard-git.sh` is wired as a PreToolUse
+  fence in `.claude/settings.json`. What it refuses is listed in `git-workflow.md`, and its
+  self-test, `npm run check:guards`, runs inside the gate and asserts every refused form. **The
+  same hook carries the review fence**, whose rules are §5. D-03 ("no `guard-merge`", August) is
+  **superseded by D-55 ③ and D-57**.
+- **A PR's title** is the future squash commit: a plain imperative summary, prefixed with the
+  item id when the work is a build-plan item. The before-merge order is listed in
+  `git-workflow.md`; its policy is §5.
+- **Switches that shape a session, and where each lives** (W-1). The committed ones every session
+  needs are in CLAUDE.md, "Stack facts" and "Conventions": the starting model, the refusal to
+  read `.env` files, and rules loading by `paths:`. The rest have their home here, so a session
+  wondering why a tool is missing looks here first:
+  - **A new `.env.<name>` file needs its own deny entry** in `.claude/settings.json` (a
+    review-gated file, §5). The deny list names files, and `.gitignore` ignores every `.env.*`,
+    so a new name would be ignored by git yet readable by Claude.
+  - **`i-have-adhd@i-have-adhd: false`**, committed in `.claude/settings.json`, switches that
+    plugin off in this repo only. Beth chose that over removing it from her account.
+  - **Local only, in `.claude/settings.local.json`** (not committed: the names describe Beth's
+    other work and this repository is public): `deniedMcpServers` for the claude.ai connectors
+    unrelated to this project, `skillOverrides` turning off account skills by plain name, and
+    `cowork-plugin-management@synced: false`. **The harness reports a denied connector as
+    "blocked by the organization's managed policy".** That message is this setting, not an
+    administrator; deleting the entry brings the connector back.
+  - **Impeccable's hook is quiet:** `hook.quiet: true` in `.impeccable/config.json`, tracked on
+    purpose (force-added, like `design.json`, because `.impeccable/` is git-ignored). A clean
+    screen-file edit prints no all-clear note; a finding still prints.
+  - **GitHub's scanning is on:** secret scanning, push protection and code scanning's default
+    setup. Dependabot security updates are off until W-5 decides them. The start-of-session brief
+    prints the open count, and a session that sees it rise reports the new alerts to Beth.
 
 ## 2. Work-item session flow (`/work-item <id>`)
 
@@ -85,14 +86,14 @@ communication contract and §9's session-wide rules.
 3. **Confirm scope.** Restate the brief's done-when in your own words before writing code.
    Ambiguity, contradiction, or a missing domain fact = stop and surface to Beth (§8 frame);
    she may rule on the spot (record it) or park it for `/cleanup`. Never interpret creatively.
-   **Size check:** if the brief honestly cannot fit one clean session inside the context
-   budget (§9), say so now and propose a split with a recommendation — never knowingly start
-   a marathon.
+   **Size check (Beth's ruling D-64):** an item is the smallest piece that can still be
+   finished, checked and merged by itself. If the brief holds separable jobs, or honestly cannot
+   fit one clean session inside the context budget (§9), say so now and propose a split with a
+   recommendation — never knowingly start a marathon. A piece that could not merge by itself
+   is not a split: work is not sliced thinner than is useful.
 4. **Build, test-first.** TDD per §3. Final quality — no placeholders, no TODOs-instead-of-code.
-   Follow the conventions `.claude/rules/` auto-loads (Server Components by default, Zod at
-   boundaries, semantic tokens, LinkButton, no nested forms) and the design canon for any UI —
-   hard rule 4: never build UI from scratch; canon lives in `docs/design/`, DesignOS
-   (`docs/design/DESIGN-REFERENCE.md` → `product-plan/sections/`) for screens without canon.
+   The conventions are CLAUDE.md's "Conventions" and the rule files that load with the files
+   you open; any UI follows hard rule 4 (canon, then DesignOS, else stop and ask).
 5. **Verify — the definition of done.** All true, and the PR description carries the checklist:
    - [ ] Every done-when clause literally demonstrated (state how, one line each)
    - [ ] `npm run gate` green locally
@@ -114,22 +115,14 @@ communication contract and §9's session-wide rules.
 
 ## 3. TDD + test policy
 
-- **Tests first, always, for app behavior.** Every behavior change starts with a failing test.
-  Catching yourself writing implementation first means stop, delete, start over. This is the
-  project's oldest rule and survives the process change.
-- **What deserves tests:** server actions (auth guard, validation, happy path, error responses)
-  · utilities and calculations (boundary conditions, edge cases) · components (rendering,
-  interaction, error states, accessibility) · forms (validation messages, submission flow).
-  Test failure modes, not just happy paths — auth expiry, network errors, missing data.
-- **Test infrastructure:** import test utils from `@/__tests__/test-utils`, never
-  `@testing-library/react` · shared mocks from `@/__tests__/mocks/` · colocate `foo.test.tsx`
-  beside `foo.tsx` · factories over hand-built objects.
-- **What doesn't:** pure markup/styling changes (verify by looking at the page) ·
-  doc/process/tooling changes. Adding low-value tests to look thorough is itself a review
-  finding.
-- **Never weaken:** deleting, skipping, or loosening an existing test to get green is the one
-  unforgivable move — it converts a visible failure into an invisible one. Test removals need
-  Beth's approval, on the record.
+**The rule is hard rule 2 in CLAUDE.md:** the failing test first for app behavior, and Beth's
+approval, on the record, before a test is removed, skipped or loosened. It is the project's
+oldest rule and survived the process change. **How** — what deserves a test and what does not,
+the test infrastructure, catching yourself writing implementation first, the per-mutation
+stats-invalidation rule — is `.claude/rules/testing-requirements.md`, always loaded. Neither is
+restated here.
+
+Where a review layer checks test honesty (§5), those two are what it reads the diff against.
 
 ## 4. The work log (`docs/process/work-log.md`)
 
@@ -163,8 +156,8 @@ heading text still lands. A stage whose items have all left keeps one line. A ha
 beside its item's line until the resuming session finishes, then moves to the journal.
 
 Statuses: `queued` → `in progress` → `built` → (`built, awaiting review` → `reviewed`, where §5
-requires) → `accepted` (stage sealed after Beth's walkthrough). Every session updates the log
-before finishing; a session that can't finish honestly finishes by documenting (§9 handoff).
+requires) → `accepted` (stage sealed after Beth's walkthrough). Updating the log before a
+session finishes is CLAUDE.md's "Session discipline"; a session that cannot finish hands off (§9).
 _(Created at overhaul step 2, 2026-08-16; reshaped at W-2a, 2026-12-04.)_
 
 ## 5. Review policy — four layers + sensitive cores
@@ -311,19 +304,17 @@ a spec gap, a wrong assumption baked into either. Route by kind:
 
 ## 7. Domain facts — never assume
 
-Cross-stitch is Beth's domain, and this app encodes her practice of it. Every domain constant
-baked into code or data — skein lengths per brand, overCount inference thresholds, fabric count
-conventions, thread colour data, what "kitted" means — must trace to Beth or a documented
-source; an undocumented constant is a **stop-and-ask, never a guess**. The backlog already
-carries the scars this rule prevents: 999.13 (a hardcoded 8m skein length that is wrong for
-Weeks Dye Works, Gentle Art, and Kreinik) and 999.14 (overCount inference thresholds).
+**The rule is CLAUDE.md's "Never assume domain facts"**, always loaded: every domain constant
+traces to Beth or a documented source, an undocumented one is a stop-and-ask, and `docs/domain/`
+is the knowledgebase. What this section adds:
 
-- **Knowledgebase:** `docs/domain/` — per-topic files with provenance tags (`vocabulary`,
-  `threads`, `beads`, `fabric`, `kitting-and-storage`, `chart-files`, `sessions-and-progress`), plus
-  `open-questions.md`, the `/stitch-fact` queue tiered by what each gap blocks. `README.md`
-  carries the ID scheme and the provenance vocabulary; read only the topics your item touches.
-  **Most of it was seeded from `CROSS_STITCH_TRACKER_PLAN.md` §3 at overhaul step 5 and has not
-  been said back to Beth yet** (each fact's provenance tag says which), so a session that has her
+- **The scars the rule prevents** are in the backlog: 999.13 (a hardcoded 8m skein length that is
+  wrong for Weeks Dye Works, Gentle Art, and Kreinik) and 999.14 (overCount inference
+  thresholds).
+- **The knowledgebase's topics:** `vocabulary`, `threads`, `beads`, `fabric`,
+  `kitting-and-storage`, `chart-files`, `sessions-and-progress`, plus `open-questions.md`, the
+  `/stitch-fact` queue tiered by what each gap blocks. `README.md` carries the ID scheme and the
+  provenance vocabulary. Most of it has not been said back to Beth yet, so a session that has her
   attention should take a question off the queue.
 - **`/stitch-fact` is the only write path** (Beth's ruling D-12). Beth states a fact; it is
   recorded with provenance. Conflicts with recorded facts become drift rows for her ruling,
@@ -331,8 +322,9 @@ Weeks Dye Works, Gentle Art, and Kreinik) and 999.14 (overCount inference thresh
 
 ## 8. Beth's doors + the communication contract
 
-Beth is the product owner and domain expert, **not a coder**. These doors exist so she can
-drive everything without reading logs, editing files, or opening GitHub.
+These doors exist so Beth can drive everything without reading logs, editing files, or opening
+GitHub. Her one-page card of them is `WORKFLOW-REFERENCE.md`, in her language; CLAUDE.md,
+"Working with Beth", says when it changes.
 
 **The communication contract (all Beth-facing output, every session):**
 
@@ -387,16 +379,14 @@ drive everything without reading logs, editing files, or opening GitHub.
   arrives without the ledger's full text in the conversation.
   Every ruling is recorded the moment it's made; "skip this one" and "stop for today" are
   always acceptable.
-- **`/stitch-fact`** — the only write path into `docs/domain/` (§7). Beth states a fact; it's
-  recorded with provenance; conflicts with recorded facts surface as drift.
+- **`/stitch-fact`** — the only write path into `docs/domain/`; §7 says how a fact is recorded.
 - **`/design-session`** — the design track, **Fable lane**. Beth reacting to variants IS the
   review; her approval makes canon; canon lands in `docs/design/screens/<slug>.md` — **and that
   landing queues a fidelity rebuild item on the build track**. Canon never merges straight into
   code. Full-page variants are shown as private artifact links, never the Claude Design pane
   (the pane crunches pages into unreadable cards — it is for components); every variant shown
-  is archived to the "Cross Stitch Tracker" Claude Design project. Impeccable is the design
-  tool, never a process authority; a session that changes `DESIGN.md` also refreshes
-  `.impeccable/design.json` before it ends.
+  is archived to the "Cross Stitch Tracker" Claude Design project. A session that changes
+  `DESIGN.md` also refreshes `.impeccable/design.json` before it ends.
 - **`/plan-feature`** — a planning conversation, **Fable lane**: turns a feature wish into
   staged build-plan items with briefs, cited specs, traps, literal done-whens, and domain-fact
   prerequisites.
@@ -406,24 +396,22 @@ drive everything without reading logs, editing files, or opening GitHub.
 
 ## 9. Session-wide rules (every session, every door)
 
-- **The maintenance ledger** (`docs/process/maintenance-ledger.md`): noticing a pre-existing
-  wart — a warning, deprecation, flaky behavior, dead code, silent failure, odd error — creates
-  an obligation to log it there (one list line: date · where · what · noticed-by). The phrase
-  "pre-existing, ignoring" is banned; the honest sentence is "pre-existing — not mine to fix
-  mid-item, logged for `/cleanup`." Fixing unrelated code mid-item is equally forbidden (scope
-  discipline); silence about it is too. **The ledger has three states:** **Open** — still owed,
+- **The maintenance ledger** (`docs/process/maintenance-ledger.md`) is where hard rule 7 sends
+  a pre-existing wart — a warning, deprecation, flaky behavior, dead code, silent failure, odd
+  error — as one list line: date · where · what · noticed-by. The honest sentence is
+  "pre-existing — not mine to fix mid-item, logged for `/cleanup`." **The ledger has three states:** **Open** — still owed,
   each row annotated with the item that will close it or why it waits; **Accepted** — Beth
   ruled it not worth work, so no session re-triages it (a _fresh instance_ is still a new row);
   and resolved, which leaves the file verbatim for `docs/archive/maintenance-ledger-resolved.md`
   the same session. Rows are never deleted. **A build session searches the Open list for the
   files and surfaces its item touches** (a path or a component name) and reads the rows that
   match; `/cleanup` is the one door that reads all of it (§8).
-- **One item per session, one concern per branch.** Warts to the ledger, wishes to the backlog,
-  contradictions to drift — the branch carries only its own change.
-- **Context budget (Beth's ruling D-14): a conversation targets ≤150–200k tokens.** Fresh
-  session per chunk. Heavy reading and reviews are delegated to subagents so the main session
-  stays lean — the layer-1 auto-review is delegated by design, and the audit runs as parallel
-  read-only subagent sweeps. At every natural seam, assess: if the session has been
+- **One item per session, one concern per branch** (CLAUDE.md, "Session discipline";
+  `git-workflow.md`). What the branch should not carry has a place: warts to the ledger (above),
+  wishes to the backlog, contradictions to drift (§6).
+- **Context budget (Beth's ruling D-14).** The target and the delegation rule are CLAUDE.md's
+  "Session discipline". In practice the layer-1 auto-review is delegated by design, and the audit
+  runs as parallel read-only subagent sweeps. At every natural seam, assess: if the session has been
   compacted/summarized or the remaining work is another session-sized chunk, stop cleanly —
   commit WIP on the branch, write a handoff note in the work log, and tell Beth the one command
   that resumes fresh. The handoff note is its own block beside the item's row — the one-line
@@ -467,11 +455,9 @@ drive everything without reading logs, editing files, or opening GitHub.
   nothing (§8). A door that opened itself from her words (a skill matching a passing remark)
   is not that word: confirm she wants it acted on before changing anything.
 
-- **Merges by spoken approval:** wherever this process wants Beth's sign-off, her explicit
-  in-session approval IS the ruling, and Claude executes the merge. She never needs GitHub.
-- **Never assume a bleeding-edge library API** (hard rule 8). Next.js 16, Auth.js v5 beta,
-  shadcn/ui v4 on Base UI, Tailwind v4, Prisma 7 — training data is wrong for these. Check
-  Context7 or read `node_modules/` source; known footguns live in
+- **Merges by spoken approval** is §8's contract: wherever this process wants Beth's sign-off,
+  her in-session word is the ruling and Claude executes the merge.
+- **Bleeding-edge library APIs** are hard rule 8; the known footguns are in
   `.claude/rules/bleeding-edge-libs.md`.
 - **Recovery protocol (something broke):**
   1. _Git first, debugging second._ Broken working tree → reset to the branch's last good
@@ -490,9 +476,8 @@ drive everything without reading logs, editing files, or opening GitHub.
      eliminated, current suspicion. The next session reads it first — that's why it exists.
   3. _Escalate, don't grind._ Stuck twice → surface to Beth with options (re-scope, split, or a
      ruling via the drift rule).
-  4. _Never push through blind._ Weakening a gate, skipping a test, or bypassing a convention
-     to get green converts a visible failure into an invisible one. Gate-config changes are
-     drift and go to Beth.
+  4. _Never push through blind._ Hard rules 2 and 6 bind hardest here, where getting to green
+     is most tempting. Gate-config changes are drift and go to Beth.
   5. _Environment breakage_ (Node, Neon, R2, Vercel): stop build work, restore known-good, log
      it. Dependency upgrades are their own maintenance sessions — a recurring ~monthly work-log
      row (`npm audit` + dependency review), never a side effect of other work.
