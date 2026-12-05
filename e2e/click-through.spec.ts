@@ -58,12 +58,15 @@ test("a signed-in visit to the preview, in WebKit", async ({ page }) => {
 
   await test.step("Add a chart with a working-copy file", async () => {
     await open(page, "/charts/new");
-    // The form is drawn before its script runs, and a name typed in that gap is wiped when the
-    // script takes over, leaving Create disabled. So type it until Create comes alive.
+    // The form is drawn before its script runs. A name typed in that gap stays on screen, but
+    // the script takes it as already seen, so typing the same name again changes nothing and
+    // Create stays disabled (maintenance ledger, 2026-12-05). Clearing the box first is a change
+    // it does see, so: clear, type, until Create comes alive.
     const create = page.getByRole("button", { name: "Create", exact: true });
     const nameBox = page.locator("#chart-name");
     try {
       await expect(async () => {
+        await nameBox.fill("");
         await nameBox.fill(chartName);
         await expect(create).toBeEnabled({ timeout: 2_000 });
       }).toPass({ timeout: 30_000 });
