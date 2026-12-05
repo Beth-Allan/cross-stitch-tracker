@@ -90,6 +90,10 @@ base=$(commit "first")
 expect "a doc a test reaches by its file name, the path built from parts, is code" \
   'docs/domain/named.md\n' "code=true" "$repo"
 expect "a doc no test names stays notes" 'docs/other.md\n' "code=false" "$repo"
+expect "Markdown in a folder named docs that is not the top-level one is code" \
+  'src/docs/other.md\n' "code=true" "$repo"
+expect "a name that only begins like Markdown is code, under docs/" 'docs/other.mdx\n' "code=true" "$repo"
+expect "a name that only begins like Markdown is code, at the top level" 'other.md.bak\n' "code=true" "$repo"
 expect "a doc named only in a test's comment stays notes" 'docs/commented.md\n' "code=false" "$repo"
 expect "a doc named only by a test the fast path runs stays notes" 'docs/fast.md\n' "code=false" "$repo"
 git -C "$repo" rm -q --cached src/app/reads.test.ts
@@ -108,6 +112,9 @@ expect "top-level Markdown is not inside the docs folder a test reads" 'TOP.md\n
 echo 'const all = readdirSync("../../docs/domain");' >"$folder/src/app/all.test.ts"
 commit_in "$folder" "a relative path" >/dev/null
 expect "a relative path to the docs folder counts too" 'docs/domain/a.md\n' "code=true" "$folder"
+echo 'const top = readFileSync(join(root, "TOP.md"), "utf8");' >"$folder/src/app/view.test.tsx"
+commit_in "$folder" "a tsx test" >/dev/null
+expect "a .test.tsx file that names a doc counts as much as a .test.ts" 'TOP.md\n' "code=true" "$folder"
 
 # ---- --range: the files a CI merge commit changes -----------------------------------------
 echo "more" >>"$repo/docs/commented.md"

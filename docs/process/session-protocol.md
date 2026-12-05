@@ -213,7 +213,8 @@ The cores are every path in **`.claude/hooks/review-gated-paths.txt` — the one
 comments give each family's reason and ruling (schema and migrations with the deploy step that
 applies them, the catalogue loader, auth and rate limiting, the calculators, the stats cache
 layer, the R2 storage family, and since D-57 the fence's own files: `.claude/hooks/`,
-`.claude/settings.json`, `.github/workflows/`, `.husky/`). It is not restated here, because two of
+`.claude/settings.json`, `.github/workflows/`, `.husky/`, and since D-70 the two scripts that
+decide the notes-only fast path). It is not restated here, because two of
 its four copies had already fallen behind. Changing it is a gate-config change (drift, Beth's
 ruling on the record). One link is gated by convention rather than path: the `build:deploy` line
 of `package.json` (D-38), reviewed as if gated whenever a diff touches it.
