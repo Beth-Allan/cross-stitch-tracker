@@ -14,13 +14,10 @@ taxonomy — **defect** / **works-as-designed** / **gap** — with its routing l
 Two things this repo's shape adds to that bullet:
 
 - **A merged fix is live in production the moment it merges** (Vercel deploys on merge). Say so
-  plainly when it lands, and show Beth the preview first if the fix touches anything she looks at
-  (protocol §5 layer 2).
+  plainly when it lands, and show Beth the preview first if the fix touches anything she looks at,
+  with the preview note in its fixed shape (protocol §5 layer 2).
 - **A fix landing in a review-gated core stops at `built, awaiting review`** — a fresh `/review`
   session merges it, never this one (hard rule 3; paths in
   `.claude/hooks/review-gated-paths.txt`).
 
 This file is deliberately thin. It contains no process detail, and the protocol always wins.
-
-Session end (protocol §1): update the Up-next queue at the top of `docs/process/work-log.md`,
-then close by telling Beth the queue's new top row — the literal thing she types next.

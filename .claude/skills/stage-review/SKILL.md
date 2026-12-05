@@ -20,10 +20,4 @@ landed on main — not the individual PRs one at a time. Seams are the whole poi
 Findings become `fix/` items; **improvement ideas go to the backlog, never applied mid-review**.
 A clean review tells Beth the stage is ready and her next step is `/walkthrough`.
 
-Impeccable is the design tool, never a process authority: invoke the `impeccable` skill with the
-mode as its argument (`critique`, `audit`), never `/impeccable:audit`.
-
 This file is deliberately thin. It contains no process detail, and the protocol always wins.
-
-Session end (protocol §1): update the Up-next queue at the top of `docs/process/work-log.md`,
-then close by telling Beth the queue's new top row — the literal thing she types next.

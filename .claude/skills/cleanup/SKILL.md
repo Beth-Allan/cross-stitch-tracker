@@ -21,7 +21,10 @@ and it reads it through a delegated subagent that returns the rows needing a dec
 This door is also where Beth reorders the queue: it is hers to reorder anytime, and this is the
 natural moment to ask.
 
-This file is deliberately thin. It contains no process detail, and the protocol always wins.
+**The look-back is this door's last step** (Beth's ruling D-59; there is no `/retro` door). At
+most once a month — the journal's last `LOOK-BACK` line says when — look at how the work has gone
+since the previous one and bring Beth **at most three proposed changes to the process, at least
+one of which must be a removal**, each as a decision in the four-part frame. What to look at and
+where the outcome goes is in the `/cleanup` bullet (protocol §8).
 
-Session end (protocol §1): update the Up-next queue at the top of `docs/process/work-log.md`,
-then close by telling Beth the queue's new top row — the literal thing she types next.
+This file is deliberately thin. It contains no process detail, and the protocol always wins.

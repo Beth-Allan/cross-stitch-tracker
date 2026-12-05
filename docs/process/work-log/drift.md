@@ -88,6 +88,27 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-04 · D-63 · W-4a is split: the outside material becomes W-4c, and W-4a's finish line — ruled as W-4a opened
+
+**What needed a ruling.** W-4a's brief was a stub holding five jobs, and it said to open by making
+its done-when literal with Beth. The size check (protocol §2) found three jobs that only move and
+merge text already here (one home per rule; the reviewer file; the look-back and the preview-note
+shape) and two that bring text in from outside (the three Prisma skills; ideas from eight other
+toolkits, none read at its source). The item's safety check is that no ruling changed, and that
+proof is only clean if the same change adds no new rules.
+
+**Surfaced to Beth** as two questions, one at a time: the size (split, recommended, or all in one
+session), then the finish line for the three inside jobs, read out as six points.
+
+**Her rulings: "Split it (Recommended)"**, and to the finish line **"Yes, that's it
+(Recommended)"**. While the build ran she added: **"We always want to do the smallest possible job
+before starting a new session -- that might need to be a rule too. lol"** That is recorded in the
+backlog (Process wishes) as a wish, not yet a rule, and is hers to rule at the next `/cleanup`.
+
+**What it changed.** W-4a's brief in `build-plan.md` carries the six points as its literal
+done-when. **W-4c** (the Prisma skills and the borrowed ideas, each source read first) is briefed
+as a stub and queued straight after W-4b, still ahead of any app work (D-56).
+
 ### 2026-12-04 · D-62 · the fence's self-test gets its own step in CI, built by W-5 — ruled during W-3
 
 **What needed a ruling.** W-3's `/code-review high` pass found that `check:guards`, the fence's

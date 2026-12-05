@@ -3,9 +3,8 @@
 > Policy lives in `docs/process/session-protocol.md` §3. This file is the mechanical detail for
 > writing a test in this repo. Where the two disagree, the protocol wins.
 
-**TDD is mandatory for app behavior: the failing test comes first, always** (hard rule 2).
-Catching yourself writing implementation first means stop, delete, start over. This is the
-project's oldest rule and it survived the process change.
+The rule itself is hard rule 2 in CLAUDE.md (failing test first; no test removed or loosened
+without Beth's approval). This file is how.
 
 A work item demonstrates its done-when test-first, clause by clause. **Never a single "add tests"
 step at the end** — tests written after the fact describe what the code does, not what it should
@@ -78,9 +77,3 @@ windows are the named constants in `stats/utils.ts`, never bare numbers.
 
 Pure markup and styling changes (verify by looking at the page) and doc/process/tooling changes.
 **Adding low-value tests to look thorough is itself a review finding.**
-
-## Never weaken a test
-
-Deleting, skipping, or loosening an existing test to get green converts a visible failure into an
-invisible one. It is the one unforgivable move — **test removals need Beth's approval, on the
-record** (hard rule 2).

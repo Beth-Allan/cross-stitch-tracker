@@ -31,6 +31,3 @@ For each fact Beth states:
 
 Never add, edit, or delete a fact on the session's own initiative — not even an obvious one, not
 even one a manufacturer's website confirms. **Facts come from Beth, and only Beth.**
-
-Session end (protocol §1): update the Up-next queue at the top of `docs/process/work-log.md`,
-then close by telling Beth the queue's new top row — the literal thing she types next.

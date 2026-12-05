@@ -25,6 +25,3 @@ One item per session is the unit: if a brief cannot honestly fit one session ins
 budget (protocol §9), split it while planning rather than discovering it mid-build.
 
 This file is deliberately thin. It contains no process detail, and the protocol always wins.
-
-Session end (protocol §1): update the Up-next queue at the top of `docs/process/work-log.md`,
-then close by telling Beth the queue's new top row — the literal thing she types next.

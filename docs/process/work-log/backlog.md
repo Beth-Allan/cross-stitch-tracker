@@ -262,3 +262,10 @@ Improvements to how sessions run — nothing contradicts, it could just be bette
   Vercel token scoped to logs, kept the way the preview key is (D-37), or a line the runner leaves
   where a signed-in page can show it. Until she rules, the ask stays a step in the reviewing
   session, recorded in the work log — not a rule written into protocol by a reviewer.
+- **The smallest possible job per session** _(Beth, 2026-12-04, during W-4a, after choosing to split
+  it)_: "We always want to do the smallest possible job before starting a new session -- that might
+  need to be a rule too. lol" Today's size check (protocol §2 step 3) asks only whether a brief
+  _can_ fit one session inside the context budget; her wish is the stronger test, whether it is the
+  smallest sensible job. Where it would live if she rules it: the size check, and `/plan-feature`'s
+  "one item per session is the unit". Not written into either by W-4a, whose proof is that no rule
+  was added (D-63).

@@ -45,7 +45,7 @@ communication contract and §9's session-wide rules.
   them over the raw CLI when working interactively. `.env.local` gotcha: bcrypt hashes must
   escape `$` as `\$` or Next.js interpolates them away.
 - **Git hooks are live:** pre-commit runs `lint-staged`; pre-push runs `npm run gate` (the full
-  gate — see CLAUDE.md "Quality gates"; ~2.5 min, test suite itself is ~16s). A failing hook is
+  gate — see `.claude/rules/quality-gates.md`; ~2.5 min, test suite itself is ~16s). A failing hook is
   a problem to fix, never to bypass — `--no-verify` and force-pushes are forbidden, always.
 - **Guard hook is live** (`.claude/hooks/guard-git.sh`, wired as a PreToolUse fence in
   `.claude/settings.json`): refuses `--no-verify`, force-pushes (a `+ref` included), any push
@@ -182,8 +182,12 @@ run outside the builder's own context — a forked skill or a subagent — which
 session lean (§9):
 
 1. **`/code-review high`** on the PR — correctness bugs.
-2. **One delegated subagent** that reads the full diff against `security-checklist.md`, the
-   quality bar, and test honesty — the parts a bug hunt does not cover.
+2. **The `checklist-reviewer` agent** (`.claude/agents/checklist-reviewer.md`, W-4a, D-57) reads
+   the full diff against `security-checklist.md`, the quality bar, and test honesty — the parts a
+   bug hunt does not cover. The file fixes its model (Opus 5.5), its effort (high) and its tools
+   (read and search only), so this pass is the same every time rather than improvised. Hand it
+   the diff as a file (`git diff origin/main...HEAD`) and the item's brief, never the builder's
+   own account of the change.
 
 Each finding is checked against the code before acting on it, then **fixed, ledgered, or
 dismissed with one line saying why it is not real** — the bug hunt at `high` errs toward
@@ -196,7 +200,12 @@ as a heading of its own or a plain line, in the description or a comment. **That
 layer-1 record the review fence looks for**; quoted inside a sentence it does not count.
 
 **Layer 2 — UI-touching PRs: preview before merge.** Beth gets the Vercel preview link with a
-plain-language note of what to look at; her word ships it. This is the walkthrough analogue at
+plain-language note of what to look at; her word ships it. **The note has one shape** (W-4a),
+so she never has to work out what she is being shown: ① the link; ② **where to click** — the
+steps from the page the link opens to the thing that changed; ③ **what to look for** — what is
+different now, and what beside it should look the same as before; ④ **the phone-width check in
+Safari** — the one thing to look at with the page narrow, on her phone or with the Safari
+window pulled thin, because Safari is her browser and the gate cannot see a layout. This is the walkthrough analogue at
 PR grain (stage-level `/walkthrough` still happens at seals, §8) and the safety valve on D-01,
 since merge deploys production instantly.
 
@@ -364,7 +373,13 @@ drive everything without reading logs, editing files, or opening GitHub.
   maintenance-ledger triage (trivial-batch · own-fix-item · accept-and-record — approved
   batches become their own `fix/` branch, never code in the cleanup PR). Log hygiene: apply §4's
   archive-by-date rule, archive sealed stages, retire consumed notes — the log leaves every
-  cleanup smaller than it arrived. This is the one door that reads the whole ledger, through a
+  cleanup smaller than it arrived. **The look-back** (Beth's ruling D-59, in place of a `/retro`
+  door) is the last step, at most once a month: read the journal and the rulings since the last
+  `LOOK-BACK` journal line — where sessions stalled or handed off, which stops were needless
+  asking, which rules, checks or records nobody used — and bring Beth **at most three proposed
+  changes to the process, at least one of them a removal**, so the process cannot only grow. An
+  accepted change becomes its own queued row (a gate change is drift, hard rule 6), and a dated
+  `LOOK-BACK` journal line records what was proposed and what she ruled. This is the one door that reads the whole ledger, through a
   delegated read (a subagent that returns the rows needing a decision), so the triage list
   arrives without the ledger's full text in the conversation.
   Every ruling is recorded the moment it's made; "skip this one" and "stop for today" are

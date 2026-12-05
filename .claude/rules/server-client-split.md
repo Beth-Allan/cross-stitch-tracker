@@ -42,7 +42,7 @@ Server renders HTML, client hydrates it. Mismatches happen when server and clien
 - Using `Date.now()` or `Math.random()` in render
 - Conditional rendering based on `typeof window`
 
-**Fix:** Use `buttonVariants()` + `Link` instead of `Button render={<Link>}`. See `.claude/rules/base-ui-patterns.md`.
+**Fix:** Use `LinkButton` instead of `Button render={<Link>}`. See `.claude/rules/base-ui-patterns.md`.
 
 ## Data fetching pattern
 
