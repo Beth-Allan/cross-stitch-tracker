@@ -1359,7 +1359,7 @@ PR`); the story lives in the PR. A record that used to need its own notes-only P
   is a further gate change and needs Beth's word. ⑥ **A size limit can turn a feature PR red for
   a reason that has nothing to do with the feature.** So the limit lands together with the rule
   that keeps the file under it: protocol §1's session end says what leaves the front door, and
-  the failure message says exactly what to move and where. ⑦ The check runs inside
+  the failure message says exactly what to move and where. A handoff or failure note sits on the front door until its item resumes (protocol §4, added by W-2a), so one long note can push the file over; the message names that case too. ⑦ The check runs inside
   `npm run gate`, so CI and pre-push stay identical, and W-5's docs-only fast path must still run
   it (horse-database's ruling D134). ⑧ Which start events fire the hook (new session, `/clear`,
   after compaction) is a choice: a brief after compaction is useful, one on every resume may not
