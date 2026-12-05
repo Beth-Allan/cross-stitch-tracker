@@ -35,7 +35,7 @@ deliberately absent.
 **File Storage:**
 
 - Cloudflare R2 (S3-compatible object storage)
-  - SDK: `@aws-sdk/client-s3` 3.1033.0 + `@aws-sdk/s3-request-presigner` 3.1033.0
+  - SDK: `@aws-sdk/client-s3` 3.1179.0 + `@aws-sdk/s3-request-presigner` 3.1179.0
   - Client: `src/lib/r2.ts` — every caller asks for a **target** (`{ client, bucket }`) rather
     than a client and a bucket name separately, because on preview deployments reads and writes
     land in different buckets:

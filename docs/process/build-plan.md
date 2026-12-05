@@ -1174,7 +1174,7 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   `date-fns`, `tailwind-merge`, `sonner`, `prettier` 3.8.3 → 3.10.1 with
   `prettier-plugin-tailwindcss` 0.7.2 → 0.8.1, `tsx`, and `@aws-sdk/client-s3` with
   `@aws-sdk/s3-request-presigner` 3.1033.0 → 3.1179.0. (`shadcn`, the group's fifteenth, M-4
-  took.) Also #176, `@prisma/dev` 0.24.17 → 0.25.2 alone: it need not match the `prisma` CLI's
+  took.) **At the build (2026-12-05) Dependabot had replaced #178 with #185**, the same 14 with `lucide-react` at 1.83.0; M-4b took #185. Also #176, `@prisma/dev` 0.24.17 → 0.25.2 alone: it need not match the `prisma` CLI's
   pinned copy (`docs/STACK.md`), and `check:migrations` in the gate proves it.
   Beth's words at the split: "Split it (Recommended)", on an option reading "M-4b, queued right
   behind it, takes the 15 updates with a proper look at the screens."
@@ -1207,6 +1207,10 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   and 16.5.0 both require `eslint-plugin-react-hooks` `^7.1.0`). Confirm `agentRules: false` and
   `experimental.agentUpgrade: false` survive in `next.config.ts` (D-28). If M-3 or M-4b has not
   landed yet, its advisories and updates are already explained: say so, and do not redo them here.
+- **Carried from M-4b, if `/review M-4b` did not settle it:** whether Dependabot holds an ignore on
+  zod 4.x, the major main runs on. `@dependabot show zod ignore conditions` went unanswered on #178
+  (replaced first) and on #185; ask it on the first open npm Dependabot PR, and lift any 4.x ignore
+  with `@dependabot unignore zod`.
 - **The two advisories M-4 left that are not M-3's:** `effect` ≤ 3.22.0 (GHSA-7589-6fvf-x4pw, a
   regular-expression slowdown), reached only through the `prisma` CLI: `@prisma/config` 7.10.1 pins
   `effect` 3.20.0 exactly, and so do the 8.0 release candidates M-4 saw. `npm audit --omit=dev`

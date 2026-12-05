@@ -117,8 +117,9 @@ into F-13, which is reviewed anyway.
 
 **Her ruling: "One PR, reviewed (Recommended)".**
 
-**What it changed.** M-4b stops at `built, awaiting review` after Beth's preview check, and
-`/review M-4b` (Lane: Fable) is queued behind it to merge. The brief's "ungated" line was corrected
+**What it changed.** M-4b stops at `built, awaiting review`, and `/review M-4b` (Lane: Fable)
+is queued behind it to merge, after Beth's preview check: if the builder session ends before her
+word, the review session sends her the link first. The brief's "ungated" line was corrected
 to say so.
 
 ### 2026-12-04 · D-67 · Dependabot's wait is seven days, and its security updates are on — ruled during W-5a
