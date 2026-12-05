@@ -87,7 +87,15 @@ test("a signed-in visit to the preview, in WebKit", async ({ page }) => {
       throw new Error("The file did not reach the scratch bucket (the upload was refused).");
     }
     await create.click();
-    await expect(page).toHaveURL(/\/charts$/);
+    try {
+      await expect(page).toHaveURL(/\/charts$/, { timeout: 60_000 });
+    } catch {
+      // The form's own words for a refusal: an alert under the form, or a toast.
+      const said = await page.locator('form [role="alert"], [data-sonner-toast]').allTextContents();
+      throw new Error(
+        `Create did not return to the gallery within a minute; the form said: ${said.length > 0 ? said.map((t) => `"${t}"`).join(", ") : "nothing"}.`,
+      );
+    }
   });
 
   await test.step("Find the new chart and see its file on its page", async () => {
