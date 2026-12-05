@@ -48,42 +48,43 @@ The queue is **Beth's to reorder anytime** — say the word in any session, or a
 `/progress` reads this queue and never changes it. Model lanes are not a column: **Opus is the
 default**, and a row says otherwise only when it is otherwise (protocol §1).
 
-1. `/work-item W-6` — **A click-through test in Safari's engine** (D-58) — logs in to a preview and does a handful of real things, reporting rather than blocking at first. Brief is a stub. Needs a login decision from Beth. Stops at `built, awaiting review`
-2. `/review W-6` — the fresh review that merges W-6 — **Lane: Fable**
-3. `/work-item M-5` — **Dependency maintenance, December** — **due 2026-12-24**; the monthly security check, now also listing every major version the project is behind on and whether it is possible yet (Beth's question at M-4). **Move it up when the date nears**: date-driven rows sink, and M-4 went overdue that way
-4. `/work-item A-2` — **The codebase review** — what has changed in the app's code since the August audit, plus three one-off measurements (unused code, duplicated code, a deep test of the calculators). Read-only; findings go to `/cleanup`. Brief is a stub. **Lane: Fable**
-5. `/broken` — **Two charts with no file** — found at W-7's restore drill (2026-12-04): Cat In Alps and Censored Eggplant are the only 2 of 171 charts with no chart file, and Beth says "all three should have files associated with them". Live data, not the backup: the restored snapshot and production agree. Check whether the objects still sit in R2 and how the rows came to be missing. Placed after A-2 by W-7 (D-56: machinery first); Beth's to move
-6. `/work-item C-1a` — **The line in the label and the natural sort** (split from C-1, D-53) — a Kreinik colour says which line it is in ("Kreinik · Very Fine #4 Braid · 002 Gold") wherever a thread is named; codes like 002HL sort among the numbers; two outdated hint texts go. Ungated; preview before merge
-7. `/work-item C-1m` — **The discontinued mark** (D-51) — the word "Discontinued" and the suggested substitute beside a colour's name wherever a thread is named, and a tick box and note on the thread form so Beth can mark any thread herself. Threads only. Preview before merge
-8. `/work-item C-1b` — **The Kreinik catalogue** (D-42) — for Blending Filament, Very Fine #4 Braid and Fine #8 Braid (D-43), exactly the colours Kreinik's chart marks for each size, with the line in the label; its discontinued colours load marked, in the lines an archived chart gives and otherwise once each under "Size not listed" (32), because Kreinik gives them no size (D-51). Data and a preview; opens by asking Beth to reset the preview copy of her data; merges on her word
-9. `/work-item C-1d` — **DMC's discontinued colours** (D-51) — the sixteen colours of 2013, 3880–3895, marked, each with its usual swap, no swatch. Beth's 3887 stays as she entered it. Data and a preview; opens by asking Beth to reset the preview copy of her data; merges on her word
-10. `/plan-feature DMC's other threads` — **DMC's variegated, Variations and Light Effects threads** (D-51 ④) — Beth asked for these to follow the sixteen, ahead of Mill Hill. Needs facts from her first: whether she uses them, their lengths and how she uses them. **Lane: Fable**
-11. `/work-item C-2` — **The Mill Hill bead catalogue** (D-42) — every bead on Wichelt's inventory sheet, about 500 across twelve lines, under Mill Hill with its line in the label. Data and a preview; merges on her word
-12. `/work-item C-3` — **The Anchor catalogue** (D-42) — Anchor's colours, codes and names, under the Anchor brand F-16a created. Opens by asking Beth whether the dataset's one-word licence note is basis enough to ship its names. Data and a preview; merges on her word
-13. `/work-item F-16b` — **The brand form** — Beth adds lines to a brand and sets each line's length (metres or yards) and whether it is split into strands or used whole; picking a line when adding a thread (D-40). Preview before merge · **moved behind the catalogues (D-42)**
-14. `/work-item F-17` — **The stitching calendar and the progress total** — weeks start Monday everywhere; a session can carry the date where Beth is; width × height is the total when no stitch count is entered (SES-001–SES-003). Gated (stats layer) — preview, then stops at `built, awaiting review`
-15. `/review F-17` — the fresh review that merges F-17 — **Lane: Fable**
-16. `/work-item F-18` — **Kitting counts each line once** (KIT-005) — every thread colour, bead, specialty item and the fabric weighs the same in the kitting percentage. Ungated; preview before merge
-17. `/work-item P9c` — **the gated half of P9** — the four whole-table stats scans, the indexes, and the no-duplicate-names rule for storage locations and stitching apps; unblocked by R-2. Gated
-18. `/review P9c` — the fresh review that merges P9c — **Lane: Fable**
-19. `/work-item P9b` — **page-by-page Sessions and Supplies lists** — UI-touching, preview before merge
-20. `/work-item F-8` — **housekeeping batch** — eighteen small behind-the-scenes ledger fixes, no visible change; merges on green
-21. `/work-item M-3` — **Vitest 3 → 4** — the test tool's own security warnings (never on the live site). Same test count before and after, none loosened; merges on green
-22. `/work-item F-9` — **auth slivers** — login timing no longer hints at the address; a dead leftover removed
-23. `/review F-9` — the fresh review that merges F-9 — **Lane: Fable**
-24. `/work-item F-10` — **calculator tidy-up** — one over-count division, not two; no figure moves
-25. `/review F-10` — the fresh review that merges F-10 — **Lane: Fable**
-26. `/work-item F-11` — **chart-form file check** — files attached at creation get the same safety check as later ones
-27. `/review F-11` — the fresh review that merges F-11 — **Lane: Fable**
-28. `/work-item F-12` — **picture-storage timeout** — a hung storage service can no longer stall a delete
-29. `/review F-12` — the fresh review that merges F-12 — **Lane: Fable**
-30. `/work-item F-13` — **storage code in its own folder** — opens by asking Beth to approve the locked-list change
-31. `/review F-13` — the fresh review that merges F-13 — **Lane: Fable**
-32. `/work-item F-14` — **three small visible fixes** — the genre-already-exists message, the new cover in the gallery when its small copy fails, and the estimated-finish lines (D-26). Preview before merge
-33. `/broken` — **Beth's visual bugs** — she has some to fix before the design session (2026-10-24); one bug per `/broken`, each previewed before it goes live. Repeat this row until her list is done
-34. `/design-session` — **DS-1, the foundation session** — palette, type and token direction (D-06); output becomes D-1. **Lane: Fable.** Moved down by Beth on 2026-10-24. Also carries P14's image question (16 raw image tags, no shared component, no answer on sizing or failure states) and D-23's Safari empty-date-box question (backlog design-track inputs)
-35. `/work-item F-15` — **test-date cleanup** — ~125 test fixtures stop using times the app never stores; test-only, merges on green
-36. `/work-item M-D1` — **Restore drill, March 2027** — **due 2027-03-04**; the quarterly proof that the database comes back (W-7, D-60). Opens by asking Beth for three screenshots (plan, History window, schedule); Multi-step restore only. **Move it up when the date nears**: date-driven rows sink
+1. `/review W-6a` — the fresh review that merges W-6a, **the preview-only test login** (D-72): a second login that previews accept and the live site refuses — **Lane: Fable**
+2. `/work-item W-6b` — **A click-through test in Safari's engine** (D-58, split from W-6, D-73) — after each preview deploys, signs in with W-6a's login and does a handful of real things, reporting rather than blocking. Stops at `built, awaiting review`
+3. `/review W-6b` — the fresh review that merges W-6b — **Lane: Fable**
+4. `/work-item M-5` — **Dependency maintenance, December** — **due 2026-12-24**; the monthly security check, now also listing every major version the project is behind on and whether it is possible yet (Beth's question at M-4). **Move it up when the date nears**: date-driven rows sink, and M-4 went overdue that way
+5. `/work-item A-2` — **The codebase review** — what has changed in the app's code since the August audit, plus three one-off measurements (unused code, duplicated code, a deep test of the calculators). Read-only; findings go to `/cleanup`. Brief is a stub. **Lane: Fable**
+6. `/broken` — **Two charts with no file** — found at W-7's restore drill (2026-12-04): Cat In Alps and Censored Eggplant are the only 2 of 171 charts with no chart file, and Beth says "all three should have files associated with them". Live data, not the backup: the restored snapshot and production agree. Check whether the objects still sit in R2 and how the rows came to be missing. Placed after A-2 by W-7 (D-56: machinery first); Beth's to move
+7. `/work-item C-1a` — **The line in the label and the natural sort** (split from C-1, D-53) — a Kreinik colour says which line it is in ("Kreinik · Very Fine #4 Braid · 002 Gold") wherever a thread is named; codes like 002HL sort among the numbers; two outdated hint texts go. Ungated; preview before merge
+8. `/work-item C-1m` — **The discontinued mark** (D-51) — the word "Discontinued" and the suggested substitute beside a colour's name wherever a thread is named, and a tick box and note on the thread form so Beth can mark any thread herself. Threads only. Preview before merge
+9. `/work-item C-1b` — **The Kreinik catalogue** (D-42) — for Blending Filament, Very Fine #4 Braid and Fine #8 Braid (D-43), exactly the colours Kreinik's chart marks for each size, with the line in the label; its discontinued colours load marked, in the lines an archived chart gives and otherwise once each under "Size not listed" (32), because Kreinik gives them no size (D-51). Data and a preview; opens by asking Beth to reset the preview copy of her data; merges on her word
+10. `/work-item C-1d` — **DMC's discontinued colours** (D-51) — the sixteen colours of 2013, 3880–3895, marked, each with its usual swap, no swatch. Beth's 3887 stays as she entered it. Data and a preview; opens by asking Beth to reset the preview copy of her data; merges on her word
+11. `/plan-feature DMC's other threads` — **DMC's variegated, Variations and Light Effects threads** (D-51 ④) — Beth asked for these to follow the sixteen, ahead of Mill Hill. Needs facts from her first: whether she uses them, their lengths and how she uses them. **Lane: Fable**
+12. `/work-item C-2` — **The Mill Hill bead catalogue** (D-42) — every bead on Wichelt's inventory sheet, about 500 across twelve lines, under Mill Hill with its line in the label. Data and a preview; merges on her word
+13. `/work-item C-3` — **The Anchor catalogue** (D-42) — Anchor's colours, codes and names, under the Anchor brand F-16a created. Opens by asking Beth whether the dataset's one-word licence note is basis enough to ship its names. Data and a preview; merges on her word
+14. `/work-item F-16b` — **The brand form** — Beth adds lines to a brand and sets each line's length (metres or yards) and whether it is split into strands or used whole; picking a line when adding a thread (D-40). Preview before merge · **moved behind the catalogues (D-42)**
+15. `/work-item F-17` — **The stitching calendar and the progress total** — weeks start Monday everywhere; a session can carry the date where Beth is; width × height is the total when no stitch count is entered (SES-001–SES-003). Gated (stats layer) — preview, then stops at `built, awaiting review`
+16. `/review F-17` — the fresh review that merges F-17 — **Lane: Fable**
+17. `/work-item F-18` — **Kitting counts each line once** (KIT-005) — every thread colour, bead, specialty item and the fabric weighs the same in the kitting percentage. Ungated; preview before merge
+18. `/work-item P9c` — **the gated half of P9** — the four whole-table stats scans, the indexes, and the no-duplicate-names rule for storage locations and stitching apps; unblocked by R-2. Gated
+19. `/review P9c` — the fresh review that merges P9c — **Lane: Fable**
+20. `/work-item P9b` — **page-by-page Sessions and Supplies lists** — UI-touching, preview before merge
+21. `/work-item F-8` — **housekeeping batch** — eighteen small behind-the-scenes ledger fixes, no visible change; merges on green
+22. `/work-item M-3` — **Vitest 3 → 4** — the test tool's own security warnings (never on the live site). Same test count before and after, none loosened; merges on green
+23. `/work-item F-9` — **auth slivers** — login timing no longer hints at the address; a dead leftover removed
+24. `/review F-9` — the fresh review that merges F-9 — **Lane: Fable**
+25. `/work-item F-10` — **calculator tidy-up** — one over-count division, not two; no figure moves
+26. `/review F-10` — the fresh review that merges F-10 — **Lane: Fable**
+27. `/work-item F-11` — **chart-form file check** — files attached at creation get the same safety check as later ones
+28. `/review F-11` — the fresh review that merges F-11 — **Lane: Fable**
+29. `/work-item F-12` — **picture-storage timeout** — a hung storage service can no longer stall a delete
+30. `/review F-12` — the fresh review that merges F-12 — **Lane: Fable**
+31. `/work-item F-13` — **storage code in its own folder** — opens by asking Beth to approve the locked-list change
+32. `/review F-13` — the fresh review that merges F-13 — **Lane: Fable**
+33. `/work-item F-14` — **three small visible fixes** — the genre-already-exists message, the new cover in the gallery when its small copy fails, and the estimated-finish lines (D-26). Preview before merge
+34. `/broken` — **Beth's visual bugs** — she has some to fix before the design session (2026-10-24); one bug per `/broken`, each previewed before it goes live. Repeat this row until her list is done
+35. `/design-session` — **DS-1, the foundation session** — palette, type and token direction (D-06); output becomes D-1. **Lane: Fable.** Moved down by Beth on 2026-10-24. Also carries P14's image question (16 raw image tags, no shared component, no answer on sizing or failure states) and D-23's Safari empty-date-box question (backlog design-track inputs)
+36. `/work-item F-15` — **test-date cleanup** — ~125 test fixtures stop using times the app never stores; test-only, merges on green
+37. `/work-item M-D1` — **Restore drill, March 2027** — **due 2027-03-04**; the quarterly proof that the database comes back (W-7, D-60). Opens by asking Beth for three screenshots (plan, History window, schedule); Multi-step restore only. **Move it up when the date nears**: date-driven rows sink
 
 Gated items each add a `/review` row when they finish — the builder stops at `built, awaiting
 review` and the review session merges.
@@ -141,7 +142,8 @@ Briefs live in `docs/process/build-plan.md`. Finished lines leave after 30 days 
   - **W-5a** Dependabot: monthly, grouped, a week's wait, the open PRs cleared · built · 2026-12-04 · Opus 5.5 · PR #173
   - **W-5b** the notes-only fast path, pinned Actions, the self-test step · reviewed · 2026-12-05 · Opus 5.5 · PR #187
   - **W-5c** the test-removal check · reviewed · 2026-12-05 · Opus 5.5 · PR #189
-  - **W-6** a click-through test in Safari's engine · queued · stub; `/review W-6` follows
+  - **W-6a** the preview-only test login · built, awaiting review · 2026-12-05 · Opus 5.5 · PR #190
+  - **W-6b** a click-through test in Safari's engine · queued · split from W-6 (D-73); `/review W-6b` follows
   - **A-2** the codebase review · queued · stub; Lane: Fable
 - **Stage D — the redesigns** · forward-declared; a redesign item cannot be briefed before its canon exists (hard rule 4). D-1 token swap + the four hot files · D-2 chart form + detail · D-3 browse + gallery · D-4 dashboard + stats · D-5 supplies + shopping · D-6 reference data — all not yet briefed.
 - **History before this log** — nine milestones and 39 phases, 2026-03-28 to 2026-07-02, under the retired GSD process: `docs/archive/planning/` and the archive file above.

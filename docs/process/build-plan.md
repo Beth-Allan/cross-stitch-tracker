@@ -1762,7 +1762,9 @@ half takes its own `/review`.
 - **Done-when:** `authorizeCredentials` accepts `click-test@preview.invalid` with the test password
   only where `VERCEL_ENV` is `preview`, shown by tests that fail without the check (production,
   development and unset each refuse; a missing hash refuses without breaking Beth's login; neither
-  password opens the other's address; the test address is throttled) · the password exists only as
+  password opens the other's address; the test address is throttled) · **a session on the test
+  address ends wherever `VERCEL_ENV` is not `preview`**, since Preview and Production share
+  `AUTH_SECRET` (added at layer 1, which found the cookie-carrying hole) · the password exists only as
   the GitHub secret `PREVIEW_TEST_PASSWORD` and in `.env.preview-test.local`, never printed · with
   Beth's Preview variable set, a scripted sign-in to this PR's own preview succeeds and reaches a
   signed-in page, and the same sign-in to production is refused · `docs/INTEGRATIONS.md`,
@@ -1790,7 +1792,12 @@ half takes its own `/review`.
   `deployment_status` event fires for Production too. The run must target previews only, because
   W-6a's login is refused on the live site anyway, and the run must never write there. ⑥ The
   test files sit outside `src/`, so Vitest does not collect them, and the test-removal check's
-  scope is unchanged (`quality-gates.md`).
+  scope is unchanged (`quality-gates.md`). ⑦ **The test address is public** (it is in
+  `src/lib/auth.ts`), so anyone can spend its five attempts on a warm instance and hold it off for
+  30 seconds. A sign-in refused by the rate limit is reported as that, distinctly from a broken
+  preview, and may be retried once after the wait (W-6a's layer-1 review). ⑧ A session on the
+  test address ends anywhere `VERCEL_ENV` is not `preview` (W-6a), so the run cannot carry its
+  cookie to the live site.
 - **Gate changes:** a new, non-required CI workflow (D-58 approved the test; blocking is not
   part of it).
 - **Done-when:** to be made literal by the building session.

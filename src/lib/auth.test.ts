@@ -176,8 +176,7 @@ describe("authorizeCredentials — the preview-only test login", () => {
 
   function configurePreview(vercelEnv: string | undefined, testHash: string = TEST_HASH): string {
     const email = configureAuthEnv();
-    if (vercelEnv !== undefined) vi.stubEnv("VERCEL_ENV", vercelEnv);
-    else vi.stubEnv("VERCEL_ENV", undefined);
+    vi.stubEnv("VERCEL_ENV", vercelEnv);
     vi.stubEnv("AUTH_PREVIEW_TEST_PASSWORD_HASH", testHash);
     return email;
   }
@@ -215,7 +214,8 @@ describe("authorizeCredentials — the preview-only test login", () => {
   });
 
   it("refuses the test address on a preview with no test hash set, without breaking Beth's login", async () => {
-    const email = configurePreview("preview", "");
+    const email = configurePreview("preview");
+    vi.stubEnv("AUTH_PREVIEW_TEST_PASSWORD_HASH", undefined);
 
     await expect(
       authorizeCredentials({ email: PREVIEW_TEST_EMAIL, password: TEST_PASSWORD }),
@@ -226,8 +226,8 @@ describe("authorizeCredentials — the preview-only test login", () => {
     });
   });
 
-  it("refuses the test address on a preview whose test hash is mangled", async () => {
-    configurePreview("preview", TEST_HASH.replace(/\$/g, ""));
+  it("refuses, rather than throws, on a preview whose test hash is whole-length but malformed", async () => {
+    configurePreview("preview", `$2x${TEST_HASH.slice(3)}`);
 
     await expect(
       authorizeCredentials({ email: PREVIEW_TEST_EMAIL, password: TEST_PASSWORD }),
@@ -331,6 +331,50 @@ describe("authConfig session threading", () => {
     >[0]);
 
     expect(token).toMatchObject({ id: "1" });
+  });
+
+  it("ends a test-login session on the live site, where the shared cookie key would carry it", () => {
+    vi.stubEnv("VERCEL_ENV", "production");
+
+    const token = authConfig.callbacks.jwt({
+      token: { id: "1", email: PREVIEW_TEST_EMAIL },
+    } as unknown as Parameters<typeof authConfig.callbacks.jwt>[0]);
+
+    expect(token).toBeNull();
+    vi.unstubAllEnvs();
+  });
+
+  it("ends a test-login session off Vercel, where no environment is named", () => {
+    vi.stubEnv("VERCEL_ENV", undefined);
+
+    const token = authConfig.callbacks.jwt({
+      token: { id: "1", email: PREVIEW_TEST_EMAIL },
+    } as unknown as Parameters<typeof authConfig.callbacks.jwt>[0]);
+
+    expect(token).toBeNull();
+    vi.unstubAllEnvs();
+  });
+
+  it("keeps a test-login session on a preview", () => {
+    vi.stubEnv("VERCEL_ENV", "preview");
+
+    const token = authConfig.callbacks.jwt({
+      token: { id: "1", email: PREVIEW_TEST_EMAIL },
+    } as unknown as Parameters<typeof authConfig.callbacks.jwt>[0]);
+
+    expect(token).toMatchObject({ id: "1", email: PREVIEW_TEST_EMAIL });
+    vi.unstubAllEnvs();
+  });
+
+  it("keeps Beth's own session on the live site", () => {
+    vi.stubEnv("VERCEL_ENV", "production");
+
+    const token = authConfig.callbacks.jwt({
+      token: { id: "1", email: "beth@example.com" },
+    } as unknown as Parameters<typeof authConfig.callbacks.jwt>[0]);
+
+    expect(token).toMatchObject({ id: "1", email: "beth@example.com" });
+    vi.unstubAllEnvs();
   });
 
   it("copies the token id onto session.user.id, which requireAuth depends on", async () => {

@@ -60,9 +60,12 @@ gate-config change (drift, session-protocol §6).
       test signs in as `click-test@preview.invalid` with a password whose hash is
       `AUTH_PREVIEW_TEST_PASSWORD_HASH`, set in Vercel's Preview variables alone.
       `authorizeCredentials` accepts it only when `VERCEL_ENV` is `preview`, so a hash copied into
-      Production opens nothing, and it goes through the same rate limit. Its tests in
-      `src/lib/auth.test.ts` pin each refusal. A change that widens either condition, or a second
-      such login, is a review finding.
+      Production opens nothing, and it goes through the same rate limit. **The `jwt` callback
+      ends a test-address session anywhere else**, because Preview and Production share
+      `AUTH_SECRET`, so a preview's cookie would otherwise open the live site. Its tests in
+      `src/lib/auth.test.ts` pin each refusal. A change that widens any of those conditions,
+      removes the `jwt` check, or adds a second such login, is a review finding; so is giving
+      Preview and Production different `AUTH_SECRET`s without saying the `jwt` check still holds.
 
 ## 3. Inputs & data
 
