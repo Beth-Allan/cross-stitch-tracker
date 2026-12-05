@@ -25,8 +25,8 @@ communication contract and §9's session-wide rules.
   brief prints its top row** — a SessionStart hook (`.claude/hooks/session-brief.sh`, W-2b) that
   fires on a new session, `/clear` and compaction and prints about 1 KB: the branch, open PRs with
   their checks, row 1 with its lane, open drift rows, open security alerts and the log files'
-  sizes. It warns when row 1's lane and the session's model differ (D-59); after `/clear` Claude
-  Code sends no model, so it prints the lane and no warning. Session end:
+  sizes. It warns when row 1's lane and the session's model differ (D-59); when Claude Code sends no
+  model (after `/clear`, and sometimes at startup) it prints the lane and no warning. Session end:
   update it (pop the finished row, add rows this session created), and the closing message to
   Beth names the new top row — the literal thing she types. **No session ends without telling
   her the next one.** Model lanes: **Opus is the default build lane**; Fable keeps the judgment

@@ -81,7 +81,7 @@ export function checkLane(
 ): { line: string; warning: boolean } {
   if (!model) {
     return {
-      line: `not reported by Claude Code (normal after /clear) — row 1's lane is ${lane}`,
+      line: `not reported by Claude Code (it sometimes omits it, e.g. after /clear) — row 1's lane is ${lane}`,
       warning: false,
     };
   }
