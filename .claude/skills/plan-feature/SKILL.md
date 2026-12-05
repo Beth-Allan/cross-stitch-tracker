@@ -21,7 +21,9 @@ Three things bind the planning itself:
 - **UI items cite their canon.** A screen with no canon and no DesignOS reference cannot be
   briefed (hard rule 4) — it needs a `/design-session` first, and the brief says so.
 
-One item per session is the unit: if a brief cannot honestly fit one session inside the context
-budget (protocol §9), split it while planning rather than discovering it mid-build.
+The smallest complete piece is the unit (protocol §2 step 3's size check, Beth's ruling D-64):
+each item is the smallest piece that can still be finished, checked and merged by itself, in one
+session inside the context budget (protocol §9). A brief that holds separable jobs is split while
+planning rather than discovered mid-build.
 
 This file is deliberately thin. It contains no process detail, and the protocol always wins.

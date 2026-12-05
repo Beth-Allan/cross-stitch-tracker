@@ -1,7 +1,7 @@
 # Testing Requirements
 
-> Policy lives in `docs/process/session-protocol.md` §3. This file is the mechanical detail for
-> writing a test in this repo. Where the two disagree, the protocol wins.
+> Protocol §3 (`docs/process/session-protocol.md`) points here: this file is the mechanical
+> detail for writing a test in this repo, and the one home of it.
 
 The rule itself is hard rule 2 in CLAUDE.md. This file is how. Catching yourself writing
 implementation first means stop, delete, start over.

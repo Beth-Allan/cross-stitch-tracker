@@ -36,7 +36,7 @@ real work log, so a change to the Up-next queue's shape fails the `test` step.
 
 ## What `check:guards` enforces
 
-**The guard hook and the review fence behave as protocol §1 and §5 say** (item W-3, Beth's rulings
+**The guard hook and the review fence behave as `git-workflow.md` and protocol §1 and §5 say** (item W-3, Beth's rulings
 D-55 ③ and D-57). `.claude/hooks/test-guards.sh` feeds `guard-git.sh` the payloads a real Bash call
 carries, with GitHub's answers stubbed, and asserts every refusal and every pass: the bypass and
 force-push forms, prose that merely names them, each class of PR the merge guard sorts, the note of

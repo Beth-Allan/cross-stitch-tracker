@@ -312,7 +312,7 @@ false`. Claude Docs, `docs`, `pdf`, `deep-research`, `skill-creator` and the bro
   positive". **W-2b's start-of-session brief now prints the open count** (code scanning, Dependabot
   and secret scanning) every session; a session that sees it rise reports the new alerts to Beth.
 
-**Consumed when** W-4b has given the remaining switches their protocol home. W-4a left CLAUDE.md carrying the rules' `paths:` loading, the starting model and the `.env` refusal; the local-only switches, Impeccable's quiet setting and GitHub's scanning are still recorded only here.
+**Consumed (W-4b, 2026-12-04):** every switch now has its home. CLAUDE.md carries the rules' `paths:` loading, the starting model and the `.env` refusal; protocol §1, "Switches that shape a session", carries the rest. What is left here is the record of what each was measured to do, and `/cleanup` retires the note.
 
 ## Stage M — the two standing recurrences (moved from the work log's front door at W-2a, 2026-12-04)
 

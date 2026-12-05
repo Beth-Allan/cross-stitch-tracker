@@ -11,8 +11,8 @@ definition of done, and the ship steps. §1 (session mechanics) and §9 (session
 as in every session.
 
 Three hard rules get skipped under pressure in a build session, so check yourself against them
-by number: **hard rule 2** (the failing test comes first; §3 says what to do on catching yourself
-writing implementation first), **hard rule 4** (no UI from scratch) and **hard rule 7** (warts to
+by number: **hard rule 2** (the failing test comes first; `testing-requirements.md`, where §3
+points, says what to do on catching yourself writing implementation first), **hard rule 4** (no UI from scratch) and **hard rule 7** (warts to
 the ledger; §9 routes everything else the branch should not carry). CLAUDE.md states the three.
 
 Ship by §2 step 6 and the before-merge list (§5). A review-gated diff does not merge here at
