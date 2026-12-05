@@ -1,16 +1,50 @@
+# Version updates arrive once a month, grouped, and a release must be seven days old before it is
+# offered (Beth's rulings D-58 and D-67): a poisoned release is usually caught and pulled within
+# days. Nothing auto-merges, because merging deploys. Security updates are separate: they are
+# switched on for the repository (D-67), open whenever an advisory lands, and no cooldown holds
+# them back.
 version: 2
 
 updates:
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "monthly"
+    cooldown:
+      default-days: 7
+    # A dependency joins the first group it matches, so the catch-all comes last. One failing
+    # family (a Prisma release, say) then holds back only its own pull request. Major bumps are in
+    # no group: each arrives alone, so one breaking major never holds back another.
     groups:
+      next-react:
+        patterns:
+          - "next"
+          - "react"
+          - "react-dom"
+          - "@types/react"
+          - "@types/react-dom"
+        update-types: ["minor", "patch"]
+      # `@prisma/dev` is 0.x, but the `prisma` CLI pins it exactly, so the two move together.
+      prisma:
+        patterns:
+          - "prisma"
+          - "@prisma/*"
+        update-types: ["minor", "patch"]
+      auth:
+        patterns:
+          - "next-auth"
+        update-types: ["minor", "patch"]
+      test-tools:
+        patterns:
+          - "vitest"
+          - "@vitest/*"
+          - "@testing-library/*"
+          - "jsdom"
+        update-types: ["minor", "patch"]
       minor-and-patch:
-        update-types:
-          - "minor"
-          - "patch"
+        patterns:
+          - "*"
+        update-types: ["minor", "patch"]
     ignore:
       # Bleeding-edge libs — upgrade deliberately, not via bot
       - dependency-name: "next"
@@ -23,13 +57,18 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "@base-ui/react"
         update-types: ["version-update:semver-major"]
-    open-pull-requests-limit: 5
+      # A hold-back, not a policy: its 16.4 line needs a react-hooks plugin that fails lint. It
+      # leaves with the hold-back's own maintenance-ledger row (2026-10-24, `eslint-config-next`).
+      - dependency-name: "eslint-config-next"
+    # Five groups, plus each major on its own.
+    open-pull-requests-limit: 10
 
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "monthly"
+    cooldown:
+      default-days: 7
     groups:
       actions:
         patterns:

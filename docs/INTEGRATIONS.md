@@ -382,12 +382,20 @@ March reached Neon by an out-of-band `prisma db push`.
     workflow has no database service on purpose: `check:migrations` brings its own embedded
     Postgres (see Migrations, above), which is what lets the hook run the same step
   - Concurrency: cancels in-progress runs on the same ref
-- Dependabot (`.github/dependabot.yml`): weekly, Mondays, for both npm and github-actions. npm
-  minor and patch bumps are grouped into one PR and major bumps are ignored for `next`, `prisma`,
-  `@prisma/client`, and `next-auth` — those are upgraded deliberately, not by bot. Limit 5 open
-  PRs; github-actions updates are grouped together. **There is a fifth ignore rule and it is
-  broken:** it names `@base-ui-components/*`, but the installed package is `@base-ui/react`, so
-  the guard on the UI primitives matches nothing (maintenance-ledger row, 2026-08-16)
+- Dependabot (`.github/dependabot.yml`, W-5a): **monthly** for both npm and github-actions, and a
+  release must be **seven days old** before it is offered (`cooldown`, D-67; unset, GitHub waits
+  three). npm minor and patch bumps arrive in five groups, a dependency joining the first it
+  matches: Next/React, Prisma, Auth.js, test tools, then everything else. **Major bumps are in no
+  group**, so each arrives alone and one breaking major never holds back another. Majors are
+  ignored for `next`, `prisma`, `@prisma/client`, `next-auth` and `@base-ui/react`, which are
+  upgraded deliberately, not by bot, and **`eslint-config-next` is ignored entirely** while its
+  hold-back stands (maintenance ledger, 2026-10-24). Limit 10 open PRs; github-actions updates are
+  grouped together. **Security updates are on** (D-67): GitHub opens a fix PR when an advisory
+  lands, with no wait and outside the groups. GitHub marks `ignore` as shaping security updates
+  too, so a fix that needs an ignored major may get no PR; the alert still counts in the
+  start-of-session brief and the monthly maintenance item takes it. Nothing auto-merges, because
+  merging deploys. Dependabot **pauses itself after 90 days of untouched PRs**, security updates
+  included; merging or closing one of its PRs, or changing the file, wakes it.
 
 **Git hooks (Husky):**
 

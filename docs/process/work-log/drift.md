@@ -90,7 +90,7 @@ reading PR #170.
 
 **The question.** ① Add `.claude/agents/` to `.claude/hooks/review-gated-paths.txt`, so any change
 to a reviewer needs a fresh `/review` (a gate change, and that list is itself gated, so it would
-ride on W-5, which is already gated). ② Leave it ungated and rely on the layer-1 review of any PR
+ride on W-5b or W-5c, which are already gated). ② Leave it ungated and rely on the layer-1 review of any PR
 that touches it. **Until ruled:** nothing changes: a PR that touches the file gets the layer-1 review like any other.
 
 ## Also open — the question known to be coming
@@ -101,6 +101,41 @@ no assigned fabric — was **answered by Beth on 2026-08-17 inside P7** and is r
 on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; see Ruled below.)_
 
 ## Ruled
+
+### 2026-12-04 · D-67 · Dependabot's wait is seven days, and its security updates are on — ruled during W-5a
+
+**What needed a ruling.** D-58 adopted Dependabot's cool-down without a number; the workflow review
+suggested 3–7 days, and Dependabot already waits 3 when told nothing. Protocol §1 also left
+Dependabot's security updates (a ready-made fix PR the day an advisory lands) off "until W-5
+decides them".
+
+**Surfaced to Beth** as two questions: the wait, 7 days (recommended: updates are monthly, so the
+longer wait costs nothing in practice), 3 or 14; and security updates switched on (recommended: a
+fix arrives the day the warning does, as in horse-database) or left off (the monthly maintenance
+item fixes it, up to a month later).
+
+**Her rulings: "7 days (Recommended)" and "Switch them on (Recommended)".**
+
+**What it changed.** `.github/dependabot.yml` carries `cooldown.default-days: 7` for both
+ecosystems; security updates were switched on through GitHub's API (no cool-down applies to them,
+by GitHub's own statement). Nothing auto-merges either way. Protocol §1 and `docs/INTEGRATIONS.md`
+say so.
+
+### 2026-12-04 · D-66 · W-5 is split into three: Dependabot, the fast path with the pins and the self-test step, the test-removal check — ruled as W-5 opened
+
+**What needed a ruling.** W-5's stub held six objectives (D-58, D-62) in three separable jobs, and
+D-64's size check asks for the smallest piece that can still finish and merge by itself. Two of the
+jobs edit the review-gated `.github/workflows/ci.yml`; the Dependabot job does not.
+
+**Surfaced to Beth** with three options: three pieces (recommended; two review sessions), two pieces
+(Dependabot, then everything in the workflow file under one review), or keep it whole.
+
+**Her ruling: "Three pieces (Recommended)".**
+
+**What it changed.** `build-plan.md` carries W-5a (Dependabot and the six open PRs; ungated, merges
+on green), W-5b (the notes-only fast path, pinned Actions, the self-test step; gated) and W-5c (the
+test-removal check; gated), each a stub but W-5a. The queue gains `/review W-5b` and `/review W-5c`
+in place of `/review W-5`. W-5's gate changes divide with it: two in W-5b, one in W-5c.
 
 ### 2026-12-04 · D-65 · the Prisma skills and the borrowed ideas: none installed, three passages adopted — ruled during W-4c
 
