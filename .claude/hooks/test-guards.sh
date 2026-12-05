@@ -271,10 +271,11 @@ scenario $'src/lib/storage/moved.ts\tsrc/lib/r2.ts'
 pr item/x "$L1"
 check "fence: a file renamed out of a gated path is still sensitive" 2 guard-git.sh "$reviewer_merge" "$repo_fence"
 
-for gated in .claude/hooks/guard-git.sh .claude/settings.json .github/workflows/ci.yml .husky/pre-push; do
+for gated in .claude/hooks/guard-git.sh .claude/settings.json .github/workflows/ci.yml .husky/pre-push \
+  scripts/change-scope.sh scripts/test-change-scope.sh; do
   scenario "$gated"
   pr item/x "$L1"
-  check "fence: the fence's own file $gated is sensitive (D-57)" 2 guard-git.sh "$reviewer_merge" "$repo_fence"
+  check "fence: the fence's own file $gated is sensitive (D-57, D-70)" 2 guard-git.sh "$reviewer_merge" "$repo_fence"
 done
 
 scenario src/app/page.tsx

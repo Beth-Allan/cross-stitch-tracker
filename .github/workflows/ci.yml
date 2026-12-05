@@ -10,7 +10,13 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# The job only reads the repository (code scanning alert #1).
+permissions:
+  contents: read
+
 jobs:
+  # One job, so `build`, the check branch protection requires, reports on every PR, notes-only
+  # ones included. A workflow-level `paths:` filter would leave it pending forever instead.
   build:
     runs-on: ubuntu-24.04
 
@@ -18,16 +24,51 @@ jobs:
       DATABASE_URL: "postgresql://ci:ci@localhost:5432/ci"
 
     steps:
-      - uses: actions/checkout@v6
+      # Each action is pinned to a full commit SHA, which its maker cannot move the way a tag can;
+      # Dependabot updates the SHA and the version comment together (D-58, W-5b).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2 # the PR's merge commit and its first parent, main, for the scope step
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
           cache: npm
 
+      # Notes only (D-58, D-69) is worked out from the files the PR changes against main. A push
+      # to main always runs everything. If the step fails the job fails; if it prints nothing,
+      # the conditions below run the whole gate, so a broken answer never skips it.
+      - name: Work out what changed
+        id: scope
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            bash scripts/change-scope.sh --range HEAD^1 HEAD | tee -a "$GITHUB_OUTPUT"
+          else
+            echo "code=true" | tee -a "$GITHUB_OUTPUT"
+          fi
+
       - run: npm ci
 
-      # One invocation, so CI and the pre-push hook cannot drift apart: `npm run gate`
-      # is prisma generate → check:work-log → check:guards → check:migrations → format:check → lint → tsc --noEmit → test → build.
+      # The work log's size limit, formatting and the one test that reads the work log: the
+      # three things a notes-only change can break. Exactly what pre-push runs for one.
+      - name: Notes checks (notes-only change)
+        if: steps.scope.outputs.code == 'false'
+        run: npm run gate:notes
+
+      # The fence's and the fast path's self-tests also run inside `npm run gate`. They have steps
+      # of their own here, in this review-gated file, so dropping either from the ungated `gate`
+      # line in package.json cannot stop CI running it (D-62, D-70).
+      - name: Review fence self-test
+        if: steps.scope.outputs.code != 'false'
+        run: bash .claude/hooks/test-guards.sh
+
+      - name: Fast path self-test
+        if: steps.scope.outputs.code != 'false'
+        run: bash scripts/test-change-scope.sh
+
+      # One invocation, so CI and the pre-push hook cannot drift apart: `npm run gate` is prisma
+      # generate → check:work-log → check:guards → check:scope → check:migrations → format:check →
+      # lint → tsc --noEmit → test → build.
       - name: Gate
+        if: steps.scope.outputs.code != 'false'
         run: npm run gate

@@ -372,13 +372,16 @@ March reached Neon by an out-of-band `prisma db push`.
 
 - GitHub Actions — `.github/workflows/ci.yml`
   - Trigger: push to `main`, PRs targeting `main`
-  - Runner: `ubuntu-24.04`; `actions/checkout@v6` + `actions/setup-node@v6` on Node 22 with npm
-    caching
+  - Runner: `ubuntu-24.04`; `actions/checkout` v7.0.1 and `actions/setup-node` v7.1.0, each pinned
+    to a full commit SHA with its version as a comment (W-5b), on Node 22 with npm caching. The
+    job's token is read-only (`permissions: contents: read`)
   - Job env: `DATABASE_URL` is set to a dummy local Postgres string — the build needs the
     variable present, and no CI step reaches a real database
-  - Steps: `npm ci` → `npm run gate` (`prisma generate` → `check:work-log` → `check:migrations` → `format:check` →
-    `lint` → `tsc --noEmit` → `test` → `build`). Since P14 (2026-08-20) CI invokes the gate script
-    rather than re-listing its steps, so CI and the `pre-push` hook cannot drift apart. The
+  - Steps: work out the change's scope (`scripts/change-scope.sh`) → `npm ci` → for a notes-only
+    PR, `npm run gate:notes`; for anything else, the review fence's and the fast path's self-tests
+    as steps of their own, then `npm run gate`. Since P14 (2026-08-20) CI invokes the gate scripts
+    rather than re-listing their steps, so CI and the `pre-push` hook cannot drift apart; both are
+    listed in `.claude/rules/quality-gates.md`, the one home of the gate. The
     workflow has no database service on purpose: `check:migrations` brings its own embedded
     Postgres (see Migrations, above), which is what lets the hook run the same step
   - Concurrency: cancels in-progress runs on the same ref
@@ -403,7 +406,7 @@ March reached Neon by an out-of-band `prisma db push`.
 **Git hooks (Husky):**
 
 - `pre-commit` — `npx lint-staged`
-- `pre-push` — `npm run gate`, the identical invocation CI runs
+- `pre-push` — `npm run gate`, or `npm run gate:notes` for a notes-only branch: what CI runs
 
 ## Backups and restore
 

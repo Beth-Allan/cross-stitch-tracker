@@ -19,8 +19,10 @@
     "typecheck": "tsc --noEmit",
     "check:guards": "bash .claude/hooks/test-guards.sh",
     "check:migrations": "tsx prisma/check-migrations.ts",
+    "check:scope": "bash scripts/test-change-scope.sh",
     "check:work-log": "tsx scripts/check-work-log.ts",
-    "gate": "prisma generate && npm run check:work-log && npm run check:guards && npm run check:migrations && npm run format:check && npm run lint && npm run typecheck && npm run test && npm run build",
+    "gate:notes": "npm run check:work-log && npm run format:check && vitest run src/lib/utils/work-log.test.ts",
+    "gate": "prisma generate && npm run check:work-log && npm run check:guards && npm run check:scope && npm run check:migrations && npm run format:check && npm run lint && npm run typecheck && npm run test && npm run build",
     "prepare": "husky"
   },
   "dependencies": {

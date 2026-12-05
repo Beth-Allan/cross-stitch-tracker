@@ -45,8 +45,8 @@ adds:
   asks for there is because Next.js otherwise interpolates a bcrypt hash away.
 - **The guard hook and the review fence.** `.claude/hooks/guard-git.sh` is wired as a PreToolUse
   fence in `.claude/settings.json`. What it refuses is listed in `git-workflow.md`, and its
-  self-test, `npm run check:guards`, runs inside the gate and asserts every refused form, a
-  `+ref` force-push and a `git -C <dir> push` to main among them. Branch protection on main requires a PR as well as the green
+  self-test, `npm run check:guards`, runs inside the gate and again as a CI step of its own
+  (D-62), and asserts every refused form, a `+ref` force-push and a `git -C <dir> push` to main among them. Branch protection on main requires a PR as well as the green
   check, for admins too. **The same hook carries the review fence**, whose rules are §5. D-03 ("no `guard-merge`", August) is
   **superseded by D-55 ③ and D-57**.
 - **A PR's title** is the future squash commit: a plain imperative summary, prefixed with the

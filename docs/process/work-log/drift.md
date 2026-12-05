@@ -102,6 +102,45 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-05 · D-70 · the script that decides "notes only" is review-gated — ruled as W-5b opened
+
+**What needed a ruling.** W-5b's fast path rests on `scripts/change-scope.sh`: when it answers
+"notes only", pre-push and CI skip the whole gate. `scripts/` is not on the review-gated list, so a
+PR carrying only a layer-1 record could change the script, or its self-test, and switch the gate off
+for code without a fresh review. Changing the list is a gate-config change.
+
+**Surfaced to Beth** as two options: review-gate the script and its self-test (recommended: a fresh
+`/review` whenever they change, which should be rare), or leave them ungated.
+
+**Her ruling: "Yes, review-gate it (Recommended)".**
+
+**What it changed.** `.claude/hooks/review-gated-paths.txt` gains `scripts/change-scope.sh` and
+`scripts/test-change-scope.sh`, and the fence's self-test asserts both are sensitive. The self-test
+also gets a CI step of its own in the gated workflow, as D-62 gave the fence's.
+
+### 2026-12-05 · D-69 · what "notes only" means to the gate: Markdown in `docs/` and at the top level — ruled as W-5b opened
+
+**What needed a ruling.** W-5b's trap ③: what counts as notes is a gate decision, and the fast path
+should agree with the fence's records (D-61) or say why not. The brief's premise, nine of the last
+twenty PRs notes only, no longer held: since W-2a a record rides on the next real PR. Of the last 25
+merged PRs (#148–#186), 6 changed only Markdown under `docs/` or at the top level and 1 changed only
+the records. Every one of the 25 touched `docs/process/work-log.md`, which a test reads, so the fast
+path has to run that test itself or no PR would ever take it.
+
+**Surfaced to Beth** as three options: all documentation, minus any a test reads (recommended:
+about 1 PR in 4; a plan or the protocol cannot change what the gate finds, and the fence still
+wants its layer-1 record); the records only, as the fence has it (about 1 in 25); or drop the fast
+path and do only the pins and the self-test step.
+
+**Her ruling: "All documentation (Recommended)".**
+
+**What it changed.** Notes, to the gate, are Markdown under `docs/` or at the top level unless a
+tracked test file names the path outside a comment; the tests the fast path runs itself
+(`src/lib/utils/work-log.test.ts`) are the exception. The fast path is `npm run gate:notes`: the
+work log's size check, `format:check` (Prettier formats Markdown, so a note can fail it) and that
+one test. The fence's definition is unchanged: the two questions differ, what the gate can find
+versus what needs a review. Written into `scripts/change-scope.sh` and `.claude/rules/quality-gates.md`.
+
 ### 2026-12-05 · D-68 · M-4b goes through a fresh `/review`: its Prettier rewrap touches a gated cover file — ruled during M-4b
 
 **What contradicts what.** M-4b's brief said the item "stays ungated", because the package bump

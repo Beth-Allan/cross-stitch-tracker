@@ -1,1 +1,8 @@
-npm run gate
+# A branch whose every change is notes runs the fast path, exactly as CI does (D-58, D-69;
+# scripts/change-scope.sh). Anything else runs the whole gate.
+if bash scripts/change-scope.sh | grep -qx "code=false"; then
+  echo "Notes-only branch: the work log's size, formatting and the work-log test (CI runs the same)."
+  npm run gate:notes
+else
+  npm run gate
+fi

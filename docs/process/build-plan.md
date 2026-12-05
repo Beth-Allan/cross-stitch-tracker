@@ -1636,25 +1636,50 @@ the Dependabot half touches no review-gated path and merges on green; the two ha
   their owner (M-4 or W-5b) · protocol §1 and `docs/INTEGRATIONS.md` say what the file and the
   setting now do.
 
-### W-5b The notes-only fast path, pinned Actions, the self-test step — **stub; gated (`.github/workflows/`); `/review W-5b` follows; gate changes**
+### W-5b The notes-only fast path, pinned Actions, the self-test step — **gated (`.github/workflows/`, `.husky/`, `.claude/hooks/`, and since D-70 the scope scripts); `/review W-5b` follows; two gate changes and a list change**
 
-- **Objective (D-58 ② ③, D-62):** ② A notes-only change skips the 2.5-minute gate, locally and
-  in CI. Nine of the last twenty PRs were notes only. ③ Actions pinned to exact versions. ⑥
-  **CI runs the review fence's self-test as its own step** (`bash .claude/hooks/test-guards.sh`),
-  written in the gated workflow file, so dropping it needs a fresh `/review` and not just an edit
-  to `package.json`'s ungated `gate` line (D-62). Also owns the ledger's `ci.yml` `permissions:`
-  row (code scanning alert #1) and #68's two Action upgrades (W-5a).
-- **Traps to carry into the full brief:** ① The required check must still report on a notes-only
-  PR. Horse-database does it with a job that always runs and a condition on the heavy job,
-  because a path filter on the workflow leaves the check pending forever. Port its
-  `scripts/change-scope.sh` and its self-test; it fails safe to "run everything". ② The fast path
-  still runs W-2b's size check. ③ What counts as "notes only" is a gate decision: `.claude/` is
-  not notes. W-3's fence already defines the records it passes unreviewed (D-61); the fast path
-  should agree with it or say why not, and a doc a test reads as a fixture (the work-log parse
-  test reads the real work log) is not notes. ④ Nothing auto-merges; merging deploys. ⑤
-  Dependabot's github-actions updates (W-5a) must keep working on the pinned form.
-- **Gate changes:** two. The notes-only fast path (the gate no longer runs in full on every push)
-  and the self-test step in CI (D-62, ruled). Both named to Beth when the item opens.
+- **Objective (D-58 ② ③, D-62, D-69, D-70):** ② a notes-only change runs a six-second fast path
+  instead of the 2.5-minute gate, locally and in CI. ③ Actions pinned to exact versions. ⑥ **CI
+  runs the review fence's self-test as its own step**, in the gated workflow file, so dropping it
+  needs a fresh `/review` and not just an edit to `package.json`'s ungated `gate` line (D-62). Also
+  closes the ledger's `ci.yml` `permissions:` row (code scanning alert #1) and its stale CI
+  paragraphs in `docs/INTEGRATIONS.md` and `docs/STACK.md`, and takes the Action upgrades #68 and
+  then #174 offered (W-5a).
+- **Cited specs:** drift D-58, D-61, D-62, D-66, D-69, D-70 · horse-database's
+  `scripts/change-scope.sh`, its self-test and its `pre-push` (the port) · GitHub's "Secure use
+  reference" (pin to a full commit SHA; Dependabot updates the SHA and a same-line version comment)
+  and "Events that trigger workflows" (`pull_request` checks out the merge commit), read before use
+  (hard rule 8) · `.claude/rules/quality-gates.md`.
+- **Traps:** ① **The required check must still report on a notes-only PR**: a workflow-level
+  `paths:` filter leaves `build` pending forever. One job, whose steps take conditions, keeps the
+  check reporting on every PR. ② The fast path still runs W-2b's size check, and **`format:check`**
+  too: Prettier formats Markdown, so a note can fail it. ③ **Every one of the last 25 PRs touched the
+  work log, which `src/lib/utils/work-log.test.ts` reads**, so a rule that makes any doc a test
+  reads into code would leave no PR on the fast path; the fast path runs that test itself and its
+  docs stay notes (D-69). The fence's records (D-61) answer a different question and stay as they
+  are. ④ **A rename must count its old name**, or code moved into `docs/` would skip the gate:
+  `git diff --no-renames`. ⑤ **macOS's bash 3.2** treats an empty array as unbound under `set -u`,
+  and a search that dies with status 1 reads as "not named", the unsafe answer. ⑥ In CI the merge
+  commit's first parent is main (checked on #174's merge ref): `fetch-depth: 2`. ⑦ Nothing
+  auto-merges; merging deploys. ⑧ Pin a release at least seven days old, as Dependabot would
+  (D-67): `setup-node` v7.1.0, not v7.2.0 (three days old at build).
+- **Gate changes:** the fast path (D-58, ruled; its definition D-69), the self-test steps in CI
+  (D-62, ruled), and a new gate step `check:scope`, the fast path's self-test. The review-gated list
+  gains the two scope scripts (D-70). Named to Beth when the item opened.
+- **Done-when:** `scripts/change-scope.sh` prints `code=false` only for a change of notes, fails safe
+  to `code=true`, and `scripts/test-change-scope.sh` pins each rule (the work log, a journal file,
+  the build plan, top-level Markdown are notes; `.claude/`, the workflow, `.husky/`, the lockfile,
+  non-Markdown in `docs/`, a doc a test reads, code moved into `docs/`, an uncommitted code edit, an
+  unknown commit and an empty list are code) and that `gate:notes` runs exactly the tests the script
+  trusts · `npm run gate` runs it as `check:scope` · `.husky/pre-push` runs `gate:notes` for a
+  notes-only branch and `gate` otherwise · `ci.yml` has one job, `build`, with `permissions:
+contents: read`, both Actions pinned to a full commit SHA with a version comment, a scope step,
+  `gate:notes` for a notes-only PR, and for anything else the fence's and the fast path's
+  self-tests as steps of their own before `npm run gate` · both scope scripts are on the
+  review-gated list and the fence's self-test asserts it · on the PR, CI's `build` passes with the
+  full gate, and after merge code scanning alert #1 is closed and #174 is closed as superseded ·
+  `quality-gates.md`, `docs/INTEGRATIONS.md`, `docs/STACK.md` and the other docs that describe the
+  pre-push hook say what it now does · `npm run gate` is green.
 
 ### W-5c The test-removal check — **stub; gated (`.github/workflows/`); `/review W-5c` follows; gate change**
 

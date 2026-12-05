@@ -61,7 +61,7 @@ prisma generate → check:work-log → check:migrations → format:check → lin
 **`prisma generate` runs first, always** — without it `tsc` validates against a stale client after
 any schema change. Git hooks are live: **pre-commit** runs `lint-staged` (`prettier --write` on
 `*.{ts,tsx,js,mjs,json,css,md}`, then `eslint --fix` on `*.{ts,tsx}`); **pre-push** runs the full
-`npm run gate`. Mechanical detail, and what the gate does _not_ catch, are in
+`npm run gate`, or the notes-only fast path for a branch of notes. Mechanical detail, and what the gate does _not_ catch, are in
 `.claude/rules/quality-gates.md`.
 
 ## Conventions the rules already own

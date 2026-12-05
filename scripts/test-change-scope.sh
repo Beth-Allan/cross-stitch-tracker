@@ -1,0 +1,141 @@
+#!/usr/bin/env bash
+# Self-test for scripts/change-scope.sh, the script that decides whether a change is notes only
+# and may skip the full gate (item W-5b; Beth's rulings D-58, D-69, D-70). A wrong "notes only"
+# answer would let code skip the gate, locally and in CI, so every rule it makes is pinned here.
+# `npm run gate` runs this as `check:scope`, and CI runs it again as its own step:
+#   bash scripts/test-change-scope.sh
+# Ported from ffh-horse-database's scripts/test-change-scope.sh and rewritten for this repo's
+# definition of notes, its Vitest layout and the fast path's own tests.
+set -u
+cd "$(dirname "$0")/.." || exit 1
+ROOT="$(pwd)"
+PASS=0
+FAIL=0
+SCRATCH="$(mktemp -d)"
+trap 'rm -rf "$SCRATCH"' EXIT
+
+pass() { PASS=$((PASS + 1)); }
+fail() {
+  FAIL=$((FAIL + 1))
+  echo "FAIL: $1"
+}
+
+# expect <label> <files, \n-separated> <want> [folder] — classifies the list as given.
+expect() {
+  local label="$1" files="$2" want="$3" dir="${4:-$ROOT}" got
+  got=$(printf '%b' "$files" | (cd "$dir" && bash scripts/change-scope.sh --classify))
+  if [ "$got" = "$want" ]; then pass; else fail "$label — wanted '$want', got '$got'"; fi
+}
+
+# expect_run <label> <want> <folder> <args...> — runs the script with the given arguments.
+expect_run() {
+  local label="$1" want="$2" dir="$3" got
+  shift 3
+  got=$(cd "$dir" && bash scripts/change-scope.sh "$@" </dev/null)
+  if [ "$got" = "$want" ]; then pass; else fail "$label — wanted '$want', got '$got'"; fi
+}
+
+# ---- what counts as notes, against this repo's own tests (D-69) ---------------------------
+expect "the work log is notes: the one test that reads it runs in the fast path" \
+  'docs/process/work-log.md\n' "code=false"
+expect "a journal note is notes, though the work-log test names a journal file" \
+  'docs/process/work-log/journal/2026-12.md\n' "code=false"
+expect "the drift file, the ledger and the archive are notes" \
+  'docs/process/work-log/drift.md\ndocs/process/maintenance-ledger.md\ndocs/archive/old.md\n' "code=false"
+expect "the build plan and the protocol are notes for the gate (D-69), though not for the fence" \
+  'docs/process/build-plan.md\ndocs/process/session-protocol.md\n' "code=false"
+expect "domain, design and codebase docs are notes" \
+  'docs/domain/threads.md\ndocs/design/DESIGN-REFERENCE.md\ndocs/TESTING.md\n' "code=false"
+expect "top-level Markdown is notes" 'CLAUDE.md\nWORKFLOW-REFERENCE.md\n' "code=false"
+expect "a code file beside notes is code" 'docs/process/work-log.md\nsrc/app/page.tsx\n' "code=true"
+expect "Markdown under .claude/ is code: it steers every session" '.claude/skills/review/SKILL.md\n' "code=true"
+expect "nested Markdown outside docs/ is code" 'scripts/README.md\n' "code=true"
+expect "a file in docs/ that is not Markdown is code" 'docs/archive/planning/config.json\n' "code=true"
+expect "the CI workflow is code" '.github/workflows/ci.yml\n' "code=true"
+expect "the git hooks are code" '.husky/pre-push\n' "code=true"
+expect "the lockfile is code" 'package-lock.json\n' "code=true"
+expect "this script is code" 'scripts/change-scope.sh\n' "code=true"
+expect "an empty list runs everything" '' "code=true"
+
+# ---- a doc a test reads, in a throwaway repo whose tests are the case's own ---------------
+repo="$SCRATCH/repo"
+mkdir -p "$repo/scripts" "$repo/docs" "$repo/src/lib/utils" "$repo/src/app"
+cp scripts/change-scope.sh "$repo/scripts/"
+git -C "$repo" init -qb main
+commit() {
+  git -C "$repo" add -A
+  git -C "$repo" -c user.email=t@t -c user.name=t commit -qm "$1"
+  git -C "$repo" rev-parse HEAD
+}
+echo "# fixture" >"$repo/docs/fixture.md"
+echo "# commented" >"$repo/docs/commented.md"
+echo "# fast" >"$repo/docs/fast.md"
+echo "export const page = 1;" >"$repo/src/app/page.ts"
+cat >"$repo/src/app/reads.test.ts" <<'EOF'
+// docs/commented.md is only mentioned in this comment
+const text = readFileSync("../../docs/fixture.md", "utf8");
+EOF
+echo 'const live = readFileSync("docs/fast.md", "utf8");' >"$repo/src/lib/utils/work-log.test.ts"
+base=$(commit "first")
+
+expect "a doc a test reads is code" 'docs/fixture.md\n' "code=true" "$repo"
+expect "a doc named only in a test's comment stays notes" 'docs/commented.md\n' "code=false" "$repo"
+expect "a doc named only by a test the fast path runs stays notes" 'docs/fast.md\n' "code=false" "$repo"
+git -C "$repo" rm -q --cached src/app/reads.test.ts
+expect "an untracked test file is not read (the search is over tracked files)" 'docs/fixture.md\n' "code=false" "$repo"
+git -C "$repo" add src/app/reads.test.ts
+
+# ---- --range: the files a CI merge commit changes -----------------------------------------
+echo "more" >>"$repo/docs/commented.md"
+notes=$(commit "notes only")
+expect_run "--range: a notes-only commit is notes" "code=false" "$repo" --range "$base" "$notes"
+echo "export const page = 2;" >>"$repo/src/app/page.ts"
+code=$(commit "code")
+expect_run "--range: a code commit is code" "code=true" "$repo" --range "$notes" "$code"
+git -C "$repo" mv src/app/page.ts docs/page.md
+moved=$(commit "code moved into docs")
+expect_run "--range: code moved into docs/ is code (the old name counts)" "code=true" "$repo" --range "$code" "$moved"
+expect_run "--range: a commit git cannot find runs everything" "code=true" "$repo" --range "$base" deadbeef
+expect_run "--range: a missing argument runs everything" "code=true" "$repo" --range "$base"
+expect_run "an unknown argument runs everything" "code=true" "$repo" --everything
+
+# ---- no arguments: the branch against origin/main, plus what is not committed yet ---------
+expect_run "local: with no origin/main to compare, everything runs" "code=true" "$repo"
+git -C "$repo" update-ref refs/remotes/origin/main "$moved"
+echo "a note" >>"$repo/docs/commented.md"
+commit "a notes-only branch" >/dev/null
+expect_run "local: a notes-only branch is notes" "code=false" "$repo"
+echo "export const extra = 1;" >"$repo/src/app/extra.ts"
+expect_run "local: an untracked code file on a notes-only branch is code" "code=true" "$repo"
+rm "$repo/src/app/extra.ts"
+echo "// edit" >>"$repo/src/app/reads.test.ts"
+expect_run "local: an uncommitted code edit on a notes-only branch is code" "code=true" "$repo"
+git -C "$repo" checkout -q -- src/app/reads.test.ts
+expect_run "local: back to notes once the edit is gone" "code=false" "$repo"
+mkdir -p "$SCRATCH/plain/scripts"
+cp scripts/change-scope.sh "$SCRATCH/plain/scripts/"
+expect_run "outside a git repository, everything runs" "code=true" "$SCRATCH/plain"
+expect "outside a git repository, a doc cannot be checked against the tests, so it is code" \
+  'docs/fixture.md\n' "code=true" "$SCRATCH/plain"
+
+# ---- the wiring: the gate runs this self-test, and the fast path runs the tests it trusts --
+if grep -q '"gate": "[^"]*npm run check:scope' package.json &&
+  grep -q '"check:scope": "bash scripts/test-change-scope.sh"' package.json; then
+  pass
+else
+  fail "wiring: npm run gate runs this self-test as check:scope"
+fi
+fast=$(sed -n 's/^FAST_TESTS="\(.*\)"$/\1/p' scripts/change-scope.sh)
+if [ -n "$fast" ] && grep -q "\"gate:notes\": \"[^\"]*vitest run $fast\"" package.json; then
+  pass
+else
+  fail "wiring: npm run gate:notes runs exactly the tests FAST_TESTS names ('$fast')"
+fi
+for t in $fast; do
+  if [ -f "$t" ]; then pass; else fail "wiring: the fast-path test $t exists"; fi
+done
+
+echo "----------------------------------------"
+echo "change-scope self-test: $PASS passed, $FAIL failed"
+[ "$FAIL" -eq 0 ] || exit 1
+exit 0
