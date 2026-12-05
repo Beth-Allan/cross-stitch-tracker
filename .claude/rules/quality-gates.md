@@ -6,7 +6,7 @@
 ## `npm run gate` — exactly what CI runs
 
 ```
-prisma generate → check:work-log → check:migrations → format:check → lint → tsc --noEmit → test → build
+prisma generate → check:work-log → check:guards → check:migrations → format:check → lint → tsc --noEmit → test → build
 ```
 
 ~2.5 min end to end; the test suite itself is ~16s. **`prisma generate` runs first, always**
@@ -34,6 +34,16 @@ log files' sizes are printed by the start-of-session brief, with a mark past a t
 
 The parse the brief relies on is tested in `src/lib/utils/work-log.test.ts`, including against the
 real work log, so a change to the Up-next queue's shape fails the `test` step.
+
+## What `check:guards` enforces
+
+**The guard hook and the review fence behave as protocol §1 and §5 say** (item W-3, Beth's rulings
+D-55 ③ and D-57). `.claude/hooks/test-guards.sh` feeds `guard-git.sh` the payloads a real Bash call
+carries, with GitHub's answers stubbed, and asserts every refusal and every pass: the bypass and
+force-push forms, prose that merely names them, each class of PR the merge guard sorts, the note of
+who opened a PR, and the hook's wiring in `.claude/settings.json`. Anything that changes a guard
+changes this file in the same PR. It needs `bash`, `git` and `/usr/bin/python3`, all present on
+CI's image.
 
 ## What `check:migrations` enforces
 

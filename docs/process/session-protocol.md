@@ -48,12 +48,15 @@ communication contract and §9's session-wide rules.
   gate — see CLAUDE.md "Quality gates"; ~2.5 min, test suite itself is ~16s). A failing hook is
   a problem to fix, never to bypass — `--no-verify` and force-pushes are forbidden, always.
 - **Guard hook is live** (`.claude/hooks/guard-git.sh`, wired as a PreToolUse fence in
-  `.claude/settings.json`): refuses `--no-verify`, force-pushes, any push targeting or from
-  main, and `gh pr merge --admin`. Branch protection on main requires PR + green CI, enforced
-  for admins too. That is the only mechanical fence (Beth's ruling D-03) — review-gating (§5)
-  is enforced by convention, its path list already materialized in
-  `.claude/hooks/review-gated-paths.txt` so wiring a `guard-merge` later is pure mechanics
-  (maintenance-ledger row). A guard firing is the process working; work with it, never around it.
+  `.claude/settings.json`): refuses `--no-verify`, force-pushes (a `+ref` included), any push
+  targeting or from main (a `git -C <dir> push` included), and `gh pr merge --admin`. It reads
+  the commands a call actually runs (`shell_commands.py`, ported from horse-database), so a
+  commit message or a note that merely names a flag passes. Branch protection on main requires
+  PR + green CI, enforced for admins too. **The same hook carries the review fence** (§5): it
+  notes which session runs each `gh pr create`, and refuses a `gh pr merge` that §5's records do
+  not allow. D-03 ("no `guard-merge`", August) is **superseded by D-55 ③ and D-57**. Its
+  self-test is `npm run check:guards`, inside the gate. A guard firing is the process working;
+  work with it, never around it.
 - **Merges:** squash-merge via PR (`GH_TOKEN=$(gh auth token --user adolwyn) gh pr merge <n>
 --squash --delete-branch`). PR title = the future squash commit: a plain imperative summary,
   prefixed with the item id when the work is a build-plan item. Nothing merges red.
@@ -167,7 +170,8 @@ _(Created at overhaul step 2, 2026-08-16; reshaped at W-2a, 2026-12-04.)_
 ## 5. Review policy — four layers + sensitive cores
 
 Merge deploys production, so review happens before merge, in layers (Beth's rulings D-11, D-13,
-D-03). Every layer consults `docs/process/security-checklist.md` — security review happens
+and D-55 ③ with D-57, which superseded D-03 and built the review fence below). Every layer
+consults `docs/process/security-checklist.md` — security review happens
 because the process consults that file, never because Beth remembers to ask.
 
 **Layer 1 — every PR: delegated auto-review.** Before any merge, an independent pass reviews
@@ -184,7 +188,12 @@ session lean (§9):
 Each finding is checked against the code before acting on it, then **fixed, ledgered, or
 dismissed with one line saying why it is not real** — the bug hunt at `high` errs toward
 surfacing, so false alarms are expected and are never "fixed" for the sake of it. All of it goes
-on the record in the PR as "Layer-1 review — `/code-review high` + checklist pass".
+on the record in the PR under a line reading exactly
+
+    Layer-1 review — `/code-review high` + checklist pass
+
+as a heading of its own or a plain line, in the description or a comment. **That line is the
+layer-1 record the review fence looks for**; quoted inside a sentence it does not count.
 
 **Layer 2 — UI-touching PRs: preview before merge.** Beth gets the Vercel preview link with a
 plain-language note of what to look at; her word ships it. This is the walkthrough analogue at
@@ -192,41 +201,46 @@ PR grain (stage-level `/walkthrough` still happens at seals, §8) and the safety
 since merge deploys production instantly.
 
 **Layer 3 — review-gated cores: fresh `/review` session, Fable lane, never the builder.**
-The cores:
+The cores are every path in **`.claude/hooks/review-gated-paths.txt` — the one list**, whose
+comments give each family's reason and ruling (schema and migrations with the deploy step that
+applies them, the catalogue loader, auth and rate limiting, the calculators, the stats cache
+layer, the R2 storage family, and since D-57 the fence's own files: `.claude/hooks/`,
+`.claude/settings.json`, `.github/workflows/`, `.husky/`). It is not restated here, because two of
+its four copies had already fallen behind. Changing it is a gate-config change (drift, Beth's
+ruling on the record). One link is gated by convention rather than path: the `build:deploy` line
+of `package.json` (D-38), reviewed as if gated whenever a diff touches it.
 
-- `prisma/schema.prisma` + `prisma/migrations/`, and the deploy step that applies them —
-  `vercel.json`, `prisma.config.ts`, `prisma/migrate-deploy.ts`,
-  `src/lib/utils/migration-baseline.ts`, plus the `build:deploy` line of `package.json` — since a wrong line there can record a migration as
-  applied on production without running it (Beth's ruling **D-38**, 2026-10-25; item R-2)
-- `prisma/catalogues/**` — the catalogue loader the deploy step runs after `migrate deploy`, which
-  inserts shipped catalogue rows into every environment's database on every build (Beth's ruling
-  **D-52**, 2026-12-03; item C-1). The data it reads, `prisma/fixtures/`, is **not** gated
-- `proxy.ts`, `src/lib/auth.ts`, `src/lib/auth-guard.ts`, `src/lib/rate-limit.ts`,
-  `src/lib/validations/auth.ts`, `src/app/(auth)/**`, `src/app/api/auth/**` — auth, session,
-  rate limiting. `proxy.ts` carries the matcher that decides which routes are gated **at all**,
-  so a one-line edit there can silently unprotect the app; `validations/auth.ts` carries
-  `loginSchema`, which since P1 is parsed inside `authorizeCredentials` and so holds the cap
-  that bounds the rate-limiter key (Beth's ruling, 2026-08-17)
-- `src/lib/utils/skein-calculator.ts`, `src/lib/utils/fabric-calculator.ts` — the math
-- `src/lib/queries/stats/**` — the `unstable_cache` + `revalidateTag("stats")` trap (history: 999.41, 999.42)
-- `src/lib/actions/upload-actions.ts`, `src/lib/actions/chart-file-actions.ts`,
-  `src/lib/actions/cover-*.ts`, `src/lib/r2.ts` — the R2 storage family: uploads (orphan-leak
-  history), the cover pipeline and its backfill, and the client module they all call. Gated as a
-  **family**, not one filename at a time (Beth's ruling **D-22**, 2026-08-21) — P16 added two
-  siblings that arrived ungated, which is the staleness the path file's own header warns about
+**The review fence** (item W-3; D-55 ③, D-57). `guard-git.sh` hands every `gh pr merge` to
+`merge_guard.py`, which asks GitHub for the PR's changed files and records:
 
-Mapped to regexes in `.claude/hooks/review-gated-paths.txt` — keep the two in step; changing
-either is a gate-config change (drift, Beth's ruling on the record). No `guard-merge` enforces
-this today (D-03): convention only, which is exactly why it is hard rule 3 and lives in the
-always-loaded tier.
+- **Sensitive** (any file, or a renamed file's old name, is on the list): refused when this
+  session opened the PR, and refused while no PR comment carries the layer-3 record.
+- **Notes only** (every file is Markdown under `docs/`, Beth's ruling D-61): passes.
+- **Other code:** refused while neither the description nor a comment carries the layer-1 record.
+- **GitHub cannot say what changed:** refused. The fence never guesses.
+
+"This session opened the PR" is the test, not "this session committed to the branch", so a
+reviewer may land a trivial fix and still merge. The note of who opened what is local state in
+`.claude/run/pr-openers.tsv` (git-ignored): a PR opened on another machine, or before W-3, has
+none, and the layer-3 record alone decides. There is no pass file and nothing for Beth to type.
+**What the fence cannot do:** builder and reviewer share one GitHub account, and a record is a
+comment any session can write. The fence makes a review impossible to forget, not impossible to
+fake; a session that writes a record for work nobody reviewed has broken hard rule 3 in plain
+sight. Dependabot's PRs carry no layer-1 record until the session that reviews them adds one, and
+the fence refusing them until then is it working.
 
 **`/review` flow:** fresh session, **Fable lane**, never the session that built the item. Read
 the item's brief, the PR diff, and the cited docs. Check out the branch; run `npm run gate`.
 Checklist: ① done-when literally verified ② conventions spot-check on the diff ③ schema change
 matches `prisma/schema.prisma` intent and the migration is in the PR ④ tests honest and
 sufficient (§3) ⑤ domain facts trace to their source (§7) ⑥ `security-checklist.md` pass over
-the diff ⑦ work log/docs current. **Pass:** squash-merge, status `reviewed`, one-line REVIEW
-note in the journal (§4). **Findings:** PR comments + a REVIEW block in the PR, pointed to by a
+the diff ⑦ work log/docs current. **Pass:** post the layer-3 record as a PR comment whose line
+reads exactly
+
+    Layer-3 review — passed in a fresh `/review` session
+
+then squash-merge, status `reviewed`, one-line REVIEW note in the journal (§4). The comment goes
+on only after the review has passed, and never from the session that built the item. **Findings:** PR comments + a REVIEW block in the PR, pointed to by a
 dated journal line; fixes land on the same branch
 (trivial ones the reviewer may fix); re-review the delta only.
 

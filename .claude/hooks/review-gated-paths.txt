@@ -1,10 +1,14 @@
 # Review-gated cores (session-protocol §5) — the sensitive paths that merge only
 # from a fresh /review session, never by their builder (CLAUDE.md hard rule 3).
-# One POSIX extended regex per line, matched against a PR's changed file paths.
-# No guard-merge hook reads this file yet (Beth's ruling D-03) — enforcement is
-# by convention; a maintenance-ledger row tracks the optional wiring. Keep this
-# list in step with session-protocol §5; changing either is a gate-config
-# change (drift, Beth's ruling on the record).
+# One POSIX extended regex per line, matched against a PR's changed file paths,
+# and the old name of a renamed file. THIS FILE IS THE ONE LIST: the protocol,
+# CLAUDE.md and the /review door point here instead of restating it.
+# The review fence reads it (item W-3): guard-git.sh hands every `gh pr merge`
+# to merge_guard.py, which refuses a PR touching any path here when the session
+# that opened it tries the merge, or while no comment carries the layer-3
+# record. That fence is Beth's rulings D-55 ③ and D-57, which SUPERSEDE D-03
+# ("no guard-merge", August 2026). Changing this list is a gate-config change
+# (drift, Beth's ruling on the record).
 # Lesson inherited from horse-db (its drifts D21/D26/D48): gate growing
 # families by directory, not filename — a per-filename line goes stale the day
 # a sibling is added.
@@ -67,6 +71,14 @@
 ^src/lib/actions/chart-file-actions\.ts$
 ^src/lib/actions/cover-[a-z-]+\.ts$
 ^src/lib/r2\.ts$
+
+# The fence's own files (Beth's ruling D-57, 2026-12-04): the hooks and this
+# list, the settings file that wires them, the CI workflow that runs the gate,
+# and the git hooks. A routine PR could otherwise weaken the fence itself.
+^\.claude/hooks/
+^\.claude/settings\.json$
+^\.github/workflows/
+^\.husky/
 
 # RULED by Beth (2026-08-17, /cleanup; drift.md Ruled): the revalidateTag("stats")
 # caller files (chart-actions.ts, supply-actions.ts, session-actions.ts) are NOT

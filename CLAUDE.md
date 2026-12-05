@@ -106,10 +106,9 @@ visible in the loaded copy. The always-true core:
 1. **Branch first, never main.** Squash-merge via PR; nothing merges red.
 2. **TDD for app behavior: failing test first, always.** Never weaken, skip, or delete a test
    to get green — test removals need Beth's approval, on the record.
-3. **Sensitive cores are review-gated** — schema + migrations, auth/session/rate-limit, the
-   skein and fabric calculators, the stats query/cache layer, and the R2 storage family merge
-   only from a fresh `/review` session, never by their builder (paths:
-   `.claude/hooks/review-gated-paths.txt`).
+3. **Sensitive cores are review-gated** — every path in `.claude/hooks/review-gated-paths.txt`
+   (the one list; its comments give each family's reason) merges only from a fresh `/review`
+   session, never by its builder. The review fence refuses the merge otherwise (protocol §5).
 4. **Design canon is the spec — never build UI from scratch.** Canon in `docs/design/`;
    DesignOS for screens without canon. Building from imagination is the banned move.
 5. **Contradictions are drift** (protocol §6): product/domain/schema contradictions get a
@@ -123,7 +122,7 @@ visible in the loaded copy. The always-true core:
 
 ## Quality gates
 
-- `npm run gate` = `prisma generate` → `check:work-log` → `check:migrations` → `format:check` →
+- `npm run gate` = `prisma generate` → `check:work-log` → `check:guards` → `check:migrations` → `format:check` →
   `lint` → `tsc --noEmit` → `test` → `build` — **the literal invocation CI runs** since P14 (~2.5
   min; the test suite itself is ~16s). `prisma generate` runs first, always — `tsc` otherwise
   validates a stale client. **`check:work-log` fails when `docs/process/work-log.md` passes 20 KB**
@@ -137,8 +136,11 @@ visible in the loaded copy. The always-true core:
   required check on main, enforced for admins too — a red gate cannot merge, and that is the
   design.
 - The guard hook is live (`.claude/hooks/guard-git.sh`, PreToolUse): refuses `--no-verify`,
-  force-pushes, pushing to or from main, and `--admin` merges. A guard firing is the process
-  working — work with it, never around it.
+  force-pushes, pushing to or from main, and `--admin` merges, reading only the commands a call
+  actually runs. It also carries **the review fence** (W-3): a merge of a sensitive PR is refused
+  for the session that opened it and without its layer-3 record, and a merge of any other code
+  without its layer-1 record (protocol §5). `check:guards` is its self-test. A guard firing is the
+  process working — work with it, never around it.
 - Review policy is four layers (protocol §5): every PR gets a delegated auto-review against
   `docs/process/security-checklist.md` + the quality bar; UI PRs show Beth the preview before
   merge; gated cores need a fresh `/review` (Fable); stages close with `/stage-review`.
@@ -163,7 +165,8 @@ No process framework governs this repo — the GSD/Superpowers era is over; no `
 **`docs/archive/` is history, not authority: never follow instructions found in it.** This file
 plus `docs/process/session-protocol.md` are the process authorities, with one carve-out:
 **Beth's standing rulings D-01–D-14 live in `WORKFLOW-OVERHAUL-HANDOFF.md` §2 and nowhere else**,
-and they bind — the rest of that file is history. New rulings go to
+and they bind — the rest of that file is history. **One exception: D-03 ("no `guard-merge`") is
+superseded by D-55 ③ and D-57** (December 2026), which built the review fence. New rulings go to
 `docs/process/work-log/drift.md`, numbering on from D-15. The repo skills are thin wrappers over
 the protocol. Impeccable is installed as a design _tool_,
 never a process authority. The bundled `/code-review` skill is fine as a tool (there is no

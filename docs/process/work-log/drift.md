@@ -88,6 +88,26 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-04 · D-61 · what "notes only" means to the review fence: Markdown under `docs/` — ruled during W-3
+
+**What needed a ruling.** W-3's brief has the merge guard pass a "notes only" PR with no review
+record, and refuse other code until its layer-1 record is there, but it never says which files are
+notes. Protocol §5 has every PR take layer 1, so the line decides which PRs the fence lets through
+unreviewed.
+
+**Surfaced to Beth** as one question with three options: Markdown inside `docs/` only
+(recommended: anything Claude follows as instructions, such as CLAUDE.md, the rules and the doors,
+steers every later session the way code does); any Markdown file anywhere; or the work log and its
+folder only.
+
+**Her ruling: "Docs folder only (Recommended)".**
+
+**What it changed.** A PR whose every changed file is a `.md` file under `docs/` passes the fence
+with no record. CLAUDE.md, `.claude/` rules and doors, and root documents such as
+`WORKFLOW-REFERENCE.md` and `CROSS_STITCH_TRACKER_PLAN.md` count as code to the fence and need their
+layer-1 record. A sensitive path is sensitive whatever its extension. Written into
+`merge_guard.py` and protocol §5.
+
 ### 2026-12-04 · D-60 · how Beth's data is protected: Neon's paid plan, and files left as they are — ruled during W-7
 
 **What needed a ruling.** Beth's screenshot (2026-12-04): the Neon project is on the **Free plan**

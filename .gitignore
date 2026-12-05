@@ -179,3 +179,6 @@ src/generated/
 
 # Impeccable critique reports
 .impeccable/
+
+# The review fence's local state (item W-3): which session opened which PR. Never committed.
+.claude/run/
