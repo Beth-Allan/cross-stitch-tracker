@@ -50,8 +50,12 @@ their own passwords. Check first that Launch offers it and what a reset does to 
 reset `preview` and give the new key to `.env.preview-db.local` and Vercel's Preview variables ·
 ② give the app its own role on production, used only in Vercel's Production variables, with
 `preview` keeping a role production does not use. Check what a reset copies · ③ accept it: the key
-lives only on Beth's machine and Claude's `.env` reads are refused (W-1). **Until ruled:** no
-session points the key at production's endpoint. The drill's script refuses `ep-hidden-star…`.
+lives on Beth's machine **and in Vercel's Preview variables**, which every pull request's preview build
+and runtime can read, Dependabot's included, with their third-party install scripts; Claude's
+`.env` reads are refused (W-1). **Why it should not wait long:** if the password is production's,
+code in any PR branch can reach the live database, not only this laptop. **Until ruled:** no
+session points the key at production's endpoint. A drill script must refuse it, and write and
+show that refusal each time (`docs/INTEGRATIONS.md`, the restore drill, step 4).
 
 ### 2026-11-01 · the COUNT box on a project's Supplies tab moves the figures but saves nothing — raised by `/broken fabric link keeps old figures`; parked for `/cleanup`
 
@@ -90,8 +94,8 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 with a **History window of 6 hours**, already the slider's maximum ("Need a larger restore window?
 Upgrade your account to get up to 30 days"). Since R-2 every merge migrates production with nobody
 in between, and nothing else kept a copy, so damage noticed after six hours was unrecoverable. The
-database is about 10 MB (read on the `preview` copy). Chart files and covers (209 `ChartFile` rows,
-132 covers on the copy) live in R2, which Cloudflare states is built for eleven nines of durability
+database is about 10 MB (read on the `preview` copy). Chart files and covers (209 `ChartFile` rows
+and 132 covers on the copy before the drill reset it, 285 and 171 after) live in R2, which Cloudflare states is built for eleven nines of durability
 and also states "does not prevent intentional or accidental deletion"; P8 made deleting a chart
 remove its objects on purpose, and no Neon restore brings an object back. R2 shows no versioning;
 its bucket locks would refuse the app's own deletes.

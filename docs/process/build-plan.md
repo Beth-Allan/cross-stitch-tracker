@@ -2020,7 +2020,9 @@ was never queued and went seven weeks overdue. Each run is one item here, number
   and the reset, so a small difference in the tables Beth used that day is expected. Name each
   one, and check it against what she did; do not wave it through. ③ **Multi-step restore only**,
   with a screenshot of each box before Beth confirms. Never One-step on `production`, and never
-  "Migrate connections and settings". ④ Ask Beth for the Neon plan, History window and schedule
+  "Migrate connections and settings". The counting script must refuse production's endpoint and
+  start only from the `preview` endpoint; W-7's lived in the scratchpad, so write it again and show
+  the refusal. ④ Ask Beth for the Neon plan, History window and schedule
   again, and record any change in `docs/INTEGRATIONS.md`. ⑤ Pick three charts that each have a
   file, a cover and some threads, so the spot check reads more than names.
 - **Done-when:** the snapshot count and age range are recorded · the diff of every table between
