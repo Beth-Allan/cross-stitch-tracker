@@ -318,7 +318,7 @@ false`. Claude Docs, `docs`, `pdf`, `deep-research`, `skill-creator` and the bro
 
 **Standing recurrence — the restore drill (quarterly; first run W-7, 2026-12-04; next due 2027-03-04 as M-D1).** It sits at the bottom of the queue because rows run in order, and **a date-driven row sinks**: M-4 went overdue that way. So every `/cleanup`, and every `/progress` from February 2027, names M-D1's date and moves the row up if the date is within a month. Its brief briefs and queues M-D2.
 
-**Standing recurrence — dependency maintenance (~monthly; last run M-1, 2026-10-24; next due 2026-11-24 as M-4).** `npm audit` plus a
+**Standing recurrence — dependency maintenance (~monthly; last run M-4, 2026-12-05; next due 2026-12-24 as M-5).** `npm audit` plus a
 dependency review, in **its own session, never as a side effect of other work** (protocol §9).
 **P10 did not consume this row** — it was the audit's urgent one-off patch pass, which left the
 graph at zero advisories on 2026-08-17; the recurrence exists to keep it there.
@@ -330,4 +330,4 @@ own items: **M-2** (Zod 3→4, the one production advisory, reachable only after
 (Vitest 3→4, dev-only); M-2 cleared the zod advisory on 2026-10-25 and merged at `/review M-2` (PR #138). The ledger rows for pinned deps and the `deepmerge-ts` override closed. One
 hold-back opened: the lint config stays a minor behind `next`. **Every run checks the open
 dependency ledger rows**, and writes its own brief `M-<n>` in `build-plan.md` Stage M when it is
-queued, so the recurrence never again waits for a `/cleanup` to brief it.
+queued, so the recurrence never again waits for a `/cleanup` to brief it. **M-4 (2026-12-05)**, eleven days late, found 23 advisories: seven moderate in Next.js on the live site, cleared by 16.4.6, and the rest in build and test tools. Ten remain, none on the live site: M-3's Vitest family and the Prisma CLI's exact-pinned `effect`. Dependabot's first monthly batch was more than one session could check, so Beth split the 15 in-major updates off as **M-4b**. **From M-5, each run also lists every major the project is behind on** and whether it is possible yet, because a closed Dependabot major goes silent (Beth's question at M-4).
