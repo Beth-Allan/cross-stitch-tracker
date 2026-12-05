@@ -17,6 +17,3 @@ Anything she does not like is routed, not argued — a defect goes to `/broken`,
 `/tweak`, a spec gap to a drift row. **A stage does not seal on a "sort of".**
 
 This file is deliberately thin. It contains no process detail, and the protocol always wins.
-
-Session end (protocol §1): update the Up-next queue at the top of `docs/process/work-log.md`,
-then close by telling Beth the queue's new top row — the literal thing she types next.

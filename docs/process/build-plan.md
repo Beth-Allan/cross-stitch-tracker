@@ -1196,7 +1196,7 @@ Beth adopted it as D-55, and at the independent review ruled **D-56** (every ite
 before any more app work), **D-57** (the review fence's shape), **D-58** (the shorter list of
 checks) and **D-59** (lanes by project default; the look-back inside `/cleanup`).
 
-**Order:** W-1 · W-7 · W-2a · W-2b · W-3 · W-4a · W-4b · W-5 · W-6 · A-2. W-7 keeps the number the
+**Order:** W-1 · W-7 · W-2a · W-2b · W-3 · W-4a · W-4b · W-4c (split from W-4a, D-63) · W-5 · W-6 · A-2. W-7 keeps the number the
 review gave it and runs second, because it is the only item where a mistake loses Beth's data.
 
 **Three rules for every item in this stage:**
@@ -1347,7 +1347,7 @@ PR`); the story lives in the PR. A record that used to need its own notes-only P
   thing to port) and `scripts/check-conventions.sh` check 8 · Claude Code's hooks page for
   `SessionStart` (its matchers, its 10,000-character cap, and "only `SessionStart` hooks can
   receive a `model` field, and Claude Code doesn't always include it") · protocol §1 ·
-  `.claude/rules/quality-gates.md` and CLAUDE.md "Quality gates" (one invocation for CI and
+  `.claude/rules/quality-gates.md` (one invocation for CI and
   pre-push, by design since P14).
 - **Traps:** ① **The brief must never slow or stop a session.** Every network call has a short
   limit, the script always exits 0, and when GitHub does not answer it says so in one line. ②
@@ -1430,15 +1430,15 @@ PR`); the story lives in the PR. A record that used to need its own notes-only P
   the four new paths are on it · protocol §1 and §5 and the `/review` door describe the fence, its
   limit, and D-03's reversal, and `/review` posts its marker on a pass · the item sits at `built, awaiting review`.
 
-### W-4a One home per rule: CLAUDE.md, the rules, the doors — **stub; Lane: Fable; ungated; Beth's word on anything removed**
+### W-4a One home per rule: CLAUDE.md, the rules, the doors — **Lane: Fable; ungated; Beth's word on anything removed**
 
 - **Objective:** each rule is written once, plainly, with its reason and its scope, and the copies
   become pointers. "Update the queue before you finish" is written in fifteen places today. Also
   lands here: the layer-1 checklist reviewer as a file with its model fixed (Opus 5.5, high
   effort, read-only), keeping D-27's two passes (D-57); the look-back as a step of `/cleanup`,
   with "one proposed change must be a removal" (D-59); a fixed shape for the preview note Beth
-  gets (where to click, what to look for, a check at phone width in Safari); the borrowed ideas
-  from the review report §5; and the three official Prisma skills, read before they are installed.
+  gets (where to click, what to look for, a check at phone width in Safari). **The borrowed ideas
+  from the review report §5 and the three official Prisma skills left for W-4c (D-63).**
 - **Traps to carry into the full brief:** ① **A restyle can quietly change a ruling.** Before and
   after, list every `D-` number and every hard rule each file cites; anything missing afterwards
   is restored or listed for Beth as a removal. ② Write for the model that reads it. Anthropic's
@@ -1448,9 +1448,20 @@ PR`); the story lives in the PR. A record that used to need its own notes-only P
   is less repetition, not fewer lines. ④ `WORKFLOW-REFERENCE.md` stays in step with every door.
   ⑤ The Prisma skills and every borrowed idea were not checked by the independent review. Read
   each source first. ⑥ No new door (D-59).
-- **Done-when (to be made literal when briefed):** the ruling-citation proof passes · no rule is
-  stated in more than one always-loaded place · the reviewer file exists and layer 1 uses it ·
-  `/cleanup` carries the look-back.
+- **Done-when (made literal with Beth as the session opened, D-63):** ① every `D-` number and
+  hard rule that each of the 25 files cited before (CLAUDE.md, `WORKFLOW-REFERENCE.md`, the twelve
+  rule files, the eleven doors; Beth was told 26, a miscount: the twelfth skill folder is the
+  sketch-findings reference, not a door) is cited after, or is on a plain list Beth has said yes to before
+  the merge; both lists are in the PR · ② no rule is stated in more than one of the five
+  always-loaded files (CLAUDE.md and the four rule files with no `paths:`); the session-end rule
+  goes from 12 copies in these files to 1; copies that disagree are made to match the rule in
+  force; always-loaded bytes are reported before (28,672) and after · ③
+  `.claude/agents/checklist-reviewer.md` exists with Opus 5.5, high effort and read-only tools;
+  layer 1 stays two passes (D-27) and this PR's own second pass is run by it · ④ `/cleanup`
+  carries the look-back: at most three proposed changes, at least one a removal; no new door;
+  Beth's card says so · ⑤ the preview note has one fixed shape: where to click, what to look for,
+  the phone-width check in Safari · ⑥ the card matches every door, `npm run gate` is green, and
+  W-4c is briefed and queued.
 
 ### W-4b One home per rule: the protocol — **stub; Lane: Fable; ungated; Beth's word on anything removed**
 
@@ -1458,6 +1469,35 @@ PR`); the story lives in the PR. A record that used to need its own notes-only P
   after W-2 and W-3 have changed the sections they own, so it is rewritten once.
 - **Traps to carry into the full brief:** W-4a's ①, ② and ④, and: every section number other
   files cite (§1, §2, §5, §8, §9) still resolves, or every citation is updated in the same PR.
+  **Left by W-4a:** the citation check it used is in its PR description (a short Python script;
+  mind that `sort -u` in a UTF-8 locale folds "D-55 ②" and "D-55 ③" into one) · CLAUDE.md's
+  "Session discipline" is now the one home of the session-end rule and the doors no longer repeat
+  it, so §1's and §4's copies become pointers · the W-1 note in `notes.md` ("W-1's switches") is
+  still unconsumed: the switches CLAUDE.md does not carry (the local-only connector and skill
+  switches, Impeccable's quiet setting, GitHub's scanning) need their protocol home here.
+  **Beth's ruling D-64 lands here:** reword §2 step 3's size check, and `/plan-feature`'s "one
+  item per session is the unit", to ask for the smallest piece that can still be finished, checked
+  and merged by itself, recommending a split when a brief holds separable jobs. A rewording of
+  the existing check, not a new rule; it is an addition Beth has ruled, so it is named as one in
+  that PR's citation check.
+
+### W-4c The Prisma skills and the borrowed ideas — **stub; Lane: Fable; ungated; split from W-4a (D-63)**
+
+- **Objective (D-55 ⑤):** the three official Prisma skills (`prisma-client-api`,
+  `prisma-upgrade-v7`, `prisma-postgres`) are read at their source and then installed or declined;
+  and each idea the review report §5 marks "borrow" is read at its source and either written into
+  the one home its rule already has, or declined with a line saying why. Beth sees what each one
+  would add before it goes in.
+- **Traps to carry into the full brief:** ① None of these sources was checked by the workflow
+  review or the independent review. Read each first: its licence, any hook or script it ships,
+  its size, and whether it restates something this repo already says. ② An idea lands in an
+  existing home (W-4a, W-4b); it does not get a new file, a new door (D-59) or a second copy. ③
+  Each installed skill adds a line to every session's skill list; measure always-loaded bytes
+  before and after. ④ W-4a's trap ② on wording: "ask before X", not a pile of "never". ⑤ Small:
+  what is not clearly worth its bytes is declined (the stage's third rule).
+- **Done-when (to be made literal when briefed):** each of the three skills and each borrowed idea
+  has a verdict with its source read · what was adopted sits in one home · the ruling-citation
+  check passes · the bytes are reported.
 
 ### W-5 CI additions — **stub; gated once W-3 has merged (`.github/workflows/`); `/review W-5` follows; gate changes**
 

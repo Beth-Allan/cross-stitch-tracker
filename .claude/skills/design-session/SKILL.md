@@ -11,15 +11,11 @@ variants IS the review** — variants first, opinions second; her approval makes
 in `docs/design/screens/<slug>.md`; and **that landing queues a fidelity rebuild item on the
 build track**. Canon never merges straight into code.
 
-Two mechanics that are easy to get wrong:
-
-- **Full-page variants are shown as private artifact links, never in the Claude Design pane** —
-  the pane crunches whole pages into unreadable cards. The pane is for components. Every variant
-  shown is archived to the "Cross Stitch Tracker" Claude Design project (ruling D-08) via the
-  `DesignSync` tool; the `/design-sync` skill is not installed here and is not needed.
-- **Impeccable is the design tool, never a process authority.** It has no slash commands: invoke
-  the `impeccable` skill with the mode as its argument (`critique`, `audit`, `polish`), never
-  `/impeccable:audit`.
+One mechanic that is easy to get wrong: **full-page variants are shown as private artifact links,
+never in the Claude Design pane** — the pane crunches whole pages into unreadable cards. The pane
+is for components. Every variant shown is archived to the "Cross Stitch Tracker" Claude Design
+project (ruling D-08) via the `DesignSync` tool; the `/design-sync` skill is not installed here
+and is not needed. How Impeccable is invoked is in CLAUDE.md, "Process authority".
 
 **Canon has nowhere to land yet.** `docs/design/` exists and holds the DesignOS map, but
 `docs/design/screens/` and the design-track scaffolding arrive with overhaul step 8, and **no
@@ -32,7 +28,5 @@ ones for this surface before showing anything.
 
 This file is deliberately thin. It contains no process detail, and the protocol always wins.
 
-Session end (protocol §1): update the Up-next queue at the top of `docs/process/work-log.md`,
-then close by telling Beth the queue's new top row — the literal thing she types next. If the
-session changed `DESIGN.md`, refresh its machine sidecar (`.impeccable/design.json`) before
-closing — the `impeccable` skill with `document` as its argument, sidecar only.
+If the session changed `DESIGN.md`, refresh its machine sidecar (`.impeccable/design.json`)
+before closing — the `impeccable` skill with `document` as its argument, sidecar only.

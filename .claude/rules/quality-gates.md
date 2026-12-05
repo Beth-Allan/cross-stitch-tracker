@@ -1,7 +1,8 @@
 # Quality Gates
 
 > Policy lives in `docs/process/session-protocol.md` §5 (the four review layers) and §9. This
-> file is the mechanical detail — what runs, in what order, and what it does not catch.
+> file is the mechanical detail — what runs, in what order, and what it does not catch — and
+> the one always-loaded home for the gate (hard rules 1 and 6 in CLAUDE.md are the rules).
 
 ## `npm run gate` — exactly what CI runs
 
@@ -12,17 +13,15 @@ prisma generate → check:work-log → check:guards → check:migrations → for
 ~2.5 min end to end; the test suite itself is ~16s. **`prisma generate` runs first, always**
 — without it `tsc` validates against a stale client after any schema change.
 
-Green locally before you push. **Nothing merges red**, and CI is a required check on main,
-enforced for admins too.
+Green locally before you push. CI runs the same invocation as a required check on main, enforced
+for admins too, which is what holds "nothing merges red".
 
 ## Git hooks are live
 
 - **pre-commit** — `lint-staged`
 - **pre-push** — the full `npm run gate`
 
-A failing hook is a problem to fix, never to bypass. Bypass flags and force-pushes are refused by
-`.claude/hooks/guard-git.sh` (see `git-workflow.md`), and weakening a gate to get green converts a
-visible failure into an invisible one.
+The guard that refuses bypass flags and force-pushes is in `git-workflow.md`.
 
 ## What `check:work-log` enforces
 
@@ -70,7 +69,7 @@ A real migration file is still written against a throwaway Postgres (`docs/INTEG
 
 ## What lint mechanically enforces
 
-- `Button render={<Link>}` is banned — use `LinkButton` (`no-restricted-syntax`)
+- the `LinkButton` convention: `Button render={<Link>}` is a lint error (`no-restricted-syntax`)
 - importing `@/lib/auth` inside action files is banned — use `@/lib/auth-guard`
   (`no-restricted-imports`)
 - **a warning fails the step.** `npm run lint` is `eslint --max-warnings 0` since P14
@@ -89,23 +88,12 @@ Beth's rulings, 2026-08-20.
 
 ## What the gate does not check
 
-Design fidelity, seam-level coherence, test *honesty*, and security posture. Those are the review
-layers (protocol §5), not the gate:
+Design fidelity, seam-level coherence, test *honesty*, and security posture. Those belong to the
+review layers (protocol §5), whose before-merge list is in `git-workflow.md`.
 
-1. **Every PR** — delegated auto-review against `docs/process/security-checklist.md` and the
-   quality bar (DRY/SOLID/YAGNI/KISS, repo conventions, test honesty).
-2. **UI-touching PRs** — Beth sees the Vercel preview before merge.
-3. **Review-gated cores** — a fresh `/review` session, never the builder (hard rule 3).
-4. **Stage boundaries** — `/stage-review`, which includes an Impeccable critique on UI stages.
+## Changing the gate
 
-**Impeccable is the design tool, never a process authority.** It belongs inside
-`/design-session` and the UI half of `/stage-review` — not as a ritual after every plan. It has
-no slash commands: invoke the `impeccable` skill with the mode as its argument (`audit`,
-`critique`, `polish`), never `/impeccable:audit`.
-
-## Changing the gate is drift
-
-Adding, removing, or loosening a gate step is a gate-config change: it gets a drift row and
-Beth's ruling, never a quiet edit (hard rule 6). One addition is already planned — a grep banning
+Hard rule 6 covers it. What counts as a gate-config change: adding, removing, or loosening a gate
+step. One addition is already planned — a grep banning
 raw Tailwind colour scales outside an allowlist, which joins the gate when the design track's
 token swap (item D-1) lands.

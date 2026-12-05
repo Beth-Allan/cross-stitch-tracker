@@ -79,6 +79,20 @@ whether Beth ever settles a project's count before she has chosen the piece of f
 flow. Once ruled, a saved project may not need the effect at all, which would end the second round of
 writes it adds on the Supplies tab beside the server's rework (harmless: both reach the same figure).
 
+### 2026-12-04 · the layer-1 reviewer's own file is not on the review-gated list — raised by W-4a's layer-1 review; parked for `/cleanup`
+
+**What needs a ruling.** W-4a made layer 1's second pass a file,
+`.claude/agents/checklist-reviewer.md`, which fixes that pass's model (Opus 5.5), effort and tools.
+D-57 put the fence's own files on the review-gated list so a routine PR could not weaken them. This
+file now does the same kind of job and is not on the list, so a later ungated PR could give the
+reviewer a weaker model or other tools on its builder's word alone. Found by the reviewer itself,
+reading PR #170.
+
+**The question.** ① Add `.claude/agents/` to `.claude/hooks/review-gated-paths.txt`, so any change
+to a reviewer needs a fresh `/review` (a gate change, and that list is itself gated, so it would
+ride on W-5, which is already gated). ② Leave it ungated and rely on the layer-1 review of any PR
+that touches it. **Until ruled:** nothing changes: a PR that touches the file gets the layer-1 review like any other.
+
 ## Also open — the question known to be coming
 
 _(This section is empty. The question that used to sit here — fabric matching for a project with
@@ -87,6 +101,45 @@ no assigned fabric — was **answered by Beth on 2026-08-17 inside P7** and is r
 on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; see Ruled below.)_
 
 ## Ruled
+
+### 2026-12-04 · D-64 · the size check asks for the smallest complete piece — ruled at the end of W-4a
+
+**What needed a ruling.** During W-4a Beth said: **"We always want to do the smallest possible job
+before starting a new session -- that might need to be a rule too. lol"** Protocol §2 step 3's size
+check asks only whether a brief can fit one clean session inside the context budget. W-4a did not
+write it in, because that item's proof was that no rule was added (D-63).
+
+**Surfaced to Beth** as one question at the end of the session: make it a rule by rewording the
+existing size check in W-4b (recommended), keep it a preference, or decide at `/cleanup`. The
+wording offered for "smallest": "the smallest piece that can still be finished, checked and merged
+by itself, so work is not sliced thinner than is useful."
+
+**Her ruling: "Yes, reword the check (Recommended)".**
+
+**What it changed.** W-4b's brief carries it: the size check in protocol §2 step 3, and
+`/plan-feature`'s "one item per session is the unit", ask for the smallest complete piece and
+recommend a split when a brief holds separable jobs. One rule reworded in its home, not a second
+rule beside it. Until W-4b lands, sessions apply it from this row.
+
+### 2026-12-04 · D-63 · W-4a is split: the outside material becomes W-4c, and W-4a's finish line — ruled as W-4a opened
+
+**What needed a ruling.** W-4a's brief was a stub holding five jobs, and it said to open by making
+its done-when literal with Beth. The size check (protocol §2) found three jobs that only move and
+merge text already here (one home per rule; the reviewer file; the look-back and the preview-note
+shape) and two that bring text in from outside (the three Prisma skills; ideas from eight other
+toolkits, none read at its source). The item's safety check is that no ruling changed, and that
+proof is only clean if the same change adds no new rules.
+
+**Surfaced to Beth** as two questions, one at a time: the size (split, recommended, or all in one
+session), then the finish line for the three inside jobs, read out as six points.
+
+**Her rulings: "Split it (Recommended)"**, and to the finish line **"Yes, that's it
+(Recommended)"**. While the build ran she added: **"We always want to do the smallest possible job
+before starting a new session -- that might need to be a rule too. lol"** She ruled on that before the session ended: D-64, above.
+
+**What it changed.** W-4a's brief in `build-plan.md` carries the six points as its literal
+done-when. **W-4c** (the Prisma skills and the borrowed ideas, each source read first) is briefed
+as a stub and queued straight after W-4b, still ahead of any app work (D-56).
 
 ### 2026-12-04 · D-62 · the fence's self-test gets its own step in CI, built by W-5 — ruled during W-3
 

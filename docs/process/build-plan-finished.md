@@ -920,7 +920,7 @@ half is P13 and merged the same day; the upload half is **P13b** below.
   (exit 0 = identical, 2 = different, 1 = error), which replays the migrations into a **shadow
   database** — so the check needs a throwaway Postgres wherever it runs.
 - **Cited specs:** drift D-39 · `docs/INTEGRATIONS.md` (Deployment → Migrations; "Writing a migration"
-  shows the shadow-database config) · `.claude/rules/quality-gates.md` and CLAUDE.md "Quality gates"
+  shows the shadow-database config) · `.claude/rules/quality-gates.md`
   (what the gate runs) · `.github/workflows/ci.yml` · Prisma 7 — verify `shadowDatabaseUrl` and the
   flags in `node_modules/` / `--help`, never memory (hard rule 8).
 - **Traps:** ① **CI and pre-push run one invocation, `npm run gate`, by design (P14)** — and the
