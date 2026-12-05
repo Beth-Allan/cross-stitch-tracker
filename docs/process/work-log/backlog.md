@@ -212,6 +212,13 @@ leave them behind.
 
 Not wishes, not warts — hardening Beth has explicitly deferred, recorded so it is findable.
 
+- **A safety net for deleted charts' files** _(deferred at W-7, 2026-12-04, D-60)_: deleting a
+  chart removes its covers, files and session photos from R2 on purpose (P8), and no Neon restore
+  brings an object back, so a chart restored from a snapshot comes back with its rows but without
+  its pictures and PDFs. Beth keeps her own copies of the chart PDFs "mostly elsewhere", so it
+  waits. The options when it is wanted: a "recently deleted" period before objects are removed, or
+  a regular copy of the bucket. R2 shows no versioning, and a bucket lock would make the app's own
+  deletes fail (`ObjectLockedByBucketPolicy`), so neither is a setting alone.
 - **Nonce-based CSP `script-src`** _(deferred at the 2026-08-17 `/cleanup`)_: the real fix for
   `'unsafe-inline'` needs per-request CSP in middleware **and** forces dynamic rendering
   app-wide (A-1 report §4). The cheap wins (dropping `'unsafe-eval'` in production,

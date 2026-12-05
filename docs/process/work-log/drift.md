@@ -30,6 +30,33 @@ words where possible. Rows are never deleted.
 
 ## Open — awaiting Beth's ruling
 
+### 2026-12-04 · the `preview` key very likely opens production too — D-37's premise — found during W-7
+
+**What contradicts what.** D-37 gave sessions "the preview copy's database key, never
+production's", and `docs/INTEGRATIONS.md` (Migrations, Backups and restore) and D-16 rest on that.
+Neon's branches page: "When creating a new branch, the branch will have the same Postgres roles
+and passwords as the parent branch", except for branches of a protected branch, which get new
+passwords. `preview` was created from `production`, and Beth's reset box reads "All databases and
+roles on `preview` will be replaced with the latest data from `production`". At W-7's drill the
+`preview` key, pointed at a branch restored from production's snapshot, connected and read it. So
+the role and password in `.env.preview-db.local` are almost certainly production's; only the
+endpoint differs, and endpoint names are not secret (production's is half-written in
+`docs/INTEGRATIONS.md`). **Not tested against production**, because trying would itself break
+D-37. Nothing has used it there.
+
+**Surfaced to Beth** in-session, 2026-12-04, as a finding to decide later; parked for `/cleanup`.
+**Options to bring:** ① mark `production` a protected branch in Neon, so its child branches get
+their own passwords. Check first that Launch offers it and what a reset does to the role, then
+reset `preview` and give the new key to `.env.preview-db.local` and Vercel's Preview variables ·
+② give the app its own role on production, used only in Vercel's Production variables, with
+`preview` keeping a role production does not use. Check what a reset copies · ③ accept it: the key
+lives on Beth's machine **and in Vercel's Preview variables**, which every pull request's preview build
+and runtime can read, Dependabot's included, with their third-party install scripts; Claude's
+`.env` reads are refused (W-1). **Why it should not wait long:** if the password is production's,
+code in any PR branch can reach the live database, not only this laptop. **Until ruled:** no
+session points the key at production's endpoint. A drill script must refuse it, and write and
+show that refusal each time (`docs/INTEGRATIONS.md`, the restore drill, step 4).
+
 ### 2026-11-01 · the COUNT box on a project's Supplies tab moves the figures but saves nothing — raised by `/broken fabric link keeps old figures`; parked for `/cleanup`
 
 **What needs a ruling.** The Skein Calculator card has a COUNT box beside Strands, Over and Waste.
@@ -60,6 +87,35 @@ no assigned fabric — was **answered by Beth on 2026-08-17 inside P7** and is r
 on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; see Ruled below.)_
 
 ## Ruled
+
+### 2026-12-04 · D-60 · how Beth's data is protected: Neon's paid plan, and files left as they are — ruled during W-7
+
+**What needed a ruling.** Beth's screenshot (2026-12-04): the Neon project is on the **Free plan**
+with a **History window of 6 hours**, already the slider's maximum ("Need a larger restore window?
+Upgrade your account to get up to 30 days"). Since R-2 every merge migrates production with nobody
+in between, and nothing else kept a copy, so damage noticed after six hours was unrecoverable. The
+database is about 10 MB (read on the `preview` copy). Chart files and covers (209 `ChartFile` rows
+and 132 covers on the copy before the drill reset it, 285 and 171 after) live in R2, which Cloudflare states is built for eleven nines of durability
+and also states "does not prevent intentional or accidental deletion"; P8 made deleting a chart
+remove its objects on purpose, and no Neon restore brings an object back. R2 shows no versioning;
+its bucket locks would refuse the app's own deletes.
+
+**Surfaced to Beth** as two questions. ① The database: Neon's **Launch** plan with the History
+window at 7 days and a daily snapshot kept 30 days (recommended; usage-billed with no minimum,
+compute $0.106/CU-hour, storage $0.35/GB-month, history $0.20/GB-month, snapshots $0.09/GB-month,
+from neon.com/pricing and the plans page 2026-12-04; her use fits under the Free plan's 100
+CU-hours today, so at most about $11 a month, likely $2–5; no credential anywhere new, no code) ·
+a nightly export job (free, but it needs production's database key and a storage key where a
+schedule can use them, against D-16, and is new code) · staying free with Neon's one manual
+snapshot before risky changes. ② The files: does she keep her own copies of the chart PDFs?
+
+**Her ruling: "Neon paid plan (Recommended)"** and, on the files, **"Yes, mostly elsewhere"**.
+
+**What it changed.** Beth upgrades in her Neon dashboard from Claude's steps (D-16), sets the
+History window to 7 days and a daily snapshot schedule on `production` kept 30 days. No export job,
+no credential stored anywhere new, no `.github/workflows/` change. Files: no new protection; the
+gap is written down in `docs/INTEGRATIONS.md` ("Backups and restore") and a "safety net for deleted
+charts" wish goes to `backlog.md`.
 
 ### 2026-12-04 · D-59 · lanes by project default, and the look-back inside `/cleanup` — ruled at Fable's review of the workflow review
 

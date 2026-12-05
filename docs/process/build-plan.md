@@ -2006,6 +2006,30 @@ was never queued and went seven weeks overdue. Each run is one item here, number
 - **Closing step:** write M-5's brief here, the same shape and due a month on, and queue it, so the
   recurrence always has its next run briefed and queued.
 
+### M-D1 Restore drill — March 2027 (due 2027-03-04) — **ungated; notes only; merges on green after layer 1**
+
+- **Objective:** prove again that Beth's database comes back. W-7 ran the first drill on
+  2026-12-04 (D-60); a backup nobody has restored is a hope, so it recurs every quarter.
+- **Cited specs:** `docs/INTEGRATIONS.md`, Backups and restore (the drill, and what is in place) ·
+  W-7's counts in the work log · drift D-16, D-37, D-60 and the open row on the shared `preview`
+  password (if it has been ruled, follow the ruling: a new key or a new role changes step 4).
+- **Traps:** ① Use **the newest scheduled snapshot**, not a manual one taken that day. The
+  question this time is whether the schedule has been running: there should be about 30 daily
+  snapshots, the oldest about 30 days old. Fewer is the finding. ② Reset `preview` the **same
+  day**, right after that snapshot's time if possible. Production changes between the snapshot
+  and the reset, so a small difference in the tables Beth used that day is expected. Name each
+  one, and check it against what she did; do not wave it through. ③ **Multi-step restore only**,
+  with a screenshot of each box before Beth confirms. Never One-step on `production`, and never
+  "Migrate connections and settings". The counting script must refuse production's endpoint and
+  start only from the `preview` endpoint; W-7's lived in the scratchpad, so write it again and show
+  the refusal. ④ Ask Beth for the Neon plan, History window and schedule
+  again, and record any change in `docs/INTEGRATIONS.md`. ⑤ Pick three charts that each have a
+  file, a cover and some threads, so the spot check reads more than names.
+- **Done-when:** the snapshot count and age range are recorded · the diff of every table between
+  `preview` and the restored branch is in the work log, any difference explained · Beth has
+  confirmed three charts · the restored branch is deleted · `docs/INTEGRATIONS.md` is current ·
+  **closing step:** M-D2's brief is written here, due three months on, and queued.
+
 ---
 
 ## Stage W — the workflow overhaul of December 2026 (Beth's rulings D-55 to D-59)

@@ -392,7 +392,10 @@ drive everything without reading logs, editing files, or opening GitHub.
      work-log entry, fix-forward on `fix/<slug>`. **A revert does not undo a migration:** the
      database keeps it and the old code runs against the new schema — survivable only because
      every migration is safe for the code it replaces (`docs/INTEGRATIONS.md`, Migrations).
-     Undoing a schema change is a new migration, forward.
+     Undoing a schema change is a new migration, forward. **Bringing data back** — a migration
+     or a click that damaged rows — is `docs/INTEGRATIONS.md`, Backups and restore: 7 days of
+     instant restore, 30 days of daily snapshots, and the order that keeps a restore from
+     re-running the migration that caused it.
   2. _Bounded debugging._ Three distinct falsifiable hypotheses or ~45 minutes, whichever ends
      first. Then stop and write the failure note in the work log: symptom, exact repro,
      hypotheses eliminated, current suspicion. The next session reads it first — that's why it
