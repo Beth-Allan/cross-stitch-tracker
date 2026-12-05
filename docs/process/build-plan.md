@@ -1147,6 +1147,9 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   breakage; `MOCK_PATTERNS` in `@/__tests__/mocks/module-mocks.ts` is shared, so fix it there once.
   ③ Exact-pin `vitest` and `@vitest/coverage-v8` together; check `@vitejs/plugin-react` and `vite`
   compatibility.
+- **Added at M-4 (2026-12-05):** Dependabot's `@testing-library/jest-dom` 8 (#182) needs `vitest`
+  `>=5 <6`, so it was closed with its major ignored, by Beth's word. Whether this item aims at
+  `vitest` 5 rather than 4.1.x, which would let jest-dom 8 follow, is Beth's to say when it opens.
 - **Done-when:** `npm audit` reports nothing in the vitest / `@vitest/*` / `tinypool` family (zod
   is M-2's, and any newly published advisory is the next M run's); gate green with the same test count;
   `docs/STACK.md` and `docs/TESTING.md` updated. Test-only, so it merges on green after layer 1.
@@ -1164,13 +1167,15 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
 
 ### M-4b The November minor-and-patch updates (split from M-4, Beth's ruling at the size check, 2026-12-05) — **ungated; preview before merge**
 
-- **Objective:** take Dependabot's #178, the 15 in-major updates M-4 left because none carries an
+- **Objective:** take Dependabot's #178, the 14 in-major updates M-4 left because none carries an
   advisory and several reach every screen: `@base-ui/react` 1.4.1 → 1.9.0 (the primitives behind
   every button, menu and dialog), `lucide-react` 1.8.0 → 1.82.0 (the icons), `recharts` 3.8.0 →
   3.11.2 (the stats charts), `tailwindcss` and `@tailwindcss/postcss` 4.2.3 → 4.3.5, `nuqs`,
   `date-fns`, `tailwind-merge`, `sonner`, `prettier` 3.8.3 → 3.10.1 with
   `prettier-plugin-tailwindcss` 0.7.2 → 0.8.1, `tsx`, and `@aws-sdk/client-s3` with
-  `@aws-sdk/s3-request-presigner` 3.1033.0 → 3.1179.0. (`shadcn` was in the group; M-4 took it.)
+  `@aws-sdk/s3-request-presigner` 3.1033.0 → 3.1179.0. (`shadcn`, the group's fifteenth, M-4
+  took.) Also #176, `@prisma/dev` 0.24.17 → 0.25.2 alone: it need not match the `prisma` CLI's
+  pinned copy (`docs/STACK.md`), and `check:migrations` in the gate proves it.
   Beth's words at the split: "Split it (Recommended)", on an option reading "M-4b, queued right
   behind it, takes the 15 updates with a proper look at the screens."
 - **Cited specs:** M-1's (`build-plan-finished.md`), unchanged · `.claude/rules/bleeding-edge-libs.md`
@@ -1189,10 +1194,10 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   fails the build and a silently changed one only shows on screen. ⑤ Patch, don't modernise: an
   update in this group that fails and needs code changed beyond a rename goes back to Beth as its
   own decision, not into this diff.
-- **Done-when:** #178's updates are on main, or each one left out is named with its reason · gate
+- **Done-when:** #178's and #176's updates are on main, or each one left out is named with its reason · gate
   green · Beth has checked the preview (login, a chart's detail page with its supplies, a menu and
   a dialog, upload a cover, the stats page) and given her word · `docs/STACK.md` versions current
-  · Dependabot has closed #178 as up to date, or the PR says why not.
+  · Dependabot has closed #178 and #176 as up to date, or the PR says why not.
 
 ### M-5 Dependency maintenance — December 2026 (due 2026-12-24)
 
@@ -1204,8 +1209,9 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   landed yet, its advisories and updates are already explained: say so, and do not redo them here.
 - **The two advisories M-4 left that are not M-3's:** `effect` ≤ 3.22.0 (GHSA-7589-6fvf-x4pw, a
   regular-expression slowdown), reached only through the `prisma` CLI: `@prisma/config` 7.10.1 pins
-  `effect` 3.20.0 exactly, and so do the 8.0 release candidates M-4 saw. It never reaches the live
-  site, and the input it parses is our own config. Check whether a 7.x `prisma` has moved it; an
+  `effect` 3.20.0 exactly, and so do the 8.0 release candidates M-4 saw. `npm audit --omit=dev`
+  still counts it (3 high), because `prisma` is a peer of `@prisma/client`, but it runs only at
+  build time and in the gate, never in the site's pages, and the input it parses is our own config. Check whether a 7.x `prisma` has moved it; an
   `overrides` entry is not the fix, because it would replace a library inside Prisma's own tool.
 - **Every major the project is behind on, listed** (raised by Beth at M-4: "Should we be thinking
   about upgrades to these newer versions, though? I'm ok for now to pause things, but does it make
@@ -1215,7 +1221,7 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   26 (follows the runtime, Node 22: check Node 22's end-of-support date, and if it is within about
   six months, brief the move to the next Node LTS) · `eslint` 10 (Next's lint config pulls
   `eslint-plugin-import` 2.32.0, whose peer range stops at eslint 9) · `@testing-library/jest-dom` 8
-  (needs `vitest` 5; see M-3) · `lint-staged` 17 · `vitest` (M-3) · and the majors the bot is told to
+  (needs `vitest` 5; see M-3) · `lint-staged` 17 (passes; nothing gains from it yet) · `vitest` (M-3) · and the majors the bot is told to
   ignore (`next`, `react`, `prisma` and `@prisma/*`, `next-auth`, `@base-ui/react`) and
   `eslint-config-next` (the hold-back).
 - **Closing step:** write M-6's brief here, the same shape and due a month on, and queue it, so the
