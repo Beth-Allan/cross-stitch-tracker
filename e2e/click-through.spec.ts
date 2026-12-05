@@ -1,0 +1,174 @@
+import { expect, test, type Page } from "@playwright/test";
+import { PREVIEW_TEST_EMAIL, TEST_CHART_PREFIX, previewPassword } from "./target";
+
+// A 1×1 PNG: the smallest file the working-copy picker accepts as itself (CHF-001).
+const WORKING_COPY = {
+  name: "click-through.png",
+  mimeType: "image/png",
+  buffer: Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+    "base64",
+  ),
+};
+
+// Each sweep deletes at most this many leftovers, so a gallery that never drops a deleted chart
+// fails the run instead of looping until the timeout.
+const SWEEP_LIMIT = 10;
+
+const chartName = `${TEST_CHART_PREFIX} ${new Date().toISOString()}`;
+
+test("a signed-in visit to the preview, in WebKit", async ({ page }) => {
+  await test.step("Sign in with the preview-only test login", () => signIn(page));
+
+  await test.step("Clear any test chart an earlier run left behind", () => sweep(page));
+
+  await test.step("Open the gallery and an existing chart", async () => {
+    await open(page, "/charts");
+    const existing = page
+      .getByRole("main")
+      .locator('a[href^="/charts/"]:not([href="/charts/new"]):not([aria-hidden="true"])');
+    if ((await existing.count()) === 0) {
+      throw new Error("The gallery shows no charts, so the preview's copy of the data is empty.");
+    }
+    await existing.first().click();
+    await expect(page).toHaveURL(/\/charts\/[^/]+$/);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByText("Working Copies", { exact: true })).toBeVisible();
+    await expectNoErrorScreen(page);
+  });
+
+  await test.step("Open the stats page", async () => {
+    await open(page, "/stats");
+    await expect(page.getByRole("tablist")).toBeVisible();
+    await expectNoErrorScreen(page);
+  });
+
+  await test.step("Add a chart with a working-copy file", async () => {
+    await open(page, "/charts/new");
+    await page.locator("#chart-name").fill(chartName);
+    await page.getByLabel("Upload working copy files").setInputFiles(WORKING_COPY);
+    await expect(page.getByText(WORKING_COPY.name, { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Uploading..." })).toHaveCount(0);
+    if (await page.getByText("Upload failed. Please try again.").isVisible()) {
+      throw new Error("The file did not reach the scratch bucket (the upload was refused).");
+    }
+    await page.getByRole("button", { name: "Create", exact: true }).click();
+    await expect(page).toHaveURL(/\/charts$/);
+  });
+
+  await test.step("Find the new chart and see its file on its page", async () => {
+    await search(page, chartName);
+    await page.getByRole("link", { name: chartName, exact: true }).click();
+    await expect(page.getByRole("heading", { level: 1, name: chartName })).toBeVisible();
+    await expect(page.getByText(WORKING_COPY.name, { exact: true })).toBeVisible();
+  });
+
+  await test.step("Delete the new chart through the app", async () => {
+    await deleteOpenChart(page);
+    await search(page, chartName);
+    await expect(page.getByRole("link", { name: chartName, exact: true })).toHaveCount(0);
+  });
+});
+
+// Runs after a failure too, so a chart the run added never stays in the preview copy. A failure
+// here fails the run, which is the point: a leftover should be seen, not discovered.
+test.afterEach(async ({ page }) => {
+  await test.step("Clean up: no test chart left behind", () => sweep(page));
+});
+
+async function signIn(page: Page): Promise<void> {
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    await open(page, "/login");
+    await page.getByLabel("Email").fill(PREVIEW_TEST_EMAIL);
+    await page.getByLabel("Password").fill(previewPassword());
+    await page.getByRole("button", { name: "Sign in" }).click();
+
+    // The form's own alert, not Next's route announcer, which also carries role="alert".
+    const alert = page.locator('form [role="alert"]');
+    const outcome = await Promise.race([
+      page
+        .waitForURL((url) => url.pathname !== "/login", { timeout: 60_000 })
+        .then(() => "signed-in" as const),
+      alert.waitFor({ timeout: 60_000 }).then(() => "refused" as const),
+    ]).catch(() => "no-answer" as const);
+
+    if (outcome === "signed-in") return;
+    if (outcome === "no-answer") {
+      throw new Error(
+        "The sign-in form gave no answer within a minute: the preview is not responding.",
+      );
+    }
+
+    const message = (await alert.textContent()) ?? "";
+    const wait = message.match(/Too many attempts\. Try again in (\d+) seconds/);
+    if (wait && attempt === 1) {
+      const seconds = Number(wait[1]) + 2;
+      test.info().annotations.push({
+        type: "throttled",
+        description: `The first sign-in was held off by the rate limit (the test address is public, so anyone can spend its attempts). Waited ${seconds} seconds and tried once more.`,
+      });
+      await page.waitForTimeout(seconds * 1000);
+      continue;
+    }
+    if (wait) {
+      throw new Error(
+        "Sign-in was held off by the rate limit twice. This is not a broken preview: someone is spending the public test address's attempts. Re-run the check.",
+      );
+    }
+    if (message.includes("Invalid credentials")) {
+      throw new Error(
+        "The preview refused the test login: the GitHub secret PREVIEW_TEST_PASSWORD and the hash in Vercel's Preview variables do not match, or the hash is missing.",
+      );
+    }
+    if (message.includes("a server setting is wrong")) {
+      throw new Error("The preview's sign-in is broken: it reports a server setting is wrong.");
+    }
+    throw new Error(
+      "The sign-in form refused the test login with a message the test does not know.",
+    );
+  }
+}
+
+async function open(page: Page, path: string): Promise<void> {
+  const response = await page.goto(path);
+  const status = response?.status() ?? 0;
+  if (status >= 400) {
+    throw new Error(`The preview answered ${status} for ${path}.`);
+  }
+}
+
+async function expectNoErrorScreen(page: Page): Promise<void> {
+  await expect(page.getByText("Something went wrong", { exact: true })).toHaveCount(0);
+  await expect(page.getByText(/temporarily unavailable/)).toHaveCount(0);
+}
+
+// The gallery keeps its search in the address, and lists every chart with no paging, so a fresh
+// load of the filtered address is the whole answer.
+async function search(page: Page, text: string): Promise<void> {
+  await open(page, `/charts?search=${encodeURIComponent(text)}`);
+  await expect(page.getByLabel("Search projects")).toHaveValue(text);
+}
+
+async function deleteOpenChart(page: Page): Promise<void> {
+  await page.getByRole("button", { name: "Project actions" }).click();
+  await page.getByRole("menuitem", { name: "Delete Project" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete Project" }).click();
+  await expect(page).toHaveURL(/\/charts$/);
+}
+
+async function sweep(page: Page): Promise<void> {
+  // A run that failed before signing in has nothing to clean and no session to clean it with.
+  if (new URL(page.url()).pathname === "/login" || page.url() === "about:blank") return;
+
+  for (let deleted = 0; ; deleted++) {
+    await search(page, TEST_CHART_PREFIX);
+    const leftover = page.getByRole("link", { name: new RegExp(`^${TEST_CHART_PREFIX}`) });
+    if ((await leftover.count()) === 0) return;
+    if (deleted === SWEEP_LIMIT) {
+      throw new Error(`Test charts are still listed after ${SWEEP_LIMIT} deletes.`);
+    }
+    await leftover.first().click();
+    await expect(page).toHaveURL(/\/charts\/[^/]+$/);
+    await deleteOpenChart(page);
+  }
+}

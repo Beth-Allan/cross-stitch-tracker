@@ -1,0 +1,51 @@
+name: Click-through
+
+# After each preview deploys, one run signs in with the preview-only test login and clicks
+# through the app in WebKit, Safari's engine (item W-6b; Beth's rulings D-58 and D-72). It catches
+# what the gate cannot: a preview broken while every check is green (R-1).
+#
+# A report, never a blocker: it is not a required check, and making it one is a gate change for
+# Beth. How a merging session reads a red run is in .claude/rules/quality-gates.md.
+on: deployment_status
+
+# Every run writes to the one `preview` copy of the database, and its clean-up deletes any test
+# chart it finds, so two runs at once could delete each other's. They queue instead.
+concurrency:
+  group: click-through
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  click-through:
+    # Vercel reports Production deployments here too. The live site refuses the test login
+    # anyway, and the run must never point at it (D-72), so only a finished Preview runs.
+    if: github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Preview'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+
+      # No install scripts: the test needs none, and the secret below shares this job with
+      # every dependency, a Dependabot pull request's included.
+      - run: npm ci --ignore-scripts
+
+      # WebKit is downloaded here, not by `npm ci`: nobody else needs it.
+      - run: npx playwright install --with-deps webkit
+
+      # The password reaches this step alone. Nothing is uploaded: the repository is public, so an
+      # artifact would be too, and a trace or screenshot could hold the password or Beth's data.
+      - name: Click through the preview
+        run: npx playwright test
+        env:
+          PREVIEW_URL: ${{ github.event.deployment_status.environment_url }}
+          PREVIEW_TEST_PASSWORD: ${{ secrets.PREVIEW_TEST_PASSWORD }}
