@@ -1196,7 +1196,7 @@ Beth adopted it as D-55, and at the independent review ruled **D-56** (every ite
 before any more app work), **D-57** (the review fence's shape), **D-58** (the shorter list of
 checks) and **D-59** (lanes by project default; the look-back inside `/cleanup`).
 
-**Order:** W-1 · W-7 · W-2a · W-2b · W-3 · W-4a · W-4b · W-4c (split from W-4a, D-63) · W-5 · W-6 · A-2. W-7 keeps the number the
+**Order:** W-1 · W-7 · W-2a · W-2b · W-3 · W-4a · W-4b · W-4c (split from W-4a, D-63) · W-5a · W-5b · W-5c (split from W-5, D-66) · W-6 · A-2. W-7 keeps the number the
 review gave it and runs second, because it is the only item where a mistake loses Beth's data.
 
 **Three rules for every item in this stage:**
@@ -1521,29 +1521,75 @@ PR`); the story lives in the PR. A record that used to need its own notes-only P
   and after · ⑤ Beth's card needs no change (no door behaves differently); `npm run gate` is
   green.
 
-### W-5 CI additions — **stub; gated once W-3 has merged (`.github/workflows/`); `/review W-5` follows; gate changes**
+### W-5 CI additions — **split into W-5a · W-5b · W-5c at the size check (D-66)**
 
-- **Objective (D-58):** ① CI refuses a deleted or skipped test unless the commit quotes Beth's
-  ruling (hard rule 2, by machine). ② A notes-only change skips the 2.5-minute gate, locally and
-  in CI. Nine of the last twenty PRs were notes only. ③ Actions pinned to exact versions. ④
-  Dependabot monthly, grouped, with a cool-down before a new release arrives. ⑤ The six open
-  Dependabot PRs (#45–#48, #68, #162; three failing, two already overtaken: #45 by M-2, #48 by the move to beta.32) closed or
-  folded into M-4. ⑥ **CI runs the review fence's self-test as its own step**
-  (`bash .claude/hooks/test-guards.sh`), written in the gated workflow file, so dropping it
-  needs a fresh `/review` and not just an edit to `package.json`'s ungated `gate` line (D-62).
-- **Traps to carry into the full brief:** ① **Dry-run the test-removal check over the last
-  hundred merged PRs before switching it on.** In horse-database it would have refused one PR in
-  nine, every one a test retired by Beth's ruling, so a ruling number in the commit counts as
-  approval there. It cannot see a loosened assertion; that stays a reviewer's catch. ② The
-  required check must still report on a notes-only PR. Horse-database does it with a job that
-  always runs and a condition on the heavy job, because a path filter on the workflow leaves the
-  check pending forever. Port `scripts/change-scope.sh`; it fails safe to "run everything". ③
-  The fast path still runs W-2b's size check. ④ What counts as "notes only" is a gate decision:
-  `.claude/` is not notes. W-3's fence already defines the records it passes unreviewed (D-61); the
-  fast path should agree with it or say why not. ⑤ Nothing auto-merges; merging deploys.
-- **Gate changes:** three. The test-removal check (new refusal), the notes-only fast path (the
-  gate no longer runs in full on every push), and the self-test step in CI (D-62, ruled). All are
-  named to Beth when the item opens.
+The stub held six objectives (D-58, D-62) in three separable jobs. Beth split it as it opened:
+the Dependabot half touches no review-gated path and merges on green; the two halves that edit
+`.github/workflows/ci.yml` each take their own `/review`.
+
+### W-5a Dependabot: monthly, grouped, a week's wait, the open PRs cleared — **ungated; no screen changes; merges on green after the layer-1 review**
+
+- **Objective (D-58 ④ ⑤, D-67):** Dependabot's version updates arrive once a month in a few
+  grouped PRs, each release seven days old before it is offered; security updates are switched
+  on; the six open Dependabot PRs are closed, each with its reason and where its update now goes.
+- **Cited specs:** drift D-58, D-66, D-67 · the workflow review's "Dependencies" list
+  (`docs/process/workflow-review-2026-12.md`: monthly, grouped as Next/React, Prisma, Auth.js and
+  test tools; a 3–7 day cool-down; nothing auto-merges) · GitHub's Dependabot options reference
+  (`cooldown`, `groups`, `schedule`) and "Dependabot updates stopped" (the 90-day pause), read
+  before any key is used (hard rule 8 applies to configuration too).
+- **Traps:** ① **A dependency joins the first group it matches**, so the named families come
+  before the catch-alls. ② The cool-down covers version updates only; GitHub states it never
+  delays a security update. ③ The bleeding-edge major-version ignores stay exactly as they are;
+  grouping majors into one PR is not a decision to take more of them. ④ **Dependabot pauses itself
+  after 90 days of untouched PRs**, security updates included; the API showed `paused: true` the
+  day this item opened. Closing a Dependabot PR is the activity that wakes it, so the six close
+  **after** the new file merges, and the woken Dependabot reads the monthly schedule, not the
+  weekly one. ⑤ #68 edits `ci.yml`; its two Action upgrades belong to W-5b's pinning, not here.
+- **Gate changes:** none. `.github/dependabot.yml` is not on the review-gated list and nothing in
+  `npm run gate` or CI changes. Review-gated paths touched: none.
+- **Done-when:** `.github/dependabot.yml` runs both ecosystems monthly with `cooldown.default-days:
+7`, groups npm into Next/React, Prisma, Auth.js, test tools, the remaining minor-and-patch
+  bumps and the majors, and passes SchemaStore's Dependabot schema (which rejects a misspelt key)
+  · security updates read `enabled: true` from GitHub's API, and `paused` is reported as read
+  after the six close · open Dependabot PRs fall from 6 to 0, each closed with a comment naming
+  where its update went: #45 (zod 4.4.3) and #48 (next-auth beta.31) overtaken on main; #46
+  (lint-staged 17), #47 (eslint 10) and #162 (the November minor-and-patch group) folded into M-4;
+  #68 (checkout and setup-node v7) folded into W-5b · protocol §1 and `docs/INTEGRATIONS.md` say
+  what the file and the setting now do.
+
+### W-5b The notes-only fast path, pinned Actions, the self-test step — **stub; gated (`.github/workflows/`); `/review W-5b` follows; gate changes**
+
+- **Objective (D-58 ② ③, D-62):** ② A notes-only change skips the 2.5-minute gate, locally and
+  in CI. Nine of the last twenty PRs were notes only. ③ Actions pinned to exact versions. ⑥
+  **CI runs the review fence's self-test as its own step** (`bash .claude/hooks/test-guards.sh`),
+  written in the gated workflow file, so dropping it needs a fresh `/review` and not just an edit
+  to `package.json`'s ungated `gate` line (D-62). Also owns the ledger's `ci.yml` `permissions:`
+  row (code scanning alert #1) and #68's two Action upgrades (W-5a).
+- **Traps to carry into the full brief:** ① The required check must still report on a notes-only
+  PR. Horse-database does it with a job that always runs and a condition on the heavy job,
+  because a path filter on the workflow leaves the check pending forever. Port its
+  `scripts/change-scope.sh` and its self-test; it fails safe to "run everything". ② The fast path
+  still runs W-2b's size check. ③ What counts as "notes only" is a gate decision: `.claude/` is
+  not notes. W-3's fence already defines the records it passes unreviewed (D-61); the fast path
+  should agree with it or say why not, and a doc a test reads as a fixture (the work-log parse
+  test reads the real work log) is not notes. ④ Nothing auto-merges; merging deploys. ⑤
+  Dependabot's github-actions updates (W-5a) must keep working on the pinned form.
+- **Gate changes:** two. The notes-only fast path (the gate no longer runs in full on every push)
+  and the self-test step in CI (D-62, ruled). Both named to Beth when the item opens.
+
+### W-5c The test-removal check — **stub; gated (`.github/workflows/`); `/review W-5c` follows; gate change**
+
+- **Objective (D-58 ①):** CI refuses a deleted or skipped test unless the commit quotes Beth's
+  ruling (hard rule 2, by machine).
+- **Traps to carry into the full brief:** ① **Dry-run the check over the last hundred merged PRs
+  before switching it on.** In horse-database it would have refused one PR in nine, every one a
+  test retired by Beth's ruling, so a ruling number in the commit counts as approval there. It
+  cannot see a loosened assertion; that stays a reviewer's catch. ② Horse-database's
+  `scripts/check-test-removals.py` reads PHPUnit; this repo's tests are Vitest (`it`, `test`,
+  `describe`, `.skip`, `.todo`, `xit`), so the parse is rewritten, not copied. ③ If W-5b has
+  landed, the check can run in the heavy job: a notes-only PR touches no test file, so the fast
+  path never skips a deletion.
+- **Gate change:** one. The test-removal check (a new refusal). Named to Beth when the item opens.
 
 ### W-6 A click-through test in Safari's engine — **stub; gated once W-3 has merged; touches login; `/review W-6` follows**
 

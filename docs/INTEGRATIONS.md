@@ -382,12 +382,15 @@ March reached Neon by an out-of-band `prisma db push`.
     workflow has no database service on purpose: `check:migrations` brings its own embedded
     Postgres (see Migrations, above), which is what lets the hook run the same step
   - Concurrency: cancels in-progress runs on the same ref
-- Dependabot (`.github/dependabot.yml`): weekly, Mondays, for both npm and github-actions. npm
-  minor and patch bumps are grouped into one PR and major bumps are ignored for `next`, `prisma`,
-  `@prisma/client`, and `next-auth` — those are upgraded deliberately, not by bot. Limit 5 open
-  PRs; github-actions updates are grouped together. **There is a fifth ignore rule and it is
-  broken:** it names `@base-ui-components/*`, but the installed package is `@base-ui/react`, so
-  the guard on the UI primitives matches nothing (maintenance-ledger row, 2026-08-16)
+- Dependabot (`.github/dependabot.yml`, W-5a): **monthly** for both npm and github-actions, and a
+  release must be **seven days old** before it is offered (`cooldown`, D-67). npm bumps arrive in
+  six groups, a dependency joining the first it matches: Next/React, Prisma, Auth.js, test tools,
+  the remaining minor and patch bumps, and the majors. Major bumps are ignored for `next`,
+  `prisma`, `@prisma/client`, `next-auth` and `@base-ui/react`, which are upgraded deliberately,
+  not by bot. Limit 6 open PRs, one per group; github-actions updates are grouped together.
+  **Security updates are on** (D-67): GitHub opens a fix PR the day an advisory lands, with no
+  wait. Nothing auto-merges, because merging deploys. Dependabot **pauses itself after 90 days of
+  untouched PRs**, security updates included; closing or merging one of its PRs wakes it.
 
 **Git hooks (Husky):**
 

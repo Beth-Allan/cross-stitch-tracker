@@ -73,7 +73,7 @@ adds:
     purpose (force-added, like `design.json`, because `.impeccable/` is git-ignored). A clean
     screen-file edit prints no all-clear note; a finding still prints.
   - **GitHub's scanning is on:** secret scanning, push protection and code scanning's default
-    setup. Dependabot security updates are off until W-5 decides them. The start-of-session brief
+    setup. Dependabot's security updates are on (D-67), and its version updates arrive monthly, grouped, each release a week old (`.github/dependabot.yml`, W-5a). The start-of-session brief
     prints the open count, and a session that sees it rise reports the new alerts to Beth.
 
 ## 2. Work-item session flow (`/work-item <id>`)

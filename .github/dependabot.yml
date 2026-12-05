@@ -1,16 +1,53 @@
+# Version updates arrive once a month, grouped, and a release must be seven days old before it is
+# offered (Beth's rulings D-58 and D-67): a poisoned release is usually caught and pulled within
+# days. Nothing auto-merges, because merging deploys. Security updates are separate: they are
+# switched on for the repository (D-67), open whenever an advisory lands, and no cooldown holds
+# them back.
 version: 2
 
 updates:
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "monthly"
+    cooldown:
+      default-days: 7
+    # A dependency joins the first group it matches, so the catch-all groups come last. One
+    # failing family (a Prisma release, say) then holds back only its own pull request.
     groups:
+      next-react:
+        patterns:
+          - "next"
+          - "eslint-config-next"
+          - "react"
+          - "react-dom"
+          - "@types/react"
+          - "@types/react-dom"
+        update-types: ["minor", "patch"]
+      prisma:
+        patterns:
+          - "prisma"
+          - "@prisma/*"
+        update-types: ["minor", "patch"]
+      auth:
+        patterns:
+          - "next-auth"
+        update-types: ["minor", "patch"]
+      test-tools:
+        patterns:
+          - "vitest"
+          - "@vitest/*"
+          - "@testing-library/*"
+          - "jsdom"
+        update-types: ["minor", "patch"]
       minor-and-patch:
-        update-types:
-          - "minor"
-          - "patch"
+        patterns:
+          - "*"
+        update-types: ["minor", "patch"]
+      majors:
+        patterns:
+          - "*"
+        update-types: ["major"]
     ignore:
       # Bleeding-edge libs — upgrade deliberately, not via bot
       - dependency-name: "next"
@@ -23,13 +60,15 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "@base-ui/react"
         update-types: ["version-update:semver-major"]
-    open-pull-requests-limit: 5
+    # One pull request per group at most: the six groups above.
+    open-pull-requests-limit: 6
 
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "monthly"
+    cooldown:
+      default-days: 7
     groups:
       actions:
         patterns:
