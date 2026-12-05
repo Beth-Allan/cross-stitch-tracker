@@ -33,9 +33,9 @@ into every session.
 
 **Core:**
 
-- Next.js 16.4.3 - Full-stack React framework with App Router; server components by default
-- React 19.2.5 - UI rendering
-- React DOM 19.2.5 - DOM bindings
+- Next.js 16.4.6 - Full-stack React framework with App Router; server components by default
+- React 19.3.1 - UI rendering
+- React DOM 19.3.1 - DOM bindings
 
 **Styling:**
 
@@ -49,9 +49,9 @@ into every session.
 
 - `@base-ui/react` 1.4.1 - The headless primitives components are built on (shadcn/ui v4 moved
   from Radix to Base UI)
-- `shadcn` 4.22.1 - The component-generator CLI, **and also a stylesheet the live site ships**: `globals.css` imports
+- `shadcn` 4.24.1 - The component-generator CLI, **and also a stylesheet the live site ships**: `globals.css` imports
   `shadcn/tailwind.css`, so a bump can change production CSS (4.22 added only opt-in `shimmer` /
-  `scroll-fade` utilities and their `@property` registrations; nothing in `src/` uses them). `components.json` configures it: style
+  `scroll-fade` utilities and their `@property` registrations; nothing in `src/` uses them; 4.24.1's is byte-identical to 4.22.1's, checked at M-4). `components.json` configures it: style
   `base-nova`, baseColor `neutral`, CSS variables on, `lucide` icon library, aliases for
   `@/components`, `@/lib`, `@/components/ui`, `@/hooks`
 - Generated components are project code and are edited in place under `src/components/ui/`
@@ -60,8 +60,8 @@ into every session.
 
 - Vitest 3.2.7 - Test runner, `jsdom` environment, globals on (`vitest.config.ts`)
 - jsdom 29.0.2 - DOM implementation for the test environment
-- @testing-library/react 16.3.2 - Component rendering + assertions
-- @testing-library/user-event 14.6.1 - User interaction simulation
+- @testing-library/react 16.3.3 - Component rendering + assertions
+- @testing-library/user-event 14.6.13 - User interaction simulation
 - @testing-library/jest-dom 6.9.1 - DOM matchers
 - @vitest/coverage-v8 3.2.7 - Coverage via V8
 - Setup file: `src/__tests__/setup.ts`. Test discovery: `src/**/*.test.ts(x)`, colocated with
@@ -85,7 +85,7 @@ into every session.
 - Husky 9.1.7 - Git hooks (`pre-commit`: `lint-staged`; `pre-push`: `npm run gate`)
 - lint-staged 16.4.0 - Prettier on staged `ts,tsx,js,mjs,json,css,md`; `eslint --fix` on staged
   `ts,tsx`
-- Types: `@types/node` 22.20.1, `@types/react` 19.2.14, `@types/react-dom` 19.2.3,
+- Types: `@types/node` 22.20.1, `@types/react` 19.3.3, `@types/react-dom` 19.3.0,
   `@types/canvas-confetti` 1.9.0
 
 ## Key Dependencies

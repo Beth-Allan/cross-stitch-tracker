@@ -24,7 +24,6 @@ updates:
           - "@types/react"
           - "@types/react-dom"
         update-types: ["minor", "patch"]
-      # `@prisma/dev` is 0.x, but the `prisma` CLI pins it exactly, so the two move together.
       prisma:
         patterns:
           - "prisma"
@@ -51,7 +50,12 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "prisma"
         update-types: ["version-update:semver-major"]
-      - dependency-name: "@prisma/client"
+      # The whole family, adapters included, so a Prisma major is never offered half at a time.
+      - dependency-name: "@prisma/*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-dom"
         update-types: ["version-update:semver-major"]
       - dependency-name: "next-auth"
         update-types: ["version-update:semver-major"]
@@ -60,6 +64,10 @@ updates:
       # A hold-back, not a policy: its 16.4 line needs a react-hooks plugin that fails lint. It
       # leaves with the hold-back's own maintenance-ledger row (2026-10-24, `eslint-config-next`).
       - dependency-name: "eslint-config-next"
+      # Never offered: the `prisma` CLI depends on one exact `@prisma/dev`, and the project's own copy
+      # (the embedded Postgres `check:migrations` replays into) must be that same version. A bump
+      # offered alone splits the two, so it moves by hand, beside the `prisma` bump that asks for it.
+      - dependency-name: "@prisma/dev"
     # Five groups, plus each major on its own.
     open-pull-requests-limit: 10
 
