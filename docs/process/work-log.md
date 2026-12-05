@@ -48,7 +48,7 @@ The queue is **Beth's to reorder anytime** — say the word in any session, or a
 `/progress` reads this queue and never changes it. Model lanes are not a column: **Opus is the
 default**, and a row says otherwise only when it is otherwise (protocol §1).
 
-1. `/work-item W-4b` — **One home per rule: the protocol** — the same treatment for the session protocol, after W-2 and W-3 have changed their sections; also gives the remaining W-1 switches their home. Brief is a stub. **Lane: Fable**
+1. `/work-item W-4b` — **One home per rule: the protocol** — the same treatment for the session protocol, after W-2 and W-3 have changed their sections; also gives the remaining W-1 switches their home and rewords the size check to ask for the smallest complete piece (D-64). Brief is a stub. **Lane: Fable**
 2. `/work-item W-4c` — **The Prisma skills and the borrowed ideas** (split from W-4a, D-63) — the three official Prisma skills and each idea borrowed from another toolkit, read at its source first, then adopted into the one home its rule already has or declined; Beth sees what each would add. Brief is a stub. **Lane: Fable**
 3. `/work-item W-5` — **CI additions** (D-58) — a deleted test is refused unless Beth's ruling is quoted; notes-only changes skip the 2.5-minute gate; the automatic checks' own building blocks fixed to exact versions; Dependabot's update PRs monthly, each new release held back a few days before it is offered, and its six open PRs cleared; the review fence's self-test as its own CI step (D-62). Brief is a stub. Gate changes, named to Beth when it opens. Stops at `built, awaiting review`
 4. `/review W-5` — the fresh review that merges W-5 — **Lane: Fable**

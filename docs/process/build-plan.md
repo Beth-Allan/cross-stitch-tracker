@@ -1475,6 +1475,11 @@ PR`); the story lives in the PR. A record that used to need its own notes-only P
   it, so §1's and §4's copies become pointers · the W-1 note in `notes.md` ("W-1's switches") is
   still unconsumed: the switches CLAUDE.md does not carry (the local-only connector and skill
   switches, Impeccable's quiet setting, GitHub's scanning) need their protocol home here.
+  **Beth's ruling D-64 lands here:** reword §2 step 3's size check, and `/plan-feature`'s "one
+  item per session is the unit", to ask for the smallest piece that can still be finished, checked
+  and merged by itself, recommending a split when a brief holds separable jobs. A rewording of
+  the existing check, not a new rule; it is an addition Beth has ruled, so it is named as one in
+  that PR's citation check.
 
 ### W-4c The Prisma skills and the borrowed ideas — **stub; Lane: Fable; ungated; split from W-4a (D-63)**
 

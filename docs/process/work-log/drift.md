@@ -102,6 +102,25 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-04 · D-64 · the size check asks for the smallest complete piece — ruled at the end of W-4a
+
+**What needed a ruling.** During W-4a Beth said: **"We always want to do the smallest possible job
+before starting a new session -- that might need to be a rule too. lol"** Protocol §2 step 3's size
+check asks only whether a brief can fit one clean session inside the context budget. W-4a did not
+write it in, because that item's proof was that no rule was added (D-63).
+
+**Surfaced to Beth** as one question at the end of the session: make it a rule by rewording the
+existing size check in W-4b (recommended), keep it a preference, or decide at `/cleanup`. The
+wording offered for "smallest": "the smallest piece that can still be finished, checked and merged
+by itself, so work is not sliced thinner than is useful."
+
+**Her ruling: "Yes, reword the check (Recommended)".**
+
+**What it changed.** W-4b's brief carries it: the size check in protocol §2 step 3, and
+`/plan-feature`'s "one item per session is the unit", ask for the smallest complete piece and
+recommend a split when a brief holds separable jobs. One rule reworded in its home, not a second
+rule beside it. Until W-4b lands, sessions apply it from this row.
+
 ### 2026-12-04 · D-63 · W-4a is split: the outside material becomes W-4c, and W-4a's finish line — ruled as W-4a opened
 
 **What needed a ruling.** W-4a's brief was a stub holding five jobs, and it said to open by making
@@ -116,8 +135,7 @@ session), then the finish line for the three inside jobs, read out as six points
 
 **Her rulings: "Split it (Recommended)"**, and to the finish line **"Yes, that's it
 (Recommended)"**. While the build ran she added: **"We always want to do the smallest possible job
-before starting a new session -- that might need to be a rule too. lol"** That is recorded in the
-backlog (Process wishes) as a wish, not yet a rule, and is hers to rule at the next `/cleanup`.
+before starting a new session -- that might need to be a rule too. lol"** She ruled on that before the session ended: D-64, above.
 
 **What it changed.** W-4a's brief in `build-plan.md` carries the six points as its literal
 done-when. **W-4c** (the Prisma skills and the borrowed ideas, each source read first) is briefed
