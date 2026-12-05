@@ -1265,7 +1265,7 @@ Beth adopted it as D-55, and at the independent review ruled **D-56** (every ite
 before any more app work), **D-57** (the review fence's shape), **D-58** (the shorter list of
 checks) and **D-59** (lanes by project default; the look-back inside `/cleanup`).
 
-**Order:** W-1 · W-7 · W-2a · W-2b · W-3 · W-4a · W-4b · W-4c (split from W-4a, D-63) · W-5a · W-5b · W-5c (split from W-5, D-66) · W-6 · A-2. W-7 keeps the number the
+**Order:** W-1 · W-7 · W-2a · W-2b · W-3 · W-4a · W-4b · W-4c (split from W-4a, D-63) · W-5a · W-5b · W-5c (split from W-5, D-66) · W-6a · W-6c (found at W-6a's review) · W-6b (split from W-6, D-73) · A-2. W-7 keeps the number the
 review gave it and runs second, because it is the only item where a mistake loses Beth's data.
 
 **Three rules for every item in this stage:**
@@ -1731,19 +1731,97 @@ contents: read`, both Actions pinned to a full commit SHA with a version comment
   `testing-requirements.md` (the one home of how to remove a test) and `docs/TESTING.md` say what
   the check does and how to record an approval · `npm run gate` is green.
 
-### W-6 A click-through test in Safari's engine — **stub; gated once W-3 has merged; touches login; `/review W-6` follows**
+### W-6 A click-through test in Safari's engine — **split into W-6a · W-6b at the size check (D-73)**
 
-- **Objective (D-58):** one automated run that logs in to a deployed preview and does five to
-  eight real things (open a chart, add a chart, upload a file, open stats), in WebKit because Beth
-  uses Safari. It is the one failure the gate cannot see: R-1 exists because previews were broken
-  while every check was green.
-- **Traps to carry into the full brief:** ① It needs a login the test can use against the preview
-  copy of Beth's data, which is a credential in a new place and touches the auth core's edge. The
-  D-16 and D-01 question from W-7 applies again. ② Start it as a report, not a blocker; a flaky
-  test that blocks merges gets switched off within a month. Making it block is a later gate
-  change. ③ Its writes land in the preview database and the scratch bucket (R-1), and it cleans
-  up what it adds. ④ Playwright is a new, exact-pinned dev dependency; check its current API
-  first (hard rule 8).
+The stub (D-58) held two jobs: a way for the test to sign in, which is a change to the review-gated
+login code (D-72), and the test with the workflow that runs it. Beth split it as it opened; each
+half takes its own `/review`.
+
+### W-6a The preview-only test login — **gated (`src/lib/auth.ts`); `/review W-6a` follows; one Vercel Preview setting from Beth**
+
+- **Objective (D-72):** the click-through test can sign in to every preview with a login of its
+  own, which the live site refuses, without Beth's real password going anywhere new and without
+  changing how she signs in to previews herself.
+- **Cited specs:** drift D-72, D-16, D-01, D-15 · `docs/INTEGRATIONS.md` (Authentication, the
+  deployment topology) · `docs/process/security-checklist.md` §2 · `.claude/rules/auth-patterns.md`
+  · Vercel's system environment variables page (`VERCEL_ENV`: "Both build and runtime"; production,
+  preview or development; read 2026-12-05).
+- **Traps:** ① **The door must be shut everywhere but a preview.** The check is `VERCEL_ENV ===
+"preview"`, not the hash's presence alone, so a hash copied into Production opens nothing. Vercel's
+  docs do not say whether a project setting can override `VERCEL_ENV`; setting one would be a
+  deliberate act, and the hash's Preview-only scope is the second lock. ② A missing test hash must
+  refuse quietly and never throw: Beth's own login's misconfiguration check throws, and this
+  optional door must not borrow that. ③ The test address keeps the same rate limit, keyed on
+  itself, and signs in as the single user (`id` `"1"`) so it sees the copy of the data. ④ **No
+  session sees the password.** A script writes it to the gitignored `.env.preview-test.local` and
+  prints only the hash; another pipes it into the GitHub secret. Claude's `.env` read-deny refuses a
+  command that names the file, so it runs as a script that opens the file itself (CLAUDE.md, Stack
+  facts). ⑤ The hash goes into Vercel unescaped: `\$` is for `.env` files. Beth's dialog is
+  checked by screenshot before she saves it.
+- **Gate changes:** none. Review-gated paths touched: `src/lib/auth.ts`.
+- **Done-when:** `authorizeCredentials` accepts `click-test@preview.invalid` with the test password
+  only where `VERCEL_ENV` is `preview`, shown by tests that fail without the check (production,
+  development and unset each refuse; a missing hash refuses without breaking Beth's login; neither
+  password opens the other's address; the test address is throttled) · **a session on the test
+  address ends wherever `VERCEL_ENV` is not `preview`**, since Preview and Production share
+  `AUTH_SECRET` (added at layer 1, which found the cookie-carrying hole) · the password exists only as
+  the GitHub secret `PREVIEW_TEST_PASSWORD` and in `.env.preview-test.local`, never printed · with
+  Beth's Preview variable set, a scripted sign-in to this PR's own preview succeeds and reaches a
+  signed-in page, and the same sign-in to production is refused · `docs/INTEGRATIONS.md`,
+  `.env.example` and security checklist §2 say what it is and how to replace or close it.
+
+### W-6c A preview's cookie opens no copy of the live site — **stub; opens with Beth's ruling on the open drift row of 2026-12-05; runs before W-6b**
+
+- **Objective:** close what `/review W-6a` found. W-6a's `jwt` check protects the live address and
+  every deployment built after it, but each older Production deployment still runs at its own
+  public address with the shared `AUTH_SECRET` and no check, so a cookie the test login earns on a
+  preview opens it, with the real database and the real bucket behind it.
+- **Traps to carry into the full brief:** ① The ruling comes first: the open drift row lists three
+  ways (a Preview-only `AUTH_SECRET` in Vercel, recommended; the same in code, which is gated;
+  Vercel's deployment protection). ② A variable change reaches new deployments only, so the
+  previews built while the test hash and the shared key overlapped keep both and are deleted in
+  Vercel, by Beth or on her word (D-16); list them for her by address and date. ③ A secret value is
+  never displayed: a script puts it on her clipboard. Her dialog is checked by screenshot before she
+  saves. ④ Changing a preview's key signs Beth out of previews once; say so before she does it. ⑤
+  Security checklist §2's line names the shared key; rewording it is a gate-config change for Beth.
+  ⑥ Say to Beth plainly that the test login reads her real files from the real bucket (D-72 records
+  that her ruling's summary said only "a copy").
+- **Done-when:** to be made literal by the building session; it includes the review's own script
+  result reversed: a cookie earned on a new preview is refused by an older Production deployment at
+  its own address.
+
+### W-6b The click-through test in Safari's engine — **gated (`.github/workflows/`); `/review W-6b` follows; reports, never blocks**
+
+- **Objective (D-58):** after each preview deploys, one automated run signs in with W-6a's login
+  and does five to eight real things in WebKit (Beth uses Safari): open a chart, add a chart, upload
+  a file, open stats. It catches the failure the gate cannot see: R-1 exists because previews were
+  broken while every check was green.
+- **Cited specs:** drift D-58, D-72, D-15 · `docs/INTEGRATIONS.md` (the deployment topology: a
+  preview writes to the `preview` copy and the scratch bucket; the preview-only test login) ·
+  Playwright's own documentation for its current version (hard rule 8) · GitHub's
+  `deployment_status` event documentation.
+- **Traps:** ① **A report, not a blocker.** A flaky test that blocks merges gets switched off within
+  a month. It is not a required check, and making it one is a later gate change for Beth. Say how
+  a merging session reads a red run. ② **It cleans up what it adds.** Its writes land in the
+  `preview` copy and the scratch bucket (D-15, R-1); the chart it adds is deleted through the app
+  at the end, also after a failure. ③ **Playwright is a new, exact-pinned dev dependency**, and
+  WebKit's browser download belongs in CI, not in `npm ci` for everyone. Check the current API
+  before writing a line. ④ The password is `secrets.PREVIEW_TEST_PASSWORD` and must never reach a
+  log, a trace or a screenshot artifact. **This repository is public**, so artifacts are public:
+  upload none that could hold the password or Beth's data, or upload none at all. ⑤ Vercel's
+  `deployment_status` event fires for Production too. The run must target previews only, because
+  W-6a's login is refused on the live site anyway, and the run must never write there. ⑥ The
+  test files sit outside `src/`, so Vitest does not collect them, and the test-removal check's
+  scope is unchanged (`quality-gates.md`). ⑦ **The test address is public** (it is in
+  `src/lib/auth.ts`), so anyone can spend its five attempts on a warm instance and hold it off for
+  30 seconds. A sign-in refused by the rate limit is reported as that, distinctly from a broken
+  preview, and may be retried once after the wait (W-6a's layer-1 review). ⑧ A session on the
+  test address ends anywhere `VERCEL_ENV` is not `preview` (W-6a), so the run cannot carry its
+  cookie to the live site. Deployments built before W-6a have no such check, which is W-6c's to
+  close before this item is built.
+- **Gate changes:** a new, non-required CI workflow (D-58 approved the test; blocking is not
+  part of it).
+- **Done-when:** to be made literal by the building session.
 
 ### A-2 The codebase review — **stub; Lane: Fable; read-only; findings triaged at `/cleanup`**
 

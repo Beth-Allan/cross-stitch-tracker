@@ -30,6 +30,44 @@ words where possible. Rows are never deleted.
 
 ## Open — awaiting Beth's ruling
 
+### 2026-12-05 · a preview's test cookie still opens older copies of the live site — D-72's premise — found at `/review W-6a`; W-6c opens with the ruling
+
+**What contradicts what.** D-72 rests on "the credential opens a preview, never the live site",
+which is what keeps it inside D-16 (Claude never holds credentials to the live site). W-6a's `jwt`
+check makes that true of the live address and of every deployment built from now on. It cannot be
+true of a deployment built before it: Vercel keeps each one running at its own address
+(`cross-stitch-tracker-<id>-adolwyn.vercel.app`) with the code and the variables it was built with,
+there is no Vercel login wall, and this repository is public, so GitHub's Deployments list
+publishes the addresses (the last 100 Production ones at least). Each older Production deployment
+holds the shared `AUTH_SECRET`, the real database and the real bucket, and no check.
+
+**Shown at the review, read-only.** A script signed in to PR #190's preview with the test login and
+carried the session cookie to `cross-stitch-tracker-op62ha604-adolwyn.vercel.app` (Production,
+commit `0c94987`, superseded): `/api/auth/session` answered the test user and `GET /` answered 200.
+Merging W-6a does not change that deployment.
+
+**How exposed it is today.** The cookie can only be earned with the test password, which is in
+`.env.preview-test.local` and the GitHub secret `PREVIEW_TEST_PASSWORD`; no workflow reads the
+secret yet and no cookie was kept. W-6b is what would put the password to work in CI on a public
+repository, so **W-6c runs before W-6b**.
+
+**Options to bring** (the reviewer's recommendation first): ① **previews get their own cookie key**:
+one Preview-only `AUTH_SECRET` in Vercel from Beth, its value put on her clipboard by a script and
+never shown, and then the few previews built while the test hash and the shared key overlapped are
+deleted in Vercel (they keep both). Nothing a preview issues then opens any copy of the live site,
+old or new, and the `jwt` check stays as the second lock. ② The same separation in code (a preview
+derives its own key from the shared one): no variable from Beth, but a second gated change to the
+login code with its own review, and the same deletions. ③ Vercel's deployment protection on
+everything but the live address: closes this and more, but puts a Vercel login in front of every
+preview, Beth's own checks included, and W-6b would need a bypass key.
+
+**Also for that conversation:** D-72 itself records that the summary Beth ruled on said the test
+login opens "a copy", while it also reads her real files from the real bucket. The record does not
+say she has heard that in plain words since.
+
+**Until ruled:** security checklist §2's line still says "opens previews and nothing else"; editing
+it is a gate-config change, so it waits for W-6c with the ruling.
+
 ### 2026-12-04 · the `preview` key very likely opens production too — D-37's premise — found during W-7
 
 **What contradicts what.** D-37 gave sessions "the preview copy's database key, never
@@ -101,6 +139,57 @@ no assigned fabric — was **answered by Beth on 2026-08-17 inside P7** and is r
 on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; see Ruled below.)_
 
 ## Ruled
+
+### 2026-12-05 · D-73 · W-6 is split in two: the preview-only login, then the test — ruled as W-6 opened
+
+**What needed a ruling.** The size check (D-64) found two jobs that can each finish and merge alone:
+a small change to the login code, which is review-gated, and the click-through test with the GitHub
+workflow that runs it, which is review-gated for the workflow file.
+
+**Surfaced to Beth** as: split in two (recommended; each fits one session, and the login change is
+reviewed alone), or one session through one review.
+
+**Her ruling: "Split in two (Recommended)".**
+
+**What it changed.** W-6 becomes W-6a, the preview-only login (built in the session that opened
+W-6), and W-6b, the click-through test. Each stops at `built, awaiting review` for its own fresh
+`/review`.
+
+### 2026-12-05 · D-72 · the click-through test signs in with a login that works on previews only — ruled as W-6 opened
+
+**What needed a ruling.** W-6's trap ①: the test must sign in to every preview, and a preview
+accepts only Beth's real login, copied from Production into Vercel's Preview variables. Any way in
+puts a credential somewhere new. D-16 keeps live-site credentials away from Claude, and D-01 keeps
+Beth out of GitHub.
+
+**Surfaced to Beth** as three options: a second login that only previews accept, its password
+made by Claude and kept in GitHub's secret store and a hidden file on her Mac, with one Vercel
+Preview setting from her (recommended: her real password goes nowhere new, and her own preview
+login is unchanged; the cost is a small change to the review-gated login code). Or her real password
+in a hidden file on her Mac, with the test run only by a session, never automatically. Or previews
+switched to accept only the made-up password, which she would then use on previews too.
+
+**Her ruling: "Preview-only login (Recommended)".**
+
+**What it changed.** `authorizeCredentials` also accepts `click-test@preview.invalid` with the
+password whose hash is `AUTH_PREVIEW_TEST_PASSWORD_HASH`, and only where `VERCEL_ENV` is `preview`.
+The password was generated by a script and never displayed. It is the GitHub Actions secret
+`PREVIEW_TEST_PASSWORD` and the gitignored `.env.preview-test.local`. Beth sets the hash in Vercel's
+Preview variables alone. It is consistent with D-16, because the credential opens a preview, never
+the live site, and with D-01, because Claude sets the GitHub secret. **A preview's reach is wider
+than "a copy"**, and the ruling's summary said only that: the test login writes to the `preview`
+copy of the database and the scratch bucket, but it reads Beth's real files, which every preview
+shows from the real bucket (D-15's _read real, write scratch_). **Layer 1 found a hole and W-6a
+closed it before review:** Preview and Production share `AUTH_SECRET`, so a session cookie the test
+login earned on a preview would have opened the live site if copied there. The `jwt` callback now
+ends any test-address session outside a preview. Recorded in `docs/INTEGRATIONS.md`
+(Authentication) and `docs/process/security-checklist.md` §2.
+**The checklist line is a gate-config change** (the checklist says so of any edit to itself), so
+it went to Beth on its own once layer 1 had shaped it: "Keep the line (Recommended)". It adds a
+check and loosens none.
+**One step of it needed Beth's word twice:** creating the password file was refused by the
+`.env` read-deny, because the command named the file. On her "Yes, run it", it ran as a script that
+opens the file itself, the recipe CLAUDE.md names.
 
 ### 2026-12-05 · D-71 · the test-removal check: strict, by name, and its own files review-gated — ruled as W-5c opened
 

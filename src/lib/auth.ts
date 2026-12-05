@@ -14,6 +14,12 @@ import { loginSchema } from "@/lib/validations/auth";
  */
 const PUBLIC_PATHS = new Set(["/login"]);
 
+/**
+ * The address the click-through test signs in with on a preview. `.invalid` is
+ * reserved (RFC 2606), so no real mailbox can ever share it with Beth's.
+ */
+export const PREVIEW_TEST_EMAIL = "click-test@preview.invalid";
+
 /** A whole, unmangled bcrypt hash — the shape `.env`'s `$` interpolation destroys when it is not escaped. */
 const BCRYPT_HASH = /^\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}$/;
 
@@ -59,8 +65,37 @@ export async function authorizeCredentials(
     return { id: "1", name: "Stitcher", email };
   }
 
+  if (email === PREVIEW_TEST_EMAIL && (await matchesPreviewTestLogin(password))) {
+    return { id: "1", name: "Click-through test", email };
+  }
+
   // Generic failure: don't reveal which field is wrong.
   return null;
+}
+
+/**
+ * Whether this deployment is a Vercel preview, the only place the click-through
+ * test's login is valid. Vercel sets `VERCEL_ENV` to name the environment a
+ * deployment runs in; locally and in CI it is unset.
+ */
+function isPreviewDeployment(): boolean {
+  return process.env.VERCEL_ENV === "preview";
+}
+
+/**
+ * The preview-only test login: a second password that opens a Vercel preview
+ * and nothing else. A hash copied into Production by mistake still opens
+ * nothing on the live site.
+ *
+ * A missing or malformed hash refuses rather than throws (bcrypt throws on
+ * both): this door is optional, and its misconfiguration must read as a
+ * refusal, never as the server error Beth's own login reports.
+ */
+async function matchesPreviewTestLogin(password: string): Promise<boolean> {
+  if (!isPreviewDeployment()) return false;
+  const hash = process.env.AUTH_PREVIEW_TEST_PASSWORD_HASH?.trim();
+  if (!hash || !BCRYPT_HASH.test(hash)) return false;
+  return bcrypt.compare(password, hash);
 }
 
 export const authConfig = {
@@ -85,6 +120,13 @@ export const authConfig = {
     jwt({ token, user }) {
       if (user?.id) {
         token.id = user.id;
+      }
+      // Preview and Production share the key that seals this cookie, so a
+      // test-login cookie carried from a preview would otherwise open the live
+      // site. Returning null ends the session: the fence and requireAuth() both
+      // see no one signed in.
+      if (token.email === PREVIEW_TEST_EMAIL && !isPreviewDeployment()) {
+        return null;
       }
       return token;
     },

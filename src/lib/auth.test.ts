@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import bcrypt from "bcryptjs";
 import type { Session } from "next-auth";
 import type { NextRequest } from "next/server";
@@ -10,7 +10,7 @@ vi.mock("next-auth", () => ({
   default: () => ({ auth: vi.fn(), handlers: {}, signIn: vi.fn(), signOut: vi.fn() }),
 }));
 
-const { authConfig, authorizeCredentials } = await import("./auth");
+const { authConfig, authorizeCredentials, PREVIEW_TEST_EMAIL } = await import("./auth");
 
 const PASSWORD = "correct-horse-battery";
 const HASH = bcrypt.hashSync(PASSWORD, 4);
@@ -156,6 +156,124 @@ describe("authorizeCredentials", () => {
   });
 });
 
+describe("authorizeCredentials — the preview-only test login", () => {
+  const TEST_PASSWORD = "made-up-for-the-click-through-test";
+  const TEST_HASH = bcrypt.hashSync(TEST_PASSWORD, 4);
+
+  /** The test address is one fixed key, so each test starts past the limiter's window. */
+  let clock = Date.parse("2030-01-01T00:00:00Z");
+
+  beforeEach(() => {
+    vi.unstubAllEnvs();
+    vi.useFakeTimers({ toFake: ["Date"] });
+    clock += 60_000;
+    vi.setSystemTime(clock);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  function configurePreview(vercelEnv: string | undefined, testHash: string = TEST_HASH): string {
+    const email = configureAuthEnv();
+    vi.stubEnv("VERCEL_ENV", vercelEnv);
+    vi.stubEnv("AUTH_PREVIEW_TEST_PASSWORD_HASH", testHash);
+    return email;
+  }
+
+  it("lets the test password in on a preview, as the single user", async () => {
+    configurePreview("preview");
+
+    await expect(
+      authorizeCredentials({ email: PREVIEW_TEST_EMAIL, password: TEST_PASSWORD }),
+    ).resolves.toEqual({ id: "1", name: "Click-through test", email: PREVIEW_TEST_EMAIL });
+  });
+
+  it("refuses the test password on the live site, even with its setting copied there", async () => {
+    configurePreview("production");
+
+    await expect(
+      authorizeCredentials({ email: PREVIEW_TEST_EMAIL, password: TEST_PASSWORD }),
+    ).resolves.toBeNull();
+  });
+
+  it("refuses the test password in Vercel's development environment", async () => {
+    configurePreview("development");
+
+    await expect(
+      authorizeCredentials({ email: PREVIEW_TEST_EMAIL, password: TEST_PASSWORD }),
+    ).resolves.toBeNull();
+  });
+
+  it("refuses the test password off Vercel, where no environment is named", async () => {
+    configurePreview(undefined);
+
+    await expect(
+      authorizeCredentials({ email: PREVIEW_TEST_EMAIL, password: TEST_PASSWORD }),
+    ).resolves.toBeNull();
+  });
+
+  it("refuses the test address on a preview with no test hash set, without breaking Beth's login", async () => {
+    const email = configurePreview("preview");
+    vi.stubEnv("AUTH_PREVIEW_TEST_PASSWORD_HASH", undefined);
+
+    await expect(
+      authorizeCredentials({ email: PREVIEW_TEST_EMAIL, password: TEST_PASSWORD }),
+    ).resolves.toBeNull();
+    await expect(authorizeCredentials({ email, password: PASSWORD })).resolves.toMatchObject({
+      id: "1",
+      name: "Stitcher",
+    });
+  });
+
+  it("refuses, rather than throws, on a preview whose test hash is whole-length but malformed", async () => {
+    configurePreview("preview", `$2x${TEST_HASH.slice(3)}`);
+
+    await expect(
+      authorizeCredentials({ email: PREVIEW_TEST_EMAIL, password: TEST_PASSWORD }),
+    ).resolves.toBeNull();
+  });
+
+  it("refuses a wrong password for the test address on a preview", async () => {
+    configurePreview("preview");
+
+    await expect(
+      authorizeCredentials({ email: PREVIEW_TEST_EMAIL, password: "wrong" }),
+    ).resolves.toBeNull();
+  });
+
+  it("keeps the two logins apart: neither password opens the other's address", async () => {
+    const email = configurePreview("preview");
+
+    await expect(
+      authorizeCredentials({ email: PREVIEW_TEST_EMAIL, password: PASSWORD }),
+    ).resolves.toBeNull();
+    await expect(authorizeCredentials({ email, password: TEST_PASSWORD })).resolves.toBeNull();
+  });
+
+  it("leaves Beth's own login unchanged on a preview", async () => {
+    const email = configurePreview("preview");
+
+    await expect(authorizeCredentials({ email, password: PASSWORD })).resolves.toEqual({
+      id: "1",
+      name: "Stitcher",
+      email,
+    });
+  });
+
+  it("throttles the test address after five attempts, like any other", async () => {
+    configurePreview("preview");
+
+    for (let i = 0; i < 5; i++) {
+      await authorizeCredentials({ email: PREVIEW_TEST_EMAIL, password: "wrong" });
+    }
+
+    await expect(
+      authorizeCredentials({ email: PREVIEW_TEST_EMAIL, password: TEST_PASSWORD }),
+    ).resolves.toBeNull();
+  });
+});
+
 describe("authConfig.callbacks.authorized", () => {
   const authorized = authConfig.callbacks.authorized;
 
@@ -198,6 +316,11 @@ describe("authConfig.callbacks.authorized", () => {
 });
 
 describe("authConfig session threading", () => {
+  // Here rather than at each test's end, so a failing one cannot leave VERCEL_ENV stubbed.
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   it("puts the user id on the token at sign-in", () => {
     const token = authConfig.callbacks.jwt({
       token: {},
@@ -213,6 +336,46 @@ describe("authConfig session threading", () => {
     >[0]);
 
     expect(token).toMatchObject({ id: "1" });
+  });
+
+  it("ends a test-login session on the live site, where the shared cookie key would carry it", () => {
+    vi.stubEnv("VERCEL_ENV", "production");
+
+    const token = authConfig.callbacks.jwt({
+      token: { id: "1", email: PREVIEW_TEST_EMAIL },
+    } as unknown as Parameters<typeof authConfig.callbacks.jwt>[0]);
+
+    expect(token).toBeNull();
+  });
+
+  it("ends a test-login session off Vercel, where no environment is named", () => {
+    vi.stubEnv("VERCEL_ENV", undefined);
+
+    const token = authConfig.callbacks.jwt({
+      token: { id: "1", email: PREVIEW_TEST_EMAIL },
+    } as unknown as Parameters<typeof authConfig.callbacks.jwt>[0]);
+
+    expect(token).toBeNull();
+  });
+
+  it("keeps a test-login session on a preview", () => {
+    vi.stubEnv("VERCEL_ENV", "preview");
+
+    const token = authConfig.callbacks.jwt({
+      token: { id: "1", email: PREVIEW_TEST_EMAIL },
+    } as unknown as Parameters<typeof authConfig.callbacks.jwt>[0]);
+
+    expect(token).toMatchObject({ id: "1", email: PREVIEW_TEST_EMAIL });
+  });
+
+  it("keeps Beth's own session on the live site", () => {
+    vi.stubEnv("VERCEL_ENV", "production");
+
+    const token = authConfig.callbacks.jwt({
+      token: { id: "1", email: "beth@example.com" },
+    } as unknown as Parameters<typeof authConfig.callbacks.jwt>[0]);
+
+    expect(token).toMatchObject({ id: "1", email: "beth@example.com" });
   });
 
   it("copies the token id onto session.user.id, which requireAuth depends on", async () => {
