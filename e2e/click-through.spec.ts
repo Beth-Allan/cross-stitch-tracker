@@ -100,6 +100,10 @@ test("a signed-in visit to the preview, in WebKit", async ({ page }) => {
     }
   });
 
+  await test.step("TEMPORARY: fail on purpose after adding the chart", async () => {
+    throw new Error("Deliberate failure (a temporary commit) to show clean-up runs after one.");
+  });
+
   await test.step("Find the new chart and see its file on its page", async () => {
     await openGallery(page, chartName);
     await page.getByRole("link", { name: chartName, exact: true }).click();
