@@ -61,10 +61,22 @@ test("a signed-in visit to the preview, in WebKit", async ({ page }) => {
     // The form is drawn before its script runs, and a name typed in that gap is wiped when the
     // script takes over, leaving Create disabled. So type it until Create comes alive.
     const create = page.getByRole("button", { name: "Create", exact: true });
-    await expect(async () => {
-      await page.locator("#chart-name").fill(chartName);
-      await expect(create).toBeEnabled({ timeout: 2_000 });
-    }).toPass({ timeout: 30_000 });
+    const nameBox = page.locator("#chart-name");
+    try {
+      await expect(async () => {
+        await nameBox.fill(chartName);
+        await expect(create).toBeEnabled({ timeout: 2_000 });
+      }).toPass({ timeout: 30_000 });
+    } catch {
+      const held = (await nameBox.inputValue()).length;
+      const hint = await page
+        .getByRole("toolbar", { name: "Form actions" })
+        .locator("p")
+        .textContent();
+      throw new Error(
+        `Create stayed disabled after typing the name: the name box holds ${held} of ${chartName.length} characters, and the save bar says "${hint}".`,
+      );
+    }
     await page.getByLabel("Upload working copy files").setInputFiles(WORKING_COPY);
     await expect(page.getByText(WORKING_COPY.name, { exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Uploading..." })).toHaveCount(0);
