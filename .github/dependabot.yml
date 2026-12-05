@@ -24,7 +24,8 @@ updates:
           - "@types/react"
           - "@types/react-dom"
         update-types: ["minor", "patch"]
-      # `@prisma/dev` is 0.x, but the `prisma` CLI pins it exactly, so the two move together.
+      # `@prisma/dev` may differ from the version the `prisma` CLI pins: `check:migrations` reaches its
+      # embedded Postgres over a connection string, and runs in the gate, so a bump proves itself.
       prisma:
         patterns:
           - "prisma"
@@ -51,7 +52,16 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "prisma"
         update-types: ["version-update:semver-major"]
-      - dependency-name: "@prisma/client"
+      # The whole family, adapters included, so a Prisma major is never offered half at a time.
+      - dependency-name: "@prisma/*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-dom"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/react"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/react-dom"
         update-types: ["version-update:semver-major"]
       - dependency-name: "next-auth"
         update-types: ["version-update:semver-major"]

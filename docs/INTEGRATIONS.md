@@ -387,9 +387,12 @@ March reached Neon by an out-of-band `prisma db push`.
   three). npm minor and patch bumps arrive in five groups, a dependency joining the first it
   matches: Next/React, Prisma, Auth.js, test tools, then everything else. **Major bumps are in no
   group**, so each arrives alone and one breaking major never holds back another. Majors are
-  ignored for `next`, `prisma`, `@prisma/client`, `next-auth` and `@base-ui/react`, which are
-  upgraded deliberately, not by bot, and **`eslint-config-next` is ignored entirely** while its
-  hold-back stands (maintenance ledger, 2026-10-24). Limit 10 open PRs; github-actions updates are
+  ignored for `next`, `react`, `react-dom` and their `@types`, `prisma`, every `@prisma/*` package
+  (so a Prisma major is never offered half at a time), `next-auth` and `@base-ui/react`, which are
+  upgraded deliberately, not by bot. **`eslint-config-next` is ignored entirely** while its
+  hold-back stands (maintenance ledger, 2026-10-24), so it gets no security PR either.
+  `@prisma/dev` rides in the Prisma group and need not match the version the `prisma` CLI pins
+  (`docs/STACK.md`). Limit 10 open PRs; github-actions updates are
   grouped together. **Security updates are on** (D-67): GitHub opens a fix PR when an advisory
   lands, with no wait and outside the groups. GitHub marks `ignore` as shaping security updates
   too, so a fix that needs an ignored major may get no PR; the alert still counts in the
