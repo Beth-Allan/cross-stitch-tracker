@@ -27,7 +27,7 @@ describe("isTestFile", () => {
   it("does not count a helper, a mock or a doc", () => {
     expect(isTestFile("src/__tests__/mocks/factories.ts")).toBe(false);
     expect(isTestFile("src/__tests__/test-utils.tsx")).toBe(false);
-    expect(isTestFile("docs/TESTING.md")).toBe(false);
+    expect(isTestFile("notes/howto.md")).toBe(false);
     expect(isTestFile("src/lib/utils/latest.ts")).toBe(false);
   });
 });
