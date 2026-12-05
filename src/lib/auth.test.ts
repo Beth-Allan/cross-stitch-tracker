@@ -316,6 +316,11 @@ describe("authConfig.callbacks.authorized", () => {
 });
 
 describe("authConfig session threading", () => {
+  // Here rather than at each test's end, so a failing one cannot leave VERCEL_ENV stubbed.
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   it("puts the user id on the token at sign-in", () => {
     const token = authConfig.callbacks.jwt({
       token: {},
@@ -341,7 +346,6 @@ describe("authConfig session threading", () => {
     } as unknown as Parameters<typeof authConfig.callbacks.jwt>[0]);
 
     expect(token).toBeNull();
-    vi.unstubAllEnvs();
   });
 
   it("ends a test-login session off Vercel, where no environment is named", () => {
@@ -352,7 +356,6 @@ describe("authConfig session threading", () => {
     } as unknown as Parameters<typeof authConfig.callbacks.jwt>[0]);
 
     expect(token).toBeNull();
-    vi.unstubAllEnvs();
   });
 
   it("keeps a test-login session on a preview", () => {
@@ -363,7 +366,6 @@ describe("authConfig session threading", () => {
     } as unknown as Parameters<typeof authConfig.callbacks.jwt>[0]);
 
     expect(token).toMatchObject({ id: "1", email: PREVIEW_TEST_EMAIL });
-    vi.unstubAllEnvs();
   });
 
   it("keeps Beth's own session on the live site", () => {
@@ -374,7 +376,6 @@ describe("authConfig session threading", () => {
     } as unknown as Parameters<typeof authConfig.callbacks.jwt>[0]);
 
     expect(token).toMatchObject({ id: "1", email: "beth@example.com" });
-    vi.unstubAllEnvs();
   });
 
   it("copies the token id onto session.user.id, which requireAuth depends on", async () => {
