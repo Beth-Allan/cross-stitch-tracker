@@ -23,7 +23,7 @@ test("a signed-in visit to the preview, in WebKit", async ({ page }) => {
   await test.step("Clear any test chart an earlier run left behind", () => sweep(page));
 
   await test.step("Open the gallery and an existing chart", async () => {
-    await open(page, "/charts");
+    await openGallery(page, "");
     const existing = page
       .getByRole("main")
       .locator('a[href^="/charts/"]:not([href="/charts/new"]):not([aria-hidden="true"])');
@@ -57,7 +57,7 @@ test("a signed-in visit to the preview, in WebKit", async ({ page }) => {
   });
 
   await test.step("Find the new chart and see its file on its page", async () => {
-    await search(page, chartName);
+    await openGallery(page, chartName);
     await page.getByRole("link", { name: chartName, exact: true }).click();
     await expect(page.getByRole("heading", { level: 1, name: chartName })).toBeVisible();
     await expect(page.getByText(WORKING_COPY.name, { exact: true })).toBeVisible();
@@ -65,7 +65,7 @@ test("a signed-in visit to the preview, in WebKit", async ({ page }) => {
 
   await test.step("Delete the new chart through the app", async () => {
     await deleteOpenChart(page);
-    await search(page, chartName);
+    await openGallery(page, chartName);
     await expect(page.getByRole("link", { name: chartName, exact: true })).toHaveCount(0);
   });
 });
@@ -142,11 +142,13 @@ async function expectNoErrorScreen(page: Page): Promise<void> {
   await expect(page.getByText(/temporarily unavailable/)).toHaveCount(0);
 }
 
-// The gallery keeps its search in the address, and lists every chart with no paging, so a fresh
-// load of the filtered address is the whole answer.
-async function search(page: Page, text: string): Promise<void> {
-  await open(page, `/charts?search=${encodeURIComponent(text)}`);
-  await expect(page.getByLabel("Search projects")).toHaveValue(text);
+// The gallery keeps its search in the address and lists every chart with no paging, so a fresh
+// load of the filtered address is the whole answer, once its count line ("12 projects", "0 of 12
+// projects") shows the cards are drawn: they arrive after the page itself has loaded.
+async function openGallery(page: Page, query: string): Promise<void> {
+  await open(page, query ? `/charts?search=${encodeURIComponent(query)}` : "/charts");
+  await expect(page.getByText(/^\d+ (of \d+ )?projects$/)).toBeVisible();
+  await expect(page.getByLabel("Search projects")).toHaveValue(query);
 }
 
 async function deleteOpenChart(page: Page): Promise<void> {
@@ -161,7 +163,7 @@ async function sweep(page: Page): Promise<void> {
   if (new URL(page.url()).pathname === "/login" || page.url() === "about:blank") return;
 
   for (let deleted = 0; ; deleted++) {
-    await search(page, TEST_CHART_PREFIX);
+    await openGallery(page, TEST_CHART_PREFIX);
     const leftover = page.getByRole("link", { name: new RegExp(`^${TEST_CHART_PREFIX}`) });
     if ((await leftover.count()) === 0) return;
     if (deleted === SWEEP_LIMIT) {
