@@ -682,6 +682,8 @@ only then does a `preview` re-created under it get a new password automatically.
   Preview alone
 - `.env.preview-test.local` (Beth's Mac) and the GitHub Actions secret `PREVIEW_TEST_PASSWORD` —
   the click-through test's preview-only password (Authentication, above)
+- `.env.preview-db.local` (Beth's Mac) — the `preview` branch's direct key, `DIRECT_URL`, for the
+  sessions that read the copy (D-37; Deployment topology, "Which key opens which database")
 - Reference template: `.env.example` (committed, no real values)
 
 ## Webhooks & Callbacks
