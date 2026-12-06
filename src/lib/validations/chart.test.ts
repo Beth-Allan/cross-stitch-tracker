@@ -288,6 +288,13 @@ describe("chartFormSchema optional-field convention", () => {
     expect(result.data.project.fabricId).toBeNull();
     expect(result.data.project.preferredStartSeason).toBeNull();
   });
+
+  it("keeps a left-out fabric left out, so an edit save does not read it as no fabric", () => {
+    const result = chartFormSchema.safeParse({ chart: validChartBase, project: validProject });
+
+    assertSuccess(result);
+    expect(result.data.project.fabricId).toBeUndefined();
+  });
 });
 
 describe("designerSchema", () => {

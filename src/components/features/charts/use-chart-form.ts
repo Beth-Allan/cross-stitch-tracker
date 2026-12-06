@@ -61,6 +61,8 @@ interface UseChartFormOptions {
   /** The supply calculator's settings, saved on the new project. Create mode only. */
   getCalcParams?: () => CalcParams;
   onValidationError?: () => void;
+  /** True while a working copy is uploading; a save then would create the chart without it. */
+  isUploadingFiles?: boolean;
 }
 
 const ERROR_MAP: Record<string, string> = {
@@ -73,6 +75,8 @@ const ERROR_MAP: Record<string, string> = {
   "project.finishDate": "Invalid date format",
   "project.ffoDate": "Invalid date format",
 };
+
+const STILL_UPLOADING = "A working copy is still uploading. Save once it has finished.";
 
 function formatErrors(zodError: z.ZodError): Record<string, string> {
   const errors: Record<string, string> = {};
@@ -165,6 +169,7 @@ export function useChartForm({
   getSupplyRows,
   getCalcParams,
   onValidationError,
+  isUploadingFiles = false,
 }: UseChartFormOptions) {
   const initial = useMemo(() => buildInitialValues(initialData), [initialData]);
   const [values, setValues] = useState<ChartFormValues>(initial);
@@ -211,6 +216,10 @@ export function useChartForm({
   const suppressUnloadRef = useRef(false);
 
   const submitForm = useCallback(async () => {
+    if (isUploadingFiles) {
+      setErrors({ _form: STILL_UPLOADING });
+      return;
+    }
     const calcParams = getCalcParams?.();
     const formData = {
       chart: {
@@ -235,7 +244,9 @@ export function useChartForm({
         status: values.status,
         storageLocationId: values.storageLocationId,
         stitchingAppId: values.stitchingAppId,
-        fabricId: values.fabricId,
+        // The edit screen has no fabric picker, so sending the fabric it loaded would undo a
+        // link made on the chart's page since; left out, the project keeps what it holds.
+        ...(mode === "create" && { fabricId: values.fabricId }),
         needsOnionSkinning: values.needsOnionSkinning,
         startDate: values.startDate || null,
         finishDate: values.finishDate || null,
@@ -338,7 +349,16 @@ export function useChartForm({
     } finally {
       setIsPending(false);
     }
-  }, [values, mode, initialData, onSuccess, getSupplyRows, getCalcParams, onValidationError]);
+  }, [
+    values,
+    mode,
+    initialData,
+    onSuccess,
+    getSupplyRows,
+    getCalcParams,
+    onValidationError,
+    isUploadingFiles,
+  ]);
 
   const handleSubmit = useCallback(
     async (e: FormEvent) => {

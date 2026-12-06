@@ -167,6 +167,8 @@ export function ChartMergedForm({
 
   const submittedRef = useRef(false);
 
+  const [filesUploading, setFilesUploading] = useState(false);
+
   const [saveDraftLabel, setSaveDraftLabel] = useState("Save Draft");
   const [isSavingDraft, setIsSavingDraft] = useState(false);
 
@@ -248,6 +250,7 @@ export function ChartMergedForm({
     getSupplyRows: isEdit ? undefined : () => adapterRef.current?.getRows() ?? [],
     getCalcParams: isEdit ? undefined : () => calcParamsRef.current,
     onValidationError: isEdit ? undefined : () => setMode("form"),
+    isUploadingFiles: filesUploading,
   });
 
   // Using refs avoids stale closures in the unmount auto-save cleanup function.
@@ -428,6 +431,14 @@ export function ChartMergedForm({
     label: `${f.name} - ${f.count}ct ${f.type} (${f.brand.name})`,
     count: f.count,
   }));
+
+  // One alert, shown in whichever view is open: a refusal raised from the supplies view
+  // would otherwise sit hidden in the details view until Beth went back to it.
+  const formAlert = form.errors._form ? (
+    <p role="alert" className="text-destructive text-sm">
+      {form.errors._form}
+    </p>
+  ) : null;
 
   return (
     <>
@@ -655,12 +666,15 @@ export function ChartMergedForm({
               </FormField>
             </div>
 
-            <FormField label="Digital Working Copies" htmlFor="digital-files">
-              <ChartFileUpload
-                uploadedFiles={form.values.uploadedFiles}
-                onFilesChange={(files) => form.setField("uploadedFiles", files)}
-              />
-            </FormField>
+            {!isEdit && (
+              <FormField label="Digital Working Copies" htmlFor="digital-files">
+                <ChartFileUpload
+                  uploadedFiles={form.values.uploadedFiles}
+                  onFilesChange={(files) => form.setField("uploadedFiles", files)}
+                  onUploadingChange={setFilesUploading}
+                />
+              </FormField>
+            )}
 
             <hr className="border-border/50 my-6 border-t border-none" />
 
@@ -740,11 +754,7 @@ export function ChartMergedForm({
               </div>
             )}
 
-            {form.errors._form && (
-              <p role="alert" className="text-destructive text-sm">
-                {form.errors._form}
-              </p>
-            )}
+            {mode === "form" && formAlert}
           </form>
         </div>
       </Activity>
@@ -788,6 +798,7 @@ export function ChartMergedForm({
                 existingSupplyIds={new Set(supplyRows.map((r) => r.supplyId))}
               />
             </div>
+            <div className="mt-4">{formAlert}</div>
           </div>
         </>
       )}
@@ -796,6 +807,7 @@ export function ChartMergedForm({
         chartName={form.values.name}
         onSubmit={form.submitForm}
         isSubmitting={form.isPending}
+        isUploading={filesUploading}
         mode={formMode}
         {...(!isEdit && {
           onSaveDraft: handleSaveDraft,

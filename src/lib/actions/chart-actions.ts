@@ -17,6 +17,39 @@ import type { UpdateProjectSettingsInput } from "@/lib/validations/supply";
 import { updateProjectSettingsSchema } from "@/lib/validations/supply";
 import { PROJECT_STATUSES } from "@/lib/utils/status";
 
+const FABRIC_ALREADY_LINKED = "Fabric is already assigned to another project";
+
+/** Thrown inside a transaction so it rolls back, then returned as its own message. */
+class FabricAlreadyLinkedError extends Error {
+  constructor() {
+    super(FABRIC_ALREADY_LINKED);
+  }
+}
+
+/**
+ * Throws unless the fabric is hers and free to join `projectId` — unlinked, or already on
+ * that project. A fabric on another of her projects is refused rather than moved, as
+ * `assignFabricToProject` does: a form left open from before the move would otherwise take
+ * it, and the project it left would keep figures worked out for it.
+ */
+async function assertFabricCanLink(
+  tx: Prisma.TransactionClient,
+  fabricId: string,
+  userId: string,
+  projectId: string | null,
+) {
+  const target = await tx.fabric.findUnique({
+    where: { id: fabricId },
+    select: { linkedProjectId: true, linkedProject: { select: { userId: true } } },
+  });
+  if (!target || (target.linkedProject && target.linkedProject.userId !== userId)) {
+    throw new Error("Fabric not found");
+  }
+  if (target.linkedProjectId && target.linkedProjectId !== projectId) {
+    throw new FabricAlreadyLinkedError();
+  }
+}
+
 /**
  * Create a chart + project inside an existing transaction, then link fabric
  * if provided. Shared by createChart and createChartWithSupplies to avoid
@@ -93,17 +126,7 @@ async function createChartAndProject(
 
   // Link fabric to the new project if provided
   if (project.fabricId && result.project) {
-    // Verify the fabric exists and belongs to this user (unlinked or linked to their project)
-    const targetFabric = await tx.fabric.findUnique({
-      where: { id: project.fabricId },
-      select: { linkedProject: { select: { userId: true } } },
-    });
-    if (
-      !targetFabric ||
-      (targetFabric.linkedProject && targetFabric.linkedProject.userId !== userId)
-    ) {
-      throw new Error("Fabric not found");
-    }
+    await assertFabricCanLink(tx, project.fabricId, userId, null);
     await tx.fabric.update({
       where: { id: project.fabricId },
       data: { linkedProjectId: result.project.id },
@@ -228,6 +251,9 @@ export async function createChart(formData: ChartFormInput) {
     if (error instanceof z.ZodError) {
       return { success: false as const, error: firstValidationMessage(error) };
     }
+    if (error instanceof FabricAlreadyLinkedError) {
+      return { success: false as const, error: error.message };
+    }
     console.error("createChart error:", error);
     return { success: false as const, error: "Failed to create chart" };
   }
@@ -314,6 +340,9 @@ export async function createChartWithSupplies(
     if (error instanceof z.ZodError) {
       return { success: false as const, error: firstValidationMessage(error) };
     }
+    if (error instanceof FabricAlreadyLinkedError) {
+      return { success: false as const, error: error.message };
+    }
     console.error("createChartWithSupplies error:", error);
     return { success: false as const, error: "Failed to create chart" };
   }
@@ -393,13 +422,14 @@ export async function updateChart(chartId: string, formData: ChartFormInput) {
         include: { project: true, designer: true, genres: true },
       });
 
-      // Handle fabric link/unlink
+      // Left out (the edit screen has no fabric picker), the project keeps its fabric.
       const currentFabric = await tx.fabric.findUnique({
         where: { linkedProjectId: existingProjectId },
       });
+      const fabricSent = project.fabricId !== undefined;
 
       // Unlink old fabric if changed
-      if (currentFabric && currentFabric.id !== project.fabricId) {
+      if (fabricSent && currentFabric && currentFabric.id !== project.fabricId) {
         await tx.fabric.update({
           where: { id: currentFabric.id },
           data: { linkedProjectId: null },
@@ -408,24 +438,14 @@ export async function updateChart(chartId: string, formData: ChartFormInput) {
 
       // Link new fabric if provided and different from current
       if (project.fabricId && project.fabricId !== currentFabric?.id) {
-        // Verify the fabric exists and belongs to this user (unlinked or linked to their project)
-        const targetFabric = await tx.fabric.findUnique({
-          where: { id: project.fabricId },
-          select: { linkedProject: { select: { userId: true } } },
-        });
-        if (
-          !targetFabric ||
-          (targetFabric.linkedProject && targetFabric.linkedProject.userId !== user.id)
-        ) {
-          throw new Error("Fabric not found");
-        }
+        await assertFabricCanLink(tx, project.fabricId, user.id, existingProjectId);
         await tx.fabric.update({
           where: { id: project.fabricId },
           data: { linkedProjectId: existingProjectId },
         });
       }
 
-      const fabricChanged = (currentFabric?.id ?? null) !== project.fabricId;
+      const fabricChanged = fabricSent && (currentFabric?.id ?? null) !== project.fabricId;
       const settingSent = [project.strandCount, project.overCount, project.wastePercent].some(
         (setting) => setting !== undefined,
       );
@@ -454,6 +474,9 @@ export async function updateChart(chartId: string, formData: ChartFormInput) {
   } catch (error) {
     if (error instanceof z.ZodError) {
       return { success: false as const, error: firstValidationMessage(error) };
+    }
+    if (error instanceof FabricAlreadyLinkedError) {
+      return { success: false as const, error: error.message };
     }
     console.error("updateChart error:", error);
     return { success: false as const, error: "Failed to update chart" };
