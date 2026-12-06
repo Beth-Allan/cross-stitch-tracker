@@ -24,8 +24,9 @@ sub-findings marked otherwise (§7 has the count). **Zero application code chang
   calculator's fallback settings, width × height stored as the count, and the three different
   "per day" averages.
 - **Report-only notes** (§4): context that needs no tracking of its own.
-- **A-2b adds a "Measurements" section here** (knip, jscpd, Stryker), so one `/cleanup` reads one
-  document. §5 lists what this review tripped over for A-2b to confirm by measurement.
+- **§8 is A-2b's "Measurements"** (knip, jscpd, Stryker), added the same day so one `/cleanup` reads
+  one document, with 8 ledger rows of its own ("A-2b"). §5 lists what this review tripped over for
+  A-2b to confirm by measurement; §8 says what the tools made of each.
 
 ---
 
@@ -337,7 +338,8 @@ Each confirmed by reading unless marked:
 
 ## 5. Noted for A-2b to confirm by measurement
 
-This review did not hunt for duplication or dead code. What the sweeps tripped over:
+This review did not hunt for duplication or dead code. What the sweeps tripped over (**§8 now has
+the measurements**, and confirms or corrects each line below):
 
 - **Dead:** `getAvailableYears` (exported, called only by the stats barrel; also one of P9c's four
   scans) · `createMockRouter` in the shared mocks (no users; 34 test files hand-roll the router
@@ -441,3 +443,257 @@ migration the folder lacks · about a third of the changed screen files were rea
 structural searches, not read · in the action tests, long middle ranges of the `pattern-dive`,
 `supply`, `session` and `fabric` files · the stats breakdown arithmetic beyond a search · indirect
 imports of server code into client files · duplication and dead code, which are A-2b's.
+
+---
+
+## 8. Measurements — added by A-2b (2026-12-06)
+
+Three tools, each run once (D-58), each answering a question a reading review answers badly.
+**Nothing in the repository was touched to run them.** They ran in a throwaway copy of main
+(`7771400b`, cloned outside the working folder, packages installed there on Node 26.14.0); knip and
+jscpd came through `npx`, Stryker was installed in the copy only. `package.json` and the lockfile
+are unchanged, and **zero application code changed**. Each tool's own current documentation and
+`--help` were read first (hard rule 8).
+
+**The short version for Beth:**
+
+- **Unused code (knip):** very little. One file nothing uses, three test helpers and four type
+  names nobody calls, and three things only their own tests keep alive (two already in the ledger).
+  Of the 96 names the tool reported, 88 are false alarms or harmless.
+- **Copied code (jscpd):** 6.6% of the app's code is a copy of other code, and nearly three
+  quarters of that is in the screens the design track will rebuild. The tests repeat themselves far
+  more (17%), mostly setup inside one file.
+- **Would the tests catch a wrong number (Stryker):** mostly yes. Of 97 deliberate mistakes put
+  into the skein and fabric calculators, the tests noticed 87. Five of the ten they missed cannot
+  change any answer. The other five come down to **three missing tests**, and one of them matters:
+  nothing would notice if the app stopped checking that a piece of fabric is long enough.
+- **None of the three is recommended for a standing place** (the reasons are under each tool).
+  That is a gate decision and yours to rule.
+
+### 8.1 knip — which code and which packages nothing uses
+
+**Version:** knip 6.49.0, the newest release more than a week old (6.53.0 was published the same
+day; W-5a's week's wait, applied by hand).
+
+**Command, in the copy:** `PREVIEW_URL=<a made-up preview address> npx -y knip@6.49.0 --no-progress
+--no-exit-code`, with this `knip.json`:
+
+```json
+{
+  "entry": [
+    "scripts/session-brief.ts",
+    "scripts/generate-icons.mjs",
+    "prisma/check-migrations.config.ts"
+  ],
+  "project": [
+    "src/**/*.{ts,tsx}",
+    "src/**/*.css",
+    "prisma/**/*.ts",
+    "scripts/**/*.{ts,mjs}",
+    "e2e/**/*.ts",
+    "*.{ts,mjs}"
+  ]
+}
+```
+
+**Why those settings.** The first run, with no settings, was wrong in the ways the brief warned
+of: 72 "unused files" (64 of them the DesignOS reference in `product-plan/`, which is not app
+code), and it could not load `playwright.config.ts`, which refuses to start without a preview
+address, so the click-through test's files read as unused. The three `entry` lines are files
+started by something knip cannot read: the session-brief hook, an icon script run by hand, and the
+migration check's own Prisma config. Pages, layouts, route handlers and `proxy.ts` needed nothing:
+knip's Next.js plugin already knows them. The stylesheets are in scope because three packages are
+used only from `globals.css`.
+
+**Figures, configured run:** 1 unused file · 1 unused package and 1 unused dev package · 62 unused
+exports · 34 unused exported types. No unlisted package, no unresolved import.
+
+**Every one of the 96 names was searched for across `src/`, `prisma/`, `scripts/` and `e2e/`, and
+the ones that were not plain kit parts were read at their definition.** They sort like this:
+
+| What knip reported                                        | Count | Judged                                                                                                                                                              |
+| --------------------------------------------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parts of the shadcn kit in `src/components/ui/`           | 47    | **False alarm.** The kit ships whole components; the parts no screen uses yet (`DialogClose`, ten dropdown parts, and so on) are not dead code.                     |
+| A second export line nobody imports through               | 20    | **Harmless.** The thing is used, imported from its own file; the folder's `index.ts` or `types/*.ts` re-exports it and nobody uses that route. Two front dead code. |
+| Exported, used only inside its own file                   | 21    | **Harmless.** Live code whose `export` is wider than it needs (`MAX_GENRES_PER_CHART`, `needsBorder`, fifteen type names).                                          |
+| No user anywhere                                          | 8     | **Seven real, one false alarm** (below).                                                                                                                            |
+| Unused file: `charts/form-primitives/section-heading.tsx` | 1     | **Real.** A second `SectionHeading`; the one in use is `dashboard/section-heading.tsx`. → ledger                                                                    |
+| Unused package: `@prisma/client`                          | 1     | **False alarm.** The generated client imports its runtime, and knip skips the generated folder because git ignores it.                                              |
+| Unused dev package: `@prisma/adapter-pg`                  | 1     | **True and deliberate.** No file imports it; it is pinned for the catalogue loader's rehearsals (C-1's brief, trap ⑬). Not a wart.                                  |
+
+**The eight with no user:** three test helpers in `src/__tests__/mocks/factories.ts`
+(`createMockRouter`, `createMockStorageLocationWithStats`, `createMockStitchingAppWithStats`) and
+four type names (`FabricType`, `FabricColorFamily`, `FabricColorType` in `src/types/fabric.ts`;
+`LoginInput` in `src/lib/validations/auth.ts`) are real → two ledger rows. `MOCK_PATTERNS` is the
+false alarm: it is reference text kept as code, which `testing-requirements.md` points to.
+
+**A second pass, leaving the tests out** (`--production`, same scope with the test files and
+`src/__tests__/` excluded), asks what only a test keeps alive. It added 32 exports and 5 types.
+Read one by one, nearly all are functions exported so their own test can reach them and used by
+their own file (`usableInchesPerSkein`, `computeKittingDots`, `loadDraft`). **Three are code no
+screen uses:** `getAvailableYears` (→ ledger; it is one of the four scans P9c is queued to tune),
+`LocalStateAdapter` (ledger row 2026-11-01) and `PlaceholderPage` (ledger row 2026-08-20). That
+pass also called `canonical-host.ts` and `security-headers.ts` unused, which is this session's
+setting, not a finding: `next.config.ts` imports both and was outside that pass's scope.
+
+**What §5 asked to be confirmed.** `getAvailableYears`: confirmed, no caller but the stats
+`index.ts` and its own test. `createMockRouter`: confirmed, no caller; 32 test files mock
+`next/navigation` by hand (the sweep said 34). `LocalStateAdapter`: confirmed. The `hasKnownNeed`
+filters at `use-chart-form.ts:294` and `:301`: **knip cannot see inside a function**, so this was
+confirmed by reading: the guard at `:271-279` returns before the save if any bead or specialty row
+has no need, so the two filters can never drop a row → ledger.
+
+**Recommendation: no standing place.** Run as a gate step today it would print 96 lines for 8 real
+ones, and making it quiet means maintaining a list of exceptions for the kit and for every
+helper exported for its test. What it found is small, harmless and slow to gather: a handful of
+new instances in four months, none of which changed what the app does. The time it will earn its keep
+is the design track, when rebuilt screens orphan their old files; a hand run at each `/stage-review`
+of a D stage, files and packages only (that half had one false alarm in 3), would catch those.
+
+### 8.2 jscpd — how much code is a copy of other code
+
+**Version:** jscpd 5.4.3 (the current release, four weeks old).
+
+**Commands, in the copy** (the defaults, spelled out: at least 50 tokens and 5 lines, mode `mild`):
+
+```
+npx -y jscpd@5.4.3 src prisma scripts e2e proxy.ts next.config.ts \
+  --min-tokens 50 --min-lines 5 --mode mild --format typescript,tsx --reporters json,console \
+  --ignore "**/*.test.ts,**/*.test.tsx,**/__tests__/**,**/generated/**"
+npx -y jscpd@5.4.3 src \
+  --min-tokens 50 --min-lines 5 --mode mild --format typescript,tsx --reporters json,console \
+  --pattern "**/*.test.{ts,tsx}"
+```
+
+App code and tests are measured apart (brief, trap ⑥). Prisma's generated client is in neither
+(git ignores it, and jscpd follows `.gitignore`); the shared test helpers in `src/__tests__/` are
+in neither.
+
+| Measured | Files | Lines  | Copies found | Copied lines | Share      |
+| -------- | ----- | ------ | ------------ | ------------ | ---------- |
+| App code | 348   | 42,843 | 193          | 2,828        | **6.60%**  |
+| Tests    | 249   | 58,894 | 817          | 10,018       | **17.01%** |
+
+Every copy is an exact one: finding copies with the names changed is a setting this run left off.
+
+**App code, read and judged.** Most copies are small: 164 of the 193 are under 20 lines and only
+two reach 50. 127 are between two files, 66 inside one.
+
+- **The screens hold 2,076 of the 2,828 lines (73%).** The largest: the designer, series and genre
+  detail screens (175 and 171 lines shared with the designer's) · the stitching-app and
+  storage-location lists (111) · the designer, supply-brand and fabric-brand lists and the fabric
+  catalogue among themselves (97, 80, 68, 52, 48, 47) · the two kebab menus (79) · the three inline
+  "add one" dialogs (69, 67) · the designer and supply-brand form windows and the fabric-brand list file (95, 44, 41). **The ledger already
+  accepts this shape** (Accepted row, 2026-08-17, "component-layer duplication cluster", which names
+  the first two groups): these screens are the design track's to rebuild. The groups that row does
+  not name are measured here for the first time → one ledger row, for `/cleanup` to fold into the D
+  items.
+- **The server actions hold 647 lines (23%)**, 242 of them inside `supply-actions.ts`: the thread,
+  bead and specialty arms of each action, and the same closing lines on every action (a validation
+  failure becomes its message, a duplicate becomes "already exists", anything else is logged).
+  `chart-actions.ts` repeats 72 lines between creating and updating a chart. The three arms follow
+  from three junction tables (a standing convention), and the repeated endings are the pattern the
+  server-action rule asks for: **mostly a false alarm as "copying".** What is real in it is already
+  the ledger's boundary-duplication row (2026-08-17).
+- **Small and noted only:** `calendar-days.ts` and `daily-breakdown.ts` share 16 lines in the gated
+  stats folder; two loading skeletons share 12.
+- **What it could not see.** The four copies of "width × height when there is no count" that §5
+  lists are each under 50 tokens, below what jscpd counts. Read instead: all four stand as listed
+  (`chart-actions.ts:33-38` and `:345-349`, `chart-merged-form.tsx:285-290`,
+  `size-category.ts:19-28`). Their home is the open drift row of 2026-12-06 (width × height stored
+  as the count) and F-17.
+
+**Tests, read and judged.** 601 of the 817 copies sit inside one file: the same arrange lines
+before each test. The largest are `pattern-dive-actions.test.ts` (1,025 lines repeated within
+itself), `session-actions.test.ts` (573) and `chart-merged-form.test.tsx` (363). That kind of
+repetition is cheap to carry and keeps each test readable by itself; it is **not a finding**. Two
+are: `supply-table-add-row.gaps.test.tsx` shares 615 lines with `supply-table-add-row.test.tsx`
+beside it, and **§5's Popover and Command mock block is confirmed**: 71 lines in four runs between
+`chart-merged-form.test.tsx:99-179` and `searchable-select.test.tsx:4-76` → one ledger row.
+
+**Recommendation: no standing place.** The figure is a baseline, not a trend: nothing here keeps
+coming back, and three quarters of the app's share is on screens about to be rebuilt, so a weekly
+report would repeat an accepted row every week. Measure once more when Stage D is done; 6.60% is
+the number to compare with.
+
+### 8.3 Stryker — would the tests catch a wrong number in the calculators
+
+**Version:** StrykerJS 10.1.1 with its Vitest runner 10.1.1. **Checked before starting** (brief,
+trap ②): the runner declares Vitest 2 or newer and Node 22 or newer, and it ran on the repo's
+Vitest 3.2.7 and Node 26.14.0 with no version changed. Its first step runs the tests unaltered, and
+all 813 passed.
+
+**Command, in the copy:** `npx stryker run`, with this `stryker.config.json`:
+
+```json
+{
+  "testRunner": "vitest",
+  "plugins": ["@stryker-mutator/vitest-runner"],
+  "vitest": { "configFile": "vitest.config.ts", "pool": "forks", "related": true },
+  "mutate": ["src/lib/utils/skein-calculator.ts", "src/lib/utils/fabric-calculator.ts"],
+  "reporters": ["clear-text", "json", "html"]
+}
+```
+
+`pool: "forks"` is what lets the `--no-experimental-webstorage` switch in `vitest.config.ts` reach
+the test processes on Node 26; the runner's default pool would not carry it. `related: true` runs
+every test that reaches a calculator, 813 tests across the calculators' own files and the screens
+and actions that use them. 45 seconds.
+
+**Figures.** Stryker made **97 changes** (55 in the skein calculator, 42 in the fabric one), one at
+a time: a `>=` turned into `>`, a `+` into `-`, a condition forced true or false, a block emptied.
+
+| File                   | Changes | Noticed by a test | Not noticed | Score      |
+| ---------------------- | ------- | ----------------- | ----------- | ---------- |
+| `skein-calculator.ts`  | 55      | 49                | 6           | 89.09%     |
+| `fabric-calculator.ts` | 42      | 38                | 4           | 90.48%     |
+| Both                   | 97      | 87                | 10          | **89.69%** |
+
+No change timed out and none went unreached. **A second run with only the calculators' own two test
+files** (67 tests; `testFiles` set to the two) scored 86.60%: the same ten, plus three more on the
+fabric calculator's "turned" branch (`:64` and `:65` each forced true, and the `&&` between them
+turned into `||`). So a screen's test, not the calculator's own, is what guards that branch today.
+
+**All ten survivors, read and sorted** (brief, trap ⑤):
+
+| Where         | The change                                        | Sorted                                                                                                                                                                                                                                         |
+| ------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| fabric `:62`  | "long edge covers the height" forced true         | **A test that should exist, and the one that matters.** With this check gone, a piece wide enough but too short reads as fitting (a 10 × 12 piece against a need of 8 × 20). No test has a piece that fails on length alone.                   |
+| fabric `:64`  | `>=` → `>` (long edge against width, turned)      | **A test that should exist.** A piece that fits exactly when turned would stop fitting. The exact fit is tested the right way up, not turned.                                                                                                  |
+| fabric `:65`  | `>=` → `>` (short edge against height, turned)    | **The same test**, its other edge.                                                                                                                                                                                                             |
+| fabric `:100` | `overCount === 1` forced false                    | **Cannot matter.** The line is a shortcut: without it the over-one requirement that has just failed is checked again and fails again.                                                                                                          |
+| skein `:39`   | `<=` → `<` (cut length against the 3 inches lost) | **Cannot matter.** A cut of exactly 3 inches gives 0 usable inches either way.                                                                                                                                                                 |
+| skein `:58`   | "skein length unknown" forced false               | **Cannot matter.** An unknown length works out to 0 usable inches, and the check at `:67` returns "unknown" for that.                                                                                                                          |
+| skein `:60`   | "cut length unknown" forced false                 | **Cannot matter.** The same: `:39` and then `:67` catch it.                                                                                                                                                                                    |
+| skein `:68`   | `stitchCount <= 0` → `< 0`                        | **Cannot matter.** Zero stitches works out to 0 skeins either way.                                                                                                                                                                             |
+| skein `:68`   | `strandCount <= 0` forced false                   | **A test that should exist, a small one.** Only for a thread used whole: zero strands would give a real number of skeins where the code now gives 0. The form does not allow fewer than 1 strand, so this is a safety check nothing exercises. |
+| skein `:68`   | `strandCount <= 0` → `< 0`                        | **The same test.**                                                                                                                                                                                                                             |
+
+**So: five that cannot matter, and five that three tests would close** → one ledger row.
+Leaving out the five that cannot matter, the tests noticed 87 of 92 (94.6%). **The calculators are
+right today**; what is missing is the alarm for three ways they could go wrong later. The expected
+values for those tests come from `docs/domain/fabric.md`, not from the code (D-65); whether a piece
+exactly the required size counts as fitting is for whoever writes the test to check against FAB's
+wording ("covers the required width and height"), and to ask Beth if it does not settle it.
+
+**Against §5's predictions.** Right: fabric `:64` and `:65` `>=` → `>`; skein `:39`; skein `:68`
+`stitchCount`; the `strandCount` clause. Half right: the `&&` → `||` across fabric `:64-65` survives
+the calculator's own tests but a screen's test catches it. **Not predicted:** fabric `:62`, the one
+that matters, and three that cannot matter (fabric `:100`, skein `:58` and `:60`).
+
+**Recommendation: no standing place in the gate; one hand run when a calculator next changes.** A
+standing run means two new packages in `package.json` and a gate step, for two files that are
+review-gated and seldom change, and D-58 keeps a check only where a finding keeps returning; this
+is its first run. The useful repeat is F-10 (queued: "one over-count division, not two; no figure
+moves"): the same run from a scratch copy before and after is the proof that no figure moved, and
+its `/review` can ask for it. Once the three tests exist the score to expect is 92 of 97, with the
+five that cannot matter as the whole remainder.
+
+### 8.4 What A-2b did not measure
+
+knip was not asked about unused members of an enum or a class beyond its defaults, and it cannot
+see an unreachable branch · jscpd looked for exact copies only, of 50 tokens or more, in TypeScript
+and TSX (no CSS, SQL or shell) · Stryker ran on the two calculators and nothing else (D-58), without
+its TypeScript checker, so a change that would not compile was run as a test instead of being set
+aside (none was reported as an error) · no tool was run against the process machinery
+(`.claude/`, `.github/`), and `scripts/` and `e2e/` were in knip's and jscpd's scope only.
