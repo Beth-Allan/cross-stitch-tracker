@@ -40,7 +40,7 @@ adds:
   those doors, §5, because that is where it binds). The queue marks lane exceptions only; there
   is no per-row lane column.
 - **The machine.** The second `gh` account `git-workflow.md` warns about is LifeOSIA, another
-  project's. `gh` lives at `/opt/homebrew/bin`; Node and npm come from Homebrew; `npm run dev`
+  project's. `gh` lives at `/opt/homebrew/bin`; Node and npm come from `fnm` inside this folder (the major `.nvmrc` names, switched by a block in `~/.zshrc`, M-5b) and from Homebrew everywhere else; `npm run dev`
   starts the Next.js dev server. `DATABASE_URL` is in `.env.local`, and the `\$` escape CLAUDE.md
   asks for there is because Next.js otherwise interpolates a bcrypt hash away.
 - **The guard hook and the review fence.** `.claude/hooks/guard-git.sh` is wired as a PreToolUse
