@@ -301,7 +301,7 @@ Every open row was re-verified against main (delegated pass, 2026-10-24). Ruling
   `backlog.md`'s design-track inputs where they were not already.
 - **Accepted** — six rows, see Accepted · the `files/unsaved/` half of the orphan row. **That row
   stays Open on its other half** (session thumbnails already in the bucket), which was not raised
-  this time.
+  this time. _(That half was accepted at the 2026-12-06 `/cleanup`, D-89; the row is under Accepted.)_
 
 ### `/cleanup` triage (2026-12-06, D-89) — every unowned row now has an owner
 
@@ -358,9 +358,10 @@ A delegated read found 76 Open rows with no owner (A-2a's and A-2b's rows, rows 
   eight weak assertions, and 17 actions with no signed-out test · 12-06 · the three calculator tests
   Stryker found missing (its part ② waits for the queued `/stitch-fact`: exact-size fabric) ·
   12-06 · copied test setup that has drifted.
+- **F-22** — 11-01 · `supply-table-footer` misreads a beads-only table (moved from F-25 at PR
+  #209's layer-1 review, so it lands before C-2)
 - **F-25** — 12-06 · `(dashboard)/error.tsx` "log in again" branch probably never fires (verify
-  first) · 11-01 · the add row's Need box can't be emptied · 11-01 · `supply-table-footer`
-  misreads a beads-only table (land before C-2) · 10-31 · the Save Draft timer (the same lines as
+  first) · 11-01 · the add row's Need box can't be emptied · 10-31 · the Save Draft timer (the same lines as
   A2-9's "Saved!" bullet) · 10-31 · `createThread` can file a thread under a bead or specialty
   brand (the server half of A2-9's second bullet) · 10-24 · the size table rounds two ways (the
   rounding choice is Beth's).

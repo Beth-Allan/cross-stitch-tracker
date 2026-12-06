@@ -137,7 +137,8 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   ① the two indexes the catalogues will make busy (ledger row 2026-12-06, `schema.prisma` `Thread`
   and `ProjectThread`): `ProjectThread.threadId` and `Thread.lineId`, in the same migration as the
   others · ② `getAvailableYears` has no caller in the app (ledger row 2026-12-06,
-  `stats/available-years.ts`): **deleted rather than tuned**, with its export in `stats/index.ts`,
+  `stats/available-years.ts`): **deleted rather than tuned** (recommended; the ledger row
+  leaves the choice to P9c, so the session decides and says why), with its export in `stats/index.ts`,
   so three scans are bounded, not four. Its own test goes with it, which the test-removal check
   counts: Beth's word in drift and the `Test-Removal-Approved:` trailer (D-71), since the filing
   ruled the deletion, not the test · ③ the gated parts of the 2026-12-06 row "six small
@@ -634,8 +635,9 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
     (`monthly-stitch-chart.tsx`, `stitching-calendar.tsx`): the year and month buttons have no floor
     or ceiling, so seven clicks back answer with an error toast.
 - **More traps:** ⑤ **The stored copies are a data question, opened with a count** (D-82): how many
-  charts hold a width × height copy, read-only from the `preview` copy (the recipe in
-  `docs/process/work-log/notes.md`; never production), and what to do with them is Beth's word, not a
+  charts hold a width × height copy, read-only from the `preview` copy (never production), by whatever route W-9 leaves for
+  reading it; auto mode refused the open-it-yourself `.env` recipe at W-6b, so ask Beth before any
+  script opens a key file, and what to do with them is Beth's word, not a
   guess. A data change is a migration, which this gated item already allows. ⑥ **If the `/stitch-fact`
   on the daily average has not run when F-17 opens, stop and ask** (D-83, hard rule 5); never pick one
   of the three. ⑦ A fair month-on-month comparison is a definition too: which days of last month it
@@ -782,6 +784,9 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   `$transaction` was called.
 - **Cited specs:** A2-2 · `.claude/rules/server-actions.md` · `.claude/rules/testing-requirements.md`
   (stats invalidation).
+- **Also carries (moved from F-25 at PR #209's layer-1 review, so it lands before C-2):** ledger row
+  11-01 `supply-table-footer.tsx`: a table of only beads or only specialty items misreads. The
+  footer's wording is Beth's.
 - **Traps:** ① **The tests come first and inspect the link row** (project, supply, stitch count,
   quantity), strengthened under their own titles. ② **What Beth sees is the spec:** the new colour on
   the project once, holding the figure she typed. Whether the create links with her figure or the add
@@ -816,7 +821,8 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
 - **Cited specs:** A2-5, A2-6 · `src/lib/utils/calendar-date.ts` (P4's rule) ·
   `.claude/rules/base-ui-patterns.md` (a Select's `items`) · the two rows.
 - **Traps:** ① **A2-5's expected values are written by hand at an evening Edmonton hour** (the suite
-  runs at `TZ=America/Edmonton`): a session dated today, read at 19:00 local, is "Today"; one dated
+  has **no** time-zone pin: D-25's pin is still F-8's, and CI runs in UTC, so the test fixes the
+  clock itself at an instant that is 19:00 in Edmonton, written in UTC): a session dated today, read at 19:00 local, is "Today"; one dated
   yesterday is "Yesterday". Worked out on paper, never by the code's own subtraction (D-65). ② The
   dialog's failure tests come first: a refused save keeps the dialog open with what Beth typed, and
   shows the server's reason. ③ The empty-filter case follows P6's honest-failure pattern; its wording
@@ -893,8 +899,7 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   A2-9's other bullet, deleting a chart file during a database blip, is gated and is F-11's.
 - **Also carries (D-89), ledger rows by date and file:** 12-06 `(dashboard)/error.tsx:13`: the "log
   in again" branch probably never fires on the live site, **verified first** against a production
-  build · 11-01 `supply-table-add-row.tsx`: the Need box can't be emptied · 11-01
-  `supply-table-footer.tsx`: a table of only beads or only specialty items misreads (land before C-2)
+  build · 11-01 `supply-table-add-row.tsx`: the Need box can't be emptied
   · 10-31 `chart-merged-form.tsx`: the Save Draft timer is never cleared on unmount (the same lines as
   ④) · 10-31 `supply-actions.ts` `createThread`/`createAndAddThread`: no check that the brand is a
   thread brand (the server half of ②) · 10-24 `fabric-requirements-tab.tsx` `SizeReferenceTable`: its
@@ -993,7 +998,7 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   `eslint-config-next` matching `next` and no `overrides` entry · the Dependabot ignore gone · the row
   Resolved · gate green; merges on green.
 
-### F-29 Housekeeping batch two — **created by Beth's ruling D-89 (2026-12-06 `/cleanup`); ungated today (W-10 may gate `next.config.ts`); no visible change but one rare swatch; one preview check; merges on green after the layer-1 review**
+### F-29 Housekeeping batch two — **created by Beth's ruling D-89 (2026-12-06 `/cleanup`); ungated today (W-10 may gate `next.config.ts`); one rare visible swatch and a header that could block uploads, so UI-touching: Beth sees the preview (photo and cover uploads) and gives her word before merge**
 
 - **Objective (D-89, Beth, 2026-12-06: "Yes, as recommended"):** seventeen small ledger rows, and the
   ungated half of an eighteenth, in one `fix/` branch. Each row's own text is the spec.
@@ -1035,7 +1040,7 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
 - **Gate changes:** none. Review-gated paths touched: none today (trap ④).
 - **Done-when:** every listed row Resolved (the inefficiencies row on its ungated half), the test
   removal approved on the record, the preview's photo and cover uploads checked, gate green, layer-1
-  review passed; merges on green.
+  review passed; merges on Beth's word after the preview.
 
 ## Stage R — process-enabling fixes
 
@@ -1394,8 +1399,10 @@ line "Very Fine #4 Braid" under brand "Kreinik"` — and the build goes on; the 
 - **Scope (D-85):** ① code and brand are read-only on a catalogue row, refused by the server and not
   offered on screen; a hand-entered colour stays editable · ② a fixture correction moves the
   existing row rather than adding a second · ③ the loader's match ignores only the differences trap
-  ② clears · ④ **DMC 868 → 967** (ledger row 2026-11-02, `dmc-threads.json`) is the first
-  correction, with Beth's word on the row before it moves · ⑤ the two delete dialogs that say the
+  ② clears · ④ **DMC's two known faults** (ledger row 2026-11-02, `dmc-threads.json`) are
+  the first corrections, two separate ones: 868 (which never existed) removed if no project line
+  uses it, and 967 (missing) added and matched to Beth's hand-entered row; each on her word. 868 is
+  not a mistyped 967, so nothing moves one onto the other · ⑤ the two delete dialogs that say the
   wrong thing (A2-4): deleting a catalogue thread removes every project line that used it
   (`ProjectThread.thread` cascades, `schema.prisma:276`) while the dialog says only "from your supply
   catalog", and since D-54 the colour returns at the next deploy while the project lines do not; and
@@ -1497,8 +1504,8 @@ line "Very Fine #4 Braid" under brand "Kreinik"` — and the build goes on; the 
   rows and 9132's by eye on both copies. 9132 already differs (2021 stars it, 2022 prints
   "discontinued"), which D-51 settles: the stars win. Any other disagreement is a stop-and-ask.
 - **Runs after C-1c** (D-85, Beth: "List is the truth (Recommended)"): C-1c makes the loader match
-  near-identical codes rather than add a silent second row, so a Kreinik colour Beth already entered
-  by hand is matched when this fixture loads. Read the `n added` lines against her hand-entered
+  near-identical codes rather than add a silent second row, where its rule covers the difference
+  (C-1c trap ② may rule some differences out for Kreinik's codes). Read the `n added` lines against her hand-entered
   Kreinik rows: an add that should have been a match is a stop before merge.
 - **Also carries (D-89):** ledger row 2026-12-03 (`supply-catalog.tsx`, the Color Family column): a
   thread with no colour family shows a blank cell while the colour filter calls it "Unclassified".
@@ -2516,7 +2523,9 @@ half takes its own `/review`.
   to `.env.preview-db.local` and Vercel's Preview variables. Route ②, if not: a role of the app's
   own on `production`, in Vercel's Production variables only. Under ② the old shared role's
   password still opens production unless it changes there too, and a later reset of `preview` may
-  copy the new role across: check both, and if ② would not actually separate the two, stop and ask.
+  copy the new role across: check both, and if ② would not actually separate the two, stop and ask. If the new role is also
+  the one `migrate deploy` uses (`DIRECT_URL`), it must own the tables a migration alters: check
+  before the switch, or the next deploy carrying a migration fails.
   ② **Every Create, reset or Save in Neon or Vercel is shown as a screenshot before Beth clicks
   it**, with what Claude is looking for said first; the defaults are the half written steps miss.
   ③ **Claude never sees a credential.** The settings refuse reading `.env` files; a value travels by
@@ -2686,7 +2695,8 @@ half takes its own `/review`.
   record check.
 - **Cited specs:** drift D-91, D-69, D-61, D-57, D-27 · `.claude/rules/git-workflow.md` (before any
   merge, item 1) · protocol §5 (Layer 1) · `.claude/hooks/merge_guard.py` (`LAYER_1_RECORD`,
-  `decide`) · `.claude/hooks/test-guards.sh` · `scripts/change-scope.sh` ·
+  `decide`) · `.claude/hooks/test-guards.sh` · `scripts/change-scope.sh` · `.claude/agents/checklist-reviewer.md`
+  ("the second of the two passes") · `.claude/skills/review/SKILL.md` ·
   `.claude/rules/quality-gates.md` (`check:guards`).
 - **Traps:** ① **The checklist pass still runs.** D-61's reasoning stands: the protocol, the build
   plan and the codebase docs are Markdown that steers later sessions the way code does, so a
@@ -2703,7 +2713,8 @@ half takes its own `/review`.
   for notes. **Review-gated paths touched:** `.claude/hooks/merge_guard.py`,
   `.claude/hooks/test-guards.sh`.
 - **Done-when:** `git-workflow.md`'s before-merge item 1 and protocol §5 say a notes-only PR takes the
-  checklist pass alone, pointing to D-69's home for what notes means · the fence passes a notes-only
+  checklist pass alone, pointing to D-69's home for what notes means · `checklist-reviewer.md` and
+  the `/review` door no longer say every PR gets two passes · the fence passes a notes-only
   PR carrying the checklist record and refuses a code PR carrying only it, both pinned in
   `test-guards.sh` · `npm run check:guards` green · gate green; status `built, awaiting review`;
   `/review W-13` merges.

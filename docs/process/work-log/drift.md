@@ -66,7 +66,8 @@ time" and the fence's layer-1 record check, a gate change (hard rule 6).
 ungated) · **W-12** the split without a stop (protocol §2 step 3 and §9's stop list; ungated) ·
 **W-13** one pass on notes-only PRs (git-workflow.md's before-merge list, protocol §5, and
 `.claude/hooks/merge_guard.py`'s record check with its self-test; gated, `/review W-13` merges it).
-Until each merges, today's rule stands. A dated `LOOK-BACK` line in the 2026-12 journal records it.
+Their place in the queue, after `/review W-10` and before M-6, is Claude's, not ruled: Beth was
+not asked where, and is told at the close. Until each merges, today's rule stands. A dated `LOOK-BACK` line in the 2026-12 journal records it.
 
 ### 2026-12-06 · D-90 · the running order after the 2026-12-06 `/cleanup` — ruled at `/cleanup`
 
@@ -184,8 +185,9 @@ the loader remembers what it loaded (a schema change, reversing D-54) · skip.
 **What it changed.** Item **C-1c** is briefed and queued before C-1b, gated (`/review C-1c` merges
 it): code and brand read-only on a catalogue row in the app (a hand-entered colour stays editable);
 a fixture correction moves the existing row rather than adding a second; the loader's match ignores
-the differences the brief lists, each from a real catalogue code and none assumed; DMC 868 → 967
-(ledger row 2026-11-02) is the first correction, with Beth's word on the row before it moves. The two
+the differences the brief lists, each from a real catalogue code and none assumed; DMC's two faults
+(ledger row 2026-11-02: 868 never existed, 967 missing) are the first corrections, separate ones,
+each on Beth's word. The two
 delete dialogs that say the wrong thing (a catalogue thread's project lines go with it; the brand
 dialog promises a delete the database refuses) ride with it. How a catalogue row is told apart from a
 hand-entered one is the item's first question, answered from the code, not assumed.
@@ -213,7 +215,8 @@ popped as done there.
 
 **What contradicted what.** `completion-estimates.ts:57-61` and `:133-137` (gated) divide a project's
 session stitches by the days since its first session, not counting today, so the estimated finish
-comes early; `pace-metrics.ts:19` divides by calendar days, today included;
+comes early (three sessions of 100 on three consecutive days ending today average 150 a day; the
+estimate's tests pin "days since the first session", so it may be intended); `pace-metrics.ts:19` divides by calendar days, today included;
 `project-dashboard-actions.ts:203` divides stitches completed by days actually stitched. No fact in
 `docs/domain/sessions-and-progress.md` says what an average day is. Raised by A-2a; parked for
 `/cleanup`.
@@ -253,7 +256,8 @@ width × height keeps it exact. F-17 stays gated.
 **What needed a ruling.** With no fabric linked or a setting missing, the skein calculator works at 14
 count, 2 strands, over one (`DEFAULT_CALC_PARAMS`, `supply-table/types.ts:26-31`, and five other
 places), and since F-19 every recompute saves needs worked out at them. None is a fact in
-`docs/domain/`; Beth agreed to "the 14 count default" in D-49 only as an answer about recomputing.
+`docs/domain/`; Beth agreed to "the 14 count default" in D-49 only as an answer about recomputing. The 20% waste
+default beside them is already Q-006.
 Raised by A-2a; parked for `/cleanup`.
 
 **Surfaced to Beth** at `/cleanup`, 2026-12-06: a `/stitch-fact` that reads the three back and records
