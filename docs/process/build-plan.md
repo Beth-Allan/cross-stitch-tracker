@@ -2518,7 +2518,7 @@ half takes its own `/review`.
   topology, Backups and restore) · `docs/process/security-checklist.md` §2 · Neon's current
   documentation on protected branches (which plans have them) and on what a branch reset does to
   roles and passwords, read first, never from memory (hard rule 8).
-- **Traps:** ① **Read Neon's docs before choosing the route** (D-78). Route ①, if the Launch plan
+- **Traps:** ① **Read Neon's docs before choosing the route** (D-78; done at W-9, which found route ① could not work alone: a reset from a protected parent keeps the child's passwords, so `preview`'s was reset on that branch instead, D-92). Route ①, if the Launch plan
   has protected branches: mark `production` protected, reset `preview` from it, and the new key goes
   to `.env.preview-db.local` and Vercel's Preview variables. Route ②, if not: a role of the app's
   own on `production`, in Vercel's Production variables only. Under ② the old shared role's
