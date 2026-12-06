@@ -360,6 +360,16 @@ export function useChartForm({
     isUploadingFiles,
   ]);
 
+  /** Takes down the "still uploading" refusal once nothing is uploading; other errors stay. */
+  const handleUploadsSettled = useCallback(() => {
+    setErrors((prev) => {
+      if (prev._form !== STILL_UPLOADING) return prev;
+      const rest = { ...prev };
+      delete rest._form;
+      return rest;
+    });
+  }, []);
+
   const handleSubmit = useCallback(
     async (e: FormEvent) => {
       e.preventDefault();
@@ -499,6 +509,7 @@ export function useChartForm({
     isDirty,
     handleSubmit,
     submitForm,
+    handleUploadsSettled,
     designers,
     genres,
     handleAddDesigner,

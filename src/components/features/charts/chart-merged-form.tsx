@@ -671,7 +671,10 @@ export function ChartMergedForm({
                 <ChartFileUpload
                   uploadedFiles={form.values.uploadedFiles}
                   onFilesChange={(files) => form.setField("uploadedFiles", files)}
-                  onUploadingChange={setFilesUploading}
+                  onUploadingChange={(uploading) => {
+                    setFilesUploading(uploading);
+                    if (!uploading) form.handleUploadsSettled();
+                  }}
                 />
               </FormField>
             )}

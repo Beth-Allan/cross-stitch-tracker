@@ -2,6 +2,7 @@
 
 import type { Prisma } from "@/generated/prisma/client";
 import { requireAuth } from "@/lib/auth-guard";
+import { FABRIC_ALREADY_LINKED } from "@/lib/utils/action-errors";
 import { reworkCalculatedNeeds } from "@/lib/actions/thread-need-rework";
 import { prisma } from "@/lib/db";
 import {
@@ -392,7 +393,7 @@ export async function assignFabricToProject(fabricId: string, projectId: string)
     });
   } catch (error) {
     if (error instanceof Error && error.message === "FABRIC_ALREADY_LINKED") {
-      return { success: false as const, error: "Fabric is already assigned to another project" };
+      return { success: false as const, error: FABRIC_ALREADY_LINKED };
     }
     console.error("assignFabricToProject error:", error);
     return { success: false as const, error: "Failed to assign fabric" };

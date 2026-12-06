@@ -6,7 +6,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { requireAuth } from "@/lib/auth-guard";
 import { prisma } from "@/lib/db";
 import { EMPTY_PROJECT_SUPPLIES, summariseProjectSupplies } from "@/lib/queries/project-supplies";
-import { firstValidationMessage } from "@/lib/utils/action-errors";
+import { FABRIC_ALREADY_LINKED, firstValidationMessage } from "@/lib/utils/action-errors";
 import { discardStoredObjects } from "@/lib/r2";
 import { COVER_WARNING, optimizeCoverImage } from "@/lib/actions/cover-optimization";
 import { reworkCalculatedNeeds } from "@/lib/actions/thread-need-rework";
@@ -16,8 +16,6 @@ import type { BatchSupplyInput, ChartFormInput, ChartFormValidated } from "@/lib
 import type { UpdateProjectSettingsInput } from "@/lib/validations/supply";
 import { updateProjectSettingsSchema } from "@/lib/validations/supply";
 import { PROJECT_STATUSES } from "@/lib/utils/status";
-
-const FABRIC_ALREADY_LINKED = "Fabric is already assigned to another project";
 
 /** Thrown inside a transaction so it rolls back, then returned as its own message. */
 class FabricAlreadyLinkedError extends Error {

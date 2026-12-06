@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, beforeEach } from "vitest";
+import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, waitFor } from "@/__tests__/test-utils";
 import userEvent from "@testing-library/user-event";
 import { DEFAULT_SUPPLY_HEX } from "@/lib/constants";
@@ -339,14 +339,18 @@ describe("ChartMergedForm", () => {
   });
 
   describe("saving while a working copy is uploading", () => {
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
     async function startUploadThatNeverEnds(user: ReturnType<typeof userEvent.setup>) {
-      vi.mocked(getPresignedUploadUrl).mockReturnValue(new Promise(() => {}));
+      vi.mocked(getPresignedUploadUrl).mockReturnValueOnce(new Promise(() => {}));
       const file = new File(["content"], "pattern.pdf", { type: "application/pdf" });
       await user.upload(screen.getByLabelText("Upload working copy files"), file);
       await screen.findByRole("button", { name: /uploading/i });
     }
 
-    it("holds Create until the upload ends", async () => {
+    it("holds Create while a working copy is uploading", async () => {
       const user = userEvent.setup();
       render(<ChartMergedForm {...defaultFormProps} />);
       await user.type(screen.getByLabelText(/chart name/i), "My Test Chart");
@@ -372,6 +376,57 @@ describe("ChartMergedForm", () => {
       );
       expect(mockCreateChart).not.toHaveBeenCalled();
       expect(mockCreateChartWithSupplies).not.toHaveBeenCalled();
+    });
+
+    async function startUploadThatEndsOnCue(user: ReturnType<typeof userEvent.setup>) {
+      let finish!: () => void;
+      vi.mocked(getPresignedUploadUrl).mockReturnValueOnce(
+        new Promise((resolve) => {
+          finish = () =>
+            resolve({
+              success: true,
+              url: "https://r2.example.com/presigned",
+              key: "files/unsaved/abc-pattern.pdf",
+            });
+        }),
+      );
+      const file = new File(["content"], "pattern.pdf", { type: "application/pdf" });
+      await user.upload(screen.getByLabelText("Upload working copy files"), file);
+      await screen.findByRole("button", { name: /uploading/i });
+      return () => finish();
+    }
+
+    it("lets Create go once an upload ends while the supplies view is showing", async () => {
+      vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true }));
+      const user = userEvent.setup();
+      render(<ChartMergedForm {...defaultFormProps} />);
+      await user.type(screen.getByLabelText(/chart name/i), "My Test Chart");
+      await user.type(screen.getByLabelText(/total stitch count/i), "10000");
+
+      const finishUpload = await startUploadThatEndsOnCue(user);
+      await user.click(screen.getByRole("button", { name: /add supplies/i }));
+      expect(screen.getByRole("button", { name: "Create" })).toBeDisabled();
+
+      finishUpload();
+
+      await waitFor(() => expect(screen.getByRole("button", { name: "Create" })).toBeEnabled());
+      expect(screen.getByText("Ready to save at any point")).toBeVisible();
+    });
+
+    it("takes the 'still uploading' refusal down once the upload ends", async () => {
+      vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true }));
+      const user = userEvent.setup();
+      render(<ChartMergedForm {...defaultFormProps} />);
+      await user.type(screen.getByLabelText(/chart name/i), "My Test Chart");
+      await user.type(screen.getByLabelText(/total stitch count/i), "10000");
+
+      const finishUpload = await startUploadThatEndsOnCue(user);
+      await user.type(screen.getByLabelText(/chart name/i), "{Enter}");
+      expect(await screen.findByRole("alert")).toBeInTheDocument();
+
+      finishUpload();
+
+      await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
     });
   });
 

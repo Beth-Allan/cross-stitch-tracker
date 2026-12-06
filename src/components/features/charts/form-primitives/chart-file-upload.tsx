@@ -75,6 +75,10 @@ export function ChartFileUpload({
   // A batch finishes after awaits, by which time a file may have been removed; it adds
   // to the list as it stands then, not the list it started with.
   const latestFilesRef = useRef(uploadedFiles);
+  // Counted in the upload handler, not read from state in an effect: the create form
+  // hides this box inside an <Activity> while its supplies view shows, and a hidden
+  // Activity runs no effects, so an effect would never report the upload's end.
+  const activeBatchesRef = useRef(0);
 
   const isUploading = inProgress.some((f) => f.state === "uploading");
 
@@ -82,9 +86,13 @@ export function ChartFileUpload({
     latestFilesRef.current = uploadedFiles;
   }, [uploadedFiles]);
 
-  useEffect(() => {
-    onUploadingChange?.(isUploading);
-  }, [isUploading, onUploadingChange]);
+  const changeFiles = useCallback(
+    (files: UploadedFile[]) => {
+      latestFilesRef.current = files;
+      onFilesChange(files);
+    },
+    [onFilesChange],
+  );
 
   const markFailed = useCallback((localId: string, error: string) => {
     setInProgress((prev) =>
@@ -98,9 +106,9 @@ export function ChartFileUpload({
 
   const handleRemove = useCallback(
     (key: string) => {
-      onFilesChange(uploadedFiles.filter((f) => f.key !== key));
+      changeFiles(latestFilesRef.current.filter((f) => f.key !== key));
     },
-    [uploadedFiles, onFilesChange],
+    [changeFiles],
   );
 
   const uploadSingleFile = useCallback(
@@ -185,27 +193,32 @@ export function ChartFileUpload({
       }));
 
       setInProgress((prev) => [...prev, ...newInProgress]);
+      activeBatchesRef.current += 1;
+      if (activeBatchesRef.current === 1) onUploadingChange?.(true);
 
-      // Upload each file
       const results: UploadedFile[] = [];
-      for (let i = 0; i < validFiles.length; i++) {
-        const uploaded = await uploadSingleFile(
-          validFiles[i].file,
-          newInProgress[i].id,
-          validFiles[i].contentType,
-        );
-        if (uploaded) {
-          results.push(uploaded);
-          // Remove from in-progress
-          setInProgress((prev) => prev.filter((f) => f.id !== newInProgress[i].id));
+      try {
+        for (let i = 0; i < validFiles.length; i++) {
+          const uploaded = await uploadSingleFile(
+            validFiles[i].file,
+            newInProgress[i].id,
+            validFiles[i].contentType,
+          );
+          if (uploaded) {
+            results.push(uploaded);
+            setInProgress((prev) => prev.filter((f) => f.id !== newInProgress[i].id));
+          }
         }
-      }
 
-      if (results.length > 0) {
-        onFilesChange([...latestFilesRef.current, ...results]);
+        if (results.length > 0) {
+          changeFiles([...latestFilesRef.current, ...results]);
+        }
+      } finally {
+        activeBatchesRef.current -= 1;
+        if (activeBatchesRef.current === 0) onUploadingChange?.(false);
       }
     },
-    [onFilesChange, uploadSingleFile],
+    [changeFiles, uploadSingleFile, onUploadingChange],
   );
 
   return (
