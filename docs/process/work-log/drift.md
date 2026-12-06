@@ -41,6 +41,59 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-06 · D-93 · production's database password changes too, at W-9's merge — ruled during W-9
+
+**What needed a ruling.** Both layer-1 passes on W-9's PR found the same gap: until W-9 the `preview`
+key _was_ production's password, and W-9 changed only `preview`'s. So every older copy of that key
+still opened production with the host swapped: Vercel's older preview deployments, the idle `dev`
+branch's connection string, and the scripts past sessions ran with it (never printed, but loaded),
+which is what D-37 set out to prevent. Separately, older Production deployments keep running at
+public addresses with the `AUTH_SECRET` W-9 retired, readable as Config since April; with the
+database password unchanged, a cookie forged with that value would reach the real data through them.
+
+**Surfaced to Beth** in-session: change production's password now, just before W-9 merges, so the
+live site redeploys once with the new database key and the new `AUTH_SECRET` (the live site cannot
+reach its data for the 5–10 minutes between the reset and the deploy; closes every old copy, and cuts
+older Production deployments off from the database) (recommended) · later, in a session of its own,
+the risk on the record meanwhile · accept the risk.
+
+**Her ruling: "Change it now (Recommended)".**
+
+**What it changed.** W-9 also resets `neondb_owner` on `production` and Beth re-saves Vercel's
+Production `DATABASE_URL` and `DIRECT_URL`, immediately before the merge. `docs/INTEGRATIONS.md`'s key
+table says so.
+
+### 2026-12-06 · D-92 · W-9's route: protect `production`, reset the `preview` copy's password; a new `AUTH_SECRET` as a Secret — ruled as W-9 opened
+
+**What contradicted what.** W-9's brief (D-78) gave route ① as "mark `production` protected, reset
+`preview` from it", which assumed a reset from a protected parent gives the child new passwords.
+Neon's documentation, read 2026-12-06 (`neon.com/docs/guides/protected-branches`, updated
+2026-11-12), says the opposite: "Resetting or restoring a child branch from a protected parent branch
+preserves passwords for matching Postgres roles on the child branch". Only a branch _created_ from a
+protected parent gets new passwords. The same docs say roles are branch-scoped and "Resets are
+branch-scoped" for passwords (`neon.com/docs/manage/roles`, updated 2026-12-01), and say nothing on
+what a reset from an _unprotected_ parent does to the child's passwords. Vercel's docs (read the same
+day) do not say whether a Config variable can be turned into a Secret in place, and say a changed
+variable reaches only new deployments.
+
+**Surfaced to Beth** as W-9 opened, three questions: ① the route: protect `production`, then reset
+the password on the `preview` branch alone, leaving production's role, password and the live site
+untouched, with protection making later resets keep the new password (recommended) · a `preview`
+password reset without protection (simpler, but a later reset could copy production's back, and the
+docs do not say) · park it. ② `AUTH_SECRET` in Production: a new value, saved as a Secret, from a
+script that puts it on her clipboard (recommended: the old value has been readable as Config since
+April; she signs in once more on each device after the next production deploy) · the same value
+re-saved as a Secret · leave it. ③ whether a script may write the new `preview` key from her clipboard
+into `.env.preview-db.local`, printing only its length and host (auto mode refused a `.env` script at
+W-6b without her word).
+
+**Her rulings: "Protect + new preview pwd (Recommended)" · "New value, as Secret (Recommended)" ·
+"Yes, run it (Recommended)".**
+
+**What it changed.** W-9 takes the corrected route; route ② of the brief (a role of the app's own on
+production) is not needed. `docs/INTEGRATIONS.md` records Neon's answer, the date read and which key
+opens which branch.
+
 ### 2026-12-06 · D-91 · the first look-back: one-line journal notes, splits without asking, one pass on notes-only PRs — ruled at `/cleanup`
 
 **What needed a ruling.** The look-back (D-59), due because the journal had no `LOOK-BACK` line, read

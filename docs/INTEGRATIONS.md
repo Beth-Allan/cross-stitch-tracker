@@ -202,9 +202,11 @@ pull`, which writes `VERCEL_ENV="preview"`; no session here does. A missing or m
   whose password already opens the live site; none of them runs the test login's code. **Giving
   Preview the Production key again reopens this** for every older Production deployment, whatever
   the code says, and nothing would notice: the split is a Vercel setting no diff, test or check
-  sees. Rotating the Preview key signs Beth out of previews once and touches nothing else; the
-  Production one is still a Config value (maintenance ledger, 2026-10-25), and rotating it signs her
-  out of the live site.
+  sees. Rotating the Preview key signs Beth out of previews once and touches nothing else; rotating
+  the Production one signs her out of the live site. **The Production one was replaced at W-9**
+  (2026-12-06, D-92) by a new value saved as a Secret, so the shared key older previews hold is no
+  longer the live site's; older Production deployments keep the retired one, and since D-93 none of
+  them can reach the database.
 - **What it can reach is a preview's reach:** it signs in as the single user (`id` `"1"`), so it
   reads and writes the `preview` copy of the database, and it **reads Beth's real files**, which a
   preview shows from the real bucket (read real, write scratch, above); its uploads and deletes
@@ -338,6 +340,40 @@ when the Preview environment was populated and verified.
   `https://*.r2.cloudflarestorage.com`, which suffix-matches the extra label. **Tightening that
   wildcard to the bare account host would break images in production, not just preview** —
   verified empirically against this repo's SDK version, 2026-08-17.
+- **Which key opens which database** (item W-9, 2026-12-06; Beth's rulings D-78 and D-92). Every
+  branch has one login, `neondb_owner`, which owns the tables, so the key that opens a branch also
+  migrates it. Neon keeps roles and passwords per branch, but a new branch starts with its parent's
+  passwords, so until W-9 the `preview` key was production's password at another address. Now:
+
+  | key                                                                   | opens                                 |
+  | --------------------------------------------------------------------- | ------------------------------------- |
+  | Vercel Production `DATABASE_URL` / `DIRECT_URL`                       | `production` (`ep-hidden-star…`) only |
+  | Vercel Preview `DATABASE_URL` / `DIRECT_URL`, `.env.preview-db.local` | `preview` (`ep-jolly-truth…`) only    |
+
+  `preview`'s password was reset on that branch alone (Beth's screenshot: `neondb_owner` on
+  `preview`, "Last updated: A minute ago", 2026-12-06), and then production's too, on `production`
+  alone, with Vercel's two Production variables re-saved just before W-9's merge deployed them
+  (D-93): the old shared password had sat in Vercel's Preview variables, older preview deployments
+  and session scripts, so it now opens nothing.
+  **`production` is a protected branch**, which is what keeps the two apart from here on. **Neon's
+  answer, read 2026-12-06** (`neon.com/docs/guides/protected-branches`, updated 2026-11-12;
+  `neon.com/docs/manage/roles`, updated 2026-12-01):
+  - "When you create a child branch from a protected branch, new passwords are generated for the
+    matching Postgres roles on the child branch." From an unprotected parent, "Postgres roles on the
+    child branch will have the same passwords as on the parent branch."
+  - "Resetting or restoring a child branch from a protected parent branch preserves passwords for
+    matching Postgres roles on the child branch." So **"Reset from parent" on `preview` keeps its
+    own key**; protecting `production` and then resetting `preview` would not, alone, have changed
+    anything. What a reset from an _unprotected_ parent does to passwords, the docs do not say.
+  - Passwords are branch-scoped: "Resets are branch-scoped, so reset the role on each branch where
+    it is used."
+  - The Launch plan allows 2 protected branches per project, and "Protected branches cannot be
+    deleted", nor reset; the project cannot be deleted while it holds one. A restore of a protected
+    branch keeps a protected backup, which counts toward the 2 (Backups and restore, below).
+  - **The `dev` branch** (made from production before W-9, its compute last active about five months
+    ago) was not reset, so it very likely keeps the old shared password, which since D-93 opens only
+    `dev` and its months-old copy of the data (maintenance ledger, 2026-12-06).
+
 - **"Write scratch" protects objects, not rows.** The split is storage-only: a preview's
   `deleteChartFile` still deletes the `ChartFile` row from whatever database it is pointed at, while
   the R2 delete lands harmlessly in scratch. With the Preview Neon branch in place that only touches
@@ -482,7 +518,9 @@ March reached Neon by an out-of-band `prisma db push`.
 
 Item W-7, 2026-12-04; Beth's ruling D-60. **Restoring production is Beth's act in her Neon
 dashboard, from steps a session writes** (D-16), because no session is meant to hold production's
-database key (D-37 — but see the open drift row on shared passwords, below). Neon's own pages, read
+database key (D-37). Since W-9 (2026-12-06) production's password is one no session has loaded;
+`.env.local` may still name a database, and which one is a question for Beth (maintenance ledger,
+2026-12-06). Neon's own pages, read
 2026-12-04: `neon.com/docs/postgres/backup-restore/history-window`, `…/branch-restore`,
 `neon.com/docs/guides/backup-restore`.
 
@@ -569,18 +607,25 @@ ONLY` … `ROLLBACK`, and the URL never printed. It records `count(*)` for every
    three chart names.
 3. Beth runs **Multi-step restore** of the new snapshot and reads off the new branch's compute
    name (Computes, `ep-…`), which is an address, not a secret.
-4. The session runs the same count against that host and diffs the two: the same URL with only
-   the first hostname label swapped for the new `ep-…`. **The script must refuse production's
-   endpoint** (named under Migrations, above) and refuse to start unless the URL it loaded is the
-   `preview` endpoint. W-7's script lived in the scratchpad, so each drill writes and shows this
-   refusal again. Identical is a pass.
+4. The session runs the same count against the restored branch and diffs the two. That branch has
+   passwords of its own (below), so Beth opens its **Connect** box (pooling off) and clicks **Copy
+   snippet**; the session checks the clipboard's length and runs the count with the URL read from
+   the clipboard, never printed, then empties it. **The script must refuse production's endpoint**
+   (named under Migrations, above) and refuse to start unless the host is the `ep-…` from step 3.
+   W-7's script lived in the scratchpad, so each drill writes and shows this refusal again.
+   Identical is a pass.
    Then Beth checks three charts by name in the app against what the restored copy holds.
 5. Beth deletes the `branch_from_snapshot_…` branch.
 
-**The drill reads the restored branch with the `preview` key.** A Neon branch is created "with the
-same Postgres roles and passwords as the parent branch", so a branch restored from production's
-snapshot accepts it, which the first drill showed. That same fact means the `preview` key very
-likely opens production too. It is an open drift row awaiting Beth's ruling, not settled here.
+**Why step 4 takes the key from the clipboard.** The first drill (2026-12-04) read the restored
+branch with the `preview` key, which worked because `preview` then carried production's password.
+Since W-9 (2026-12-06) every branch has its own password and `production` is protected, so a branch
+made from it gets new ones. **Protection also touches the restore steps above:** a one-step or
+history restore of `production` keeps the old state as a protected branch, Launch allows 2, and
+"Protected branches cannot be deleted": in restore step 5, remove the kept old branch's protection
+before deleting it, and do that before any second restore. Check, too, that `production` still shows
+**Protected** after a restore (the docs read do not say protection moves to the restored branch);
+only then does a `preview` re-created under it get a new password automatically.
 
 ## Progressive Web App
 
@@ -637,6 +682,8 @@ likely opens production too. It is an open drift row awaiting Beth's ruling, not
   Preview alone
 - `.env.preview-test.local` (Beth's Mac) and the GitHub Actions secret `PREVIEW_TEST_PASSWORD` —
   the click-through test's preview-only password (Authentication, above)
+- `.env.preview-db.local` (Beth's Mac) — the `preview` branch's direct key, `DIRECT_URL`, for the
+  sessions that read the copy (D-37; Deployment topology, "Which key opens which database")
 - Reference template: `.env.example` (committed, no real values)
 
 ## Webhooks & Callbacks
