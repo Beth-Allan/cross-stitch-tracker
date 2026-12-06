@@ -129,7 +129,7 @@ Briefs live in `docs/process/build-plan.md`. Finished lines leave after 30 days 
   - **F-16b** the brand form (lines, lengths, strands) · queued
   - **F-17** stitching calendar and the progress total · queued
   - **F-18** kitting counts each line once · queued
-  - **F-21** the edit-screen upload box · in progress: PR #213 awaits Beth's preview word and her approval of one test rename · 2026-12-06 · Opus 5.5
+  - **F-21** the edit-screen upload box · built · 2026-12-06 · Opus 5.5 · PR #213
   - **F-20**, **F-22** to **F-29**, adopted at the 2026-12-06 `/cleanup` (D-79, D-87, D-89): the project's own count · the supply quick-add · sessions read right · test honesty, round two · small visible fixes, second batch · cover storage faults · inputs and the server's rules · the lint hold-back · housekeeping batch two · all queued
 - **Stage R — process-enabling fixes** · R-1, R-2 and R-3 finished; their lines have left. Nothing live.
 - **Stage C — the supply catalogues**
