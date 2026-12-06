@@ -77,7 +77,8 @@ constrain injected script. The real fix is a nonce, which Next 16 can only emit 
 CSP in the proxy, and that forces every statically generated route to render dynamically. **That
 trade was assessed and deferred at the 2026-08-17 `/cleanup`** (`docs/process/work-log/backlog.md`,
 "Nonce-based CSP"); it is Beth's to reopen. Anyone adding a header or relaxing a directive should
-know neither file is review-gated (maintenance ledger, 2026-12-06).
+know that neither `next.config.ts` nor `src/lib/security-headers.ts` is review-gated (maintenance
+ledger, 2026-12-06).
 
 ## No pagination anywhere in the browse path
 

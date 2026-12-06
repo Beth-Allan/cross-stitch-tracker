@@ -2,16 +2,16 @@
 
 **What this is:** the A-2a review (build-plan Stage W; Beth's rulings D-56 and D-77): the August
 audit's method (`state-of-the-code-2026-08-17.md`, item A-1) applied to **what has changed since
-A-1 merged** (`5484ea5d`, 2026-08-17). That is 102 merges, about 12,000 added lines of app code in
-211 files and 18,800 of tests in 157.
+A-1 merged** (`5484ea5d`, 2026-08-17). That is 102 merges, about 10,700 added lines of app code in
+191 files (`src/` and `prisma/`, tests apart) and 18,800 of tests in 157.
 
 **How it ran:** ten parallel read-only sweeps (Opus lane), one per dimension: access control and
 the login · inputs, integrity and the storage paths · silent failures · queries and cache · the
 schema, migrations and the catalogue loader · domain constants and calculations · behaviour bugs
 in the changed screens · test honesty, in three parts (server actions, the rest of the library,
 screens). The main session (Fable lane) ran the mechanical checks, read the live site's headers,
-and **read every finding that became a proposed item at its file and line before it landed here**
-(§7 has the count). **Zero application code changed.**
+and **read each proposed item at its file and line before it landed here**, except the
+sub-findings marked otherwise (§7 has the count). **Zero application code changed.**
 
 **Where findings live (one home each):**
 
@@ -34,9 +34,11 @@ and **read every finding that became a proposed item at its file and line before
 The code written since August is in good shape where it matters most. Every one of the 104 server
 actions still checks who you are before it touches anything. Every change that can move a figure
 on the stats page still refreshes it, and each has its own test. The migrations that now run on
-every deploy were read line by line and none can lose data. The skein and fabric figures all trace
-to facts you gave. And the security headers the August audit could not check are in place on the
-live site.
+every deploy were read line by line and none can lose data. The skein and fabric figures each trace
+to a recorded fact. Most are facts you gave; four are still waiting for your word (how many strands
+a skein splits into, the skein formula with its 20% waste, how the app decides over-count, and the
+6-inch fabric margin), each already in `/stitch-fact`'s queue. And the security headers the August
+audit could not check are in place on the live site.
 
 The review still found real problems. Five matter most:
 
@@ -69,8 +71,10 @@ tests would pass even with the code they guard deleted, and saving an edited cha
 which is why problem 1 was never caught). There are three questions only you can answer, parked for
 `/cleanup`, and a batch of small visible fixes.
 
-Nothing here is an emergency. Nothing found loses data you already have, and the login and the
-inner checks hold. Problems 1 and 2 are the ones you would meet in ordinary use.
+Nothing here is an emergency, and the login and the inner checks hold. **One ordinary action can
+lose data you already have:** deleting a colour from the supply catalogue also removes it from
+every project that used it, stitch counts and needs included, and the dialog does not say so (it
+sits with problem 4, A2-4). Problems 1 and 2 are the ones you would meet in ordinary use.
 
 ---
 
@@ -213,7 +217,7 @@ function and its test, with the expected values written by hand at an evening ho
 One screen, `sessions/log-session-modal.tsx`:
 
 - Both failure branches ignore the server's reason and print "Check that stitch count is a positive
-  number and a project is selected" (`:254-256`, `:272-274`). Editing a session from `/sessions`
+  number and a project is selected" (`:257-259`, `:276-278`). Editing a session from `/sessions`
   and choosing another project is refused by the server ("Changing the project for an existing
   session is not supported", `session-actions.ts:196`), and Beth is told to check two things that
   are already right. A future date is relabelled the same way.
@@ -233,8 +237,8 @@ The rate limiter's only key is the submitted email (`rate-limit.ts:58-75`, `auth
 wrong passwords for Beth's address every 30 seconds keep her correct password refused, for as long
 as the sender keeps going, on whichever server instance both land on. `docs/CONCERNS.md` describes
 the limiter's other weakness (it does not bound guessing across instances); this direction is not
-recorded for her address, only for the test address (W-6b). F-9's ledger row (login timing) is how
-an outsider would confirm which address is hers.
+recorded for her address, only for the test address (W-6b). F-9's ledger row (login timing) is the
+related weakness.
 
 It is a trade, not a bug: keying on the sender as well lets Beth through but gives a guesser more
 tries. Natural home: F-9, which already opens the gated auth files.
@@ -373,8 +377,10 @@ So the next session does not re-audit it:
   before the length check; no raw SQL; one `dangerouslySetInnerHTML`, fed only by static config; no
   `userId` from the client; no mass assignment.
 - **Storage.** Keys are built on the server and cannot traverse; size and type are checked against
-  the stored bytes, not the client's claim; uploads' links last 10 minutes and downloads' an hour,
-  each for one key; on every ordinary path the row goes before the object.
+  the stored bytes, not the client's claim, **on every path but two**: files attached while
+  creating a chart keep the client's own type and size (F-11's brief), and a session's photo key is
+  unchecked (ledger, 2026-12-06 and the 2026-08-19 `fileKeys` row). Uploads' links last 10 minutes
+  and downloads' an hour, each for one key; on every ordinary path the row goes before the object.
 - **Integrity.** Every multi-write mutation read is inside a transaction, and none holds a storage
   call.
 - **Stats cache.** 59 actions write; 25 can move a stats figure and all 25 refresh the cache on
@@ -392,12 +398,15 @@ So the next session does not re-audit it:
   keys match the schema. The loader only inserts, one transaction per fixture.
 - **Silent failures.** 207 `catch` blocks counted; the 26 that do not log are all accounted for (14
   are the recorded browser-storage exception). August's claim still holds. All 21 stats catches log
-  and rethrow. P6's honest failure states stayed fixed and the screens added since follow them. All
-  160 action call sites check the result before a success message; every optimistic update rolls
-  back.
+  and rethrow. P6's honest failure states stayed fixed and the screens added since follow them. Of
+  the 160 action call sites, all but one check the result before a success message (the exception,
+  `supply-table.tsx:98-102`, is a ledger row, 2026-12-06); every optimistic update rolls back.
 - **Domain constants.** Every figure in the two calculators, the three migrations that carry
   lengths and cuts, and the seed data traces to a fact id (THR-004, 006, 008–013, 016; FAB-004,
-  005, 007, 008; SES-002; D-31), and THR-016's five worked figures reproduce. The SQL copy of the
+  005, 007, 008; SES-002; D-31), and THR-016's five worked figures reproduce. **A fact id is not
+  Beth's word:** THR-004 and THR-006 are tagged as from a cited source, FAB-004 and FAB-005 as
+  unverified, with Q-002, Q-005 and Q-006 open in `docs/domain/open-questions.md`, and the
+  calculator's fallback settings have no fact at all (open drift row, 2026-12-06). The SQL copy of the
   skein arithmetic matches the code. All stats date code reads calendar dates in UTC.
 - **Tests.** 249 test files: no skipped, only or todo tests; none without an assertion; no
   unawaited interaction or promise assertion; no direct imports of the testing library. Exemplars
@@ -412,7 +421,10 @@ So the next session does not re-audit it:
 line before landing. 35 stood (one, the fabric-fit prediction in §5, only as far as the code; its
 test-coverage half is A-2b's to measure). 2 were dropped as already in the ledger (the stale
 cookie comment in `auth.ts`, row 2026-12-05; the Need box that cannot be emptied, row 2026-11-01).
-Every finding in §3 not marked "from the sweep" or "likely" is among the 35. The low findings that
+Every finding in §3 not marked "from the sweep", "likely" or "unsure" is among the 35. **By
+proposed item: all nine (A2-1 to A2-9) were checked at source.** Eight sub-findings inside three of
+them were not read, or could not be settled by reading, and each is marked where it sits: two in
+A2-1, one in A2-6 and five in A2-9. The low findings that
 went to the ledger are the sweeps' own, and each row says "A-2a sweep".
 
 **Out of scope by the brief:** the process machinery Stage W built and reviewed in December

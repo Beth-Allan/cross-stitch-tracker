@@ -167,6 +167,10 @@ record is her word in the command that opened A-2.
 **Her ruling, as she typed it opening the session:** "Beth already ruled the split: A-2a the review
 of what changed since August, A-2b the three measurements".
 
+**Confirmed by Beth, 2026-12-06**, at A-2a's layer-1 review. Both passes flagged that the words
+above speak of her in the third person and report a ruling instead of being one. Asked "Is the
+split your decision?", she chose: "Yes, it's my decision".
+
 **What it changed.** A-2 becomes **A-2a**, the review (run in the session that opened A-2), and
 **A-2b**, the measurements, each briefed in the build plan. A-2b adds its figures to A-2a's report,
 and one `/cleanup` triages both (the stub's own "one `/cleanup` to triage"). Both keep the stub's

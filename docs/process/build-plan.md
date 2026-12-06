@@ -1969,7 +1969,7 @@ review is A-2a, the measurements are A-2b, and one `/cleanup` triages both.
 ### A-2a The review of what changed since August — **Lane: Fable; read-only**
 
 - **Objective:** A-1's method applied to the code that has changed since A-1 merged (`5484ea5d`,
-  2026-08-17): 102 merges, about 12,000 added lines of app code in 211 files and 18,800 of tests in 157. The dimensions are A-1's, less the two A-2b measures by tool: silent failures · query
+  2026-08-17): 102 merges, about 10,700 added lines of app code in 191 files (`src/` and `prisma/`, tests apart) and 18,800 of tests in 157. The dimensions are A-1's, less the two A-2b measures by tool: silent failures · query
   patterns and scale · cache coherence across `unstable_cache` and `revalidateTag("stats")` ·
   **test honesty** · a `docs/process/security-checklist.md` sweep of the changed surface, the
   upload and storage paths and the login among them · the schema, the migrations and the catalogue
