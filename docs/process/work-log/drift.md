@@ -41,6 +41,23 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-06 · D-95 · a test renamed in F-21: "no fabric sent" now means `null` — approved during F-21
+
+**What needed a ruling.** F-21 carries the 2026-11-01 ledger row's fix (D-89): the edit form leaves
+`fabricId` out, and a left-out fabric now keeps what the project holds, where it used to unlink it.
+So the `updateChart` test "removes fabric link when no fabricId provided"
+(`src/lib/actions/chart-actions-errors.test.ts`) describes a rule that no longer exists. Its body
+now sends `fabricId: null` explicitly and keeps every assertion, and its title becomes "removes the
+fabric link when the save sends no fabric (null)". The test-removal check reads a rename as a
+removal (D-71).
+
+**Surfaced to Beth** at F-21's preview stop: approve the rename (recommended) · keep the old title
+on the updated test.
+
+**Her ruling: "Yes, approve the rename (Recommended)".**
+
+**What it changed.** The trailer commit on PR #213 quotes her words; nothing else.
+
 ### 2026-12-06 · D-94 · Save during an upload joins F-21 — ruled at `/broken` (two charts with no file)
 
 **What needed a ruling.** The `/broken` session for Cat In Alps and Censored Eggplant found every one
