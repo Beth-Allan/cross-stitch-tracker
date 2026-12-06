@@ -41,6 +41,28 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-06 · D-93 · production's database password changes too, at W-9's merge — ruled during W-9
+
+**What needed a ruling.** Both layer-1 passes on W-9's PR found the same gap: until W-9 the `preview`
+key _was_ production's password, and W-9 changed only `preview`'s. So every older copy of that key
+still opened production with the host swapped: Vercel's older preview deployments, the idle `dev`
+branch's connection string, and the scripts past sessions ran with it (never printed, but loaded),
+which is what D-37 set out to prevent. Separately, older Production deployments keep running at
+public addresses with the `AUTH_SECRET` W-9 retired, readable as Config since April; with the
+database password unchanged, a cookie forged with that value would reach the real data through them.
+
+**Surfaced to Beth** in-session: change production's password now, just before W-9 merges, so the
+live site redeploys once with the new database key and the new `AUTH_SECRET` (the live site cannot
+reach its data for the 5–10 minutes between the reset and the deploy; closes every old copy, and cuts
+older Production deployments off from the database) (recommended) · later, in a session of its own,
+the risk on the record meanwhile · accept the risk.
+
+**Her ruling: "Change it now (Recommended)".**
+
+**What it changed.** W-9 also resets `neondb_owner` on `production` and Beth re-saves Vercel's
+Production `DATABASE_URL` and `DIRECT_URL`, immediately before the merge. `docs/INTEGRATIONS.md`'s key
+table says so.
+
 ### 2026-12-06 · D-92 · W-9's route: protect `production`, reset the `preview` copy's password; a new `AUTH_SECRET` as a Secret — ruled as W-9 opened
 
 **What contradicted what.** W-9's brief (D-78) gave route ① as "mark `production` protected, reset
