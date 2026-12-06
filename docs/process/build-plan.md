@@ -1265,7 +1265,7 @@ Beth adopted it as D-55, and at the independent review ruled **D-56** (every ite
 before any more app work), **D-57** (the review fence's shape), **D-58** (the shorter list of
 checks) and **D-59** (lanes by project default; the look-back inside `/cleanup`).
 
-**Order:** W-1 · W-7 · W-2a · W-2b · W-3 · W-4a · W-4b · W-4c (split from W-4a, D-63) · W-5a · W-5b · W-5c (split from W-5, D-66) · W-6a · W-6c (found at W-6a's review) · W-6b (split from W-6, D-73) · A-2. W-7 keeps the number the
+**Order:** W-1 · W-7 · W-2a · W-2b · W-3 · W-4a · W-4b · W-4c (split from W-4a, D-63) · W-5a · W-5b · W-5c (split from W-5, D-66) · W-6a · W-6c (found at W-6a's review) · W-6b (split from W-6, D-73) · W-8 (found at W-6b's review, D-76) · A-2. W-7 keeps the number the
 review gave it and runs second, because it is the only item where a mistake loses Beth's data.
 
 **Three rules for every item in this stage:**
@@ -1846,6 +1846,48 @@ half takes its own `/review`.
   carries step titles and one-line reasons only, and the password reaches the test step alone ·
   branch protection still requires `build` alone · `quality-gates.md` says how a merging session
   reads a red run; `docs/INTEGRATIONS.md`, `docs/TESTING.md` and `docs/STACK.md` name the test.
+
+### W-8 One list of what is protected — **ungated; no screen changes; Beth's word covers the two named cuts (D-76), and anything else removed is hers to rule; merges on green after the layer-1 review**
+
+- **Objective (D-55 ①; D-76, Beth, 2026-12-06: "We can list the summaries as a small session of
+  its own"):** what is review-gated is stated in one place, `.claude/hooks/review-gated-paths.txt`,
+  and nowhere else has to be kept in step when a family is added. Two prose summaries of it
+  remain, and one fell behind at W-6b (D-75) until its review noticed.
+- **Cited specs:** the maintenance-ledger row of 2026-12-06 (the two prose copies) ·
+  `.claude/hooks/review-gated-paths.txt` (its header already says the protocol, CLAUDE.md and the
+  `/review` door point to it) · `docs/process/session-protocol.md` §5, Layer 3's opening paragraph
+  · `.claude/skills/review/SKILL.md` (its `description`) · CLAUDE.md, "Each rule has one home" ·
+  drift D-55, D-75, D-76.
+- **Traps:** ① **The door must still open.** A skill's `description` is what loads it when Beth
+  asks for a review, so it keeps plain words for when to use it; only the bracketed list of
+  families goes. Carry the frontmatter over whole. ② **Nothing is lost by the cut.** The
+  protocol's brackets carry no reason the list lacks, and the only rulings they name (D-57,
+  D-70, D-71, D-75) are in the list's comments; check that still holds on the day. **Known and
+  separate:** four older families (schema and migrations, the calculators, auth, the stats layer)
+  have no ruling number in the list's comments, and two of them no reason, while the protocol and
+  `docs/CONVENTIONS.md` both say the comments give "each family's reason and ruling". That is its
+  own ledger row (2026-12-06) and not W-8's: the list is under `.claude/hooks/`, so touching it
+  would make this item gated. ③ **The protocol paragraph keeps its two policy sentences:** the
+  `build:deploy` line gated by convention (D-38), and that changing the list is a gate change.
+  Both are also in the list's comments. They stay because the protocol is where a session looks
+  for policy, and a sentence of policy is not an enumeration of the families; moving them is
+  outside this item. ④ **A fact about one file is not a copy of the list.** "`change-scope.sh` is
+  review-gated (D-70)" where that file is described stays; so do the tags in `docs/STRUCTURE.md`'s
+  map. The finding is a place that enumerates the families. ⑤ **A record is not a copy either.**
+  The Accepted ledger row of 2026-08-16 names five families as they stood that day; rows are never
+  edited or deleted. ⑥ The list itself, the fence and the guard self-test are not touched.
+- **Gate changes:** none. Review-gated paths touched: none.
+- **Done-when:** **the places that enumerate the families beside the one list go from 2 to 0**
+  (2026-12-06: protocol §5's Layer 3 paragraph and the review door's `description`; a sweep of the
+  live docs, CLAUDE.md and `.claude/` that day found no third) · protocol §5's Layer 3 paragraph
+  names the one list and no family, and keeps its two policy sentences · the review door's
+  `description` names the one list and no family, and the file's frontmatter still opens and
+  closes with `---` and holds `name` and `description` · the sweep is run again by reading for
+  places that name three or more families together, not by one line-by-line search (the protocol's
+  own copy wraps mid-phrase), and anything new is cut or logged · the ledger row of 2026-12-06
+  (the two prose copies) moves to resolved. **Not provable inside the build session:** that the
+  door still loads for a fresh session; the next `/review` opening is that proof, and the PR says
+  so.
 
 ### A-2 The codebase review — **stub; Lane: Fable; read-only; findings triaged at `/cleanup`**
 

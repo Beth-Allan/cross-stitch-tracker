@@ -102,6 +102,27 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-06 · D-76 · the two prose summaries of the protected-files list are cut, in a small session of its own — ruled at the close of `/review W-6b`
+
+**What contradicted what.** D-55 ① gives each rule one home, and the home of what is review-gated
+is `.claude/hooks/review-gated-paths.txt`. Protocol §5's Layer 3 paragraph says the list "is not
+restated here" and then names every family in brackets; the `/review` door's description names
+them too. W-6b added a family (D-75), the protocol's brackets fell behind, and `/review W-6b`
+brought them up to date instead of flagging the copy. Beth asked: "Why do we have two lists that
+list what is protected? Weren't we trying to ensure that it was only one place for everything like
+that?"
+
+**Surfaced to Beth** as: cut both summaries down to a pointer at the one list in a small session of
+its own soon (recommended), or leave it for `/cleanup`.
+
+**Her ruling: "We can list the summaries as a small session of its own".**
+
+**What it changed.** Item **W-8** is briefed in the build plan and queued. Her word covers the two
+cuts as described to her: the bracketed families leave the protocol's paragraph and the door's
+description, each keeping its pointer to the list. Anything else a session wants to remove is hers
+to rule. Queued at the top, ahead of M-5, on the "soon" of the recommendation; she did not say
+where, so the place is hers to move.
+
 ### 2026-12-06 · D-75 · the click-through test's own files are review-gated — ruled at W-6b's layer-1 review
 
 **What needed a ruling.** W-6b's workflow is review-gated (`.github/workflows/`), but the step that
