@@ -1,18 +1,12 @@
 name: Click-through
 
 # After each preview deploys, one run signs in with the preview-only test login and clicks
-# through the app in WebKit, Safari's engine (item W-6b; Beth's rulings D-58 and D-72). It catches
-# what the gate cannot: a preview broken while every check is green (R-1).
+# through the app in WebKit, Safari's engine, which Beth uses. It catches what the gate cannot: a
+# preview broken while every check is green.
 #
 # A report, never a blocker: it is not a required check, and making it one is a gate change for
 # Beth. How a merging session reads a red run is in .claude/rules/quality-gates.md.
 on: deployment_status
-
-# Every run writes to the one `preview` copy of the database, and its clean-up deletes any test
-# chart it finds, so two runs at once could delete each other's. They queue instead.
-concurrency:
-  group: click-through
-  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -20,8 +14,15 @@ permissions:
 jobs:
   click-through:
     # Vercel reports Production deployments here too. The live site refuses the test login
-    # anyway, and the run must never point at it (D-72), so only a finished Preview runs.
+    # anyway, and the run must never point at it, so only a finished Preview runs.
     if: github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Preview'
+    # Every run writes to the one `preview` copy of the database, and its clean-up deletes any test
+    # chart it finds, so two runs at once could delete each other's. One runs at a time; a newer
+    # one waiting replaces an older one waiting, which leaves the newest preview tested. Set on the
+    # job, not the workflow, so a skipped Production run never takes a place in the line.
+    concurrency:
+      group: click-through
+      cancel-in-progress: false
     runs-on: ubuntu-24.04
     timeout-minutes: 15
 
@@ -37,6 +38,13 @@ jobs:
 
       # No install scripts: the test needs none, and the secret below shares this job with
       # every dependency, a Dependabot pull request's included.
+      #
+      # This file and the test run from the deployed commit, not from main, with the repository's
+      # secrets, so whatever Vercel deploys can change them. Vercel's fork protection, on unless
+      # someone turns it off, holds a fork's pull request back until it is approved in Vercel (a
+      # dashboard setting, not visible from the repository). That was true before this file: any
+      # deployed commit could add a workflow of its own on this event. PREVIEW_TEST_PASSWORD is the
+      # only repository secret.
       - run: npm ci --ignore-scripts
 
       # WebKit is downloaded here, not by `npm ci`: nobody else needs it.

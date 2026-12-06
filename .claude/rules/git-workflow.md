@@ -57,6 +57,9 @@ The PR title becomes the squash commit — write it as the commit you want.
 2. **UI-touching PRs** — Beth has seen the Vercel preview and given her word.
 3. **Review-gated cores** — hard rule 3: a fresh `/review` session merges, never the builder.
 
+**A PR with a preview also has a `click-through` run**, which reports and never blocks: read it
+before merging, never past red unread (`quality-gates.md`, "The click-through test").
+
 A stage's end adds the fourth layer, `/stage-review`.
 
 ## The guard hook and the review fence

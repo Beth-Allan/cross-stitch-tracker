@@ -14,7 +14,8 @@ import type {
  * error's call log, which quotes the element it found ("resolved to <h1>…</h1>") — Beth's chart
  * names, from the preview copy of her data. So this prints each step's title, the test's
  * notices, and only the first line of an error: the test writes its own failures as one plain
- * sentence, and a Playwright assertion's first line names the check, not the page.
+ * sentence (quoting a form's message only with anything in quotation marks dropped), and a
+ * Playwright assertion's first line names the check, not the page.
  */
 export default class PlainReporter implements Reporter {
   printsToStdio(): boolean {

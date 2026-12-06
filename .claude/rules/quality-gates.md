@@ -168,18 +168,20 @@ Beth's rulings, 2026-08-20.
 **After each preview deploys, `.github/workflows/click-through.yml` signs in with the preview-only
 test login and clicks through the app in WebKit** (item W-6b; Beth's rulings D-58 and D-72): opens a
 chart and the stats page, adds a chart with a working-copy file, deletes it through the app, and
-deletes any test chart a failed run left. It shows on the PR as **Click-through**, a while after
-`build`, and only for a Preview deployment. **It is not a required check** (D-58: blocking is a
+deletes any test chart a failed run left. It shows on the PR as **click-through**, about two minutes
+after Vercel's preview finishes (so often before `build`), and only for a Preview deployment. **It is not a required check** (D-58: blocking is a
 later gate change for Beth), and it is not in `npm run gate`: it needs a deployed preview and the
 GitHub secret, so it never runs locally by default (`e2e/`, `playwright.config.ts`).
 
 **A merging session reads it before merging, and never merges past red unread.** Its log prints
-each step's title and a one-line reason, and nothing a page said (the repository and its logs are
-public). Red with "held off by the rate limit" is someone spending the public test address's
+each step's title and a one-line reason, and no page text beyond the form's own messages, with
+anything in quotation marks dropped (the repository and its logs are public). Red with "held off by the rate limit" is someone spending the public test address's
 attempts, not a broken preview: re-run it. Any other red step is a preview broken in a way the gate
 missed, the thing it exists to catch: fix it in the PR if the PR caused it, or route it (`/broken`,
 the ledger) if main already fails the same way. A clean-up step that fails means a test chart is
-left in the `preview` copy; the next run deletes it, and says so if it cannot.
+left in the `preview` copy; the next run deletes it, and says so if it cannot. **Cancelled** means
+a newer preview's run took its place in the line, since one runs at a time: re-run it if this PR's
+own is the one wanted.
 
 ## What the gate does not check
 

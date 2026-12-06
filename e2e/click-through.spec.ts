@@ -60,7 +60,7 @@ test("a signed-in visit to the preview, in WebKit", async ({ page }) => {
     await open(page, "/charts/new");
     // The form is drawn before its script runs. A name typed in that gap stays on screen, but
     // the script takes it as already seen, so typing the same name again changes nothing and
-    // Create stays disabled (maintenance ledger, 2026-12-05). Clearing the box first is a change
+    // Create stays disabled (a known app wart, in the maintenance ledger). Clearing the box first is a change
     // it does see, so: clear, type, until Create comes alive.
     const create = page.getByRole("button", { name: "Create", exact: true });
     const nameBox = page.locator("#chart-name");
@@ -77,7 +77,7 @@ test("a signed-in visit to the preview, in WebKit", async ({ page }) => {
         .locator("p")
         .textContent();
       throw new Error(
-        `Create stayed disabled after typing the name: the name box holds ${held} of ${chartName.length} characters, and the save bar says "${hint}".`,
+        `Create stayed disabled after typing the name: the name box holds ${held} of ${chartName.length} characters, and the save bar says ${appWords(hint ?? "")}.`,
       );
     }
     // The form needs a size before it saves; any whole number will do for a test chart.
@@ -95,7 +95,7 @@ test("a signed-in visit to the preview, in WebKit", async ({ page }) => {
       // The form's own words for a refusal: an alert under the form, or a toast.
       const said = await page.locator('form [role="alert"], [data-sonner-toast]').allTextContents();
       throw new Error(
-        `Create did not return to the gallery within a minute; the form said: ${said.length > 0 ? said.map((t) => `"${t}"`).join(", ") : "nothing"}.`,
+        `Create did not return to the gallery within a minute; the form said: ${said.length > 0 ? said.map(appWords).join(", ") : "nothing"}.`,
       );
     }
   });
@@ -159,9 +159,11 @@ async function signIn(page: Page): Promise<void> {
         "Sign-in was held off by the rate limit twice. This is not a broken preview: someone is spending the public test address's attempts. Re-run the check.",
       );
     }
+    // The form checks the limit before signing in and the login enforces it after, so someone
+    // spending the last attempt in between turns a throttled sign-in into this same message.
     if (message.includes("Invalid credentials")) {
       throw new Error(
-        "The preview refused the test login: the GitHub secret PREVIEW_TEST_PASSWORD and the hash in Vercel's Preview variables do not match, or the hash is missing.",
+        "The preview refused the test login: most likely the GitHub secret PREVIEW_TEST_PASSWORD and the hash in Vercel's Preview variables do not match, or the hash is missing; rarely, someone spent the public test address's last attempt at the same moment. Re-run once before changing anything.",
       );
     }
     if (message.includes("a server setting is wrong")) {
@@ -171,6 +173,16 @@ async function signIn(page: Page): Promise<void> {
       "The sign-in form refused the test login with a message the test does not know.",
     );
   }
+}
+
+/**
+ * A form message as the log may carry it. The form's own messages are the app's fixed words
+ * ("Enter a stitch count…"), but one could quote a record, and the log is public: anything in
+ * quotation marks is dropped, and the rest is cut short.
+ */
+function appWords(text: string): string {
+  const unquoted = text.replace(/["“'‘][^"”'’]*["”'’]/g, "[…]").trim();
+  return `"${unquoted.length > 120 ? `${unquoted.slice(0, 120)}…` : unquoted}"`;
 }
 
 async function open(page: Page, path: string): Promise<void> {

@@ -2,7 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 import { previewUrl } from "./e2e/target";
 
 /**
- * The click-through test (item W-6b): one run in WebKit, Safari's engine, against a deployed
+ * The click-through test: one run in WebKit, Safari's engine, against a deployed
  * preview. `.github/workflows/click-through.yml` runs it after each preview deploys.
  *
  * Nothing is kept: no trace, screenshot or video, since any of them could hold the password or
