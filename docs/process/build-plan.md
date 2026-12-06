@@ -133,8 +133,23 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   2026-08-20 drift row is ruled: _how does a schema change reach the live database?_ **Ruled
   2026-10-24 (D-24): automatic on deploy** — built as **R-2**, and P9c follows it. The stats-scan
   half is gated but not blocked, and could be lifted out if she wants it sooner.
+- **Also inherits — filed at the 2026-12-06 `/cleanup` (D-89, Beth: "Yes, as recommended"):**
+  ① the two indexes the catalogues will make busy (ledger row 2026-12-06, `schema.prisma` `Thread`
+  and `ProjectThread`): `ProjectThread.threadId` and `Thread.lineId`, in the same migration as the
+  others · ② `getAvailableYears` has no caller in the app (ledger row 2026-12-06,
+  `stats/available-years.ts`): **deleted rather than tuned**, with its export in `stats/index.ts`,
+  so three scans are bounded, not four. Its own test goes with it, which the test-removal check
+  counts: Beth's word in drift and the `Test-Removal-Approved:` trailer (D-71), since the filing
+  ruled the deletion, not the test · ③ the gated parts of the 2026-12-06 row "six small
+  inefficiencies": `genre-insights.ts` includes whole chart rows where a `select` would do, and the
+  session-history cache key takes the URL's `project` value unvalidated (one cache entry per value).
+  Its ungated parts are F-29's.
 - **Done-when:** the four scans bounded test-first; the migration question answered and its answer
   carried out; indexes + uniqueness real in Neon, not merely committed; fresh `/review`.
+  **Amended by D-89:** `getAvailableYears` deleted and the other three bounded; the two 2026-12-06
+  indexes in the migration; `genre-insights` selects only what it reads, and the session-history
+  key accepts only a real project id or none, each test-first; the three 2026-12-06 rows Resolved
+  (the inefficiencies row on its gated half).
 
 ### P10 Dependency patch session
 
@@ -243,6 +258,32 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   `z.infer` export in `src/lib/validations/auth.ts` (row 08-19) — delete it.
 - **Traps:** ① The rate limit must still be recorded before any hashing (`.claude/rules/auth-patterns.md`).
   ② Test the _shape_ (compare is called on both paths), never wall-clock timing — a timing test is flaky.
+- **Also carries — the 2026-12-06 `/cleanup`:**
+  - **③ The limiter counts per address and sender together** (D-86, Beth: "Count per device, in F-9
+    (Recommended)"; A-2a's A2-7). Its only key is the submitted email (`rate-limit.ts:58-75`,
+    `auth.ts:62`), so anyone who knows Beth's address can keep her correct password refused by
+    sending five wrong ones every 30 seconds. Keying on the sender as well lets her through, and
+    gives a guesser on many machines more tries: the trade she chose.
+  - **④ The shared-key wording** (D-89; ledger row 2026-12-05, `auth.ts:124-125` and
+    `auth.test.ts:341`): the `jwt` check's comment and a test title still say Preview and Production
+    share the cookie key, untrue since W-6c (D-74). The title's rename needs the
+    `Test-Removal-Approved:` trailer (D-71) with Beth's word.
+  - `LoginInput` (② above) is also the knip-confirmed part of the 2026-12-06 row on unused type
+    names; its three fabric names are F-29's.
+- **More traps (D-86):** ③ **"Device" was the plain word put to Beth; what the server can tell
+  apart is the request's address as Vercel reports it.** Read Auth.js v5's `authorize` signature
+  (what request it receives) and Vercel's current docs on the forwarded-address headers, which a
+  client can set and which Vercel overwrites, before choosing the header (hard rule 8). A request
+  with no address falls back to the email alone, never to one shared bucket. ④ Both login entry
+  paths key the same way: `login/actions.ts` peeks at the limiter and must ask with the same key.
+  ⑤ The click-through test signs in to the test address from CI runners; check what the new key
+  does to its rate-limit handling (`e2e/` is gated too) and to `quality-gates.md`'s "held off by the
+  rate limit" note. ⑥ `docs/CONCERNS.md`'s limiter section says what the new key bounds and what it
+  does not.
+- **Done-when (added):** test-first: five refusals from one sender do not refuse the same address
+  from another, and five from one sender still refuse that sender · the peek and the record use the
+  same key · the comment and the title say what is true, the rename carrying Beth's word · the
+  `docs/CONCERNS.md` section current · the 2026-12-05 row Resolved.
 - **Done-when:** test-first; both rows Resolved; gate green; fresh `/review`.
 
 ### F-10 Calculator hygiene — **queued by Beth at the 2026-10-24 `/cleanup`; gated — `/review` follows**
@@ -254,6 +295,16 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   `fabric-calculator.ts:5` (comment-sweep row, routed here 2026-08-19).
 - **Traps:** ① Pure refactor — every existing calculator test passes unchanged; no figure on screen
   moves. ② Domain constants untouched (hard rule 5).
+- **Also carries — the 2026-12-06 `/cleanup`:** ④ the `CalcParams`/`CalculatorSettings` arm of the
+  08-17 boundary/validation duplication row (D-89): one domain-default type under two names, with
+  its defaults in three sources. One type and one defaults constant; the junction arm stays F-18's.
+  **The default values do not move:** 14 count, 2 strands, over one have gone to a `/stitch-fact`
+  (D-81), so this item gathers them into one place exactly as they are.
+- **Done-when (added, D-88, Beth: "Both one-offs (Recommended)"):** Stryker is run over the
+  calculator files this item changes, as A-2b ran it (`docs/process/state-of-the-code-2026-12-06.md`
+  §8.3): outside the working folder, with no package added to `package.json` or the lockfile, and
+  every surviving change named in the PR, sorted as a missing test or a change that cannot matter ·
+  the 08-17 row's `CalcParams` arm Resolved.
 - **Done-when:** rows Resolved, existing suite green unchanged plus any new seam test; fresh `/review`.
 
 ### F-11 Chart-form file verification — **queued by Beth at the 2026-10-24 `/cleanup`; gated — `/review` follows**
@@ -266,6 +317,32 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
 - **Traps:** ① Reuse P13b's key-ownership rule and `resolveChartFileContentType`; don't write a
   second one (`.claude/rules/form-patterns.md`). ② A refused file must name itself to Beth, not fail
   the whole save silently.
+- **Also carries — the 2026-12-06 `/cleanup` (D-89, Beth: "Yes, as recommended"):**
+  - ledger row 2026-12-06 (`validations/session.ts:22`, `session-actions.ts`, `upload-actions.ts`):
+    a session's `photoKey` is never checked against its owner, so a hand-made request can make the
+    app delete another session's photo or a chart's cover. The same fence as `fileKeys`. Beside it,
+    `deleteFile` and `processAndStoreImage` are exported from a `"use server"` file, so each is an
+    endpoint any signed-in request can call; `deleteFile` checks the key's grammar and no row.
+  - ledger row 2026-12-06 (`chart-file-actions.ts:27-43,95-98`): `describeStoredObject` returns
+    `null` for every error, so an outage reads "That upload could not be found in storage";
+    `r2.ts`'s `isNotFound` tells the two apart.
+  - A-2a's annotation on the 08-19 `fileKeys` row: once a copied key exists, `deleteChartFile` or
+    `deleteChart` on the copying chart deletes the shared object, so **this is a deletion path**, not
+    copy-only.
+  - ledger row 2026-10-25 (`validations/chart.ts`): `fileKeys` has no `.max()` and a `genreIds`
+    entry is an unbounded `z.string()`.
+  - A2-9's gated bullet: deleting a chart file during a database blip leaves a dead dialog, because
+    `deleteChartFile` has no `try` and the dialog's catch only logs (`chart-file-actions.ts:133-159`).
+- **More traps:** ③ **The `fileKeys` cap is Beth's number** (how many files one new chart might
+  carry): ask it, never pick one. The `genreIds` entry rule is the boundary's own (`.min(1)` and a
+  length cap). ④ Un-exporting `deleteFile` and `processAndStoreImage`, or fencing them, must keep
+  every caller working; find the callers first. ⑤ This item has grown: at the size check, the
+  session-photo fence is the natural piece to split off (it shares the rule, not the write path).
+- **Done-when (added):** test-first: a session key owned by another session or a chart is refused
+  and nothing is deleted · an outage and a missing object give different messages · a copied file key
+  is refused at create, so the deletion path cannot arise · both caps enforced with Beth's number ·
+  a refused chart-file delete returns `{ success: false }` and the dialog says so · the four rows
+  Resolved.
 - **Done-when:** test-first; three rows Resolved; gate green; fresh `/review`.
 
 ### F-12 R2 request timeout — **queued by Beth at the 2026-10-24 `/cleanup`; gated — `/review` follows**
@@ -275,6 +352,15 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   error (row 08-17). Give the client a bounded timeout and decide, per caller, what a timeout means.
 - **Traps:** ① Verify the AWS SDK v3 `requestHandler` timeout options in `node_modules/` (hard rule 8).
   ② A delete whose database half succeeded must still report success; the orphan is logged, not surfaced.
+- **Also carries — the 2026-12-06 `/cleanup` (D-89, Beth: "Yes, as recommended"):** ① ledger row
+  2026-12-04 (`r2.ts:176-182`): the three `console.error` calls put `context` into the format
+  string (code-scanning alerts #2–#4); pass it as its own argument. ② From the 2026-12-06
+  session-photo orphans row (the orphans themselves were accepted): `getPresignedImageUrls`
+  (`upload-actions.ts`) accepts a key list of any length. Cap it at the largest list a screen
+  actually sends, found by reading the callers and stated in the PR; an over-long list is refused
+  whole, never half-answered.
+- **Done-when (added):** the three alerts close when the fix merges · an over-long key list is
+  refused, test-first · the 2026-12-04 row Resolved.
 - **Done-when:** test-first; row Resolved; gate green; fresh `/review`.
 
 ### F-13 The storage family in its own folder — **queued by Beth at the 2026-10-24 `/cleanup`; gated — `/review` follows**
@@ -284,9 +370,9 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   directory.
 - **Traps:** ① **Opens with a question, not a branch:** changing `.claude/hooks/review-gated-paths.txt`
   is a gate-config change (hard rule 6) — put the before/after to Beth and get her yes on the record
-  before moving anything. ② Imports move with the files; no behaviour changes. ③ Protocol §5's mirror
-  of the list changes in the same PR.
-- **Done-when:** Beth's yes recorded; files moved, gate list and §5 updated; gate green; fresh `/review`.
+  before moving anything. ② Imports move with the files; no behaviour changes. ③ The list is the one
+  home since W-8 (D-76): no prose copy to update.
+- **Done-when:** Beth's yes recorded; files moved, gate list updated; gate green; fresh `/review`.
 
 ### F-14 Three small visible fixes — **Beth's rulings D-26 (2026-10-24 `/cleanup`); UI-touching, preview before merge**
 
@@ -482,6 +568,11 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   is already loaded, logged, and put right by renaming the fixture in a small data PR. The form need
   not stop a rename; it is enough that the README says what a rename costs and this item tells Beth
   on the preview note. A stable key is the upgrade if it ever bites.
+- **Also carries — the 2026-12-06 `/cleanup` (D-89, Beth: "Yes, as recommended"):** ledger row
+  2026-10-31 (`supply-actions.ts`, `updateProjectSupplyQuantity`, thread arm): the server takes the
+  client's word that a thread's need may be unknown. Refuse `quantityRequired: null` when the row's
+  thread has a line with a length and a structure (a lookup the ownership check already visits),
+  test-first; the row Resolved. It belongs here because this form is where lines gain lengths.
 - **Done-when:** Beth's three opening answers recorded; then test-first: Beth can add a line, set its
   length in metres or yards and its structure, and leave either blank; a thread in a several-line
   brand cannot be added without its line; saving a length does what she ruled; gate green; Beth has seen the preview (set up Kreinik ribbon with a
@@ -520,6 +611,44 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   so in the PR. ③ Check whether any cached stats figure holds a week boundary past a deploy.
   ④ `timezone.ts` and `completion-estimates.ts` sit in gated `src/lib/queries/stats/`, so this item
   stops at `built, awaiting review`.
+- **Also inherits — the 2026-12-06 `/cleanup`:**
+  - **④ The total is worked out when read, not stored** (D-82, Beth: "Settle it inside F-17
+    (Recommended)"). With no count entered, `createChartAndProject` and `updateChart` store
+    `stitchesWide * stitchesHigh` as `stitchCount`, marked approximate (`chart-actions.ts:33-38`,
+    `:345-349`), and the edit form blanks a stored count equal to width × height on load
+    (`use-chart-form.ts:129-133`), so a full-coverage chart's exact count is saved back as
+    approximate. No new stored copy; the total is worked out when shown; a chart whose exact count
+    equals width × height keeps it exact.
+  - **⑤ One daily average** (D-83, Beth: "Ask me, then one way (Recommended)").
+    `completion-estimates.ts:57-61` and `:133-137` divide by the days since the first session, not
+    counting today; `pace-metrics.ts:19` by calendar days, today included;
+    `project-dashboard-actions.ts:203` by days actually stitched. Every place that works out a daily
+    average uses the answer the queued `/stitch-fact` records, from one function.
+  - **⑥ The stats queries' missing filter tests** (D-87; A-2a's A2-8 (a), the gated part):
+    `completion-estimates.test.ts` and `fastest-completions.test.ts` assert no query arguments and
+    call only the all-years scope, so the status filter, the owner check
+    (`completion-estimates.ts:113`) and the year filter could each be dropped with every test green.
+  - **⑦ Two stats-screen rows** (D-89): ledger row 2026-12-06 (`pace-cards.tsx:8-12`): the
+    month-on-month pace compares part of this month with all of last month, so it reads negative early
+    in every month, and a last month of zero shows "100%" · ledger row 2026-10-25
+    (`monthly-stitch-chart.tsx`, `stitching-calendar.tsx`): the year and month buttons have no floor
+    or ceiling, so seven clicks back answer with an error toast.
+- **More traps:** ⑤ **The stored copies are a data question, opened with a count** (D-82): how many
+  charts hold a width × height copy, read-only from the `preview` copy (the recipe in
+  `docs/process/work-log/notes.md`; never production), and what to do with them is Beth's word, not a
+  guess. A data change is a migration, which this gated item already allows. ⑥ **If the `/stitch-fact`
+  on the daily average has not run when F-17 opens, stop and ask** (D-83, hard rule 5); never pick one
+  of the three. ⑦ A fair month-on-month comparison is a definition too: which days of last month it
+  compares against, and what a zero month shows, are Beth's (asked beside ⑤'s answer). ⑧ Where the
+  stats buttons stop (the edge of the 2020–2100 range the actions accept, or the first year with
+  data) is Beth's call (the row says so). ⑨ The filter tests (⑥) come first and must fail with each
+  filter removed by hand. ⑩ **F-17 has grown:** at the size check (D-64), ④ with ③, and ⑤ with ⑦,
+  are the natural pieces.
+- **Done-when (added):** the stored-copy count and Beth's word on them recorded · test-first: a chart
+  saved with no count stores none and shows width × height as approximate; a full-coverage chart's
+  exact count survives an edit · one daily-average function, used everywhere, from the recorded
+  answer · each stats filter's removal fails a test · the pace card and the buttons behave as Beth
+  ruled · the two D-89 rows Resolved.
 - **Done-when:** test-first, per clause; the three ledger rows Resolved; `progress.ts`'s JSDoc
   updated; gate green; Beth has seen the preview (a Sunday's "this week", and a chart with no stitch
   count on the dashboard); fresh `/review`.
@@ -549,6 +678,14 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   compute it rather than fetching every junction row. ⑤ The `CalcParams`/`CalculatorSettings` arm of
   the same ledger row is not this item. ⑥ Confirm every file touched stays off
   `.claude/hooks/review-gated-paths.txt`.
+- **Also carries — the 2026-12-06 `/cleanup` (D-89, Beth: "Yes, as recommended"):** ledger row
+  2026-12-06 (`pattern-dive-actions.ts:63`, `whats-next-tab.tsx:95-97`, `progress.ts:24`): "Fully
+  kitted" and "100%" are reached by rounding, so 199 of 200 items reads "Fully kitted" with one thing
+  missing, and 995 of 1,000 stitches reads 100%. ⑦ **"Fully kitted" and 100% only when nothing is
+  missing.** The code already holds the kitting figure at 99 while a need is unknown; the same hold
+  for a figure that rounds up is the plain fix, named on the preview note so Beth can say otherwise.
+  The rewritten formula is where it lands, test-first, with 199 of 200 and 995 of 1,000 as the cases;
+  the row Resolved.
 - **Done-when:** test-first: a project's percentage weighs lines, not quantities (one thread colour
   needing 30 skeins plus its fabric, with only the fabric in hand, reads 50%, not 1/31); one predicate
   in one place; the junction arm Resolved; gate green; Beth has seen the preview (What's Next
@@ -557,6 +694,348 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
 ### F-19 The length Beth cuts — **created by Beth's answer at the 2026-10-29 `/stitch-fact` (THR-016, D-44); gated (the skein calculator, a migration for D-47, possibly schema) — `/review` follows; preview before merge**
 
 Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, under this heading (W-2a).
+
+### F-20 The project's own count — **created by Beth's ruling D-79 (2026-12-06 `/cleanup`); gated (schema + migration); UI-touching; preview, then `/review F-20`**
+
+- **Objective (D-79, Beth, 2026-12-06: "Yes, save my count"; she sometimes decides the count
+  first):** on a project's Supplies tab the Skein Calculator card's COUNT box reworks and saves every
+  calculated line at the typed count, but a project has nowhere to keep a count, so the box returns
+  to the linked fabric's count (or 14) on reload and the saved figures disagree with the stored
+  settings, the state D-49 ruled against. A project keeps its own count (a new field and migration),
+  used by the calculator while no fabric is linked. The creation flow's box gets the same treatment.
+- **Opens with a question for Beth** (D-79: "a question F-20 opens by asking Beth, not a guess"):
+  when a project has a saved count and a fabric with a different count is linked, which count is
+  used, and what becomes of the saved one (kept for when the fabric is unlinked, or cleared). D-79
+  records "a linked fabric's count wins, as today" only as the proposal. Ask in the same breath
+  whether the saved count also sizes the fabric she needs (Pattern Dive's fabric requirements read
+  the fabric's count today), rather than assume either way.
+- **Also carries (D-89):** ledger row 2026-12-06, `supply-table.tsx:98-102`: the bulk recalculation's
+  saves are fired and forgotten, so a refused save leaves the old figure with no message. It waited on
+  this ruling; the effect may go entirely once the count is saved on the server.
+- **Cited specs:** drift D-79, D-49, D-81 · `docs/domain/fabric.md` FAB-002, FAB-004, FAB-008 (the
+  counts the app offers) · `src/lib/actions/thread-need-rework.ts` (`projectCalcParams`) ·
+  `chart-actions.ts` `updateProjectSettings` · `.claude/rules/testing-requirements.md` (stats
+  invalidation).
+- **Traps:** ① **The box offers FAB-008's counts**, not a new range; over-count stays the project's
+  own setting (FAB-004). ② **The 14 fallback is not settled here** (D-81 sent it to a
+  `/stitch-fact`): this item stores the count and leaves the default as it is. ③ **One function
+  decides the count a calculation uses**, read by the server's rework, the Supplies tab and the
+  creation flow alike, or the screen and the saved figures part again. ④ Saving reworks calculated
+  lines only, never a need marked as typed (F-16a's rule). ⑤ Saving moves stats figures: the mutation
+  carries its `revalidateTag("stats", { expire: 0 })` test and a negative. ⑥ The migration adds a
+  nullable column and writes no data; `npm run check:migrations` passes. ⑦ The calculators should
+  not need to change; if one does, say so, since it is gated too.
+- **Gate changes:** none. **Review-gated paths touched:** `prisma/schema.prisma`, `prisma/migrations/`.
+- **Done-when:** Beth's answer recorded in drift · test-first: a count typed with no fabric linked
+  survives a reload and the saved lines match it · the creation flow carries its count into the new
+  project · linking and unlinking a fabric does what she ruled · a refused bulk save tells Beth and
+  rolls back, or the effect is gone and the row says why · the row Resolved · gate green; Beth has
+  seen the preview (a project with no fabric: set a count, reload); status `built, awaiting review`;
+  `/review F-20` merges.
+
+### F-21 The upload box leaves the edit screen — **created by Beth's ruling D-84 (2026-12-06 `/cleanup`); ungated; UI-touching; preview before merge**
+
+- **Objective (D-84, Beth, 2026-12-06: "Remove box from edit (Recommended)"; A-2a's A2-1):** the
+  chart edit screen renders `<ChartFileUpload>` (`chart-merged-form.tsx:658-663`); a file dropped
+  there uploads under `files/unsaved/` and goes to `updateChart` as `fileKeys`, which `updateChart`
+  never reads, and the save reports success. The box shows on creation only; files are added from
+  the chart's own page through `addChartFile`, which verifies them.
+- **Also carries (D-89):** ledger rows 2026-12-06 (three small silences, part ②):
+  `chart-file-upload.tsx` replaces the server's reason with "Upload failed. Please try again." ·
+  2026-11-01 (`updateChart`, `use-chart-form.ts`): a form left open sends back the `fabricId` it
+  loaded, unlinking or moving a fabric on save · 2026-10-25 (`chart-merged-form.tsx`): the form-level
+  `_form` alert is hidden while the supplies view shows. And A2-1's two sweep findings, **verified
+  before anything is built**: a working copy removed while another is uploading comes back
+  (`chart-file-upload.tsx:142-201`), and a failed upload cannot be dismissed.
+- **Cited specs:** drift D-84 · A2-1 · the three rows · `.claude/rules/testing-requirements.md`.
+- **Traps:** ① **The edit save is effectively untested** (A2-1): its tests come first, before the box
+  moves: the chart id sent, the redirect to the chart's own page, the failure message shown. Every
+  existing `mockPush` assertion is the create path's `"/charts"`. ② **Popped if already done:** if
+  the `/broken` session for the two charts with no file finds the edit screen was the cause and its
+  fix is this one, F-21 is popped as done there (D-84); read its PR first. ③ The 11-01 row's fix:
+  leave `fabricId` out of the edit payload so a left-out fabric keeps what the project holds, and
+  refuse a fabric on another project as `assignFabricToProject` does; `updateChart` keeps its
+  `revalidateTag("stats")` test. ④ A sweep finding that does not reproduce is said so in the PR, not
+  fixed blind. ⑤ `chart-merged-form.tsx` is also F-25's and F-28's: whichever lands second rebases.
+- **Gate changes:** none. Review-gated paths touched: none. If `chart-file-actions.ts` turns out to
+  be needed, stop: that is F-11's.
+- **Done-when:** test-first: the edit screen shows no upload box and the create screen still does · an
+  edit save sends the chart id, lands on the chart's page, and shows a failure in words · an upload
+  refusal shows the server's reason · a stale edit form neither unlinks nor moves a fabric · the
+  `_form` alert shows from either view · each verified sweep finding fixed with its test · the three
+  rows Resolved · gate green; Beth has seen the preview (edit a chart: no box; add a file from the
+  chart's page); merges on her word.
+
+### F-22 The supply quick-add — **created by Beth's ruling D-87 (2026-12-06 `/cleanup`); ungated; UI-touching; preview before merge**
+
+- **Objective (D-87, Beth, 2026-12-06: "Yes, as recommended"; A-2a's A2-2):** three faults in the
+  quick-add on a project's Supplies tab. ① **Create & Add, then "already linked":** the adapter's
+  `createSupply` calls `createAndAddThread` / `Bead` / `Specialty`, which create the supply and link
+  it (`stitchCount: 0, quantityRequired: 1`); `handleCreateSupply` then selects it
+  (`use-supply-table.ts:228-234`), Enter runs `adapter.addThread`, the unique key fires, and the typed
+  figure is lost behind "This thread is already linked to this project". ② **The reason is thrown
+  away:** both adapters turn a refusal into a fixed "Couldn't create supply. Try again.", and
+  `createAndAddThread` is the one create with no duplicate-key branch, so a second code-less quick-add
+  (a blank code is stored as `"CUSTOM"`, and `Thread` is unique on line and code) fails on every
+  retry. ③ **The tests cannot see either:** the three "creates … and links to project in a
+  transaction" tests (`supply-actions.test.ts:1279`, `:1375`, `:1545`) assert only that
+  `$transaction` was called.
+- **Cited specs:** A2-2 · `.claude/rules/server-actions.md` · `.claude/rules/testing-requirements.md`
+  (stats invalidation).
+- **Traps:** ① **The tests come first and inspect the link row** (project, supply, stitch count,
+  quantity), strengthened under their own titles. ② **What Beth sees is the spec:** the new colour on
+  the project once, holding the figure she typed. Whether the create links with her figure or the add
+  row updates the link is the build's choice, test-first. ③ **Whether one brand may hold two
+  code-less hand-entered threads is Beth's**, not a default: ask before changing what `"CUSTOM"`
+  means; until she answers, the second is refused with a plain message, not "Try again". ④ The
+  new-chart flow uses the catalogue-only `createThread` and is unaffected; keep it so. ⑤ The creates
+  keep their `revalidateTag("stats")` tests, with a refused create as the negative.
+- **Gate changes:** none. Review-gated paths touched: none.
+- **Done-when:** test-first: Create & Add with a stitch count leaves one link holding that count · a
+  refusal shows the server's reason · a second code-less quick-add is answered as Beth ruled · the
+  three transaction tests assert the link row · gate green; Beth has seen the preview (quick-add a
+  colour with a count); merges on her word.
+
+### F-23 Sessions read right — **created by Beth's ruling D-87 (2026-12-06 `/cleanup`); ungated; UI-touching; preview before merge**
+
+- **Objective (D-87, Beth, 2026-12-06: "Yes, as recommended"; A-2a's A2-5 and A2-6):** ① **A session
+  logged today reads "Yesterday" by evening** (`currently-stitching-card.tsx:22-29`): `formatDaysAgo`
+  subtracts a calendar date stored as midnight UTC from `Date.now()`, so in Edmonton it is 24 hours
+  old at 5 p.m. in winter (6 p.m. in summer), and every later bucket shifts the same way: P4's
+  calendar-date rule, missed in one file. ② **The session dialog tells the wrong story**
+  (`log-session-modal.tsx`): both failure branches ignore the server's reason (`:257-259`,
+  `:276-278`), so a refused project change or a future date reads "Check that stitch count is a
+  positive number and a project is selected"; the edit branch keeps the last photo preview
+  (`:111-122`) and never releases its object URLs; a finished or unstarted project's session edited
+  from `/sessions` shows "Select a project..." (`:138-141`, from the sweep); and the dialog has no
+  failure test, nor a create that asserts the hours-and-minutes arithmetic.
+- **Also carries (D-89):** ledger row 2026-12-05 (`session-history-table.tsx`): the stats page's
+  Project filter shows "all" or a raw id; pass `items` to the `<Select>`, with a test that the
+  trigger shows the name · ledger row 2026-12-06 (three small silences, part ③,
+  `stats/page.tsx:97-116`): if the project list fails to load, that filter is silently empty.
+- **Cited specs:** A2-5, A2-6 · `src/lib/utils/calendar-date.ts` (P4's rule) ·
+  `.claude/rules/base-ui-patterns.md` (a Select's `items`) · the two rows.
+- **Traps:** ① **A2-5's expected values are written by hand at an evening Edmonton hour** (the suite
+  runs at `TZ=America/Edmonton`): a session dated today, read at 19:00 local, is "Today"; one dated
+  yesterday is "Yesterday". Worked out on paper, never by the code's own subtraction (D-65). ② The
+  dialog's failure tests come first: a refused save keeps the dialog open with what Beth typed, and
+  shows the server's reason. ③ The empty-filter case follows P6's honest-failure pattern; its wording
+  is Beth's on the preview. ④ `log-session-modal.test.tsx` prints "URL.createObjectURL is not a
+  function" (F-29's row of 2026-12-06): if this item stubs it, that row closes here instead. ⑤ The
+  stats screens are ungated; `src/lib/queries/stats/session-history.ts` is gated and is not needed.
+- **Gate changes:** none. Review-gated paths touched: none.
+- **Done-when:** test-first, per clause: a session dated today reads "Today" on an Edmonton evening ·
+  the dialog shows the server's reason and stays open on a refusal, opens each session with its own
+  photo or none, and names a finished project's session's project · a create's hours-and-minutes
+  figure is asserted · the stats filter shows names, and says so when its list failed · the two rows
+  Resolved · gate green; Beth has seen the preview (the card after logging a session, the stats
+  filter); merges on her word.
+
+### F-24 Test-honesty repairs, round two — **created by Beth's ruling D-87 (2026-12-06 `/cleanup`); ungated (test files and test setup only, checked against the list 2026-12-06); merges on green after the layer-1 review**
+
+- **Objective (D-87, Beth, 2026-12-06: "Yes, as recommended"; A-2a's A2-8):** the places a test would
+  stay green with its code deleted, repaired under their own titles. From A2-8 (a), less its gated
+  stats-query part (F-17's): five settings-validation tests that cannot fail
+  (`chart-actions-settings.test.ts:45-73`, no project mocked) · `updateChart`'s validation test, which
+  passes on "Chart not found" (`chart-actions-errors.test.ts:88-94`), and its missing signed-out test
+  · two create tests that accept any failure · the oversized-email test (`auth.test.ts:120-127`) · a
+  skein test that compares the calculator to itself (`skein-calculator.test.ts:317-323`) · five reads
+  that never assert their owner filter · no test of the server's "stitch count or dimensions" rule
+  (`validations/chart.ts:64`) · nothing testing that `next.config.ts` applies the security headers ·
+  four titles that describe a path their test does not take · the mock leak at
+  `chart-file-actions.test.ts:124`. From A2-8 (b): the cover upload flow's screen tests.
+- **Also carries (D-89), ledger rows of 2026-12-06:** `proxy.test.ts:11-13`: the matcher is tested
+  through `RegExp`, with no negative case · the eight weak assertions, and 17 exported actions with no
+  signed-out test of their own · `fabric-calculator.test.ts`, `skein-calculator.test.ts`: Stryker's
+  three missing tests · `supply-table-add-row.gaps.test.tsx` and the drifted Popover and Command mock
+  blocks (`chart-merged-form.test.tsx:102-177`, `searchable-select.test.tsx:7-74`).
+- **Cited specs:** A2-8 · `docs/process/state-of-the-code-2026-12-06.md` §8.2, §8.3 ·
+  `.claude/rules/testing-requirements.md` (D-65; removing, renaming or skipping a test) ·
+  `docs/domain/fabric.md` FAB-005, FAB-006 · the rows.
+- **Traps:** ① **Strengthen under the same title.** A title describing a path not taken is fixed by
+  making the test take it; a rename or a removal needs Beth's word in drift and the
+  `Test-Removal-Approved:` trailer (D-71). Merging the `gaps` file into its sibling moves tests by
+  title and needs neither. ② **Expected values come from outside the code (D-65).** Stryker's ① from
+  FAB-006 (only pieces that fit, in either orientation); ③ (zero strands on a thread used whole) is a
+  code question answered from `StrandCount`; **② (a piece exactly the required size) waits for the
+  queued `/stitch-fact`**, since FAB-005 is unverified, so its row stays open on that part. The skein
+  test's figure is worked by hand or taken from `docs/domain/`. ③ **The bounds the five settings tests
+  pin** (strands 1–6, over 1 or 2, waste 0–50) are pinned as the schema has them; none is a recorded
+  domain fact, so a doubt about one goes to `/stitch-fact`, never into the test. ④ **A strengthened
+  test that fails is a finding, not a repair.** Nothing merges red: the code fix leaves this item, and
+  if it is in a gated file (a `proxy.ts` matcher that lets `/api/authX…` through is the likely one) it
+  goes, with its failing test, to the gated item that owns that file (F-9 for auth). ⑤ **The mock
+  reset is a decision, not a silent config change:** `vitest.config.ts` sets none, and
+  `vi.clearAllMocks()` keeps a mock's programmed answer, so one test's setup can answer the next.
+  Turning a reset on changes how every test runs: put it to Beth with what it would change, and fix
+  the one known leak either way. ⑥ The two mock blocks have already drifted, so one cannot simply
+  replace the other: one shared mock in `@/__tests__/mocks/` serves both. ⑦ Confirm every touched
+  file is off `.claude/hooks/review-gated-paths.txt`: the stats tests are gated (F-17's);
+  `auth.test.ts` and the calculator tests are not, and `auth.ts` and the calculators do not change.
+- **Gate changes:** none, unless Beth rules a mock reset in (trap ⑤), which is then hers on the
+  record. Review-gated paths touched: none.
+- **Done-when:** each repaired test is shown in the PR failing against its code broken by hand ·
+  the cover upload flow has a failure test that keeps Beth's choice on screen · the headers test exists
+  · the rows Resolved (Stryker's on ① and ③; ② stays open for the `/stitch-fact`) ·
+  `npm run check:removals` clean, or a trailer carrying Beth's word · gate green; merges on green.
+
+### F-25 Small visible fixes, second batch — **created by Beth's ruling D-87 (2026-12-06 `/cleanup`); ungated; UI-touching; preview before merge; after F-14**
+
+- **Objective (D-87, Beth, 2026-12-06: "Yes, as recommended"; A-2a's A2-9):** small things Beth can
+  see, each confirmed at its file before it is fixed: ① the fabric form forgets what she typed when
+  she adds a brand from inside it (`fabric-form-modal.tsx:99-131`; likely, not run) · ② a new bead or
+  specialty item can save under a thread brand she did not choose (`supply-form-modal.tsx:118`) · ③
+  the fabric tab's "Assigned" mark goes stale and its toast hides the server's reason
+  (`fabric-requirements-tab.tsx:168-181`; from the sweep) · ④ "Save Draft" says "Saved!" when nothing
+  was saved (`chart-merged-form.tsx:383-392`; from the sweep) · ⑤ the focal-point click is measured
+  across the banner, not the picture, for covers narrower than the banner (likely; needs a look in
+  Safari) · ⑥ Escape may still save in a number cell in Safari (unsure; a ten-second check by hand).
+  A2-9's other bullet, deleting a chart file during a database blip, is gated and is F-11's.
+- **Also carries (D-89), ledger rows by date and file:** 12-06 `(dashboard)/error.tsx:13`: the "log
+  in again" branch probably never fires on the live site, **verified first** against a production
+  build · 11-01 `supply-table-add-row.tsx`: the Need box can't be emptied · 11-01
+  `supply-table-footer.tsx`: a table of only beads or only specialty items misreads (land before C-2)
+  · 10-31 `chart-merged-form.tsx`: the Save Draft timer is never cleared on unmount (the same lines as
+  ④) · 10-31 `supply-actions.ts` `createThread`/`createAndAddThread`: no check that the brand is a
+  thread brand (the server half of ②) · 10-24 `fabric-requirements-tab.tsx` `SizeReferenceTable`: its
+  two columns round two ways.
+- **Cited specs:** A2-9 · the rows · F-14's brief (the shape of a batch like this) ·
+  `.claude/rules/form-patterns.md` · `.claude/rules/testing-requirements.md`.
+- **Traps:** ① **The size table's rounding is Beth's choice** (round both up, or label the rounding),
+  asked with the row's 300-stitch example; the calculator does not change. ② The "likely" and
+  "unsure" findings are checked in Safari first; one that does not reproduce is dropped with a line in
+  the PR. ③ The brand-type refusal carries a plain message and a test; as a refused write it can be
+  the file's stats negative. ④ The footer's wording for a table with no threads is Beth's, on the
+  preview. ⑤ If the error screen's branch is dead in production, the PR shows it and the fix matches
+  what production delivers or removes the branch, test-first. ⑥ `chart-merged-form.tsx` is also
+  F-21's and F-28's (the unmount draft save there is F-28's); whichever lands second rebases.
+- **Gate changes:** none. Review-gated paths touched: none.
+- **Done-when:** test-first, per fix · each confirmed finding fixed, each unconfirmed one named as such
+  · the six rows Resolved · gate green; Beth has seen the preview (a new brand from the fabric form, a
+  new bead's brand, the size table); merges on her word.
+
+### F-26 Cover storage faults — **created by Beth's ruling D-89 (2026-12-06 `/cleanup`); gated (the storage family); `/review F-26` follows; after F-13**
+
+- **Objective (D-89, Beth, 2026-12-06: "Yes, as recommended"):** three small faults in cover storage
+  (ledger row 2026-12-06: `cover-optimization.ts:48-51`, `upload-actions.ts:94,349-369`,
+  `cover-backfill-actions.ts:143-146`, `cover-optimization-card.tsx:94`). ① The cover row is rewritten
+  with no check that it still names the image that was processed, so the backfill running in one tab
+  while Beth replaces that chart's cover in another can put the old picture back and orphan the new
+  one. ② Bytes `sharp` cannot decode fail as "Failed to process image", which the backfill counts as
+  storage trouble, so five such charts in a row stop every run at the same place. ③ The two derivative
+  uploads run together; if one fails, the other's object is named nowhere and stays.
+- **Cited specs:** the row · P8, P15 and P16's briefs (`docs/process/build-plan-finished.md`) · F-13
+  (the folder) · F-12 (the timeout).
+- **Traps:** ① **Runs after F-13**, which moves these files into `src/lib/actions/storage/`. ② The row
+  was not re-read by A-2a's main session: confirm each fault at its line first; one that is not real
+  is dropped with a line in the PR. ③ The check in ① is a conditional write (the row still names the
+  key that was processed), not a read then a write. ④ An undecodable cover is a chart-caused reason:
+  the backfill skips it and carries on. If the Settings card's wording changes, the wording is Beth's
+  and the item takes a preview. ⑤ An orphan from ③ is cleaned up or logged, never reported as a failed
+  save when the cover itself saved.
+- **Gate changes:** none. **Review-gated paths touched:** the storage family (`upload-actions.ts`,
+  `cover-*.ts`, or their F-13 home).
+- **Done-when:** test-first: a cover replaced during the backfill keeps the new picture · five
+  undecodable covers in a row do not stop a run · a half-failed derivative pair leaves no unnamed
+  object · the row Resolved · gate green; status `built, awaiting review`; `/review F-26` merges.
+
+### F-27 Inputs and the server's rules agree — **created by Beth's ruling D-89 (2026-12-06 `/cleanup`); ungated; UI-touching; preview before merge; the wording and any caps are Beth's**
+
+- **Objective (D-89, Beth, 2026-12-06: "Yes, as recommended"):** the first Beth hears of a rule is not
+  a technical message after she submits. Ledger rows 2026-10-25 (`supply-table-add-row.tsx`,
+  `supply-form-modal.tsx`, `cover-image-upload.tsx` + `chart-file-list.tsx`): the add-supply row keeps
+  a fraction, the catalogue modal's boxes have no `maxLength`, and the cover and file pickers send a
+  0-byte file, each answered in Zod's words ("Expected integer, received float"; `ZOD3_WORDING` in
+  `validations/fields.ts`) · 2026-12-06 (`validations/chart.ts:52-55,60,81`, `session.ts:17-21`,
+  `supply.ts:104-106,135-137`, `fabric.ts:15`): whole-number fields have a floor and no ceiling, so a
+  number above 2,147,483,647 passes validation, fails in the database, and comes back as "Failed to
+  create chart" with no field named.
+- **Opens with two questions for Beth:** the words for each message a screen can now show (offered as
+  drafts, hers to change), and whether any field should stop lower than the database's own limit. A
+  largest stitch count, quantity or fabric count is a fact about her charts, never a guess; with no
+  answer, the ceiling is the column's limit and nothing lower.
+- **Cited specs:** the two rows · `.claude/rules/form-patterns.md` (builders in `fields.ts`;
+  hand-written messages on any check a screen can show) · `prisma/schema.prisma` (each field's column
+  type).
+- **Traps:** ① **Fix at the input first** (a whole-number step, a `maxLength` read from the schema, a
+  size check before upload), so the message is rarely reached. ② **One ceiling, in one place:** the
+  column's limit as a named constant in `fields.ts`, used by every whole-number builder. ③ A message
+  is tested by its words, the same in the schema and on screen. ④ `validations/auth.ts` is
+  review-gated and is not touched. ⑤ The add row's Need box is also F-25's; land them so they do not
+  fight.
+- **Gate changes:** none. Review-gated paths touched: none.
+- **Done-when:** Beth's words and her answer on caps recorded · test-first: a fraction, an over-long
+  text, a 0-byte file and a number past the ceiling are each stopped at the input or answered in her
+  words with the field named · the two rows Resolved · gate green; Beth has seen the preview; merges
+  on her word.
+
+### F-28 The lint hold-back — **created by Beth's ruling D-89 (2026-12-06 `/cleanup`); ungated (two screens, `package.json`, the lockfile, `.github/dependabot.yml`); no visible change; merges on green after the layer-1 review**
+
+- **Objective (D-89, Beth, 2026-12-06: "Yes, as recommended"):** ledger row 2026-10-24 (`package.json`
+  `overrides`): `eslint-config-next` is held at 16.3.1 and `eslint-plugin-react-hooks` at 7.0.1,
+  because 7.1's React Compiler rules raise six errors in existing code. Fix the six, then remove the
+  hold. They are in `chart-merged-form.tsx` (the lazy `adapterRef` init near line 178, the three
+  latest-value refs assigned during render for the unmount draft auto-save near 249–251, and
+  `adapterRef.current!` read in render near 775) and `inline-brand-dialog.tsx` (a mutable `useState`
+  object used as a previous-`open` ref near 38).
+- **Cited specs:** the row (its removal condition is the plan) · `.claude/rules/bleeding-edge-libs.md`
+  · the React Compiler rules' documentation for the version installed (hard rule 8).
+- **Traps:** ① **The draft auto-save is pinned by a test before it changes** (the row): a chart form
+  unmounted with unsaved typing saves the draft, asserted on what is saved, passing on today's code
+  first. ② **No rule is switched off** in `eslint.config.mjs`: that is a gate-config change, Beth's,
+  and M-1 rejected it. ③ The removal is whole: the `overrides` entry goes, `eslint-config-next` moves
+  to match `next`, and its ignore in `.github/dependabot.yml` goes (not a gated path; only
+  `.github/workflows/` is). ④ The newer config may raise more than six on the day; each is fixed, or
+  the item stops and says how many. ⑤ `chart-merged-form.tsx` is also F-21's and F-25's.
+- **Gate changes:** none: the stricter rules arrive with the config's own version, as the row's
+  removal condition prescribes. Review-gated paths touched: none.
+- **Done-when:** the unmount-save test passes before and after · `npm run lint` green with
+  `eslint-config-next` matching `next` and no `overrides` entry · the Dependabot ignore gone · the row
+  Resolved · gate green; merges on green.
+
+### F-29 Housekeeping batch two — **created by Beth's ruling D-89 (2026-12-06 `/cleanup`); ungated today (W-10 may gate `next.config.ts`); no visible change but one rare swatch; one preview check; merges on green after the layer-1 review**
+
+- **Objective (D-89, Beth, 2026-12-06: "Yes, as recommended"):** seventeen small ledger rows, and the
+  ungated half of an eighteenth, in one `fix/` branch. Each row's own text is the spec.
+  - **Behaviour (test-first):** 12-06 `next.config.ts:28-37`: a `Permissions-Policy` header and
+    `poweredByHeader: false` · 10-25 `fields.ts` `optionalUrl`: http and https only, so a
+    `javascript:` website is refused · 10-24 `assignFabricToProject`: both ids Zod-parsed, the lookup
+    inside its `try` · 10-24 `use-draft-persistence.ts` `loadDraftV2`: restored `calcParams` checked
+    by the same rule, never clamped · 12-03 `creation-flow-adapter.ts`, `local-state-adapter.ts`:
+    `null`, not a black `#000000` swatch, where a supply's details are missing · 10-24
+    `editable-number.tsx`: the display button carries its `aria-label` · 12-06
+    `inline-create-dialog.tsx:189`: the select's value narrowed, not cast · 12-06
+    `session-actions.ts:121` (three small silences, part ①): the warning carries its reason · 12-06
+    `prisma/seed.ts:16`: the seed connects through the variable `prisma.config.ts` names · the ungated
+    parts of 12-06's six small query inefficiencies (`updateChart`'s discarded `include` and its
+    `startingStitches` write; `getSessionsForProject`'s per-session project row; the chart page's
+    three owner lookups; the two actions that await independent queries in turn).
+  - **Dead code and test hygiene:** 12-06 `form-primitives/section-heading.tsx` deleted · 12-06 the
+    three unused factories in `factories.ts` (or `createMockRouter` adopted, if that stays small) ·
+    12-06 `FabricType`, `FabricColorFamily`, `FabricColorType` deleted (`LoginInput` is F-9's) · 11-01
+    `LocalStateAdapter` and its test deleted · 11-01 the line fixtures copied into seven
+    `supply-table` test files, moved beside `createMockThreadLine` · 12-06 `log-session-modal.test.tsx`:
+    `createObjectURL` and `revokeObjectURL` stubbed, then each SESS-06 test checked against its title.
+  - **Notes:** 12-06 `.claude/skills/review/SKILL.md`: the repeated policy sentence becomes a pointer
+    to protocol §5 · 12-04 the two PR-title formats: `git-workflow.md` says what main's squash commits
+    do (its frontmatter carried over).
+- **Traps:** ① **Deleting `LocalStateAdapter`'s test needs Beth's word** in drift and the
+  `Test-Removal-Approved:` trailer (D-89 names it; hard rule 2). ② `optionalUrl` is test-first; check
+  Zod 4's URL protocol option in `node_modules/` (hard rule 8). ③ **The `Permissions-Policy` must not
+  break an upload:** the PR lists what it denies, and a session photo and a cover upload are checked on
+  the preview before merge; F-24's headers test, if landed, gains the new header. ④ **Ordering with
+  W-10:** if W-10 has put `next.config.ts` or `src/lib/security-headers.ts` on the list, that row
+  leaves the batch for a gated follow-up, or the batch goes to `/review`; the PR says which. ⑤ **The
+  `startingStitches` write is a progress figure:** if dropping or recomputing it needs a rule for how
+  starting stitches feed `stitchesCompleted`, stop and ask; `docs/domain/sessions-and-progress.md`
+  first. ⑥ The swatch row is the one visible change, seen only where a supply's details are missing;
+  if it shows on an ordinary screen, it moves to F-25. ⑦ The gated parts of the inefficiencies row
+  (`genre-insights`, `session-history`) are P9c's. ⑧ If F-23 has already stubbed `createObjectURL`,
+  that row is closed. ⑨ Each row moves to Resolved in the PR.
+- **Gate changes:** none. Review-gated paths touched: none today (trap ④).
+- **Done-when:** every listed row Resolved (the inefficiencies row on its ungated half), the test
+  removal approved on the record, the preview's photo and cover uploads checked, gate green, layer-1
+  review passed; merges on green.
 
 ## Stage R — process-enabling fixes
 
@@ -903,6 +1382,55 @@ line "Very Fine #4 Braid" under brand "Kreinik"` — and the build goes on; the 
   on one of its two projects and on the shopping list, and ticked and unticked a colour** on the
   preview; gate green; merges on her word.
 
+### C-1c Corrections come from the list — **gated (`prisma/catalogues/`); UI-touching; preview, then `/review C-1c`; runs before C-1b (D-85)**
+
+- **Objective (D-85, Beth, 2026-12-06: "List is the truth (Recommended)"; A-2a's A2-4):** a
+  catalogue colour's code and brand come from its fixture. Today the loader decides "missing" by the
+  exact pair of line and code (`createMany … skipDuplicates`, `prisma/catalogues/load-catalogues.ts:160`)
+  while `updateThread` (`supply-actions.ts:152-178`) lets Beth change a colour's code or brand, so
+  the next deploy re-adds the original beside her corrected row; and a colour she entered by hand
+  with a near-identical code becomes a silent second row when C-1b, C-2 and C-3 load. D-54 ruled on
+  deletes only.
+- **Scope (D-85):** ① code and brand are read-only on a catalogue row, refused by the server and not
+  offered on screen; a hand-entered colour stays editable · ② a fixture correction moves the
+  existing row rather than adding a second · ③ the loader's match ignores only the differences trap
+  ② clears · ④ **DMC 868 → 967** (ledger row 2026-11-02, `dmc-threads.json`) is the first
+  correction, with Beth's word on the row before it moves · ⑤ the two delete dialogs that say the
+  wrong thing (A2-4): deleting a catalogue thread removes every project line that used it
+  (`ProjectThread.thread` cascades, `schema.prisma:276`) while the dialog says only "from your supply
+  catalog", and since D-54 the colour returns at the next deploy while the project lines do not; and
+  the brand dialog promises "N supply item(s) from this brand will also be deleted"
+  (`designers/delete-confirmation-dialog.tsx:55`) where the database refuses the delete and the toast
+  says only "Failed to delete brand".
+- **Cited specs:** drift D-85, D-54, D-52, D-51 ③ · A2-4 · C-1's brief (the loader) ·
+  `prisma/fixtures/README.md` (`:53` tells the reader a fix is "Beth's own edit in the app") · the
+  ledger row of 2026-11-02 · `.claude/rules/testing-requirements.md` (stats invalidation).
+- **Traps:** ① **The first question is answered from the code, not assumed** (D-85): how a
+  catalogue row is told apart from a hand-entered one. If the schema holds no reliable mark, stop: a
+  new field is a schema change and a migration, and its shape goes to Beth. ② **What the match may
+  ignore is a fact about real codes, never a guess.** The candidates are case, leading zeros and
+  inner spaces. Each is adopted only after every fixture (DMC's today, and the Kreinik chart C-1b
+  reads) is searched for two real codes it would merge. Kreinik's codes keep their zeros and letters
+  (`002`, `002HL`, `001J`, THR-015), so a rule that drops zeros or folds a letter may join two
+  colours. A collision is a stop-and-ask, with the pair named. ③ **Never delete a row that has
+  project lines.** 868 is on none of Beth's projects; 967 is on three of her project lines as a
+  hand-added row, so loading 967 must match that row, not add a second (row 2026-11-02). ④ **The lock
+  is a server rule first**, with a plain message; the read-only box is the second half. ⑤ The
+  dialogs' wording is Beth's, on the preview; the brand dialog says plainly what blocks the delete,
+  rather than promising one. ⑥ `updateThread`'s reset of needs when a code or brand changes stays for
+  hand-entered colours, with its `revalidateTag("stats")` test. ⑦ This item writes data at deploy:
+  before its preview build Beth resets `preview` from production (shown the dialog first), and the
+  loader's lines go in the PR.
+- **Gate changes:** none. **Review-gated paths touched:** `prisma/catalogues/`; `prisma/schema.prisma`
+  and `prisma/migrations/` only if trap ① needs a field.
+- **Done-when:** test-first: changing a catalogue colour's code or brand is refused by the server and
+  not offered on screen, while a hand-entered colour's still saves · a fixture correction run twice on
+  the throwaway Postgres leaves one row, moved · each difference the match ignores has a test from a
+  real code, and the README records which candidates were rejected and why · 868 and 967 as Beth
+  ruled, with 967 matched to her existing row · both dialogs say what happens · the README says a
+  correction is made in the list · the ledger row of 2026-11-02 Resolved · gate green; Beth has seen
+  the preview; status `built, awaiting review`; `/review C-1c` merges.
+
 ### C-1b The Kreinik catalogue — **ungated (data and tests); UI-touching; preview before merge**
 
 - **Objective:** Kreinik's colours are in the three lines F-16a creates — Blending Filament, Very
@@ -968,6 +1496,15 @@ line "Very Fine #4 Braid" under brand "Kreinik"` — and the build goes on; the 
   capture is today's file gzipped, and the 2020 and 2022-09 captures are cut short. Read the five
   rows and 9132's by eye on both copies. 9132 already differs (2021 stars it, 2022 prints
   "discontinued"), which D-51 settles: the stars win. Any other disagreement is a stop-and-ask.
+- **Runs after C-1c** (D-85, Beth: "List is the truth (Recommended)"): C-1c makes the loader match
+  near-identical codes rather than add a silent second row, so a Kreinik colour Beth already entered
+  by hand is matched when this fixture loads. Read the `n added` lines against her hand-entered
+  Kreinik rows: an add that should have been a match is a stop before merge.
+- **Also carries (D-89):** ledger row 2026-12-03 (`supply-catalog.tsx`, the Color Family column): a
+  thread with no colour family shows a blank cell while the colour filter calls it "Unclassified".
+  Kreinik's colours are the first such rows (no family, D-42 ③), so print "Unclassified" in the
+  cell, test-first, and Beth sees it on this preview; the row Resolved. `supply-catalog.tsx` is not
+  review-gated, so the header stands.
 - **Done-when:** test-first: the fixture passes its tests and holds, under each of the three lines,
   every colour the chart marks for that size and no other, plus the colours the archived copies
   size; "Size not listed" holds the other 32 once each; every discontinued colour is marked, with
@@ -1959,6 +2496,218 @@ half takes its own `/review`.
   door still loads for a fresh session; the next `/review` opening is that proof, and the PR says
   so.
 
+### W-9 The preview copy gets its own password — **runs near the top (D-78); opens with screenshots from Beth before each Create; treated as gated if it adds anything that holds a credential**
+
+- **Objective (D-78, Beth, 2026-12-06: "Separate passwords (Recommended)"):** the `preview`
+  branch's database key stops opening production. `preview` was made from `production`, and Neon
+  gives a branch its parent's roles and passwords unless the parent is protected, so the key in
+  `.env.preview-db.local` and in Vercel's Preview variables is almost certainly production's, with
+  only the endpoint different (found at W-7). D-37's "the preview copy's database key, never
+  production's", and D-16 and `docs/INTEGRATIONS.md` with it, rest on that not being so.
+- **Also carries (D-89):** the ledger row of 2026-10-25 (Vercel, `AUTH_SECRET`, narrowed at W-6c):
+  the Production value is stored as Config, not Secret. Beth's dashboard step and her decision:
+  re-save the same value as a Secret, or save a new one, which signs her out everywhere.
+- **Cited specs:** drift D-78, D-37, D-16, D-74 · `docs/INTEGRATIONS.md` (Neon, the deployment
+  topology, Backups and restore) · `docs/process/security-checklist.md` §2 · Neon's current
+  documentation on protected branches (which plans have them) and on what a branch reset does to
+  roles and passwords, read first, never from memory (hard rule 8).
+- **Traps:** ① **Read Neon's docs before choosing the route** (D-78). Route ①, if the Launch plan
+  has protected branches: mark `production` protected, reset `preview` from it, and the new key goes
+  to `.env.preview-db.local` and Vercel's Preview variables. Route ②, if not: a role of the app's
+  own on `production`, in Vercel's Production variables only. Under ② the old shared role's
+  password still opens production unless it changes there too, and a later reset of `preview` may
+  copy the new role across: check both, and if ② would not actually separate the two, stop and ask.
+  ② **Every Create, reset or Save in Neon or Vercel is shown as a screenshot before Beth clicks
+  it**, with what Claude is looking for said first; the defaults are the half written steps miss.
+  ③ **Claude never sees a credential.** The settings refuse reading `.env` files; a value travels by
+  clipboard with only its length printed (W-6c trap ③), and an edit box showing a live key is never
+  screenshotted. How the new key reaches `.env.preview-db.local` unseen is asked of Beth before any
+  script runs: auto mode refused a script that opens a `.env` file at W-6b. ④ **The proof is never
+  a try against production** (D-37): it is Neon's docs, Beth's screenshot of the branch's roles
+  after the change, and the preview working on the new key. ⑤ A change to Production's role or
+  `AUTH_SECRET` touches the live site: name the moment to Beth and check the live site straight
+  after. ⑥ Anything added that holds a credential stops at `built, awaiting review` for `/review W-9`.
+- **Gate changes:** none. Review-gated paths touched: none expected (docs and dashboard settings).
+- **Done-when:** Neon's answer on protected branches and resets is in `docs/INTEGRATIONS.md` with
+  the date read · the route taken is shown by Beth's screenshot · a preview built after the change
+  migrates, loads its catalogues and passes its click-through on the new key · `AUTH_SECRET` is a
+  Secret in Production, or Beth's decision to leave it is in drift, and its ledger row moves ·
+  `docs/INTEGRATIONS.md` says which key opens which branch now.
+
+### W-9b A preview build cannot migrate production — **gated (`migration-baseline.ts`, `migrate-deploy.ts`); `/review W-9b` follows; no screen changes; pairs with W-9 (D-87)**
+
+- **Objective (D-87, Beth, 2026-12-06: "Yes, as recommended"; A-2a's A2-3):** `readDeployTarget`
+  (`src/lib/utils/migration-baseline.ts:36-75`) refuses only when `DIRECT_URL` and `DATABASE_URL`
+  name different databases, and `VERCEL_ENV` is printed (`prisma/migrate-deploy.ts:68`) and never
+  checked. With both Preview variables set to production's strings, every pull request's preview
+  build would run its unreviewed migrations and the catalogue loader against production. Refuse when
+  `VERCEL_ENV` is not `production` and the endpoint is production's, which `docs/INTEGRATIONS.md`
+  already names.
+- **Also carries (D-89):** ledger row 2026-12-06, `migration-baseline.ts:115-171`: the baseline step
+  accepts a database built by `db push` from today's schema, records the baseline, then fails on
+  `20261031120000_thread_lines` and leaves a failed row that blocks every later deploy, against its
+  own docstring · ledger row 2026-12-04, `migrate-deploy.ts:4`: the header calls production "the
+  main branch"; Neon's branch is `production`.
+- **Cited specs:** A2-3 (`docs/process/state-of-the-code-2026-12-06.md` §3) ·
+  `docs/INTEGRATIONS.md` (Migrations, `:381-384`; the restore runbook's step 5, where the two strings
+  are typed by hand) · drift D-38, D-39 · Vercel's current docs on `VERCEL_ENV` (hard rule 8).
+- **Traps:** ① **Where `VERCEL_ENV` is unset** (a local run, the gate's build): decide test-first
+  what each case does; a missing value never reads as "production". ② Production's endpoint is a
+  host name already in the public docs, not a credential: one named constant. ③ The test titled "a
+  preview pointed at production" has the same blind spot: strengthen it under its own title. ④ The
+  baseline fix must leave production and `preview` alone (both have the baseline recorded); the
+  failing test with a `db push`-shaped database comes first. ⑤ `docs/INTEGRATIONS.md:381-384` says
+  "a variable saved for the wrong environment … stops the build instead": true for one wrong
+  variable, not two. It is corrected to what the code does after this item.
+- **Gate changes:** none. **Review-gated paths touched:** `src/lib/utils/migration-baseline.ts`,
+  `prisma/migrate-deploy.ts`.
+- **Done-when:** test-first: a Preview target whose two variables both name production's endpoint is
+  refused before anything connects, with a message naming the host and never a password · a
+  database built by `db push` from today's schema is refused by the baseline step before it records
+  anything, as its docstring promises · the two ledger rows Resolved · `docs/INTEGRATIONS.md:381-384`
+  corrected · gate green; a preview build still migrates `preview`; status `built, awaiting review`;
+  `/review W-9b` merges.
+
+### W-10 Fence slivers — **gated (`.claude/hooks/`, `.husky/`, the scope scripts); `/review W-10` follows; opens by asking Beth's word on each gate change; the size check (D-64) may split it**
+
+- **Objective (D-89, Beth, 2026-12-06: "Yes, as recommended"; D-80: "Protect it (Recommended)"):**
+  the fence's own small faults, filed together because every one sits in a review-gated file. D-80
+  is already approved: `.claude/agents/` joins `.claude/hooks/review-gated-paths.txt`, with a
+  comment citing D-80. The rows, from the maintenance ledger:
+  - 12-06 · the list, what it does not list: `next.config.ts`, `src/lib/security-headers.ts`,
+    `src/lib/canonical-host.ts`, `prisma/check-migrations.ts`, `prisma/check-migrations.config.ts`,
+    `src/lib/utils/migration-check.ts`: six additions, **each a gate change for Beth's word**.
+  - 12-06 · the list's comments: four older families give no reason or no ruling, while protocol §5
+    and `docs/CONVENTIONS.md` say every family's comment does.
+  - 12-06 · `.husky/pre-push`, `.claude/hooks/session-brief.sh`: nothing says so when Node is not
+    the version `.nvmrc` names (a brief line marking it, a pre-push refusal, or both).
+  - 12-05 · `scripts/change-scope.sh:46` against `vitest.config.ts`: what counts as a test file is
+    written twice; one wiring check in `scripts/test-change-scope.sh`.
+  - 12-04 · `shell_commands.py`, the reader: five command shapes it does not see (①, ③ and ④ are a
+    line each plus a self-test case; ② and ⑤ are the limit of reading one call and stay recorded).
+  - 12-04 · `shell_commands.py` `prepare`/`closing_paren`: a `)` inside a heredoc body gets an
+    innocent commit message refused.
+  - 12-04 · `merge_guard.py` `carries`/`decide`: a record line counts from any author, and "after
+    the latest commit" compares the commit's date, not the push: **a gate ruling for Beth**.
+  - 12-04 · the hooks' comments cite rulings and items, against `comment-conventions.md`.
+  - 12-04 · `HUSKY=0`, `export HUSKY=0` and `git config core.hooksPath` are not refused.
+  - 12-04 · `guard-git.sh:6,37` and `shell_commands.py:24` cite protocol §1 instead of
+    `git-workflow.md` (and §5, for the reader's threat model).
+  - 12-04 · `~/.claude/settings.json` `autoMode.environment` calls the repo private and describes
+    the retired workflow: **machine-wide, outside the repo**.
+- **Cited specs:** drift D-80, D-89, D-57, D-61, D-62, D-70 · the rows above ·
+  `.claude/rules/git-workflow.md` (the guard and the fence) · `.claude/rules/quality-gates.md`
+  (`check:guards`, `check:scope`) · protocol §5.
+- **Traps:** ① **Opens with one question per gate change, before a branch**, each with what it
+  costs: the six list additions; the merge-guard ruling (owner-only comments, a record naming the
+  head commit); the new refusals (`HUSKY=0` and `core.hooksPath`, the wider heredoc reading, a Node
+  mismatch if pre-push refuses on it). D-80 is not asked again. What Beth declines is recorded and
+  its row moves to Accepted. ② **`~/.claude/settings.json` is edited only on Beth's word**, asked in
+  an `AskUserQuestion` that carries its own context (the wording before and after), never assumed
+  from the D-89 filing. The `~/.zshrc` side of the Node row is machine-wide too: the fix lives in the
+  repo's brief and pre-push. ③ **Every guard change changes `test-guards.sh` in the same PR**, and
+  every scope change `test-change-scope.sh` (`quality-gates.md`). ④ **The comments row turns on the
+  rule's wording.** `comment-conventions.md` bans ruling references, and the list cites rulings on
+  purpose, as D-80 itself asks: take them out of the `.py` and `.sh` code and leave the list's
+  comments. If the rule should say so, that wording is a rule change and Beth's. ⑤ **The four older
+  families' reasons come from the record**: a ruling number only where drift or
+  `WORKFLOW-OVERHAUL-HANDOFF.md` §2 gives one, never invented; where none exists, say so, or soften
+  the two sentences in protocol §5 and `docs/CONVENTIONS.md`. ⑥ **Ordering:** if `next.config.ts`
+  and `security-headers.ts` are gated before F-29 runs, F-29's header row goes to a `/review`; say
+  so in the queue. ⑦ Eleven rows across five files and two machine settings: at the size check the
+  natural seams are the list and its comments · the guard and its reader · the brief, pre-push and
+  the scope wiring.
+- **Gate changes:** each list addition and each new or changed refusal, every one on Beth's word
+  (D-80's already given). **Review-gated paths touched:** `.claude/hooks/` (the list,
+  `guard-git.sh`, `shell_commands.py`, `merge_guard.py`, `session-brief.sh`, `test-guards.sh`),
+  `.husky/pre-push`, `scripts/change-scope.sh`, `scripts/test-change-scope.sh`.
+- **Done-when:** Beth's word on each gate change is in drift · `.claude/agents/` is on the list with
+  its D-80 comment, and each approved addition with its reason · each row Resolved, or Accepted where
+  she declined · `npm run check:guards` and `npm run check:scope` green, with a case for every new
+  refusal and for the heredoc false alarm · a session on the wrong Node is told so (brief, pre-push or
+  both, as ruled) · protocol §5 and `docs/CONVENTIONS.md` say what the list's comments hold · gate
+  green; status `built, awaiting review`; `/review W-10` merges.
+
+### W-11 One-line journal notes — **ungated (protocol, `scripts/session-brief.ts`); no screen changes; merges on green after the layer-1 review**
+
+- **Objective (D-91 ①, Beth, 2026-12-06: "Yes, one line (Recommended)"):** a session's journal note
+  is one line again, as protocol §4 says, where December's notes average about 1.3 KB and the
+  month's file is 58 KB. §4's wording names what the line holds: date · model · item · PR · outcome
+  · next row. The start-of-session brief stops watching the journal: nothing reads it whole, so its
+  size costs nothing, and its 40 KB mark goes from `watchedLogs()` in `scripts/session-brief.ts`.
+- **Cited specs:** drift D-91, D-59, D-55 ② · protocol §4 ("A session's dated note") and §2's
+  checklist line ("a dated one-line note in the journal") · `scripts/session-brief.ts` ·
+  `scripts/README.md` · `src/lib/utils/work-log.ts` and `work-log.test.ts`.
+- **Traps:** ① **One home.** The note's shape is said in §4 only; §2's checklist and the doors point
+  there. Read `.claude/skills/` and `WORKFLOW-REFERENCE.md` for a copy of the old wording. ②
+  Handoff and failure notes (§9) are not session notes; say whether they keep their length once they
+  move to the journal. ③ The brief imports `journalMonth` from `work-log.ts`. If removing the entry
+  leaves it with no caller, deleting it removes its tests, which needs Beth's word and the trailer
+  (hard rule 2); keeping it needs neither. ④ Existing notes are records and are not shortened. ⑤ The
+  `LOOK-BACK` and `REVIEW` journal lines keep their shape; check §4 and §5 still agree with the new
+  wording. ⑥ Neither file is review-gated (`scripts/session-brief.ts` is not
+  `.claude/hooks/session-brief.sh`); confirm on the day.
+- **Gate changes:** none (the brief's marks never block). Review-gated paths touched: none.
+- **Done-when:** §4 names the six parts of the line and §2's checklist points to it · the brief's
+  output no longer shows a journal size · `scripts/README.md` current · no copy of the old wording
+  left in the live docs, `.claude/` or `WORKFLOW-REFERENCE.md` · gate green; merges on green.
+
+### W-12 The size-check split is no longer a stop — **ungated (protocol, doors, Beth's card); no screen changes; merges on green after the layer-1 review**
+
+- **Objective (D-91 ②, Beth, 2026-12-06: "Split, then tell me (Recommended)"):** every size-check
+  split put to her since 2026-12-03 was ruled the recommended way (D-53, D-63, D-66, D-73, D-77 and
+  the M-4 split). From now the session splits as recommended, briefs and queues the rest, and says so
+  at the close; Beth reverses it on a word. D-64's test (the smallest piece that can be finished,
+  checked and merged by itself) is unchanged; only the stop goes.
+- **Cited specs:** drift D-91, D-64 · protocol §2 step 3 (the size check) and §9's list of stops ·
+  `.claude/skills/work-item/SKILL.md` · `.claude/skills/plan-feature/SKILL.md` ·
+  `WORKFLOW-REFERENCE.md` · CLAUDE.md, "Session discipline" (the close's one home).
+- **Traps:** ① **Find every place that asks Beth about a split** by reading for the idea, not one
+  search: the doors, the card, §9's list, and live briefs that promise her the question ("the size
+  check may split it" is fine; "asks Beth" is not). A brief or drift row recording a split she
+  already ruled is a record and stays. ② **Say what still stops:** a split that drops scope, changes
+  what Beth gets, or moves work onto a gated path is not a plain split. ③ **One home for the close:**
+  the split joins what the close reports where the close is already defined, not in a second place.
+  ④ The split is still recorded (the work log's note and the new brief's heading), since it no longer
+  makes a drift row.
+- **Gate changes:** none. Review-gated paths touched: none.
+- **Done-when:** protocol §2 step 3 says the session splits as recommended and tells Beth at the
+  close · §9's stop list no longer holds the split, and says what still stops · the work-item and
+  plan-feature doors and `WORKFLOW-REFERENCE.md` agree, with no copy left asking · gate green; merges
+  on green.
+
+### W-13 One layer-1 pass on notes-only PRs — **gated (`.claude/hooks/merge_guard.py`, `test-guards.sh`); `/review W-13` follows; a gate change approved by D-91 ③**
+
+- **Objective (D-91 ③, Beth, 2026-12-06: "Checklist only (Recommended)"):** a PR whose every file is
+  notes in D-69's meaning (Markdown under `docs/` or at the top level that no test reads, the answer
+  `scripts/change-scope.sh` gives) takes layer 1's `checklist-reviewer` pass alone; code keeps both
+  passes. On notes the two passes largely repeated each other, and the useful finds came from the
+  checklist pass (D-91). It narrows D-27's "the same two passes every time" and the fence's layer-1
+  record check.
+- **Cited specs:** drift D-91, D-69, D-61, D-57, D-27 · `.claude/rules/git-workflow.md` (before any
+  merge, item 1) · protocol §5 (Layer 1) · `.claude/hooks/merge_guard.py` (`LAYER_1_RECORD`,
+  `decide`) · `.claude/hooks/test-guards.sh` · `scripts/change-scope.sh` ·
+  `.claude/rules/quality-gates.md` (`check:guards`).
+- **Traps:** ① **The checklist pass still runs.** D-61's reasoning stands: the protocol, the build
+  plan and the codebase docs are Markdown that steers later sessions the way code does, so a
+  notes-only PR is still reviewed, by one pass instead of two. Records alone (D-61) still pass with no
+  record. ② **One definition of notes.** The fence asks the question the gate's fast path already
+  answers: it uses `change-scope.sh`'s answer, never a third copy of the rule (the 2026-12-05 ledger
+  row on the test-file definition written twice is the warning). An answer it cannot work out fails
+  safe: both passes. ③ **The record says which pass ran:** a second record line for the
+  checklist-only case, which a code PR cannot use to pass. ④ `.claude/` stays code (D-69), so a
+  notes-only PR cannot touch a gated path; check that holds on the day. ⑤ `test-guards.sh` gains the
+  cases: notes-only with the checklist record passes; code with only that record is refused;
+  records-only passes as before.
+- **Gate changes:** one, approved by D-91 ③: the layer-1 record check accepts the checklist pass alone
+  for notes. **Review-gated paths touched:** `.claude/hooks/merge_guard.py`,
+  `.claude/hooks/test-guards.sh`.
+- **Done-when:** `git-workflow.md`'s before-merge item 1 and protocol §5 say a notes-only PR takes the
+  checklist pass alone, pointing to D-69's home for what notes means · the fence passes a notes-only
+  PR carrying the checklist record and refuses a code PR carrying only it, both pinned in
+  `test-guards.sh` · `npm run check:guards` green · gate green; status `built, awaiting review`;
+  `/review W-13` merges.
+
 ### A-2 The codebase review — **split into A-2a and A-2b (D-77)**
 
 The review of the app's code that Beth asked to follow the workflow review. A-1 audited everything
@@ -2058,6 +2807,23 @@ written against the canon it now has. Hard rule 4 is the whole reason for the or
 | **D-4** | dashboard + stats rebuild — carries the What's Next inputs (old 999.8, 999.9) and the status-colour centralization (old 999.66)                                                                                                                                                                                                                                                                 | DS-4              |
 | **D-5** | supplies + shopping                                                                                                                                                                                                                                                                                                                                                                             | DS-5              |
 | **D-6** | reference data (fabric, designers, series, storage) — carries the series detail/preview wishes (old 999.86, 999.89)                                                                                                                                                                                                                                                                             | DS-6              |
+
+**What every D brief carries when it is written** (ruled at the 2026-12-06 `/cleanup`, before any
+canon, so they bind the briefs to come):
+
+- **A save's failure path is tested** (D-87, Beth: "Yes, as recommended"; A-2a's A2-8 (b)): each D
+  item's done-when includes "failure path tested, dialog stays open with Beth's typing kept" for
+  every save on the screens it rebuilds. In December 14 of 26 interactive components with a save had
+  any failure test, and none asserted the dialog stays open.
+- **knip runs once at each D stage's `/stage-review`** (D-88, Beth: "Both one-offs (Recommended)"),
+  the way A-2b ran it (`docs/process/state-of-the-code-2026-12-06.md` §8.1: through `npx`, no package
+  added, entry points configured first, each "not used" line checked by a search), and what it finds
+  is routed. It is not added to a door or the protocol.
+- **The copied screen code A-2b measured is folded in** (D-89; ledger row 2026-12-06,
+  `src/components/features/` reference-data screens, jscpd): the designer, supply-brand, fabric-brand
+  and genre lists and the fabric catalogue, the three inline dialogs and the two form modals go with
+  D-6; `hero-kebab-menu.tsx` and `list-row-kebab-menu.tsx` with whichever of D-2 and D-6 rebuilds
+  them first. The same treatment as the Accepted component-duplication row of 2026-08-17.
 
 The design-track inputs each stage inherits are listed in `docs/process/work-log/backlog.md`
 under "Design-track inputs"; they move to `docs/design/screens.md` (the manifest **file** — not `docs/design/screens/`, the directory canon lands in) when that manifest is
