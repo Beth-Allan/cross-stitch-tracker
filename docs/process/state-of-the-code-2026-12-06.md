@@ -25,7 +25,7 @@ sub-findings marked otherwise (§7 has the count). **Zero application code chang
   "per day" averages.
 - **Report-only notes** (§4): context that needs no tracking of its own.
 - **§8 is A-2b's "Measurements"** (knip, jscpd, Stryker), added the same day so one `/cleanup` reads
-  one document, with 8 ledger rows of its own ("A-2b"). §5 lists what this review tripped over for
+  one document, with 7 ledger rows of its own ("A-2b"). §5 lists what this review tripped over for
   A-2b to confirm by measurement; §8 says what the tools made of each.
 
 ---
@@ -459,7 +459,7 @@ are unchanged, and **zero application code changed**. Each tool's own current do
 
 - **Unused code (knip):** very little. One file nothing uses, three test helpers and four type
   names nobody calls, and three things only their own tests keep alive (two already in the ledger).
-  Of the 96 names the tool reported, 88 are false alarms or harmless.
+  The tool printed 99 lines; 8 are real (7 names and the file) and the rest are false alarms or harmless.
 - **Copied code (jscpd):** 6.6% of the app's code is a copy of other code, and nearly three
   quarters of that is in the screens the design track will rebuild. The tests repeat themselves far
   more (17%), mostly setup inside one file.
@@ -467,8 +467,11 @@ are unchanged, and **zero application code changed**. Each tool's own current do
   into the skein and fabric calculators, the tests noticed 87. Five of the ten they missed cannot
   change any answer. The other five come down to **three missing tests**, and one of them matters:
   nothing would notice if the app stopped checking that a piece of fabric is long enough.
-- **None of the three is recommended for a standing place** (the reasons are under each tool).
-  That is a gate decision and yours to rule.
+- **None of the three is recommended for a standing place in the gate** (the reasons are under each
+  tool). Two come with a smaller proposal instead, a run by hand at a named moment: knip at each
+  redesign stage's `/stage-review`, and Stryker when a calculator next changes (F-10 is queued).
+  Neither is written into a door or a brief yet. All of it is yours to rule: a gate change needs
+  your word, and so does adopting or declining the two hand runs.
 
 ### 8.1 knip — which code and which packages nothing uses
 
@@ -476,7 +479,7 @@ are unchanged, and **zero application code changed**. Each tool's own current do
 day; W-5a's week's wait, applied by hand).
 
 **Command, in the copy:** `PREVIEW_URL=<a made-up preview address> npx -y knip@6.49.0 --no-progress
---no-exit-code`, with this `knip.json`:
+--no-exit-code`, with this `knip.json` (its `$schema` line left out):
 
 ```json
 {
@@ -527,24 +530,48 @@ four type names (`FabricType`, `FabricColorFamily`, `FabricColorType` in `src/ty
 `LoginInput` in `src/lib/validations/auth.ts`) are real → two ledger rows. `MOCK_PATTERNS` is the
 false alarm: it is reference text kept as code, which `testing-requirements.md` points to.
 
-**A second pass, leaving the tests out** (`--production`, same scope with the test files and
-`src/__tests__/` excluded), asks what only a test keeps alive. It added 32 exports and 5 types.
+**A second pass, leaving the tests out**, asks what only a test keeps alive. Its scope is narrower
+than the first: `src/`, `prisma/` and the TypeScript in `scripts/`, without the tests, `e2e/` or the
+top-level config files. Command: `npx -y knip@6.49.0 --production --config knip.production.json
+--no-progress --no-exit-code`, with:
+
+```json
+{
+  "entry": [
+    "scripts/session-brief.ts!",
+    "prisma/check-migrations.config.ts!",
+    "prisma/*.ts!",
+    "scripts/*.ts!"
+  ],
+  "project": [
+    "src/**/*.{ts,tsx}!",
+    "src/**/*.css!",
+    "prisma/**/*.ts!",
+    "scripts/**/*.ts!",
+    "!src/**/*.test.{ts,tsx}!",
+    "!src/__tests__/**!"
+  ]
+}
+```
+
+It added 32 exports and 5 types.
 Read one by one, nearly all are functions exported so their own test can reach them and used by
 their own file (`usableInchesPerSkein`, `computeKittingDots`, `loadDraft`). **Three are code no
 screen uses:** `getAvailableYears` (→ ledger; it is one of the four scans P9c is queued to tune),
 `LocalStateAdapter` (ledger row 2026-11-01) and `PlaceholderPage` (ledger row 2026-08-20). That
-pass also called `canonical-host.ts` and `security-headers.ts` unused, which is this session's
-setting, not a finding: `next.config.ts` imports both and was outside that pass's scope.
+pass also called `canonical-host.ts` and `security-headers.ts` unused, which is that narrower scope, not a finding: `next.config.ts` imports both and was outside it.
 
 **What §5 asked to be confirmed.** `getAvailableYears`: confirmed, no caller but the stats
-`index.ts` and its own test. `createMockRouter`: confirmed, no caller; 32 test files mock
-`next/navigation` by hand (the sweep said 34). `LocalStateAdapter`: confirmed. The `hasKnownNeed`
-filters at `use-chart-form.ts:294` and `:301`: **knip cannot see inside a function**, so this was
-confirmed by reading: the guard at `:271-279` returns before the save if any bead or specialty row
-has no need, so the two filters can never drop a row → ledger.
+`index.ts` and its own test. `createMockRouter`: confirmed, no caller; 30 test files write the router mock by hand (the sweep
+said 34; two more mock `next/navigation` for `redirect` or `notFound` only). `LocalStateAdapter`: confirmed. The `hasKnownNeed`
+filters at `use-chart-form.ts:294` and `:301`: **corrected, not dead code.** knip cannot see inside
+a function, so this was read: the guard at `:271-279` does return before the save if a bead or
+specialty row has no need, so the two filters never drop a row, as §5 says. But they are there on
+purpose. `hasKnownNeed` (`:495-498`) is a type check that tells TypeScript the need is a number,
+which the bead and specialty payloads require, and its own comment says "Narrows rather than
+drops". Removing them would break the build. No ledger row.
 
-**Recommendation: no standing place.** Run as a gate step today it would print 96 lines for 8 real
-ones, and making it quiet means maintaining a list of exceptions for the kit and for every
+**Recommendation: no standing place.** Run as a gate step today it would print 99 lines for 8 real ones, and making it quiet means maintaining a list of exceptions for the kit and for every
 helper exported for its test. What it found is small, harmless and slow to gather: a handful of
 new instances in four months, none of which changed what the app does. The time it will earn its keep
 is the design track, when rebuilt screens orphan their old files; a hand run at each `/stage-review`
@@ -566,7 +593,7 @@ npx -y jscpd@5.4.3 src \
 ```
 
 App code and tests are measured apart (brief, trap ⑥). Prisma's generated client is in neither
-(git ignores it, and jscpd follows `.gitignore`); the shared test helpers in `src/__tests__/` are
+(git ignores it, and jscpd follows `.gitignore` unless given `--no-gitignore`, by its own `--help`); the shared test helpers in `src/__tests__/` are
 in neither.
 
 | Measured | Files | Lines  | Copies found | Copied lines | Share      |
@@ -576,26 +603,35 @@ in neither.
 
 Every copy is an exact one: finding copies with the names changed is a setting this run left off.
 
+**How to read the figures below.** "Copied lines" is jscpd's own count: each matching run is
+counted once, on one of its two sides. A figure given for a pair of files is the sum of the runs
+between them. Between two screens that is within a few lines of the distinct lines each file
+shares (175 against 174 and 169, for the first pair). Where one passage matches several places,
+as inside a single file and in the tests, the sum counts it once per match and is larger than the
+lines involved; those figures say so.
+
 **App code, read and judged.** Most copies are small: 164 of the 193 are under 20 lines and only
 two reach 50. 127 are between two files, 66 inside one.
 
 - **The screens hold 2,076 of the 2,828 lines (73%).** The largest: the designer, series and genre
   detail screens (175 and 171 lines shared with the designer's) · the stitching-app and
-  storage-location lists (111) · the designer, supply-brand and fabric-brand lists and the fabric
-  catalogue among themselves (97, 80, 68, 52, 48, 47) · the two kebab menus (79) · the three inline
+  storage-location lists (111) · the designer, supply-brand, fabric-brand and genre lists and the fabric catalogue among themselves
+  (97, 80, 68, 52, 48, 47) · the two kebab menus (79) · the three inline
   "add one" dialogs (69, 67) · the designer and supply-brand form windows and the fabric-brand list file (95, 44, 41). **The ledger already
   accepts this shape** (Accepted row, 2026-08-17, "component-layer duplication cluster", which names
   the first two groups): these screens are the design track's to rebuild. The groups that row does
   not name are measured here for the first time → one ledger row, for `/cleanup` to fold into the D
   items.
-- **The server actions hold 647 lines (23%)**, 242 of them inside `supply-actions.ts`: the thread,
+- **The server actions hold 647 lines (23%)**, 242 of them inside `supply-actions.ts` (22 matching
+  runs, counted once per match): the thread,
   bead and specialty arms of each action, and the same closing lines on every action (a validation
   failure becomes its message, a duplicate becomes "already exists", anything else is logged).
-  `chart-actions.ts` repeats 72 lines between creating and updating a chart. The three arms follow
-  from three junction tables (a standing convention), and the repeated endings are the pattern the
-  server-action rule asks for: **mostly a false alarm as "copying".** What is real in it is already
-  the ledger's boundary-duplication row (2026-08-17).
-- **Small and noted only:** `calendar-days.ts` and `daily-breakdown.ts` share 16 lines in the gated
+  `chart-actions.ts` repeats 72 lines within itself: 46 between creating and updating a chart, 15
+  between its two ways of creating one, and 11 between reading one chart and reading the list. The repeated endings are the pattern the
+  server-action rule asks for: **a false alarm as "copying".** The three arms are not: they are the
+  arm still open on the ledger's boundary-duplication row (2026-08-17), which waits on a domain
+  answer because the dispatch encodes what "kitted" means. Nothing new to log.
+- **Small and noted only:** `calendar-days.ts` and `daily-breakdown.ts` share 23 lines (runs of 16 and 7) in the gated
   stats folder; two loading skeletons share 12.
 - **What it could not see.** The four copies of "width × height when there is no count" that §5
   lists are each under 50 tokens, below what jscpd counts. Read instead: all four stand as listed
@@ -604,12 +640,17 @@ two reach 50. 127 are between two files, 66 inside one.
   as the count) and F-17.
 
 **Tests, read and judged.** 601 of the 817 copies sit inside one file: the same arrange lines
-before each test. The largest are `pattern-dive-actions.test.ts` (1,025 lines repeated within
-itself), `session-actions.test.ts` (573) and `chart-merged-form.test.tsx` (363). That kind of
+before each test. The largest are `pattern-dive-actions.test.ts` (79 matching runs summing to 1,025 lines, counted
+once per match), `session-actions.test.ts` (42 runs, 573) and `chart-merged-form.test.tsx` (20
+runs, 363). That kind of
 repetition is cheap to carry and keeps each test readable by itself; it is **not a finding**. Two
-are: `supply-table-add-row.gaps.test.tsx` shares 615 lines with `supply-table-add-row.test.tsx`
-beside it, and **§5's Popover and Command mock block is confirmed**: 71 lines in four runs between
-`chart-merged-form.test.tsx:99-179` and `searchable-select.test.tsx:4-76` → one ledger row.
+are. **210 of the 355 lines of `supply-table-add-row.gaps.test.tsx` repeat lines of
+`supply-table-add-row.test.tsx` beside it** (31 matching runs; jscpd's sum is 615 because one
+passage matches several places in the larger file). And **§5's Popover and Command mock block is
+confirmed, with a correction**: 71 lines match, in four runs, between
+`chart-merged-form.test.tsx:102-177` and `searchable-select.test.tsx:7-74`, but the two are no
+longer verbatim copies. They differ in `CommandList`, `CommandSeparator` and an `onKeyDown` on
+`PopoverContent`, so one cannot simply replace the other → one ledger row.
 
 **Recommendation: no standing place.** The figure is a baseline, not a trend: nothing here keeps
 coming back, and three quarters of the app's share is on screens about to be rebuilt, so a weekly
@@ -623,7 +664,8 @@ trap ②): the runner declares Vitest 2 or newer and Node 22 or newer, and it ra
 Vitest 3.2.7 and Node 26.14.0 with no version changed. Its first step runs the tests unaltered, and
 all 813 passed.
 
-**Command, in the copy:** `npx stryker run`, with this `stryker.config.json`:
+**Command, in the copy:** `npx stryker run`, with this `stryker.config.json` (trimmed: the `$schema`
+line and the keys that only say where the reports are written are left out):
 
 ```json
 {
@@ -656,25 +698,33 @@ turned into `||`). So a screen's test, not the calculator's own, is what guards 
 
 **All ten survivors, read and sorted** (brief, trap ⑤):
 
-| Where         | The change                                        | Sorted                                                                                                                                                                                                                                         |
-| ------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| fabric `:62`  | "long edge covers the height" forced true         | **A test that should exist, and the one that matters.** With this check gone, a piece wide enough but too short reads as fitting (a 10 × 12 piece against a need of 8 × 20). No test has a piece that fails on length alone.                   |
-| fabric `:64`  | `>=` → `>` (long edge against width, turned)      | **A test that should exist.** A piece that fits exactly when turned would stop fitting. The exact fit is tested the right way up, not turned.                                                                                                  |
-| fabric `:65`  | `>=` → `>` (short edge against height, turned)    | **The same test**, its other edge.                                                                                                                                                                                                             |
-| fabric `:100` | `overCount === 1` forced false                    | **Cannot matter.** The line is a shortcut: without it the over-one requirement that has just failed is checked again and fails again.                                                                                                          |
-| skein `:39`   | `<=` → `<` (cut length against the 3 inches lost) | **Cannot matter.** A cut of exactly 3 inches gives 0 usable inches either way.                                                                                                                                                                 |
-| skein `:58`   | "skein length unknown" forced false               | **Cannot matter.** An unknown length works out to 0 usable inches, and the check at `:67` returns "unknown" for that.                                                                                                                          |
-| skein `:60`   | "cut length unknown" forced false                 | **Cannot matter.** The same: `:39` and then `:67` catch it.                                                                                                                                                                                    |
-| skein `:68`   | `stitchCount <= 0` → `< 0`                        | **Cannot matter.** Zero stitches works out to 0 skeins either way.                                                                                                                                                                             |
-| skein `:68`   | `strandCount <= 0` forced false                   | **A test that should exist, a small one.** Only for a thread used whole: zero strands would give a real number of skeins where the code now gives 0. The form does not allow fewer than 1 strand, so this is a safety check nothing exercises. |
-| skein `:68`   | `strandCount <= 0` → `< 0`                        | **The same test.**                                                                                                                                                                                                                             |
+| Where         | The change                                        | Sorted                                                                                                                                                                                                                                                                                   |
+| ------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| fabric `:62`  | "long edge covers the height" forced true         | **A test that should exist, and the one that matters.** With this check gone, a piece wide enough but too short reads as fitting (a 10 × 12 piece against a need of 8 × 20). No test has a piece that fails on length alone.                                                             |
+| fabric `:64`  | `>=` → `>` (long edge against width, turned)      | **A test that should exist.** A piece that fits exactly when turned would stop fitting. The exact fit is tested the right way up, not turned.                                                                                                                                            |
+| fabric `:65`  | `>=` → `>` (short edge against height, turned)    | **The same test**, its other edge.                                                                                                                                                                                                                                                       |
+| fabric `:100` | `overCount === 1` forced false                    | **Cannot matter.** The line is a shortcut: without it the over-one requirement that has just failed is checked again and fails again.                                                                                                                                                    |
+| skein `:39`   | `<=` → `<` (cut length against the 3 inches lost) | **Cannot matter.** A cut of exactly 3 inches gives 0 usable inches either way.                                                                                                                                                                                                           |
+| skein `:58`   | "skein length unknown" forced false               | **Cannot matter.** An unknown length works out to 0 usable inches, and the check at `:67` returns "unknown" for that.                                                                                                                                                                    |
+| skein `:60`   | "cut length unknown" forced false                 | **Cannot matter.** The same: `:39` and then `:67` catch it.                                                                                                                                                                                                                              |
+| skein `:68`   | `stitchCount <= 0` → `< 0`                        | **Cannot matter.** Zero stitches works out to 0 skeins either way.                                                                                                                                                                                                                       |
+| skein `:68`   | `strandCount <= 0` forced false                   | **A test that should exist, a small one.** Only for a thread used whole: zero strands would give a real number of skeins where the code now gives 0. The `StrandCount` type allows only 1 to 6, so this is a safety net; its existing test uses floss, where the answer is 0 either way. |
+| skein `:68`   | `strandCount <= 0` → `< 0`                        | **The same test.**                                                                                                                                                                                                                                                                       |
 
 **So: five that cannot matter, and five that three tests would close** → one ledger row.
-Leaving out the five that cannot matter, the tests noticed 87 of 92 (94.6%). **The calculators are
-right today**; what is missing is the alarm for three ways they could go wrong later. The expected
-values for those tests come from `docs/domain/fabric.md`, not from the code (D-65); whether a piece
-exactly the required size counts as fitting is for whoever writes the test to check against FAB's
-wording ("covers the required width and height"), and to ask Beth if it does not settle it.
+Leaving out the five that cannot matter, the tests noticed 87 of 92 (94.6%). **Stryker
+found no wrong answer, and could not have:** it tests the tests, not the maths. What is missing is
+the alarm for three ways the calculators could go wrong later. **Where each test's expected value
+comes from (D-65):** not from the code. For the two fabric tests the source is `docs/domain/fabric.md`:
+FAB-006, stated by Beth, says only pieces that fit the required size are offered, "in either
+orientation". The size itself is FAB-005, **which is tagged "unverified — do not build on"**, and
+neither says whether a piece exactly the required size counts as fitting. So the too-short test can
+be written today, and the exact-fit test needs that one question put to Beth first
+(`/stitch-fact`). **The strands test is a code question, not a domain one.** `StrandCount` only
+allows 1 to 6, and the check for zero is a safety net the tests already name as one: "returns 0 for
+strandCount of 0" (`skein-calculator.test.ts:201`) exists, but on a floss line, where zero strands
+gives zero thread with or without the check. The same test on a thread used whole is what closes
+it.
 
 **Against §5's predictions.** Right: fabric `:64` and `:65` `>=` → `>`; skein `:39`; skein `:68`
 `stitchCount`; the `strandCount` clause. Half right: the `&&` → `||` across fabric `:64-65` survives
