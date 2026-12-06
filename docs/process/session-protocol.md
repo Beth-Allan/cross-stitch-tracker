@@ -210,14 +210,11 @@ since merge deploys production instantly.
 
 **Layer 3 — review-gated cores: fresh `/review` session, Fable lane, never the builder.**
 The cores are every path in **`.claude/hooks/review-gated-paths.txt` — the one list**, whose
-comments give each family's reason and ruling (schema and migrations with the deploy step that
-applies them, the catalogue loader, auth and rate limiting, the calculators, the stats cache
-layer, the R2 storage family, and since D-57 the fence's own files: `.claude/hooks/`,
-`.claude/settings.json`, `.github/workflows/`, `.husky/`, since D-70 the two scripts that
-decide the notes-only fast path, since D-71 the test-removal check's script, logic and test, and since D-75 the click-through test's own files). It is not restated here, because two of
-its four copies had already fallen behind. Changing it is a gate-config change (drift, Beth's
-ruling on the record). One link is gated by convention rather than path: the `build:deploy` line
-of `package.json` (D-38), reviewed as if gated whenever a diff touches it.
+comments give each family's reason and ruling. It is not enumerated here or in the `/review`
+door: the summaries kept beside it fell behind (D-55 ①, D-76), and a family added to the list
+is protected without editing either. Changing it is a gate-config change (drift, Beth's ruling on the record). One link
+is gated by convention rather than path: the `build:deploy` line of `package.json` (D-38),
+reviewed as if gated whenever a diff touches it.
 
 **The review fence** (item W-3; D-55 ③, D-57). `guard-git.sh` hands every `gh pr merge` to
 `merge_guard.py`, which asks GitHub for the PR's changed files and records:
