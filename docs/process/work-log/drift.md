@@ -41,6 +41,37 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-06 · D-92 · W-9's route: protect `production`, reset the `preview` copy's password; a new `AUTH_SECRET` as a Secret — ruled as W-9 opened
+
+**What contradicted what.** W-9's brief (D-78) gave route ① as "mark `production` protected, reset
+`preview` from it", which assumed a reset from a protected parent gives the child new passwords.
+Neon's documentation, read 2026-12-06 (`neon.com/docs/guides/protected-branches`, updated
+2026-11-12), says the opposite: "Resetting or restoring a child branch from a protected parent branch
+preserves passwords for matching Postgres roles on the child branch". Only a branch _created_ from a
+protected parent gets new passwords. The same docs say roles are branch-scoped and "Resets are
+branch-scoped" for passwords (`neon.com/docs/manage/roles`, updated 2026-12-01), and say nothing on
+what a reset from an _unprotected_ parent does to the child's passwords. Vercel's docs (read the same
+day) do not say whether a Config variable can be turned into a Secret in place, and say a changed
+variable reaches only new deployments.
+
+**Surfaced to Beth** as W-9 opened, three questions: ① the route: protect `production`, then reset
+the password on the `preview` branch alone, leaving production's role, password and the live site
+untouched, with protection making later resets keep the new password (recommended) · a `preview`
+password reset without protection (simpler, but a later reset could copy production's back, and the
+docs do not say) · park it. ② `AUTH_SECRET` in Production: a new value, saved as a Secret, from a
+script that puts it on her clipboard (recommended: the old value has been readable as Config since
+April; she signs in once more on each device after the next production deploy) · the same value
+re-saved as a Secret · leave it. ③ whether a script may write the new `preview` key from her clipboard
+into `.env.preview-db.local`, printing only its length and host (auto mode refused a `.env` script at
+W-6b without her word).
+
+**Her rulings: "Protect + new preview pwd (Recommended)" · "New value, as Secret (Recommended)" ·
+"Yes, run it (Recommended)".**
+
+**What it changed.** W-9 takes the corrected route; route ② of the brief (a role of the app's own on
+production) is not needed. `docs/INTEGRATIONS.md` records Neon's answer, the date read and which key
+opens which branch.
+
 ### 2026-12-06 · D-91 · the first look-back: one-line journal notes, splits without asking, one pass on notes-only PRs — ruled at `/cleanup`
 
 **What needed a ruling.** The look-back (D-59), due because the journal had no `LOOK-BACK` line, read
