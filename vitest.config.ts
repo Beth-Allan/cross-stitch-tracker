@@ -10,6 +10,12 @@ export default defineConfig({
     setupFiles: ["./src/__tests__/setup.ts"],
     include: ["src/**/*.test.ts", "src/**/*.test.tsx"],
     passWithNoTests: true,
+    // From Node 25 the runtime defines its own global localStorage, which is undefined without
+    // --localstorage-file and stops jsdom's working one from taking its place. This spelling of
+    // the switch is the one Node 22 to 26 all accept.
+    poolOptions: {
+      forks: { execArgv: ["--no-experimental-webstorage"] },
+    },
     coverage: {
       provider: "v8",
       reporter: ["text", "lcov"],

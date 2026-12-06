@@ -14,6 +14,9 @@ exists, where, and how to write a test that matches the ones already here.
 - Setup file `./src/__tests__/setup.ts`
 - Include `src/**/*.test.ts`, `src/**/*.test.tsx`; alias `@` → `./src`
 - `passWithNoTests: true` — worth knowing, because it means an empty run is a green run
+- The test processes run Node with `--no-experimental-webstorage` (M-5b): from Node 25, Node
+  defines its own global `localStorage`, undefined without a storage file, which keeps jsdom's
+  from taking its place. Without the switch every test that touches `localStorage` fails
 
 Supporting libraries: `@testing-library/react` 16, `@testing-library/user-event` 14,
 `@testing-library/jest-dom` 6 (matchers wired in setup).
