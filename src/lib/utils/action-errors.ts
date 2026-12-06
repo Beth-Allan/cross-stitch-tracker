@@ -32,3 +32,9 @@ export function isDuplicateKeyError(error: unknown): boolean {
     (error as { code: unknown }).code === "P2002"
   );
 }
+
+/**
+ * Why a fabric cannot join a project: it is on another one. Shared by every write that links
+ * a fabric, so a refusal reads the same whichever page made it.
+ */
+export const FABRIC_ALREADY_LINKED = "Fabric is already assigned to another project";

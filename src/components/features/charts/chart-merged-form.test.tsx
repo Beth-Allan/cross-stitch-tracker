@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, beforeEach } from "vitest";
+import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, waitFor } from "@/__tests__/test-utils";
 import userEvent from "@testing-library/user-event";
 import { DEFAULT_SUPPLY_HEX } from "@/lib/constants";
@@ -10,7 +10,10 @@ import {
   createMockChartWithRelations,
   createMockThread,
   createMockThreadLine,
+  createMockFabric,
+  createMockFabricBrand,
 } from "@/__tests__/mocks";
+import { getPresignedUploadUrl } from "@/lib/actions/upload-actions";
 import { DRAFT_KEY } from "./use-draft-persistence";
 
 const mockPush = vi.fn();
@@ -317,6 +320,113 @@ describe("ChartMergedForm", () => {
 
     await waitFor(() => {
       expect(mockPush).toHaveBeenCalledWith("/charts");
+    });
+  });
+
+  it("shows the server's refusal while the supplies view is showing", async () => {
+    mockCreateChart.mockResolvedValue({ success: false, error: "Failed to create chart" });
+    const user = userEvent.setup();
+    render(<ChartMergedForm {...defaultFormProps} />);
+
+    await user.type(screen.getByLabelText(/chart name/i), "My Test Chart");
+    await user.type(screen.getByLabelText(/total stitch count/i), "10000");
+    await user.click(screen.getByRole("button", { name: /add supplies/i }));
+    await user.click(screen.getByRole("button", { name: "Create" }));
+
+    await waitFor(() => expect(mockCreateChart).toHaveBeenCalledTimes(1));
+    expect(screen.getByRole("banner", { name: /project summary/i })).toBeVisible();
+    expect(screen.getByRole("alert")).toHaveTextContent("Failed to create chart");
+  });
+
+  describe("saving while a working copy is uploading", () => {
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    async function startUploadThatNeverEnds(user: ReturnType<typeof userEvent.setup>) {
+      vi.mocked(getPresignedUploadUrl).mockReturnValueOnce(new Promise(() => {}));
+      const file = new File(["content"], "pattern.pdf", { type: "application/pdf" });
+      await user.upload(screen.getByLabelText("Upload working copy files"), file);
+      await screen.findByRole("button", { name: /uploading/i });
+    }
+
+    it("holds Create while a working copy is uploading", async () => {
+      const user = userEvent.setup();
+      render(<ChartMergedForm {...defaultFormProps} />);
+      await user.type(screen.getByLabelText(/chart name/i), "My Test Chart");
+      await user.type(screen.getByLabelText(/total stitch count/i), "10000");
+
+      await startUploadThatNeverEnds(user);
+
+      expect(screen.getByRole("button", { name: "Create" })).toBeDisabled();
+      expect(screen.getByText("Wait for the working copies to finish uploading")).toBeVisible();
+    });
+
+    it("refuses a save submitted from the form itself, in words, while a file uploads", async () => {
+      const user = userEvent.setup();
+      render(<ChartMergedForm {...defaultFormProps} />);
+      await user.type(screen.getByLabelText(/chart name/i), "My Test Chart");
+      await user.type(screen.getByLabelText(/total stitch count/i), "10000");
+
+      await startUploadThatNeverEnds(user);
+      await user.type(screen.getByLabelText(/chart name/i), "{Enter}");
+
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        "A working copy is still uploading. Save once it has finished.",
+      );
+      expect(mockCreateChart).not.toHaveBeenCalled();
+      expect(mockCreateChartWithSupplies).not.toHaveBeenCalled();
+    });
+
+    async function startUploadThatEndsOnCue(user: ReturnType<typeof userEvent.setup>) {
+      let finish!: () => void;
+      vi.mocked(getPresignedUploadUrl).mockReturnValueOnce(
+        new Promise((resolve) => {
+          finish = () =>
+            resolve({
+              success: true,
+              url: "https://r2.example.com/presigned",
+              key: "files/unsaved/abc-pattern.pdf",
+            });
+        }),
+      );
+      const file = new File(["content"], "pattern.pdf", { type: "application/pdf" });
+      await user.upload(screen.getByLabelText("Upload working copy files"), file);
+      await screen.findByRole("button", { name: /uploading/i });
+      return () => finish();
+    }
+
+    it("lets Create go once an upload ends while the supplies view is showing", async () => {
+      vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true }));
+      const user = userEvent.setup();
+      render(<ChartMergedForm {...defaultFormProps} />);
+      await user.type(screen.getByLabelText(/chart name/i), "My Test Chart");
+      await user.type(screen.getByLabelText(/total stitch count/i), "10000");
+
+      const finishUpload = await startUploadThatEndsOnCue(user);
+      await user.click(screen.getByRole("button", { name: /add supplies/i }));
+      expect(screen.getByRole("button", { name: "Create" })).toBeDisabled();
+
+      finishUpload();
+
+      await waitFor(() => expect(screen.getByRole("button", { name: "Create" })).toBeEnabled());
+      expect(screen.getByText("Ready to save at any point")).toBeVisible();
+    });
+
+    it("takes the 'still uploading' refusal down once the upload ends", async () => {
+      vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true }));
+      const user = userEvent.setup();
+      render(<ChartMergedForm {...defaultFormProps} />);
+      await user.type(screen.getByLabelText(/chart name/i), "My Test Chart");
+      await user.type(screen.getByLabelText(/total stitch count/i), "10000");
+
+      const finishUpload = await startUploadThatEndsOnCue(user);
+      await user.type(screen.getByLabelText(/chart name/i), "{Enter}");
+      expect(await screen.findByRole("alert")).toBeInTheDocument();
+
+      finishUpload();
+
+      await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
     });
   });
 
@@ -1484,6 +1594,58 @@ describe("ChartMergedForm", () => {
     it("chart name field is pre-populated with initialData.name", () => {
       render(<ChartMergedForm {...editFormProps} />);
       expect(screen.getByLabelText(/chart name/i)).toHaveValue("My Test Chart");
+    });
+
+    it("shows no upload box: working copies are added from the chart's own page", () => {
+      render(<ChartMergedForm {...editFormProps} />);
+
+      expect(
+        screen.queryByRole("button", { name: /upload working copies/i }),
+      ).not.toBeInTheDocument();
+      expect(screen.queryByText("Digital Working Copies")).not.toBeInTheDocument();
+    });
+
+    it("an edit save sends the chart's id and lands on the chart's own page", async () => {
+      mockUpdateChart.mockResolvedValue({ success: true });
+      const user = userEvent.setup();
+      render(<ChartMergedForm {...editFormProps} />);
+
+      await user.click(screen.getByRole("button", { name: /save changes/i }));
+
+      await waitFor(() => expect(mockUpdateChart).toHaveBeenCalledTimes(1));
+      expect(mockUpdateChart.mock.calls[0][0]).toBe("c1");
+      expect(mockUpdateChart.mock.calls[0][1].chart.name).toBe("My Test Chart");
+      await waitFor(() => expect(mockPush).toHaveBeenCalledWith("/charts/c1"));
+      expect(mockCreateChart).not.toHaveBeenCalled();
+    });
+
+    it("an edit save the server refuses shows its reason and stays on the form", async () => {
+      mockUpdateChart.mockResolvedValue({ success: false, error: "Failed to update chart" });
+      const user = userEvent.setup();
+      render(<ChartMergedForm {...editFormProps} />);
+
+      await user.click(screen.getByRole("button", { name: /save changes/i }));
+
+      expect(await screen.findByRole("alert")).toHaveTextContent("Failed to update chart");
+      expect(mockPush).not.toHaveBeenCalled();
+    });
+
+    it("an edit save leaves the fabric out, so the project keeps the fabric it holds now", async () => {
+      mockUpdateChart.mockResolvedValue({ success: true });
+      const chartWithFabric = {
+        ...mockChart,
+        project: {
+          ...mockChart.project!,
+          fabric: { ...createMockFabric({ id: "fab-loaded" }), brand: createMockFabricBrand() },
+        },
+      };
+      const user = userEvent.setup();
+      render(<ChartMergedForm {...editFormProps} initialData={chartWithFabric} />);
+
+      await user.click(screen.getByRole("button", { name: /save changes/i }));
+
+      await waitFor(() => expect(mockUpdateChart).toHaveBeenCalledTimes(1));
+      expect(mockUpdateChart.mock.calls[0][1].project).not.toHaveProperty("fabricId");
     });
 
     it('default mode (no mode prop) still renders "Add New Chart" heading', () => {

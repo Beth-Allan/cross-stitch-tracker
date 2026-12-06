@@ -84,6 +84,15 @@ export function optionalChoice() {
 }
 
 /**
+ * `optionalChoice` for a choice an edit may leave out: left out stays `undefined`,
+ * which the action reads as "keep what is saved", while `null` or `""` still means
+ * "nothing selected". For a field one form shows and another does not.
+ */
+export function optionalChoiceKeptWhenLeftOut() {
+  return z.string().trim().transform(blankToNull).nullable().optional();
+}
+
+/**
  * An optional date the client sends as a string. Deliberately still the
  * permissive `Date.parse` check the three project date fields have always used:
  * tightening it to a calendar-date parse is a separate change, because the

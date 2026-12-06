@@ -1,6 +1,7 @@
+import { useState } from "react";
 import { render, screen, fireEvent, waitFor } from "@/__tests__/test-utils";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { ChartFileUpload } from "./chart-file-upload";
+import { ChartFileUpload, type UploadedFile } from "./chart-file-upload";
 import { ACCEPTED_CHART_FILE_LABEL } from "@/lib/validations/upload";
 
 // Mock the upload action
@@ -209,5 +210,133 @@ describe("ChartFileUpload", () => {
         fileSize: 2048,
       },
     ]);
+  });
+
+  describe("an upload that fails or is still running", () => {
+    function pickFile(name = "second.pdf") {
+      const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+      const file = new File(["content"], name, { type: "application/pdf" });
+      Object.defineProperty(file, "size", { value: 5000 });
+      fireEvent.change(input, { target: { files: [file] } });
+    }
+
+    /** Holds the list the way the chart form does, so a removal reaches the box's props. */
+    function StatefulUpload({
+      initial,
+      onUploadingChange,
+    }: {
+      initial: UploadedFile[];
+      onUploadingChange?: (uploading: boolean) => void;
+    }) {
+      const [files, setFiles] = useState(initial);
+      return (
+        <ChartFileUpload
+          uploadedFiles={files}
+          onFilesChange={setFiles}
+          onUploadingChange={onUploadingChange}
+        />
+      );
+    }
+
+    const firstFile: UploadedFile = {
+      key: "files/unsaved/abc-first.pdf",
+      filename: "first.pdf",
+      mimeType: "application/pdf",
+      fileSize: 1024,
+    };
+
+    it("shows the server's reason when it refuses an upload", async () => {
+      mockGetPresignedUploadUrl.mockResolvedValue({
+        success: false as const,
+        error: "Too many uploads. Please wait a moment and try again.",
+      });
+
+      render(<ChartFileUpload uploadedFiles={[]} onFilesChange={vi.fn()} />);
+      pickFile();
+
+      expect(
+        await screen.findByText("Too many uploads. Please wait a moment and try again."),
+      ).toBeInTheDocument();
+      expect(screen.queryByText("Upload failed. Please try again.")).not.toBeInTheDocument();
+    });
+
+    it("keeps the general message when the file itself fails to reach storage", async () => {
+      mockGetPresignedUploadUrl.mockResolvedValue({
+        success: true as const,
+        url: "https://r2.example.com/presigned",
+        key: "files/unsaved/xyz-second.pdf",
+      });
+      mockFetch.mockResolvedValue({ ok: false });
+      vi.spyOn(console, "error").mockImplementation(() => {});
+
+      render(<ChartFileUpload uploadedFiles={[]} onFilesChange={vi.fn()} />);
+      pickFile();
+
+      expect(await screen.findByText("Upload failed. Please try again.")).toBeInTheDocument();
+    });
+
+    it("lets a failed upload be dismissed", async () => {
+      mockGetPresignedUploadUrl.mockResolvedValue({
+        success: false as const,
+        error: "Invalid file type",
+      });
+
+      render(<ChartFileUpload uploadedFiles={[]} onFilesChange={vi.fn()} />);
+      pickFile("broken.pdf");
+      await screen.findByText("Invalid file type");
+
+      fireEvent.click(screen.getByRole("button", { name: "Dismiss broken.pdf" }));
+
+      expect(screen.queryByText("broken.pdf")).not.toBeInTheDocument();
+      expect(screen.queryByText("Invalid file type")).not.toBeInTheDocument();
+    });
+
+    it("keeps a working copy removed while another was still uploading removed", async () => {
+      let finishUpload!: (value: { success: true; url: string; key: string }) => void;
+      mockGetPresignedUploadUrl.mockReturnValue(
+        new Promise((resolve) => {
+          finishUpload = resolve;
+        }),
+      );
+
+      render(<StatefulUpload initial={[firstFile]} />);
+      pickFile("second.pdf");
+      await screen.findByText("second.pdf");
+
+      fireEvent.click(screen.getByRole("button", { name: "Remove first.pdf" }));
+      expect(screen.queryByText("first.pdf")).not.toBeInTheDocument();
+
+      finishUpload({
+        success: true,
+        url: "https://r2.example.com/presigned",
+        key: "files/unsaved/xyz-second.pdf",
+      });
+
+      expect(await screen.findByRole("button", { name: "Remove second.pdf" })).toBeInTheDocument();
+      expect(screen.queryByText("first.pdf")).not.toBeInTheDocument();
+    });
+
+    it("tells the form when an upload starts and when it ends", async () => {
+      let finishUpload!: (value: { success: true; url: string; key: string }) => void;
+      mockGetPresignedUploadUrl.mockReturnValue(
+        new Promise((resolve) => {
+          finishUpload = resolve;
+        }),
+      );
+      const onUploadingChange = vi.fn();
+
+      render(<StatefulUpload initial={[]} onUploadingChange={onUploadingChange} />);
+      pickFile();
+
+      await waitFor(() => expect(onUploadingChange).toHaveBeenLastCalledWith(true));
+
+      finishUpload({
+        success: true,
+        url: "https://r2.example.com/presigned",
+        key: "files/unsaved/xyz-second.pdf",
+      });
+
+      await waitFor(() => expect(onUploadingChange).toHaveBeenLastCalledWith(false));
+    });
   });
 });

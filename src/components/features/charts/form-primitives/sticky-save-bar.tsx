@@ -7,6 +7,8 @@ interface StickySaveBarProps {
   onSaveDraft?: () => void;
   onSubmit: () => void;
   isSubmitting: boolean;
+  /** A working copy is still uploading: a save now would leave it behind. */
+  isUploading?: boolean;
   isSavingDraft?: boolean;
   saveDraftLabel?: string;
   mode?: "create" | "edit";
@@ -17,13 +19,18 @@ export function StickySaveBar({
   onSaveDraft,
   onSubmit,
   isSubmitting,
+  isUploading = false,
   isSavingDraft,
   saveDraftLabel,
   mode,
 }: StickySaveBarProps) {
   const isEdit = mode === "edit";
   const canSave = !!chartName.trim();
-  const hint = canSave ? "Ready to save at any point" : "Enter a chart name to enable saving";
+  const hint = !canSave
+    ? "Enter a chart name to enable saving"
+    : isUploading
+      ? "Wait for the working copies to finish uploading"
+      : "Ready to save at any point";
 
   return (
     <div
@@ -44,7 +51,11 @@ export function StickySaveBar({
               {saveDraftLabel}
             </Button>
           )}
-          <Button type="button" disabled={!canSave || isSubmitting} onClick={onSubmit}>
+          <Button
+            type="button"
+            disabled={!canSave || isSubmitting || isUploading}
+            onClick={onSubmit}
+          >
             {isEdit
               ? isSubmitting
                 ? "Saving..."

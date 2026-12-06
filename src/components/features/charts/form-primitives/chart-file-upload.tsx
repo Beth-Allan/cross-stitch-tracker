@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Loader2, Upload, X } from "lucide-react";
 import { getPresignedUploadUrl } from "@/lib/actions/upload-actions";
 import {
@@ -24,6 +24,8 @@ interface ChartFileUploadProps {
   chartId?: string;
   uploadedFiles: UploadedFile[];
   onFilesChange: (files: UploadedFile[]) => void;
+  /** Told whenever an upload starts or the last one ends, so the form can hold its save. */
+  onUploadingChange?: (uploading: boolean) => void;
 }
 
 type FileUploadState = "uploading" | "error";
@@ -59,18 +61,54 @@ function generateFileId(): string {
   return `upload-${fileIdCounter}-${Date.now()}`;
 }
 
-export function ChartFileUpload({ chartId, uploadedFiles, onFilesChange }: ChartFileUploadProps) {
+const UPLOAD_FAILED = "Upload failed. Please try again.";
+
+export function ChartFileUpload({
+  chartId,
+  uploadedFiles,
+  onFilesChange,
+  onUploadingChange,
+}: ChartFileUploadProps) {
   const [inProgress, setInProgress] = useState<InProgressFile[]>([]);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
+  // A batch finishes after awaits, by which time a file may have been removed; it adds
+  // to the list as it stands then, not the list it started with.
+  const latestFilesRef = useRef(uploadedFiles);
+  // Counted in the upload handler, not read from state in an effect: the create form
+  // hides this box inside an <Activity> while its supplies view shows, and a hidden
+  // Activity runs no effects, so an effect would never report the upload's end.
+  const activeBatchesRef = useRef(0);
 
   const isUploading = inProgress.some((f) => f.state === "uploading");
 
+  useEffect(() => {
+    latestFilesRef.current = uploadedFiles;
+  }, [uploadedFiles]);
+
+  const changeFiles = useCallback(
+    (files: UploadedFile[]) => {
+      latestFilesRef.current = files;
+      onFilesChange(files);
+    },
+    [onFilesChange],
+  );
+
+  const markFailed = useCallback((localId: string, error: string) => {
+    setInProgress((prev) =>
+      prev.map((f) => (f.id === localId ? { ...f, state: "error" as const, error } : f)),
+    );
+  }, []);
+
+  const handleDismiss = useCallback((localId: string) => {
+    setInProgress((prev) => prev.filter((f) => f.id !== localId));
+  }, []);
+
   const handleRemove = useCallback(
     (key: string) => {
-      onFilesChange(uploadedFiles.filter((f) => f.key !== key));
+      changeFiles(latestFilesRef.current.filter((f) => f.key !== key));
     },
-    [uploadedFiles, onFilesChange],
+    [changeFiles],
   );
 
   const uploadSingleFile = useCallback(
@@ -84,25 +122,8 @@ export function ChartFileUpload({ chartId, uploadedFiles, onFilesChange }: Chart
           projectId: chartId || "unsaved",
         });
 
-        if ("success" in result && !result.success) {
-          setInProgress((prev) =>
-            prev.map((f) =>
-              f.id === localId
-                ? { ...f, state: "error" as const, error: "Upload failed. Please try again." }
-                : f,
-            ),
-          );
-          return null;
-        }
-
-        if (!("url" in result)) {
-          setInProgress((prev) =>
-            prev.map((f) =>
-              f.id === localId
-                ? { ...f, state: "error" as const, error: "Upload failed. Please try again." }
-                : f,
-            ),
-          );
+        if (!result.success) {
+          markFailed(localId, result.error);
           return null;
         }
 
@@ -126,17 +147,11 @@ export function ChartFileUpload({ chartId, uploadedFiles, onFilesChange }: Chart
         } satisfies UploadedFile;
       } catch (error) {
         console.error(`File upload failed for ${file.name}:`, error);
-        setInProgress((prev) =>
-          prev.map((f) =>
-            f.id === localId
-              ? { ...f, state: "error" as const, error: "Upload failed. Please try again." }
-              : f,
-          ),
-        );
+        markFailed(localId, UPLOAD_FAILED);
         return null;
       }
     },
-    [chartId],
+    [chartId, markFailed],
   );
 
   const handleFileSelect = useCallback(
@@ -178,27 +193,32 @@ export function ChartFileUpload({ chartId, uploadedFiles, onFilesChange }: Chart
       }));
 
       setInProgress((prev) => [...prev, ...newInProgress]);
+      activeBatchesRef.current += 1;
+      if (activeBatchesRef.current === 1) onUploadingChange?.(true);
 
-      // Upload each file
       const results: UploadedFile[] = [];
-      for (let i = 0; i < validFiles.length; i++) {
-        const uploaded = await uploadSingleFile(
-          validFiles[i].file,
-          newInProgress[i].id,
-          validFiles[i].contentType,
-        );
-        if (uploaded) {
-          results.push(uploaded);
-          // Remove from in-progress
-          setInProgress((prev) => prev.filter((f) => f.id !== newInProgress[i].id));
+      try {
+        for (let i = 0; i < validFiles.length; i++) {
+          const uploaded = await uploadSingleFile(
+            validFiles[i].file,
+            newInProgress[i].id,
+            validFiles[i].contentType,
+          );
+          if (uploaded) {
+            results.push(uploaded);
+            setInProgress((prev) => prev.filter((f) => f.id !== newInProgress[i].id));
+          }
         }
-      }
 
-      if (results.length > 0) {
-        onFilesChange([...uploadedFiles, ...results]);
+        if (results.length > 0) {
+          changeFiles([...latestFilesRef.current, ...results]);
+        }
+      } finally {
+        activeBatchesRef.current -= 1;
+        if (activeBatchesRef.current === 0) onUploadingChange?.(false);
       }
     },
-    [uploadedFiles, onFilesChange, uploadSingleFile],
+    [changeFiles, uploadSingleFile, onUploadingChange],
   );
 
   return (
@@ -251,8 +271,18 @@ export function ChartFileUpload({ chartId, uploadedFiles, onFilesChange }: Chart
             <Loader2 className="text-muted-foreground size-4 shrink-0 animate-spin" />
           )}
           <span className="text-foreground flex-1 truncate text-sm">{file.filename}</span>
-          {file.state === "error" && file.error && (
-            <span className="text-destructive text-xs">{file.error}</span>
+          {file.state === "error" && (
+            <>
+              <span className="text-destructive text-xs">{file.error}</span>
+              <button
+                type="button"
+                onClick={() => handleDismiss(file.id)}
+                className="text-muted-foreground hover:text-foreground rounded p-0.5 transition-colors"
+                aria-label={`Dismiss ${file.filename}`}
+              >
+                <X className="size-4" />
+              </button>
+            </>
           )}
         </div>
       ))}

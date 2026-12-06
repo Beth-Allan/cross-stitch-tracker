@@ -24,6 +24,7 @@ The shared field builders live in `src/lib/validations/fields.ts` and are the co
 | `optionalText(max, tooLongMessage)` | nullable free text (notes, description)| trim; blank → `null`; limit measured after trim  |
 | `optionalUrl(message?)`             | nullable links (website)               | trim; blank → `null`; **then** the URL check     |
 | `optionalChoice()`                  | nullable picker values (ids, seasons)  | trim; blank → `null` — `""` is not a choice      |
+| `optionalChoiceKeptWhenLeftOut()`   | a picker one form shows and another omits (the chart's `fabricId`) | as above, but left out stays `undefined`: the action keeps what is saved |
 | `optionalDateString(message?)`      | nullable date strings                  | `null` or something `Date.parse` accepts         |
 | `wholeNumber()`                     | a whole number from a box that can send a fraction | `.int()`; a fraction reads Zod 3's "Expected integer, received float" |
 

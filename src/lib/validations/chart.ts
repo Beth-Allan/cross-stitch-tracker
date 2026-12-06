@@ -4,6 +4,7 @@ import { PROJECT_STATUSES } from "@/lib/utils/status";
 import {
   optionalDateString,
   optionalChoice,
+  optionalChoiceKeptWhenLeftOut,
   optionalText,
   optionalUrl,
   wholeNumber,
@@ -71,7 +72,8 @@ export const chartFormSchema = z.object({
         .default("UNSTARTED"),
       storageLocationId: optionalChoice(),
       stitchingAppId: optionalChoice(),
-      fabricId: optionalChoice(),
+      // The edit screen has no fabric picker and leaves this out (keep the linked fabric).
+      fabricId: optionalChoiceKeptWhenLeftOut(),
       needsOnionSkinning: z.boolean().default(false),
       startDate: optionalDateString(),
       finishDate: optionalDateString(),

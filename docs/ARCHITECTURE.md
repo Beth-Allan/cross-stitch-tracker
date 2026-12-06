@@ -218,7 +218,7 @@ showing yesterday):
 
 1. Client → Server Action (`getPresignedUploadUrl`): Zod-parses the request, sanitizes the filename into the key, returns a presigned PUT URL (10-min expiry). For a chart file the declared type must be exactly what `resolveChartFileContentType` produces for that filename — the one rule the browser applies before uploading, so the two cannot disagree about what is accepted (item P13b)
 2. Client → R2 directly: `fetch(url, { method: "PUT", body: file })` — bytes never touch Next.js server
-3. Client → the action that owns the entity (`addChartFile`, or the chart/session form): ownership is checked, then **the stored object is verified before the key becomes durable**
+3. Client → the action that owns the entity (`addChartFile` on the chart's own page, or the create-chart or session form; the chart edit form takes no files, item F-21): ownership is checked, then **the stored object is verified before the key becomes durable**
 
 Step 1 constrains nothing about the bytes. A presigned PUT signs method, bucket, key and expiry; `content-type` is unsignable and the payload hash is `UNSIGNED_PAYLOAD`, so the size and type declared in step 1 are claims. Enforcement is therefore in step 3, against what R2 actually holds: `HeadObject`'s `ContentLength` for chart files (recorded instead of the client's number, over-cap uploads deleted), and `GetObject`'s `ContentLength` plus a bounded read plus the format `sharp` decodes for images.
 
