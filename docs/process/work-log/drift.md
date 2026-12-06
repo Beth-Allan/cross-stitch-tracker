@@ -93,6 +93,58 @@ to a reviewer needs a fresh `/review` (a gate change, and that list is itself ga
 ride on W-5b or W-5c, which are already gated). ② Leave it ungated and rely on the layer-1 review of any PR
 that touches it. **Until ruled:** nothing changes: a PR that touches the file gets the layer-1 review like any other.
 
+### 2026-12-06 · the calculator's fallback settings (14 count, 2 strands, over one) have no recorded fact — raised by A-2a; parked for `/cleanup`
+
+**What needs a ruling.** When a project has no fabric linked, or a setting is missing, the skein
+calculator works at 14 count, 2 strands, over one (`DEFAULT_CALC_PARAMS` in
+`src/components/features/supply-table/types.ts:26-31`; the same three in `thread-need.ts`,
+`thread-need-rework.ts:45`, `calculator-card.tsx`, the schema's defaults and step 3 of the
+`the_length_beth_cuts` migration). None of the three is a fact in `docs/domain/` or a question in
+`open-questions.md`. Since F-19 they are not only a starting point on screen: every recompute writes
+saved needs worked out at them, and F-19's migration rewrote 35 figures that way. Beth agreed to
+"the 14 count default" in D-49, as an answer about recomputing; 2 strands and over one were never
+put to her. The 20% waste default beside them is already Q-006.
+
+**Why it is here.** A domain constant with no source is the same stop as a contradiction (hard rule
+5). The review does not judge the three right or wrong.
+
+**Options for `/cleanup`.** A `/stitch-fact` that says them back to Beth and records them
+(recommended, and small), or a ruling that a project with no fabric has no calculated need at all.
+
+### 2026-12-06 · width × height is stored as the stitch count, and an exact count equal to it is turned "approximate" — raised by A-2a; parked for `/cleanup`
+
+**What contradicts what.** CLAUDE.md's convention is "calculated fields at query time, never
+stored", and SES-003 (F-17 ③) says width × height is the total when no count is entered. The chart
+form already does a version of that at save time: with no count entered, `createChartAndProject` and
+`updateChart` store `stitchesWide * stitchesHigh` in `stitchCount` and mark it approximate
+(`chart-actions.ts:33-38`, `:345-349`). The edit form does the reverse on load: it blanks a stored
+count that equals width × height (`use-chart-form.ts:129-133`). So a chart whose **exact** count
+happens to equal its width × height (a full-coverage design) opens with the count blank, and saving
+writes it back marked approximate.
+
+**What it means for F-17.** Charts made through the form already hold width × height as their
+count, so F-17 ③ changes figures only for charts whose stored count is really 0. How many those are
+in production was not counted.
+
+**Options for `/cleanup`.** Rule it inside F-17 (recommended: one item then owns "the total"), with
+the choice between keeping the stored copy and working it out when read; or leave the stored copy
+and fix only the exact-count case.
+
+### 2026-12-06 · three places work out "stitches per day" three different ways — raised by A-2a; parked for `/cleanup`
+
+**What contradicts what.** `completion-estimates.ts:57-61` and `:133-137` (gated) divide a project's
+session stitches by the days since its first session, **not counting today**, so three sessions of
+100 on three consecutive days ending today average 150 a day and the estimated finish comes early.
+`pace-metrics.ts:19` divides a window's stitches by its calendar days, today included.
+`project-dashboard-actions.ts:203` divides stitches completed, which may include starting stitches,
+by the number of days actually stitched. The estimate's tests pin "days since the first session", so
+the first may be intended. No fact in `docs/domain/sessions-and-progress.md` says what an average
+day is.
+
+**Options for `/cleanup`.** A `/stitch-fact` on what Beth means by her daily average, then one
+definition in one place (recommended; it would ride with F-17, which already opens the stats layer),
+or accept the three as three different questions and label each on screen.
+
 ## Also open — the question known to be coming
 
 _(This section is empty. The question that used to sit here — fabric matching for a project with
@@ -101,6 +153,24 @@ no assigned fabric — was **answered by Beth on 2026-08-17 inside P7** and is r
 on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; see Ruled below.)_
 
 ## Ruled
+
+### 2026-12-06 · D-77 · the codebase review is split in two: the review, then the three measurements — ruled as A-2 opened
+
+**What needed a ruling.** A-2's stub held two jobs that can each finish and merge alone (the size
+check, D-64): a reading review of the code that has changed since the August audit, and three tools
+run once (knip, jscpd, Stryker on the two calculators, D-58).
+
+**Surfaced to Beth** before this session: the question itself is not on record. No drift row and no
+journal line carries it, and the queue still showed one A-2 row when the session began. What is on
+record is her word in the command that opened A-2.
+
+**Her ruling, as she typed it opening the session:** "Beth already ruled the split: A-2a the review
+of what changed since August, A-2b the three measurements".
+
+**What it changed.** A-2 becomes **A-2a**, the review (run in the session that opened A-2), and
+**A-2b**, the measurements, each briefed in the build plan. A-2b adds its figures to A-2a's report,
+and one `/cleanup` triages both (the stub's own "one `/cleanup` to triage"). Both keep the stub's
+Fable lane; she did not rule on lanes. The order after them is as D-56 left it.
 
 ### 2026-12-06 · D-76 · the two prose summaries of the protected-files list are cut, in a small session of its own — ruled at the close of `/review W-6b`
 

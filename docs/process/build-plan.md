@@ -1335,7 +1335,7 @@ Beth adopted it as D-55, and at the independent review ruled **D-56** (every ite
 before any more app work), **D-57** (the review fence's shape), **D-58** (the shorter list of
 checks) and **D-59** (lanes by project default; the look-back inside `/cleanup`).
 
-**Order:** W-1 · W-7 · W-2a · W-2b · W-3 · W-4a · W-4b · W-4c (split from W-4a, D-63) · W-5a · W-5b · W-5c (split from W-5, D-66) · W-6a · W-6c (found at W-6a's review) · W-6b (split from W-6, D-73) · W-8 (found at W-6b's review, D-76) · A-2. W-7 keeps the number the
+**Order:** W-1 · W-7 · W-2a · W-2b · W-3 · W-4a · W-4b · W-4c (split from W-4a, D-63) · W-5a · W-5b · W-5c (split from W-5, D-66) · W-6a · W-6c (found at W-6a's review) · W-6b (split from W-6, D-73) · W-8 (found at W-6b's review, D-76) · A-2a · A-2b (split from A-2, D-77). W-7 keeps the number the
 review gave it and runs second, because it is the only item where a mistake loses Beth's data.
 
 **Three rules for every item in this stage:**
@@ -1959,19 +1959,87 @@ half takes its own `/review`.
   door still loads for a fresh session; the next `/review` opening is that proof, and the PR says
   so.
 
-### A-2 The codebase review — **stub; Lane: Fable; read-only; findings triaged at `/cleanup`**
+### A-2 The codebase review — **split into A-2a and A-2b (D-77)**
 
-- **Objective:** the review of the app's code that Beth asked to follow the workflow review. A-1
-  audited everything in August and Stage P burned its findings down, so this is A-1's method
-  applied to what has changed since, plus three measurements run once (D-58): **knip** (unused
-  code and packages), **jscpd** (duplication), and **Stryker** on the skein and fabric
-  calculators (whether the tests would catch a wrong number).
-- **Traps to carry into the full brief:** ① Read A-1's brief and report first and reuse its shape:
-  parallel read-only sweeps, findings into the ledger, one `/cleanup` to triage. ② The three tools
-  are run with `npx` or in a scratch folder and are not added to `package.json`; a tool becomes a
-  standing check only where its finding keeps returning, and that is a gate change for Beth. ③
-  Security headers and anything else the workflow review parked as "app work" are in scope. ④
-  The calculators are review-gated: Stryker reads them and changes nothing.
+The review of the app's code that Beth asked to follow the workflow review. A-1 audited everything
+in August and Stage P burned its findings down, so this is A-1's method applied to what has changed
+since, plus three measurements run once (D-58). Beth split it in two as it opened (D-77): the
+review is A-2a, the measurements are A-2b, and one `/cleanup` triages both.
+
+### A-2a The review of what changed since August — **Lane: Fable; read-only**
+
+- **Objective:** A-1's method applied to the code that has changed since A-1 merged (`5484ea5d`,
+  2026-08-17): 102 merges, about 12,000 added lines of app code in 211 files and 18,800 of tests in 157. The dimensions are A-1's, less the two A-2b measures by tool: silent failures · query
+  patterns and scale · cache coherence across `unstable_cache` and `revalidateTag("stats")` ·
+  **test honesty** · a `docs/process/security-checklist.md` sweep of the changed surface, the
+  upload and storage paths and the login among them · the schema, the migrations and the catalogue
+  loader · **domain constants** (every figure in changed calculation code traces to
+  `docs/domain/`) · behaviour bugs in the changed screens. **Duplication and dead code are A-2b's**:
+  a sweep notes what it trips over and does not hunt for them.
+- **Also in scope** (the workflow review parked these as app work): the security headers, read both
+  in the code and from the live site's own responses, which A-1 could not check.
+- **Out of scope, and said so in the report:** the process machinery Stage W built and reviewed in
+  December (`.claude/`, `scripts/`, `e2e/`, `.github/`), each piece of which went through its own
+  fresh `/review` days ago; and how any screen looks, which is the design track's (D-07).
+- **Output is findings, never fixes.** A report at `docs/process/state-of-the-code-<date>.md` in
+  A-1's shape (a summary for Beth, the mechanical runs, proposed items, report-only notes, what was
+  found sound, what was not examined), plus maintenance-ledger rows.
+- **Specs:** A-1's brief (`docs/process/build-plan-finished.md`) and its report
+  (`docs/process/state-of-the-code-2026-08-17.md`, whose §6 is what was sound in August and §7 what
+  it never examined) · `docs/process/security-checklist.md` · `docs/process/maintenance-ledger.md`
+  (cite rows, do not re-find them) · `.claude/rules/testing-requirements.md` (what test honesty
+  means here, D-65 included) · `docs/domain/` · the codebase docs in `docs/`.
+- **Traps:** ① **Parallel read-only sweeps**, one per dimension, synthesis in the main session
+  (protocol §9). ② **A sweep's finding is a claim until the main session has read the code it
+  cites**: every proposed item is checked at its file and line before it lands, and the report says
+  which were checked and which were dropped. ③ **Do not re-litigate what is queued**: F-8 to F-18,
+  P9b, P9c, M-3 and the C items already carry known work; cite the brief or the ledger row. ④
+  **A sound-in-August claim is re-verified only where the code under it changed**; an action added
+  since August gets the login-and-ownership check A-1 gave every action. ⑤ One home per finding:
+  ledger row, or report section, or proposed item. ⑥ **No domain fact is judged right or wrong by
+  the review**: a constant with no source in `docs/domain/` is a finding for `/stitch-fact`, not a
+  correction. ⑦ Reading the live site's headers is one plain request to the login page, with no
+  sign-in.
+- **Done-when:** the report is written at `docs/process/state-of-the-code-<date>.md` and says how
+  many proposed items were checked at source · ledger rows landed · the proposed-items list is ready
+  for `/cleanup` · **zero application-code changes in the diff**, and no change to `package.json` ·
+  the work log is updated, and the Up-next queue names A-2b and then the `/cleanup` that triages
+  both.
+
+### A-2b The three measurements — **Lane: Fable; read-only**
+
+- **Objective:** three tools run once (D-58), each answering a question a reading review answers
+  badly: **knip** (which code and which packages nothing uses), **jscpd** (how much code is a copy
+  of other code, and where), and **Stryker** on the skein and fabric calculators (it changes the
+  maths on purpose, one small change at a time, and counts how many changes no test notices).
+- **Output:** a "Measurements" section added to A-2a's report, so one `/cleanup` reads one
+  document: for each tool its version, the exact command and settings, the figures, and the
+  findings a person has read and judged, with false alarms named as such. Ledger rows for the warts.
+  **A recommendation per tool on whether it earns a standing place**, which is a gate change and
+  Beth's to rule (D-58: only where a finding keeps returning).
+- **Specs:** A-2a's report · `docs/process/workflow-review-2026-12.md` (why these three, and why
+  once) · D-58 · each tool's own current documentation, read before the run (hard rule 8).
+- **Traps:** ① **Nothing is added to `package.json` or the lockfile.** Each tool runs through `npx`
+  or from a scratch folder outside the repo. ② **Stryker runs on a scratch copy of the repo**, a
+  separate worktree or a copy, never the working folder: it writes its own temporary folders and
+  reports, and it needs its Vitest runner installed beside Vitest 3.2.7, which the repo does not
+  have. Check the runner supports this Vitest and Node 26 before starting; if it does not, say so
+  and stop rather than change versions. The test processes need `--no-experimental-webstorage`
+  (`docs/process/work-log/notes.md`, the Node 26 note). ③ **The calculators are review-gated:
+  Stryker reads them and changes nothing that is kept.** ④ **knip's first answer in a Next.js app
+  is wrong in known ways**: pages, layouts, route handlers, `proxy.ts`, config files and Prisma's
+  generated client are used by the framework, not by an import. Configure its entry points before
+  believing a "not used" line, and check each one it still reports by a search. ⑤ **A surviving
+  change in Stryker is not always a missing test**: some changes leave the answer the same. Each
+  survivor is read and sorted: a test that should exist, or a change that cannot matter. ⑥ jscpd
+  counts test files and generated files unless told not to; report app code and tests apart. ⑦
+  A-2a's sweeps noted duplication and dead code they tripped over: its report lists them, and this
+  item confirms or corrects each by measurement.
+- **Done-when:** the three runs are in the report with their commands and figures · the calculators'
+  score is stated with every surviving change sorted · each tool has its recommendation · ledger
+  rows landed · **zero application-code changes, and `package.json` and the lockfile untouched** ·
+  the work log is updated and the Up-next queue names the `/cleanup` that triages A-2a and A-2b
+  together.
 
 ---
 

@@ -60,21 +60,24 @@ Redis or equivalent, and that is a real decision, not a tidy-up.
 ## Content-Security-Policy — permissive, knowingly
 
 `next.config.ts` sets `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`,
-`Referrer-Policy: strict-origin-when-cross-origin`, and a CSP. **The CSP is not a hardened one and
-should not be cited as if it were.** It ships:
+`Referrer-Policy: strict-origin-when-cross-origin`, and a CSP built by
+`src/lib/security-headers.ts`. `Strict-Transport-Security` comes from Vercel, not from the app.
+**The CSP is not a hardened one and should not be cited as if it were.** It ships:
 
-- `script-src 'self' 'unsafe-inline' 'unsafe-eval'` — `unsafe-eval` is there for Next.js dev-mode
-  hot reload and is **not currently stripped in production**
-- `style-src 'self' 'unsafe-inline'`
+- `script-src 'self' 'unsafe-inline'` — `'unsafe-eval'` is added in development only, for Next.js
+  hot reload, and is stripped in production (P11, August 2026; seen absent on the live site
+  2026-12-06)
+- `style-src 'self' 'unsafe-inline'` — permanent: `next/font` emits inline styles
 - `img-src` and `connect-src` allowing `https://*.r2.cloudflarestorage.com`, plus `data:` and
   `blob:` for images
+- `frame-ancestors 'none'`, `base-uri 'self'`, `form-action 'self'`, `object-src 'none'`
 
-The file carries its own TODO to move to nonces and drop `unsafe-eval` in production. Until that
-lands, the CSP restricts origins but does not meaningfully constrain injected script. Anyone
-adding a header or relaxing a directive should know they are editing a policy that is already at
-its loosest defensible setting. **Whether it stays this way is a live question, not a settled
-property** — `maintenance-ledger.md` carries it as an open row for the A-1 audit's
-security-checklist sweep.
+While `'unsafe-inline'` stays on `script-src`, the CSP restricts origins but does not meaningfully
+constrain injected script. The real fix is a nonce, which Next 16 can only emit from a per-request
+CSP in the proxy, and that forces every statically generated route to render dynamically. **That
+trade was assessed and deferred at the 2026-08-17 `/cleanup`** (`docs/process/work-log/backlog.md`,
+"Nonce-based CSP"); it is Beth's to reopen. Anyone adding a header or relaxing a directive should
+know neither file is review-gated (maintenance ledger, 2026-12-06).
 
 ## No pagination anywhere in the browse path
 
