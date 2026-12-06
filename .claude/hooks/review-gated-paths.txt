@@ -90,6 +90,12 @@
 # scripts above.
 ^scripts/check-test-removals\.ts$
 ^src/lib/utils/test-removals(\.test)?\.ts$
+# The click-through test (item W-6b; Beth's ruling D-75, 2026-12-06): its
+# workflow holds the test password, and these files decide where the password may
+# go and keep page text out of the public Actions log. Gated like the workflow
+# that runs them, so a debugging change cannot loosen either on layer 1 alone.
+^e2e/
+^playwright\.config\.ts$
 
 # RULED by Beth (2026-08-17, /cleanup; drift.md Ruled): the revalidateTag("stats")
 # caller files (chart-actions.ts, supply-actions.ts, session-actions.ts) are NOT

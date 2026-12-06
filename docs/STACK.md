@@ -64,6 +64,7 @@ into every session.
 - @testing-library/user-event 14.6.13 - User interaction simulation
 - @testing-library/jest-dom 6.9.1 - DOM matchers
 - @vitest/coverage-v8 3.2.7 - Coverage via V8
+- @playwright/test 1.65.1 - The click-through test in WebKit against a deployed preview (`playwright.config.ts`, `e2e/`); its browser is downloaded in CI only (item W-6b)
 - Setup file: `src/__tests__/setup.ts`. Test discovery: `src/**/*.test.ts(x)`, colocated with
   source. Coverage excludes `src/__tests__/**`, `src/generated/**`, test files, and
   `src/app/manifest.ts`

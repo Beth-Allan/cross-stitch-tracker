@@ -102,6 +102,25 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-06 · D-75 · the click-through test's own files are review-gated — ruled at W-6b's layer-1 review
+
+**What needed a ruling.** W-6b's workflow is review-gated (`.github/workflows/`), but the step that
+holds `PREVIEW_TEST_PASSWORD` runs `npx playwright test`, which loads `playwright.config.ts`,
+`e2e/target.ts` and `e2e/plain-reporter.ts`. Those decide which address may receive the password
+(the second lock of three) and keep page text, Beth's chart names among it, out of the public
+Actions log: no trace, screenshot or video, and a reporter that prints step titles only. None was
+gated, so an ordinary PR merged on layer 1 could loosen them, switching the reporter to Playwright's
+own `list` while debugging, say. Found by the checklist pass of PR #192's layer-1 review. Adding paths
+to the gated list is a gate change (hard rule 6).
+
+**Surfaced to Beth** as: protect them, `e2e/` and `playwright.config.ts` joining the review-gated
+list (recommended; the same reasoning as D-62 and D-70), or leave them ordinary files.
+
+**Her ruling: "Yes, protect them (Recommended)".**
+
+**What it changed.** `^e2e/` and `^playwright\.config\.ts$` join `.claude/hooks/review-gated-paths.txt`
+in W-6b's own PR, which is review-gated already.
+
 ### 2026-12-05 · D-74 · previews get their own cookie key, and the five previews that held both are deleted — ruled as W-6c opened
 
 **What contradicted what.** D-72 rests on "the credential opens a preview, never the live site",

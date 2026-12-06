@@ -214,7 +214,7 @@ comments give each family's reason and ruling (schema and migrations with the de
 applies them, the catalogue loader, auth and rate limiting, the calculators, the stats cache
 layer, the R2 storage family, and since D-57 the fence's own files: `.claude/hooks/`,
 `.claude/settings.json`, `.github/workflows/`, `.husky/`, since D-70 the two scripts that
-decide the notes-only fast path, and since D-71 the test-removal check's script, logic and test). It is not restated here, because two of
+decide the notes-only fast path, since D-71 the test-removal check's script, logic and test, and since D-75 the click-through test's own files). It is not restated here, because two of
 its four copies had already fallen behind. Changing it is a gate-config change (drift, Beth's
 ruling on the record). One link is gated by convention rather than path: the `build:deploy` line
 of `package.json` (D-38), reviewed as if gated whenever a diff touches it.
