@@ -1,7 +1,8 @@
 /**
  * Applies pending migrations as the last step of a Vercel build (`npm run build:deploy`, named by
  * `vercel.json`). Each Vercel environment migrates the database its own variables name — Preview
- * its Neon branch, Production the main branch — and the first line printed says which.
+ * the Neon `preview` branch, Production the `production` branch — and the first line printed says
+ * which. Only a Production build may reach production's endpoint (`readDeployTarget`).
  *
  * The URL checked here is the one every Prisma command below uses: `prisma.config.ts`'s datasource,
  * imported rather than re-read from the environment, so the check and the migration cannot
@@ -57,7 +58,7 @@ async function readState(directUrl: string): Promise<DatabaseState> {
 
 async function main(): Promise<number> {
   const directUrl = prismaConfig.datasource?.url;
-  const result = readDeployTarget(directUrl, process.env.DATABASE_URL);
+  const result = readDeployTarget(directUrl, process.env.DATABASE_URL, process.env.VERCEL_ENV);
   if (!result.ok) {
     log(result.message);
     return 1;
@@ -65,7 +66,7 @@ async function main(): Promise<number> {
 
   const { host, database } = result.target;
   log(
-    `Vercel environment "${process.env.VERCEL_ENV ?? "none"}" → database "${database}" at ${host}`,
+    `Vercel environment "${process.env.VERCEL_ENV ?? "unset"}" → database "${database}" at ${host}`,
   );
 
   const folder = readdirSync(join(process.cwd(), "prisma/migrations"), { withFileTypes: true })
