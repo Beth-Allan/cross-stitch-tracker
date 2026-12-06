@@ -48,11 +48,11 @@ The queue is **Beth's to reorder anytime** — say the word in any session, or a
 `/progress` reads this queue and never changes it. Model lanes are not a column: **Opus is the
 default**, and a row says otherwise only when it is otherwise (protocol §1).
 
-1. `/work-item M-5b` — **Node 22 → 26, one version everywhere** (created by M-5, Beth's ruling 2026-12-06) — Node 22 stops getting fixes on 2027-04-30, and our "22 or newer" setting lets Vercel build the live site on 26 while the checks test 22. Names 26 exactly in the four places that choose it. Gated (the workflow files) — preview, then stops at `built, awaiting review`
+1. `/work-item M-5b` — **Node 22 → 26, one version everywhere** (created by M-5, Beth's ruling 2026-12-06) — Node 22 stops getting fixes on 2027-04-30, and our "22 or newer" setting lets Vercel build the live site on 26 while the checks test 22. Names 26 exactly in the five places that choose it. Gated (the workflow files) — preview, then stops at `built, awaiting review`
 2. `/review M-5b` — the fresh review that merges M-5b — **Lane: Fable**
 3. `/work-item A-2` — **The codebase review** — what has changed in the app's code since the August audit, plus three one-off measurements (unused code, duplicated code, a deep test of the calculators). Read-only; findings go to `/cleanup`. Brief is a stub. **Lane: Fable**
 4. `/broken` — **Two charts with no file** — found at W-7's restore drill (2026-12-04): Cat In Alps and Censored Eggplant are the only 2 of 171 charts with no chart file, and Beth says "all three should have files associated with them". Live data, not the backup: the restored snapshot and production agree. Check whether the objects still sit in R2 and how the rows came to be missing. Placed after A-2 by W-7 (D-56: machinery first); Beth's to move
-5. `/work-item M-6` — **Dependency maintenance, January** — **due 2027-01-06**; the monthly security check and the list of majors behind. **Move it up when the date nears**: date-driven rows sink
+5. `/work-item M-6` — **Dependency maintenance, January** — **due 2027-01-24**; the monthly security check and the list of majors behind. **Move it up when the date nears**: date-driven rows sink
 6. `/work-item C-1a` — **The line in the label and the natural sort** (split from C-1, D-53) — a Kreinik colour says which line it is in ("Kreinik · Very Fine #4 Braid · 002 Gold") wherever a thread is named; codes like 002HL sort among the numbers; two outdated hint texts go. Ungated; preview before merge
 7. `/work-item C-1m` — **The discontinued mark** (D-51) — the word "Discontinued" and the suggested substitute beside a colour's name wherever a thread is named, and a tick box and note on the thread form so Beth can mark any thread herself. Threads only. Preview before merge
 8. `/work-item C-1b` — **The Kreinik catalogue** (D-42) — for Blending Filament, Very Fine #4 Braid and Fine #8 Braid (D-43), exactly the colours Kreinik's chart marks for each size, with the line in the label; its discontinued colours load marked, in the lines an archived chart gives and otherwise once each under "Size not listed" (32), because Kreinik gives them no size (D-51). Data and a preview; opens by asking Beth to reset the preview copy of her data; merges on her word
@@ -88,7 +88,7 @@ default**, and a row says otherwise only when it is otherwise (protocol §1).
 Gated items each add a `/review` row when they finish — the builder stops at `built, awaiting
 review` and the review session merges.
 
-**Standing recurrences** (detail in `docs/process/work-log/notes.md`, "Stage M — the two standing recurrences"): **dependency maintenance**, about monthly, in its own session, each run briefing the next as `M-<n>` — last M-5 (2026-12-06), next M-6, due 2027-01-06. **The restore drill**, quarterly — next M-D1, due 2027-03-04; a date-driven row sinks, so from February 2027 every `/cleanup` and `/progress` names M-D1's date and moves the row up within a month of it.
+**Standing recurrences** (detail in `docs/process/work-log/notes.md`, "Stage M — the two standing recurrences"): **dependency maintenance**, about monthly, in its own session, each run briefing the next as `M-<n>` — last M-5 (2026-12-06), next M-6, due 2027-01-24. **The restore drill**, quarterly — next M-D1, due 2027-03-04; a date-driven row sinks, so from February 2027 every `/cleanup` and `/progress` names M-D1's date and moves the row up within a month of it.
 
 ---
 
@@ -129,7 +129,7 @@ Briefs live in `docs/process/build-plan.md`. Finished lines leave after 30 days 
   - **M-4b** the November minor-and-patch updates · reviewed · 2026-12-05 · Opus 5.5 · PR #186
   - **M-5** dependency maintenance, December 2026 · built · 2026-12-06 · Opus 5.5 · PR #196
   - **M-5b** Node 22 → 26, one version everywhere · queued · gated
-  - **M-6** dependency maintenance, January 2027 · queued · due 2027-01-06
+  - **M-6** dependency maintenance, January 2027 · queued · due 2027-01-24
   - **M-D1** restore drill, March 2027 · queued
 - **Stage W — the workflow overhaul of December 2026** (D-55 to D-59; runs before any more app work, D-56)
   - **W-1** quick wins · built · 2026-12-04 · Opus 5.5 · PR #165

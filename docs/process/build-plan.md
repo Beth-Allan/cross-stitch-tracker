@@ -1233,9 +1233,11 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
 
 ### M-5b Node 22 → 26, one version everywhere (created by M-5, Beth's ruling 2026-12-06) — **gated: `.github/workflows/` is review-gated, so it stops at `built, awaiting review`**
 
-- **Objective:** name one Node major, exactly, everywhere the project chooses one: `engines.node`
-  in `package.json`, `.nvmrc`, `node-version` in both workflows (`ci.yml`, `click-through.yml`), and
-  `@types/node` at the matching major. **The target is Node 26.** Two reasons, both read at M-5
+- **Objective:** name one Node major, exactly, in the five places the project chooses one:
+  `engines.node` in `package.json`, `.nvmrc`, `node-version` in `ci.yml` and in
+  `click-through.yml`, and `@types/node` at the matching major. The lockfile's root `engines`
+  (`package-lock.json`, `packages[""]`) mirrors the first and follows it through `npm install`,
+  never a hand edit. **The target is Node 26.** Two reasons, both read at M-5
   (2026-12-06). ① **Node 22 stops getting fixes on 2027-04-30.** Node 26 has been the active
   long-term version since 2026-10-28 and is maintained to 2029-04-30 (Node's own schedule,
   `github.com/nodejs/Release`, `schedule.json`). ② **`"node": ">=22"` lets Vercel choose.** Its
@@ -1244,32 +1246,31 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   may already run 26 while CI and pre-push test 22. Beth's words, on an option reading "Small, and
   it closes the gap between what's tested and what's live": "Next, before A-2 (Recommended)".
 - **Cited specs:** the two pages above, read again, never memory (hard rule 8) · `docs/STACK.md`
-  (its Node line and `@types/node`) · `docs/INTEGRATIONS.md` (the CI paragraph names Node 22) ·
+  (both Node lines, the stack list's and Platform Requirements' "Node.js 22+", and `@types/node`) · `docs/INTEGRATIONS.md` (the CI paragraph names Node 22) ·
   `.claude/rules/quality-gates.md` · the ledger row this item owns (2026-12-06, `package.json`
   `engines`).
-- **Traps:** ① **Write `"26.x"`, not another open range.** Check that the form appears in Vercel's
-  table as one major's latest, then read the preview's build log for the Node version it actually
+- **Traps:** ① **`engines` gets `"26.x"`, not another open range.** Check that the form appears in
+  Vercel's table as one major's latest, then read the preview's build log for the Node version it actually
   used. ② **Every dependency must accept 26.** At M-5: `next` ≥20.9, `prisma` and `@prisma/client`
-  `^20.19 || ^22.12 || >=24`, `sharp` ≥20.9, `vitest` ≥22, `@playwright/test` ≥20. Read them again
+  `^20.19 || ^22.12 || >=24`, `sharp` ≥20.9, `vitest` `^18 || ^20 || >=22`, `@playwright/test` ≥20. Read them again
   on the branch, and watch the packages with native parts (`sharp`; `@prisma/dev`, whose embedded
   Postgres `check:migrations` starts): the gate on Node 26 is their proof. ③ **`@types/node` 26 may
   raise type errors.** Fix the code; never loosen a type to get green. ④ **This machine must run
   26 too**, or pre-push tests one version and CI another. At M-5 it ran Node 24.22.3 from Homebrew
-  while `.nvmrc` said 22. Claude installs and switches it, never Beth. ⑤ **The merge may change the
+  while `.nvmrc` said 22. Claude installs and switches it, never Beth, **for this project only**
+  (a version manager that reads `.nvmrc`). Another project shares this machine, so a global
+  Homebrew swap would move its Node too: if only a global swap is possible, ask Beth first. ⑤ **The merge may change the
   live site's runtime** (from 22, if Vercel was not already on 26). So the preview's click-through
   must be green, and Beth's preview check is login, a cover upload and the stats page. ⑥ Only the
   version moves. A new Node feature the code could now use is backlog, not this diff.
-- **Done-when:** `engines`, `.nvmrc`, both workflows and `@types/node` all name 26, and a search for
-  `22` in those four places finds nothing left over · `npm run gate` green locally on Node 26, and
+- **Done-when:** the version fields in all five places name 26 (`engines` `26.x`, `.nvmrc`, both
+  workflows' `node-version`, `@types/node` 26.x.y), and the lockfile's root `engines` says `26.x` · `npm run gate` green locally on Node 26, and
   CI green on 26 · the preview's build log says Node 26 and its click-through is green · Beth has
   checked the preview · `docs/STACK.md` and `docs/INTEGRATIONS.md` current · the ledger row closed ·
   status `built, awaiting review`; `/review M-5b` merges.
 
-### M-6 Dependency maintenance — January 2027 (due 2027-01-06)
+### M-6 Dependency maintenance — January 2027 (due 2027-01-24)
 
-- **Due a month after M-5 ran (2026-12-06), not after its due date,** so the gap between runs stays
-  a month. Dependabot's monthly batch lands near the start of each month and waits a week (W-5a),
-  so it should be open by then.
 - **Objective, cited specs, traps, done-when:** M-1's, unchanged, for the month since M-5
   (2026-12-06). Plus: re-check every open dependency row in the maintenance ledger, including the
   lint hold-back and its removal condition. M-5 found it still needed: `eslint-config-next` 16.5.0
@@ -1279,8 +1280,8 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   M-3 or M-5b has not landed yet, its advisories and versions are already explained: say so, and
   do not redo them here.
 - **Carried again (M-4b, then M-5):** whether Dependabot holds an ignore on zod 4.x, the major main
-  runs on. No npm Dependabot PR was open at M-5 to ask on. Ask `@dependabot show zod ignore
-conditions` on the first one, and lift any 4.x ignore with `@dependabot unignore zod`.
+  runs on. No npm Dependabot PR was open at M-5 to ask on. Ask
+  `@dependabot show zod ignore conditions` on the first one, and lift any 4.x ignore with `@dependabot unignore zod`.
 - **`effect` ≤ 3.22.0 (GHSA-7589-6fvf-x4pw), unchanged at M-5:** no `prisma` 7.x after 7.10.1 (7.11
   exists only as dev builds), and 7.10.1's `@prisma/config` still pins `effect` 3.20.0. **Prisma 8 is
   still a release candidate**, though npm's `latest` tag now points at `8.0.0-rc.40`. Its CLI no
@@ -1289,15 +1290,16 @@ conditions` on the first one, and lift any 4.x ignore with `@dependabot unignore
 - **Every major the project is behind on, listed** (Beth's question at M-4). M-5's list, to re-check:
   `@types/node` 26 (M-5b) · `vitest` and `@vitest/coverage-v8` 5 (M-3) · `@testing-library/jest-dom`
   8 (needs `vitest` 5) · `@vitejs/plugin-react` 6 (needs `vite` 8, which `vitest` 3 cannot take and
-  4.1.12 can: follows M-3) · `jsdom` 31 (a test tool: goes with M-3) · `eslint` 10
+  4.1.12 can: follows M-3) · `jsdom` 31 (a test tool: goes with M-3) · **the majors in between are
+  not yet checked**: `@vitejs/plugin-react` 5 accepts `vite` 4 to 8, so it may be possible now, and
+  `jsdom` 30 was not looked at; check both · `eslint` 10
   (`eslint-plugin-import` 2.32.0 still stops at eslint 9) · TypeScript 7 (`typescript-eslint` stops
   below 6.1) · `prisma` 8 (release candidate) · **possible now, no gain, left by Beth's word at M-5**
   ("Leave them for now (Recommended)"): `dotenv` 18, TypeScript 6, `lint-staged` 17 · **`nanoid` 6**
   (it drops Node 18 and 20 only) is in the same position but was missed from M-5's question, so it
   was left the same way and named to Beth at the close · nothing newer exists for `next` (16.5.0 is a minor), `react`,
   `next-auth` (5 is still beta.32) or `@base-ui/react` · `eslint-config-next` (the hold-back).
-- **Closing step:** write M-7's brief here, the same shape and due a month after this run, and queue
-  it, so the recurrence always has its next run briefed and queued.
+- **Closing step:** write M-7's brief here, the same shape and due a month on, and queue it, so the recurrence always has its next run briefed and queued.
 
 ### M-D1 Restore drill — March 2027 (due 2027-03-04) — **ungated; notes only; merges on green after layer 1**
 
