@@ -749,12 +749,16 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   `_form` alert is hidden while the supplies view shows. And A2-1's two sweep findings, **verified
   before anything is built**: a working copy removed while another is uploading comes back
   (`chart-file-upload.tsx:142-201`), and a failed upload cannot be dismissed.
-- **Cited specs:** drift D-84 · A2-1 · the three rows · `.claude/rules/testing-requirements.md`.
+- **Also carries (D-94):** ledger row 2026-12-06 (save during an upload): on the create screen, Save
+  is not held while a working copy is still uploading, so the chart is created without it. Save waits
+  for every upload to end (held or refused in words, never silently dropped), in the submit logic
+  (`submitForm` and the form's `handleSubmit`), not only on `StickySaveBar`'s button.
+- **Cited specs:** drift D-84 · D-94 · A2-1 · the four rows · `.claude/rules/testing-requirements.md`.
 - **Traps:** ① **The edit save is effectively untested** (A2-1): its tests come first, before the box
   moves: the chart id sent, the redirect to the chart's own page, the failure message shown. Every
-  existing `mockPush` assertion is the create path's `"/charts"`. ② **Popped if already done:** if
-  the `/broken` session for the two charts with no file finds the edit screen was the cause and its
-  fix is this one, F-21 is popped as done there (D-84); read its PR first. ③ The 11-01 row's fix:
+  existing `mockPush` assertion is the create path's `"/charts"`. ② **Not popped:** the `/broken`
+  session for the two charts with no file could not tell which fault lost them and built nothing, so
+  F-21 stands, one clause larger (D-94). ③ The 11-01 row's fix:
   leave `fabricId` out of the edit payload so a left-out fabric keeps what the project holds, and
   refuse a fabric on another project as `assignFabricToProject` does; `updateChart` keeps its
   `revalidateTag("stats")` test. ④ A sweep finding that does not reproduce is said so in the PR, not
@@ -764,8 +768,8 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
 - **Done-when:** test-first: the edit screen shows no upload box and the create screen still does · an
   edit save sends the chart id, lands on the chart's page, and shows a failure in words · an upload
   refusal shows the server's reason · a stale edit form neither unlinks nor moves a fabric · the
-  `_form` alert shows from either view · each verified sweep finding fixed with its test · the three
-  rows Resolved · gate green; Beth has seen the preview (edit a chart: no box; add a file from the
+  `_form` alert shows from either view · a create save cannot go while a file is uploading (D-94) ·
+  each verified sweep finding fixed with its test · the four rows Resolved · gate green; Beth has seen the preview (edit a chart: no box; add a file from the
   chart's page); merges on her word.
 
 ### F-22 The supply quick-add — **created by Beth's ruling D-87 (2026-12-06 `/cleanup`); ungated; UI-touching; preview before merge**
