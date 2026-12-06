@@ -19,10 +19,12 @@ cross-stitch-tracker/
 │   └── settings.local.json    # Machine-local overrides
 ├── .github/
 │   ├── workflows/ci.yml       # The required check on main
+│   ├── workflows/click-through.yml # After each preview deploys: the click-through test — a report, not required
 │   └── dependabot.yml
 ├── .husky/                    # pre-commit (lint-staged), pre-push (npm run gate, or gate:notes)
 ├── .impeccable/               # design.json sidecar + critique/ — design tool, not authority
 ├── docs/                      # Live docs — this directory, detailed below
+├── e2e/                       # The click-through test (Playwright, WebKit) — review-gated (D-75); never run by the gate
 ├── prisma/
 │   ├── schema.prisma          # Database schema (source of truth)
 │   ├── seed.ts                # Fresh-database seed — brands no migration creates, then the loader
@@ -53,6 +55,7 @@ cross-stitch-tracker/
 ├── postcss.config.mjs         # Tailwind v4 entry — there is no tailwind.config.ts
 ├── components.json            # shadcn CLI config
 ├── vitest.config.ts           # Vitest test config
+├── playwright.config.ts       # The click-through test's config — review-gated (D-75); nothing kept, no artifacts
 ├── eslint.config.mjs          # ESLint 9 flat config
 ├── prettier.config.mjs        # Prettier config
 ├── tsconfig.json              # TypeScript strict config
