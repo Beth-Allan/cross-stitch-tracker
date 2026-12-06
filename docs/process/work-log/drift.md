@@ -30,120 +30,7 @@ words where possible. Rows are never deleted.
 
 ## Open — awaiting Beth's ruling
 
-### 2026-12-04 · the `preview` key very likely opens production too — D-37's premise — found during W-7
-
-**What contradicts what.** D-37 gave sessions "the preview copy's database key, never
-production's", and `docs/INTEGRATIONS.md` (Migrations, Backups and restore) and D-16 rest on that.
-Neon's branches page: "When creating a new branch, the branch will have the same Postgres roles
-and passwords as the parent branch", except for branches of a protected branch, which get new
-passwords. `preview` was created from `production`, and Beth's reset box reads "All databases and
-roles on `preview` will be replaced with the latest data from `production`". At W-7's drill the
-`preview` key, pointed at a branch restored from production's snapshot, connected and read it. So
-the role and password in `.env.preview-db.local` are almost certainly production's; only the
-endpoint differs, and endpoint names are not secret (production's is half-written in
-`docs/INTEGRATIONS.md`). **Not tested against production**, because trying would itself break
-D-37. Nothing has used it there.
-
-**Surfaced to Beth** in-session, 2026-12-04, as a finding to decide later; parked for `/cleanup`.
-**Options to bring:** ① mark `production` a protected branch in Neon, so its child branches get
-their own passwords. Check first that Launch offers it and what a reset does to the role, then
-reset `preview` and give the new key to `.env.preview-db.local` and Vercel's Preview variables ·
-② give the app its own role on production, used only in Vercel's Production variables, with
-`preview` keeping a role production does not use. Check what a reset copies · ③ accept it: the key
-lives on Beth's machine **and in Vercel's Preview variables**, which every pull request's preview build
-and runtime can read, Dependabot's included, with their third-party install scripts; Claude's
-`.env` reads are refused (W-1). **Why it should not wait long:** if the password is production's,
-code in any PR branch can reach the live database, not only this laptop. **Until ruled:** no
-session points the key at production's endpoint. A drill script must refuse it, and write and
-show that refusal each time (`docs/INTEGRATIONS.md`, the restore drill, step 4).
-
-### 2026-11-01 · the COUNT box on a project's Supplies tab moves the figures but saves nothing — raised by `/broken fabric link keeps old figures`; parked for `/cleanup`
-
-**What needs a ruling.** The Skein Calculator card has a COUNT box beside Strands, Over and Waste.
-On a project's Supplies tab those three save to the project. COUNT does not: a project has nowhere to
-keep a count, because its count is the linked fabric's, or 14 with none. Typing in the box still
-reworks every calculated line at the typed number and saves those figures (the effect in
-`supply-table.tsx`), and the box returns to the fabric's count or 14 on a reload. So it leaves
-figures that disagree with the stored settings, the state D-49 ruled the stored setting wins over,
-and the next fabric or setting change now moves them back. The creation flow has the same box. It may
-be how Nara Forest with Deer's 17 figures came to look worked out for 18-count (D-49), which is not
-proved. Found reading the code for this fix, not reported by Beth.
-
-**The question.** ① Save the box as the project's own count, used until a fabric is linked (a new
-database field, so gated). ② Make it a display of the count in use, changed by choosing a fabric.
-③ Keep it as a try-out that shows what the figures would be and saves none. **What decides it:**
-whether Beth ever settles a project's count before she has chosen the piece of fabric. If she does,
-① is the one that matches her practice; if not, ②.
-
-**Until ruled:** the box behaves as it does today, and the effect stays for it and for the creation
-flow. Once ruled, a saved project may not need the effect at all, which would end the second round of
-writes it adds on the Supplies tab beside the server's rework (harmless: both reach the same figure).
-
-### 2026-12-04 · the layer-1 reviewer's own file is not on the review-gated list — raised by W-4a's layer-1 review; parked for `/cleanup`
-
-**What needs a ruling.** W-4a made layer 1's second pass a file,
-`.claude/agents/checklist-reviewer.md`, which fixes that pass's model (Opus 5.5), effort and tools.
-D-57 put the fence's own files on the review-gated list so a routine PR could not weaken them. This
-file now does the same kind of job and is not on the list, so a later ungated PR could give the
-reviewer a weaker model or other tools on its builder's word alone. Found by the reviewer itself,
-reading PR #170.
-
-**The question.** ① Add `.claude/agents/` to `.claude/hooks/review-gated-paths.txt`, so any change
-to a reviewer needs a fresh `/review` (a gate change, and that list is itself gated, so it would
-ride on W-5b or W-5c, which are already gated). ② Leave it ungated and rely on the layer-1 review of any PR
-that touches it. **Until ruled:** nothing changes: a PR that touches the file gets the layer-1 review like any other.
-
-### 2026-12-06 · the calculator's fallback settings (14 count, 2 strands, over one) have no recorded fact — raised by A-2a; parked for `/cleanup`
-
-**What needs a ruling.** When a project has no fabric linked, or a setting is missing, the skein
-calculator works at 14 count, 2 strands, over one (`DEFAULT_CALC_PARAMS` in
-`src/components/features/supply-table/types.ts:26-31`; the same three in `thread-need.ts`,
-`thread-need-rework.ts:45`, `calculator-card.tsx`, the schema's defaults and step 3 of the
-`the_length_beth_cuts` migration). None of the three is a fact in `docs/domain/` or a question in
-`open-questions.md`. Since F-19 they are not only a starting point on screen: every recompute writes
-saved needs worked out at them, and F-19's migration rewrote 35 figures that way. Beth agreed to
-"the 14 count default" in D-49, as an answer about recomputing; 2 strands and over one were never
-put to her. The 20% waste default beside them is already Q-006.
-
-**Why it is here.** A domain constant with no source is the same stop as a contradiction (hard rule
-5). The review does not judge the three right or wrong.
-
-**Options for `/cleanup`.** A `/stitch-fact` that says them back to Beth and records them
-(recommended, and small), or a ruling that a project with no fabric has no calculated need at all.
-
-### 2026-12-06 · width × height is stored as the stitch count, and an exact count equal to it is turned "approximate" — raised by A-2a; parked for `/cleanup`
-
-**What contradicts what.** CLAUDE.md's convention is "calculated fields at query time, never
-stored", and SES-003 (F-17 ③) says width × height is the total when no count is entered. The chart
-form already does a version of that at save time: with no count entered, `createChartAndProject` and
-`updateChart` store `stitchesWide * stitchesHigh` in `stitchCount` and mark it approximate
-(`chart-actions.ts:33-38`, `:345-349`). The edit form does the reverse on load: it blanks a stored
-count that equals width × height (`use-chart-form.ts:129-133`). So a chart whose **exact** count
-happens to equal its width × height (a full-coverage design) opens with the count blank, and saving
-writes it back marked approximate.
-
-**What it means for F-17.** Charts made through the form already hold width × height as their
-count, so F-17 ③ changes figures only for charts whose stored count is really 0. How many those are
-in production was not counted.
-
-**Options for `/cleanup`.** Rule it inside F-17 (recommended: one item then owns "the total"), with
-the choice between keeping the stored copy and working it out when read; or leave the stored copy
-and fix only the exact-count case.
-
-### 2026-12-06 · three places work out "stitches per day" three different ways — raised by A-2a; parked for `/cleanup`
-
-**What contradicts what.** `completion-estimates.ts:57-61` and `:133-137` (gated) divide a project's
-session stitches by the days since its first session, **not counting today**, so three sessions of
-100 on three consecutive days ending today average 150 a day and the estimated finish comes early.
-`pace-metrics.ts:19` divides a window's stitches by its calendar days, today included.
-`project-dashboard-actions.ts:203` divides stitches completed, which may include starting stitches,
-by the number of days actually stitched. The estimate's tests pin "days since the first session", so
-the first may be intended. No fact in `docs/domain/sessions-and-progress.md` says what an average
-day is.
-
-**Options for `/cleanup`.** A `/stitch-fact` on what Beth means by her daily average, then one
-definition in one place (recommended; it would ride with F-17, which already opens the stats layer),
-or accept the three as three different questions and label each on screen.
+_(None: the six open rows were ruled at the 2026-12-06 `/cleanup`, D-78 to D-83.)_
 
 ## Also open — the question known to be coming
 
@@ -153,6 +40,298 @@ no assigned fabric — was **answered by Beth on 2026-08-17 inside P7** and is r
 on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; see Ruled below.)_
 
 ## Ruled
+
+### 2026-12-06 · D-91 · the first look-back: one-line journal notes, splits without asking, one pass on notes-only PRs — ruled at `/cleanup`
+
+**What needed a ruling.** The look-back (D-59), due because the journal had no `LOOK-BACK` line, read
+the journal from 2026-12-04 and rulings D-55 to D-90 (a delegated read). It found: journal notes
+averaging about 1.3 KB against §4's "one line", December's journal at 58 KB past the brief's 40 KB
+mark while nothing reads it whole; size-check splits each ruled the recommended way (D-63, D-66, D-73, D-77
+and the M-4 split since 2026-12-04; D-53 the day before), put to Beth as "six times"; and the two layer-1 passes catching real faults
+on code but largely repeating each other on notes-only PRs, the useful finds there coming from the
+checklist pass.
+
+**Surfaced to Beth** at `/cleanup`, 2026-12-06, as three decisions, two of them removals:
+① journal notes back to one line and the journal-size mark dropped from the start-of-session brief ·
+② the size-check split stops being a stop: the session splits as recommended, queues the rest and says
+so at the close, reversible on her word · ③ a notes-only PR (D-69's meaning) gets the
+`checklist-reviewer` pass alone; code keeps both passes. ③ narrows D-27's "the same two passes every
+time" and the fence's layer-1 record check, a gate change (hard rule 6).
+
+**Her rulings:** ① **"Yes, one line (Recommended)"** · ② **"Split, then tell me (Recommended)"** ·
+③ **"Checklist only (Recommended)"**.
+
+**What it changed.** Three queued items, briefed in the build plan: **W-11** one-line journal notes
+(protocol §4's wording, the journal entry in `scripts/session-brief.ts`'s watched logs removed;
+ungated) · **W-12** the split without a stop (protocol §2 step 3 and §9's stop list; ungated) ·
+**W-13** one pass on notes-only PRs (git-workflow.md's before-merge list, protocol §5, and
+`.claude/hooks/merge_guard.py`'s record check with its self-test; gated, `/review W-13` merges it).
+Their place in the queue, after `/review W-10` and before M-6, is Claude's, not ruled: Beth was
+not asked where, and is told at the close. Until each merges, today's rule stands. A dated `LOOK-BACK` line in the 2026-12 journal records it.
+
+### 2026-12-06 · D-90 · the running order after the 2026-12-06 `/cleanup` — ruled at `/cleanup`
+
+**What needed a ruling.** The rulings D-78 to D-89 added about twenty rows to the Up-next queue.
+
+**Surfaced to Beth** at `/cleanup`, 2026-12-06: W-9, W-9b and its review; the `/broken` for the two
+charts with no file; F-21; the `/stitch-fact`; F-22; F-23; W-10 and its review; then M-6, then the
+catalogue work as before with C-1c ahead of C-1b, and the rest beside the related queued rows, the
+redesign where it was (recommended) · the everyday bugs ahead of W-9 and W-9b · the catalogues ahead of
+F-22, F-23 and W-10.
+
+**Her ruling: "Yes, that order".**
+
+**What it changed.** The Up-next queue in `docs/process/work-log.md` as it stands after this
+`/cleanup`. It stays hers to reorder anytime.
+
+### 2026-12-06 · D-89 · the 76 unowned ledger rows are filed: folded, four new items, a second housekeeping batch, eight accepted — ruled at `/cleanup`
+
+**What needed a ruling.** A delegated read of `docs/process/maintenance-ledger.md` at this `/cleanup`
+found 76 Open rows with no owner: A-2a's 21 and A-2b's 7, the A-2a annotation on the 2026-08-19
+`fileKeys` row, rows written after the 2026-10-24 triage, and two older half-rows; plus two rows whose
+owner has finished and which look resolved.
+
+**Surfaced to Beth** at `/cleanup`, 2026-12-06, as one decision: about 35 rows ride with the queued or
+newly adopted item whose files they touch · a new gated item **W-10** for the fence's own slivers,
+opening by asking her word on each gate change · three small items of their own (cover storage faults
+after F-13; inputs that accept what the server refuses, the wording hers; the six React Compiler
+findings behind the lint hold-back) · a second housekeeping batch of 17 · eight accepted · two closed.
+Options: yes as recommended · fewer new sessions · stop for today.
+
+**Her ruling: "Yes, as recommended".**
+
+**What it changed.** The ledger's `/cleanup` triage (2026-12-06) section names every row's owner; the
+eight accepted rows move to Accepted and the two finished rows to resolved. New items briefed and
+queued: **W-10** fence slivers (gated; carries D-80; each gate change asked when it opens, and the
+`~/.claude/settings.json` wording only on Beth's word) · **F-26** cover storage faults (gated; after
+F-13) · **F-27** inputs and the server's rules agree (UI; wording Beth's) · **F-28** the lint hold-back
+(the six React Compiler findings) · **F-29** housekeeping batch two (no visible change; deleting
+`LocalStateAdapter`'s test needs Beth's word and the trailer). Vercel's `AUTH_SECRET` type (Config,
+not Secret) rides with W-9, her dashboard step and her decision. The two `docs/domain/` staleness rows
+ride with the queued `/stitch-fact`, the only write path there.
+
+### 2026-12-06 · D-88 · knip, jscpd and Stryker take no place in the gate; two hand runs, written into briefs — ruled at `/cleanup`
+
+**What needed a ruling.** A-2b (`docs/process/state-of-the-code-2026-12-06.md` §8) ran knip, jscpd and
+Stryker once (D-58) and recommended none for a standing place in the gate (a gate change each, hard
+rule 6), proposing instead two hand runs at named moments, in no door or brief until Beth said.
+
+**Surfaced to Beth** at `/cleanup`, 2026-12-06: no standing checks, Stryker re-run in F-10 and knip at
+each redesign stage's end review, both written into those plans only (recommended) · Stryker in F-10
+only · none.
+
+**Her ruling: "Both one-offs (Recommended)".**
+
+**What it changed.** No gate change. F-10's brief gains a done-when: Stryker over the calculator files
+it changes, run as A-2b ran it (outside the working folder, no package added), its survivors named in
+the PR. Stage D's forward declaration gains: each D stage's `/stage-review` runs knip once the same
+way and routes what it finds. Neither is added to a door or the protocol.
+
+### 2026-12-06 · D-87 · A-2a's six routine proposals are adopted as recommended (A2-2, A2-3, A2-5, A2-6, A2-8, A2-9) — ruled at `/cleanup`
+
+**What needed a ruling.** The six proposed items in `docs/process/state-of-the-code-2026-12-06.md` §3
+that carried no product choice, only a home.
+
+**Surfaced to Beth** at `/cleanup`, 2026-12-06, as one decision with each home named: A2-2 its own
+fix, preview first · A2-3 a small gated item paired with W-9 · A2-5 and A2-6 one "sessions read right"
+fix, one preview · A2-8 a test-only item that merges on green, its gated stats-test part in F-17, and
+"a failed save keeps the dialog open" a done-when of every D item · A2-9 one batch, preview first,
+after F-14. Options: yes as recommended · pick one at a time · stop for today.
+
+**Her ruling: "Yes, as recommended".**
+
+**What it changed.** Briefed in the build plan and queued: **F-22** the supply quick-add (A2-2) ·
+**W-9b** a preview build cannot migrate production (A2-3; gated, `/review W-9b` merges it) · **F-23**
+sessions read right (A2-5, A2-6) · **F-24** test-honesty repairs, round two (A2-8 (a) and the
+cover-upload screen tests; renaming or removing a test still needs Beth's word and the trailer) ·
+**F-25** small visible fixes, second batch (A2-9). F-17's brief gains A2-8's two gated stats-query
+test gaps (`completion-estimates`, `fastest-completions`). Stage D's forward declaration gains the
+done-when "failure path tested, dialog stays open with Beth's typing kept" for every D item. The
+running order is Beth's, asked at the end of the same `/cleanup`.
+
+### 2026-12-06 · D-86 · the login limiter counts per address and sender together, in F-9 (A2-7) — ruled at `/cleanup`
+
+**What needed a ruling.** A-2a's A2-7: the rate limiter's only key is the submitted email
+(`rate-limit.ts:58-75`, `auth.ts:62`), so anyone who knows Beth's address can keep her correct
+password refused by sending five wrong ones every 30 seconds. A trade, not a bug: keying on the
+sender as well lets her through but gives a guesser on many machines more tries.
+
+**Surfaced to Beth** at `/cleanup`, 2026-12-06: count per address and sender together, in F-9
+(recommended) · keep email-only with the risk written down · skip.
+
+**Her ruling: "Count per device, in F-9 (Recommended)".**
+
+**What it changed.** F-9's brief gains it. "Device" was the plain word put to her; what the server can
+actually tell apart (the request's address as Vercel reports it) and how it is spoofed is the brief's
+trap to check against Auth.js and Vercel's current docs (hard rule 8), and `docs/CONCERNS.md`'s
+limiter section is updated to say what the new key does and does not bound. F-9 stays gated.
+
+### 2026-12-06 · D-85 · a catalogue colour's code and brand come from its list; corrections are made in the list (A2-4) — ruled at `/cleanup`
+
+**What needed a ruling.** A-2a's A2-4: the loader decides "missing" by the exact pair of line and code
+and inserts with `createMany … skipDuplicates` (`prisma/catalogues/load-catalogues.ts:160`), while
+`updateThread` (`supply-actions.ts:152-178`) lets Beth change a colour's code or brand. After such an
+edit the next deploy re-adds the original beside her corrected row; a near-identical hand-entered code
+(case, leading zeros, inner spaces) becomes a silent second row when C-1b, C-2 and C-3 load. D-54
+ruled only on deletes.
+
+**Surfaced to Beth** at `/cleanup`, 2026-12-06: the list is the truth, matching D-54: code and brand
+locked on a catalogue colour in the app, a wrong one fixed in the list and in the existing row
+together, near-identical codes matched rather than duplicated (recommended; gated) · edit freely and
+the loader remembers what it loaded (a schema change, reversing D-54) · skip.
+
+**Her ruling: "List is the truth (Recommended)".**
+
+**What it changed.** Item **C-1c** is briefed and queued before C-1b, gated (`/review C-1c` merges
+it): code and brand read-only on a catalogue row in the app (a hand-entered colour stays editable);
+a fixture correction moves the existing row rather than adding a second; the loader's match ignores
+the differences the brief lists, each from a real catalogue code and none assumed; DMC's two faults
+(ledger row 2026-11-02: 868 never existed, 967 missing) are the first corrections, separate ones,
+each on Beth's word. The two
+delete dialogs that say the wrong thing (a catalogue thread's project lines go with it; the brand
+dialog promises a delete the database refuses) ride with it. How a catalogue row is told apart from a
+hand-entered one is the item's first question, answered from the code, not assumed.
+
+### 2026-12-06 · D-84 · the upload box leaves the chart edit screen (A2-1) — ruled at `/cleanup`
+
+**What needed a ruling.** A-2a's A2-1 (`docs/process/state-of-the-code-2026-12-06.md` §3): the chart
+edit screen renders `<ChartFileUpload>` (`chart-merged-form.tsx:658-663`); a file dropped there
+uploads under `files/unsaved/` and is sent to `updateChart` as `fileKeys`, which `updateChart` never
+reads, and the save reports success. Saving an edited chart is effectively untested.
+
+**Surfaced to Beth** at `/cleanup`, 2026-12-06: take the box off the edit screen, files being added
+from the chart's own page through `addChartFile` (recommended; ungated, cannot collide with F-11) ·
+make the edit save record them through the verified path (gated) · skip.
+
+**Her ruling: "Remove box from edit (Recommended)".**
+
+**What it changed.** Item **F-21** is briefed and queued right after the `/broken` row for the two
+charts with no file: the box shows on creation only; the edit save's tests (chart id, redirect to
+the chart's page, failure message) are written first; ungated, UI-touching, preview before merge.
+If the `/broken` session finds the edit screen was the cause, its fix may be this one, and F-21 is
+popped as done there.
+
+### 2026-12-06 · D-83 · "stitches per day": one answer from Beth, then one definition, built in F-17 — ruled at `/cleanup`
+
+**What contradicted what.** `completion-estimates.ts:57-61` and `:133-137` (gated) divide a project's
+session stitches by the days since its first session, not counting today, so the estimated finish
+comes early (three sessions of 100 on three consecutive days ending today average 150 a day; the
+estimate's tests pin "days since the first session", so it may be intended); `pace-metrics.ts:19` divides by calendar days, today included;
+`project-dashboard-actions.ts:203` divides stitches completed by days actually stitched. No fact in
+`docs/domain/sessions-and-progress.md` says what an average day is. Raised by A-2a; parked for
+`/cleanup`.
+
+**Surfaced to Beth** at `/cleanup`, 2026-12-06: ask her in the queued `/stitch-fact`, then one
+definition in one place, built by F-17 (recommended) · keep three, labelled on screen · skip.
+
+**Her ruling: "Ask me, then one way (Recommended)".**
+
+**What it changed.** The `/stitch-fact` queued by D-81 also asks what she means by her daily
+average. F-17's brief gains: every place that works out a daily average uses the recorded answer,
+from one function. If the `/stitch-fact` has not run when F-17 opens, F-17 stops and asks (hard
+rule 5); it does not pick one of the three.
+
+### 2026-12-06 · D-82 · the stitch total is settled inside F-17: worked out when read, not stored — ruled at `/cleanup`
+
+**What contradicted what.** "Calculated fields at query time, never stored" (CLAUDE.md) and SES-003
+(F-17 ③) against the chart form: with no count entered, `createChartAndProject` and `updateChart`
+store `stitchesWide * stitchesHigh` as `stitchCount`, marked approximate (`chart-actions.ts:33-38`,
+`:345-349`), and the edit form blanks a stored count equal to width × height on load
+(`use-chart-form.ts:129-133`), so a full-coverage chart's exact count is saved back as approximate.
+Raised by A-2a; parked for `/cleanup`.
+
+**Surfaced to Beth** at `/cleanup`, 2026-12-06: settle it inside F-17, which stops storing the copy,
+works it out when shown, fixes the full-coverage case and counts the affected charts first
+(recommended) · keep the stored copy and fix only the full-coverage case · skip.
+
+**Her ruling: "Settle it inside F-17 (Recommended)".**
+
+**What it changed.** F-17's brief gains it: no stored width × height copy (the existing stored copies
+are a data question F-17 opens with a count from production's preview copy, and what to do with
+them is Beth's word, not a guess); the total worked out when read; a chart whose exact count equals
+width × height keeps it exact. F-17 stays gated.
+
+### 2026-12-06 · D-81 · the calculator's fallback settings go to a `/stitch-fact` — ruled at `/cleanup`
+
+**What needed a ruling.** With no fabric linked or a setting missing, the skein calculator works at 14
+count, 2 strands, over one (`DEFAULT_CALC_PARAMS`, `supply-table/types.ts:26-31`, and five other
+places), and since F-19 every recompute saves needs worked out at them. None is a fact in
+`docs/domain/`; Beth agreed to "the 14 count default" in D-49 only as an answer about recomputing. The 20% waste
+default beside them is already Q-006.
+Raised by A-2a; parked for `/cleanup`.
+
+**Surfaced to Beth** at `/cleanup`, 2026-12-06: a `/stitch-fact` that reads the three back and records
+them (recommended) · a project with no fabric shows no calculated need · skip.
+
+**Her ruling: "Confirm via /stitch-fact (Recommended)".**
+
+**What it changed.** A `/stitch-fact` row is queued that asks the three, and carries the other domain
+questions this `/cleanup` routed there (A-2b's exact-size fabric question; see D-83 for the daily
+average). What a session does if she answers differently from the code is the stitch-fact's own
+routing (a calculation drift row and a fix item). D-79 (the project's own count) reduces how often
+the 14 applies but does not remove it.
+
+### 2026-12-06 · D-80 · the reviewers' folder joins the review-gated list — ruled at `/cleanup`
+
+**What needed a ruling.** W-4a made layer 1's second pass a file,
+`.claude/agents/checklist-reviewer.md`, which fixes the pass's model, effort and tools. D-57 put the
+fence's own files on the review-gated list so a routine PR cannot weaken them; this file does the
+same kind of job and was not on it. Raised by W-4a's layer-1 review (2026-12-04); parked for
+`/cleanup`.
+
+**Surfaced to Beth** at `/cleanup`, 2026-12-06: protect it, riding with the next session that already
+touches the protected list (recommended) · leave it ungated.
+
+**Her ruling: "Protect it (Recommended)".** This is a gate change (hard rule 6), approved here.
+
+**What it changed.** `.claude/agents/` is added to `.claude/hooks/review-gated-paths.txt`, with a
+comment citing D-80, by the item that next edits that list: the fence-slivers item **W-10** briefed
+at this `/cleanup`. The list is itself gated, so `/review W-10` merges it. **Until then** a PR that
+touches the reviewer gets the layer-1 review like any other.
+
+### 2026-12-06 · D-79 · the COUNT box saves as the project's own count, used until a fabric is linked — ruled at `/cleanup`
+
+**What needed a ruling.** On a project's Supplies tab the Skein Calculator card's COUNT box reworks
+and saves every calculated line at the typed count, but a project has nowhere to keep a count, so
+the box returns to the linked fabric's count (or 14) on reload and the saved figures disagree with
+the stored settings (the state D-49 ruled against). Raised by `/broken fabric link keeps old
+figures` (2026-11-01); parked for `/cleanup`.
+
+**Surfaced to Beth** at `/cleanup`, 2026-12-06, as one question: does she ever settle a project's
+count before she has picked the piece of fabric? Options: save the box as the project's own count
+until a fabric is linked (a new field, gated) · make it a display of the fabric's count · keep it as
+a try-out that saves nothing.
+
+**Her ruling: "Yes, save my count"**: she sometimes decides the count first.
+
+**What it changed.** Item **F-20** is briefed in the build plan and queued: a project keeps its own
+count (a new field and migration, so gated: `/review F-20` merges it), used by the calculator while
+no fabric is linked; a linked fabric's count wins, as today. The creation flow's box gets the same
+treatment. The ledger row of 2026-12-06 on the bulk recalculation's unchecked saves
+(`supply-table.tsx:98`) rides with it, since it waited on this ruling. How a linked fabric and a
+saved project count interact when they differ is a question F-20 opens by asking Beth, not a guess.
+
+### 2026-12-06 · D-78 · the preview copy gets a password of its own, in a small session near the top — ruled at `/cleanup`
+
+**What contradicted what.** D-37 gave sessions "the preview copy's database key, never
+production's", and D-16 and `docs/INTEGRATIONS.md` rest on it. Found during W-7 (2026-12-04): Neon
+gives a branch the same roles and passwords as its parent unless the parent is protected, and
+`preview` was made from `production`, so the role and password in `.env.preview-db.local` and in
+Vercel's Preview variables are almost certainly production's; only the endpoint differs. Not tested
+against production, since trying would itself break D-37.
+
+**Surfaced to Beth** at `/cleanup`, 2026-12-06, in the four-part frame: separate passwords, by Neon's
+protected-branch setting or, if her plan lacks it, a role of the app's own on production
+(recommended) · accept the risk · park it again.
+
+**Her ruling: "Separate passwords (Recommended)".**
+
+**What it changed.** Item **W-9** is briefed in the build plan and queued near the top: check what
+Neon's Launch plan offers and what a reset does to a role, then route ① (mark `production`
+protected, reset `preview`, new key to `.env.preview-db.local` and Vercel's Preview variables) or,
+failing that, ② (the app's own role on production, in Vercel's Production variables only). Beth's
+clicks in Neon's dashboard are shown as screenshots before each Create. **Until W-9 merges:** no
+session points the key at production's endpoint, as before.
 
 ### 2026-12-06 · D-77 · the codebase review is split in two: the review, then the three measurements — ruled as A-2 opened
 

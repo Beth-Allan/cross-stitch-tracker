@@ -1,5 +1,7 @@
 # State of the Code — 2026-12-06
 
+> **Triaged at the 2026-12-06 `/cleanup`:** every proposed item, drift row and ledger row here has a ruling and an owner (D-81–D-89 in `docs/process/work-log/drift.md`).
+
 **What this is:** the A-2a review (build-plan Stage W; Beth's rulings D-56 and D-77): the August
 audit's method (`state-of-the-code-2026-08-17.md`, item A-1) applied to **what has changed since
 A-1 merged** (`5484ea5d`, 2026-08-17). That is 102 merges, about 10,700 added lines of app code in
