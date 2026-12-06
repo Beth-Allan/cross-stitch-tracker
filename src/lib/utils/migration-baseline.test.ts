@@ -25,7 +25,6 @@ describe("BASELINE_MIGRATION", () => {
 
 const HOST = "ep-calm-sea-123.c-3.us-west-2.aws.neon.tech";
 const POOLED_HOST = "ep-calm-sea-123-pooler.c-3.us-west-2.aws.neon.tech";
-const OTHER_HOST = "ep-jolly-tide-456.c-3.us-west-2.aws.neon.tech";
 // Production's Neon endpoint as docs/INTEGRATIONS.md names it ("ep-hidden-star…"); the suffix is invented.
 const PRODUCTION_HOST = "ep-hidden-star-a1b2c3d4.c-3.us-west-2.aws.neon.tech";
 const PRODUCTION_POOLED_HOST = "ep-hidden-star-a1b2c3d4-pooler.c-3.us-west-2.aws.neon.tech";
