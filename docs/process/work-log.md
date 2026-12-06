@@ -142,7 +142,7 @@ Briefs live in `docs/process/build-plan.md`. Finished lines leave after 30 days 
   - **W-5c** the test-removal check · reviewed · 2026-12-05 · Opus 5.5 · PR #189
   - **W-6a** the preview-only test login · reviewed · 2026-12-05 · Opus 5.5 · PR #190
   - **W-6c** a preview's cookie opens no copy of the live site · built · 2026-12-05 · Opus 5.5 · PR #191
-  - **W-6b** a click-through test in Safari's engine · built, awaiting review · 2026-12-05 · Opus 5.5 · PR #192
+  - **W-6b** a click-through test in Safari's engine · built, awaiting review · 2026-12-06 · Opus 5.5 · PR #192
   - **A-2** the codebase review · queued · stub; Lane: Fable
 - **Stage D — the redesigns** · forward-declared; a redesign item cannot be briefed before its canon exists (hard rule 4). D-1 token swap + the four hot files · D-2 chart form + detail · D-3 browse + gallery · D-4 dashboard + stats · D-5 supplies + shopping · D-6 reference data — all not yet briefed.
 - **History before this log** — nine milestones and 39 phases, 2026-03-28 to 2026-07-02, under the retired GSD process: `docs/archive/planning/` and the archive file above.
