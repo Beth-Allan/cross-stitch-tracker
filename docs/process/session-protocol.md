@@ -210,9 +210,9 @@ since merge deploys production instantly.
 
 **Layer 3 — review-gated cores: fresh `/review` session, Fable lane, never the builder.**
 The cores are every path in **`.claude/hooks/review-gated-paths.txt` — the one list**, whose
-comments give each family's reason and ruling. It is not restated here or anywhere else: every
-summary of it kept beside it fell behind (D-55 ①, D-76), so a family added to the list needs
-no other edit. Changing it is a gate-config change (drift, Beth's ruling on the record). One link
+comments give each family's reason and ruling. It is not enumerated here or in the `/review`
+door: the summaries kept beside it fell behind (D-55 ①, D-76), and a family added to the list
+is protected without editing either. Changing it is a gate-config change (drift, Beth's ruling on the record). One link
 is gated by convention rather than path: the `build:deploy` line of `package.json` (D-38),
 reviewed as if gated whenever a diff touches it.
 
