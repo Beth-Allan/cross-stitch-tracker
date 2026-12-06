@@ -146,7 +146,16 @@ Briefs live in `docs/process/build-plan.md`. Finished lines leave after 30 days 
   - **W-6c** a preview's cookie opens no copy of the live site · built · 2026-12-05 · Opus 5.5 · PR #191
   - **W-6b** a click-through test in Safari's engine · reviewed · 2026-12-06 · Opus 5.5 · PR #192
   - **W-8** one list of what is protected · built · 2026-12-06 · Opus 5.5 · PR #195
-  - **A-2a** the review of what changed since August · built · 2026-12-06 · Fable 5.2 · PR #PRNUM
+  - **A-2a** the review of what changed since August · in progress — handed off, see note · 2026-12-06 · Fable 5.2 · PR #207
+
+    **Handoff, 2026-12-06 (context budget; Beth: "Our context is batpoop high right now.").** Resume with `/work-item A-2a` on branch `item/A-2a-code-review`, PR #207.
+    1. **Problems and handling:** two sweep claims were already in the ledger (the `auth.ts` cookie comment, 2026-12-05; the Need box, 2026-11-01) and were dropped. This window's shell ran Node 24, so npm commands used the `fnm` prefix in `notes.md`. Ten sweep reports returned inline are what filled the context.
+    2. **Set aside:** duplication and dead code (A-2b's; report §5 lists what was tripped over). `docs/domain/` not edited (`/stitch-fact` only; a ledger row instead). Proposals are numbered A2-1 to A2-9 so they cannot be read as August's P items.
+    3. **Beth's words:** the split, as she typed it: "Beth already ruled the split: A-2a the review of what changed since August, A-2b the three measurements" (D-77). No other ruling was made; the three drift rows are parked, not ruled.
+    4. **Stands:** everything is written and pushed: the report (`docs/process/state-of-the-code-2026-12-06.md`), 21 ledger rows and one annotation, three open drift rows, D-77, both briefs, `docs/CONCERNS.md`'s CSP section, the queue. `npm run gate:notes` green. Seven files, all `docs/**/*.md`; zero app code.
+    5. **Open, next action first:** ① layer 1 on PR #207, both passes delegated (`/code-review high`, then `checklist-reviewer` with the diff and A-2a's brief); ② fix or ledger what they find and post the record on the PR; ③ read CI, then merge (notes only, ungated, no UI); ④ flip this line to `built`, move this note to the journal, and tell Beth the top row.
+    6. **The queue below is already as it will be after the merge:** row 1 `/work-item A-2b`, row 2 `/cleanup`.
+
   - **A-2b** the three measurements · queued · Lane: Fable
 - **Stage D — the redesigns** · forward-declared; a redesign item cannot be briefed before its canon exists (hard rule 4). D-1 token swap + the four hot files · D-2 chart form + detail · D-3 browse + gallery · D-4 dashboard + stats · D-5 supplies + shopping · D-6 reference data — all not yet briefed.
 - **History before this log** — nine milestones and 39 phases, 2026-03-28 to 2026-07-02, under the retired GSD process: `docs/archive/planning/` and the archive file above.
