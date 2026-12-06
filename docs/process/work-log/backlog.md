@@ -285,3 +285,10 @@ Improvements to how sessions run — nothing contradicts, it could just be bette
   table, no skip anywhere), so nothing can slip yet; `quality-gates.md` lists them under "What it
   cannot see". Each is a few lines in `src/lib/utils/test-removals.ts`, which is review-gated, so
   it is a small item with its own `/review`, worth doing the first time one of those forms appears.
+- **The workflows read Node's version from `.nvmrc`** _(noticed 2026-12-06, layer 1 on M-5b's PR
+  #197)_: `ci.yml` and `click-through.yml` each say `node-version: 26`, so the major is written
+  three times by hand (`.nvmrc` and the two workflows), plus `engines`; the 22-against-26 gap M-5b
+  closed began that way. `actions/setup-node` takes `node-version-file: .nvmrc`, which would leave
+  `.nvmrc` and `engines` as the only two. Not done at M-5b because its brief names `node-version` in
+  both workflows. Both files are review-gated, so a small item with its own `/review`; the natural
+  moment is the next Node move.

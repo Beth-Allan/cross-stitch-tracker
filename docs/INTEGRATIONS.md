@@ -441,7 +441,7 @@ March reached Neon by an out-of-band `prisma db push`.
 - GitHub Actions — `.github/workflows/ci.yml`
   - Trigger: push to `main`, PRs targeting `main`
   - Runner: `ubuntu-24.04`; `actions/checkout` v7.0.1 and `actions/setup-node` v7.1.0, each pinned
-    to a full commit SHA with its version as a comment (W-5b), on Node 22 with npm caching. The
+    to a full commit SHA with its version as a comment (W-5b), on Node 26 (M-5b) with npm caching. The
     job's token is read-only (`permissions: contents: read`)
   - Job env: `DATABASE_URL` is set to a dummy local Postgres string — the build needs the
     variable present, and no CI step reaches a real database

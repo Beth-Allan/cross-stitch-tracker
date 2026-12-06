@@ -23,7 +23,9 @@ into every session.
 
 **Environment:**
 
-- Node.js >=22 (enforced via `engines` in `package.json`; `.nvmrc` pins `22`; CI runs `22`)
+- Node.js 26 (M-5b): `engines` in `package.json` is `26.x`, which Vercel builds and runs as the
+  latest 26.x; `.nvmrc` says `26`; both CI workflows run `26`. One major, named exactly, so what
+  the gate tests is what the live site runs
 
 **Package Manager:**
 
@@ -86,7 +88,7 @@ into every session.
 - Husky 9.1.7 - Git hooks (`pre-commit`: `lint-staged`; `pre-push`: `npm run gate`, or `gate:notes` for notes only)
 - lint-staged 16.4.0 - Prettier on staged `ts,tsx,js,mjs,json,css,md`; `eslint --fix` on staged
   `ts,tsx`
-- Types: `@types/node` 22.20.1, `@types/react` 19.3.3, `@types/react-dom` 19.3.0,
+- Types: `@types/node` 26.6.11, `@types/react` 19.3.3, `@types/react-dom` 19.3.0,
   `@types/canvas-confetti` 1.9.0
 
 ## Key Dependencies
@@ -247,7 +249,7 @@ Choices that look like omissions but are not. Each one has bitten or would bite.
 
 **Development:**
 
-- Node.js 22+
+- Node.js 26 (`.nvmrc`; this machine switches to it inside the project folder through `fnm`)
 - PostgreSQL via Neon
 - `.env.local` populated from `.env.example`
 - Cloudflare R2 is optional for local work, but note what "optional" means: `src/lib/r2.ts`
