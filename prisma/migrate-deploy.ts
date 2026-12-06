@@ -66,7 +66,7 @@ async function main(): Promise<number> {
 
   const { host, database } = result.target;
   log(
-    `Vercel environment "${process.env.VERCEL_ENV ?? "none"}" → database "${database}" at ${host}`,
+    `Vercel environment "${process.env.VERCEL_ENV ?? "unset"}" → database "${database}" at ${host}`,
   );
 
   const folder = readdirSync(join(process.cwd(), "prisma/migrations"), { withFileTypes: true })

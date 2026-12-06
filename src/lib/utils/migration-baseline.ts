@@ -1,14 +1,16 @@
 /**
  * The migration that describes everything `prisma db push` built between the March migration and
  * the day deploys began applying migrations. Production and the preview branch already hold all of
- * it, so it is recorded as applied there rather than executed; on an empty database it runs like
- * any other migration.
+ * it, so it was recorded as applied there rather than executed; on an empty database it runs
+ * like any other migration.
  */
 export const BASELINE_MIGRATION = "20261026002357_baseline_db_push_era";
 
 /**
  * Production's Neon endpoint, as `docs/INTEGRATIONS.md` names it: a host name, not a credential.
- * Neon follows it with an id of its own, so it is matched up to the next `-`.
+ * Neon follows it with an id of its own, so it is matched up to the next `-`. The match reads the
+ * host name, as Neon's connection strings give it; a string that picks its endpoint another way
+ * (Neon's `options=endpoint=` parameter behind some other host) is not recognised.
  */
 export const PRODUCTION_ENDPOINT = "ep-hidden-star";
 
@@ -123,6 +125,9 @@ export type DatabaseState = {
  * and what precedes it — a later migration is real work and must run. An empty database records
  * nothing, so every file runs and builds it from scratch.
  *
+ * This says what would be recorded; whether recording is still safe is `deployMigrations`' call,
+ * and since migrations landed after the baseline it refuses every such database.
+ *
  * @throws when `folder` lacks the baseline — the plan would otherwise be a guess.
  */
 export function migrationsToRecord(
@@ -165,6 +170,9 @@ export type DeploySteps = {
 export async function deployMigrations(folder: string[], steps: DeploySteps): Promise<number> {
   const state = await steps.readState();
   const toRecord = migrationsToRecord(folder, state);
+  const waiting = folder
+    .filter((name) => name > BASELINE_MIGRATION && !state.appliedMigrations.includes(name))
+    .sort();
 
   if (toRecord.length > 0) {
     steps.log(
@@ -180,7 +188,9 @@ export async function deployMigrations(folder: string[], steps: DeploySteps): Pr
     ]);
     if (diff === 2) {
       steps.log(
-        "The database does not match schema.prisma (differences above), so nothing was recorded or changed. Either it was altered outside migrations — a drift question for Beth, never something to force — or an earlier deploy to an empty database stopped partway: look in _prisma_migrations for a row with no finished_at.",
+        waiting.length > 0
+          ? `The database does not match schema.prisma (differences above), so nothing was recorded or changed. Migrations after the baseline are waiting (${waiting.join(", ")}), so today's schema no longer describes the baseline: a database built at the baseline reads as different too, and bringing it under migrations is a job done by hand. Otherwise it was altered outside migrations — a drift question for Beth — or an earlier deploy to an empty database stopped partway: look in _prisma_migrations for a row with no finished_at.`
+          : "The database does not match schema.prisma (differences above), so nothing was recorded or changed. Either it was altered outside migrations — a drift question for Beth, never something to force — or an earlier deploy to an empty database stopped partway: look in _prisma_migrations for a row with no finished_at.",
       );
       return 1;
     }
@@ -190,12 +200,9 @@ export async function deployMigrations(folder: string[], steps: DeploySteps): Pr
       );
       return 1;
     }
-    const waiting = folder
-      .filter((name) => name > BASELINE_MIGRATION && !state.appliedMigrations.includes(name))
-      .sort();
     if (waiting.length > 0) {
       steps.log(
-        `The database matches today's schema.prisma, so it already holds what ${waiting.join(", ")} would build: it was made by db push, not at the baseline. Recording the baseline would make migrate deploy fail on that work and block every later deploy, so nothing was recorded or changed. Bringing this database under migrations is a job done by hand.`,
+        `The database matches today's schema.prisma while migrations after the baseline are waiting (${waiting.join(", ")}), so it already holds their work: it was made by db push, not at the baseline. Recording the baseline would make migrate deploy fail on that work and block every later deploy, so nothing was recorded or changed. Bringing this database under migrations is a job done by hand.`,
       );
       return 1;
     }

@@ -229,8 +229,8 @@ describe("deployMigrations", () => {
 
   it("stops before migrate deploy when recording fails", async () => {
     const { calls, steps: s } = steps(PUSH_ERA, { "migrate resolve": 1 });
-    expect(await deployMigrations(FOLDER, s)).toBe(1);
-    expect(calls).not.toContainEqual(["migrate", "deploy"]);
+    expect(await deployMigrations(BASELINE_ERA_FOLDER, s)).toBe(1);
+    expect(calls).toEqual([DIFF, ["migrate", "resolve", "--applied", BASELINE_MIGRATION]]);
   });
 
   it("returns migrate deploy's own exit code", async () => {
