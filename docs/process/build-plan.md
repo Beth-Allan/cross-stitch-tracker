@@ -751,8 +751,9 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   (`chart-file-upload.tsx:142-201`), and a failed upload cannot be dismissed.
 - **Also carries (D-94):** ledger row 2026-12-06 (save during an upload): on the create screen, Save
   is not held while a working copy is still uploading, so the chart is created without it. Save waits
-  for every upload to end (held or refused in words, never silently dropped).
-- **Cited specs:** drift D-84 · A2-1 · the three rows · `.claude/rules/testing-requirements.md`.
+  for every upload to end (held or refused in words, never silently dropped), in the submit logic
+  (`submitForm` and the form's `handleSubmit`), not only on `StickySaveBar`'s button.
+- **Cited specs:** drift D-84 · D-94 · A2-1 · the four rows · `.claude/rules/testing-requirements.md`.
 - **Traps:** ① **The edit save is effectively untested** (A2-1): its tests come first, before the box
   moves: the chart id sent, the redirect to the chart's own page, the failure message shown. Every
   existing `mockPush` assertion is the create path's `"/charts"`. ② **Not popped:** the `/broken`

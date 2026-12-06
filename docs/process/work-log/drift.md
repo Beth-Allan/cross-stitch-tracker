@@ -45,10 +45,10 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 **What needed a ruling.** The `/broken` session for Cat In Alps and Censored Eggplant found every one
 of production's 247 charts with a file (the `preview` copy reset from production that evening; read
-only), so nothing else was lost, and found a second way to lose one beside D-84's edit-screen box:
+only), so no other chart is without a file (a chart that kept some files and lost one would not show in that count), and found a second way to lose one beside D-84's edit-screen box:
 on the add screen, Save is not held while `ChartFileUpload` is still uploading
-(`chart-merged-form.tsx:734` disables it on `name` and `isPending` only; a file joins
-`uploadedFiles` only when its upload ends), so a chart saved mid-upload is created without that file.
+(`StickySaveBar`'s button, `sticky-save-bar.tsx:47`, is disabled on `!canSave || isSubmitting` only,
+fed from `chart-merged-form.tsx:796`; a file joins `uploadedFiles` only when its upload ends), so a chart saved mid-upload is created without that file.
 Which of the two lost the two charts' files cannot be told: Beth does not remember which screen she
 used, and no session holds an R2 key to look under `files/unsaved/`.
 
