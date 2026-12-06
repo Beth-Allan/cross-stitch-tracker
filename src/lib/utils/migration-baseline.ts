@@ -6,6 +6,12 @@
  */
 export const BASELINE_MIGRATION = "20261026002357_baseline_db_push_era";
 
+/**
+ * Production's Neon endpoint, as `docs/INTEGRATIONS.md` names it: a host name, not a credential.
+ * Neon follows it with an id of its own, so it is matched up to the next `-`.
+ */
+export const PRODUCTION_ENDPOINT = "ep-hidden-star";
+
 export type DeployTarget = { host: string; database: string };
 
 function parsePostgresUrl(value: string): URL | null {
@@ -25,17 +31,25 @@ function endpointOf(url: URL): string {
 
 const databaseOf = (url: URL) => url.pathname.replace(/^\//, "");
 
+function isProduction(url: URL): boolean {
+  const [name] = endpointOf(url).split(".");
+  return name === PRODUCTION_ENDPOINT || name.startsWith(`${PRODUCTION_ENDPOINT}-`);
+}
+
 /**
  * Checks the connection string `prisma migrate deploy` will use before anything touches the
  * database. Neon's pooler cannot hold the session-level advisory lock migrations take, so a pooled
  * host is refused. And the migration must reach the database this deployment's app reads
  * (`DATABASE_URL`): both variables are scoped per Vercel environment, so a mismatch means one of
- * them was saved for the wrong environment — the way a preview would end up migrating production.
+ * them was saved for the wrong environment. Both saved wrong would still agree, so production's
+ * endpoint is refused to every build whose `VERCEL_ENV` is not exactly `production` — unset
+ * included, since a local run sets none and must never read as production.
  * Messages name hosts at most — never a value, which carries the password into the build log.
  */
 export function readDeployTarget(
   directUrl: string | undefined,
   databaseUrl: string | undefined,
+  vercelEnv: string | undefined,
 ): { ok: true; target: DeployTarget } | { ok: false; message: string } {
   if (!directUrl?.trim()) {
     return {
@@ -68,6 +82,13 @@ export function readDeployTarget(
     return {
       ok: false,
       message: `DIRECT_URL and DATABASE_URL name different databases (${direct.hostname}/${databaseOf(direct)} vs ${app.hostname}/${databaseOf(app)}), so migrations would not reach the database this deployment reads. Check which Vercel environments each variable is saved for.`,
+    };
+  }
+
+  if (vercelEnv !== "production" && isProduction(direct)) {
+    return {
+      ok: false,
+      message: `DIRECT_URL and DATABASE_URL both name production's database (${direct.hostname}), but this is not a Production build (VERCEL_ENV "${vercelEnv ?? "unset"}"). Only a Production build migrates production. Check which Vercel environments each variable is saved for.`,
     };
   }
 
@@ -132,9 +153,18 @@ export type DeploySteps = {
  * `--exit-code` it exits 0 on a difference too), and `migrate deploy` runs only once recording has
  * succeeded. Every refusal happens before Prisma changes the schema; the most a failure can leave
  * behind is a migration correctly recorded ahead of a baseline that was not.
+ *
+ * The comparison is with today's `schema.prisma`, which describes the baseline only while no
+ * migration after it is waiting to run. Once one is, a match means the database already holds
+ * that later work (built by `db push` from today's schema): recording the baseline would hand
+ * `migrate deploy` a migration whose objects exist, fail it, and leave a failed row that blocks
+ * every deploy after. So that match is refused too. A database built at the baseline itself reads
+ * as different from today's schema and is refused by the comparison; bringing either in is
+ * work done by hand, not by a deploy.
  */
 export async function deployMigrations(folder: string[], steps: DeploySteps): Promise<number> {
-  const toRecord = migrationsToRecord(folder, await steps.readState());
+  const state = await steps.readState();
+  const toRecord = migrationsToRecord(folder, state);
 
   if (toRecord.length > 0) {
     steps.log(
@@ -157,6 +187,15 @@ export async function deployMigrations(folder: string[], steps: DeploySteps): Pr
     if (diff !== 0) {
       steps.log(
         `Could not compare the database with schema.prisma (prisma exited ${diff}), so nothing was recorded or changed.`,
+      );
+      return 1;
+    }
+    const waiting = folder
+      .filter((name) => name > BASELINE_MIGRATION && !state.appliedMigrations.includes(name))
+      .sort();
+    if (waiting.length > 0) {
+      steps.log(
+        `The database matches today's schema.prisma, so it already holds what ${waiting.join(", ")} would build: it was made by db push, not at the baseline. Recording the baseline would make migrate deploy fail on that work and block every later deploy, so nothing was recorded or changed. Bringing this database under migrations is a job done by hand.`,
       );
       return 1;
     }

@@ -415,9 +415,17 @@ March reached Neon by an out-of-band `prisma db push`.
   connection — and messages name the host, never the password. **And it must name the same
   database the app reads:** the runner refuses unless `DIRECT_URL` is the direct twin of
   `DATABASE_URL` (same Neon endpoint once `-pooler` is dropped, same database name). Both are
-  scoped per environment, so a variable saved for the wrong environment — the way a preview would
-  come to migrate production — stops the build instead. The URL checked is `prisma.config.ts`'s
-  own datasource, imported, so the check and the Prisma commands cannot disagree.
+  scoped per environment, so one variable saved for the wrong environment stops the build on the
+  mismatch. **Two saved wrong would agree**, so the runner also refuses production's endpoint
+  (`ep-hidden-star`, the constant `PRODUCTION_ENDPOINT` in `src/lib/utils/migration-baseline.ts`)
+  to any build whose `VERCEL_ENV` is not exactly `production` (item W-9b, 2026-12-06; D-87).
+  Vercel sets that variable at build time to `production`, `preview` or `development` (its docs,
+  updated 2026-07-15); a run that sets none, such as a local one, counts as not production. A
+  promotion from preview to production rebuilds with Production's variables, so it passes. Should
+  production's endpoint ever change (a restore keeps it: "the branch name and connection string
+  stay"), the constant changes with it, or preview builds stop being refused production. The URL
+  checked is `prisma.config.ts`'s own datasource, imported, so the check and the Prisma commands
+  cannot disagree.
 - **The baseline.** The repo's one March migration (`20260328163529_…`, recorded in
   `_prisma_migrations` since 2026-03-28) describes 4 of the 18 models the schema had then plus the `_ChartToGenre` join
   table; `20261026002357_baseline_db_push_era` describes the other 14. A database that already holds the app
@@ -426,6 +434,12 @@ March reached Neon by an out-of-band `prisma db push`.
   and only on "no difference" runs `migrate resolve --applied` for the baseline and any earlier
   migration missing from the record. A mismatch stops the build before anything is written — a
   drift question, never something to force. On an empty database the baseline simply runs.
+  **Since migrations landed after the baseline, `schema.prisma` no longer describes it**, so this
+  route brings no database in by itself any more (item W-9b, D-89): one built by `db push` from
+  today's schema matches, and is refused before anything is recorded, because the next migration
+  would fail on objects it already holds and its failed row would block every later deploy; one
+  built at the baseline reads as different and is refused by the comparison. Production and
+  `preview` have the baseline recorded and never take this route.
   Verified 2026-10-25 against the `preview` branch: the two migrations replay to exactly what it
   holds, and to exactly `schema.prisma` (both `migrate diff` checks: no difference).
 - **`20261026010000_pipeline_check` is intentionally empty** — the first migration through the
