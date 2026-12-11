@@ -19,7 +19,10 @@ bypass was refused. Now they act only on a command that is actually being run:
     parentheses already split it into a simple command of its own.
 
 Anything else that runs a program — a python script calling `subprocess`, an alias, a wrapper
-not listed below — is out of reach by design. The guards' threat model is a session drifting into
+not listed below (`gtimeout`, zsh's `noglob`, `find … -exec`), a function body — is out of reach
+by design, and so is a `HUSKY=0` written some other way (`$'0'`, `${X:-0}`, `printf -v`, a line in
+Husky's own `~/.config/husky/init.sh`). So is one quoting trap: a ` #` after a quote inside
+`"$(… ')' …)"` is read as a comment, and the rest of its line is dropped. The guards' threat model is a session drifting into
 a move it should have taken to Beth, not one working to get around her (`.claude/rules/
 git-workflow.md`, and session-protocol §5 for the review fence).
 
@@ -29,7 +32,9 @@ Usage, reading the hook payload on stdin:
                                       `switch:` too when the same call also changes branch
   shell_commands.py merges            one line per `gh pr merge` run — `merge:<its PR argument>`,
                                       a bare `merge:` for the checked-out branch's PR, or
-                                      `merge-elsewhere:` when it names a repository with -R
+                                      `merge-elsewhere:` when it names a repository with -R; a
+                                      tab and the commit it names follow when it has
+                                      --match-head-commit
   shell_commands.py git-guard BRANCH  guard-git's refusal reason, or nothing when allowed
   shell_commands.py commands          each simple command as a JSON list (for checking by hand)
 """
@@ -53,7 +58,7 @@ WRAPPER_VALUE_FLAGS = {
 KEYWORDS = {"{", "}", "!", "if", "then", "else", "elif", "fi", "do", "done", "while", "until"}
 PUNCTUATION = set("();<>|&\n")
 ENV_ASSIGNMENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
-HEREDOC = re.compile(r"(?<!<)<<-?(?!<)\s*(?P<q>['\"]?)(?P<tag>[A-Za-z_][A-Za-z0-9_.-]*)(?P=q)")
+HEREDOC = re.compile(r"(?<!<)<<-?(?!<)\s*(?P<q>['\"]?)(?P<tag>[A-Za-z_][^\s;&|<>()'\"`\\$]*)(?P=q)")
 SHELL_OWNER = re.compile(r"(?:^|[\s;&|(])(?:bash|sh|zsh|dash|ksh)\b(?![-.\w])")
 MAX_DEPTH = 4
 
@@ -391,6 +396,16 @@ def api_merges(words):
     )
 
 
+def match_head(args):
+    """The commit a merge names with --match-head-commit, or "" when it names none."""
+    for position, arg in enumerate(args):
+        if arg == "--match-head-commit":
+            return args[position + 1] if position + 1 < len(args) else ""
+        if arg.startswith("--match-head-commit="):
+            return arg.split("=", 1)[1]
+    return ""
+
+
 def merge_ref(args):
     """The PR a merge names — a number, branch or URL — or "" for the checked-out branch's."""
     position = 0
@@ -474,17 +489,28 @@ def switches_hooks_off(settings):
     return any(setting.lower().startswith("core.hookspath") for setting in settings)
 
 
-CONFIG_READS = {"--get", "--get-all", "--get-regexp", "--get-urlmatch", "--unset", "--unset-all",
-                "-l", "--list"}
-CONFIG_READ_SUBCOMMANDS = {"get", "unset", "list"}
+CONFIG_READS = {"--get", "--get-all", "--get-regexp", "--get-urlmatch", "-l", "--list"}
+CONFIG_READ_SUBCOMMANDS = {"get", "list"}
+CONFIG_UNSETS = {"--unset", "--unset-all"}
+CONFIG_SECTION_MOVES = {"--remove-section", "--rename-section"}
+HUSKY_HOOKS = ".husky/_"
 
 
-def config_sets_hooks_path(args):
-    """Whether `git config` writes core.hooksPath: a value after the key, and no read or unset."""
-    keys = [position for position, arg in enumerate(args) if arg.lower() == "core.hookspath"]
-    if not keys or args[0] in CONFIG_READ_SUBCOMMANDS or any(arg in CONFIG_READS for arg in args):
+def config_switches_hooks_off(args):
+    """Whether `git config` moves core.hooksPath off Husky's folder, the only place this repo's
+    hooks live: a write of any other value, an unset, or the `core` section removed or renamed,
+    each of which leaves git running the empty .git/hooks. Writing `.husky/_` turns them back on."""
+    lowered = [arg.lower() for arg in args]
+    if "core" in lowered and any(arg in CONFIG_SECTION_MOVES for arg in lowered):
+        return True
+    if "core.hookspath" not in lowered:
         return False
-    return keys[0] + 1 < len(args)
+    if args[0] in CONFIG_READ_SUBCOMMANDS or any(arg in CONFIG_READS for arg in args):
+        return False
+    if args[0] == "unset" or any(arg in CONFIG_UNSETS for arg in args):
+        return True
+    values = [arg for arg in args[lowered.index("core.hookspath") + 1 :] if not arg.startswith("-")]
+    return bool(values) and values[0] != HUSKY_HOOKS
 
 
 SHELL_EXPORTS = {"export", "declare", "typeset", "readonly"}
@@ -570,7 +596,8 @@ def names_main(operand):
 def git_guard(commands, branch):
     for words in commands:
         if sets_husky_off(words):
-            return "HUSKY=0 / export HUSKY=0 — it switches the repo's hooks off"
+            return ("HUSKY=0 / export HUSKY=0 — Husky reads it as 'skip every hook', so no call "
+                    "sets it, whatever the command")
         if not words:
             continue
         git = git_parts(words)
@@ -578,8 +605,8 @@ def git_guard(commands, branch):
             subcommand, args, settings = git
             if subcommand in ("commit", "push", "merge") and switches_hooks_off(settings):
                 return "git -c core.hooksPath=… — it switches the repo's hooks off"
-            if subcommand == "config" and config_sets_hooks_path(args):
-                return "git config core.hooksPath — it switches the repo's hooks off"
+            if subcommand == "config" and config_switches_hooks_off(args):
+                return "git config core.hooksPath — anything but .husky/_ switches the repo's hooks off"
             if subcommand == "commit" and commit_skips_hooks(args):
                 return "git commit --no-verify / -n"
             if subcommand == "push":
@@ -595,6 +622,9 @@ def git_guard(commands, branch):
         merge = merge_args(words)
         if merge is not None and any(arg == "--admin" or arg.startswith("--admin=") for arg in merge):
             return "gh pr merge --admin — it bypasses the required status checks; nothing merges red"
+        if merge is not None and any(arg == "--auto" or arg.startswith("--auto=") for arg in merge):
+            return ("gh pr merge --auto — GitHub would merge later whatever the head is then, past "
+                    "the review fence; nothing auto-merges, because merging deploys")
         if api_merges(words):
             return "a merge through gh api — merge with gh pr merge <number>, which the review fence can check"
     return ""
@@ -619,8 +649,13 @@ def main(argv):
     elif query == "merges":
         for words in commands:
             args = merge_args(words)
-            if args is not None:
-                print("merge-elsewhere:" if names_other_repo(args) else "merge:" + merge_ref(args))
+            if args is None:
+                continue
+            if names_other_repo(args):
+                print("merge-elsewhere:")
+                continue
+            match = match_head(args)
+            print("merge:" + merge_ref(args) + ("\t" + match if match else ""))
     elif query == "git-guard":
         reason = git_guard(found, argv[2] if len(argv) > 2 else "")
         if reason:

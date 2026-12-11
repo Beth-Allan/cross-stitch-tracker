@@ -2,7 +2,8 @@
 """The review fence: decide whether a `gh pr merge` may run.
 
 guard-git.sh calls this once per merge the command runs, with the PR the merge names ("" for the
-checked-out branch's), the session's id, and the project root. It prints nothing when the merge
+checked-out branch's), the session's id, the project root, and the commit the merge names with
+--match-head-commit ("" for none). It prints nothing when the merge
 may go ahead, and the refusal, ready for the session to relay, when it may not.
 
 A PR's changed files put it in one of three classes:
@@ -10,7 +11,9 @@ A PR's changed files put it in one of three classes:
   * sensitive — any file, or the old name of a renamed one, matches review-gated-paths.txt.
     Refused when this session opened the PR, while it lacks the layer-1 record, and while no
     comment carries the layer-3 record naming the PR's head commit, so a push after the review
-    needs a fresh one. The builder never merges its own sensitive work (CLAUDE.md hard rule 3).
+    needs a fresh one; and while the merge does not name that commit with --match-head-commit, so
+    that GitHub refuses it if the head moves before it runs. The builder never merges its own
+    sensitive work (CLAUDE.md hard rule 3).
   * notes — every file is a record: the work log and its folder, the maintenance ledger, the
     archives. Passes. Everything that steers a later session is not notes.
   * code — anything else. Refused while neither the description nor a comment carries the
@@ -20,8 +23,9 @@ When GitHub cannot say what changed, it refuses: a guard that guesses has stoppe
 
 The records are whole lines (Markdown heading marks ignored) matched exactly, so a PR that quotes
 a record inside a sentence or a code block does not carry it. The repository is public, so a
-comment counts only from an account with access to it (GitHub's author association OWNER, MEMBER
-or COLLABORATOR; Claude's comments read MEMBER). The layer-3 record counts only as a comment,
+record counts only from an account with access to it (GitHub's author association OWNER, MEMBER
+or COLLABORATOR; Claude's comments and PRs read MEMBER): a comment by its author, the description
+by the PR's. The layer-3 record counts only as a comment,
 because the builder writes the description. Builder and reviewer share one GitHub account, so this
 makes a review impossible to forget, not impossible to fake (session-protocol §5).
 """
@@ -112,6 +116,12 @@ def pr_facts(ref, root, token):
             f"GitHub listed {len(rows)} changed file(s) for PR #{number}, which says it changes {expected}"
         )
     paths = [name for row in rows for name in row if name]
+    author = gh(
+        ["api", f"repos/{{owner}}/{{repo}}/pulls/{number}", "--jq", ".author_association"],
+        root,
+        token,
+    ).strip()
+    body = (pr.get("body") or "") if author in WITH_ACCESS else ""
     head = str(pr.get("headRefOid") or "").lower()
     if not COMMIT.fullmatch(head):
         raise Unknown(f"`gh pr view` named no head commit for PR #{number}")
@@ -120,7 +130,7 @@ def pr_facts(ref, root, token):
         for comment in pr.get("comments") or []
         if comment.get("authorAssociation") in WITH_ACCESS
     ]
-    return number, pr.get("headRefName") or "", head, pr.get("body") or "", comments, paths
+    return number, pr.get("headRefName") or "", head, body, comments, paths
 
 
 def record_lines(texts):
@@ -158,7 +168,7 @@ def opened_here(session, branch, root):
     return any(len(row) >= 2 and row[0] == session and row[1] == branch for row in rows)
 
 
-def decide(ref, session, root):
+def decide(ref, session, root, match=""):
     """The refusal for one merge, or "" when it may go ahead."""
     named = f"PR {ref}" if ref else "this branch's PR"
     try:
@@ -184,7 +194,14 @@ def decide(ref, session, root):
             return layer_1_refusal(number, "changes review-gated files")
         reviewed = reviewed_commits(comments)
         if head in reviewed:
-            return ""
+            if match.lower() == head:
+                return ""
+            return (
+                f"PR #{number} changes review-gated files ({shown}) and its review names commit "
+                f"{head}, but the merge does not name it, so a push landing before it runs would "
+                f"merge unreviewed. Next: gh pr merge {number} --squash --delete-branch "
+                f"--match-head-commit {head}"
+            )
         if reviewed:
             return (
                 f"PR #{number} changes review-gated files ({shown}) and its layer-3 record names "
@@ -216,10 +233,13 @@ def layer_1_refusal(number, what):
 
 
 def main(argv):
-    if len(argv) != 4:
-        print("usage: merge_guard.py <pr ref or ''> <session id> <project root>", file=sys.stderr)
+    if len(argv) not in (4, 5):
+        print(
+            "usage: merge_guard.py <pr ref or ''> <session id> <project root> [head it names]",
+            file=sys.stderr,
+        )
         return 2
-    reason = decide(argv[1], argv[2], argv[3])
+    reason = decide(argv[1], argv[2], argv[3], argv[4] if len(argv) == 5 else "")
     if reason:
         print(reason)
     return 0

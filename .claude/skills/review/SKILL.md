@@ -19,14 +19,16 @@ to forget, not impossible to fake. Posting the record for a review that did not 
 session that built the item, breaks hard rule 3 in plain sight.
 
 Check out the branch and run the gate yourself — a review that trusts the builder's green is not
-a review. **Pass:** post the layer-3 record as a PR comment, its line reading exactly
+a review. **Pass, in protocol §5's order:** commit and push any fix plus the work log's
+`reviewed` status and REVIEW journal line first; then post the layer-3 record as a PR comment, its
+line reading exactly
 
-    Layer-3 review — passed in a fresh `/review` session of commit <head hash>
+    Layer-3 review — passed in a fresh `/review` session of commit <hash>
 
-with the head's full 40-character hash from `gh pr view <number> --json headRefOid -q
-.headRefOid`, then squash-merge with `gh pr merge <number> --squash --delete-branch`, work-log
-status `reviewed`, a one-line REVIEW note in the journal (protocol §4). Post it after any fix you
-land: the fence counts only a record naming the PR's head, so a push after it needs a fresh one. A merge refused anyway is the fence
+with the full 40-character hash of the commit you read (`git rev-parse HEAD`), checked equal to
+`gh pr view <number> --json headRefOid -q .headRefOid`; then squash-merge with `gh pr merge
+<number> --squash --delete-branch --match-head-commit <hash>`, committing nothing in between. The fence counts only a
+record naming the PR's head, so a push after it needs a fresh one. A merge refused anyway is the fence
 telling you why. **Findings:** PR comments plus a REVIEW block in the PR, pointed to by
 a dated journal line; fixes land on the same branch
 (trivial ones the reviewer may fix); re-review only the delta.

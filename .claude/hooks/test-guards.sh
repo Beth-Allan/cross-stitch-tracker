@@ -168,6 +168,9 @@ check "git: deny HUSKY=0 behind env" 2 guard-git.sh "$(bash_payload 'env HUSKY=0
 check "git: deny HUSKY=0 for a shell that pushes" 2 guard-git.sh "$(bash_payload "HUSKY=0 bash -c 'git push origin item/x'")" "$repo_item"
 check "git: deny export HUSKY=0" 2 guard-git.sh "$(bash_payload 'export HUSKY=0')"
 check "git: deny export HUSKY=0 ahead of a commit" 2 guard-git.sh "$(bash_payload 'export HUSKY=0 && git commit -m x')"
+check "git: deny declare -x HUSKY=0" 2 guard-git.sh "$(bash_payload 'declare -x HUSKY=0; git commit -m x')"
+check "git: deny typeset -x HUSKY=0" 2 guard-git.sh "$(bash_payload 'typeset -x HUSKY=0')"
+check "git: deny readonly HUSKY=0" 2 guard-git.sh "$(bash_payload 'readonly HUSKY=0')"
 check "git: deny a quoted HUSKY=0" 2 guard-git.sh "$(bash_payload 'HUSKY="0" git commit -m x')"
 check "git: deny HUSKY=0 set on a line of its own" 2 guard-git.sh "$(bash_payload $'HUSKY=0\ngit commit -m x')"
 check "git: allow HUSKY=2, which only traces the hooks" 0 guard-git.sh "$(bash_payload 'HUSKY=2 git commit -m x')"
@@ -176,6 +179,12 @@ check "git: deny git config core.hooksPath" 2 guard-git.sh "$(bash_payload 'git 
 check "git: deny git config --local core.hooksPath" 2 guard-git.sh "$(bash_payload 'git config --local core.hookspath /tmp/none')"
 check "git: deny git config set core.hooksPath" 2 guard-git.sh "$(bash_payload 'git config set core.hooksPath /dev/null')"
 check "git: deny git -C . config core.hooksPath" 2 guard-git.sh "$(bash_payload 'git -C . config core.hooksPath x')"
+check "git: deny git config --unset core.hooksPath, which leaves git reading the empty .git/hooks" 2 guard-git.sh "$(bash_payload 'git config --unset core.hooksPath')"
+check "git: deny git config --unset-all core.hooksPath" 2 guard-git.sh "$(bash_payload 'git config --unset-all core.hooksPath')"
+check "git: deny git config unset core.hooksPath" 2 guard-git.sh "$(bash_payload 'git config unset core.hooksPath')"
+check "git: deny git config --remove-section core" 2 guard-git.sh "$(bash_payload 'git config --remove-section core')"
+check "git: allow git config core.hooksPath .husky/_, which switches them back on" 0 guard-git.sh "$(bash_payload 'git config core.hooksPath .husky/_')"
+check "git: allow reading core.hooksPath with a trailing flag" 0 guard-git.sh "$(bash_payload 'git config core.hooksPath --show-origin')"
 check "git: allow reading core.hooksPath" 0 guard-git.sh "$(bash_payload 'git config core.hooksPath')"
 check "git: allow git config --get core.hooksPath" 0 guard-git.sh "$(bash_payload 'git config --get core.hooksPath')"
 check "git: allow git config get core.hooksPath" 0 guard-git.sh "$(bash_payload 'git config get core.hooksPath')"
@@ -185,6 +194,8 @@ check "git: allow an unrelated git config" 0 guard-git.sh "$(bash_payload 'git c
 # every later line of the call was dropped as body, the commands on them included.
 check "git: deny a commit after a heredoc tagged with a hyphen" 2 guard-git.sh "$(bash_payload $'cat > /tmp/x <<EOF-MSG\nprose\nEOF-MSG\ngit commit -n -m x')"
 check "git: deny a commit after a heredoc tagged with a dot" 2 guard-git.sh "$(bash_payload $'cat > /tmp/x <<END.txt\nprose\nEND.txt\ngit commit -n -m x')"
+check "git: deny a commit after a heredoc tagged with a colon" 2 guard-git.sh "$(bash_payload $'cat > /tmp/x <<END:MSG\nprose\nEND:MSG\ngit commit -n -m x')"
+check "git: deny a commit after a heredoc tagged with a plus, a slash and an at" 2 guard-git.sh "$(bash_payload $'cat > /tmp/x <<A+B/C@D\nprose\nA+B/C@D\ngit commit -n -m x')"
 check "git: allow a hyphen-tagged heredoc of prose about the bypasses" 0 guard-git.sh "$(bash_payload $'cat > /tmp/x <<\'EOF-MSG\'\ngit commit -n -m prose\nEOF-MSG')"
 
 # A message passed as "$(cat <<'EOF' … EOF)" is data, so a `)` in it closes nothing and a flag
@@ -202,9 +213,9 @@ git commit -n -m x
 )\"")"
 
 # ---- the stub `gh` -------------------------------------------------------------
-# It answers from the files in $STUB: view.json for `gh pr view`, files.tsv for `gh api` (one
-# changed file per line, a tab before a renamed file's old name), and fails both when a file
-# named `fail` is there. `gh auth token` always answers.
+# It answers from the files in $STUB: view.json for `gh pr view`, files.tsv for `gh api --paginate`
+# (one changed file per line, a tab before a renamed file's old name), author for the PR author's
+# standing, and fails all three when a file named `fail` is there. `gh auth token` always answers.
 mkdir -p "$SCRATCH/bin"
 cat >"$SCRATCH/bin/gh" <<'STUB'
 #!/usr/bin/env bash
@@ -212,6 +223,7 @@ case "$1 $2" in
   "auth token") echo stub-token; exit 0 ;;
   "pr view") [ -f "$STUB/fail" ] && { echo "HTTP 502" >&2; exit 1; }; cat "$STUB/view.json" ;;
   "api --paginate") [ -f "$STUB/fail" ] && { echo "HTTP 502" >&2; exit 1; }; cat "$STUB/files.tsv" ;;
+  "api repos/"*) [ -f "$STUB/fail" ] && { echo "HTTP 502" >&2; exit 1; }; cat "$STUB/author" ;;
   *) echo "stub gh: unexpected $*" >&2; exit 1 ;;
 esac
 STUB
@@ -227,7 +239,7 @@ L3="$L3_BARE of commit $HEAD_SHA"
 # pr <head branch> <description> <comment …> — writes $STUB/view.json; files.tsv is set apart.
 # The PR's head commit is $HEAD_SHA, and every comment is written by an account whose standing is
 # $AS (MEMBER, as Claude's `adolwyn` comments read) unless a case sets it for that call; ABSENT
-# leaves the field out.
+# leaves the field out. The PR's own author has the standing $PR_AS, MEMBER unless a case sets it.
 pr() {
   local head="$1" body="$2"
   shift 2
@@ -241,6 +253,7 @@ json.dump({"number": 99, "headRefName": head, "headRefOid": sha, "body": body,
            "changedFiles": len(files), "comments": [comment(c) for c in comments]},
           open(out + "/view.json", "w"))
 ' "$head" "$body" "$STUB" "$HEAD_SHA" "${AS:-MEMBER}" "$@"
+  echo "${PR_AS:-MEMBER}" >"$STUB/author"
 }
 # scenario <changed file …> — a fresh $STUB listing those files.
 scenario() {
@@ -251,6 +264,8 @@ scenario() {
 
 merge_cmd="$(session_payload builder 'GH_TOKEN=$(gh auth token --user adolwyn) gh pr merge 99 --squash --delete-branch')"
 reviewer_merge="$(session_payload reviewer 'GH_TOKEN=$(gh auth token --user adolwyn) gh pr merge 99 --squash --delete-branch')"
+# A gated merge names the commit its layer-3 record names, so GitHub refuses it if the head moved.
+reviewed_merge="$(session_payload reviewer "GH_TOKEN=\$(gh auth token --user adolwyn) gh pr merge 99 --squash --delete-branch --match-head-commit $HEAD_SHA")"
 repo_fence="$(mkrepo item/W-9-sensitive)"
 mkdir -p "$repo_fence/.claude/run"
 printf 'builder\titem/W-9-sensitive\t2026-12-04T20:00Z\n' >"$repo_fence/.claude/run/pr-openers.tsv"
@@ -299,7 +314,12 @@ refuses_with "fence: a sensitive PR is refused for a missing layer-3 record" "$r
 pr item/W-9-sensitive $'## '"$L3"
 check "fence: a layer-3 record in the description does not count" 2 guard-git.sh "$reviewer_merge" "$repo_fence"
 pr item/W-9-sensitive "$L1" "Findings first." "$L3"
-check "fence: another session merges a sensitive PR once a comment carries the layer-3 record" 0 guard-git.sh "$reviewer_merge" "$repo_fence"
+check "fence: another session merges a sensitive PR once a comment carries the layer-3 record" 0 guard-git.sh "$reviewed_merge" "$repo_fence"
+refuses_with "fence: a reviewed sensitive PR is refused when the merge does not name its commit" "$reviewer_merge" "$repo_fence" "--match-head-commit $HEAD_SHA"
+refuses_with "fence: a reviewed sensitive PR is refused when the merge names another commit" \
+  "$(session_payload reviewer "gh pr merge 99 --squash --match-head-commit $OLD_SHA")" "$repo_fence" "--match-head-commit $HEAD_SHA"
+check "fence: --match-head-commit=<hash> is read too" 0 guard-git.sh \
+  "$(session_payload reviewer "gh pr merge 99 --squash --match-head-commit=$HEAD_SHA")" "$repo_fence"
 pr item/W-9-sensitive "Summary only." "$L3"
 refuses_with "fence: a sensitive PR also needs its layer-1 record" "$reviewer_merge" "$repo_fence" "no layer-1 record"
 pr item/W-9-sensitive "$L1" "$L3_BARE of commit $OLD_SHA"
@@ -309,7 +329,7 @@ refuses_with "fence: a layer-3 record naming no commit does not count" "$reviewe
 pr item/W-9-sensitive "$L1" "$L3_BARE of commit ${HEAD_SHA:0:7}"
 check "fence: a layer-3 record naming the head by a short hash does not count" 2 guard-git.sh "$reviewer_merge" "$repo_fence"
 pr item/W-9-sensitive "$L1" "$L3_BARE of commit $OLD_SHA" "$L3"
-check "fence: a fresh layer-3 record after a stale one counts" 0 guard-git.sh "$reviewer_merge" "$repo_fence"
+check "fence: a fresh layer-3 record after a stale one counts" 0 guard-git.sh "$reviewed_merge" "$repo_fence"
 
 # A record counts only from an account with access to the repository, which is public.
 scenario src/app/page.tsx
@@ -323,12 +343,21 @@ AS=OWNER pr item/x "Summary." "$L1"
 check "fence: a layer-1 record from the owner counts" 0 guard-git.sh "$merge_cmd" "$repo_fence"
 AS=ABSENT pr item/x "Summary." "$L1"
 check "fence: a layer-1 record missing its author's standing does not count" 2 guard-git.sh "$merge_cmd" "$repo_fence"
+PR_AS=NONE pr item/x "$L1"
+refuses_with "fence: a layer-1 record in an outside author's description does not count" "$merge_cmd" "$repo_fence" "carries no layer-1 record"
+PR_AS=CONTRIBUTOR pr item/x "$L1"
+check "fence: a layer-1 record in a past contributor's description does not count" 2 guard-git.sh "$merge_cmd" "$repo_fence"
+PR_AS=CONTRIBUTOR pr item/x "Bumps a dependency." "$L1"
+check "fence: a member's layer-1 comment on a Dependabot PR counts" 0 guard-git.sh "$merge_cmd" "$repo_fence"
+scenario docs/process/work-log.md
+HEAD_SHA= pr item/x "no records at all"
+refuses_with "fence: a PR answer naming no head commit refuses, notes-only included" "$merge_cmd" "$repo_fence" "named no head commit"
 scenario prisma/schema.prisma
 AS=NONE pr item/W-9-sensitive "$L1" "$L3"
 refuses_with "fence: a layer-3 record in an outside account's comment does not count" "$reviewer_merge" "$repo_fence" "layer-3 record"
 pr item/W-9-sensitive "$L1" "$L3"
 check "fence: a PR from another machine has no opener note, so the record alone decides" 0 guard-git.sh \
-  "$(session_payload builder 'gh pr merge 99 --squash')" "$(mkrepo item/elsewhere)"
+  "$(session_payload builder "gh pr merge 99 --squash --match-head-commit $HEAD_SHA")" "$(mkrepo item/elsewhere)"
 
 scenario $'src/lib/storage/moved.ts\tsrc/lib/r2.ts'
 pr item/x "$L1"
@@ -408,6 +437,7 @@ check "merge: deny a merge behind timeout" 2 guard-git.sh "$(m 'timeout 60 gh pr
 
 # Every merge names its PR, so the PR checked is the PR merged; other routes are refused.
 refuses_with "merge: deny a merge that names no PR" "$(m 'gh pr merge --squash')" "$repo_fence" "names no PR"
+refuses_with "merge: deny a merge that names a commit but no PR" "$(m 'gh pr merge --match-head-commit abc1')" "$repo_fence" "names no PR"
 refuses_with "merge: deny a merge fed its PR by xargs" "$(m 'echo 99 | xargs gh pr merge')" "$repo_fence" "names no PR"
 refuses_with "merge: deny a merge naming another repo" "$(m 'gh pr merge 99 -R someone/else --squash')" "$repo_fence" "with -R"
 refuses_with "merge: deny -R written before merge" "$(m 'gh pr -R someone/else merge 99')" "$repo_fence" "with -R"
@@ -419,6 +449,8 @@ refuses_with "merge: deny a GraphQL merge through gh api" \
 refuses_with "merge: deny a GraphQL auto-merge through gh api" \
   "$(m "gh api graphql -f query='mutation { enablePullRequestAutoMerge(input: {pullRequestId: \"x\"}) { clientMutationId } }'")" "$repo_fence" "through gh api"
 refuses_with "merge: deny --admin=true" "$(m 'gh pr merge 99 --squash --admin=true')" "$repo_fence" "--admin"
+refuses_with "merge: deny --auto, which merges later whatever the head is then" "$(m 'gh pr merge 99 --auto --squash')" "$repo_fence" "--auto"
+refuses_with "merge: deny --auto=true" "$(m 'gh pr merge 99 --squash --auto=true')" "$repo_fence" "--auto"
 check "merge: allow gh api reading a PR's files" 0 guard-git.sh "$(m 'gh api repos/{owner}/{repo}/pulls/99/files')" "$repo_fence"
 
 # Which PR a merge names: the first operand, skipping the values flags take.
@@ -432,6 +464,8 @@ expect_lines "refs: a number"                   merges 'gh pr merge 99 --squash'
 expect_lines "refs: past a --subject value"     merges 'gh pr merge --subject "Item 12: x" 99 --squash' 'merge:99'
 expect_lines "refs: past -t and -b values"      merges 'gh pr merge -t x -b y 99' 'merge:99'
 expect_lines "refs: a --flag=value is one word" merges 'gh pr merge --subject=x 99' 'merge:99'
+expect_lines "refs: the commit a merge names"    merges 'gh pr merge 99 --match-head-commit abc1' $'merge:99\tabc1'
+expect_lines "refs: a --match-head-commit=value" merges 'gh pr merge --match-head-commit=abc1 99' $'merge:99\tabc1'
 expect_lines "refs: none means this branch"     merges 'gh pr merge --squash' 'merge:'
 expect_lines "refs: a branch name"              merges 'gh pr merge item/1.1-x --squash' 'merge:item/1.1-x'
 expect_lines "refs: two merges, two lines"      merges 'gh pr merge 98 --squash && gh pr merge 99 --squash' $'merge:98\nmerge:99'
