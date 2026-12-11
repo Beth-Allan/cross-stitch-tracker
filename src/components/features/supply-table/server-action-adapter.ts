@@ -74,14 +74,12 @@ export class ServerActionAdapter implements SupplyTableAdapter {
     need: number | null,
     isNeedOverridden = false,
   ): Promise<Result> {
-    const linkId = this.createdLinks.get(createdKey("THREAD", threadId));
-    if (linkId) {
-      return this.fillCreatedLink("THREAD", threadId, linkId, {
-        stitchCount,
-        quantityRequired: need,
-        isNeedOverridden,
-      });
-    }
+    const filled = await this.fillCreatedLink("THREAD", threadId, {
+      stitchCount,
+      quantityRequired: need,
+      isNeedOverridden,
+    });
+    if (filled) return filled;
     const result = await addThreadToProject({
       projectId: this.projectId,
       threadId,
@@ -99,8 +97,8 @@ export class ServerActionAdapter implements SupplyTableAdapter {
   }
 
   async addBead(beadId: string, need: number): Promise<Result> {
-    const linkId = this.createdLinks.get(createdKey("BEAD", beadId));
-    if (linkId) return this.fillCreatedLink("BEAD", beadId, linkId, { quantityRequired: need });
+    const filled = await this.fillCreatedLink("BEAD", beadId, { quantityRequired: need });
+    if (filled) return filled;
     const result = await addBeadToProject({
       projectId: this.projectId,
       beadId,
@@ -116,10 +114,8 @@ export class ServerActionAdapter implements SupplyTableAdapter {
   }
 
   async addSpecialty(itemId: string, need: number): Promise<Result> {
-    const linkId = this.createdLinks.get(createdKey("SPECIALTY", itemId));
-    if (linkId) {
-      return this.fillCreatedLink("SPECIALTY", itemId, linkId, { quantityRequired: need });
-    }
+    const filled = await this.fillCreatedLink("SPECIALTY", itemId, { quantityRequired: need });
+    if (filled) return filled;
     const result = await addSpecialtyToProject({
       projectId: this.projectId,
       specialtyItemId: itemId,
@@ -134,16 +130,27 @@ export class ServerActionAdapter implements SupplyTableAdapter {
     return { success: false, error: result.error };
   }
 
+  /**
+   * Saves an add's figures onto the link Create & Add made for this supply. `null` means there is
+   * no such link, or it has gone (removed from another tab), so the caller adds as usual.
+   */
   private async fillCreatedLink(
     type: SupplyType,
     supplyId: string,
-    linkId: string,
     data: UpdateQuantityInput,
-  ): Promise<Result> {
+  ): Promise<Result | null> {
+    const key = createdKey(type, supplyId);
+    const linkId = this.createdLinks.get(key);
+    if (!linkId) return null;
     const lowercaseType = type.toLowerCase() as "thread" | "bead" | "specialty";
     const result = await updateProjectSupplyQuantity(linkId, lowercaseType, data);
-    if (!result.success) return { success: false, error: result.error };
-    this.createdLinks.delete(createdKey(type, supplyId));
+    if (!result.success) {
+      // The action's answer for a link that no longer exists; any other failure keeps it to retry
+      if (result.error !== "Supply not found") return { success: false, error: result.error };
+      this.createdLinks.delete(key);
+      return null;
+    }
+    this.createdLinks.delete(key);
     this.refreshFn();
     return { success: true, id: linkId };
   }

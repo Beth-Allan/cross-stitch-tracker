@@ -60,7 +60,9 @@ reads, "2 supplies added · Total: 5 items needed", a thread-only table keeping 
 **Her rulings: ① "Refuse, explain (Recommended)"; ② "As a mixed table (Recommended)".**
 
 **What it changed.** F-22 refuses a second code-less colour of any of the three types with that
-message, and words a table with no threads as a mixed one. `"CUSTOM"` keeps its meaning.
+message, on a project's Supplies tab and on the add-chart screen alike (the catalogue creates give
+it whenever the code stored would be `"CUSTOM"`), and words a table with no threads as a mixed one.
+`"CUSTOM"` keeps its meaning.
 
 ### 2026-12-06 · D-95 · a test renamed in F-21: "no fabric sent" now means `null` — approved during F-21
 

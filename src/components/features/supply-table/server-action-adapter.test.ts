@@ -1048,15 +1048,35 @@ describe("ServerActionAdapter", () => {
 
     it("a failed update keeps the link, so a retry updates it again", async () => {
       await createdThread();
-      mockUpdateQuantity.mockResolvedValueOnce({ success: false, error: "Supply not found" });
+      mockUpdateQuantity.mockResolvedValueOnce({
+        success: false,
+        error: "Failed to update supply quantity",
+      });
 
       const first = await adapter.addThread("new-t-1", 5000, 3, false);
       const second = await adapter.addThread("new-t-1", 5000, 3, false);
 
-      expect(first).toEqual({ success: false, error: "Supply not found" });
+      expect(first).toEqual({ success: false, error: "Failed to update supply quantity" });
       expect(second).toEqual({ success: true, id: "pt-new" });
       expect(mockUpdateQuantity).toHaveBeenCalledTimes(2);
       expect(mockAddThread).not.toHaveBeenCalled();
+    });
+
+    it("a link that has gone elsewhere is forgotten, and the add goes through as an ordinary add", async () => {
+      await createdThread();
+      mockUpdateQuantity.mockResolvedValueOnce({ success: false, error: "Supply not found" });
+
+      const result = await adapter.addThread("new-t-1", 5000, 3, false);
+
+      expect(result).toEqual({ success: true, id: "pt-other" });
+      expect(mockAddThread).toHaveBeenCalledWith({
+        projectId: "proj-1",
+        threadId: "new-t-1",
+        stitchCount: 5000,
+        quantityRequired: 3,
+        quantityAcquired: 0,
+        isNeedOverridden: false,
+      });
     });
 
     it("once the figures are saved, a later add of the same thread is an ordinary add", async () => {

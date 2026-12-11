@@ -207,6 +207,27 @@ describe("supply-actions", () => {
       expect(result.error).toBe("A thread with that code already exists for this brand");
     });
 
+    it("createThread refuses a second code-less thread (stored as CUSTOM) as having no code", async () => {
+      mockPrisma.thread.create.mockRejectedValueOnce(
+        Object.assign(new Error("Unique constraint"), { code: "P2002" }),
+      );
+      mockPrisma.supplyBrand.findUnique.mockResolvedValueOnce({ name: "DMC" });
+      const { createThread } = await import("./supply-actions");
+
+      const result = await createThread({
+        brandId: "brand-1",
+        colorCode: "CUSTOM",
+        colorName: "Soft Moss",
+        hexColor: "#6B8E23",
+        colorFamily: "GREEN",
+      });
+
+      assertFailure(result);
+      expect(result.error).toBe(
+        "DMC already has a colour with no code. Give this one a code (any short label) so the two can be told apart.",
+      );
+    });
+
     it("returns validation error for invalid hex color", async () => {
       const { createThread } = await import("./supply-actions");
 
@@ -388,6 +409,27 @@ describe("supply-actions", () => {
       assertFailure(result);
       expect(result.error).toBe("A bead with that code already exists for this brand");
     });
+
+    it("createBead refuses a second code-less bead (stored as CUSTOM) as having no code", async () => {
+      mockPrisma.bead.create.mockRejectedValueOnce(
+        Object.assign(new Error("Unique constraint"), { code: "P2002" }),
+      );
+      mockPrisma.supplyBrand.findUnique.mockResolvedValueOnce({ name: "Mill Hill" });
+      const { createBead } = await import("./supply-actions");
+
+      const result = await createBead({
+        brandId: "brand-1",
+        productCode: "CUSTOM",
+        colorName: "Seed Bead",
+        hexColor: "#FF0000",
+        colorFamily: "RED",
+      });
+
+      assertFailure(result);
+      expect(result.error).toBe(
+        "Mill Hill already has a colour with no code. Give this one a code (any short label) so the two can be told apart.",
+      );
+    });
   });
 
   describe("updateBead", () => {
@@ -477,6 +519,26 @@ describe("supply-actions", () => {
 
       assertFailure(result);
       expect(result.error).toBe("A specialty item with that code already exists for this brand");
+    });
+
+    it("createSpecialtyItem refuses a second code-less item (stored as CUSTOM) as having no code", async () => {
+      mockPrisma.specialtyItem.create.mockRejectedValueOnce(
+        Object.assign(new Error("Unique constraint"), { code: "P2002" }),
+      );
+      mockPrisma.supplyBrand.findUnique.mockResolvedValueOnce({ name: "Kreinik" });
+      const { createSpecialtyItem } = await import("./supply-actions");
+
+      const result = await createSpecialtyItem({
+        brandId: "brand-1",
+        productCode: "CUSTOM",
+        colorName: "Ribbon",
+        hexColor: "#FFD700",
+      });
+
+      assertFailure(result);
+      expect(result.error).toBe(
+        "Kreinik already has a colour with no code. Give this one a code (any short label) so the two can be told apart.",
+      );
     });
   });
 
@@ -1620,10 +1682,10 @@ describe("supply-actions", () => {
 
     beforeEach(() => {
       mockPrisma.project.findUnique.mockResolvedValueOnce({ userId: "user-1" });
-      mockPrisma.supplyBrand.findUnique.mockResolvedValue({ name: "Danish Thread Co." });
     });
 
     it("createAndAddThread refuses a second code-less thread in a brand, naming the brand", async () => {
+      mockPrisma.supplyBrand.findUnique.mockResolvedValueOnce({ name: "Danish Thread Co." });
       mockPrisma.$transaction.mockRejectedValueOnce(P2002());
       const { createAndAddThread } = await import("./supply-actions");
 
@@ -1643,6 +1705,7 @@ describe("supply-actions", () => {
     });
 
     it("createAndAddBead refuses a second code-less bead in a brand, naming the brand", async () => {
+      mockPrisma.supplyBrand.findUnique.mockResolvedValueOnce({ name: "Danish Thread Co." });
       mockPrisma.$transaction.mockRejectedValueOnce(P2002());
       const { createAndAddBead } = await import("./supply-actions");
 
@@ -1658,6 +1721,7 @@ describe("supply-actions", () => {
     });
 
     it("createAndAddSpecialty refuses a second code-less item in a brand, naming the brand", async () => {
+      mockPrisma.supplyBrand.findUnique.mockResolvedValueOnce({ name: "Danish Thread Co." });
       mockPrisma.$transaction.mockRejectedValueOnce(P2002());
       const { createAndAddSpecialty } = await import("./supply-actions");
 
@@ -1727,7 +1791,7 @@ describe("supply-actions", () => {
           projectThread: { create: vi.fn() },
         }),
       );
-      mockPrisma.supplyBrand.findUnique.mockResolvedValue({ name: "Custom (Thread)" });
+      mockPrisma.supplyBrand.findUnique.mockResolvedValueOnce({ name: "Custom (Thread)" });
       const { createAndAddThread } = await import("./supply-actions");
 
       const result = await createAndAddThread({

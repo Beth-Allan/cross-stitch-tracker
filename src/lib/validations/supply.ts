@@ -150,8 +150,8 @@ export type UpdateProjectSettingsInput = z.input<typeof updateProjectSettingsSch
 
 export const createAndAddThreadSchema = z.object({
   projectId: z.string().min(1),
-  name: z.string().trim().min(1, "Name is required").max(200),
-  colorCode: z.string().trim().max(20).optional().default(""),
+  name: z.string().trim().min(1, "Name is required").max(200, ZOD3_WORDING.tooLong(200)),
+  colorCode: z.string().trim().max(20, ZOD3_WORDING.tooLong(20)).optional().default(""),
   hexColor: z
     .string()
     .regex(/^#[0-9a-fA-F]{6}$/)
@@ -165,8 +165,8 @@ export type CreateAndAddThreadInput = z.input<typeof createAndAddThreadSchema>;
 
 export const createAndAddBeadSchema = z.object({
   projectId: z.string().min(1),
-  name: z.string().trim().min(1, "Name is required").max(200),
-  code: z.string().trim().max(20).optional().default(""),
+  name: z.string().trim().min(1, "Name is required").max(200, ZOD3_WORDING.tooLong(200)),
+  code: z.string().trim().max(20, ZOD3_WORDING.tooLong(20)).optional().default(""),
   brandId: z.string().min(1, "Brand is required"),
   colorFamily: requiredColorFamily,
 });
@@ -175,8 +175,8 @@ export type CreateAndAddBeadInput = z.input<typeof createAndAddBeadSchema>;
 
 export const createAndAddSpecialtySchema = z.object({
   projectId: z.string().min(1),
-  name: z.string().trim().min(1, "Name is required").max(200),
-  code: z.string().trim().max(20).optional().default(""),
+  name: z.string().trim().min(1, "Name is required").max(200, ZOD3_WORDING.tooLong(200)),
+  code: z.string().trim().max(20, ZOD3_WORDING.tooLong(20)).optional().default(""),
   brandId: z.string().min(1, "Brand is required"),
 });
 

@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import type { z } from "zod";
 import {
   beadSchema,
+  createAndAddBeadSchema,
+  createAndAddSpecialtySchema,
   createAndAddThreadSchema,
   projectBeadSchema,
   projectSpecialtySchema,
@@ -82,6 +84,14 @@ describe("wording a screen shows, unchanged from Zod 3", () => {
     colorName: "Gold braid",
     hexColor: "#D4AF37",
   };
+  const quickThread = {
+    projectId: "p1",
+    name: "Soft Moss",
+    brandId: "brand-1",
+    colorFamily: "GREEN",
+  };
+  const quickBead = { projectId: "p1", name: "Seed Bead", brandId: "brand-1", colorFamily: "RED" };
+  const quickSpecialty = { projectId: "p1", name: "Ribbon", brandId: "brand-1" };
   const tooLong = (max: number) => `String must contain at most ${max} character(s)`;
   const notWhole = "Expected integer, received float";
 
@@ -112,6 +122,42 @@ describe("wording a screen shows, unchanged from Zod 3", () => {
       specialtyItemSchema,
       { ...specialty, description: "x".repeat(2001) },
       tooLong(2000),
+    ],
+    [
+      "a quick-add thread's name",
+      createAndAddThreadSchema,
+      { ...quickThread, name: "x".repeat(201) },
+      tooLong(200),
+    ],
+    [
+      "a quick-add thread's code",
+      createAndAddThreadSchema,
+      { ...quickThread, colorCode: "x".repeat(21) },
+      tooLong(20),
+    ],
+    [
+      "a quick-add bead's name",
+      createAndAddBeadSchema,
+      { ...quickBead, name: "x".repeat(201) },
+      tooLong(200),
+    ],
+    [
+      "a quick-add bead's code",
+      createAndAddBeadSchema,
+      { ...quickBead, code: "x".repeat(21) },
+      tooLong(20),
+    ],
+    [
+      "a quick-add specialty item's name",
+      createAndAddSpecialtySchema,
+      { ...quickSpecialty, name: "x".repeat(201) },
+      tooLong(200),
+    ],
+    [
+      "a quick-add specialty item's code",
+      createAndAddSpecialtySchema,
+      { ...quickSpecialty, code: "x".repeat(21) },
+      tooLong(20),
     ],
     [
       "a fractional stitch count on a project thread",
