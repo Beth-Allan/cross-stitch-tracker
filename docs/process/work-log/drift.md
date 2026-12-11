@@ -41,6 +41,43 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-10 · D-97 · W-10's gate changes, its split, and auto mode's description — ruled as W-10 opened
+
+**What needed a ruling.** W-10 (the fence's slivers, D-89) opens by asking Beth's word on each gate
+change before a branch (its trap ①), and its size check (D-64) found eleven rows across about ten
+review-gated files, too many for one clean session. Its row on `~/.claude/settings.json` is
+machine-wide and needs her word in its own question (trap ②).
+
+**Surfaced to Beth** in two rounds of questions, each option carrying its cost, all recommended:
+
+- ① **The protected list** (`.claude/hooks/review-gated-paths.txt`): six files a reader would expect
+  gated, in three groups. **Her ruling: all three.** "Security headers (2 files), The app's one
+  address, Migration check (3 files)": `next.config.ts` and `src/lib/security-headers.ts`;
+  `src/lib/canonical-host.ts`; `prisma/check-migrations.ts`, `prisma/check-migrations.config.ts`
+  and `src/lib/utils/migration-check.ts`. Cost accepted: F-29's header row now merges from a
+  `/review` (trap ⑥). D-80 (`.claude/agents/`) was already approved and not asked again.
+- ② **The merge guard** (`merge_guard.py`). **Her ruling: both.** "Your accounts only, Note names
+  the change": a review record counts only from an account with access to the repository (GitHub's
+  `authorAssociation` of `OWNER`, `MEMBER` or `COLLABORATOR`; Claude's `adolwyn` comments read
+  `MEMBER`), and the layer-3 record names the commit it reviewed, checked against the PR's head.
+- ③ **The git guard** (`shell_commands.py`). **Her ruling: all three.** "Switching hooks off, Three
+  hidden commands, Fix a false alarm": refuse `HUSKY=0`, `export HUSKY=0` and `git config
+core.hooksPath`; read an unquoted heredoc tag with a hyphen or dot, `--admin=true` and a GraphQL
+  auto-merge; skip heredoc bodies in the `$(…)` bracket scan.
+- ④ **Node against `.nvmrc`.** **Her ruling: "Both (Recommended)"**: the start-of-session brief
+  marks a mismatch, and pre-push refuses on one.
+- ⑤ **The split.** **Her ruling: "Two pieces (Recommended)"**: **W-10a** the list, its comments,
+  the Node check and the scope wiring check; **W-10b** the git guard, the merge guard and the
+  fence's comments. Each piece is gated and gets its own `/review`.
+- ⑥ **Auto mode's description of this project** (`autoMode.environment` in Beth's
+  `~/.claude/settings.json`, outside the repo), shown before and after. **Her ruling: "Yes, change
+  it (Recommended)"**: the five lines that called the repository private and described the GSD
+  workflow now say it is public and name the session protocol and the repo's own doors. Edited in
+  the W-10a session; nothing else in the file changed.
+
+**What it changed.** W-10 became W-10a and W-10b in the build plan and the queue; W-10a carries ①,
+④ and ⑥ and W-10b carries ② and ③. Every one is a gate change approved here (hard rule 6).
+
 ### 2026-12-10 · D-96 · F-22's two questions: a second code-less colour, and the beads-only footer — ruled during F-22
 
 **What needed a ruling.** F-22's trap ③ leaves to Beth whether one brand may hold two code-less

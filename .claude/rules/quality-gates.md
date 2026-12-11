@@ -45,7 +45,10 @@ path and still needs its layer-1 record; the merge fence's "notes only" is the r
 ## Git hooks are live
 
 - **pre-commit** — `lint-staged`
-- **pre-push** — `npm run gate`, or `npm run gate:notes` for a notes-only branch (above)
+- **pre-push** — `npm run gate`, or `npm run gate:notes` for a notes-only branch (above). **It
+  refuses first when Node is not the version `.nvmrc` names** (D-97 ④): a window keeps the `PATH`
+  it opened with, so one opened before a Node change would test one version here and another in
+  CI. The start-of-session brief marks the same mismatch on its `node` line.
 
 The guard that refuses bypass flags and force-pushes is in `git-workflow.md`.
 
@@ -76,7 +79,9 @@ CI's image.
 classifies this repo's own files (the work log and the build plan are notes; `.claude/`, the
 workflow and the lockfile are code), builds a throwaway repo for the cases that need commits (a doc
 a test reads, code moved into `docs/`, an uncommitted edit on a notes-only branch, an unknown
-commit), and checks that `gate:notes` runs exactly the tests the script trusts.
+commit), checks that `gate:notes` runs exactly the tests the script trusts, and holds the script's
+test-file patterns to Vitest's `include`: a file pattern Vitest runs that the script does not
+search fails it.
 
 ## CI's own steps
 

@@ -48,8 +48,8 @@ The queue is **Beth's to reorder anytime** — say the word in any session, or a
 `/progress` reads this queue and never changes it. Model lanes are not a column: **Opus is the
 default**, and a row says otherwise only when it is otherwise (protocol §1).
 
-1. `/work-item W-10` — **The fence's slivers** (D-80, D-89) — the reviewers' folder and the other files that ought to be protected, and the guard's known gaps. Opens by asking Beth's word on each gate change. Gated
-2. `/review W-10` — the fresh review that merges W-10 — **Lane: Fable**
+1. `/work-item W-10b` — **The guards' gaps** (D-97 ②③) — the git guard reads three more command shapes, refuses hooks being switched off, stops a false alarm; the merge guard counts only Beth's accounts and the reviewed commit. Every change already ruled. Gated
+2. `/review W-10b` — the fresh review that merges W-10b — **Lane: Fable**
 3. `/work-item W-11` — **One-line journal notes** (look-back, D-91 ①) — a session's journal note is one line; the brief stops flagging the journal's size
 4. `/work-item W-12` — **Splits without a stop** (D-91 ②) — a session splits as recommended and tells Beth at the close
 5. `/work-item W-13` — **One review pass on notes-only changes** (D-91 ③) — the checklist pass alone; code keeps both. Gated
@@ -74,7 +74,7 @@ default**, and a row says otherwise only when it is otherwise (protocol §1).
 24. `/review P9c` — the fresh review that merges P9c — **Lane: Fable**
 25. `/work-item P9b` — **page-by-page Sessions and Supplies lists** — preview before merge
 26. `/work-item F-8` — **housekeeping batch** — eighteen small behind-the-scenes fixes; merges on green
-27. `/work-item F-29` — **housekeeping batch two** (D-89) — seventeen more, no visible change; merges on green
+27. `/work-item F-29` — **housekeeping batch two** (D-89) — seventeen more, no visible change; its header row is gated since W-10a (D-97 ①): split it out or send the batch to `/review` (its trap ④)
 28. `/work-item M-3` — **Vitest 3 → 4** — same test count before and after, none loosened; merges on green
 29. `/work-item F-24` — **Test-honesty repairs, round two** (A2-8, D-87) — tests that would pass with their code deleted; test-only, merges on green
 30. `/work-item F-9` — **auth slivers** — login timing; the limiter counts per address and sender (D-86); a dead leftover removed
@@ -169,6 +169,8 @@ Briefs live in `docs/process/build-plan.md`. Finished lines leave after 30 days 
   - **A-2b** the three measurements · built · 2026-12-06 · Fable 5.2 · PR #208
   - **W-9** the preview copy's own password, production protected, `AUTH_SECRET` a Secret, production's password changed (D-78, D-92, D-93) · built · 2026-12-06 · Opus 5.5 · PR #210
   - **W-9b** a preview build cannot migrate production; the baseline step refuses a `db push` database (D-87, D-89) · reviewed · 2026-12-06 · Opus 5.5 · PR #211
-  - **W-10** the fence's slivers (D-80, D-89) · **W-11** one-line journal notes · **W-12** splits without a stop · **W-13** one pass on notes-only PRs (D-91) · all queued
+  - **W-10a** the protected list, its notes, the Node warning (D-80, D-97) · reviewed · 2026-12-10 · Opus 5.5 · PR #217
+  - **W-10b** the guards' gaps (D-97) · queued
+  - **W-11** one-line journal notes · **W-12** splits without a stop · **W-13** one pass on notes-only PRs (D-91) · all queued
 - **Stage D — the redesigns** · forward-declared; a redesign item cannot be briefed before its canon exists (hard rule 4). D-1 token swap + the four hot files · D-2 chart form + detail · D-3 browse + gallery · D-4 dashboard + stats · D-5 supplies + shopping · D-6 reference data — all not yet briefed.
 - **History before this log** — nine milestones and 39 phases, 2026-03-28 to 2026-07-02, under the retired GSD process: `docs/archive/planning/` and the archive file above.

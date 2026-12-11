@@ -1,3 +1,22 @@
+# The gate runs on the Node .nvmrc names, as CI does, or not at all: a window opened before a Node
+# change keeps its old PATH and would test one version here and another in CI, in silence. A bare
+# major matches any release of it, a full version only itself (checkNode in
+# src/lib/utils/work-log.ts, behind the start-of-session brief's node line, matches the same way;
+# with no version in .nvmrc it refuses, where the brief only says it could not check). Husky runs
+# this with `sh -e`, so each lookup ends `|| true`: a missing node or .nvmrc reaches the message.
+# scripts/test-change-scope.sh runs this block against a stubbed node.
+wanted=$(tr -d '[:space:]' 2>/dev/null <.nvmrc || true)
+wanted=${wanted#v}
+have=$(node -p process.versions.node 2>/dev/null || true)
+case "$have" in
+  "$wanted" | "$wanted".*) ;;
+  *)
+    echo "pre-push: Node ${have:-(not found)} is running, but .nvmrc names ${wanted:-nothing}. The gate runs only on that version."
+    echo 'Next: if that version is not installed, `fnm install` it. Then open a fresh terminal in the repo (an old window keeps its old PATH), or prefix the push with PATH="$(dirname "$(fnm exec --using=.nvmrc node -p process.execPath)"):$PATH"'
+    exit 1
+    ;;
+esac
+
 # A branch whose every change is notes runs the fast path, exactly as CI does (D-58, D-69;
 # scripts/change-scope.sh). Anything else runs the whole gate. The script judges the checked-out
 # branch, so a push of anything other than HEAD (another branch, a delete) runs the whole gate.

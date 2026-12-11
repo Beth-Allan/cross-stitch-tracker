@@ -5,6 +5,7 @@ import {
   WORK_LOG_MAX_BYTES,
   archiveCandidates,
   checkLane,
+  checkNode,
   checkWorkLogSize,
   countOpenDrift,
   formatAlerts,
@@ -113,6 +114,43 @@ describe("checkLane", () => {
     expect(result.warning).toBe(false);
     expect(result.line).toContain("Fable");
     expect(result.line).toContain("not reported");
+  });
+});
+
+describe("checkNode", () => {
+  it("does not warn when Node is the major version .nvmrc names", () => {
+    const result = checkNode("26\n", "26.14.0");
+
+    expect(result.warning).toBe(false);
+    expect(result.line).toBe("26.14.0 — matches .nvmrc (26)");
+  });
+
+  it("warns on another major, naming the fix", () => {
+    const result = checkNode("26", "24.22.3");
+
+    expect(result.warning).toBe(true);
+    expect(result.line).toContain("24.22.3");
+    expect(result.line).toContain(".nvmrc names 26");
+    expect(result.line).toContain("pre-push refuses");
+    expect(result.line).toContain("fnm install 26");
+    expect(result.line).toContain("fnm exec --using=.nvmrc");
+  });
+
+  it("does not take a longer major for a match (260 is not 26)", () => {
+    expect(checkNode("26", "260.1.0").warning).toBe(true);
+  });
+
+  it("matches a full version in .nvmrc exactly, with or without a v", () => {
+    expect(checkNode("v26.14.0", "26.14.0").warning).toBe(false);
+    expect(checkNode("26.14.0", "26.15.0").warning).toBe(true);
+  });
+
+  it("says it could not check when .nvmrc is missing or empty", () => {
+    const result = checkNode(null, "26.14.0");
+
+    expect(result.warning).toBe(false);
+    expect(result.line).toContain("not checked");
+    expect(checkNode("  \n", "26.14.0").line).toContain("not checked");
   });
 });
 

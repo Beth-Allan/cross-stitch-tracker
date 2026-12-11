@@ -352,7 +352,9 @@ other project stays on Homebrew's Node 24. fnm's own `--use-on-cd` is deliberate
 other project has an `.nvmrc` too, and it would switch that. A session whose `node -v` says 24 here
 started before the block existed: prefix the command with
 `PATH="$(dirname "$(fnm exec --using=.nvmrc node -p process.execPath)"):$PATH"`. When `.nvmrc`
-moves to a new major, `fnm install <major>` first, or the block finds nothing and leaves 24.
+moves to a new major, `fnm install <major>` first, or the block finds nothing and leaves 24. **Since
+W-10a (D-97 ④) nothing about it is silent:** the start-of-session brief's `node` line marks a
+mismatch with `.nvmrc`, and pre-push refuses one, naming that prefix.
 
 **The test processes run Node with `--no-experimental-webstorage`** (`vitest.config.ts`). From Node
 25, Node defines its own global `localStorage`, undefined without `--localstorage-file`, and Vitest

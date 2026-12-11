@@ -1013,7 +1013,7 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   `eslint-config-next` matching `next` and no `overrides` entry · the Dependabot ignore gone · the row
   Resolved · gate green; merges on green.
 
-### F-29 Housekeeping batch two — **created by Beth's ruling D-89 (2026-12-06 `/cleanup`); ungated today (W-10 may gate `next.config.ts`); one rare visible swatch and a header that could block uploads, so UI-touching: Beth sees the preview (photo and cover uploads) and gives her word before merge**
+### F-29 Housekeeping batch two — **created by Beth's ruling D-89 (2026-12-06 `/cleanup`); its header row is review-gated since W-10a put `next.config.ts` and `security-headers.ts` on the list (D-97 ①), so trap ④ applies; one rare visible swatch and a header that could block uploads, so UI-touching: Beth sees the preview (photo and cover uploads) and gives her word before merge**
 
 - **Objective (D-89, Beth, 2026-12-06: "Yes, as recommended"):** seventeen small ledger rows, and the
   ungated half of an eighteenth, in one `fix/` branch. Each row's own text is the spec.
@@ -1052,7 +1052,7 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   if it shows on an ordinary screen, it moves to F-25. ⑦ The gated parts of the inefficiencies row
   (`genre-insights`, `session-history`) are P9c's. ⑧ If F-23 has already stubbed `createObjectURL`,
   that row is closed. ⑨ Each row moves to Resolved in the PR.
-- **Gate changes:** none. Review-gated paths touched: none today (trap ④).
+- **Gate changes:** none. Review-gated paths touched: `next.config.ts` and `src/lib/security-headers.ts`, by the header row, since W-10a gated them (D-97 ①; trap ④).
 - **Done-when:** every listed row Resolved (the inefficiencies row on its ungated half), the test
   removal approved on the record, the preview's photo and cover uploads checked, gate green, layer-1
   review passed; merges on Beth's word after the preview.
@@ -2592,7 +2592,27 @@ half takes its own `/review`.
   corrected · gate green; a preview build still migrates `preview`; status `built, awaiting review`;
   `/review W-9b` merges.
 
-### W-10 Fence slivers — **gated (`.claude/hooks/`, `.husky/`, the scope scripts); `/review W-10` follows; opens by asking Beth's word on each gate change; the size check (D-64) may split it**
+### W-10 Fence slivers — **split at its size check into W-10a and W-10b (D-97 ⑤); every gate change below was ruled as it opened (D-97 ①–④, ⑥), so neither piece asks again**
+
+- **The split (D-97 ⑤, Beth, 2026-12-10: "Two pieces (Recommended)").** Both pieces are gated and
+  each gets its own `/review`. The brief below stays whole as the record of what was filed; each
+  piece's rows and done-when are these:
+  - **W-10a — the list, its comments, the Node check, the scope wiring.** Rows: the six list
+    additions (all approved, D-97 ①) and D-80's `.claude/agents/`; the list's comments; Node against
+    `.nvmrc` (brief and pre-push, D-97 ④); `change-scope.sh` against `vitest.config.ts`;
+    `autoMode.environment` (D-97 ⑥, edited on Beth's word as W-10a opened). Done-when: the list,
+    protocol §5 and `docs/CONVENTIONS.md` clauses below; a session on the wrong Node is told so by
+    both; `check:scope` holds the test-file patterns together; those rows Resolved; gate green;
+    `built, awaiting review`; `/review W-10a` merges.
+  - **W-10b — the guard, its reader and the merge guard.** Rows: `shell_commands.py`'s five shapes
+    (①, ③, ④ fixed, D-97 ③; ② and ⑤ stay recorded as the limit of reading one call), the heredoc
+    `)` false alarm (D-97 ③), `HUSKY=0` / `export HUSKY=0` / `git config core.hooksPath` refused
+    (D-97 ③), `merge_guard.py` counting only `OWNER`/`MEMBER`/`COLLABORATOR` comments and the layer-3
+    record naming the head commit, checked against `headRefOid` (D-97 ②: protocol §5, the `/review`
+    door and `git-workflow.md` say how the record is written), the fence's comments citing rulings
+    (trap ④), and the §1 citations. Done-when: `check:guards` green with a case for every new refusal,
+    the heredoc false alarm and both merge-guard rules; those rows Resolved; gate green; `built,
+awaiting review`; `/review W-10b` merges.
 
 - **Objective (D-89, Beth, 2026-12-06: "Yes, as recommended"; D-80: "Protect it (Recommended)"):**
   the fence's own small faults, filed together because every one sits in a review-gated file. D-80

@@ -159,7 +159,8 @@ Pattern Dive (`/charts`).
 
 Some paths change the merge path, not just the diff. Anything matching
 `.claude/hooks/review-gated-paths.txt` (the one list; its comments give each family's reason and
-ruling) merges **only from a fresh `/review` session, never by its builder** (hard rule 3). The
+where it comes from: its ruling, or, for the four no numbered ruling names, the August overhaul's
+plan) merges **only from a fresh `/review` session, never by its builder** (hard rule 3). The
 review fence refuses the merge otherwise (protocol §5). Check the list before you branch, not
 after you push.
 

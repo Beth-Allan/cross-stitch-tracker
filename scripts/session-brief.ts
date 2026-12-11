@@ -11,6 +11,7 @@ import { execFile } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import {
   checkLane,
+  checkNode,
   countOpenDrift,
   formatAlerts,
   formatLogSizes,
@@ -175,6 +176,9 @@ async function main(): Promise<string> {
       `queue     could not read row 1 of the Up-next queue in ${WORK_LOG} — read it there`,
     );
   }
+
+  const nvmrc = existsSync(".nvmrc") ? readFileSync(".nvmrc", "utf8") : null;
+  lines.push(`node      ${checkNode(nvmrc, process.versions.node).line}`);
 
   if (existsSync(DRIFT)) {
     lines.push(
