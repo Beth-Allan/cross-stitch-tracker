@@ -116,13 +116,16 @@ export function LogSessionModal({
   }, []);
 
   useEffect(() => {
-    // Every open starts from the session being opened, so the last one's preview never carries over
+    // Released on close, but the shown preview is only cleared on the next open: clearing it on
+    // close would flash the camera placeholder while the dialog fades out
     if (previewUrlRef.current) {
       URL.revokeObjectURL(previewUrlRef.current);
       previewUrlRef.current = null;
     }
-    setPhotoPreview(null);
     if (!isOpen) return;
+
+    // Every open starts from the session being opened, so the last one's preview never carries over
+    setPhotoPreview(null);
 
     if (editSession) {
       setSelectedProjectId(editSession.projectId);

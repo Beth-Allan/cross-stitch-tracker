@@ -96,18 +96,12 @@ async function waitForDialogFocus() {
 let objectUrlCount = 0;
 const mockCreateObjectURL = vi.fn(() => `blob:preview-${++objectUrlCount}`);
 const mockRevokeObjectURL = vi.fn();
+// Installed for the whole file (Vitest isolates each file): a dialog unmounting after a test
+// still releases its preview, so the stubs must outlive every test's own hooks
+URL.createObjectURL = mockCreateObjectURL;
+URL.revokeObjectURL = mockRevokeObjectURL;
 beforeEach(() => {
   objectUrlCount = 0;
-  vi.stubGlobal(
-    "URL",
-    Object.assign(URL, {
-      createObjectURL: mockCreateObjectURL,
-      revokeObjectURL: mockRevokeObjectURL,
-    }),
-  );
-});
-afterEach(() => {
-  vi.unstubAllGlobals();
 });
 
 async function uploadPhoto(user: ReturnType<typeof userEvent.setup>, key: string) {
@@ -117,8 +111,11 @@ async function uploadPhoto(user: ReturnType<typeof userEvent.setup>, key: string
     key,
   });
   global.fetch = vi.fn().mockResolvedValue({ ok: true });
+  const previewsBefore = mockCreateObjectURL.mock.calls.length;
   const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
   await user.upload(fileInput, new File(["photo data"], "photo.jpg", { type: "image/jpeg" }));
+  // Waits on the preview itself: "Replace photo" is already showing from any earlier upload
+  await waitFor(() => expect(mockCreateObjectURL).toHaveBeenCalledTimes(previewsBefore + 1));
   await waitFor(() => expect(screen.getByText("Replace photo")).toBeInTheDocument());
 }
 
