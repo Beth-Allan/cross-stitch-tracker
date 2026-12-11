@@ -1280,11 +1280,12 @@ describe("supply-actions", () => {
       mockPrisma.project.findUnique.mockResolvedValueOnce({ userId: "user-1" });
       const mockThread = createMockThread({ id: "new-thread" });
       const mockLink = createMockProjectThread({ id: "new-pt", threadId: "new-thread" });
+      const linkCreate = vi.fn().mockResolvedValue(mockLink);
       mockPrisma.$transaction.mockImplementationOnce(async (cb: (tx: unknown) => unknown) => {
         return cb({
           threadLine: { findMany: vi.fn().mockResolvedValue([ONE_LINE]) },
           thread: { create: vi.fn().mockResolvedValue(mockThread) },
-          projectThread: { create: vi.fn().mockResolvedValue(mockLink) },
+          projectThread: { create: linkCreate },
         });
       });
 
@@ -1299,8 +1300,17 @@ describe("supply-actions", () => {
         colorFamily: "RED",
       });
 
-      expect(result.success).toBe(true);
-      expect(mockPrisma.$transaction).toHaveBeenCalled();
+      assertSuccess(result);
+      expect(linkCreate).toHaveBeenCalledTimes(1);
+      expect(linkCreate).toHaveBeenCalledWith({
+        data: {
+          projectId: "p1",
+          threadId: "new-thread",
+          stitchCount: 0,
+          quantityRequired: 1,
+          quantityAcquired: 0,
+        },
+      });
     });
 
     it("returns success with the created record", async () => {
@@ -1376,10 +1386,11 @@ describe("supply-actions", () => {
       mockPrisma.project.findUnique.mockResolvedValueOnce({ userId: "user-1" });
       const mockBead = createMockBead({ id: "new-bead" });
       const mockLink = createMockProjectBead({ id: "new-pb", beadId: "new-bead" });
+      const linkCreate = vi.fn().mockResolvedValue(mockLink);
       mockPrisma.$transaction.mockImplementationOnce(async (cb: (tx: unknown) => unknown) => {
         return cb({
           bead: { create: vi.fn().mockResolvedValue(mockBead) },
-          projectBead: { create: vi.fn().mockResolvedValue(mockLink) },
+          projectBead: { create: linkCreate },
         });
       });
 
@@ -1393,8 +1404,11 @@ describe("supply-actions", () => {
         colorFamily: "BLUE",
       });
 
-      expect(result.success).toBe(true);
-      expect(mockPrisma.$transaction).toHaveBeenCalled();
+      assertSuccess(result);
+      expect(linkCreate).toHaveBeenCalledTimes(1);
+      expect(linkCreate).toHaveBeenCalledWith({
+        data: { projectId: "p1", beadId: "new-bead", quantityRequired: 1, quantityAcquired: 0 },
+      });
     });
 
     it("returns success with the created record", async () => {
@@ -1546,10 +1560,11 @@ describe("supply-actions", () => {
       mockPrisma.project.findUnique.mockResolvedValueOnce({ userId: "user-1" });
       const mockItem = createMockSpecialtyItem({ id: "new-item" });
       const mockLink = createMockProjectSpecialty({ id: "new-ps", specialtyItemId: "new-item" });
+      const linkCreate = vi.fn().mockResolvedValue(mockLink);
       mockPrisma.$transaction.mockImplementationOnce(async (cb: (tx: unknown) => unknown) => {
         return cb({
           specialtyItem: { create: vi.fn().mockResolvedValue(mockItem) },
-          projectSpecialty: { create: vi.fn().mockResolvedValue(mockLink) },
+          projectSpecialty: { create: linkCreate },
         });
       });
 
@@ -1562,8 +1577,16 @@ describe("supply-actions", () => {
         code: "CI01",
       });
 
-      expect(result.success).toBe(true);
-      expect(mockPrisma.$transaction).toHaveBeenCalled();
+      assertSuccess(result);
+      expect(linkCreate).toHaveBeenCalledTimes(1);
+      expect(linkCreate).toHaveBeenCalledWith({
+        data: {
+          projectId: "p1",
+          specialtyItemId: "new-item",
+          quantityRequired: 1,
+          quantityAcquired: 0,
+        },
+      });
     });
 
     it("returns success with the created record", async () => {
@@ -1587,6 +1610,141 @@ describe("supply-actions", () => {
 
       assertSuccess(result);
       expect(result.record).toBeDefined();
+    });
+  });
+
+  describe("a quick-add refused for a code already taken", () => {
+    const P2002 = () => Object.assign(new Error("Unique constraint"), { code: "P2002" });
+    const NO_CODE_REFUSAL =
+      "Danish Thread Co. already has a colour with no code. Give this one a code (any short label) so the two can be told apart.";
+
+    beforeEach(() => {
+      mockPrisma.project.findUnique.mockResolvedValueOnce({ userId: "user-1" });
+      mockPrisma.supplyBrand.findUnique.mockResolvedValue({ name: "Danish Thread Co." });
+    });
+
+    it("createAndAddThread refuses a second code-less thread in a brand, naming the brand", async () => {
+      mockPrisma.$transaction.mockRejectedValueOnce(P2002());
+      const { createAndAddThread } = await import("./supply-actions");
+
+      const result = await createAndAddThread({
+        projectId: "p1",
+        name: "Soft Moss",
+        brandId: "brand-dtc",
+        colorFamily: "GREEN",
+      });
+
+      assertFailure(result);
+      expect(result.error).toBe(NO_CODE_REFUSAL);
+      expect(mockPrisma.supplyBrand.findUnique).toHaveBeenCalledWith({
+        where: { id: "brand-dtc" },
+        select: { name: true },
+      });
+    });
+
+    it("createAndAddBead refuses a second code-less bead in a brand, naming the brand", async () => {
+      mockPrisma.$transaction.mockRejectedValueOnce(P2002());
+      const { createAndAddBead } = await import("./supply-actions");
+
+      const result = await createAndAddBead({
+        projectId: "p1",
+        name: "Seed Bead",
+        brandId: "brand-dtc",
+        colorFamily: "GREEN",
+      });
+
+      assertFailure(result);
+      expect(result.error).toBe(NO_CODE_REFUSAL);
+    });
+
+    it("createAndAddSpecialty refuses a second code-less item in a brand, naming the brand", async () => {
+      mockPrisma.$transaction.mockRejectedValueOnce(P2002());
+      const { createAndAddSpecialty } = await import("./supply-actions");
+
+      const result = await createAndAddSpecialty({
+        projectId: "p1",
+        name: "Ribbon",
+        brandId: "brand-dtc",
+      });
+
+      assertFailure(result);
+      expect(result.error).toBe(NO_CODE_REFUSAL);
+    });
+
+    it("createAndAddThread with a typed code already taken says the code is taken", async () => {
+      mockPrisma.$transaction.mockRejectedValueOnce(P2002());
+      const { createAndAddThread } = await import("./supply-actions");
+
+      const result = await createAndAddThread({
+        projectId: "p1",
+        name: "Black",
+        colorCode: "310",
+        brandId: "brand-1",
+        colorFamily: "BLACK",
+      });
+
+      assertFailure(result);
+      expect(result.error).toBe("A thread with that code already exists for this brand");
+    });
+
+    it("createAndAddBead with a typed code already taken says the code is taken", async () => {
+      mockPrisma.$transaction.mockRejectedValueOnce(P2002());
+      const { createAndAddBead } = await import("./supply-actions");
+
+      const result = await createAndAddBead({
+        projectId: "p1",
+        name: "Gold",
+        code: "00557",
+        brandId: "brand-1",
+        colorFamily: "YELLOW",
+      });
+
+      assertFailure(result);
+      expect(result.error).toBe("A bead with that code already exists for this brand");
+    });
+
+    it("createAndAddSpecialty with a typed code already taken says the code is taken", async () => {
+      mockPrisma.$transaction.mockRejectedValueOnce(P2002());
+      const { createAndAddSpecialty } = await import("./supply-actions");
+
+      const result = await createAndAddSpecialty({
+        projectId: "p1",
+        name: "Gold Braid",
+        code: "002",
+        brandId: "brand-1",
+      });
+
+      assertFailure(result);
+      expect(result.error).toBe("A specialty item with that code already exists for this brand");
+    });
+
+    it("createAndAddThread on the default brand names the Custom (Thread) brand it resolved", async () => {
+      mockPrisma.$transaction.mockImplementationOnce(async (cb: (tx: unknown) => unknown) =>
+        cb({
+          supplyBrand: { upsert: vi.fn().mockResolvedValue({ id: "brand-custom" }) },
+          threadLine: { findMany: vi.fn().mockResolvedValue([ONE_LINE]) },
+          thread: { create: vi.fn().mockRejectedValue(P2002()) },
+          projectThread: { create: vi.fn() },
+        }),
+      );
+      mockPrisma.supplyBrand.findUnique.mockResolvedValue({ name: "Custom (Thread)" });
+      const { createAndAddThread } = await import("./supply-actions");
+
+      const result = await createAndAddThread({
+        projectId: "p1",
+        name: "Soft Moss",
+        brandId: "default",
+        colorFamily: "GREEN",
+      });
+
+      assertFailure(result);
+      expect(result.error).toBe(
+        "Custom (Thread) already has a colour with no code. Give this one a code (any short label) so the two can be told apart.",
+      );
+      expect(mockPrisma.supplyBrand.findUnique).toHaveBeenCalledWith({
+        where: { id: "brand-custom" },
+        select: { name: true },
+      });
     });
   });
 
@@ -2402,6 +2560,26 @@ describe("supply-actions", () => {
 
       assertSuccess(result);
       expect(vi.mocked(revalidateTag)).toHaveBeenCalledWith("stats", { expire: 0 });
+    });
+
+    it("createAndAddThread does not invalidate when a second code-less thread is refused", async () => {
+      mockPrisma.project.findUnique.mockResolvedValueOnce({ userId: "user-1" });
+      mockPrisma.supplyBrand.findUnique.mockResolvedValueOnce({ name: "DMC" });
+      mockPrisma.$transaction.mockRejectedValueOnce(
+        Object.assign(new Error("Unique constraint"), { code: "P2002" }),
+      );
+      const { createAndAddThread } = await import("./supply-actions");
+      const { revalidateTag } = await import("next/cache");
+
+      const result = await createAndAddThread({
+        projectId: "p1",
+        name: "Custom Blue",
+        brandId: "brand-1",
+        colorFamily: "BLUE",
+      });
+
+      assertFailure(result);
+      expect(vi.mocked(revalidateTag)).not.toHaveBeenCalled();
     });
 
     it("addThreadToProject does not invalidate when the project is not owned", async () => {

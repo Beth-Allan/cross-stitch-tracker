@@ -10,6 +10,7 @@ import type {
   Result,
 } from "./types";
 import { skeinLineOf, threadNeed } from "./thread-need";
+import { SupplyCreateRefused } from "./supply-create-refused";
 import type { UpdateQuantityInput } from "@/lib/validations/supply";
 import {
   addThreadToProject,
@@ -35,10 +36,16 @@ import {
  * (THREAD -> "thread"), and router.refresh() on success for data revalidation.
  *
  * Returns junction record IDs on add success for new-row animation wiring.
+ *
+ * Create & Add links the new supply as it creates it, so the add that follows (Enter, with the
+ * figures typed after the dialog closed) saves those figures onto that link rather than adding
+ * a second one, which the project's unique key would refuse.
  */
 export class ServerActionAdapter implements SupplyTableAdapter {
   private calcParams: CalcParams | null = null;
   private rows: SupplyRow[] = [];
+  /** Links made by Create & Add whose figures are still to come, keyed by type and supply id. */
+  private createdLinks = new Map<string, string>();
 
   constructor(
     private projectId: string,
@@ -67,6 +74,14 @@ export class ServerActionAdapter implements SupplyTableAdapter {
     need: number | null,
     isNeedOverridden = false,
   ): Promise<Result> {
+    const linkId = this.createdLinks.get(createdKey("THREAD", threadId));
+    if (linkId) {
+      return this.fillCreatedLink("THREAD", threadId, linkId, {
+        stitchCount,
+        quantityRequired: need,
+        isNeedOverridden,
+      });
+    }
     const result = await addThreadToProject({
       projectId: this.projectId,
       threadId,
@@ -84,6 +99,8 @@ export class ServerActionAdapter implements SupplyTableAdapter {
   }
 
   async addBead(beadId: string, need: number): Promise<Result> {
+    const linkId = this.createdLinks.get(createdKey("BEAD", beadId));
+    if (linkId) return this.fillCreatedLink("BEAD", beadId, linkId, { quantityRequired: need });
     const result = await addBeadToProject({
       projectId: this.projectId,
       beadId,
@@ -99,6 +116,10 @@ export class ServerActionAdapter implements SupplyTableAdapter {
   }
 
   async addSpecialty(itemId: string, need: number): Promise<Result> {
+    const linkId = this.createdLinks.get(createdKey("SPECIALTY", itemId));
+    if (linkId) {
+      return this.fillCreatedLink("SPECIALTY", itemId, linkId, { quantityRequired: need });
+    }
     const result = await addSpecialtyToProject({
       projectId: this.projectId,
       specialtyItemId: itemId,
@@ -111,6 +132,20 @@ export class ServerActionAdapter implements SupplyTableAdapter {
       return { success: true, id: result.record.id };
     }
     return { success: false, error: result.error };
+  }
+
+  private async fillCreatedLink(
+    type: SupplyType,
+    supplyId: string,
+    linkId: string,
+    data: UpdateQuantityInput,
+  ): Promise<Result> {
+    const lowercaseType = type.toLowerCase() as "thread" | "bead" | "specialty";
+    const result = await updateProjectSupplyQuantity(linkId, lowercaseType, data);
+    if (!result.success) return { success: false, error: result.error };
+    this.createdLinks.delete(createdKey(type, supplyId));
+    this.refreshFn();
+    return { success: true, id: linkId };
   }
 
   async updateQuantity(
@@ -182,6 +217,9 @@ export class ServerActionAdapter implements SupplyTableAdapter {
     }
 
     if (result.success) {
+      for (const [key, linkId] of this.createdLinks) {
+        if (linkId === junctionId) this.createdLinks.delete(key);
+      }
       this.refreshFn();
       return { success: true };
     }
@@ -245,8 +283,9 @@ export class ServerActionAdapter implements SupplyTableAdapter {
           colorFamily: data.colorFamily,
         });
         if (!result.success) {
-          throw new Error(result.error);
+          throw new SupplyCreateRefused(result.error);
         }
+        this.createdLinks.set(createdKey("THREAD", result.record.thread.id), result.record.link.id);
         this.refreshFn();
         return {
           id: result.record.thread.id,
@@ -269,8 +308,9 @@ export class ServerActionAdapter implements SupplyTableAdapter {
           colorFamily: data.colorFamily,
         });
         if (!result.success) {
-          throw new Error(result.error);
+          throw new SupplyCreateRefused(result.error);
         }
+        this.createdLinks.set(createdKey("BEAD", result.record.bead.id), result.record.link.id);
         this.refreshFn();
         return {
           id: result.record.bead.id,
@@ -291,8 +331,12 @@ export class ServerActionAdapter implements SupplyTableAdapter {
           brandId: data.brandId,
         });
         if (!result.success) {
-          throw new Error(result.error);
+          throw new SupplyCreateRefused(result.error);
         }
+        this.createdLinks.set(
+          createdKey("SPECIALTY", result.record.item.id),
+          result.record.link.id,
+        );
         this.refreshFn();
         return {
           id: result.record.item.id,
@@ -308,3 +352,5 @@ export class ServerActionAdapter implements SupplyTableAdapter {
     }
   }
 }
+
+const createdKey = (type: SupplyType, supplyId: string) => `${type}:${supplyId}`;

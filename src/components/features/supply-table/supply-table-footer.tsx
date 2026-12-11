@@ -17,9 +17,8 @@ export function SupplyTableFooter({
   unknownNeedCount,
 }: SupplyTableFooterProps) {
   const totalCount = threadCount + beadCount + specialtyCount;
-  const isMixed =
-    (threadCount > 0 && (beadCount > 0 || specialtyCount > 0)) ||
-    (beadCount > 0 && specialtyCount > 0);
+  // "Colours" and "skeins" describe threads alone, so a table with no thread reads as a mixed one
+  const isMixed = totalCount > 0 && (threadCount === 0 || beadCount + specialtyCount > 0);
 
   return (
     <div className="border-border text-muted-foreground flex items-center justify-between border-t px-4 py-3 text-sm">

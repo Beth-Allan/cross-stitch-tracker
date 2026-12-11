@@ -6,6 +6,10 @@
 
 Rows that have been closed. Kept verbatim; never deleted.
 
+**Closed 2026-12-10 by item F-22 (D-87, D-96; `item/F-22-supply-quick-add`).** A table with no thread is worded as a mixed one, Beth's choice: "2 supplies added · Total: 5 items needed". Tests: "words a beads-only table as a mixed one, its total counting the beads" and "words a specialty-only table as a mixed one, one item reading 1 supply".
+
+- 2026-11-01 · `src/components/features/supply-table/supply-table-footer.tsx` — the added-count label and `totalLabel` · **A table holding only beads, or only specialty items, misreads in its footer.** `isMixed` is false for a single type, so it says "1 colour added" and "Total: 0 skeins needed": the skein total sums threads only, and the wording assumes threads. With any threads in the table the footer is right. It changes no saved number, and a chart with no thread at all is rare. **Fix:** word a table with no threads the way a mixed one is worded, test-first. Worth landing before the Mill Hill catalogue (C-2) makes bead lines common, so the next `/cleanup` should place it. · `/broken bead need not saving` layer-1 review (Opus 5.5)
+
 **Closed 2026-12-10 by the `/stitch-fact` of that date (D-81, D-89; `docs/stitch-fact-cleanup-three`).** The README now points to CLAUDE.md for the rule and says both calculators cite fact IDs; `threads.md` (its intro, THR-005, THR-006, THR-009 and THR-016), Q-001 and Q-009 say F-16a and F-19 have shipped.
 
 - 2026-12-06 · `docs/domain/README.md:74,89-92`, `docs/domain/threads.md` (intro), `docs/domain/open-questions.md` (Q-001) · **The knowledgebase still says F-16a and F-19 have not shipped.** "The app still uses one length until F-16", "the app's 18-inch cut stays until F-19", "`skein-calculator.ts` still cites two URLs and no `THR-` id" (it cites seven), "wrong figures stay on screen until item F-16 ships". Both items are finished. Descriptive staleness, but `/stitch-fact` is the only write path into `docs/domain/`: fix at the next one. The 2026-12-04 row covers a different pointer · A-2a sweep (domain); README read by the main session

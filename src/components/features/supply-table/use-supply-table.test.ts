@@ -5,6 +5,10 @@ import type { SupplyTableAdapter, SupplySearchResult, CalcParams, CreateSupplyDa
 import { DEFAULT_CALC_PARAMS } from "./types";
 import { calculateSkeins } from "@/lib/utils/skein-calculator";
 import type { SkeinLine } from "@/types/supply";
+import { toast } from "sonner";
+import { SupplyCreateRefused } from "./supply-create-refused";
+
+vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 
 const DMC_LINE: SkeinLine = {
   skeinLengthMm: 8000,
@@ -467,6 +471,41 @@ describe("useSupplyTable", () => {
     expect(adapter.createSupply).toHaveBeenCalledWith("THREAD", data);
     expect(result.current.selectedItem).toEqual(created);
     expect(result.current.showCreateDialog).toBe(false);
+  });
+
+  it("a refused create shows the server's reason and leaves the dialog open", async () => {
+    vi.mocked(toast.error).mockClear();
+    vi.mocked(adapter.createSupply).mockRejectedValue(
+      new SupplyCreateRefused("A thread with that code already exists for this brand"),
+    );
+    const { result } = renderSupplyTableHook();
+    act(() => {
+      result.current.setShowCreateDialog(true);
+    });
+
+    await act(async () => {
+      await result.current.handleCreateSupply({ name: "Black", code: "310", brandId: "brand-1" });
+    });
+
+    expect(toast.error).toHaveBeenCalledWith(
+      "A thread with that code already exists for this brand",
+    );
+    expect(result.current.showCreateDialog).toBe(true);
+    expect(result.current.selectedItem).toBeNull();
+  });
+
+  it("a create that fails without a refusal keeps the general message", async () => {
+    vi.mocked(toast.error).mockClear();
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.mocked(adapter.createSupply).mockRejectedValue(new Error("Failed to fetch"));
+    const { result } = renderSupplyTableHook();
+
+    await act(async () => {
+      await result.current.handleCreateSupply({ name: "Black", code: "310", brandId: "brand-1" });
+    });
+
+    expect(toast.error).toHaveBeenCalledWith("Couldn't create supply. Try again.");
+    consoleError.mockRestore();
   });
 
   it("need defaults to 1 when no stitches entered for THREAD", () => {

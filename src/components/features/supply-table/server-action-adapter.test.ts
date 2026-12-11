@@ -5,6 +5,12 @@ import { threadNeed } from "./thread-need";
 import type { SupplySearchResult } from "./types";
 import type { SkeinLine } from "@/types/supply";
 import { createMockThreadLine } from "@/__tests__/mocks";
+import { renderHook, act } from "@/__tests__/test-utils";
+import { useSupplyTable } from "./use-supply-table";
+import { DEFAULT_CALC_PARAMS } from "./types";
+import { SupplyCreateRefused } from "./supply-create-refused";
+
+vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 
 vi.mock("@/lib/actions/supply-actions", () => ({
   addThreadToProject: vi.fn(),
@@ -911,6 +917,213 @@ describe("ServerActionAdapter", () => {
           colorFamily: "PURPLE",
         }),
       ).rejects.toThrow("Failed to create");
+    });
+
+    it("throws the server's refusal as a SupplyCreateRefused, for each type", async () => {
+      const refusal = "DMC already has a colour with no code.";
+      mockCreateAndAddThread.mockResolvedValue({ success: false, error: refusal });
+      mockCreateAndAddBead.mockResolvedValue({ success: false, error: refusal });
+      mockCreateAndAddSpecialty.mockResolvedValue({ success: false, error: refusal });
+
+      for (const type of ["THREAD", "BEAD", "SPECIALTY"] as const) {
+        const error = await adapter
+          .createSupply(type, { name: "X", code: "", brandId: "b", colorFamily: "RED" })
+          .catch((e: unknown) => e);
+        expect(error).toBeInstanceOf(SupplyCreateRefused);
+        expect((error as Error).message).toBe(refusal);
+      }
+    });
+  });
+
+  describe("Create & Add, then Enter: the figures land on the link the create made", () => {
+    function createdThread(line = createMockThreadLine()) {
+      mockCreateAndAddThread.mockResolvedValue({
+        success: true,
+        record: {
+          thread: {
+            id: "new-t-1",
+            colorCode: "CUSTOM",
+            colorName: "Soft Moss",
+            hexColor: "#6B8E23",
+            brandId: "brand-1",
+            brand: { id: "brand-1", name: "Danish Thread Co." },
+            line,
+          },
+          link: { id: "pt-new" },
+        },
+      } as never);
+      return adapter.createSupply("THREAD", {
+        name: "Soft Moss",
+        code: "",
+        brandId: "brand-1",
+        colorFamily: "GREEN",
+      });
+    }
+
+    beforeEach(() => {
+      mockUpdateQuantity.mockResolvedValue({ success: true });
+      mockAddThread.mockResolvedValue({ success: true, record: { id: "pt-other" } } as never);
+    });
+
+    it("addThread for a just-created thread updates its link and never adds a second", async () => {
+      await createdThread();
+
+      const result = await adapter.addThread("new-t-1", 5000, 3, false);
+
+      expect(result).toEqual({ success: true, id: "pt-new" });
+      expect(mockUpdateQuantity).toHaveBeenCalledWith("pt-new", "thread", {
+        stitchCount: 5000,
+        quantityRequired: 3,
+        isNeedOverridden: false,
+      });
+      expect(mockAddThread).not.toHaveBeenCalled();
+    });
+
+    it("addThread for a just-created thread whose need is unknown saves the need as unknown", async () => {
+      await createdThread(createMockThreadLine(UNKNOWN_LINE));
+
+      await adapter.addThread("new-t-1", 5000, null, false);
+
+      expect(mockUpdateQuantity).toHaveBeenCalledWith("pt-new", "thread", {
+        stitchCount: 5000,
+        quantityRequired: null,
+        isNeedOverridden: false,
+      });
+    });
+
+    it("addBead for a just-created bead updates its link with the typed need", async () => {
+      mockCreateAndAddBead.mockResolvedValue({
+        success: true,
+        record: {
+          bead: {
+            id: "new-b-1",
+            productCode: "CUSTOM",
+            colorName: "Seed Bead",
+            hexColor: DEFAULT_SUPPLY_HEX,
+            brandId: "brand-2",
+            brand: { id: "brand-2", name: "Mill Hill" },
+          },
+          link: { id: "pb-new" },
+        },
+      } as never);
+      await adapter.createSupply("BEAD", {
+        name: "Seed Bead",
+        code: "",
+        brandId: "brand-2",
+        colorFamily: "BLUE",
+      });
+
+      const result = await adapter.addBead("new-b-1", 4);
+
+      expect(result).toEqual({ success: true, id: "pb-new" });
+      expect(mockUpdateQuantity).toHaveBeenCalledWith("pb-new", "bead", { quantityRequired: 4 });
+      expect(mockAddBead).not.toHaveBeenCalled();
+    });
+
+    it("addSpecialty for a just-created item updates its link with the typed need", async () => {
+      mockCreateAndAddSpecialty.mockResolvedValue({
+        success: true,
+        record: {
+          item: {
+            id: "new-s-1",
+            productCode: "CUSTOM",
+            colorName: "Ribbon",
+            hexColor: DEFAULT_SUPPLY_HEX,
+            brandId: "brand-3",
+            brand: { id: "brand-3", name: "Kreinik" },
+          },
+          link: { id: "ps-new" },
+        },
+      } as never);
+      await adapter.createSupply("SPECIALTY", { name: "Ribbon", code: "", brandId: "brand-3" });
+
+      const result = await adapter.addSpecialty("new-s-1", 2);
+
+      expect(result).toEqual({ success: true, id: "ps-new" });
+      expect(mockUpdateQuantity).toHaveBeenCalledWith("ps-new", "specialty", {
+        quantityRequired: 2,
+      });
+      expect(mockAddSpecialty).not.toHaveBeenCalled();
+    });
+
+    it("a failed update keeps the link, so a retry updates it again", async () => {
+      await createdThread();
+      mockUpdateQuantity.mockResolvedValueOnce({ success: false, error: "Supply not found" });
+
+      const first = await adapter.addThread("new-t-1", 5000, 3, false);
+      const second = await adapter.addThread("new-t-1", 5000, 3, false);
+
+      expect(first).toEqual({ success: false, error: "Supply not found" });
+      expect(second).toEqual({ success: true, id: "pt-new" });
+      expect(mockUpdateQuantity).toHaveBeenCalledTimes(2);
+      expect(mockAddThread).not.toHaveBeenCalled();
+    });
+
+    it("once the figures are saved, a later add of the same thread is an ordinary add", async () => {
+      await createdThread();
+      await adapter.addThread("new-t-1", 5000, 3, false);
+
+      await adapter.addThread("new-t-1", 100, 1, false);
+
+      expect(mockAddThread).toHaveBeenCalledTimes(1);
+    });
+
+    it("removing the created row forgets its link, so adding it back makes a new one", async () => {
+      await createdThread();
+      mockRemoveThread.mockResolvedValue({ success: true });
+      await adapter.remove("THREAD", "pt-new");
+
+      await adapter.addThread("new-t-1", 5000, 3, false);
+
+      expect(mockAddThread).toHaveBeenCalledTimes(1);
+      expect(mockUpdateQuantity).not.toHaveBeenCalled();
+    });
+
+    it("Create & Add with a stitch count, then Enter, leaves one link holding that count", async () => {
+      mockCreateAndAddThread.mockResolvedValue({
+        success: true,
+        record: {
+          thread: {
+            id: "new-t-1",
+            colorCode: "CUSTOM",
+            colorName: "Soft Moss",
+            hexColor: "#6B8E23",
+            brandId: "brand-1",
+            brand: { id: "brand-1", name: "Danish Thread Co." },
+            line: createMockThreadLine(UNKNOWN_LINE),
+          },
+          link: { id: "pt-new" },
+        },
+      } as never);
+      const { result } = renderHook(() =>
+        useSupplyTable(adapter, { ...DEFAULT_CALC_PARAMS }, new Set<string>()),
+      );
+
+      await act(async () => {
+        await result.current.handleCreateSupply({
+          name: "Soft Moss",
+          code: "",
+          brandId: "brand-1",
+          colorFamily: "GREEN",
+        });
+      });
+      act(() => {
+        result.current.setStitchCount(5000);
+      });
+      let commit: Awaited<ReturnType<typeof result.current.commitRow>> | undefined;
+      await act(async () => {
+        commit = await result.current.commitRow();
+      });
+
+      expect(commit).toMatchObject({ success: true, newId: "pt-new" });
+      expect(mockCreateAndAddThread).toHaveBeenCalledTimes(1);
+      expect(mockAddThread).not.toHaveBeenCalled();
+      expect(mockUpdateQuantity).toHaveBeenCalledTimes(1);
+      expect(mockUpdateQuantity).toHaveBeenCalledWith("pt-new", "thread", {
+        stitchCount: 5000,
+        quantityRequired: null,
+        isNeedOverridden: false,
+      });
     });
   });
 });

@@ -41,6 +41,27 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-10 · D-96 · F-22's two questions: a second code-less colour, and the beads-only footer — ruled during F-22
+
+**What needed a ruling.** F-22's trap ③ leaves to Beth whether one brand may hold two code-less
+hand-entered colours. A blank code is stored as `"CUSTOM"`, and `Thread` is unique on line and code,
+`Bead` and `SpecialtyItem` on brand and product code, so the second fails today, with "Couldn't
+create supply. Try again.", on every retry. The brief also carries ledger row 2026-11-01
+(`supply-table-footer.tsx`), whose wording it names as hers: a table of only beads or only specialty
+items reads "1 colour added · Total: 0 skeins needed".
+
+**Surfaced to Beth** at F-22's scope check, as two questions. ① Refuse the second with a plain
+message ("[Brand] already has a colour with no code. Give this one a code (any short label) so the
+two can be told apart.") and change nothing about how codes are stored (recommended) · allow several,
+a storage change and an item of its own. ② Word a table with no threads as a mixed table already
+reads, "2 supplies added · Total: 5 items needed", a thread-only table keeping "colours" and
+"skeins" (recommended) · name the type, "2 beads added · Total: 5 needed".
+
+**Her rulings: ① "Refuse, explain (Recommended)"; ② "As a mixed table (Recommended)".**
+
+**What it changed.** F-22 refuses a second code-less colour of any of the three types with that
+message, and words a table with no threads as a mixed one. `"CUSTOM"` keeps its meaning.
+
 ### 2026-12-06 · D-95 · a test renamed in F-21: "no fabric sent" now means `null` — approved during F-21
 
 **What needed a ruling.** F-21 carries the 2026-11-01 ledger row's fix (D-89): the edit form leaves

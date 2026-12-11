@@ -111,6 +111,26 @@ async function resolveThreadLine(
   return { line };
 }
 
+type QuickAddKind = "thread" | "bead" | "specialty item";
+
+/**
+ * Why a quick-add hit the brand's unique code. A blank code is stored as `"CUSTOM"`, so a second
+ * code-less colour in one brand collides with the first: Beth ruled it refused with a way forward,
+ * never a second meaning for `"CUSTOM"`. A typed code reads as the catalogue forms read it.
+ */
+async function quickAddDuplicateRefusal(
+  kind: QuickAddKind,
+  typedCode: string,
+  brandId: string,
+): Promise<string> {
+  if (typedCode) return `A ${kind} with that code already exists for this brand`;
+  // A failed lookup still refuses: the brand's name is a courtesy, the refusal is the answer
+  const brand = await prisma.supplyBrand
+    .findUnique({ where: { id: brandId }, select: { name: true } })
+    .catch(() => null);
+  return `${brand?.name ?? "This brand"} already has a colour with no code. Give this one a code (any short label) so the two can be told apart.`;
+}
+
 const sameSkeinLine = (a: SkeinLine, b: SkeinLine) =>
   a.skeinLengthMm === b.skeinLengthMm &&
   a.strandStructure === b.strandStructure &&
@@ -820,6 +840,8 @@ export async function getProjectSupplies(projectId: string) {
 
 export async function createAndAddThread(formData: CreateAndAddThreadInput) {
   const user = await requireAuth();
+  let validatedCode = "";
+  let brandId = "";
 
   try {
     const validated = createAndAddThreadSchema.parse(formData);
@@ -833,8 +855,10 @@ export async function createAndAddThread(formData: CreateAndAddThreadInput) {
       return { success: false as const, error: "Project not found" };
     }
 
+    validatedCode = validated.colorCode;
+    brandId = validated.brandId;
     const result = await prisma.$transaction(async (tx) => {
-      const brandId = await resolveDefaultBrandId(validated.brandId, "THREAD", tx);
+      brandId = await resolveDefaultBrandId(validated.brandId, "THREAD", tx);
       const resolved = await resolveThreadLine(tx, brandId);
       if ("refusal" in resolved) return resolved;
       const thread = await tx.thread.create({
@@ -870,6 +894,12 @@ export async function createAndAddThread(formData: CreateAndAddThreadInput) {
     if (error instanceof z.ZodError) {
       return { success: false as const, error: firstValidationMessage(error) };
     }
+    if (isDuplicateKeyError(error)) {
+      return {
+        success: false as const,
+        error: await quickAddDuplicateRefusal("thread", validatedCode, brandId),
+      };
+    }
     console.error("createAndAddThread error:", error);
     return { success: false as const, error: "Failed to create and add thread" };
   }
@@ -877,6 +907,8 @@ export async function createAndAddThread(formData: CreateAndAddThreadInput) {
 
 export async function createAndAddBead(formData: CreateAndAddBeadInput) {
   const user = await requireAuth();
+  let validatedCode = "";
+  let resolvedBrandId = "";
 
   try {
     const validated = createAndAddBeadSchema.parse(formData);
@@ -890,7 +922,8 @@ export async function createAndAddBead(formData: CreateAndAddBeadInput) {
       return { success: false as const, error: "Project not found" };
     }
 
-    const resolvedBrandId = await resolveDefaultBrandId(validated.brandId, "BEAD");
+    validatedCode = validated.code;
+    resolvedBrandId = await resolveDefaultBrandId(validated.brandId, "BEAD");
 
     const result = await prisma.$transaction(async (tx) => {
       const bead = await tx.bead.create({
@@ -922,6 +955,12 @@ export async function createAndAddBead(formData: CreateAndAddBeadInput) {
     if (error instanceof z.ZodError) {
       return { success: false as const, error: firstValidationMessage(error) };
     }
+    if (isDuplicateKeyError(error)) {
+      return {
+        success: false as const,
+        error: await quickAddDuplicateRefusal("bead", validatedCode, resolvedBrandId),
+      };
+    }
     console.error("createAndAddBead error:", error);
     return { success: false as const, error: "Failed to create and add bead" };
   }
@@ -929,6 +968,8 @@ export async function createAndAddBead(formData: CreateAndAddBeadInput) {
 
 export async function createAndAddSpecialty(formData: CreateAndAddSpecialtyInput) {
   const user = await requireAuth();
+  let validatedCode = "";
+  let resolvedBrandId = "";
 
   try {
     const validated = createAndAddSpecialtySchema.parse(formData);
@@ -942,7 +983,8 @@ export async function createAndAddSpecialty(formData: CreateAndAddSpecialtyInput
       return { success: false as const, error: "Project not found" };
     }
 
-    const resolvedBrandId = await resolveDefaultBrandId(validated.brandId, "SPECIALTY");
+    validatedCode = validated.code;
+    resolvedBrandId = await resolveDefaultBrandId(validated.brandId, "SPECIALTY");
 
     const result = await prisma.$transaction(async (tx) => {
       const item = await tx.specialtyItem.create({
@@ -972,6 +1014,12 @@ export async function createAndAddSpecialty(formData: CreateAndAddSpecialtyInput
   } catch (error) {
     if (error instanceof z.ZodError) {
       return { success: false as const, error: firstValidationMessage(error) };
+    }
+    if (isDuplicateKeyError(error)) {
+      return {
+        success: false as const,
+        error: await quickAddDuplicateRefusal("specialty item", validatedCode, resolvedBrandId),
+      };
     }
     console.error("createAndAddSpecialty error:", error);
     return { success: false as const, error: "Failed to create and add specialty item" };

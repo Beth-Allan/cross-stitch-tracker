@@ -40,6 +40,7 @@ import {
   CreationFlowAdapter,
   DEFAULT_CALC_PARAMS,
   skeinLineOf,
+  SupplyCreateRefused,
 } from "@/components/features/supply-table";
 import type {
   SupplyRow,
@@ -75,7 +76,7 @@ export function buildCreateFn() {
         hexColor: data.hexColor ?? DEFAULT_SUPPLY_HEX,
         colorFamily: data.colorFamily,
       });
-      if (!result.success) throw new Error(result.error);
+      if (!result.success) throw new SupplyCreateRefused(result.error);
       return {
         id: result.thread.id,
         type: "THREAD",
@@ -96,7 +97,7 @@ export function buildCreateFn() {
         hexColor: data.hexColor ?? DEFAULT_SUPPLY_HEX,
         colorFamily: data.colorFamily,
       });
-      if (!result.success) throw new Error(result.error);
+      if (!result.success) throw new SupplyCreateRefused(result.error);
       return {
         id: result.bead.id,
         type: "BEAD",
@@ -114,7 +115,7 @@ export function buildCreateFn() {
       brandId: data.brandId,
       hexColor: data.hexColor ?? DEFAULT_SUPPLY_HEX,
     });
-    if (!result.success) throw new Error(result.error);
+    if (!result.success) throw new SupplyCreateRefused(result.error);
     return {
       id: result.specialtyItem.id,
       type: "SPECIALTY",
