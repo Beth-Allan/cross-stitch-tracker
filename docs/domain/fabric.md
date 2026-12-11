@@ -130,11 +130,12 @@ is Beth's display ruling D-31, not a fact about which counts are stitched over t
 ### FAB-009 — A piece exactly the required size fits
 
 A stash piece that is **exactly** the required size (FAB-005, the border already added) counts as
-fitting, in either orientation: a project that needs 12 × 16 inches is offered a 12 × 16 piece,
-the right way up or turned. A piece has to fall short on an edge to be too small.
+fitting: a project that needs 12 × 16 inches is offered a 12 × 16 piece. A piece has to fall short
+on an edge to be too small.
 
-The question put to her used that example. Her answer: _"Yes, exact fits"._ This holds whatever the
-border turns out to be; the 3 inches a side is still Q-005.
+The question put to her used that example. Her answer: _"Yes, exact fits"._ _The session's reading,
+not Beth's words:_ with FAB-006's either-orientation rule it applies turned as well, and it does not
+depend on the size of the border, which is still Q-005.
 
 _True of the app already_ (`doesFabricFit`, `src/lib/utils/fabric-calculator.ts`, compares with
 "at least"), so nothing changes. It gives the missing calculator test for a piece that fits exactly

@@ -121,9 +121,9 @@ to her as "DMC and Anchor are both 8 m / 8.7 yd, six strands"; she answered "rig
 5 yd is 180 in (4.57 m), against a DMC skein's 313 in. The old backlog's 5 yd figure, now hers.
 Put to her as "both brands are 5-yard skeins of six-strand floss"; she chose it.
 
-_The session's arithmetic, not Beth's words:_ the app currently credits each of these skeins with
-about 1.7 times the thread it holds, so it shows **roughly 58% of the skeins a project actually
-needs** — a shopping list built from it runs short.
+_The session's arithmetic, not Beth's words:_ until item F-16a the app credited each of these skeins
+with about 1.7 times the thread it holds, so it showed **roughly 58% of the skeins a project actually
+needed** — a shopping list built from it ran short. Since F-16a each line reads its own length.
 
 [stated by Beth 2026-10-25]
 
@@ -205,13 +205,14 @@ separately?"; she answered "Yes, part of the number".
   stitched.
 
 This replaces the cited source's 18-inch cut with 15 usable inches (THR-006) as the figure that
-describes her stitching. The app keeps the old figure until item F-19, by her ruling D-44.
+describes her stitching. The app kept the old figure until item F-19, by her ruling D-44, and has
+used hers since.
 
 _The session's arithmetic, not Beth's words_ (whole cuts, as F-16a reads THR-006): an 8 m skein
 gives 13 cuts → **273** usable inches (at 18-inch cuts: 255); a 5 yd skein 7 cuts → **147**
 (150); Very Fine #4 Braid, 11 m, 28 cuts → **336** (360); Fine #8 Braid, 10 m, 26 cuts → **312**
-(315); Blending Filament, 50 m, 131 cuts → **1572** (1635). The bracketed figures are F-16a's; the
-app today uses 255 for every brand.
+(315); Blending Filament, 50 m, 131 cuts → **1572** (1635). The bracketed figures are F-16a's, before F-19;
+until F-16a the app used 255 for every brand.
 
 [stated by Beth 2026-10-29]
 
@@ -225,18 +226,19 @@ most."
 
 ### THR-018 — When the app doesn't know, it assumes 14 count, 2 strands, over one
 
-When a project has no fabric linked, or its fabric count, strand count or over-count is blank, the
-thread need is worked out as if she stitches on **14 count, with 2 strands, over one**. Beth
-confirmed all three as the right assumption when nothing better is known. A project's own
-settings always come first, its own count included (D-79).
+When a project has no fabric linked, or its count or strand number is blank, the thread need is
+worked out as if she stitches on **14 count, with 2 strands, over one**. Beth
+confirmed all three as the right assumption when nothing better is known: they are what the app
+falls back to, not what overrides a project's own settings.
 
 The question put to her: _"when a project has no fabric linked (or its count or strand number is
 blank), the app works out how much thread you need as if you stitch on 14 count, with 2 strands,
 over one. Are those the right settings to assume when it doesn't know?"_ Her answer: _"Yes, all
 three"._ The 20% waste default beside them is a separate question, still open (Q-006).
 
-_True of the app already_ (`DEFAULT_CALC_PARAMS`, `src/components/features/supply-table/types.ts`,
-and the places that read it): her answer confirms the code, so nothing changes. Raised as drift
-**D-81**.
+_True of the app already:_ the count and the strands fall back to `DEFAULT_CALC_PARAMS`
+(`src/components/features/supply-table/types.ts`) and to the copies D-81 counts elsewhere; the
+over-count is never blank, because every project starts at over one (the database's default). Her
+answer confirms the code, so nothing changes. Raised as drift **D-81**.
 
 [stated by Beth 2026-12-10]

@@ -6,7 +6,7 @@
 
 Rows that have been closed. Kept verbatim; never deleted.
 
-**Closed 2026-12-10 by the `/stitch-fact` of that date (D-81, D-89; `docs/stitch-fact-cleanup-three`).** The README now points to CLAUDE.md for the rule and says both calculators cite fact IDs; `threads.md`, THR-005, THR-006, Q-001 and Q-009 say F-16a and F-19 have shipped.
+**Closed 2026-12-10 by the `/stitch-fact` of that date (D-81, D-89; `docs/stitch-fact-cleanup-three`).** The README now points to CLAUDE.md for the rule and says both calculators cite fact IDs; `threads.md` (its intro, THR-005, THR-006, THR-009 and THR-016), Q-001 and Q-009 say F-16a and F-19 have shipped.
 
 - 2026-12-06 · `docs/domain/README.md:74,89-92`, `docs/domain/threads.md` (intro), `docs/domain/open-questions.md` (Q-001) · **The knowledgebase still says F-16a and F-19 have not shipped.** "The app still uses one length until F-16", "the app's 18-inch cut stays until F-19", "`skein-calculator.ts` still cites two URLs and no `THR-` id" (it cites seven), "wrong figures stay on screen until item F-16 ships". Both items are finished. Descriptive staleness, but `/stitch-fact` is the only write path into `docs/domain/`: fix at the next one. The 2026-12-04 row covers a different pointer · A-2a sweep (domain); README read by the main session
 - 2026-12-04 · `docs/domain/README.md:10` · **Says "The full rule is `docs/process/session-protocol.md` §7"; since W-4b the rule's home is CLAUDE.md's "Never assume domain facts" and §7 holds only its detail.** Still resolves, by a second hop. W-4b left it because `/stitch-fact` is the only write path into `docs/domain/`. Owner: the next `/stitch-fact`. Noticed by W-4b's layer-1 review.

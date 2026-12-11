@@ -69,7 +69,7 @@ default**, and a row says otherwise only when it is otherwise (protocol §1).
 19. `/work-item F-16b` — **The brand form** (D-40, D-42) — lines, their lengths and strands; picking a line when adding a thread. Preview before merge
 20. `/work-item F-20` — **The project's own count** (D-79) — the COUNT box saves to the project, used until a fabric is linked; opens by asking how the two interact. Gated
 21. `/review F-20` — the fresh review that merges F-20 — **Lane: Fable**
-22. `/work-item F-17` — **The stitching calendar, the progress total and the daily average** (SES-001–003, D-82, D-83) — weeks start Monday; the total worked out when read; one daily average. Gated — preview, then stops at `built, awaiting review`
+22. `/work-item F-17` — **The stitching calendar, the progress total and the daily average** (SES-001–006, D-82, D-83) — weeks start Monday; the total worked out when read; one daily average; this month against the same days of last month. Gated — preview, then stops at `built, awaiting review`
 23. `/review F-17` — the fresh review that merges F-17 — **Lane: Fable**
 24. `/work-item F-18` — **Kitting counts each line once** (KIT-005). Preview before merge
 25. `/work-item P9c` — **the gated half of P9** — four stats scans, the indexes, no-duplicate names for storage locations and stitching apps. Gated
