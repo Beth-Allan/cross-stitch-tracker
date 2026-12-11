@@ -279,6 +279,13 @@ for gated in .claude/hooks/guard-git.sh .claude/settings.json .github/workflows/
   pr item/x "$L1"
   check "fence: the fence's own file $gated is sensitive (D-57, D-70, D-71, D-75)" 2 guard-git.sh "$reviewer_merge" "$repo_fence"
 done
+for gated in .claude/agents/checklist-reviewer.md next.config.ts src/lib/security-headers.ts \
+  src/lib/canonical-host.ts prisma/check-migrations.ts prisma/check-migrations.config.ts \
+  src/lib/utils/migration-check.ts; do
+  scenario "$gated"
+  pr item/x "$L1"
+  check "fence: the listed file $gated is sensitive" 2 guard-git.sh "$reviewer_merge" "$repo_fence"
+done
 
 scenario src/app/page.tsx
 touch "$STUB/fail"
