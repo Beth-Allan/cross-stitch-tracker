@@ -18,9 +18,9 @@ Opened 2026-08-16 at overhaul step 5.
 **Answered 2026-10-25** — the brands she buys (**THR-007**); DMC and Anchor 8 m (**THR-008**);
 Weeks Dye Works and Gentle Art 5 yd (**THR-009**); Kreinik by thread type — #4 braid 11 m, #8 braid
 10 m, blending filament 50 m — and used whole (**THR-010**); every other brand's length entered by
-Beth when she sets the brand up, unknown until then (**THR-011**, ruling D-34). **The wrong figures
-stay on screen until item F-16 ships**, and figures already saved stay wrong until they are
-recomputed (F-16 trap ⑨). That is now a build, not a question.
+Beth when she sets the brand up, unknown until then (**THR-011**, ruling D-34). Built by item
+F-16a (2026-10-31): each line reads its own length, and any saved figure on a line whose length was
+unknown or changed reads unknown (D-45; on her data, none). Her cut followed in F-19.
 
 ## Tier 2 — blocks a planned build
 
@@ -54,11 +54,23 @@ line she stitches with, the strand count, or "used whole" — and the length she
 answer on cutting was about 24 inches "usually", with Kreinik the exception she named (THR-016);
 whether that holds for these brands was not asked.
 
-**Blocks:** part of F-16a and F-16b — a line she adds later must not be divided into six by
-default. F-16a can ship the brands already stated without it, provided an unknown strand structure reads
+**Blocks:** part of F-16b — a line she adds later must not be divided into six by
+default. F-16a shipped the brands already stated without it, with an unknown strand structure read
 "unknown" the same way an unknown length does. **Since D-44 it also bears on F-19:** which cut a
-line she gives a length to later should take is hers to say, and F-19 stops and asks rather than
-pick one.
+line she gives a length to later should take is hers to say; F-19 shipped with a missing cut read as
+unknown, so such a line shows no figure until she gives it.
+
+### Q-010 — Three edges of the daily average and the month comparison
+
+Left over from SES-004–SES-006 (2026-12-10), none asked:
+
+- **A finished project's stretch** (SES-004) — does its daily average run to its finish date, or to
+  today? "To today" would make it fall every day after the finish.
+- **A shorter last month** (SES-005) — on 31 March, what are "the same days" of a February of 28?
+- **The stitch-rate trend** (SES-006) — it shows "+100%" after a zero month exactly as the
+  month comparison does. Does it also show no percentage?
+
+**Blocks:** F-17, which stops and asks each one rather than pick (its traps ⑥ and ⑦).
 
 ## Tier 3 — confirmations of migrated material
 

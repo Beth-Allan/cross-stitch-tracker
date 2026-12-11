@@ -299,8 +299,8 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
 - **Also carries — the 2026-12-06 `/cleanup`:** ④ the `CalcParams`/`CalculatorSettings` arm of the
   08-17 boundary/validation duplication row (D-89): one domain-default type under two names, with
   its defaults in three sources. One type and one defaults constant; the junction arm stays F-18's.
-  **The default values do not move:** 14 count, 2 strands, over one have gone to a `/stitch-fact`
-  (D-81), so this item gathers them into one place exactly as they are.
+  **The default values do not move:** 14 count, 2 strands, over one are Beth's (**THR-018**,
+  2026-12-10, D-81), so this item gathers them into one place exactly as they are, citing THR-018.
 - **Done-when (added, D-88, Beth: "Both one-offs (Recommended)"):** Stryker is run over the
   calculator files this item changes, as A-2b ran it (`docs/process/state-of-the-code-2026-12-06.md`
   §8.3): outside the working folder, with no package added to `package.json` or the lockfile, and
@@ -601,7 +601,7 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
     `completion-estimates.ts` (its `stitchCount: { gt: 0 }` filter drops these charts before any
     divisor is reached) and `hero-stats.ts`'s collection total. Moving only some of them splits the
     over-log warning between the client and the server.
-- **Cited specs:** `docs/domain/sessions-and-progress.md` SES-001–SES-003 · the three ledger rows ·
+- **Cited specs:** `docs/domain/sessions-and-progress.md` SES-001–SES-006 · the three ledger rows ·
   `.claude/rules/testing-requirements.md` (stats invalidation) · `src/lib/utils/progress.ts`'s JSDoc,
   which names the split until this closes.
 - **Traps:** ① **The server cannot know where Beth is.** Whatever replaces the Edmonton check must
@@ -624,24 +624,35 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
     `completion-estimates.ts:57-61` and `:133-137` divide by the days since the first session, not
     counting today; `pace-metrics.ts:19` by calendar days, today included;
     `project-dashboard-actions.ts:203` by days actually stitched. Every place that works out a daily
-    average uses the answer the queued `/stitch-fact` records, from one function.
+    average uses **SES-004** (Beth, 2026-12-10: "Per calendar day: 60"): every calendar day in the
+    stretch, today counted, from one function.
   - **⑥ The stats queries' missing filter tests** (D-87; A-2a's A2-8 (a), the gated part):
     `completion-estimates.test.ts` and `fastest-completions.test.ts` assert no query arguments and
     call only the all-years scope, so the status filter, the owner check
     (`completion-estimates.ts:113`) and the year filter could each be dropped with every test green.
   - **⑦ Two stats-screen rows** (D-89): ledger row 2026-12-06 (`pace-cards.tsx:8-12`): the
     month-on-month pace compares part of this month with all of last month, so it reads negative early
-    in every month, and a last month of zero shows "100%" · ledger row 2026-10-25
+    in every month, and a last month of zero shows "100%" (Beth's answers: the same days of last month,
+    **SES-005**; no percentage after a zero month, **SES-006**) · ledger row 2026-10-25
     (`monthly-stitch-chart.tsx`, `stitching-calendar.tsx`): the year and month buttons have no floor
     or ceiling, so seven clicks back answer with an error toast.
 - **More traps:** ⑤ **The stored copies are a data question, opened with a count** (D-82): how many
   charts hold a width × height copy, read-only from the `preview` copy (never production), by whatever route W-9 leaves for
   reading it; auto mode refused the open-it-yourself `.env` recipe at W-6b, so ask Beth before any
   script opens a key file, and what to do with them is Beth's word, not a
-  guess. A data change is a migration, which this gated item already allows. ⑥ **If the `/stitch-fact`
-  on the daily average has not run when F-17 opens, stop and ask** (D-83, hard rule 5); never pick one
-  of the three. ⑦ A fair month-on-month comparison is a definition too: which days of last month it
-  compares against, and what a zero month shows, are Beth's (asked beside ⑤'s answer). ⑧ Where the
+  guess. A data change is a migration, which this gated item already allows. ⑥ **The daily average
+  is answered** (SES-004, 2026-12-10). The completion-estimate tests pin "days since the first
+  session", so they change; one whose title changes is a removal to the check, and SES-004 is the
+  ruling its `Test-Removal-Approved:` trailer cites (`testing-requirements.md`). Today counted means
+  a project whose first session is today has a one-day stretch, so the estimate's `<= 0` skip stops
+  meaning "started today"; a project started today gets an estimate. **Where a finished project's
+  stretch ends was not asked:** the project dashboard's `avgDailyStitches` is worked out only for
+  finished projects, and "first session to today" would make it fall every day after the finish.
+  Ask Beth (her finish date, or today); never pick. ⑦ **The
+  month-on-month comparison is answered** (SES-005, SES-006). Two edges were not asked: what "the
+  same days" means when last month is shorter (31 March against February), and whether the stitch-rate
+  trend, which shares the "+100%" function, follows SES-006 too. Each is Beth's word, not a guess;
+  all three unasked edges, the finished project's included, are `open-questions.md` Q-010. ⑧ Where the
   stats buttons stop (the edge of the 2020–2100 range the actions accept, or the first year with
   data) is Beth's call (the row says so). ⑨ The filter tests (⑥) come first and must fail with each
   filter removed by hand. ⑩ **F-17 has grown:** at the size check (D-64), ④ with ③, and ⑤ with ⑦,
@@ -719,8 +730,8 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   `chart-actions.ts` `updateProjectSettings` · `.claude/rules/testing-requirements.md` (stats
   invalidation).
 - **Traps:** ① **The box offers FAB-008's counts**, not a new range; over-count stays the project's
-  own setting (FAB-004). ② **The 14 fallback is not settled here** (D-81 sent it to a
-  `/stitch-fact`): this item stores the count and leaves the default as it is. ③ **One function
+  own setting (FAB-004). ② **The 14 fallback is not this item's to change**: Beth
+  confirmed it (THR-018, 2026-12-10), so this item stores the count and leaves the default as it is. ③ **One function
   decides the count a calculation uses**, read by the server's rework, the Supplies tab and the
   creation flow alike, or the screen and the saved figures part again. ④ Saving reworks calculated
   lines only, never a need marked as typed (F-16a's rule). ⑤ Saving moves stats figures: the mutation
@@ -861,14 +872,14 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   blocks (`chart-merged-form.test.tsx:102-177`, `searchable-select.test.tsx:7-74`).
 - **Cited specs:** A2-8 · `docs/process/state-of-the-code-2026-12-06.md` §8.2, §8.3 ·
   `.claude/rules/testing-requirements.md` (D-65; removing, renaming or skipping a test) ·
-  `docs/domain/fabric.md` FAB-005, FAB-006 · the rows.
+  `docs/domain/fabric.md` FAB-005, FAB-006, FAB-009 · the rows.
 - **Traps:** ① **Strengthen under the same title.** A title describing a path not taken is fixed by
   making the test take it; a rename or a removal needs Beth's word in drift and the
   `Test-Removal-Approved:` trailer (D-71). Merging the `gaps` file into its sibling moves tests by
   title and needs neither. ② **Expected values come from outside the code (D-65).** Stryker's ① from
   FAB-006 (only pieces that fit, in either orientation); ③ (zero strands on a thread used whole) is a
-  code question answered from `StrandCount`; **② (a piece exactly the required size) waits for the
-  queued `/stitch-fact`**, since FAB-005 is unverified, so its row stays open on that part. The skein
+  code question answered from `StrandCount`; **② (a piece exactly the required size) from FAB-009**
+  (Beth, 2026-12-10: "Yes, exact fits" — a piece exactly the size fits, turned or not). The skein
   test's figure is worked by hand or taken from `docs/domain/`. ③ **The bounds the five settings tests
   pin** (strands 1–6, over 1 or 2, waste 0–50) are pinned as the schema has them; none is a recorded
   domain fact, so a doubt about one goes to `/stitch-fact`, never into the test. ④ **A strengthened
@@ -886,7 +897,7 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   record. Review-gated paths touched: none.
 - **Done-when:** each repaired test is shown in the PR failing against its code broken by hand ·
   the cover upload flow has a failure test that keeps Beth's choice on screen · the headers test exists
-  · the rows Resolved (Stryker's on ① and ③; ② stays open for the `/stitch-fact`) ·
+  · the rows Resolved (Stryker's on all three, ② from FAB-009) ·
   `npm run check:removals` clean, or a trailer carrying Beth's word · gate green; merges on green.
 
 ### F-25 Small visible fixes, second batch — **created by Beth's ruling D-87 (2026-12-06 `/cleanup`); ungated; UI-touching; preview before merge; after F-14**
