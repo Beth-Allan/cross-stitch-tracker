@@ -332,6 +332,28 @@ describe("StatsPage server component", () => {
     spy.mockRestore();
   });
 
+  it("hands the filter no project list, rather than an empty one, when the list query fails", async () => {
+    mockFindMany.mockRejectedValue(new Error("project query failed"));
+
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { default: StatsPage } = await import("./page");
+    const page = await StatsPage({ searchParams: Promise.resolve({}) });
+    spy.mockRestore();
+
+    expect(page.props.activityContent.props.projects).toBeNull();
+  });
+
+  it("hands the filter each project's id and name when the list loads", async () => {
+    mockFindMany.mockResolvedValue([{ id: "p1", chart: { name: "Dragon Sampler" } }]);
+
+    const { default: StatsPage } = await import("./page");
+    const page = await StatsPage({ searchParams: Promise.resolve({}) });
+
+    expect(page.props.activityContent.props.projects).toEqual([
+      { id: "p1", name: "Dragon Sampler" },
+    ]);
+  });
+
   it("does not throw when project list query fails", async () => {
     mockFindMany.mockRejectedValue(new Error("project query failed"));
 

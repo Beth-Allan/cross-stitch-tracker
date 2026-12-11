@@ -94,7 +94,8 @@ export default async function StatsPage({
   const genreInsights = settled<GenreInsight[]>(results[14], "genreInsights");
   const completionEstimates = settled<CompletionEstimate[]>(results[15], "completionEstimates");
 
-  let projectList: { id: string; name: string }[] = [];
+  // null, not [], when the query fails: the filter says so instead of looking like "no projects"
+  let projectList: { id: string; name: string }[] | null = null;
   try {
     const projects = await prisma.project.findMany({
       where: { userId: user.id },
