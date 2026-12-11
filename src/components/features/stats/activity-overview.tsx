@@ -19,7 +19,8 @@ interface ActivityOverviewProps {
   dayOfWeekData: DayOfWeekData[] | null;
   calendarData: CalendarDayData[] | null;
   sessionHistory: SessionHistoryData | null;
-  projects: { id: string; name: string }[];
+  /** null when the project list failed to load */
+  projects: { id: string; name: string }[] | null;
   currentYear: number;
   currentMonth: number;
   hasNoSessions: boolean;

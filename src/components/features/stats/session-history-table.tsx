@@ -28,7 +28,8 @@ type SortField = (typeof SORT_FIELDS)[number];
 
 interface SessionHistoryTableProps {
   data: SessionHistoryData;
-  projects: { id: string; name: string }[];
+  /** null when the project list failed to load -- distinct from [], which means "no projects" */
+  projects: { id: string; name: string }[] | null;
 }
 
 export function SessionHistoryTable({ data, projects }: SessionHistoryTableProps) {
@@ -47,6 +48,12 @@ export function SessionHistoryTable({ data, projects }: SessionHistoryTableProps
     }
   }
 
+  // The trigger shows a label from `items`; without it Base UI shows the raw value ("all", an id)
+  const filterItems = [
+    { value: "all", label: "All Projects" },
+    ...(projects ?? []).map((p) => ({ value: p.id, label: p.name })),
+  ];
+
   function handleProjectFilter(value: string | null) {
     void setParams({ project: value ?? "all", page: 1 });
   }
@@ -57,15 +64,19 @@ export function SessionHistoryTable({ data, projects }: SessionHistoryTableProps
         <h3 className="font-heading text-sm font-semibold">Session History</h3>
         <div className="flex items-center gap-2">
           <span className="text-muted-foreground text-xs">Project</span>
-          <Select value={params.project} onValueChange={handleProjectFilter}>
+          {projects === null && (
+            <span role="status" className="text-muted-foreground text-xs">
+              Couldn&apos;t load your projects
+            </span>
+          )}
+          <Select value={params.project} onValueChange={handleProjectFilter} items={filterItems}>
             <SelectTrigger size="sm">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All Projects</SelectItem>
-              {projects.map((p) => (
-                <SelectItem key={p.id} value={p.id}>
-                  {p.name}
+              {filterItems.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
                 </SelectItem>
               ))}
             </SelectContent>

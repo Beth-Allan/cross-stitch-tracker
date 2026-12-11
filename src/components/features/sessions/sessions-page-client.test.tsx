@@ -1,14 +1,31 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@/__tests__/test-utils";
+import userEvent from "@testing-library/user-event";
 import { SessionsPageClient } from "./sessions-page-client";
 import type { StitchSessionRow } from "@/types/session";
 
+const mockLogSessionModal = vi.fn();
 vi.mock("./log-session-modal", () => ({
-  LogSessionModal: () => null,
+  LogSessionModal: (props: unknown) => {
+    mockLogSessionModal(props);
+    return null;
+  },
 }));
 
 vi.mock("./session-table", () => ({
-  SessionTable: () => <div data-testid="session-table" />,
+  SessionTable: ({
+    sessions,
+    onEditSession,
+  }: {
+    sessions: StitchSessionRow[];
+    onEditSession: (s: StitchSessionRow) => void;
+  }) => (
+    <div data-testid="session-table">
+      <button type="button" onClick={() => onEditSession(sessions[0])}>
+        Edit first session
+      </button>
+    </div>
+  ),
 }));
 
 const session: StitchSessionRow = {
@@ -34,6 +51,20 @@ function renderClient(sessions: StitchSessionRow[] | null) {
 }
 
 describe("SessionsPageClient", () => {
+  it("hands the dialog the session's project name, so a finished project's session names it", async () => {
+    const user = userEvent.setup();
+    renderClient([session]);
+
+    await user.click(screen.getByRole("button", { name: "Edit first session" }));
+
+    expect(mockLogSessionModal).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        isOpen: true,
+        editSession: expect.objectContaining({ id: "s-1", projectName: "Autumn Sampler" }),
+      }),
+    );
+  });
+
   it("lists the sessions when they load", () => {
     renderClient([session]);
 

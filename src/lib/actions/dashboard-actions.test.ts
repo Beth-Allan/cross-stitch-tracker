@@ -96,6 +96,25 @@ describe("dashboard-actions", () => {
       await expect(getMainDashboardData()).rejects.toThrow("Unauthorized");
     });
 
+    it("reports today as Edmonton's calendar date on a winter evening, a day behind UTC", async () => {
+      // 2026-12-11T02:00Z is 19:00 MST on 2026-12-10 (UTC−7 in winter, worked out by hand)
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date("2026-12-11T02:00:00.000Z"));
+      const savedZone = process.env.STATS_TIMEZONE;
+      delete process.env.STATS_TIMEZONE;
+      mockPrisma.project.findMany.mockResolvedValue([]);
+      mockPrisma.chart.findMany.mockResolvedValue([]);
+
+      try {
+        const { getMainDashboardData } = await import("./dashboard-actions");
+        const result = await getMainDashboardData();
+        expect(result.today).toBe("2026-12-10");
+      } finally {
+        vi.useRealTimers();
+        if (savedZone !== undefined) process.env.STATS_TIMEZONE = savedZone;
+      }
+    });
+
     // Test 2: Currently stitching returns IN_PROGRESS and ON_HOLD only
     it("currentlyStitching returns IN_PROGRESS and ON_HOLD projects only", async () => {
       mockPrisma.project.findMany.mockResolvedValue([

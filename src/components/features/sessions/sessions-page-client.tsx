@@ -30,6 +30,7 @@ export function SessionsPageClient({
     stitchCount: number;
     timeSpentMinutes: number | null;
     photoKey: string | null;
+    projectName: string;
   } | null>(null);
 
   const handleEditSession = (session: StitchSessionRow) => {
@@ -40,6 +41,7 @@ export function SessionsPageClient({
       stitchCount: session.stitchCount,
       timeSpentMinutes: session.timeSpentMinutes,
       photoKey: session.photoKey,
+      projectName: session.projectName,
     });
     setModalOpen(true);
   };

@@ -197,4 +197,35 @@ describe("SessionHistoryTable", () => {
     const trigger = document.querySelector('[data-slot="select-trigger"]');
     expect(trigger).toBeInTheDocument();
   });
+
+  it("shows 'All Projects' in the filter when no project is picked", () => {
+    renderWithNuqs(<SessionHistoryTable data={createMockData()} projects={mockProjects} />);
+
+    const trigger = document.querySelector('[data-slot="select-trigger"]');
+    expect(trigger).toHaveTextContent("All Projects");
+  });
+
+  it("shows the picked project's name in the filter, not its id", () => {
+    render(<SessionHistoryTable data={createMockData()} projects={mockProjects} />, {
+      wrapper: ({ children }) => (
+        <NuqsTestingAdapter searchParams="?project=p2">{children}</NuqsTestingAdapter>
+      ),
+    });
+
+    const trigger = document.querySelector('[data-slot="select-trigger"]');
+    expect(trigger).toHaveTextContent("Winter Village");
+    expect(trigger).not.toHaveTextContent("p2");
+  });
+
+  it("says the project list could not load instead of offering an empty filter", () => {
+    renderWithNuqs(<SessionHistoryTable data={createMockData()} projects={null} />);
+
+    expect(screen.getByRole("status")).toHaveTextContent("Couldn't load your projects");
+  });
+
+  it("does not report a failure when the project list loaded", () => {
+    renderWithNuqs(<SessionHistoryTable data={createMockData()} projects={mockProjects} />);
+
+    expect(screen.queryByText(/couldn't load your projects/i)).not.toBeInTheDocument();
+  });
 });

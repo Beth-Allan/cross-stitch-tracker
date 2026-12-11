@@ -1,5 +1,5 @@
 import { render, screen } from "@/__tests__/test-utils";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { CurrentlyStitchingCard } from "./currently-stitching-card";
 import type { CurrentlyStitchingProject } from "@/types/dashboard";
 
@@ -57,7 +57,7 @@ function createMockProject(
 describe("CurrentlyStitchingCard", () => {
   it("renders project name, designer name, and progress percent", () => {
     const project = createMockProject();
-    render(<CurrentlyStitchingCard project={project} imageUrl={null} />);
+    render(<CurrentlyStitchingCard project={project} imageUrl={null} today="2026-04-15" />);
 
     expect(screen.getByText("Enchanted Forest Sampler")).toBeInTheDocument();
     expect(screen.getByText("Heaven and Earth Designs")).toBeInTheDocument();
@@ -66,7 +66,9 @@ describe("CurrentlyStitchingCard", () => {
 
   it("renders progress bar with correct width style", () => {
     const project = createMockProject({ progressPercent: 45 });
-    const { container } = render(<CurrentlyStitchingCard project={project} imageUrl={null} />);
+    const { container } = render(
+      <CurrentlyStitchingCard project={project} imageUrl={null} today="2026-04-15" />,
+    );
 
     const fills = container.querySelectorAll("[style]");
     const progressFill = Array.from(fills).find((el) =>
@@ -77,7 +79,7 @@ describe("CurrentlyStitchingCard", () => {
 
   it("renders link to /charts/{chartId}", () => {
     const project = createMockProject({ chartId: "chart-abc" });
-    render(<CurrentlyStitchingCard project={project} imageUrl={null} />);
+    render(<CurrentlyStitchingCard project={project} imageUrl={null} today="2026-04-15" />);
 
     const link = screen.getByRole("link");
     expect(link).toHaveAttribute("href", "/charts/chart-abc");
@@ -85,15 +87,61 @@ describe("CurrentlyStitchingCard", () => {
 
   it("renders '0%' when progressPercent is 0", () => {
     const project = createMockProject({ progressPercent: 0 });
-    render(<CurrentlyStitchingCard project={project} imageUrl={null} />);
+    render(<CurrentlyStitchingCard project={project} imageUrl={null} today="2026-04-15" />);
 
     expect(screen.getByText("0%")).toBeInTheDocument();
+  });
+
+  describe("last session", () => {
+    // Dates below are counted on a calendar by hand back from Thursday 2026-12-10
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("reads a session dated today as 'Today' on an Edmonton evening", () => {
+      // 2026-12-11T02:00Z is 19:00 on 2026-12-10 in Edmonton (MST, UTC−7)
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date("2026-12-11T02:00:00.000Z"));
+      const project = createMockProject({ lastSessionDate: new Date("2026-12-10T00:00:00.000Z") });
+
+      render(<CurrentlyStitchingCard project={project} imageUrl={null} today="2026-12-10" />);
+
+      expect(screen.getByText("Today")).toBeInTheDocument();
+    });
+
+    it("reads a session dated yesterday as 'Yesterday' on an Edmonton evening", () => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date("2026-12-11T02:00:00.000Z"));
+      const project = createMockProject({ lastSessionDate: new Date("2026-12-09T00:00:00.000Z") });
+
+      render(<CurrentlyStitchingCard project={project} imageUrl={null} today="2026-12-10" />);
+
+      expect(screen.getByText("Yesterday")).toBeInTheDocument();
+    });
+
+    it.each([
+      ["2026-12-07", "3 days ago"],
+      ["2026-11-26", "2w ago"],
+      ["2026-10-01", "2mo ago"],
+    ])("reads a session dated %s as '%s' when today is 2026-12-10", (date, expected) => {
+      const project = createMockProject({ lastSessionDate: new Date(`${date}T00:00:00.000Z`) });
+
+      render(<CurrentlyStitchingCard project={project} imageUrl={null} today="2026-12-10" />);
+
+      expect(screen.getByText(expected)).toBeInTheDocument();
+    });
   });
 
   describe("Focal point", () => {
     it("applies objectPosition style to cover image when focal point is set", () => {
       const project = createMockProject({ focalPointX: 0.1, focalPointY: 0.9 });
-      render(<CurrentlyStitchingCard project={project} imageUrl="https://example.com/thumb.jpg" />);
+      render(
+        <CurrentlyStitchingCard
+          project={project}
+          imageUrl="https://example.com/thumb.jpg"
+          today="2026-04-15"
+        />,
+      );
 
       const img = screen.getByRole("img", { name: "Enchanted Forest Sampler" });
       expect(img).toHaveStyle({ objectPosition: "10% 90%" });
@@ -101,7 +149,13 @@ describe("CurrentlyStitchingCard", () => {
 
     it("does not apply objectPosition when focal point is null", () => {
       const project = createMockProject({ focalPointX: null, focalPointY: null });
-      render(<CurrentlyStitchingCard project={project} imageUrl="https://example.com/thumb.jpg" />);
+      render(
+        <CurrentlyStitchingCard
+          project={project}
+          imageUrl="https://example.com/thumb.jpg"
+          today="2026-04-15"
+        />,
+      );
 
       const img = screen.getByRole("img", { name: "Enchanted Forest Sampler" });
       expect(img.style.objectPosition).toBeFalsy();
