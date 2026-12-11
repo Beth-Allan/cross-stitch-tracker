@@ -320,6 +320,11 @@ average. F-17's brief gains: every place that works out a daily average uses the
 from one function. If the `/stitch-fact` has not run when F-17 opens, F-17 stops and asks (hard
 rule 5); it does not pick one of the three.
 
+_Answered at `/stitch-fact`, 2026-12-10: "Per calendar day: 60" — every calendar day, today counted
+(**SES-004**). The month-on-month comparison F-17's brief asked beside it: the same days of last month
+(**SES-005**), and no percentage after a month with no stitching (**SES-006**). F-17's brief carries all
+three._
+
 ### 2026-12-06 · D-82 · the stitch total is settled inside F-17: worked out when read, not stored — ruled at `/cleanup`
 
 **What contradicted what.** "Calculated fields at query time, never stored" (CLAUDE.md) and SES-003
@@ -359,6 +364,9 @@ questions this `/cleanup` routed there (A-2b's exact-size fabric question; see D
 average). What a session does if she answers differently from the code is the stitch-fact's own
 routing (a calculation drift row and a fix item). D-79 (the project's own count) reduces how often
 the 14 applies but does not remove it.
+
+_Answered at `/stitch-fact`, 2026-12-10: all three are right, "Yes, all three" (**THR-018**), so the
+code stands. A-2b's exact-size question: "Yes, exact fits" (**FAB-009**), which the code already does._
 
 ### 2026-12-06 · D-80 · the reviewers' folder joins the review-gated list — ruled at `/cleanup`
 

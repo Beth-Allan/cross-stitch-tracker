@@ -2,9 +2,10 @@
 
 Everything the app's thread and skein maths rests on. **This file used to carry the project's
 worst open question** (THR-005): the skein calculator uses one skein length for every brand, and
-that is wrong for at least three brands Beth buys. **She answered it on 2026-10-25** (THR-007–THR-011);
-the app keeps using the one length until item F-16 ships. Her Kreinik lines, how Kreinik numbers
-its colours, and the length she cuts followed on 2026-10-29 (THR-012–THR-017).
+that is wrong for at least three brands Beth buys. **She answered it on 2026-10-25** (THR-007–THR-011),
+and the app reads each line's own length since item F-16a. Her Kreinik lines, how Kreinik numbers
+its colours, and the length she cuts followed on 2026-10-29 (THR-012–THR-017); the app uses her cut
+since item F-19.
 
 Seeded 2026-08-16 (overhaul step 5) from `CROSS_STITCH_TRACKER_PLAN.md` §3 and from the constants
 already encoded in `src/lib/utils/skein-calculator.ts`.
@@ -70,8 +71,9 @@ brand, before any of that is built** (hard rule 5). Tracked in `open-questions.m
 _Answered by Beth 2026-10-25: DMC and Anchor are 8 m (**THR-008**), Weeks Dye Works and Gentle Art
 5 yd (**THR-009**), Kreinik by thread type and used whole (**THR-010**), and every other brand's
 length is hers to enter (**THR-011**, D-34). So the app's 8 m is right for DMC and Anchor, wrong
-for Weeks Dye Works, Gentle Art and Kreinik, and unconfirmed for every other brand. This fact keeps
-describing the app until item F-16 lands._
+for Weeks Dye Works, Gentle Art and Kreinik, and unconfirmed for every other brand. This fact
+described the app until item F-16a, which gave each line its own length and a calculator that reads
+it; it is kept as the record of what was wrong._
 
 ### THR-006 — The skein formula and its constants
 
@@ -95,8 +97,9 @@ number, so a per-brand length changes this constant into a per-brand calculation
 `skein-calculator.ts`; not confirmed by Beth]
 
 _Beth's own cut, 2026-10-29: about 24 inches of floss and 15 of Kreinik, about 3 lost from each
-(**THR-016**). The 18-inch cut behind the 255 is the cited source's habit, not hers. The app keeps
-it through F-16a and switches in item F-19 (D-44). This fact keeps describing the app until then._
+(**THR-016**). The 18-inch cut behind the 255 is the cited source's habit, not hers. The app kept
+it through F-16a and switched to her cut in item F-19 (D-44), so the 255 is no longer in the app;
+the formula above is kept as the record of what it replaced._
 
 ### THR-007 — The thread brands Beth buys
 
@@ -219,3 +222,21 @@ only", which the option described as "I find Anchor colours by number. Names are
 most."
 
 [stated by Beth 2026-10-29]
+
+### THR-018 — When the app doesn't know, it assumes 14 count, 2 strands, over one
+
+When a project has no fabric linked, or its fabric count, strand count or over-count is blank, the
+thread need is worked out as if she stitches on **14 count, with 2 strands, over one**. Beth
+confirmed all three as the right assumption when nothing better is known. A project's own
+settings always come first, its own count included (D-79).
+
+The question put to her: _"when a project has no fabric linked (or its count or strand number is
+blank), the app works out how much thread you need as if you stitch on 14 count, with 2 strands,
+over one. Are those the right settings to assume when it doesn't know?"_ Her answer: _"Yes, all
+three"._ The 20% waste default beside them is a separate question, still open (Q-006).
+
+_True of the app already_ (`DEFAULT_CALC_PARAMS`, `src/components/features/supply-table/types.ts`,
+and the places that read it): her answer confirms the code, so nothing changes. Raised as drift
+**D-81**.
+
+[stated by Beth 2026-12-10]
