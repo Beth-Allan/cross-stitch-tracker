@@ -25,6 +25,7 @@ export type {
 } from "./types";
 export { DEFAULT_CALC_PARAMS } from "./types";
 export { projectCalcParams, skeinLineOf } from "./thread-need";
+export { SupplyCreateRefused } from "./supply-create-refused";
 
 // Adapters
 export { LocalStateAdapter } from "./local-state-adapter";

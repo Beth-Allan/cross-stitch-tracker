@@ -1256,6 +1256,46 @@ describe("ChartMergedForm", () => {
   // --- createFn field name tests (GAP 7) ---
 
   describe("createFn field mapping", () => {
+    it("createFn hands back a refused create as a SupplyCreateRefused carrying the server's reason", async () => {
+      const actions = await import("@/lib/actions/supply-actions");
+      vi.mocked(actions.createThread).mockResolvedValue({
+        success: false as const,
+        error: "A thread with that code already exists for this brand",
+      });
+      vi.mocked(actions.createBead).mockResolvedValue({
+        success: false as const,
+        error: "A bead with that code already exists for this brand",
+      });
+      vi.mocked(actions.createSpecialtyItem).mockResolvedValue({
+        success: false as const,
+        error: "A specialty item with that code already exists for this brand",
+      });
+      const { SupplyCreateRefused } = await import("@/components/features/supply-table");
+      const { buildCreateFn } = await import("./chart-merged-form");
+      const createFn = buildCreateFn();
+      const data = {
+        name: "Black",
+        code: "310",
+        brandId: "brand-1",
+        colorFamily: "BLACK" as const,
+      };
+
+      const thread = await createFn("THREAD", data).catch((e: unknown) => e);
+      const bead = await createFn("BEAD", data).catch((e: unknown) => e);
+      const item = await createFn("SPECIALTY", data).catch((e: unknown) => e);
+
+      expect(thread).toBeInstanceOf(SupplyCreateRefused);
+      expect((thread as Error).message).toBe(
+        "A thread with that code already exists for this brand",
+      );
+      expect(bead).toBeInstanceOf(SupplyCreateRefused);
+      expect((bead as Error).message).toBe("A bead with that code already exists for this brand");
+      expect(item).toBeInstanceOf(SupplyCreateRefused);
+      expect((item as Error).message).toBe(
+        "A specialty item with that code already exists for this brand",
+      );
+    });
+
     it("createFn for THREAD hands back a thread with no published colour as null, never black", async () => {
       const { createThread: mockCreateThreadFn } = await import("@/lib/actions/supply-actions");
       vi.mocked(mockCreateThreadFn).mockResolvedValue({

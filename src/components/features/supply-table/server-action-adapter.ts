@@ -10,6 +10,7 @@ import type {
   Result,
 } from "./types";
 import { skeinLineOf, threadNeed } from "./thread-need";
+import { SupplyCreateRefused } from "./supply-create-refused";
 import type { UpdateQuantityInput } from "@/lib/validations/supply";
 import {
   addThreadToProject,
@@ -35,10 +36,16 @@ import {
  * (THREAD -> "thread"), and router.refresh() on success for data revalidation.
  *
  * Returns junction record IDs on add success for new-row animation wiring.
+ *
+ * Create & Add links the new supply as it creates it, so the add that follows (Enter, with the
+ * figures typed after the dialog closed) saves those figures onto that link rather than adding
+ * a second one, which the project's unique key would refuse.
  */
 export class ServerActionAdapter implements SupplyTableAdapter {
   private calcParams: CalcParams | null = null;
   private rows: SupplyRow[] = [];
+  /** Links made by Create & Add whose figures are still to come, keyed by type and supply id. */
+  private createdLinks = new Map<string, string>();
 
   constructor(
     private projectId: string,
@@ -67,6 +74,12 @@ export class ServerActionAdapter implements SupplyTableAdapter {
     need: number | null,
     isNeedOverridden = false,
   ): Promise<Result> {
+    const filled = await this.fillCreatedLink("THREAD", threadId, {
+      stitchCount,
+      quantityRequired: need,
+      isNeedOverridden,
+    });
+    if (filled) return filled;
     const result = await addThreadToProject({
       projectId: this.projectId,
       threadId,
@@ -84,6 +97,8 @@ export class ServerActionAdapter implements SupplyTableAdapter {
   }
 
   async addBead(beadId: string, need: number): Promise<Result> {
+    const filled = await this.fillCreatedLink("BEAD", beadId, { quantityRequired: need });
+    if (filled) return filled;
     const result = await addBeadToProject({
       projectId: this.projectId,
       beadId,
@@ -99,6 +114,8 @@ export class ServerActionAdapter implements SupplyTableAdapter {
   }
 
   async addSpecialty(itemId: string, need: number): Promise<Result> {
+    const filled = await this.fillCreatedLink("SPECIALTY", itemId, { quantityRequired: need });
+    if (filled) return filled;
     const result = await addSpecialtyToProject({
       projectId: this.projectId,
       specialtyItemId: itemId,
@@ -111,6 +128,31 @@ export class ServerActionAdapter implements SupplyTableAdapter {
       return { success: true, id: result.record.id };
     }
     return { success: false, error: result.error };
+  }
+
+  /**
+   * Saves an add's figures onto the link Create & Add made for this supply. `null` means there is
+   * no such link, or it has gone (removed from another tab), so the caller adds as usual.
+   */
+  private async fillCreatedLink(
+    type: SupplyType,
+    supplyId: string,
+    data: UpdateQuantityInput,
+  ): Promise<Result | null> {
+    const key = createdKey(type, supplyId);
+    const linkId = this.createdLinks.get(key);
+    if (!linkId) return null;
+    const lowercaseType = type.toLowerCase() as "thread" | "bead" | "specialty";
+    const result = await updateProjectSupplyQuantity(linkId, lowercaseType, data);
+    if (!result.success) {
+      // The action's answer for a link that no longer exists; any other failure keeps it to retry
+      if (result.error !== "Supply not found") return { success: false, error: result.error };
+      this.createdLinks.delete(key);
+      return null;
+    }
+    this.createdLinks.delete(key);
+    this.refreshFn();
+    return { success: true, id: linkId };
   }
 
   async updateQuantity(
@@ -182,6 +224,9 @@ export class ServerActionAdapter implements SupplyTableAdapter {
     }
 
     if (result.success) {
+      for (const [key, linkId] of this.createdLinks) {
+        if (linkId === junctionId) this.createdLinks.delete(key);
+      }
       this.refreshFn();
       return { success: true };
     }
@@ -245,8 +290,9 @@ export class ServerActionAdapter implements SupplyTableAdapter {
           colorFamily: data.colorFamily,
         });
         if (!result.success) {
-          throw new Error(result.error);
+          throw new SupplyCreateRefused(result.error);
         }
+        this.createdLinks.set(createdKey("THREAD", result.record.thread.id), result.record.link.id);
         this.refreshFn();
         return {
           id: result.record.thread.id,
@@ -269,8 +315,9 @@ export class ServerActionAdapter implements SupplyTableAdapter {
           colorFamily: data.colorFamily,
         });
         if (!result.success) {
-          throw new Error(result.error);
+          throw new SupplyCreateRefused(result.error);
         }
+        this.createdLinks.set(createdKey("BEAD", result.record.bead.id), result.record.link.id);
         this.refreshFn();
         return {
           id: result.record.bead.id,
@@ -291,8 +338,12 @@ export class ServerActionAdapter implements SupplyTableAdapter {
           brandId: data.brandId,
         });
         if (!result.success) {
-          throw new Error(result.error);
+          throw new SupplyCreateRefused(result.error);
         }
+        this.createdLinks.set(
+          createdKey("SPECIALTY", result.record.item.id),
+          result.record.link.id,
+        );
         this.refreshFn();
         return {
           id: result.record.item.id,
@@ -308,3 +359,5 @@ export class ServerActionAdapter implements SupplyTableAdapter {
     }
   }
 }
+
+const createdKey = (type: SupplyType, supplyId: string) => `${type}:${supplyId}`;

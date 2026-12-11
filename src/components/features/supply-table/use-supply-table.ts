@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef, useTransition } from "react";
 import { toast } from "sonner";
 import { threadNeed } from "./thread-need";
+import { SupplyCreateRefused } from "./supply-create-refused";
 import type {
   SupplyType,
   SupplyTableAdapter,
@@ -232,6 +233,10 @@ export function useSupplyTable(
         selectItem(created);
         setShowCreateDialog(false);
       } catch (error) {
+        if (error instanceof SupplyCreateRefused) {
+          toast.error(error.message);
+          return;
+        }
         console.error("Supply create failed:", error);
         toast.error("Couldn't create supply. Try again.");
       }

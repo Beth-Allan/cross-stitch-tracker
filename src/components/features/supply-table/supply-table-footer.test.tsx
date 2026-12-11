@@ -59,6 +59,36 @@ describe("SupplyTableFooter", () => {
     expect(screen.getByText("Total: 18 items needed")).toBeInTheDocument();
   });
 
+  it("words a beads-only table as a mixed one, its total counting the beads", () => {
+    render(
+      <SupplyTableFooter
+        threadCount={0}
+        beadCount={2}
+        specialtyCount={0}
+        totalSkeinsNeeded={0}
+        totalItemsNeeded={5}
+        unknownNeedCount={0}
+      />,
+    );
+    expect(screen.getByText("2 supplies added")).toBeInTheDocument();
+    expect(screen.getByText("Total: 5 items needed")).toBeInTheDocument();
+  });
+
+  it("words a specialty-only table as a mixed one, one item reading 1 supply", () => {
+    render(
+      <SupplyTableFooter
+        threadCount={0}
+        beadCount={0}
+        specialtyCount={1}
+        totalSkeinsNeeded={0}
+        totalItemsNeeded={3}
+        unknownNeedCount={0}
+      />,
+    );
+    expect(screen.getByText("1 supply added")).toBeInTheDocument();
+    expect(screen.getByText("Total: 3 items needed")).toBeInTheDocument();
+  });
+
   it("names the colours whose need is unknown beside the total, never folding them in", () => {
     render(
       <SupplyTableFooter
