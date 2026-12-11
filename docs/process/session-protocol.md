@@ -29,7 +29,7 @@ adds:
   running order: what Beth types next and what it is. Session start: **the start-of-session
   brief prints its top row** — a SessionStart hook (`.claude/hooks/session-brief.sh`, W-2b) that
   fires on a new session, `/clear` and compaction and prints about 1 KB: the branch, open PRs with
-  their checks, row 1 with its lane, open drift rows, open security alerts and the log files'
+  their checks, row 1 with its lane, the Node version against `.nvmrc`, open drift rows, open security alerts and the log files'
   sizes. It warns when row 1's lane and the session's model differ (D-59); when Claude Code sends no
   model (after `/clear`, and sometimes at startup) it prints the lane and no warning. Session end
   is CLAUDE.md's "Session discipline", the one home of that rule: the queue is updated and the
@@ -210,7 +210,9 @@ since merge deploys production instantly.
 
 **Layer 3 — review-gated cores: fresh `/review` session, Fable lane, never the builder.**
 The cores are every path in **`.claude/hooks/review-gated-paths.txt` — the one list**, whose
-comments give each family's reason and ruling. It is not enumerated here or in the `/review`
+comments give each family's reason and where it comes from: its ruling, or, for the four
+families gated in August 2026 before rulings were numbered, the overhaul's plan
+(`WORKFLOW-OVERHAUL-HANDOFF.md` §3.4). It is not enumerated here or in the `/review`
 door: the summaries kept beside it fell behind (D-55 ①, D-76), and a family added to the list
 is protected without editing either. Changing it is a gate-config change (drift, Beth's ruling on the record). One link
 is gated by convention rather than path: the `build:deploy` line of `package.json` (D-38),

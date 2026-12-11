@@ -170,6 +170,23 @@ fi
 for t in $fast; do
   if [ -f "$t" ]; then pass; else fail "wiring: the fast-path test $t exists"; fi
 done
+# What counts as a test file is written twice: Vitest's `include` runs it, and the script searches
+# it for a doc's readers. Every file pattern Vitest runs must be one the script searches, or a doc
+# read only by a test of a new kind (a .spec.ts, say) would take the fast path unseen.
+searched=$(sed -n "s/.*git grep -hF .* -- \(.*\) \${excludes.*/\1/p" scripts/change-scope.sh | tr -d "'")
+included=$(sed -n '/^    include: \[/s/.*\[\(.*\)\].*/\1/p' vitest.config.ts | tr -d '" ' | tr ',' '\n')
+if [ -z "$searched" ] || [ -z "$included" ]; then
+  fail "wiring: read the test-file patterns of change-scope.sh ('$searched') and vitest.config.ts ('$included')"
+else
+  set -f # the patterns are words here, not globs for the shell to expand
+  for glob in $included; do
+    case " $searched " in
+      *" ${glob##*/} "*) pass ;;
+      *) fail "wiring: vitest.config.ts runs $glob, which change-scope.sh does not search ($searched)" ;;
+    esac
+  done
+  set +f
+fi
 
 echo "----------------------------------------"
 echo "change-scope self-test: $PASS passed, $FAIL failed"

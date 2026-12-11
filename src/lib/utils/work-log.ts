@@ -96,6 +96,31 @@ export function checkLane(
   };
 }
 
+/**
+ * Whether the running Node is the one `.nvmrc` names. A bare major ("26") matches any 26.x, a
+ * full version only itself: the rule `.husky/pre-push` applies before it refuses a push. A Claude
+ * Code window keeps the `PATH` it was opened with, so one opened before a Node change runs the
+ * old version inside the repo without a word.
+ */
+export function checkNode(
+  nvmrc: string | null,
+  version: string,
+): { line: string; warning: boolean } {
+  const wanted = nvmrc?.trim().replace(/^v/, "") ?? "";
+  if (wanted === "") {
+    return { line: `${version} — not checked (no version in .nvmrc)`, warning: false };
+  }
+  if (version === wanted || version.startsWith(`${wanted}.`)) {
+    return { line: `${version} — matches .nvmrc (${wanted})`, warning: false };
+  }
+  return {
+    line:
+      `⚠ ${version}, but .nvmrc names ${wanted} — this window started on an old PATH and pre-push refuses; ` +
+      'prefix commands with PATH="$(dirname "$(fnm exec --using=.nvmrc node -p process.execPath)"):$PATH"',
+    warning: true,
+  };
+}
+
 /** Rows awaiting Beth's ruling: the `### ` entries under drift.md's `## Open` section. */
 export function countOpenDrift(drift: string): number {
   return (section(drift, "Open") ?? []).filter((line) => line.startsWith("### ")).length;

@@ -13,9 +13,18 @@
 # families by directory, not filename — a per-filename line goes stale the day
 # a sibling is added.
 
-# Schema and migrations
+# Schema and migrations: a merge applies them to production's database at deploy, and a migration
+# that has run is never run again, so a wrong one cannot be taken back by the next PR. Gated since
+# the August 2026 overhaul (WORKFLOW-OVERHAUL-HANDOFF.md §3.4, approved with D-01–D-14); no numbered
+# ruling names this family.
 ^prisma/schema\.prisma$
 ^prisma/migrations/
+# The migration check (Beth's ruling D-97 ①, 2026-12-10): the step of the gate that says replaying
+# the migrations builds what schema.prisma describes (item R-3, D-39). A wrong "they match" lets a
+# schema edit with no migration merge, and production's code then asks for a column its database
+# does not have.
+^prisma/check-migrations(\.config)?\.ts$
+^src/lib/utils/migration-check\.ts$
 # The deploy-time migration path (item R-2; Beth's ruling D-38, 2026-10-25): the
 # build command every Vercel environment runs, the step that migrates the database
 # it names, and the logic deciding what is recorded as applied without running.
@@ -34,7 +43,9 @@
 # that only adds a fixture merges on Beth's word after a preview.
 ^prisma/catalogues/
 
-# Auth, session, and rate limiting — the mechanisms AND the routes that apply them.
+# Auth, session, and rate limiting — the mechanisms AND the routes that apply them: a fault here
+# opens Beth's data to anyone. Gated since the August 2026 overhaul (WORKFLOW-OVERHAUL-HANDOFF.md
+# §3.4); no numbered ruling names the family.
 # The route group and the API segment are gated as directories, per the lesson above:
 # a sibling added beside login/actions.ts would otherwise arrive ungated. (Since
 # item P1, 2026-08-17, the rate limit is enforced in auth.ts's authorizeCredentials
@@ -45,17 +56,28 @@
 ^src/lib/rate-limit\.ts$
 ^src/app/\(auth\)/
 ^src/app/api/auth/
-# Added 2026-08-17 by Beth's ruling after P1: loginSchema is parsed at
+# Added 2026-08-17 by Beth's ruling after P1 (drift.md, Ruled, unnumbered): loginSchema is parsed at
 # authorizeCredentials, so this file carries the cap that bounds the rate-limiter
 # key and the normalization that makes both login entry paths match identically.
 ^src/lib/validations/auth\.ts$
+# The browser's security rules and the app's one address (Beth's ruling D-97 ①, 2026-12-10).
+# next.config.ts applies the headers security-headers.ts builds, the Content-Security-Policy among
+# them, so loosening either would otherwise merge on layer 1 alone. canonical-host.ts names the one
+# origin the R2 bucket's CORS policy allows: on any other, every upload fails.
+^next\.config\.ts$
+^src/lib/security-headers\.ts$
+^src/lib/canonical-host\.ts$
 
-# The math (skein + fabric calculators)
+# The math (skein + fabric calculators): they turn Beth's domain facts into the counts she buys
+# and kits by, and an assumed-wrong constant has already cost real work (CLAUDE.md, "Never assume
+# domain facts"). Gated since the August 2026 overhaul (WORKFLOW-OVERHAUL-HANDOFF.md §3.4); no
+# numbered ruling names this family.
 ^src/lib/utils/skein-calculator\.ts$
 ^src/lib/utils/fabric-calculator\.ts$
 
-# Stats query layer — the unstable_cache + revalidateTag("stats") trap
-# (history: backlog 999.41 and 999.42)
+# Stats query layer — the unstable_cache + revalidateTag("stats") trap: a wrong cache shows Beth a
+# stale figure she has to notice herself (history: backlog 999.41 and 999.42). Gated since the
+# August 2026 overhaul (WORKFLOW-OVERHAUL-HANDOFF.md §3.4); no numbered ruling names this family.
 ^src/lib/queries/stats/
 
 # R2 — the storage family: the upload actions (orphan-leak history), the cover
@@ -79,6 +101,9 @@
 ^\.claude/settings\.json$
 ^\.github/workflows/
 ^\.husky/
+# The reviewers (Beth's ruling D-80, 2026-12-06): .claude/agents/ holds layer 1's checklist pass,
+# its model, effort and tools. A routine PR could otherwise weaken the review that judges it.
+^\.claude/agents/
 # What decides whether the gate runs at all (item W-5b; Beth's ruling D-70,
 # 2026-12-05): a notes-only answer skips it, locally and in CI, so a wrong one
 # would switch the gate off for code.
