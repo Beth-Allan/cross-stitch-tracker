@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Self-test for guard-git.sh, the reader it uses (shell_commands.py) and the review fence
-# (merge_guard.py). Item W-3 ported the harness and the command-reading cases from
-# ffh-horse-database, as they are, and added the fence's own. Each case feeds guard-git.sh the
+# (merge_guard.py). The harness and the command-reading cases came from another project's guard;
+# the fence's cases are this repo's own. Each case feeds guard-git.sh the
 # stdin JSON a real Claude Code PreToolUse call carries and asserts allow (exit 0) or refuse
 # (exit 2). Branch-dependent cases use throwaway git repos; GitHub's answers come from a stub `gh`
 # put first on PATH, so no real PR is read, merged or commented on. `npm run gate` runs this, so
@@ -103,7 +103,7 @@ check "deny a tag push from main"        2 guard-git.sh "$(bash_payload 'git pus
 
 # ---- guard-git reads simple commands ---------------------------------------
 # It used to test the whole command line, so an `-n` or `-f` belonging to some other command on
-# the same line read as a bypass, and so did prose naming one (maintenance ledger, 2026-08-16).
+# the same line read as a bypass, and so did prose naming one.
 # Each false alarm is a case that now passes, and each real bypass hidden in a chain, a
 # subshell, a wrapper or a later line still fails.
 check "git: allow sed -n chained ahead of a commit" 0 guard-git.sh \
@@ -145,8 +145,8 @@ check "git: deny deleting main" 2 guard-git.sh "$(bash_payload 'git push origin 
 check "git: deny --admin behind the token" 2 guard-git.sh \
   "$(bash_payload 'GH_TOKEN=$(gh auth token --user adolwyn) gh pr merge 5 --squash --admin')"
 
-# Holes W-3's layer-1 review found in the port, each now closed. The first was a regression:
-# the old text-matching guard refused it.
+# Holes found in the port, each now closed. The first was a regression: the old text-matching
+# guard refused it.
 check "git: deny a force-push behind timeout" 2 guard-git.sh "$(bash_payload 'timeout 600 git push --force origin item/x')" "$repo_item"
 check "git: deny a force-push behind caffeinate" 2 guard-git.sh "$(bash_payload 'caffeinate -i git push --force origin item/x')" "$repo_item"
 check "git: deny a force-push behind xargs" 2 guard-git.sh "$(bash_payload 'echo item/x | xargs -n 1 git push --force origin')" "$repo_item"
@@ -160,6 +160,46 @@ check "git: deny a commit after a commit message naming <<EOF" 2 guard-git.sh "$
 check "git: allow a real heredoc still dropped after a quoted one" 0 guard-git.sh "$(bash_payload $'echo "<<EOF" && cat > /tmp/x <<\'TAG\'\ngit commit -n -m prose\nTAG')"
 check "git: deny a commit in bash -o pipefail -c" 2 guard-git.sh "$(bash_payload "bash -o pipefail -c 'git commit -n -m x'")"
 check "git: allow a shortened flag that is not --no-verify" 0 guard-git.sh "$(bash_payload 'git commit --no-ve -m x')"
+
+# Husky skips every hook when HUSKY is 0, and git runs none when core.hooksPath points elsewhere,
+# so each way of setting either is refused, whatever command it is set for.
+check "git: deny HUSKY=0 before a push" 2 guard-git.sh "$(bash_payload 'HUSKY=0 git push origin item/x')" "$repo_item"
+check "git: deny HUSKY=0 behind env" 2 guard-git.sh "$(bash_payload 'env HUSKY=0 git commit -m x')"
+check "git: deny HUSKY=0 for a shell that pushes" 2 guard-git.sh "$(bash_payload "HUSKY=0 bash -c 'git push origin item/x'")" "$repo_item"
+check "git: deny export HUSKY=0" 2 guard-git.sh "$(bash_payload 'export HUSKY=0')"
+check "git: deny export HUSKY=0 ahead of a commit" 2 guard-git.sh "$(bash_payload 'export HUSKY=0 && git commit -m x')"
+check "git: deny a quoted HUSKY=0" 2 guard-git.sh "$(bash_payload 'HUSKY="0" git commit -m x')"
+check "git: deny HUSKY=0 set on a line of its own" 2 guard-git.sh "$(bash_payload $'HUSKY=0\ngit commit -m x')"
+check "git: allow HUSKY=2, which only traces the hooks" 0 guard-git.sh "$(bash_payload 'HUSKY=2 git commit -m x')"
+check "git: allow a commit message naming HUSKY=0" 0 guard-git.sh "$(bash_payload 'git commit -m "refuse HUSKY=0 and export HUSKY=0"')"
+check "git: deny git config core.hooksPath" 2 guard-git.sh "$(bash_payload 'git config core.hooksPath /dev/null')"
+check "git: deny git config --local core.hooksPath" 2 guard-git.sh "$(bash_payload 'git config --local core.hookspath /tmp/none')"
+check "git: deny git config set core.hooksPath" 2 guard-git.sh "$(bash_payload 'git config set core.hooksPath /dev/null')"
+check "git: deny git -C . config core.hooksPath" 2 guard-git.sh "$(bash_payload 'git -C . config core.hooksPath x')"
+check "git: allow reading core.hooksPath" 0 guard-git.sh "$(bash_payload 'git config core.hooksPath')"
+check "git: allow git config --get core.hooksPath" 0 guard-git.sh "$(bash_payload 'git config --get core.hooksPath')"
+check "git: allow git config get core.hooksPath" 0 guard-git.sh "$(bash_payload 'git config get core.hooksPath')"
+check "git: allow an unrelated git config" 0 guard-git.sh "$(bash_payload 'git config user.name x')"
+
+# A heredoc tag may hold a hyphen or a dot. Read as a shorter tag, its end line was never found and
+# every later line of the call was dropped as body, the commands on them included.
+check "git: deny a commit after a heredoc tagged with a hyphen" 2 guard-git.sh "$(bash_payload $'cat > /tmp/x <<EOF-MSG\nprose\nEOF-MSG\ngit commit -n -m x')"
+check "git: deny a commit after a heredoc tagged with a dot" 2 guard-git.sh "$(bash_payload $'cat > /tmp/x <<END.txt\nprose\nEND.txt\ngit commit -n -m x')"
+check "git: allow a hyphen-tagged heredoc of prose about the bypasses" 0 guard-git.sh "$(bash_payload $'cat > /tmp/x <<\'EOF-MSG\'\ngit commit -n -m prose\nEOF-MSG')"
+
+# A message passed as "$(cat <<'EOF' … EOF)" is data, so a `)` in it closes nothing and a flag
+# it names in backticks is not run.
+check "git: allow a heredoc message whose ) is followed by a named flag" 0 guard-git.sh "$(bash_payload "git commit -m \"\$(cat <<'EOF'
+W-10b: the guard
+
+1) it refuses \`git push --force\` and \`git commit -n\` :)
+EOF
+)\"")" "$repo_item"
+check "git: deny a commit after the heredoc inside the same substitution" 2 guard-git.sh "$(bash_payload "echo \"\$(cat <<'EOF'
+1) a note
+EOF
+git commit -n -m x
+)\"")"
 
 # ---- the stub `gh` -------------------------------------------------------------
 # It answers from the files in $STUB: view.json for `gh pr view`, files.tsv for `gh api` (one
@@ -178,26 +218,29 @@ STUB
 chmod +x "$SCRATCH/bin/gh"
 export PATH="$SCRATCH/bin:$PATH"
 
+HEAD_SHA=4f0c1d2e3b4a5968778695a4b3c2d1e0f9e8d7c6
+OLD_SHA=0123456789abcdef0123456789abcdef01234567
 L1='Layer-1 review — `/code-review high` + checklist pass'
-L3='Layer-3 review — passed in a fresh `/review` session'
+L3_BARE='Layer-3 review — passed in a fresh `/review` session'
+L3="$L3_BARE of commit $HEAD_SHA"
 
 # pr <head branch> <description> <comment …> — writes $STUB/view.json; files.tsv is set apart.
-# The latest commit is $LATEST and each comment is posted at $POSTED, so a record is fresh
-# unless a case moves one of them.
-LATEST=2026-12-05T02:00:00Z
-POSTED=2026-12-05T03:00:00Z
+# The PR's head commit is $HEAD_SHA, and every comment is written by an account whose standing is
+# $AS (MEMBER, as Claude's `adolwyn` comments read) unless a case sets it for that call; ABSENT
+# leaves the field out.
 pr() {
   local head="$1" body="$2"
   shift 2
   /usr/bin/python3 -c '
 import json, sys
-head, body, out, latest, posted, *comments = sys.argv[1:]
+head, body, out, sha, standing, *comments = sys.argv[1:]
 files = [line for line in open(out + "/files.tsv").read().splitlines() if line.strip()]
-json.dump({"number": 99, "headRefName": head, "body": body, "changedFiles": len(files),
-           "commits": [{"committedDate": "2026-12-05T01:00:00Z"}, {"committedDate": latest}],
-           "comments": [{"body": c, "createdAt": posted} for c in comments]},
+def comment(text):
+    return {"body": text} if standing == "ABSENT" else {"body": text, "authorAssociation": standing}
+json.dump({"number": 99, "headRefName": head, "headRefOid": sha, "body": body,
+           "changedFiles": len(files), "comments": [comment(c) for c in comments]},
           open(out + "/view.json", "w"))
-' "$head" "$body" "$STUB" "$LATEST" "$POSTED" "$@"
+' "$head" "$body" "$STUB" "$HEAD_SHA" "${AS:-MEMBER}" "$@"
 }
 # scenario <changed file …> — a fresh $STUB listing those files.
 scenario() {
@@ -259,10 +302,30 @@ pr item/W-9-sensitive "$L1" "Findings first." "$L3"
 check "fence: another session merges a sensitive PR once a comment carries the layer-3 record" 0 guard-git.sh "$reviewer_merge" "$repo_fence"
 pr item/W-9-sensitive "Summary only." "$L3"
 refuses_with "fence: a sensitive PR also needs its layer-1 record" "$reviewer_merge" "$repo_fence" "no layer-1 record"
-LATEST=2026-12-05T04:00:00Z
-pr item/W-9-sensitive "$L1" "$L3"
-refuses_with "fence: a layer-3 record older than the latest commit does not count" "$reviewer_merge" "$repo_fence" "posted since its latest commit"
-LATEST=2026-12-05T02:00:00Z
+pr item/W-9-sensitive "$L1" "$L3_BARE of commit $OLD_SHA"
+refuses_with "fence: a layer-3 record naming an older commit does not count" "$reviewer_merge" "$repo_fence" "names commit $OLD_SHA"
+pr item/W-9-sensitive "$L1" "$L3_BARE"
+refuses_with "fence: a layer-3 record naming no commit does not count" "$reviewer_merge" "$repo_fence" "layer-3 record"
+pr item/W-9-sensitive "$L1" "$L3_BARE of commit ${HEAD_SHA:0:7}"
+check "fence: a layer-3 record naming the head by a short hash does not count" 2 guard-git.sh "$reviewer_merge" "$repo_fence"
+pr item/W-9-sensitive "$L1" "$L3_BARE of commit $OLD_SHA" "$L3"
+check "fence: a fresh layer-3 record after a stale one counts" 0 guard-git.sh "$reviewer_merge" "$repo_fence"
+
+# A record counts only from an account with access to the repository, which is public.
+scenario src/app/page.tsx
+AS=NONE pr item/x "Summary." "$L1"
+refuses_with "fence: a layer-1 record in an outside account's comment does not count" "$merge_cmd" "$repo_fence" "carries no layer-1 record"
+AS=CONTRIBUTOR pr item/x "Summary." "$L1"
+check "fence: a layer-1 record from a past contributor does not count" 2 guard-git.sh "$merge_cmd" "$repo_fence"
+AS=COLLABORATOR pr item/x "Summary." "$L1"
+check "fence: a layer-1 record from a collaborator counts" 0 guard-git.sh "$merge_cmd" "$repo_fence"
+AS=OWNER pr item/x "Summary." "$L1"
+check "fence: a layer-1 record from the owner counts" 0 guard-git.sh "$merge_cmd" "$repo_fence"
+AS=ABSENT pr item/x "Summary." "$L1"
+check "fence: a layer-1 record missing its author's standing does not count" 2 guard-git.sh "$merge_cmd" "$repo_fence"
+scenario prisma/schema.prisma
+AS=NONE pr item/W-9-sensitive "$L1" "$L3"
+refuses_with "fence: a layer-3 record in an outside account's comment does not count" "$reviewer_merge" "$repo_fence" "layer-3 record"
 pr item/W-9-sensitive "$L1" "$L3"
 check "fence: a PR from another machine has no opener note, so the record alone decides" 0 guard-git.sh \
   "$(session_payload builder 'gh pr merge 99 --squash')" "$(mkrepo item/elsewhere)"
@@ -353,6 +416,9 @@ refuses_with "merge: deny a REST merge through gh api" \
   "$(m 'gh api -X PUT repos/{owner}/{repo}/pulls/99/merge -f merge_method=squash')" "$repo_fence" "through gh api"
 refuses_with "merge: deny a GraphQL merge through gh api" \
   "$(m "gh api graphql -f query='mutation { mergePullRequest(input: {pullRequestId: \"x\"}) { clientMutationId } }'")" "$repo_fence" "through gh api"
+refuses_with "merge: deny a GraphQL auto-merge through gh api" \
+  "$(m "gh api graphql -f query='mutation { enablePullRequestAutoMerge(input: {pullRequestId: \"x\"}) { clientMutationId } }'")" "$repo_fence" "through gh api"
+refuses_with "merge: deny --admin=true" "$(m 'gh pr merge 99 --squash --admin=true')" "$repo_fence" "--admin"
 check "merge: allow gh api reading a PR's files" 0 guard-git.sh "$(m 'gh api repos/{owner}/{repo}/pulls/99/files')" "$repo_fence"
 
 # Which PR a merge names: the first operand, skipping the values flags take.

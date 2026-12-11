@@ -65,10 +65,12 @@ A stage's end adds the fourth layer, `/stage-review`.
 ## The guard hook and the review fence
 
 `.claude/hooks/guard-git.sh` runs as a `PreToolUse` fence and refuses, with a deny message:
-bypassing hooks with `--no-verify`, force-pushes, any push targeting or from main, and
+bypassing hooks with `--no-verify`, or switching them off with `HUSKY=0` (set for a command or
+exported) or by writing `core.hooksPath`; force-pushes, any push targeting or from main, and
 `gh pr merge --admin`. It also carries **the review fence** (protocol §5): `gh pr merge` on a
-sensitive PR is refused for the session that opened it and without its layer-3 record, and on
-any other code without its layer-1 record. **Name the PR in every merge** (`gh pr merge <n>`);
+sensitive PR is refused for the session that opened it and without its layer-3 record naming the
+PR's head commit, and on any other code without its layer-1 record. **A record counts only from
+an account with access to the repository**, which is public: Claude's `adolwyn` comments do. **Name the PR in every merge** (`gh pr merge <n>`);
 one with `-R` or through `gh api` is refused. **Open a PR with `gh pr create` in its own call**:
 the hook notes which session opened which branch's PR, and refuses a call that also switches
 branch or folder.

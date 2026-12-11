@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
 """Read a Bash tool call the way the shell will run it: as a list of simple commands.
 
-Ported unchanged from ffh-horse-database (its CU-63, ruling D132) by item W-3 (Beth's rulings
-D-55 ③ and D-57), apart from two things: the /deploy release-tag exemption is gone, because no
-session here pushes from main, and `pr-creates` is new, for the record of which session opened a
-PR. The guards used to search a command's whole text, so a commit message or a heredoc that merely
-*named* a bypass was refused (maintenance ledger, 2026-08-16). Now they act only on a command that
-is actually being run:
+Ported from another project's guard, without its release-tag exemption (no session here pushes
+from main) and with `pr-creates` added, for the record of which session opened a PR. The guards
+used to search a command's whole text, so a commit message or a heredoc that merely *named* a
+bypass was refused. Now they act only on a command that is actually being run:
 
   * the line is split into simple commands on `;` `&&` `||` `|` `&`, newlines and subshell
     parentheses, after backslash-newline continuations are joined and `#` comments dropped;
@@ -14,14 +12,16 @@ is actually being run:
     (`bash <<EOF`), when the body is read as more commands;
   * leading environment assignments (`GH_TOKEN=… gh …`), redirections and wrappers (`env`,
     `command`, `exec`, `time`, `nohup`, `sudo`, `{`, `!`, `then`, `do`, …) are skipped, so the
-    program a simple command runs is its first word;
+    program a simple command runs is its first word; the assignments are kept beside it, since
+    `HUSKY=0` switches the hooks off;
   * code a shell is handed — `bash -c "…"`, a `$(…)` inside double quotes, a backtick
     substitution — is read again as commands. An unquoted `$(…)` needs no second read: its
     parentheses already split it into a simple command of its own.
 
-Anything else that runs a program — a python script calling `subprocess`, an alias — is out of
-reach by design. The guards' threat model is a session drifting into a move it should have
-taken to Beth, not one working to get around her (protocol §1).
+Anything else that runs a program — a python script calling `subprocess`, an alias, a wrapper
+not listed below — is out of reach by design. The guards' threat model is a session drifting into
+a move it should have taken to Beth, not one working to get around her (`.claude/rules/
+git-workflow.md`, and session-protocol §5 for the review fence).
 
 Usage, reading the hook payload on stdin:
   shell_commands.py pr-creates        one line per `gh pr create` run — `create:<its --head
@@ -53,7 +53,7 @@ WRAPPER_VALUE_FLAGS = {
 KEYWORDS = {"{", "}", "!", "if", "then", "else", "elif", "fi", "do", "done", "while", "until"}
 PUNCTUATION = set("();<>|&\n")
 ENV_ASSIGNMENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
-HEREDOC = re.compile(r"(?<!<)<<-?(?!<)\s*(?P<q>['\"]?)(?P<tag>[A-Za-z_][A-Za-z0-9_]*)(?P=q)")
+HEREDOC = re.compile(r"(?<!<)<<-?(?!<)\s*(?P<q>['\"]?)(?P<tag>[A-Za-z_][A-Za-z0-9_.-]*)(?P=q)")
 SHELL_OWNER = re.compile(r"(?:^|[\s;&|(])(?:bash|sh|zsh|dash|ksh)\b(?![-.\w])")
 MAX_DEPTH = 4
 
@@ -90,7 +90,7 @@ def split_heredocs(command):
     """The command with every heredoc body removed, plus the bodies a shell will run.
 
     A `<<WORD` inside quotes is text, not a heredoc: a commit message naming one must not swallow
-    the lines after it (W-3's layer-1 review)."""
+    the lines after it."""
     lines = command.split("\n")
     skeleton = []
     shell_bodies = []
@@ -117,11 +117,38 @@ def split_heredocs(command):
     return "\n".join(skeleton), shell_bodies
 
 
+def after_bodies(text, position, tags):
+    """Where the text resumes after the heredoc bodies that start at position, one per tag.
+
+    Unchanged when a body has no end line: its lines are then read as text, never skipped."""
+    lines = text[position:].split("\n")
+    line = 0
+    for tag in tags:
+        while line < len(lines) and lines[line].strip() != tag:
+            line += 1
+        if line == len(lines):
+            return position
+        line += 1
+    return position + sum(len(skipped) + 1 for skipped in lines[:line])
+
+
 def closing_paren(text, start):
+    """The `)` that closes the `$(` before start. A heredoc body is data, so a `)` in one, or in a
+    message written as `"$(cat <<'EOF' … EOF)"`, closes nothing."""
     depth = 1
     position = start
+    tags = []
     while position < len(text):
         char = text[position]
+        heredoc = HEREDOC.match(text, position) if char == "<" else None
+        if heredoc:
+            tags.append(heredoc.group("tag"))
+            position = heredoc.end()
+            continue
+        if char == "\n" and tags:
+            position = after_bodies(text, position + 1, tags)
+            tags = []
+            continue
         if char == "(":
             depth += 1
         elif char == ")":
@@ -209,8 +236,7 @@ def split_punctuation(tokens):
     """Split the runs shlex glues together, so a separator beside a redirect still ends a command.
 
     `<(` and `>(` open a process substitution, which runs a command of its own: each becomes a
-    plain `(`. Without this, `diff <(gh pr merge 1)` and `true;>out gh pr merge 1` hid the merge
-    (W-3's layer-1 review)."""
+    plain `(`. Without this, `diff <(gh pr merge 1)` and `true;>out gh pr merge 1` hid the merge."""
     out = []
     for token in tokens:
         if not is_punctuation(token) or len(token) == 1:
@@ -220,15 +246,31 @@ def split_punctuation(tokens):
     return out
 
 
+class Command(list):
+    """A simple command's words from its program on, with the assignments written before it.
+
+    Empty when the command is assignments alone (`HUSKY=0` on a line of its own)."""
+
+    def __init__(self, words, assignments=()):
+        super().__init__(words)
+        self.assignments = list(assignments)
+
+
 def strip_prefix(words):
     """Drop what comes before the program: assignments, wrappers and shell keywords."""
+    assignments = []
     while words:
         head = words[0]
-        if ENV_ASSIGNMENT.match(head) or head in KEYWORDS:
+        if ENV_ASSIGNMENT.match(head):
+            assignments.append(head)
+            words = words[1:]
+        elif head in KEYWORDS:
             words = words[1:]
         elif program(head) == "env":
             words = words[1:]
             while words and (words[0].startswith("-") or ENV_ASSIGNMENT.match(words[0])):
+                if ENV_ASSIGNMENT.match(words[0]):
+                    assignments.append(words[0])
                 takes_value = words[0] in ("-u", "--unset", "-C", "--chdir", "-S", "--split-string")
                 words = words[2:] if takes_value else words[1:]
         elif program(head) == "sudo":
@@ -248,7 +290,7 @@ def strip_prefix(words):
                 words = words[1:]
         else:
             break
-    return words
+    return Command(words, assignments)
 
 
 def shell_code(args):
@@ -291,8 +333,9 @@ def simple_commands(command, depth=0):
             continue
         if is_punctuation(token):
             words = strip_prefix(words)
-            if words:
+            if words or words.assignments:
                 found.append(words)
+            if words:
                 if program(words[0]) in SHELLS:
                     code = shell_code(words[1:])
                     if code is not None:
@@ -337,11 +380,12 @@ def names_other_repo(args):
     return any(arg in REPO_FLAGS or arg.startswith(("--repo=", "-R")) for arg in args)
 
 
-API_MERGE = re.compile(r"pulls/[^/\s]+/merge\b|mergePullRequest")
+API_MERGE = re.compile(r"pulls/[^/\s]+/merge\b|mergePullRequest|enablePullRequestAutoMerge")
 
 
 def api_merges(words):
-    """Whether a `gh api` call merges a PR (REST `pulls/<n>/merge`, or GraphQL's mutation)."""
+    """Whether a `gh api` call merges a PR (REST `pulls/<n>/merge`, or a GraphQL mutation that
+    merges one now or turns on its auto-merge)."""
     return program(words[0]) == "gh" and words[1:2] == ["api"] and any(
         API_MERGE.search(arg) for arg in words[2:]
     )
@@ -430,6 +474,30 @@ def switches_hooks_off(settings):
     return any(setting.lower().startswith("core.hookspath") for setting in settings)
 
 
+CONFIG_READS = {"--get", "--get-all", "--get-regexp", "--get-urlmatch", "--unset", "--unset-all",
+                "-l", "--list"}
+CONFIG_READ_SUBCOMMANDS = {"get", "unset", "list"}
+
+
+def config_sets_hooks_path(args):
+    """Whether `git config` writes core.hooksPath: a value after the key, and no read or unset."""
+    keys = [position for position, arg in enumerate(args) if arg.lower() == "core.hookspath"]
+    if not keys or args[0] in CONFIG_READ_SUBCOMMANDS or any(arg in CONFIG_READS for arg in args):
+        return False
+    return keys[0] + 1 < len(args)
+
+
+SHELL_EXPORTS = {"export", "declare", "typeset", "readonly"}
+
+
+def sets_husky_off(words):
+    """Whether a command sets HUSKY to 0, which makes Husky skip every hook: as an assignment
+    before it (`HUSKY=0 git push`, `env HUSKY=0 …`, a line of its own) or by `export HUSKY=0`."""
+    if "HUSKY=0" in words.assignments:
+        return True
+    return bool(words) and program(words[0]) in SHELL_EXPORTS and "HUSKY=0" in words[1:]
+
+
 def skips_verify(arg):
     """`--no-verify`, or a shortening git accepts for it (`--no-verif`, `--no-veri`)."""
     return len(arg) >= len("--no-veri") and "--no-verify".startswith(arg)
@@ -501,11 +569,17 @@ def names_main(operand):
 
 def git_guard(commands, branch):
     for words in commands:
+        if sets_husky_off(words):
+            return "HUSKY=0 / export HUSKY=0 — it switches the repo's hooks off"
+        if not words:
+            continue
         git = git_parts(words)
         if git is not None:
             subcommand, args, settings = git
             if subcommand in ("commit", "push", "merge") and switches_hooks_off(settings):
                 return "git -c core.hooksPath=… — it switches the repo's hooks off"
+            if subcommand == "config" and config_sets_hooks_path(args):
+                return "git config core.hooksPath — it switches the repo's hooks off"
             if subcommand == "commit" and commit_skips_hooks(args):
                 return "git commit --no-verify / -n"
             if subcommand == "push":
@@ -519,7 +593,7 @@ def git_guard(commands, branch):
                 if branch == "main":
                     return "git push while checked out on main — branch first (hard rule 1), then push the branch"
         merge = merge_args(words)
-        if merge is not None and "--admin" in merge:
+        if merge is not None and any(arg == "--admin" or arg.startswith("--admin=") for arg in merge):
             return "gh pr merge --admin — it bypasses the required status checks; nothing merges red"
         if api_merges(words):
             return "a merge through gh api — merge with gh pr merge <number>, which the review fence can check"
@@ -532,7 +606,8 @@ def main(argv):
         command = (payload.get("tool_input") or {}).get("command") or ""
     except Exception:
         return 0
-    commands = simple_commands(command) if command else []
+    found = simple_commands(command) if command else []
+    commands = [words for words in found if words]
     query = argv[1] if len(argv) > 1 else ""
 
     if query == "pr-creates":
@@ -547,7 +622,7 @@ def main(argv):
             if args is not None:
                 print("merge-elsewhere:" if names_other_repo(args) else "merge:" + merge_ref(args))
     elif query == "git-guard":
-        reason = git_guard(commands, argv[2] if len(argv) > 2 else "")
+        reason = git_guard(found, argv[2] if len(argv) > 2 else "")
         if reason:
             print(reason)
     elif query == "commands":

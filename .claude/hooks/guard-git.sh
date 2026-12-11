@@ -3,8 +3,10 @@
 # Claude Code reads its settings when a session starts, so a new entry would do nothing until the
 # next one; this file is read from the working copy on every call instead.
 #
-# ① The git fence (CLAUDE.md hard rules 1 + 6; session-protocol §1) refuses:
+# ① The git fence (CLAUDE.md hard rules 1 + 6; .claude/rules/git-workflow.md) refuses:
 #   - git commit with the hook-bypass flag or its -n short form, or with core.hooksPath set by -c
+#   - the hooks switched off another way: HUSKY=0 set for any command or exported, or
+#     core.hooksPath written by git config
 #   - git push with a force flag, a +refspec or the hook-bypass flag
 #   - git push naming main as the target ref — main moves only by squash-merged PR
 #   - any git push while checked out on main (sessions branch first, always)
@@ -12,10 +14,10 @@
 # ② The note of who opened a PR: each `gh pr create` adds this session's id and the PR's branch to
 #   .claude/run/pr-openers.tsv, which is git-ignored and kept out of .git/, where the harness has
 #   refused writes before.
-# ③ The review fence (Beth's rulings D-55 ③ and D-57, superseding D-03): each `gh pr merge` goes
-#   to merge_guard.py, which refuses a sensitive PR's merge by the session that opened it or
-#   without its records, and a code PR's merge without its layer-1 record. A merge must name its
-#   PR, and through `gh api` it is refused, so the PR checked is always the PR merged.
+# ③ The review fence (session-protocol §5): each `gh pr merge` goes to merge_guard.py, which
+#   refuses a sensitive PR's merge by the session that opened it or without its records, and a
+#   code PR's merge without its layer-1 record. A merge must name its PR, and through `gh api` it
+#   is refused, so the PR checked is always the PR merged.
 #
 # Only commands that are actually run count: shell_commands.py splits the line into simple
 # commands, so a commit message, a heredoc or a grep that merely names a flag is not refused.
@@ -34,7 +36,7 @@ refuse() {
 
 git_fence() {
   echo "BLOCKED by .claude guard (guard-git): $1" >&2
-  echo "Non-negotiable in this repo (CLAUDE.md hard rules 1 + 6; session-protocol §1)." >&2
+  echo "Non-negotiable in this repo (CLAUDE.md hard rules 1 + 6; .claude/rules/git-workflow.md)." >&2
   echo "Never bypass hooks, force-push, or move main directly — fix the underlying failure, work on a branch, and merge by squash-merged PR on green CI." >&2
   exit 2
 }
