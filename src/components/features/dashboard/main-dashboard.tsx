@@ -51,6 +51,7 @@ export function MainDashboard({ data, startNextCards, imageUrls }: MainDashboard
                       key={p.projectId}
                       project={p}
                       imageUrl={imageUrls[p.coverThumbnailUrl ?? ""] ?? null}
+                      today={data.today}
                     />
                   ))}
                 </ScrollableRow>

@@ -81,6 +81,8 @@ export interface MainDashboardData {
   buriedTreasures: BuriedTreasure[];
   collectionStats: CollectionStats;
   spotlightProject: SpotlightProject | null;
+  /** Today's calendar date (YYYY-MM-DD) in the user's timezone, for "days since" figures */
+  today: string;
 }
 
 // ─── Hero Stats (Project Dashboard) ────────────────────────────────────────

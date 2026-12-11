@@ -6,6 +6,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { summariseSessionDays } from "@/lib/utils/session-days";
 import { mapFocalPoint } from "@/types/focal-point";
 import { calculateProgressPercent } from "@/lib/utils/progress";
+import { getTodayCalendarDate, getUserTimezone } from "@/lib/queries/stats/timezone";
 import type {
   CurrentlyStitchingProject,
   StartNextProject,
@@ -318,6 +319,7 @@ export async function getMainDashboardData(): Promise<MainDashboardData> {
     buriedTreasures,
     collectionStats,
     spotlightProject,
+    today: getTodayCalendarDate(getUserTimezone(user.id)),
   };
 }
 

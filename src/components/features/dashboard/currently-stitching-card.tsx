@@ -6,10 +6,13 @@ import type { CurrentlyStitchingProject } from "@/types/dashboard";
 import { getObjectPositionStyle } from "@/lib/utils/focal-point";
 import { CoverPlaceholder } from "@/components/features/gallery/cover-placeholder";
 import { StatusBadge } from "@/components/features/charts/status-badge";
+import { daysBetweenCalendarDates, toCalendarDate } from "@/lib/utils/calendar-date";
 
 interface CurrentlyStitchingCardProps {
   project: CurrentlyStitchingProject;
   imageUrl: string | null;
+  /** Today's calendar date in Beth's timezone, from the server */
+  today: string;
 }
 
 function formatTime(minutes: number): string {
@@ -19,8 +22,12 @@ function formatTime(minutes: number): string {
   return m > 0 ? `${h}h ${m}m` : `${h}h`;
 }
 
-function formatDaysAgo(date: Date): string {
-  const days = Math.floor((Date.now() - date.getTime()) / (1000 * 60 * 60 * 24));
+/**
+ * A session date is a calendar date, so "how long ago" is counted in calendar days from today's
+ * date, never in hours from now: an Edmonton evening is already tomorrow in UTC.
+ */
+function formatDaysAgo(date: Date, today: string): string {
+  const days = daysBetweenCalendarDates(today, toCalendarDate(date));
   if (days === 0) return "Today";
   if (days === 1) return "Yesterday";
   if (days < 7) return `${days} days ago`;
@@ -32,7 +39,7 @@ function formatDaysAgo(date: Date): string {
  * Compact 280px WIP card for the Currently Stitching scrollable row.
  * Shows cover image with progress overlay, project name, designer, and stats.
  */
-export function CurrentlyStitchingCard({ project, imageUrl }: CurrentlyStitchingCardProps) {
+export function CurrentlyStitchingCard({ project, imageUrl, today }: CurrentlyStitchingCardProps) {
   const tracksTime = project.totalTimeMinutes > 0;
 
   return (
@@ -89,7 +96,7 @@ export function CurrentlyStitchingCard({ project, imageUrl }: CurrentlyStitching
           {project.lastSessionDate && (
             <span className="inline-flex items-center gap-1">
               <Calendar className="h-3 w-3" strokeWidth={1.5} />
-              {formatDaysAgo(project.lastSessionDate)}
+              {formatDaysAgo(project.lastSessionDate, today)}
             </span>
           )}
         </div>
