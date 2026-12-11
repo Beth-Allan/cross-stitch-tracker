@@ -92,6 +92,36 @@ async function waitForDialogFocus() {
   await waitFor(() => expect(dialog).toContainElement(document.activeElement as HTMLElement));
 }
 
+// jsdom has no object URLs; each stubbed one is distinct so a test can tell previews apart
+let objectUrlCount = 0;
+const mockCreateObjectURL = vi.fn(() => `blob:preview-${++objectUrlCount}`);
+const mockRevokeObjectURL = vi.fn();
+beforeEach(() => {
+  objectUrlCount = 0;
+  vi.stubGlobal(
+    "URL",
+    Object.assign(URL, {
+      createObjectURL: mockCreateObjectURL,
+      revokeObjectURL: mockRevokeObjectURL,
+    }),
+  );
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+async function uploadPhoto(user: ReturnType<typeof userEvent.setup>, key: string) {
+  mockGetPresignedUploadUrl.mockResolvedValueOnce({
+    success: true,
+    url: "https://r2.example.com/presigned",
+    key,
+  });
+  global.fetch = vi.fn().mockResolvedValue({ ok: true });
+  const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
+  await user.upload(fileInput, new File(["photo data"], "photo.jpg", { type: "image/jpeg" }));
+  await waitFor(() => expect(screen.getByText("Replace photo")).toBeInTheDocument());
+}
+
 describe("LogSessionModal", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -748,6 +778,165 @@ describe("LogSessionModal", () => {
           expect.objectContaining({ stitchCount: 100 }),
         );
       });
+    });
+  });
+
+  describe("refused saves", () => {
+    it("shows the server's reason when a new session is refused, and stays open with what was typed", async () => {
+      vi.useRealTimers();
+      const user = userEvent.setup();
+      const onOpenChange = vi.fn();
+      mockCreateSession.mockResolvedValue({
+        success: false,
+        error: "Date cannot be in the future",
+      });
+      renderModal({ onOpenChange });
+
+      await user.click(screen.getByText("Select a project..."));
+      await user.click(screen.getByText("Autumn Sampler"));
+      await user.type(screen.getByLabelText(/stitch count/i), "200");
+      await user.click(getSaveButton());
+
+      const { toast } = await import("sonner");
+      await waitFor(() => {
+        expect(toast.error).toHaveBeenCalledWith("Date cannot be in the future");
+      });
+      expect(onOpenChange).not.toHaveBeenCalledWith(false);
+      expect(screen.getByLabelText(/stitch count/i)).toHaveValue(200);
+      expect(screen.getByLabelText("Project")).toHaveTextContent("Autumn Sampler");
+    });
+
+    it("shows the server's reason when an edit is refused, and stays open with what was typed", async () => {
+      vi.useRealTimers();
+      const user = userEvent.setup();
+      const onOpenChange = vi.fn();
+      mockUpdateSession.mockResolvedValue({
+        success: false,
+        error: "Changing the project for an existing session is not supported",
+      });
+      renderModal({ editSession, onOpenChange });
+      await waitForDialogFocus();
+
+      const stitchInput = screen.getByLabelText(/stitch count/i);
+      await user.clear(stitchInput);
+      await user.type(stitchInput, "275");
+      await user.click(screen.getByRole("button", { name: /save changes/i }));
+
+      const { toast } = await import("sonner");
+      await waitFor(() => {
+        expect(toast.error).toHaveBeenCalledWith(
+          "Changing the project for an existing session is not supported",
+        );
+      });
+      expect(onOpenChange).not.toHaveBeenCalledWith(false);
+      expect(screen.getByLabelText(/stitch count/i)).toHaveValue(275);
+    });
+  });
+
+  describe("time spent", () => {
+    it("sends 2 hrs 15 min as 135 minutes on a new session", async () => {
+      vi.useRealTimers();
+      const user = userEvent.setup();
+      mockCreateSession.mockResolvedValue({ success: true, session: { id: "new-1" } });
+      renderModal({ lockedProjectId: "proj-1" });
+
+      await user.type(screen.getByLabelText(/stitch count/i), "200");
+      await user.type(screen.getByLabelText("Hours"), "2");
+      await user.type(screen.getByLabelText("Minutes"), "15");
+      await user.click(getSaveButton());
+
+      await waitFor(() => {
+        expect(mockCreateSession).toHaveBeenCalledWith(
+          expect.objectContaining({ timeSpentMinutes: 135 }),
+        );
+      });
+    });
+  });
+
+  describe("opening one session after another", () => {
+    const sessionWithPhoto = {
+      ...editSession,
+      id: "session-2",
+      photoKey: "sessions/proj-1/second.jpg",
+    };
+    const imageUrls = {
+      ...mockImageUrls,
+      "sessions/proj-1/second.jpg": "https://r2.example.com/signed/second.jpg",
+    };
+
+    it("opens each session with its own photo, not the last one's preview", async () => {
+      vi.useRealTimers();
+      const user = userEvent.setup();
+      const { rerender } = renderModal({ editSession, imageUrls });
+      await uploadPhoto(user, "sessions/proj-1/first.jpg");
+
+      const base = {
+        onOpenChange: vi.fn(),
+        activeProjects: mockProjects,
+        imageUrls,
+      };
+      rerender(<LogSessionModal {...base} isOpen={false} editSession={editSession} />);
+      rerender(<LogSessionModal {...base} isOpen editSession={sessionWithPhoto} />);
+
+      expect(await screen.findByAltText("Session photo")).toHaveAttribute(
+        "src",
+        "https://r2.example.com/signed/second.jpg",
+      );
+      expect(screen.queryByAltText("Session photo preview")).not.toBeInTheDocument();
+    });
+
+    it("opens a session with no photo showing none", async () => {
+      vi.useRealTimers();
+      const user = userEvent.setup();
+      const { rerender } = renderModal({ editSession: sessionWithPhoto, imageUrls });
+      await uploadPhoto(user, "sessions/proj-1/replacement.jpg");
+
+      const base = {
+        onOpenChange: vi.fn(),
+        activeProjects: mockProjects,
+        imageUrls,
+      };
+      rerender(<LogSessionModal {...base} isOpen={false} editSession={sessionWithPhoto} />);
+      rerender(
+        <LogSessionModal {...base} isOpen editSession={{ ...editSession, id: "session-3" }} />,
+      );
+
+      expect(await screen.findByText("Add progress photo")).toBeInTheDocument();
+      expect(screen.queryByAltText("Session photo preview")).not.toBeInTheDocument();
+    });
+
+    it("releases a photo preview when it is replaced and when the dialog closes", async () => {
+      vi.useRealTimers();
+      const user = userEvent.setup();
+      const { rerender } = renderModal({ editSession });
+      await uploadPhoto(user, "sessions/proj-1/first.jpg");
+      await uploadPhoto(user, "sessions/proj-1/second.jpg");
+
+      expect(mockRevokeObjectURL).toHaveBeenCalledWith("blob:preview-1");
+      expect(mockRevokeObjectURL).not.toHaveBeenCalledWith("blob:preview-2");
+
+      rerender(
+        <LogSessionModal
+          isOpen={false}
+          onOpenChange={vi.fn()}
+          activeProjects={mockProjects}
+          imageUrls={mockImageUrls}
+          editSession={editSession}
+        />,
+      );
+
+      await waitFor(() => expect(mockRevokeObjectURL).toHaveBeenCalledWith("blob:preview-2"));
+    });
+  });
+
+  describe("a session whose project is not in the picker", () => {
+    it("names a finished project's session's project when edited from the sessions page", () => {
+      renderModal({
+        editSession: { ...editSession, projectId: "proj-done", projectName: "Finished Garden" },
+      });
+
+      expect(screen.getByLabelText("Project")).toHaveTextContent("Finished Garden");
+      expect(screen.queryByText("Select a project...")).not.toBeInTheDocument();
     });
   });
 

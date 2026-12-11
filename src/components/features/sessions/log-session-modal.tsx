@@ -26,6 +26,8 @@ interface EditSessionData {
   stitchCount: number;
   timeSpentMinutes: number | null;
   photoKey: string | null;
+  /** The session's project, for one the picker list does not carry (a finished or unstarted one) */
+  projectName?: string;
 }
 
 /** The figures behind the "past 100%" question, held while it waits for an answer. */
@@ -93,6 +95,8 @@ export function LogSessionModal({
   const [isPending, startTransition] = useTransition();
   const [isUploading, setIsUploading] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  // The object URL behind photoPreview, kept so it can be released when it stops being shown
+  const previewUrlRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (!showProjectDropdown) return;
@@ -106,6 +110,18 @@ export function LogSessionModal({
   }, [showProjectDropdown]);
 
   useEffect(() => {
+    return () => {
+      if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    // Every open starts from the session being opened, so the last one's preview never carries over
+    if (previewUrlRef.current) {
+      URL.revokeObjectURL(previewUrlRef.current);
+      previewUrlRef.current = null;
+    }
+    setPhotoPreview(null);
     if (!isOpen) return;
 
     if (editSession) {
@@ -127,7 +143,6 @@ export function LogSessionModal({
       setHours("");
       setMinutes("");
       setPhotoKey(null);
-      setPhotoPreview(null);
     }
     setProjectSearch("");
     setShowDeleteConfirm(false);
@@ -139,6 +154,11 @@ export function LogSessionModal({
   const selectedProject: ProjectTotals | undefined =
     listedProject ??
     (selectedProjectId && selectedProjectId === lockedProjectId ? lockedProjectTotals : undefined);
+  const selectedProjectName =
+    selectedProject?.chartName ??
+    (editSession && selectedProjectId === editSession.projectId
+      ? editSession.projectName
+      : undefined);
   const filteredProjects = activeProjects.filter((p) =>
     p.chartName.toLowerCase().includes(projectSearch.toLowerCase()),
   );
@@ -176,7 +196,9 @@ export function LogSessionModal({
       }
 
       setPhotoKey(result.key);
-      setPhotoPreview(URL.createObjectURL(file));
+      if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+      previewUrlRef.current = URL.createObjectURL(file);
+      setPhotoPreview(previewUrlRef.current);
     } catch (error) {
       console.error("Photo upload failed:", error);
       toast.error("Photo upload failed. You can try again or save without a photo.");
@@ -254,9 +276,7 @@ export function LogSessionModal({
             onOpenChange(false);
             return;
           }
-          toast.error(
-            "Session could not be saved. Check that stitch count is a positive number and a project is selected.",
-          );
+          toast.error(result.error);
         } else {
           const result = await createSession(formData);
           if (result.success) {
@@ -273,9 +293,7 @@ export function LogSessionModal({
             onOpenChange(false);
             return;
           }
-          toast.error(
-            "Session could not be saved. Check that stitch count is a positive number and a project is selected.",
-          );
+          toast.error(result.error);
         }
       } catch (error) {
         console.error("Session save failed:", error);
@@ -325,8 +343,8 @@ export function LogSessionModal({
                 onClick={() => setShowProjectDropdown(!showProjectDropdown)}
                 className="border-input flex h-8 w-full items-center justify-between rounded-lg border bg-transparent px-2.5 py-1 text-sm"
               >
-                <span className={selectedProject ? "text-foreground" : "text-muted-foreground"}>
-                  {selectedProject?.chartName ??
+                <span className={selectedProjectName ? "text-foreground" : "text-muted-foreground"}>
+                  {selectedProjectName ??
                     (projectsUnavailable ? "Couldn't load your projects" : "Select a project...")}
                 </span>
                 <ChevronDown className="text-muted-foreground h-4 w-4 shrink-0" />
