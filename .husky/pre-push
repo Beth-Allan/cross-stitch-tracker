@@ -2,15 +2,17 @@
 # change keeps its old PATH and would test one version here and another in CI, in silence. A bare
 # major matches any release of it, a full version only itself (checkNode in
 # src/lib/utils/work-log.ts, behind the start-of-session brief's node line, matches the same way;
-# with no version in .nvmrc it refuses, where the brief only says it could not check).
-wanted=$(tr -d '[:space:]' <.nvmrc 2>/dev/null)
+# with no version in .nvmrc it refuses, where the brief only says it could not check). Husky runs
+# this with `sh -e`, so each lookup ends `|| true`: a missing node or .nvmrc reaches the message.
+# scripts/test-change-scope.sh runs this block against a stubbed node.
+wanted=$(tr -d '[:space:]' 2>/dev/null <.nvmrc || true)
 wanted=${wanted#v}
-have=$(node -p process.versions.node 2>/dev/null)
+have=$(node -p process.versions.node 2>/dev/null || true)
 case "$have" in
   "$wanted" | "$wanted".*) ;;
   *)
     echo "pre-push: Node ${have:-(not found)} is running, but .nvmrc names ${wanted:-nothing}. The gate runs only on that version."
-    echo 'Next: open a fresh terminal in the repo, or prefix the push with PATH="$(dirname "$(fnm exec --using=.nvmrc node -p process.execPath)"):$PATH"'
+    echo 'Next: if that version is not installed, `fnm install` it. Then open a fresh terminal in the repo (an old window keeps its old PATH), or prefix the push with PATH="$(dirname "$(fnm exec --using=.nvmrc node -p process.execPath)"):$PATH"'
     exit 1
     ;;
 esac

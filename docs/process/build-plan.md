@@ -1052,7 +1052,7 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   if it shows on an ordinary screen, it moves to F-25. ⑦ The gated parts of the inefficiencies row
   (`genre-insights`, `session-history`) are P9c's. ⑧ If F-23 has already stubbed `createObjectURL`,
   that row is closed. ⑨ Each row moves to Resolved in the PR.
-- **Gate changes:** none. Review-gated paths touched: none today (trap ④).
+- **Gate changes:** none. Review-gated paths touched: `next.config.ts` and `src/lib/security-headers.ts`, by the header row, since W-10a gated them (D-97 ①; trap ④).
 - **Done-when:** every listed row Resolved (the inefficiencies row on its ungated half), the test
   removal approved on the record, the preview's photo and cover uploads checked, gate green, layer-1
   review passed; merges on Beth's word after the preview.

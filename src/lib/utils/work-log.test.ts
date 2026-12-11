@@ -132,6 +132,7 @@ describe("checkNode", () => {
     expect(result.line).toContain("24.22.3");
     expect(result.line).toContain(".nvmrc names 26");
     expect(result.line).toContain("pre-push refuses");
+    expect(result.line).toContain("fnm install 26");
     expect(result.line).toContain("fnm exec --using=.nvmrc");
   });
 

@@ -115,8 +115,8 @@ export function checkNode(
   }
   return {
     line:
-      `⚠ ${version}, but .nvmrc names ${wanted} — this window started on an old PATH and pre-push refuses; ` +
-      'prefix commands with PATH="$(dirname "$(fnm exec --using=.nvmrc node -p process.execPath)"):$PATH"',
+      `⚠ ${version}, but .nvmrc names ${wanted}, so pre-push refuses — this window's PATH is old, or that version is not installed (\`fnm install ${wanted}\`); ` +
+      'then prefix commands with PATH="$(dirname "$(fnm exec --using=.nvmrc node -p process.execPath)"):$PATH"',
     warning: true,
   };
 }

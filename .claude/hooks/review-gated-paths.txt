@@ -15,8 +15,7 @@
 
 # Schema and migrations: a merge applies them to production's database at deploy, and a migration
 # that has run is never run again, so a wrong one cannot be taken back by the next PR. Gated since
-# the August 2026 overhaul (WORKFLOW-OVERHAUL-HANDOFF.md §3.4, approved with D-01–D-14); no numbered
-# ruling names this family.
+# the August 2026 overhaul (WORKFLOW-OVERHAUL-HANDOFF.md §3.4); no numbered ruling names this family.
 ^prisma/schema\.prisma$
 ^prisma/migrations/
 # The migration check (Beth's ruling D-97 ①, 2026-12-10): the step of the gate that says replaying
@@ -44,8 +43,10 @@
 ^prisma/catalogues/
 
 # Auth, session, and rate limiting — the mechanisms AND the routes that apply them: a fault here
-# opens Beth's data to anyone. Gated since the August 2026 overhaul (WORKFLOW-OVERHAUL-HANDOFF.md
-# §3.4); no numbered ruling names the family.
+# opens Beth's data to anyone. auth.ts, auth-guard.ts and rate-limit.ts were gated by the August
+# 2026 overhaul (WORKFLOW-OVERHAUL-HANDOFF.md §3.4); proxy.ts and the two route directories were
+# added at PR #72's review and confirmed by Beth's ruling at the 2026-08-17 /cleanup (drift.md,
+# Ruled, unnumbered, ③). No numbered ruling names the family.
 # The route group and the API segment are gated as directories, per the lesson above:
 # a sibling added beside login/actions.ts would otherwise arrive ungated. (Since
 # item P1, 2026-08-17, the rate limit is enforced in auth.ts's authorizeCredentials

@@ -153,6 +153,39 @@ expect_run "outside a git repository, everything runs" "code=true" "$SCRATCH/pla
 expect "outside a git repository, a doc cannot be checked against the tests, so it is code" \
   'docs/fixture.md\n' "code=true" "$SCRATCH/plain"
 
+# ---- pre-push runs the gate only on the Node .nvmrc names ------------------------------
+# The hook's own copy, run as Husky runs it (`sh -e`), in a folder with no change-scope.sh, so
+# whatever passes the Node check ends at the stubbed npm's "gate". The match is checkNode's
+# (src/lib/utils/work-log.ts, tested there): a bare major takes any release of it, a full version
+# only itself, and a missing node or .nvmrc is refused with the hook's own message.
+hook="$SCRATCH/hook"
+mkdir -p "$hook/bin"
+cp .husky/pre-push "$hook/"
+printf '#!/bin/sh\n[ -n "$FAKE_NODE" ] || exit 127\necho "$FAKE_NODE"\n' >"$hook/bin/node"
+printf '#!/bin/sh\necho "npm $*"\n' >"$hook/bin/npm"
+chmod +x "$hook/bin/node" "$hook/bin/npm"
+git -C "$hook" init -qb main
+commit_in "$hook" "the hook" >/dev/null
+# expect_node <label> <.nvmrc, or - for none> <node version, or "" for none> <want: gate|refused>
+expect_node() {
+  local got
+  rm -f "$hook/.nvmrc"
+  [ "$2" = - ] || printf '%s\n' "$2" >"$hook/.nvmrc"
+  got=$(cd "$hook" && FAKE_NODE="$3" PATH="$hook/bin:$PATH" sh -e ./pre-push </dev/null 2>&1)
+  case "$got" in
+    *"npm run gate"*) got=gate ;;
+    *"pre-push: Node "*"The gate runs only on that version."*) got=refused ;;
+  esac
+  if [ "$got" = "$4" ]; then pass; else fail "pre-push Node: $1 — wanted $4, got: $got"; fi
+}
+expect_node "26.14.0 under .nvmrc 26 runs the gate" 26 26.14.0 gate
+expect_node "a v-prefixed full version matches itself" v26.14.0 26.14.0 gate
+expect_node "24.22.3 under .nvmrc 26 is refused" 26 24.22.3 refused
+expect_node "260.1.0 is not a release of 26" 26 260.1.0 refused
+expect_node "another release under a full version is refused" 26.14.0 26.15.0 refused
+expect_node "no node on PATH is refused with the message" 26 "" refused
+expect_node "no .nvmrc is refused with the message" - 26.14.0 refused
+
 # ---- the wiring: the gate runs this self-test, and the fast path runs the tests it trusts --
 if grep -q '"gate": "[^"]*npm run check:scope' package.json &&
   grep -q '"check:scope": "bash scripts/test-change-scope.sh"' package.json; then

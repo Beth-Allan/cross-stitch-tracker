@@ -211,8 +211,8 @@ since merge deploys production instantly.
 **Layer 3 — review-gated cores: fresh `/review` session, Fable lane, never the builder.**
 The cores are every path in **`.claude/hooks/review-gated-paths.txt` — the one list**, whose
 comments give each family's reason and where it comes from: its ruling, or, for the four
-families gated in August 2026 before rulings were numbered, the overhaul's plan
-(`WORKFLOW-OVERHAUL-HANDOFF.md` §3.4). It is not enumerated here or in the `/review`
+families no numbered ruling names (schema, auth, the math, stats), the overhaul's plan
+(`WORKFLOW-OVERHAUL-HANDOFF.md` §3.4) and any unnumbered ruling since. It is not enumerated here or in the `/review`
 door: the summaries kept beside it fell behind (D-55 ①, D-76), and a family added to the list
 is protected without editing either. Changing it is a gate-config change (drift, Beth's ruling on the record). One link
 is gated by convention rather than path: the `build:deploy` line of `package.json` (D-38),
