@@ -493,6 +493,7 @@ CONFIG_READS = {"--get", "--get-all", "--get-regexp", "--get-urlmatch", "-l", "-
 CONFIG_READ_SUBCOMMANDS = {"get", "list"}
 CONFIG_UNSETS = {"--unset", "--unset-all"}
 CONFIG_SECTION_MOVES = {"--remove-section", "--rename-section"}
+CONFIG_SECTION_SUBCOMMANDS = {"remove-section", "rename-section"}
 HUSKY_HOOKS = ".husky/_"
 
 
@@ -501,7 +502,8 @@ def config_switches_hooks_off(args):
     hooks live: a write of any other value, an unset, or the `core` section removed or renamed,
     each of which leaves git running the empty .git/hooks. Writing `.husky/_` turns them back on."""
     lowered = [arg.lower() for arg in args]
-    if "core" in lowered and any(arg in CONFIG_SECTION_MOVES for arg in lowered):
+    moves_section = args[:1] and args[0] in CONFIG_SECTION_SUBCOMMANDS
+    if "core" in lowered and (moves_section or any(arg in CONFIG_SECTION_MOVES for arg in lowered)):
         return True
     if "core.hookspath" not in lowered:
         return False
