@@ -1,14 +1,16 @@
 # scripts/
 
 Helpers outside the app. Nothing here is imported by the app or runs in the build or a deploy.
-Five run as process machinery. `check-work-log.ts` is a step of `npm run gate`, and
+Six run as process machinery. `check-work-log.ts` is a step of `npm run gate`, and
 `session-brief.ts` is the start-of-session brief, run by `.claude/hooks/session-brief.sh` (W-2b);
 their decisions live in `src/lib/utils/work-log.ts`, which is tested. `change-scope.sh` decides
 whether a change is notes only and may take the fast path, an answer the merge fence also uses to
 decide whether layer 1 is the checklist pass alone (D-91 ③), and `test-change-scope.sh` is its
 self-test (W-5b); both are review-gated (D-70). `check-test-removals.ts` is the test-removal check
 CI runs on a pull request (W-5c); its decisions live in `src/lib/utils/test-removals.ts`, tested
-beside it, and all three files are review-gated (D-71).
+beside it, and all three files are review-gated (D-71). `lookup.ts` is the item-brief lookup a
+session reads its brief with (W-14, D-100; protocol §2); its decisions live in
+`src/lib/utils/brief-lookup.ts`, tested beside it on fixture text, never the real plan.
 
 | File                         | What it is                                                                                                                                                                                                                                                                         |
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -17,6 +19,7 @@ beside it, and all three files are review-gated (D-71).
 | `test-change-scope.sh`       | Gate step `check:scope`, and a CI step of its own — the self-test of `change-scope.sh`.                                                                                                                                                                                            |
 | `check-test-removals.ts`     | A CI step on pull requests, and `npm run check:removals` locally — refuses a deleted, renamed or skipped test unless a commit's `Test-Removal-Approved:` trailer quotes Beth.                                                                                                      |
 | `session-brief.ts`           | The start-of-session brief: branch, open PRs, queue row 1 and its lane, Node against `.nvmrc`, drift, security alerts, and the sizes of the work log, drift, notes, backlog and ledger (not the journal, which nothing reads whole: D-91). `SESSION_BRIEF_OFFLINE=1` skips GitHub. |
+| `lookup.ts`                  | `npm run -s brief <id>` prints one item's brief verbatim from the build plan or the finished briefs; `npm run -s protocol <n>` prints one numbered section of the session protocol. A miss names the nearest ids or lists the sections.                                            |
 | `generate-icons.mjs`         | Build helper — regenerates the PWA icon set. Re-run when the source icon changes.                                                                                                                                                                                                  |
 | `migrate-working-copies.sql` | **History, already run.** Moved `Chart.digitalWorkingCopyUrl` into `ChartFile` rows before that column was dropped. Idempotent; kept for the record, not to be run again.                                                                                                          |
 
