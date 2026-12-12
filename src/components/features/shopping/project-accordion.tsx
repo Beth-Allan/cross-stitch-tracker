@@ -18,6 +18,7 @@ import type {
 } from "@/types/dashboard";
 import type { OnUpdateAcquired } from "@/types/shopping";
 import type { ProjectStatus } from "@/generated/prisma/client";
+import { brandWithLine } from "@/lib/utils/supply-label";
 
 function buildIndex<T extends { projectId: string }>(items: T[]): Map<string, T[]> {
   const map = new Map<string, T[]>();
@@ -375,7 +376,7 @@ function SupplyGroup({
               <ColorSwatch hexColor={supply.hexColor} size="sm" />
               <div className="min-w-0 flex-1">
                 <span className="text-foreground text-sm font-medium">
-                  {supply.brandName} {supply.code}
+                  {brandWithLine(supply.brandName, supply.lineName)} {supply.code}
                 </span>{" "}
                 <span className="text-muted-foreground text-xs">{supply.colorName}</span>
                 {otherProjects.length > 0 && (

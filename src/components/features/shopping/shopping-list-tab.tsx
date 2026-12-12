@@ -5,6 +5,7 @@ import { Check, CheckSquare, ShoppingBag, Square, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ColorSwatch } from "@/components/features/supplies/color-swatch";
 import type { ShoppingSupplyNeed, ShoppingFabricNeed } from "@/types/dashboard";
+import { brandWithLine } from "@/lib/utils/supply-label";
 
 interface ShoppingListTabProps {
   threads: ShoppingSupplyNeed[];
@@ -39,7 +40,7 @@ function buildListItems(
     items.push({
       key: `thread-${t.junctionId}`,
       type: "thread",
-      label: `${t.brandName} ${t.code} ${t.colorName}`,
+      label: `${brandWithLine(t.brandName, t.lineName)} ${t.code} ${t.colorName}`,
       detail: t.projectName,
       quantity:
         t.quantityRequired === null
@@ -54,7 +55,7 @@ function buildListItems(
     items.push({
       key: `bead-${b.junctionId}`,
       type: "bead",
-      label: `${b.brandName} ${b.code} ${b.colorName}`,
+      label: `${brandWithLine(b.brandName, b.lineName)} ${b.code} ${b.colorName}`,
       detail: b.projectName,
       quantity:
         b.quantityRequired === null

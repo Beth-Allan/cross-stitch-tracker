@@ -392,6 +392,40 @@ describe("useChartForm inline entity creation", () => {
       expect(createChartWithSupplies).not.toHaveBeenCalled();
     });
 
+    it("names a several-line brand's line in that message", async () => {
+      const getSupplyRows = () => [
+        {
+          id: "row-k",
+          supplyId: "t-k",
+          type: "THREAD" as const,
+          code: "002",
+          name: "Gold",
+          brandName: "Kreinik",
+          lineName: "Very Fine #4 Braid",
+          hexColor: "#C9A43A",
+          stitchCount: 0,
+          need: 0,
+          have: 0,
+          isNeedOverridden: false,
+          line: null,
+        },
+      ];
+      const { result } = renderHook(() => useChartForm({ ...defaultProps, getSupplyRows }));
+
+      act(() => {
+        result.current.setField("name", "Autumn Sampler");
+        result.current.setField("stitchCount", 5000);
+      });
+
+      await act(async () => {
+        await result.current.submitForm();
+      });
+
+      expect(result.current.errors._form).toBe(
+        "Kreinik · Very Fine #4 Braid 002 needs at least 1 — change its Need in the supplies list.",
+      );
+    });
+
     it("sends a thread whose need is unknown as null, rather than refusing it", async () => {
       vi.mocked(createChartWithSupplies).mockResolvedValueOnce({
         success: true,

@@ -296,6 +296,7 @@ describe("ProjectAccordion", () => {
           junctionId: "jt1",
           supplyId: "s1",
           brandName: "DMC",
+          lineName: null,
           code: "310",
           colorName: "Black",
           hexColor: "#000000",
@@ -343,6 +344,7 @@ describe("ProjectAccordion", () => {
               junctionId: "jt1",
               supplyId: "s1",
               brandName: "Kreinik",
+              lineName: null,
               code: "002",
               colorName: "Gold",
               hexColor: null,
@@ -365,6 +367,43 @@ describe("ProjectAccordion", () => {
       expect(screen.getByTestId("swatch")).toBeInTheDocument();
     });
 
+    it("names a several-line brand's line between the brand and the code", async () => {
+      const user = userEvent.setup();
+      const project = makeProject({ projectId: "p1", status: "IN_PROGRESS" });
+      render(
+        <ProjectAccordion
+          {...defaultProps}
+          projects={[project]}
+          imageUrls={{}}
+          selectedIds={new Set(["p1"])}
+          threads={[
+            {
+              junctionId: "jt1",
+              supplyId: "s1",
+              brandName: "Kreinik",
+              lineName: "Fine #8 Braid",
+              code: "002",
+              colorName: "Gold",
+              hexColor: "#C9A43A",
+              quantityRequired: 1,
+              quantityAcquired: 0,
+              unit: "skeins",
+              projectId: "p1",
+              projectName: "Test Project",
+            },
+          ]}
+          totalCount={1}
+          visibleCount={1}
+          selectedCount={1}
+          visibleSelectedCount={1}
+        />,
+      );
+
+      await user.click(screen.getByRole("button", { name: /Expand Test Project supplies/ }));
+
+      expect(screen.getByText("Kreinik · Fine #8 Braid 002")).toBeInTheDocument();
+    });
+
     it("shows a thread line whose need is unknown as Unknown, still to buy", async () => {
       const user = userEvent.setup();
       const project = makeProject({ projectId: "p1", status: "KITTING", threadCount: 1 });
@@ -373,6 +412,7 @@ describe("ProjectAccordion", () => {
           junctionId: "jt-u",
           supplyId: "s-u",
           brandName: "Kreinik",
+          lineName: null,
           code: "001",
           colorName: "Silver",
           hexColor: "#c0c0c0",
