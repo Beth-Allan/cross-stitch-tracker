@@ -268,6 +268,85 @@ describe("SupplyFormModal", () => {
     expect(screen.getByRole("button", { name: /Cancel/i })).toBeInTheDocument();
   });
 
+  describe("the line in the summary", () => {
+    const kreinik = createMockSupplyBrand({
+      id: "brand-kt",
+      name: "Kreinik",
+      supplyType: "THREAD",
+    });
+    const braid = {
+      id: "thread-k002",
+      brandId: "brand-kt",
+      colorCode: "002",
+      colorName: "Gold",
+      hexColor: "#C9A43A",
+      colorFamily: "YELLOW" as const,
+      lineName: "Very Fine #4 Braid",
+    };
+
+    it("names a thread's line after its brand, and drops it when the thread moves brand", async () => {
+      const user = userEvent.setup();
+      render(
+        <SupplyFormModal
+          open={true}
+          onOpenChange={vi.fn()}
+          mode="edit"
+          supplyType="thread"
+          brands={[dmcBrand, kreinik]}
+          initialData={braid}
+        />,
+      );
+
+      expect(screen.getByText(/^Kreinik · Very Fine #4 Braid/)).toBeInTheDocument();
+
+      await user.click(screen.getByText("Kreinik"));
+      await user.click(await screen.findByRole("option", { name: "DMC" }));
+
+      expect(screen.queryByText(/Very Fine #4 Braid/)).not.toBeInTheDocument();
+    });
+  });
+
+  describe("a bead's line in the summary", () => {
+    it("names the bead's own line, and keeps it when the bead moves brand", async () => {
+      const user = userEvent.setup();
+      const millHill = createMockSupplyBrand({
+        id: "brand-mh",
+        name: "Mill Hill",
+        supplyType: "BEAD",
+      });
+      const other = createMockSupplyBrand({
+        id: "brand-o",
+        name: "Other Beads",
+        supplyType: "BEAD",
+      });
+      render(
+        <SupplyFormModal
+          open={true}
+          onOpenChange={vi.fn()}
+          mode="edit"
+          supplyType="bead"
+          brands={[millHill, other]}
+          initialData={{
+            id: "bead-557",
+            brandId: "brand-mh",
+            productCode: "00557",
+            colorName: "Gold",
+            hexColor: "#C9A43A",
+            colorFamily: "YELLOW",
+            lineName: "Glass Seed",
+          }}
+        />,
+      );
+
+      expect(screen.getByText(/^Mill Hill · Glass Seed/)).toBeInTheDocument();
+
+      await user.click(screen.getByText("Mill Hill"));
+      await user.click(await screen.findByRole("option", { name: "Other Beads" }));
+
+      expect(screen.getByText(/^Other Beads · Glass Seed/)).toBeInTheDocument();
+    });
+  });
+
   describe("brand selection via SearchableSelect", () => {
     it("renders a searchable brand selector with brand options", () => {
       render(

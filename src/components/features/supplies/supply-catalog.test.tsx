@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { render, screen, waitFor } from "@/__tests__/test-utils";
+import { render, screen, waitFor, within } from "@/__tests__/test-utils";
 import userEvent from "@testing-library/user-event";
 import { SupplyCatalog } from "./supply-catalog";
 import {
@@ -259,6 +259,121 @@ describe("SupplyCatalog", () => {
 
       expect(screen.getByText("310")).toBeInTheDocument();
       expect(screen.queryByText("002")).not.toBeInTheDocument();
+    });
+  });
+
+  describe("the line in the label", () => {
+    const kreinikThreadBrand = createMockSupplyBrand({
+      id: "brand-kt",
+      name: "Kreinik",
+      website: null,
+      supplyType: "THREAD",
+    });
+    const braid: ThreadWithBrand = {
+      ...createMockThread({
+        id: "t5",
+        colorCode: "002",
+        colorName: "Gold",
+        hexColor: "#C9A43A",
+        colorFamily: "YELLOW",
+        brandId: "brand-kt",
+        lineId: "line-vf4",
+      }),
+      brand: kreinikThreadBrand,
+      line: createMockThreadLine({
+        id: "line-vf4",
+        brandId: "brand-kt",
+        name: "Very Fine #4 Braid",
+      }),
+    };
+    const seedBead: BeadWithBrand = {
+      ...createMockBead({
+        id: "b2",
+        productCode: "00557",
+        colorName: "Gold",
+        hexColor: "#C9A43A",
+        colorFamily: "YELLOW",
+        brandId: "brand-mh",
+        line: "Glass Seed",
+      }),
+      brand: millHillBrand,
+    };
+
+    function renderWithLines() {
+      render(
+        <SupplyCatalog
+          threads={[...mockThreads, braid]}
+          beads={[...mockBeads, seedBead]}
+          specialtyItems={mockSpecialty}
+          brands={[...brands, kreinikThreadBrand]}
+        />,
+      );
+    }
+
+    it("shows a several-line brand's line on a thread's card, and DMC's cards unchanged", () => {
+      renderWithLines();
+
+      expect(
+        within(screen.getByRole("button", { name: "Edit 002 — Gold" })).getByText(
+          "Kreinik · Very Fine #4 Braid",
+        ),
+      ).toBeInTheDocument();
+      expect(
+        within(screen.getByRole("button", { name: "Edit 310 — Black" })).getByText("DMC"),
+      ).toBeInTheDocument();
+    });
+
+    it("shows the line in the table view's brand column and phone card", async () => {
+      const user = userEvent.setup();
+      renderWithLines();
+
+      await user.click(screen.getByRole("button", { name: "Table view" }));
+
+      expect(screen.getByText("Kreinik · Very Fine #4 Braid")).toBeInTheDocument();
+      expect(screen.getByText("Kreinik · Very Fine #4 Braid · YELLOW")).toBeInTheDocument();
+      expect(screen.getByText("DMC · BLACK")).toBeInTheDocument();
+    });
+
+    it("names the line in the delete question", async () => {
+      const user = userEvent.setup();
+      renderWithLines();
+
+      await user.click(screen.getByRole("button", { name: "Delete 002 — Gold" }));
+
+      expect(
+        await screen.findByText("Delete Kreinik · Very Fine #4 Braid 002?"),
+      ).toBeInTheDocument();
+    });
+
+    it("names the line in the edit form's summary", async () => {
+      const user = userEvent.setup();
+      renderWithLines();
+
+      await user.click(screen.getByRole("button", { name: "Edit 002 — Gold" }));
+
+      const dialog = await screen.findByRole("dialog");
+      expect(within(dialog).getByText(/Kreinik · Very Fine #4 Braid/)).toBeInTheDocument();
+    });
+
+    it("names a bead's line in the delete question", async () => {
+      const user = userEvent.setup();
+      renderWithLines();
+
+      await user.click(screen.getByRole("tab", { name: /Beads/ }));
+      await user.click(screen.getAllByRole("button", { name: "Delete 00557" })[0]);
+
+      expect(await screen.findByText("Delete Mill Hill · Glass Seed 00557?")).toBeInTheDocument();
+    });
+
+    it("shows a bead's line in the table view", async () => {
+      const user = userEvent.setup();
+      renderWithLines();
+
+      await user.click(screen.getByRole("tab", { name: /Beads/ }));
+
+      expect(screen.getByText("Mill Hill · Glass Seed")).toBeInTheDocument();
+      expect(screen.getByText("Mill Hill · Glass Seed · YELLOW")).toBeInTheDocument();
+      expect(screen.getByText("Mill Hill · RED")).toBeInTheDocument();
     });
   });
 

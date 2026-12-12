@@ -2,6 +2,7 @@ import type { ChartFormValues } from "./use-chart-form";
 import type { SupplyRow, CalcParams } from "@/components/features/supply-table/types";
 import { DEFAULT_CALC_PARAMS } from "@/components/features/supply-table/types";
 import type { SkeinLine, StrandStructure } from "@/types/supply";
+import { lineNameOf } from "@/lib/utils/supply-label";
 
 export const DRAFT_KEY = "chart-draft";
 
@@ -13,12 +14,18 @@ const STRAND_STRUCTURES: Record<StrandStructure, true> = { SIX_STRAND: true, USE
 const isStrandStructure = (v: unknown): v is StrandStructure =>
   typeof v === "string" && Object.hasOwn(STRAND_STRUCTURES, v);
 
+/** A stored row as the guard vouches for it: its line and line name are `restoreSupplyRow`'s. */
+type StoredSupplyRow = Omit<SupplyRow, "line" | "lineName"> & {
+  line?: unknown;
+  lineName?: unknown;
+};
+
 /**
  * Lightweight runtime guard — rejects malformed supply rows from localStorage. Only a thread's
- * need may be null (unknown). The row's line is not checked here: `restoreSupplyRow` reads a
- * missing or malformed one as unknown.
+ * need may be null (unknown). The row's line and line name are not checked here:
+ * `restoreSupplyRow` reads a missing or malformed one as unknown or absent.
  */
-function isValidSupplyRow(s: unknown): s is Omit<SupplyRow, "line"> & { line?: unknown } {
+function isValidSupplyRow(s: unknown): s is StoredSupplyRow {
   if (typeof s !== "object" || s === null) return false;
   const r = s as Record<string, unknown>;
   return (
@@ -51,8 +58,13 @@ function restoreLine(line: unknown): SkeinLine | null {
   return { skeinLengthMm, strandStructure, cutLengthInches };
 }
 
-function restoreSupplyRow(row: Omit<SupplyRow, "line"> & { line?: unknown }): SupplyRow {
-  return { ...row, line: restoreLine(row.line) };
+/** A row saved before rows carried their line's name has none, and shows its brand alone. */
+function restoreSupplyRow(row: StoredSupplyRow): SupplyRow {
+  return {
+    ...row,
+    line: restoreLine(row.line),
+    lineName: typeof row.lineName === "string" ? lineNameOf(row.lineName) : null,
+  };
 }
 
 /**

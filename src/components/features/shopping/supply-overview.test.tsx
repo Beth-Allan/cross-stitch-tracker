@@ -9,6 +9,7 @@ function createMockSupplyNeed(overrides: Partial<ShoppingSupplyNeed> = {}): Shop
     junctionId: "junction-1",
     supplyId: "supply-1",
     brandName: "DMC",
+    lineName: null,
     code: "310",
     colorName: "Black",
     hexColor: "#000000",
@@ -56,6 +57,64 @@ describe("SupplyOverview", () => {
     );
     expect(screen.getByText("Threads")).toBeInTheDocument();
     expect(screen.getByText("DMC 310")).toBeInTheDocument();
+  });
+
+  it("names a several-line brand's line between the brand and the code", () => {
+    render(
+      <SupplyOverview
+        threads={[
+          createMockSupplyNeed(),
+          createMockSupplyNeed({
+            supplyId: "supply-k",
+            junctionId: "junction-k",
+            brandName: "Kreinik",
+            lineName: "Very Fine #4 Braid",
+            code: "002",
+            colorName: "Gold",
+          }),
+        ]}
+        beads={[]}
+        specialty={[]}
+        fabrics={[]}
+        onUpdateAcquired={vi.fn()}
+        pendingIds={new Set()}
+        failedIds={new Set()}
+        supplySearchQuery=""
+        onSupplySearchChange={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText("Kreinik · Very Fine #4 Braid 002")).toBeInTheDocument();
+    expect(screen.getByText("DMC 310")).toBeInTheDocument();
+  });
+
+  it("finds a supply by its line's name", () => {
+    render(
+      <SupplyOverview
+        threads={[
+          createMockSupplyNeed(),
+          createMockSupplyNeed({
+            supplyId: "supply-k",
+            junctionId: "junction-k",
+            brandName: "Kreinik",
+            lineName: "Very Fine #4 Braid",
+            code: "002",
+            colorName: "Gold",
+          }),
+        ]}
+        beads={[]}
+        specialty={[]}
+        fabrics={[]}
+        onUpdateAcquired={vi.fn()}
+        pendingIds={new Set()}
+        failedIds={new Set()}
+        supplySearchQuery="braid"
+        onSupplySearchChange={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText("Kreinik · Very Fine #4 Braid 002")).toBeInTheDocument();
+    expect(screen.queryByText("DMC 310")).not.toBeInTheDocument();
   });
 
   it("shows the empty swatch for a colour with no published value", () => {
@@ -179,6 +238,7 @@ describe("SupplyOverview", () => {
           supplyId: "s2",
           junctionId: "j2",
           brandName: "Weeks Dye Works",
+          lineName: null,
           code: "WDW-100",
           colorName: "Garnet",
         }),
@@ -203,6 +263,7 @@ describe("SupplyOverview", () => {
           supplyId: "s2",
           junctionId: "j2",
           brandName: "DMC",
+          lineName: null,
           code: "blanc",
           colorName: "White",
         }),
@@ -265,6 +326,7 @@ describe("SupplyOverview", () => {
           supplyId: "s2",
           junctionId: "j2",
           brandName: "Mill Hill",
+          lineName: null,
           code: "00123",
           colorName: "Crystal",
         }),
@@ -325,6 +387,7 @@ describe("SupplyOverview", () => {
           supplyId: "shared-s1",
           junctionId: "j1",
           brandName: "DMC",
+          lineName: null,
           code: "310",
           projectId: "p1",
           projectName: "Project A",
@@ -335,6 +398,7 @@ describe("SupplyOverview", () => {
           supplyId: "shared-s1",
           junctionId: "j2",
           brandName: "DMC",
+          lineName: null,
           code: "310",
           projectId: "p2",
           projectName: "Project B",

@@ -16,6 +16,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { FormField } from "@/components/features/charts/form-primitives/form-field";
 import { SearchableSelect } from "@/components/features/charts/form-primitives/searchable-select";
 import { InlineBrandDialog } from "@/components/features/shared/inline-brand-dialog";
+import { brandWithLine } from "@/lib/utils/supply-label";
 import {
   createThread,
   updateThread,
@@ -47,6 +48,8 @@ interface ThreadInitialData {
   colorName: string;
   hexColor: string | null;
   colorFamily: ColorFamily | null;
+  /** The line's name when the brand has several; shown in the summary, never edited here. */
+  lineName?: string | null;
 }
 
 interface BeadInitialData {
@@ -56,6 +59,8 @@ interface BeadInitialData {
   colorName: string;
   hexColor: string | null;
   colorFamily: ColorFamily | null;
+  /** The bead's own line (`Bead.line`); shown in the summary, never edited here. */
+  lineName?: string | null;
 }
 
 interface SpecialtyInitialData {
@@ -243,6 +248,13 @@ export function SupplyFormModal({
     });
   }
 
+  // A thread moved to another brand takes that brand's line when saved, so its old line's name
+  // stops applying. The form holds no other brand's lines, so it names none; today that is right,
+  // because a one-line brand's line is unnamed (F-16b may change that). A bead's line is its own
+  // text and moves with it
+  const savedLineName = initialData && "lineName" in initialData ? initialData.lineName : null;
+  const summaryLineName =
+    supplyType === "thread" && brandId !== initialData?.brandId ? null : savedLineName;
   const submitLabel = SUBMIT_LABELS[mode][supplyType];
   const titleLabel = TITLE_LABELS[mode][supplyType];
   const codeLabel = supplyType === "thread" ? "Color Code" : "Product Code";
@@ -262,7 +274,10 @@ export function SupplyFormModal({
                 {code || "Code"} &mdash; {colorName || "Color Name"}
               </p>
               <p className="text-muted-foreground text-xs">
-                {localBrands.find((b) => b.id === brandId)?.name ?? "Brand"}{" "}
+                {brandWithLine(
+                  localBrands.find((b) => b.id === brandId)?.name ?? "Brand",
+                  summaryLineName,
+                )}{" "}
                 {colorFamily ? `\u00B7 ${COLOR_FAMILY_LABELS[colorFamily] ?? colorFamily}` : ""}
               </p>
             </div>

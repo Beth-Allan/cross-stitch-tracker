@@ -1336,6 +1336,7 @@ describe("ChartMergedForm", () => {
           updatedAt: new Date(),
           line: {
             id: "line-1",
+            name: "",
             skeinLengthMm: 8000,
             strandStructure: "SIX_STRAND",
             cutLengthInches: 24,
@@ -1386,6 +1387,7 @@ describe("ChartMergedForm", () => {
           updatedAt: new Date(),
           line: {
             id: "line-custom",
+            name: "",
             skeinLengthMm: null,
             strandStructure: null,
             cutLengthInches: null,

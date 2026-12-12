@@ -1956,7 +1956,13 @@ describe("supply-actions", () => {
             cutLengthInches: null,
           },
           update: {},
-          select: { id: true, skeinLengthMm: true, strandStructure: true, cutLengthInches: true },
+          select: {
+            id: true,
+            name: true,
+            skeinLengthMm: true,
+            strandStructure: true,
+            cutLengthInches: true,
+          },
         });
         expect(mockPrisma.threadLine.create).not.toHaveBeenCalled();
         expect(mockPrisma.thread.create).toHaveBeenCalledWith({

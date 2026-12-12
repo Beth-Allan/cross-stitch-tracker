@@ -56,6 +56,7 @@ describe("shopping-cart-actions", () => {
                 colorName: "Black",
                 hexColor: "#000000",
                 brand: { name: "DMC" },
+                line: { name: "" },
               },
             },
           ],
@@ -107,6 +108,7 @@ describe("shopping-cart-actions", () => {
                 colorName: "Black",
                 hexColor: "#000000",
                 brand: { name: "DMC" },
+                line: { name: "" },
               },
             },
             {
@@ -119,6 +121,7 @@ describe("shopping-cart-actions", () => {
                 colorName: "Red",
                 hexColor: "#FF0000",
                 brand: { name: "DMC" },
+                line: { name: "" },
               },
             },
           ],
@@ -199,6 +202,7 @@ describe("shopping-cart-actions", () => {
                 colorName: "Black",
                 hexColor: "#000000",
                 brand: { name: "DMC" },
+                line: { name: "" },
               },
             },
           ],
@@ -216,6 +220,7 @@ describe("shopping-cart-actions", () => {
         junctionId: "pt-1",
         supplyId: "t1",
         brandName: "DMC",
+        lineName: null,
         code: "310",
         colorName: "Black",
         hexColor: "#000000",
@@ -252,6 +257,7 @@ describe("shopping-cart-actions", () => {
                 colorName: "Silver",
                 hexColor: "#c0c0c0",
                 brand: { name: "Kreinik" },
+                line: { name: "" },
               },
             },
           ],
@@ -309,6 +315,7 @@ describe("shopping-cart-actions", () => {
         junctionId: "pb-1",
         supplyId: "b1",
         brandName: "Mill Hill",
+        lineName: null,
         code: "00123",
         colorName: "Red",
         hexColor: "#FF0000",
@@ -318,6 +325,62 @@ describe("shopping-cart-actions", () => {
         projectId: "p1",
         projectName: "Bead Chart",
       });
+    });
+
+    it("names a several-line brand's line on a thread, and a bead's own line", async () => {
+      mockPrisma.project.findMany.mockResolvedValue([
+        {
+          id: "p1",
+          chartId: "c1",
+          userId: "user-1",
+          status: "KITTING",
+          chart: {
+            name: "Line Chart",
+            stitchesWide: 0,
+            stitchesHigh: 0,
+            coverThumbnailUrl: null,
+            designer: null,
+          },
+          projectThreads: [
+            {
+              id: "pt-k",
+              threadId: "t-k",
+              quantityRequired: 1,
+              quantityAcquired: 0,
+              thread: {
+                colorCode: "002",
+                colorName: "Gold",
+                hexColor: "#C9A43A",
+                brand: { name: "Kreinik" },
+                line: { name: "Very Fine #4 Braid" },
+              },
+            },
+          ],
+          projectBeads: [
+            {
+              id: "pb-g",
+              beadId: "b-g",
+              quantityRequired: 1,
+              quantityAcquired: 0,
+              bead: {
+                productCode: "00557",
+                colorName: "Gold",
+                hexColor: "#C9A43A",
+                brand: { name: "Mill Hill" },
+                line: "Glass Seed",
+              },
+            },
+          ],
+          projectSpecialty: [],
+          fabric: null,
+        },
+      ]);
+
+      const { getShoppingCartData } = await import("./shopping-cart-actions");
+      const result = await getShoppingCartData();
+
+      expect(result.threads[0].lineName).toBe("Very Fine #4 Braid");
+      expect(result.beads[0].lineName).toBe("Glass Seed");
     });
 
     it("maps specialty junction records to ShoppingSupplyNeed", async () => {
@@ -362,6 +425,7 @@ describe("shopping-cart-actions", () => {
         junctionId: "ps-1",
         supplyId: "s1",
         brandName: "Kreinik",
+        lineName: null,
         code: "K001",
         colorName: "Gold Braid",
         hexColor: "#FFD700",
