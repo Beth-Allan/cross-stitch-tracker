@@ -16,8 +16,8 @@ a different order, say so — the queue is yours to reorder, in any session or a
 If a piece of work turns out to be two jobs, the session splits it the way it would recommend,
 builds the first and puts the rest next in the queue, and tells you so at the end rather than
 stopping to ask. Say the word if you'd rather it went back together. You are still asked first
-when a split would leave something out, change what you get or when, or send part of it for the
-extra review.
+when a split would leave something out, change what you get, or add an extra review the
+piece would not otherwise have needed.
 
 ## Which Claude a session starts on
 
