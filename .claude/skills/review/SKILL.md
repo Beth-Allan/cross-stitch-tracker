@@ -34,7 +34,8 @@ a dated journal line; fixes land on the same branch
 (trivial ones the reviewer may fix); re-review only the delta.
 
 The bundled `/code-review` skill is a fine tool to lean on inside this door, and on ordinary PRs
-it is the first of layer 1's two passes (§5; the second is the `checklist-reviewer` agent) — it is
+on code it is the first of layer 1's two passes (§5; the second is the `checklist-reviewer` agent,
+which a notes-only PR takes alone) — it is
 not a substitute for this gate, which also checks done-whens, domain-fact provenance, and the work
 log.
 

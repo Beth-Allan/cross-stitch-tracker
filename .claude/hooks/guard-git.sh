@@ -15,8 +15,8 @@
 #   .claude/run/pr-openers.tsv, which is git-ignored and kept out of .git/, where the harness has
 #   refused writes before.
 # ③ The review fence (session-protocol §5): each `gh pr merge` goes to merge_guard.py, which
-#   refuses a sensitive PR's merge by the session that opened it or without its records, and a
-#   code PR's merge without its layer-1 record. A merge must name its PR, and through `gh api` or
+#   refuses a sensitive PR's merge by the session that opened it or without its records, and any
+#   other PR's merge, records alone apart, without the layer-1 record its kind needs. A merge must name its PR, and through `gh api` or
 #   with --auto it is refused, so the PR checked is always the PR merged; a sensitive one must also
 #   name its reviewed commit with --match-head-commit, so GitHub refuses it if the head has moved.
 #

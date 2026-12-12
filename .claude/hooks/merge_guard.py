@@ -6,7 +6,7 @@ checked-out branch's), the session's id, the project root, and the commit the me
 --match-head-commit ("" for none). It prints nothing when the merge
 may go ahead, and the refusal, ready for the session to relay, when it may not.
 
-A PR's changed files put it in one of three classes:
+A PR's changed files put it in one of four classes:
 
   * sensitive — any file, or the old name of a renamed one, matches review-gated-paths.txt.
     Refused when this session opened the PR, while it lacks the layer-1 record, and while no
@@ -14,10 +14,14 @@ A PR's changed files put it in one of three classes:
     needs a fresh one; and while the merge does not name that commit with --match-head-commit, so
     that GitHub refuses it if the head moves before it runs. The builder never merges its own
     sensitive work (CLAUDE.md hard rule 3).
-  * notes — every file is a record: the work log and its folder, the maintenance ledger, the
-    archives. Passes. Everything that steers a later session is not notes.
-  * code — anything else. Refused while neither the description nor a comment carries the
-    layer-1 record.
+  * records — every file is a record: the work log and its folder, the maintenance ledger, the
+    archives. Passes (D-61). Everything that steers a later session is not a record.
+  * notes — scripts/change-scope.sh, the gate's own test (D-69), reads every file, and the old
+    name of a renamed one, as notes. Layer 1 is the checklist pass alone (D-91 ③), so it is
+    refused while neither the description nor a comment carries the checklist record or the
+    layer-1 record. A script that cannot answer reads as code.
+  * code — anything else. Refused while neither carries the layer-1 record, the one that says
+    both passes ran; the checklist record does not count here.
 
 When GitHub cannot say what changed, it refuses: a guard that guesses has stopped being one.
 
@@ -38,6 +42,7 @@ import subprocess
 import sys
 
 LAYER_1_RECORD = "Layer-1 review — `/code-review high` + checklist pass"
+NOTES_RECORD = "Layer-1 review — checklist pass alone, notes only"
 LAYER_3_RECORD = "Layer-3 review — passed in a fresh `/review` session of commit"
 LAYER_3_LINE = re.compile(re.escape(LAYER_3_RECORD) + r" ([0-9a-fA-F]{40})")
 COMMIT = re.compile(r"[0-9a-f]{40}")
@@ -47,8 +52,11 @@ NOTES = re.compile(
     r"|^docs/archive/.+\.md$"
 )
 GH_TIMEOUT = 12
+SCOPE_TIMEOUT = 30
 OPENERS_FILE = os.path.join(".claude", "run", "pr-openers.tsv")
-PATHS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "review-gated-paths.txt")
+HOOKS_DIR = os.path.dirname(os.path.abspath(__file__))
+PATHS_FILE = os.path.join(HOOKS_DIR, "review-gated-paths.txt")
+CHANGE_SCOPE = os.path.join(HOOKS_DIR, "..", "..", "scripts", "change-scope.sh")
 
 
 class Unknown(Exception):
@@ -131,6 +139,21 @@ def pr_facts(ref, root, token):
         if comment.get("authorAssociation") in WITH_ACCESS
     ]
     return number, pr.get("headRefName") or "", head, body, comments, paths
+
+
+def notes_only(paths):
+    """Whether change-scope.sh reads every path as notes. Any other answer, or none, is code."""
+    try:
+        done = subprocess.run(
+            ["bash", CHANGE_SCOPE, "--classify"],
+            input="".join(f"{path}\n" for path in paths),
+            capture_output=True,
+            text=True,
+            timeout=SCOPE_TIMEOUT,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return done.returncode == 0 and done.stdout.strip() == "code=false"
 
 
 def record_lines(texts):
@@ -219,9 +242,25 @@ def decide(ref, session, root, match=""):
     if all(NOTES.match(path) for path in paths):
         return ""
 
-    if not carries(LAYER_1_RECORD, [body, *comments]):
-        return layer_1_refusal(number, "changes code")
-    return ""
+    texts = [body, *comments]
+    if carries(LAYER_1_RECORD, texts):
+        return ""
+    if notes_only(paths):
+        if carries(NOTES_RECORD, texts):
+            return ""
+        return (
+            f"PR #{number} changes only notes (D-69) and carries no layer-1 record. Its layer 1 is "
+            "the checklist-reviewer pass alone (session-protocol §5). Next: run it and put a line "
+            f"in the description or a comment reading exactly: {NOTES_RECORD}"
+        )
+    if carries(NOTES_RECORD, texts):
+        return (
+            f"PR #{number} changes code, not only notes as scripts/change-scope.sh reads them "
+            "(D-69), and carries only the checklist pass's record. Code takes both passes. Next: "
+            "run `/code-review high` too and put a line in the description or a comment reading "
+            f"exactly: {LAYER_1_RECORD}"
+        )
+    return layer_1_refusal(number, "changes code")
 
 
 def layer_1_refusal(number, what):

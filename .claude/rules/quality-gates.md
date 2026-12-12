@@ -39,8 +39,9 @@ is still code. It judges the checked-out branch, so pre-push runs the whole gate
 anything else. It and its self-test are review-gated (D-70), because a wrong answer switches the
 gate off for code.
 
-This is a question about what the gate can find, not about review. A build-plan edit takes the fast
-path and still needs its layer-1 record; the merge fence's "notes only" is the records alone (D-61).
+The same answer decides layer 1's size: a notes-only PR takes the checklist pass alone and its own
+record (D-91 ③; protocol §5), so a build-plan edit takes the fast path and the checklist record.
+The records alone (D-61) are narrower still: the merge fence passes them with no record.
 
 ## Git hooks are live
 
