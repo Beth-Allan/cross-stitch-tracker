@@ -181,7 +181,17 @@ describe("Kreinik thread catalogue", () => {
 
     it("marks only the colours D-51 names: the 36, 033L and 042L, and 051F–055F", () => {
       const marked = new Set(allThreads.filter((t) => t.discontinued).map((t) => t.colorCode));
-      expect(marked.size).toBe(36 + 2 + 5);
+      expect([...marked].sort()).toEqual(
+        [
+          ...["026L", "027L", "029L", "9132"],
+          ...["031L", "034", "041", "042", "043", "056F", "057F", "070", "195", "235", "271"],
+          ...["393", "664", "2094HL", "3240", "3508", "3509", "3540", "4001", "4002", "4003"],
+          ...["4004", "4005", "4006", "4639", "5002", "5004", "5007", "5008", "5525", "5530"],
+          "9300",
+          ...["033L", "042L"],
+          ...["051F", "052F", "053F", "054F", "055F"],
+        ].sort(),
+      );
     });
   });
 });

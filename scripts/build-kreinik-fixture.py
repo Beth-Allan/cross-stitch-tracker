@@ -7,7 +7,7 @@ Run it from a Python with pdfplumber installed, giving the three copies of the c
     python3 -I scripts/build-kreinik-fixture.py TODAY.pdf ARCHIVE_2022.pdf ARCHIVE_2021.pdf
 
 Where each copy comes from, and the rules it applies, are in prisma/fixtures/README.md. The script
-reads text and word positions only, never pixels: no colour is read off a swatch (D-42 ③). It
+reads text and word positions only, never pixels: no colour is read off a swatch. It
 stops, naming the cause, on anything it cannot account for, rather than writing a fixture it is
 unsure of.
 """
@@ -35,10 +35,10 @@ SHA256 = {
 LINE_FOR_SIZE = {"BF": "Blending Filament", "#4": "Very Fine #4 Braid", "#8": "Fine #8 Braid"}
 SIZE_NOT_LISTED = "Size not listed"
 
-# Page 1's one grey colour outside the cords; the substitutions table does not list it (D-51).
+# Page 1's one grey colour outside the cords; the substitutions table does not list it.
 GREY_NOT_TABLED = "9132"
 
-# Colours that left the matrix with no table entry; the session's note for them (D-51).
+# Colours that left the matrix with no table entry, and the C-1b session's note for them.
 GONE_SINCE_2022 = {"033L", "042L"}
 GONE_NOTE = "No longer on Kreinik's chart (gone since 2022); Kreinik names no substitute"
 
@@ -259,7 +259,8 @@ def read_names(pdf, label):
     return names
 
 
-def name_of(code, names_today, names_2022):
+def name_of(code, names_today, names_2022, fallback=None):
+    """Page 1's name, from today's copy or else the 2022 one; the fallback when neither prints it."""
     for names in (names_today, names_2022):
         found = names.get(code)
         if not found:
@@ -269,6 +270,8 @@ def name_of(code, names_today, names_2022):
         if code in NAME_CHOICE and NAME_CHOICE[code] in found:
             return NAME_CHOICE[code]
         fail(f"page 1 gives {code} more than one name: {sorted(found)}")
+    if fallback:
+        return fallback
     fail(f"page 1 names no colour {code}")
 
 
@@ -369,7 +372,11 @@ def main(today_path, path_2022, path_2021):
     table = read_substitutions(today)
 
     sized_today = sized(rows_today)
-    discontinued = dict(table)
+    # The tabled colours are mostly off page 1, so the table's own name is the fallback.
+    discontinued = {
+        code: {**entry, "name": name_of(code, names_today, names_2022, fallback=entry["name"])}
+        for code, entry in table.items()
+    }
     discontinued[GREY_NOT_TABLED] = {"name": name_of(GREY_NOT_TABLED, names_today, names_2022), "note": None}
     if len(discontinued) != 36:
         fail(f"expected 36 discontinued colours, found {len(discontinued)}")
