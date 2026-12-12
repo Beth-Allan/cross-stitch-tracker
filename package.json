@@ -68,7 +68,7 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "4.4.1",
     "@vitest/coverage-v8": "3.2.7",
-    "dotenv": "17.4.2",
+    "dotenv": "18.0.10",
     "eslint": "9.39.4",
     "eslint-config-next": "16.3.1",
     "husky": "9.1.7",
