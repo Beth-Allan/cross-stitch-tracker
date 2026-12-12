@@ -111,8 +111,8 @@ adds:
          gets `preview` reset from production first (`docs/INTEGRATIONS.md`, Migrations)
    - [ ] Descriptive docs the change makes stale are updated (§6); domain docs untouched
          without Beth's ruling (§7)
-   - [ ] Work log updated: status flip on the front door, a dated one-line note in the journal
-         (§4), date, model
+   - [ ] Work log updated: status flip on the front door with its date and model, and the
+         journal's one-line note in §4's shape
 6. **Ship.** Push; open the PR. Run the per-PR auto-review and fix or ledger its findings
    (§5 layer 1). UI-touching? → send Beth the Vercel preview link with a plain note of what to
    look at, and wait for her word (§5 layer 2). Review-gated (§5 layer 3)? → stop, set work-log
@@ -136,10 +136,18 @@ rules, the Up-next queue (§1), and one line per live item (`item · status · d
 grouped by stage. Everything else lives where a search
 finds it and nothing is told to read it whole:
 
-- **A session's dated note** (`YYYY-MM-DD · model · one line`) goes to the foot of
+- **A session's dated note is one line** (D-91 ①), at the foot of
   `docs/process/work-log/journal/YYYY-MM.md`, the current month — append-only, never required
-  reading. **The long story** (what was measured, tried and ruled) goes in the PR description; a
-  record that used to need its own notes-only PR rides on the next real one.
+  reading. This is the one home of its shape: six parts, in order, **date · model · item · PR ·
+  outcome · next row**, as in `2026-12-11 · Opus 5.5 · /work-item W-11 · PR #219 · built · next
+/work-item W-12`. The outcome is the status the session left (`built`, `built, awaiting
+review`, a handoff); a `/review` session's reads `REVIEW: pass` or `REVIEW: findings` (§5). A
+  look-back keeps its own line, `YYYY-MM-DD · LOOK-BACK · …` (§8), naming its drift row, because
+  `/cleanup` finds the last one by that word. **The long story** (what was measured, tried and
+  ruled) goes in the PR description, a review's in its REVIEW block or layer-3 record, a ruling's
+  in its drift row; a record that used to need its own notes-only PR rides on the next real one.
+  A handoff or failure note (§9) is not a session note: it moves to the journal verbatim, at its
+  full length. Notes already in the journal are records and stay as written.
 - **Sub-files beside it** in `docs/process/work-log/`: `drift.md` (drift & decisions — open rows
   on top; a ruling is found by searching its `D-` number), `notes.md` (notes to future sessions —
   read only those whose header names your item or stage), `backlog.md` (feature wishes + design
