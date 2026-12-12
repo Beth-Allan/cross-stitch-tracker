@@ -41,6 +41,11 @@ export interface SupplyRow {
   code: string; // colorCode or productCode
   name: string; // colorName
   brandName: string;
+  /**
+   * The line's name when the brand has several (Kreinik's "Very Fine #4 Braid"), shown after the
+   * brand; null for a one-line brand, whose line has no name. Not `line`, the calculator's view.
+   */
+  lineName: string | null;
   /** Null when the maker publishes no colour value: the swatch shows its empty state. */
   hexColor: string | null;
   stitchCount: number; // only meaningful for threads
@@ -65,6 +70,11 @@ export interface SupplySearchResult {
   code: string;
   name: string;
   brandName: string;
+  /**
+   * The line's name when the brand has several (Kreinik's "Very Fine #4 Braid"), shown after the
+   * brand; null for a one-line brand, whose line has no name. Not `line`, the calculator's view.
+   */
+  lineName: string | null;
   brandId: string;
   /** Null when the maker publishes no colour value: the swatch shows its empty state. */
   hexColor: string | null;

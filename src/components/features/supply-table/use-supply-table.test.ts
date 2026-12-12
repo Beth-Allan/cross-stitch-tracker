@@ -34,6 +34,7 @@ function makeSearchResult(overrides: Partial<SupplySearchResult> = {}): SupplySe
     code: "310",
     name: "Black",
     brandName: "DMC",
+    lineName: null,
     brandId: "brand-1",
     hexColor: "#000000",
     line: type === "THREAD" ? DMC_LINE : null,

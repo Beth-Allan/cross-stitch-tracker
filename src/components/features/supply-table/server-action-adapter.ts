@@ -10,6 +10,8 @@ import type {
   Result,
 } from "./types";
 import { skeinLineOf, threadNeed } from "./thread-need";
+import { beadSearchResult, specialtySearchResult, threadSearchResult } from "./search-results";
+import { lineNameOf } from "@/lib/utils/supply-label";
 import { SupplyCreateRefused } from "./supply-create-refused";
 import type { UpdateQuantityInput } from "@/lib/validations/supply";
 import {
@@ -237,42 +239,15 @@ export class ServerActionAdapter implements SupplyTableAdapter {
     switch (type) {
       case "THREAD": {
         const threads = await getThreads(undefined, undefined, query);
-        return threads.map((t) => ({
-          id: t.id,
-          type: "THREAD" as const,
-          code: t.colorCode,
-          name: t.colorName,
-          brandName: t.brand.name,
-          brandId: t.brandId,
-          hexColor: t.hexColor,
-          line: skeinLineOf(t.line),
-        }));
+        return threads.map(threadSearchResult);
       }
       case "BEAD": {
         const beads = await getBeads(query);
-        return beads.map((b) => ({
-          id: b.id,
-          type: "BEAD" as const,
-          code: b.productCode,
-          name: b.colorName,
-          brandName: b.brand.name,
-          brandId: b.brandId,
-          hexColor: b.hexColor,
-          line: null,
-        }));
+        return beads.map(beadSearchResult);
       }
       case "SPECIALTY": {
         const items = await getSpecialtyItems(query);
-        return items.map((s) => ({
-          id: s.id,
-          type: "SPECIALTY" as const,
-          code: s.productCode,
-          name: s.colorName,
-          brandName: s.brand.name,
-          brandId: s.brandId,
-          hexColor: s.hexColor,
-          line: null,
-        }));
+        return items.map(specialtySearchResult);
       }
     }
   }
@@ -300,6 +275,7 @@ export class ServerActionAdapter implements SupplyTableAdapter {
           code: result.record.thread.colorCode,
           name: result.record.thread.colorName,
           brandName: result.record.thread.brand.name,
+          lineName: lineNameOf(result.record.thread.line.name),
           brandId: result.record.thread.brandId,
           hexColor: result.record.thread.hexColor,
           line: skeinLineOf(result.record.thread.line),
@@ -325,6 +301,7 @@ export class ServerActionAdapter implements SupplyTableAdapter {
           code: result.record.bead.productCode,
           name: result.record.bead.colorName,
           brandName: result.record.bead.brand.name,
+          lineName: lineNameOf(result.record.bead.line),
           brandId: result.record.bead.brandId,
           hexColor: result.record.bead.hexColor,
           line: null,
@@ -351,6 +328,7 @@ export class ServerActionAdapter implements SupplyTableAdapter {
           code: result.record.item.productCode,
           name: result.record.item.colorName,
           brandName: result.record.item.brand.name,
+          lineName: null,
           brandId: result.record.item.brandId,
           hexColor: result.record.item.hexColor,
           line: null,

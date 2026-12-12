@@ -28,6 +28,7 @@ function makeSearchResult(overrides: Partial<SupplySearchResult> = {}): SupplySe
     code: "310",
     name: "Black",
     brandName: "DMC",
+    lineName: null,
     brandId: "brand-1",
     hexColor: "#000000",
     line: type === "THREAD" ? DMC_LINE : null,
@@ -104,6 +105,41 @@ describe("CreationFlowAdapter", () => {
     });
   });
 
+  describe("the line's name", () => {
+    it("carries a picked thread's line name into its row", async () => {
+      searchFn.mockResolvedValueOnce([
+        makeSearchResult({ id: "k1", brandName: "Kreinik", lineName: "Fine #8 Braid" }),
+      ]);
+      await adapter.searchSupplies("THREAD", "002");
+
+      await adapter.addThread("k1", 500, 1);
+
+      expect(adapter.getRows()[0].lineName).toBe("Fine #8 Braid");
+    });
+
+    it("carries a picked bead's line name into its row", async () => {
+      searchFn.mockResolvedValueOnce([
+        makeSearchResult({
+          id: "b1",
+          type: "BEAD",
+          brandName: "Mill Hill",
+          lineName: "Glass Seed",
+        }),
+      ]);
+      await adapter.searchSupplies("BEAD", "557");
+
+      await adapter.addBead("b1", 1);
+
+      expect(adapter.getRows()[0].lineName).toBe("Glass Seed");
+    });
+
+    it("gives a row with no picked details no line name", async () => {
+      await adapter.addThread("unseen", 500, 1);
+
+      expect(adapter.getRows()[0].lineName).toBeNull();
+    });
+  });
+
   describe("addBead", () => {
     it("stores bead row in buffer and calls onRowsChange", async () => {
       const beadResult = makeSearchResult({
@@ -112,6 +148,7 @@ describe("CreationFlowAdapter", () => {
         code: "00123",
         name: "Red",
         brandName: "Mill Hill",
+        lineName: null,
       });
       searchFn.mockResolvedValueOnce([beadResult]);
       await adapter.searchSupplies("BEAD", "Red");
@@ -137,6 +174,7 @@ describe("CreationFlowAdapter", () => {
         code: "K001",
         name: "Gold Braid",
         brandName: "Kreinik",
+        lineName: null,
       });
       searchFn.mockResolvedValueOnce([specialtyResult]);
       await adapter.searchSupplies("SPECIALTY", "Gold");
@@ -344,6 +382,7 @@ describe("CreationFlowAdapter", () => {
           code: "310",
           name: "Black",
           brandName: "DMC",
+          lineName: null,
           hexColor: "#000000",
           stitchCount: 500,
           need: 2,
@@ -358,6 +397,7 @@ describe("CreationFlowAdapter", () => {
           code: "00123",
           name: "Red",
           brandName: "Mill Hill",
+          lineName: null,
           hexColor: "#FF0000",
           stitchCount: 0,
           need: 1,
@@ -392,6 +432,7 @@ describe("CreationFlowAdapter", () => {
           code: "666",
           name: "Bright Red",
           brandName: "DMC",
+          lineName: null,
           hexColor: "#CC0000",
           stitchCount: 200,
           need: 1,
@@ -493,6 +534,7 @@ describe("CreationFlowAdapter", () => {
           code: "310",
           name: "Black",
           brandName: "DMC",
+          lineName: null,
           hexColor: "#000000",
           stitchCount: 500,
           need: 10,

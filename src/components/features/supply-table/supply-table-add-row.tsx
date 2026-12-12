@@ -10,6 +10,7 @@ import { ColorSwatch } from "@/components/features/supplies/color-swatch";
 import { AutoCalcSparkle } from "./auto-calc-sparkle";
 import { useSupplyTable, MAX_DISPLAY_ITEMS } from "./use-supply-table";
 import type { SupplyTableAdapter, CalcParams } from "./types";
+import { brandWithLine } from "@/lib/utils/supply-label";
 
 interface SupplyTableAddRowProps {
   adapter: SupplyTableAdapter;
@@ -165,8 +166,10 @@ export function SupplyTableAddRow({
           {selectedItem ? (
             <div className="flex items-center gap-2">
               <ColorSwatch hexColor={selectedItem.hexColor} size="sm" />
-              {selectedItem.brandName && (
-                <span className="text-muted-foreground text-xs">{selectedItem.brandName}</span>
+              {(selectedItem.brandName || selectedItem.lineName) && (
+                <span className="text-muted-foreground text-xs">
+                  {brandWithLine(selectedItem.brandName, selectedItem.lineName)}
+                </span>
               )}
               <span className="text-foreground font-mono text-xs font-semibold">
                 {selectedItem.code}

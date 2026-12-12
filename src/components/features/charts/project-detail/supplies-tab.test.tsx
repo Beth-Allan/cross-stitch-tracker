@@ -306,6 +306,42 @@ describe("SuppliesTab", () => {
       });
     });
 
+    it("names a several-line brand's line after the brand, and a one-line brand alone", () => {
+      const kreinik = createMockSupplyBrand({ id: "brand-k", name: "Kreinik" });
+      const braid = makeThread({ id: "pt-2" });
+      braid.thread = {
+        ...braid.thread,
+        id: "thread-2",
+        colorCode: "002",
+        colorName: "Gold",
+        brand: kreinik,
+        line: createMockThreadLine({ name: "Very Fine #4 Braid" }),
+      };
+      braid.threadId = "thread-2";
+      render(
+        <SuppliesTab
+          project={defaultProject}
+          supplies={{ threads: [makeThread(), braid], beads: [], specialty: [] }}
+        />,
+      );
+
+      expect(screen.getByText("Kreinik · Very Fine #4 Braid")).toBeInTheDocument();
+      expect(screen.getByText("DMC")).toBeInTheDocument();
+    });
+
+    it("names a bead's line after its brand", () => {
+      const bead = makeBead();
+      bead.bead = { ...bead.bead, line: "Glass Seed" };
+      render(
+        <SuppliesTab
+          project={defaultProject}
+          supplies={{ threads: [], beads: [bead], specialty: [] }}
+        />,
+      );
+
+      expect(screen.getByText("DMC · Glass Seed")).toBeInTheDocument();
+    });
+
     it("transforms ProjectBeadWithBead to SupplyRow (productCode -> code)", () => {
       render(
         <SuppliesTab
@@ -391,6 +427,34 @@ describe("SuppliesTab", () => {
       const sortedCodes = screen.getAllByText(/Zzz|111/);
       expect(sortedCodes[0]).toHaveTextContent("111");
       expect(sortedCodes[1]).toHaveTextContent("Zzz");
+    });
+
+    it("A-Z uses the shared code order, so two spellings of one number land the same way every time", async () => {
+      const user = userEvent.setup();
+      const codeThread = (id: string, colorCode: string) =>
+        makeThread({
+          id: `pt-${id}`,
+          thread: {
+            line: createMockThreadLine(),
+            ...createMockThread({ id: `t-${id}`, colorCode, colorName: `Colour ${id}` }),
+            brand: mockBrand,
+          },
+        });
+      render(
+        <SuppliesTab
+          project={defaultProject}
+          supplies={{
+            threads: [codeThread("plain", "1"), codeThread("padded", "01")],
+            beads: [],
+            specialty: [],
+          }}
+        />,
+      );
+
+      await user.click(screen.getByRole("button", { name: "A-Z" }));
+
+      const sortedNames = screen.getAllByText(/^Colour (plain|padded)$/);
+      expect(sortedNames.map((n) => n.textContent)).toEqual(["Colour padded", "Colour plain"]);
     });
 
     it("clicking Added button returns to insertion order", async () => {

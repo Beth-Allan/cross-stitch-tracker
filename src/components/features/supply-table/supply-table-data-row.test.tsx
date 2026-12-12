@@ -39,6 +39,7 @@ function makeRow(overrides: Partial<SupplyRow> = {}): SupplyRow {
     code: "310",
     name: "Black",
     brandName: "DMC",
+    lineName: null,
     hexColor: "#000000",
     stitchCount: 1200,
     need: 3,
@@ -94,6 +95,28 @@ describe("SupplyTableDataRow", () => {
     const name = screen.getByText("Black");
     expect(name).toBeInTheDocument();
     expect(name.className).toContain("text-muted-foreground");
+  });
+
+  it("names a several-line brand's line after the brand", () => {
+    renderRow(
+      makeRow({ code: "002", name: "Gold", brandName: "Kreinik", lineName: "Fine #8 Braid" }),
+    );
+
+    expect(screen.getByText("Kreinik · Fine #8 Braid")).toBeInTheDocument();
+  });
+
+  it("names a one-line brand alone", () => {
+    renderRow(makeRow());
+
+    expect(screen.getByText("DMC")).toBeInTheDocument();
+  });
+
+  it("names a bead's line after its brand", () => {
+    renderRow(
+      makeRow({ type: "BEAD", brandName: "Mill Hill", lineName: "Glass Seed", line: null }),
+    );
+
+    expect(screen.getByText("Mill Hill · Glass Seed")).toBeInTheDocument();
   });
 
   it("renders stitches EditableNumber for THREAD type", () => {

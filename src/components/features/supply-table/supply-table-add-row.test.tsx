@@ -85,6 +85,7 @@ function makeSearchResult(overrides: Partial<SupplySearchResult> = {}): SupplySe
     code: "310",
     name: "Black",
     brandName: "DMC",
+    lineName: null,
     brandId: "brand-1",
     hexColor: "#000000",
     line: (overrides.type ?? "THREAD") === "THREAD" ? DMC_LINE : null,
@@ -181,6 +182,34 @@ describe("SupplyTableAddRow", () => {
     // Should show selected item info
     expect(screen.getByText("310")).toBeInTheDocument();
     expect(screen.getByText("Black")).toBeInTheDocument();
+  });
+
+  it("names the selected thread's line after its brand", async () => {
+    const results = [
+      makeSearchResult({
+        id: "k-vf4",
+        code: "002",
+        name: "Gold",
+        brandName: "Kreinik",
+        lineName: "Very Fine #4 Braid",
+      }),
+    ];
+    vi.mocked(adapter.searchSupplies).mockResolvedValue(results);
+    renderAddRow();
+
+    await act(async () => {
+      fireEvent.change(screen.getByPlaceholderText("Search by code or name..."), {
+        target: { value: "002" },
+      });
+    });
+    await act(async () => {
+      vi.advanceTimersByTime(150);
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("autocomplete-item-k-vf4"));
+    });
+
+    expect(screen.getByText("Kreinik · Very Fine #4 Braid")).toBeInTheDocument();
   });
 
   it("renders stitches input for THREAD type after item selection", async () => {

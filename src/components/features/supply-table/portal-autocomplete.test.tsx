@@ -21,6 +21,7 @@ function makeItem(overrides: Partial<SupplySearchResult> = {}): SupplySearchResu
     code: "310",
     name: "Black",
     brandName: "DMC",
+    lineName: null,
     brandId: "brand-dmc",
     hexColor: "#000000",
     line: { skeinLengthMm: 8000, strandStructure: "SIX_STRAND", cutLengthInches: 24 },
@@ -118,6 +119,38 @@ describe("PortalAutocomplete", () => {
     // The fact that defaultProps above does not include onSearchChange and renders is the proof
     render(<PortalAutocomplete {...defaultProps} anchorRef={anchorRef} />);
     expect(screen.getByRole("listbox")).toBeInTheDocument();
+  });
+
+  it("shows each result's line, so one code in two Kreinik lines reads as two colours", () => {
+    const braids = [
+      makeItem({
+        id: "k-vf4",
+        code: "002",
+        name: "Gold",
+        brandName: "Kreinik",
+        lineName: "Very Fine #4 Braid",
+      }),
+      makeItem({
+        id: "k-f8",
+        code: "002",
+        name: "Gold",
+        brandName: "Kreinik",
+        lineName: "Fine #8 Braid",
+      }),
+    ];
+    render(<PortalAutocomplete {...defaultProps} displayItems={braids} anchorRef={anchorRef} />);
+
+    const [first, second] = screen.getAllByRole("option");
+    expect(first).toHaveTextContent("Kreinik · Very Fine #4 Braid");
+    expect(second).toHaveTextContent("Kreinik · Fine #8 Braid");
+  });
+
+  it("shows a one-line brand's result with the brand alone", () => {
+    render(
+      <PortalAutocomplete {...defaultProps} displayItems={[makeItem()]} anchorRef={anchorRef} />,
+    );
+
+    expect(screen.getByText("DMC")).toBeInTheDocument();
   });
 
   it("already-added items render with 'Added' label and disabled appearance", () => {
