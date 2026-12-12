@@ -182,10 +182,12 @@ leave them behind.
 
 **Supplies + shopping** — redesign #4, DS-5 → D-5:
 
-- **The discontinued mark (C-1m, D-51) was never designed.** It is an outline badge reading
-  "Discontinued" and a muted note under the colour's name, chosen by Beth from a text mock, and it
-  sits beside C-1's empty swatch and the thread's line in the label. DS-5 should settle how the
-  three read together on a row.
+- **The discontinued mark (C-1m and C-1n, D-51) was never designed.** It is an outline badge reading
+  "Discontinued" beside the colour's name and a muted note under it
+  (`supplies/discontinued-mark.tsx`, built 2026-12-12), chosen by Beth from a text mock; the
+  Supplies grid card has room for the word alone. On the thread form it is a tick box with a note
+  box that opens while ticked. It sits beside C-1's empty swatch and the thread's line in the label.
+  DS-5 should settle how the three read together on a row.
 
 - **The shopping list reads every junction row.** `getShoppingCartData` loads every
   thread/bead/specialty row of every unfinished project with its supply and brand joined — the

@@ -1116,7 +1116,7 @@ the null states with zero new colour rows; C-1b ships the Kreinik fixture.
 fields, `Thread.discontinued` and a free-text `Thread.substituteNote`, shown together wherever a
 thread is named. Threads only: no source says any bead is discontinued, and Mill Hill's marks are
 care marks. **C-1** adds the fields, plus Kreinik's "Size not listed" line, and marks the DMC colours
-that already exist. **C-1m** builds the mark's screens and Beth's tick box. **C-1b** loads Kreinik's
+that already exist. **C-1m** builds the mark's screens and Beth's tick box, with **C-1n** (split from it) carrying the mark to the project tab, the pickers and the shopping list. **C-1b** loads Kreinik's
 discontinued colours, and **C-1d** loads DMC's sixteen. Marks on existing rows come from C-1's
 migration because the loader only inserts, and it stays that way: a loader that updated marks would
 re-mark, on every deploy, a colour Beth had unticked.
@@ -1178,7 +1178,7 @@ about 3 lost from each (THR-016) — which contradicts the 255, so F-19 follows 
 (D-44)._
 
 **Order (D-42 ②, D-43, D-44, D-51):** `/stitch-fact` → F-16a → `/review F-16a` → F-19 → `/review F-19`
-→ R-3 → `/plan-feature discontinued colours` → **C-1** → `/review C-1` → **C-1a** (D-53) → **C-1e** → **C-1m** → **C-1b** →
+→ R-3 → `/plan-feature discontinued colours` → **C-1** → `/review C-1` → **C-1a** (D-53) → **C-1e** → **C-1m** → **C-1n** → **C-1b** →
 **C-1d** → `/plan-feature DMC's other threads` → **C-2** → **C-3** → F-16b. Kreinik colours are usable after C-1b merges. **P9b**
 (`/supplies` and the pickers load the whole catalogue — `getThreads()` unbounded, sorted and
 filtered in the browser) is not moved by this plan; each catalogue item checks the preview's load
@@ -1390,7 +1390,7 @@ line "Very Fine #4 Braid" under brand "Kreinik"` — and the build goes on; the 
   so "show the line when its name is not blank" needs no count of a brand's lines. Check it against
   what F-16b's form will allow before relying on it. ③ **A draft saved before this deploy has no
   line name** (`use-draft-persistence.ts` checks each saved row's shape): a restored row must still
-  load, the same care as C-1m trap ④. ④ **C-1m touches these same surfaces** (its trap ⑥) and
+  load, the same care as C-1n trap ③ (C-1m trap ④ when this was written). ④ **C-1m touches these same surfaces** (its trap ⑥) and
   carries two more fields down the same path; build this first. ⑤ **Nothing shows on the preview
   unless a several-line thread exists there:** Kreinik's lines exist (F-16a) but its colours arrive
   with C-1b, so the preview note asks Beth for DMC unchanged, and for the line itself only if a
@@ -1408,10 +1408,14 @@ line "Very Fine #4 Braid" under brand "Kreinik"` — and the build goes on; the 
   Beth has seen the preview (DMC's supplies pages, a project's supplies and the shopping list
   unchanged); gate green; merges on her word.
 
-### C-1m The discontinued mark — **ungated (screens, one form, one schema); UI-touching; preview before merge**
+### C-1m The discontinued mark on the Supplies page — **ungated (one screen, one form, one schema); UI-touching; preview before merge** (the project tab, the pickers and the shopping list split off as C-1n at the size check, 2026-12-12)
 
-- **Objective:** a discontinued thread says so wherever Beth meets it, with what to use instead, and
-  she can mark or unmark any thread herself (D-43 ④, D-51 ①). Threads only.
+- **Objective:** a discontinued thread says so on the Supplies page, with what to use instead, and
+  Beth can mark or unmark any thread herself (D-43 ④, D-51 ①). Threads only.
+- **Why it was split:** as briefed, the mark reached the same ~50 files C-1e did, plus a form and its
+  save, more than one clean session (protocol §2's size check). Nothing was dropped and neither piece
+  is gated: this piece holds the form, the save and the Supplies page, and **C-1n** carries the two
+  fields down to the project tab, the pickers and the shopping list.
 - **Cited specs:** D-43 ④, D-45, D-51 · C-1's two columns · `.claude/rules/ui-design-reference.md`:
   **no canon**, and DesignOS `supply-tracking-and-shopping` (`SupplyCatalog`, `ProjectSuppliesTab`)
   and `dashboards-and-views` (`ShoppingCart`) show these surfaces with no such mark. So this is a
@@ -1422,45 +1426,68 @@ line "Very Fine #4 Braid" under brand "Kreinik"` — and the build goes on; the 
   - **One component,** `src/components/features/supplies/discontinued-mark.tsx`, a Server Component:
     the word "Discontinued" in an outline `Badge`, and under the colour's name `substituteNote`
     in `text-muted-foreground`, exactly as stored. The word carries the meaning, never colour alone.
-  - **Word and note:** Supplies' list view (`supply-table-view.tsx`), a project's Supplies tab
-    (`supply-table/supply-table-data-row.tsx`), the pickers (`portal-autocomplete.tsx`, which serves
-    the project tab and the chart form, and `supply-table-add-row.tsx`) and the shopping list
-    (`project-accordion.tsx`, `supply-overview.tsx`, `shopping-list-tab.tsx`). **Word only:** the
-    small cards in `supply-grid-view.tsx`. **Not** the stats page, which is gated (the same call as
-    C-1's line label).
+  - **Word and note:** Supplies' list view (`supply-table-view.tsx`). **Word only:** the small cards
+    in `supply-grid-view.tsx`. **Not** the stats page, which is gated (the same call as C-1's line
+    label).
   - **The form:** a "Discontinued" tick box and a substitute note box on the thread form in
     `supply-form-modal.tsx`. Beads and specialty items get neither.
+  - **The data path:** `supply-catalog.tsx` (`getGridItems`, `getTableItems`, and `handleEdit`, whose
+    `initialData` decides what the form saves). `threadSchema` gains `discontinued` and
+    `substituteNote` (`optionalText`, 300 characters, which Kreinik's longest note fits), and
+    `createThread` and `updateThread` write them.
+- **Traps:** ② A note shows only beside the mark, so unticking hides it without deleting it, and
+  ticking again brings it back. ③ **Long notes wrap.** Kreinik's note for 4006 runs to about 130
+  characters and must wrap inside the row at phone width, never widen a table. Check on the preview
+  with a throwaway note. ⑤ `updateThread` revalidates `/charts` and `/shopping` only when a need
+  changed, and a tick changes no need, so those pages could keep showing the old mark. Revalidate
+  both when the mark or the note changes. Its `revalidateTag('stats')` test stands, and this adds no
+  new mutation.
+- **Found while building (2026-12-12):** ① **Left out, the two fields keep what is saved.** The brief
+  named `optionalText`, whose default is null, so a caller that sends neither (the chart form's quick
+  add calls `createThread`) would wipe a note on an update. The schema uses
+  `optionalTextKeptWhenLeftOut`, `optionalText`'s rule with `undefined` kept (beside
+  `optionalChoiceKeptWhenLeftOut` in `fields.ts`), and `discontinued` is `z.boolean().optional()`; a
+  new thread takes the column's default, unmarked. ② The form's `ThreadInitialData` requires both
+  fields, so an edit always sends the saved mark back. ③ The note box shows only while the box is
+  ticked, and its text is kept while unticked (trap ②).
+- **Done-when:** test-first: the word and the note show in the list view and the word alone on the
+  grid card; a thread with no mark looks exactly as it does today; the form ticks and unticks the
+  mark and saves the note; an edit that leaves the mark alone keeps it; ticking a no-colour thread
+  leaves it no-colour; a bead and a specialty item are unchanged; a tick or a changed note refreshes
+  `/charts` and `/shopping`; the mark and the note are logged as a DS-5 input in `backlog.md`, beside
+  C-1's swatch state; **Beth saw 3887 marked with "Usual swap: 3837 or 208" on the Supplies page, and
+  ticked and unticked a colour** on the preview; gate green; merges on her word.
+
+### C-1n The discontinued mark on a project, in the pickers and on the shopping list — **ungated (screens); UI-touching; preview before merge** (split from C-1m at its size check, 2026-12-12)
+
+- **Objective:** the mark C-1m built shows wherever else Beth meets a thread: a project's Supplies
+  tab, the pickers and the shopping list (D-43 ④, D-51 ①). Threads only.
+- **Cited specs:** as C-1m, plus C-1m's `DiscontinuedMark` and form as merged.
+- **Scope, exactly as C-1m's brief wrote it:**
+  - **Word and note:** a project's Supplies tab (`supply-table/supply-table-data-row.tsx`), the
+    pickers (`portal-autocomplete.tsx`, which serves the project tab and the chart form, and
+    `supply-table-add-row.tsx`) and the shopping list (`project-accordion.tsx`, `supply-overview.tsx`,
+    `shopping-list-tab.tsx`). All are client components, so `DiscontinuedMark` (a `Badge`, which
+    uses Base UI's `useRender`) renders in them as it does on the Supplies page.
   - **The data path:** none of those screens reads a thread directly, so the two fields are carried
-    by hand through `supply-catalog.tsx` (`getGridItems`, `getTableItems`, and `handleEdit`, whose
-    `initialData` decides what the form saves); `SupplyRow` and `SupplySearchResult` in
-    `supply-table/types.ts` and everything that fills them (`project-detail/supplies-tab.tsx`,
-    `chart-merged-form.tsx`, both the search and the add in `server-action-adapter.ts`,
-    `local-state-adapter.ts`, `creation-flow-adapter.ts`; both pickers' searches build their results
-    in `supply-table/search-results.ts` since C-1e); and `getShoppingCartData` with its types.
-    `threadSchema` gains `discontinued` and `substituteNote` (`optionalText`, 300 characters, which
-    Kreinik's longest note fits), and `createThread` and `updateThread` write them.
+    by hand through `SupplyRow` and `SupplySearchResult` in `supply-table/types.ts` and everything
+    that fills them (`project-detail/supplies-tab.tsx`, `chart-merged-form.tsx`, both the search and
+    the add in `server-action-adapter.ts`, `local-state-adapter.ts`, `creation-flow-adapter.ts`; both
+    pickers' searches build their results in `supply-table/search-results.ts` since C-1e); and
+    `getShoppingCartData` with its types. C-1e's diff (PR #223) walked `lineName` down this same path.
 - **Traps:** ① **The mark changes nothing else.** A discontinued thread still counts in Need, in
-  kitting and on the shopping list; it is a warning, not a removal. ② A note shows only beside the
-  mark, so unticking hides it without deleting it, and ticking again brings it back. ③ **Long notes
-  wrap.** Kreinik's note for 4006 runs to about 130 characters and must wrap inside the row at phone
-  width, never widen a table. `supply-table-data-row.tsx` truncates the name, so the note needs its
-  own markup. Check on the preview with a throwaway note. ④ The picker and the
-  project tab read the mark from the thread they hold; a chart draft saved in the browser before
-  this deploy carries no mark, so check how a restored row gets its thread's fields. ⑤ `updateThread`
-  revalidates `/charts` and `/shopping` only when a need changed, and a tick changes no need, so those
-  pages could keep showing the old mark. Revalidate both when the mark or the note changes. Its
-  `revalidateTag('stats')` test stands, and this adds no new mutation.
-  ⑥ **C-1's seam:** the line in the label was split out, to C-1a and then to **C-1e**, and it
-  touches these same surfaces. Build C-1e first.
-- **Done-when:** test-first: the word and the note show on each surface listed and the word alone on
-  the grid card; a thread with no mark looks exactly as it does today; the form ticks and unticks
-  the mark and saves the note; an edit that leaves the mark alone keeps it; ticking a no-colour
-  thread leaves it no-colour; a colour picked in either picker carries its mark into the new row;
-  a tick shows on the project tab and the shopping list; a bead and a specialty item are unchanged; Need, kitting and the
-  shopping list treat a marked thread as they did before; the mark and the note are logged as a
-  DS-5 input in `backlog.md`, beside C-1's swatch state; **Beth saw 3887 marked with "Usual swap: 3837 or 208"
-  on one of its two projects and on the shopping list, and ticked and unticked a colour** on the
-  preview; gate green; merges on her word.
+  kitting and on the shopping list; it is a warning, not a removal. ② **Long notes wrap.**
+  `supply-table-data-row.tsx` truncates the name, so the note needs its own markup; check at phone
+  width on the preview with a throwaway note (C-1m trap ③). ③ The picker and the project tab read the
+  mark from the thread they hold; a chart draft saved in the browser before this deploy carries no
+  mark (`use-draft-persistence.ts` checks each saved row's shape, as C-1e's trap ③ found for the line
+  name), so a restored row must still load, unmarked until the thread is read again.
+- **Done-when:** test-first: the word and the note show on each surface listed; a thread with no mark
+  looks exactly as it does today; a colour picked in either picker carries its mark into the new row;
+  a tick shows on the project tab and the shopping list; a draft saved without the mark still
+  restores; a bead and a specialty item are unchanged; Need, kitting and the shopping list treat a
+  marked thread as they did before; **Beth saw 3887 marked with "Usual swap: 3837 or 208" on one of
+  its two projects and on the shopping list** on the preview; gate green; merges on her word.
 
 ### C-1c Corrections come from the list — **gated (`prisma/catalogues/`); UI-touching; preview, then `/review C-1c`; runs before C-1b (D-85)**
 
@@ -1523,7 +1550,7 @@ line "Very Fine #4 Braid" under brand "Kreinik"` — and the build goes on; the 
 - **Cited specs:** D-42 ①–③ · D-43 · D-51 · the sources table (Kreinik) and the paragraph below it
   · THR-012 (the line names, those exact strings), THR-014 (one number, one colour across sizes),
   THR-015 (a finish letter is part of the code) · F-16a (the lines exist) · C-1's loader, README and
-  "Size not listed" line · C-1m (the mark).
+  "Size not listed" line · C-1m and C-1n (the mark).
 - **Scope:** `prisma/fixtures/kreinik-threads.json`, built by a committed script from the official
   chart: **for "Blending Filament", "Very Fine #4 Braid" and "Fine #8 Braid", every colour whose
   row in the page-2 matrix has a star in that size's column** (BF, #4, #8) — from the main matrix
@@ -1609,7 +1636,7 @@ line "Very Fine #4 Braid" under brand "Kreinik"` — and the build goes on; the 
   each with its usual swap, so a chart that calls for one is a search-and-select (D-43 ④, D-45,
   D-51 ④).
 - **Cited specs:** D-42 ③ · D-43 · D-45 · D-51 · the sources table (DMC) · C-1's loader and README ·
-  C-1m (the mark).
+  C-1m and C-1n (the mark).
 - **Scope:** sixteen rows added to `prisma/fixtures/dmc-threads.json`, each with `hexColor: null` and
   `colorFamily: null` written out (D-42 ③; the fixture test's `toHaveProperty` needs the keys present)
   and `discontinued: true`. Where the two replacement lists differ, the note gives the newer first
