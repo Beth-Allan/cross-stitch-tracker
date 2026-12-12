@@ -41,6 +41,24 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-11 · D-99 · the specialty hint shows no example, and its test is renamed — ruled during C-1a
+
+**What needed a ruling.** C-1a removes the specialty create dialog's "e.g. Kreinik Braid" example,
+stale since Kreinik became a thread (D-40). Its code box beside it read "e.g. 002HL (optional)", a
+Kreinik code and stale the same way. No source says what Beth does record as a specialty item, so a
+replacement example would have been invented. The test "SPECIALTY name placeholder is 'e.g. Kreinik
+Braid'" (`src/components/features/supply-table/inline-create-dialog.test.tsx`) quotes the old words
+in its title, and the test-removal check reads a rename as a removal (D-71).
+
+**Surfaced to Beth** as one question: no example, the code box reading "Optional", and the test
+renamed (recommended) · her own example, typed by her, and the test renamed.
+
+**Her ruling: "No example, rename check (Recommended)".**
+
+**What it changed.** The Product Name box has no placeholder and the Product Code box reads
+"Optional". The test becomes "SPECIALTY name box shows no example, and its code box says
+'Optional'"; the trailer commit on C-1a's PR quotes her words.
+
 ### 2026-12-10 · D-98 · auto-merge, and a gated merge that names its reviewed commit — ruled during W-10b
 
 **What needed a ruling.** W-10b's layer-1 review (`/code-review high`) found that D-97 ②'s record

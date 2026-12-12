@@ -170,9 +170,10 @@ describe("InlineCreateDialog", () => {
       expect(screen.getByPlaceholderText("e.g. 02013 (optional)")).toBeInTheDocument();
     });
 
-    it("SPECIALTY name placeholder is 'e.g. Kreinik Braid'", () => {
+    it("SPECIALTY name box shows no example, and its code box says 'Optional'", () => {
       render(<InlineCreateDialog {...defaultProps} supplyType="SPECIALTY" />);
-      expect(screen.getByPlaceholderText("e.g. Kreinik Braid")).toBeInTheDocument();
+      expect(screen.getByLabelText("Product Name")).not.toHaveAttribute("placeholder");
+      expect(screen.getByLabelText("Product Code")).toHaveAttribute("placeholder", "Optional");
     });
 
     it("description still uses contextual type label", () => {

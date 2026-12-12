@@ -20,7 +20,7 @@ const LABEL_MAP: Record<
   {
     title: string;
     nameLabel: string;
-    namePlaceholder: string;
+    namePlaceholder?: string;
     codeLabel: string;
     codePlaceholder: string;
   }
@@ -42,9 +42,8 @@ const LABEL_MAP: Record<
   SPECIALTY: {
     title: "Create Specialty Item",
     nameLabel: "Product Name",
-    namePlaceholder: "e.g. Kreinik Braid",
     codeLabel: "Product Code",
-    codePlaceholder: "e.g. 002HL (optional)",
+    codePlaceholder: "Optional",
   },
 };
 

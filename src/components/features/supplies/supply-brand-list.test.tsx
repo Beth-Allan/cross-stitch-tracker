@@ -119,4 +119,14 @@ describe("SupplyBrandList", () => {
     render(<SupplyBrandList brands={[]} />);
     expect(screen.getByText("No supply brands yet")).toBeInTheDocument();
   });
+
+  it("empty state names no brand as one still to add", () => {
+    render(<SupplyBrandList brands={[]} />);
+    expect(
+      screen.getByText(
+        "Brands you add here can be chosen when you add a thread, bead or specialty item.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Kreinik|Mill Hill|seeding/)).not.toBeInTheDocument();
+  });
 });
