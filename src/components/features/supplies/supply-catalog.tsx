@@ -15,6 +15,7 @@ import { deleteThread, deleteBead, deleteSpecialtyItem } from "@/lib/actions/sup
 import { COLOR_FAMILIES, COLOR_FAMILY_LABELS, UNCLASSIFIED_LABEL } from "@/types/supply";
 import { optionFrom } from "@/lib/utils/select-option";
 import type { ThreadWithBrand, BeadWithBrand, SpecialtyItemWithBrand } from "@/types/supply";
+import { brandWithLine, lineNameOf } from "@/lib/utils/supply-label";
 import type { SupplyBrand, ColorFamily } from "@/generated/prisma/client";
 
 /* ─── Types ─────────────────────────────────────────────────────────────────── */
@@ -92,7 +93,8 @@ const THREAD_COLUMNS = [
     key: "brand",
     label: "BRAND",
     sortable: true,
-    accessor: (item: { brand: { name: string } }) => item.brand.name,
+    accessor: (item: { brand: { name: string }; lineName?: string | null }) =>
+      brandWithLine(item.brand.name, item.lineName),
   },
   {
     key: "family",
@@ -128,7 +130,8 @@ const BEAD_COLUMNS = [
     key: "brand",
     label: "BRAND",
     sortable: true,
-    accessor: (item: { brand: { name: string } }) => item.brand.name,
+    accessor: (item: { brand: { name: string }; lineName?: string | null }) =>
+      brandWithLine(item.brand.name, item.lineName),
   },
   {
     key: "family",
@@ -306,6 +309,7 @@ export function SupplyCatalog({
           colorName: t.colorName,
           hexColor: t.hexColor,
           brand: t.brand,
+          lineName: lineNameOf(t.line.name),
         }));
       case "beads":
         return filteredBeads.map((b) => ({
@@ -314,6 +318,7 @@ export function SupplyCatalog({
           colorName: b.colorName,
           hexColor: b.hexColor,
           brand: b.brand,
+          lineName: lineNameOf(b.line),
         }));
       case "specialty":
         return filteredSpecialty.map((s) => ({
@@ -336,6 +341,7 @@ export function SupplyCatalog({
           hexColor: t.hexColor,
           colorFamily: t.colorFamily,
           brand: t.brand,
+          lineName: lineNameOf(t.line.name),
         }));
       case "beads":
         return filteredBeads.map((b) => ({
@@ -345,6 +351,7 @@ export function SupplyCatalog({
           hexColor: b.hexColor,
           colorFamily: b.colorFamily,
           brand: b.brand,
+          lineName: lineNameOf(b.line),
         }));
       case "specialty":
         return filteredSpecialty.map((s) => ({
@@ -383,6 +390,7 @@ export function SupplyCatalog({
           colorName: thread.colorName,
           hexColor: thread.hexColor,
           colorFamily: thread.colorFamily,
+          lineName: lineNameOf(thread.line.name),
         };
       }
     } else if (supplyType === "bead") {
@@ -395,6 +403,7 @@ export function SupplyCatalog({
           colorName: bead.colorName,
           hexColor: bead.hexColor,
           colorFamily: bead.colorFamily,
+          lineName: lineNameOf(bead.line),
         };
       }
     } else {
@@ -420,10 +429,12 @@ export function SupplyCatalog({
 
     if (supplyType === "thread") {
       const thread = threads.find((t) => t.id === id);
-      label = thread ? `${thread.brand.name} ${thread.colorCode}` : id;
+      label = thread
+        ? `${brandWithLine(thread.brand.name, thread.line.name)} ${thread.colorCode}`
+        : id;
     } else if (supplyType === "bead") {
       const bead = beads.find((b) => b.id === id);
-      label = bead ? `${bead.brand.name} ${bead.productCode}` : id;
+      label = bead ? `${brandWithLine(bead.brand.name, bead.line)} ${bead.productCode}` : id;
     } else {
       const item = specialtyItems.find((s) => s.id === id);
       label = item ? `${item.brand.name} ${item.productCode}` : id;

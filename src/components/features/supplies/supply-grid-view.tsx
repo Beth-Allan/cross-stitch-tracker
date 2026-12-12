@@ -1,6 +1,7 @@
 "use client";
 
 import { Pencil, Trash2 } from "lucide-react";
+import { brandWithLine } from "@/lib/utils/supply-label";
 import { ColorSwatch } from "./color-swatch";
 
 /* ─── Types ─────────────────────────────────────────────────────────────────── */
@@ -12,6 +13,8 @@ interface GridItem {
   colorName: string;
   hexColor: string | null;
   brand: { name: string };
+  /** The line's name when the brand has several, shown after the brand; null or absent shows none. */
+  lineName?: string | null;
 }
 
 interface SupplyGridViewProps {
@@ -39,7 +42,9 @@ export function SupplyGridView({ items, onEdit, onDelete }: SupplyGridViewProps)
               <ColorSwatch hexColor={item.hexColor} size="lg" />
               <span className="text-foreground text-sm font-medium">{code}</span>
               <span className="text-muted-foreground line-clamp-1 text-xs">{item.colorName}</span>
-              <span className="text-muted-foreground/70 text-xs">{item.brand.name}</span>
+              <span className="text-muted-foreground/70 text-xs">
+                {brandWithLine(item.brand.name, item.lineName)}
+              </span>
             </button>
             <span
               aria-hidden="true"
