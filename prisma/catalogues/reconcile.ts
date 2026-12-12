@@ -43,7 +43,8 @@ export interface CataloguePlan<W extends WantedRow> {
 
 /**
  * Matches each wanted colour to at most one existing row: by its own code first, then by a former
- * code. A colour two rows match is left alone, and so are both rows, for a person to sort out.
+ * code. Among near-duplicates, the one row holding the list's exact code wins; otherwise a colour
+ * two rows match is left alone, and so are both rows, for a person to sort out.
  * The fixture schema guarantees no two wanted codes or former codes in one line share a key, so no
  * row is claimed twice.
  */
@@ -62,6 +63,8 @@ export function planCatalogue<W extends WantedRow>(
 
   for (const colour of wanted) {
     let candidates = byKey.get(matchKey(colour.code)) ?? [];
+    const exact = candidates.filter((row) => row.code === colour.code);
+    if (candidates.length > 1 && exact.length === 1) candidates = exact;
     if (candidates.length === 0) {
       candidates = (colour.formerCodes ?? []).flatMap((code) => byKey.get(matchKey(code)) ?? []);
     }

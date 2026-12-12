@@ -96,6 +96,8 @@ beforeEach(() => {
   }));
   db.thread.findMany.mockResolvedValue([]);
   db.bead.findMany.mockResolvedValue([]);
+  db.thread.updateMany.mockResolvedValue({ count: 0 });
+  db.bead.updateMany.mockResolvedValue({ count: 0 });
   brandsInDatabase(dmc, kreinik, millHill);
 });
 
@@ -381,7 +383,7 @@ describe("loadCatalogues", () => {
 
       expect(db.$transaction).toHaveBeenCalledTimes(1);
       expect(logged).toContain(
-        '[catalogue] DMC: skipped — line "" is already loaded by another fixture; one file per line',
+        '[catalogue] DMC: skipped — line "" is claimed by an earlier fixture in this run; one file per line',
       );
     });
 
@@ -396,7 +398,51 @@ describe("loadCatalogues", () => {
 
       expect(db.$transaction).toHaveBeenCalledTimes(1);
       expect(logged).toContain(
-        "[catalogue] Mill Hill: skipped — its beads are already loaded by another fixture; one file per brand",
+        "[catalogue] Mill Hill: skipped — its beads are claimed by an earlier fixture in this run; one file per brand",
+      );
+    });
+
+    it("unmarks marked threads in every line no fixture covers, such as one moved to another brand", async () => {
+      db.thread.updateMany.mockResolvedValue({ count: 1 });
+
+      await run(dmcFile());
+
+      expect(db.thread.updateMany).toHaveBeenCalledWith({
+        where: { fromCatalogue: true, lineId: { notIn: ["line-dmc"] } },
+        data: { fromCatalogue: false },
+      });
+      expect(logged).toContain("[catalogue] 1 thread outside every list unmarked");
+    });
+
+    it("unmarks marked beads of every brand no bead fixture covers", async () => {
+      db.bead.updateMany.mockResolvedValue({ count: 2 });
+
+      await run(dmcFile());
+
+      expect(db.bead.updateMany).toHaveBeenCalledWith({
+        where: { fromCatalogue: true, brandId: { notIn: [] } },
+        data: { fromCatalogue: false },
+      });
+      expect(logged).toContain("[catalogue] 2 beads outside every list unmarked");
+    });
+
+    it("keeps the marks of a fixture whose write failed, since its lines are still covered", async () => {
+      db.$transaction.mockRejectedValueOnce(new Error("timeout"));
+
+      await run(dmcFile());
+
+      expect(db.thread.updateMany).toHaveBeenCalledWith({
+        where: { fromCatalogue: true, lineId: { notIn: ["line-dmc"] } },
+        data: { fromCatalogue: false },
+      });
+    });
+
+    it("logs and carries on, never throwing, when the unmarking outside every list fails", async () => {
+      db.thread.updateMany.mockRejectedValue(new Error("socket closed"));
+
+      await expect(run(dmcFile())).resolves.toBeUndefined();
+      expect(logged).toContain(
+        "[catalogue] could not unmark rows outside every list: socket closed",
       );
     });
 

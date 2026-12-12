@@ -129,7 +129,7 @@ Briefs live in `docs/process/build-plan.md`. Finished lines leave after 30 days 
   - **C-1e** the line in the label (split from C-1a) · built · 2026-12-11 · Opus 5.5 · PR #223
   - **C-1m** the discontinued mark on the Supplies page (C-1n split off) · built · 2026-12-12 · Opus 5.5 · PR #225
   - **C-1n** the discontinued mark on a project, the pickers and the shopping list (split from C-1m) · built · 2026-12-12 · Opus 5.5 · PR #230
-  - **C-1c** corrections come from the list: the mark and the loader (C-1f split off; D-85, D-101) · built, awaiting review · 2026-12-12 · Opus 5.5 · PR #TBD
+  - **C-1c** corrections come from the list: the mark and the loader (C-1f split off; D-85, D-101) · built, awaiting review · 2026-12-12 · Opus 5.5 · PR #231
   - **C-1f** the list's colours on screen (split from C-1c) · queued
   - **C-1b** the Kreinik catalogue · queued
   - **C-1d** DMC's discontinued colours · queued

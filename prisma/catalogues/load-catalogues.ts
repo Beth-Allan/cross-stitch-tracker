@@ -30,7 +30,13 @@ import type { PrismaClient } from "../../src/generated/prisma/client";
 import { catalogueFixtureSchema, type CatalogueFixture } from "./fixture-schema";
 import { planCatalogue, type ExistingRow, type WantedRow } from "./reconcile";
 
-export type CatalogueDb = Pick<PrismaClient, "supplyBrand" | "$transaction">;
+export type CatalogueDb = Pick<PrismaClient, "supplyBrand" | "thread" | "bead" | "$transaction">;
+
+/** The thread lines and bead brands fixtures in this run resolved, whether or not their write ran. */
+interface Claimed {
+  lines: Set<string>;
+  beadBrands: Set<string>;
+}
 
 export interface CatalogueFile {
   name: string;
@@ -205,16 +211,16 @@ async function reconcileScope<Row, W extends object>(scope: Scope<Row, W>): Prom
 async function writeFixture(
   db: CatalogueDb,
   fixture: CatalogueFixture,
-  claimed: Set<string>,
+  claimed: Claimed,
 ): Promise<Tally[]> {
   const brand = await resolveBrand(db, fixture);
   const options = { timeout: TRANSACTION_TIMEOUT_MS };
 
   if (fixture.supplyType === "BEAD") {
-    if (claimed.has(brand.id)) {
-      throw new Skip("its beads are already loaded by another fixture; one file per brand");
+    if (claimed.beadBrands.has(brand.id)) {
+      throw new Skip("its beads are claimed by an earlier fixture in this run; one file per brand");
     }
-    claimed.add(brand.id);
+    claimed.beadBrands.add(brand.id);
     return db.$transaction(async (tx) => {
       const tally = await reconcileScope({
         label: fixture.brand,
@@ -245,11 +251,13 @@ async function writeFixture(
     if (!found) throw new Skip(`no line "${line.line}" under brand "${brand.name}"`);
     return { name: line.line, id: found.id, threads: line.threads };
   });
-  const taken = lines.find((line) => claimed.has(line.id));
+  const taken = lines.find((line) => claimed.lines.has(line.id));
   if (taken) {
-    throw new Skip(`line "${taken.name}" is already loaded by another fixture; one file per line`);
+    throw new Skip(
+      `line "${taken.name}" is claimed by an earlier fixture in this run; one file per line`,
+    );
   }
-  for (const line of lines) claimed.add(line.id);
+  for (const line of lines) claimed.lines.add(line.id);
 
   return db.$transaction(async (tx) => {
     const tallies: Tally[] = [];
@@ -290,6 +298,33 @@ function counts({ label, added, moved, marked, unmarked, total }: Tally): string
   return `[catalogue] ${label}: ${parts.join(", ")}`;
 }
 
+/**
+ * Takes the mark off every row in a thread line or bead brand that no fixture in this run covers,
+ * such as a colour moved to another brand in the app, or a line whose fixture was removed or no
+ * longer resolves after a rename. A covered line whose write failed keeps its marks. Never throws.
+ */
+async function unmarkOutsideEveryList(db: CatalogueDb, claimed: Claimed, log: Log) {
+  try {
+    const threads = await db.thread.updateMany({
+      where: { fromCatalogue: true, lineId: { notIn: [...claimed.lines] } },
+      data: { fromCatalogue: false },
+    });
+    const beads = await db.bead.updateMany({
+      where: { fromCatalogue: true, brandId: { notIn: [...claimed.beadBrands] } },
+      data: { fromCatalogue: false },
+    });
+    const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+    if (threads.count > 0) {
+      log(`[catalogue] ${plural(threads.count, "thread")} outside every list unmarked`);
+    }
+    if (beads.count > 0) {
+      log(`[catalogue] ${plural(beads.count, "bead")} outside every list unmarked`);
+    }
+  } catch (error) {
+    log(`[catalogue] could not unmark rows outside every list: ${reason(error)}`);
+  }
+}
+
 /** Applies already-read fixture files. Never throws: every failure is a logged skip. */
 export async function loadCatalogues(
   db: CatalogueDb,
@@ -299,7 +334,7 @@ export async function loadCatalogues(
   const fixtures = files
     .map((file) => parse(file, log))
     .filter((fixture): fixture is CatalogueFixture => fixture !== null);
-  const claimed = new Set<string>();
+  const claimed: Claimed = { lines: new Set(), beadBrands: new Set() };
 
   for (const fixture of fixtures) {
     let tallies: Tally[];
@@ -333,6 +368,7 @@ export async function loadCatalogues(
       }),
     );
   }
+  await unmarkOutsideEveryList(db, claimed, log);
 }
 
 /** Reads every `.json` file in `folder`, in name order, and loads them. Never throws. */

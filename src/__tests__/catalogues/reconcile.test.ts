@@ -114,6 +114,14 @@ describe("planCatalogue", () => {
     expect(plan.unmark).toEqual(["t868"]);
   });
 
+  it("matches the row holding the list's exact code when a near-duplicate sits beside it", () => {
+    const plan = planCatalogue([row("list", "Ecru"), row("mine", "ecru")], [{ code: "Ecru" }]);
+
+    expect(plan.ambiguous).toEqual([]);
+    expect(plan.mark).toEqual(["list"]);
+    expect(plan.moves).toEqual([]);
+  });
+
   it("never unmarks a row it left alone as ambiguous", () => {
     const plan = planCatalogue([row("a", "b5200", true), row("b", "B 5200")], [{ code: "B5200" }]);
 

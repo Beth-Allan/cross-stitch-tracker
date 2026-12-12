@@ -69,7 +69,11 @@ error. So is a code that appears twice in one line, or a line named twice.
   under the wrong brand or line is moved by a migration too, alongside the fixture change.
 
 - **A colour the list no longer names loses its mark** and can be edited in the app like one Beth
-  entered herself. The loader never deletes a row.
+  entered herself. So does every marked row in a line or bead brand no fixture covers on that run:
+  a colour moved to another brand in the app, or a line whose fixture was removed or skipped (a
+  renamed brand or line, below). A covered line whose write failed keeps its marks. The log says
+  `[catalogue] <n> threads outside every list unmarked` (or beads). The loader never deletes a
+  row.
 - **A catalogue colour deleted in the app comes back at the next deploy**, because to the loader it
   is a missing row (Beth's ruling D-54, 2026-12-04). To remove one for good, take it out of its
   fixture in a data PR, with a migration deleting the row if no project line uses it (as
@@ -79,12 +83,13 @@ error. So is a code that appears twice in one line, or a line named twice.
 - **A colour two rows match is left alone.** If a line holds two rows the match cannot tell apart
   (`b5200` and `B 5200`, say), neither is changed or marked, nothing is added, and the log says
   `[catalogue] <maker>: "<code>" left alone — 2 rows match it (<codes>)`, for a person to sort out
-  (the maker and the line, for a fixture with several lines).
+  (the maker and the line, for a fixture with several lines). If one row holds the list's exact
+  code and the other is a near-duplicate (`Ecru` and `ecru`), the exact one is matched and the
+  other left as it is.
 - **One file per line, and per bead brand.** Each run unmarks what a file does not name, so two
   files over one thread line, or one bead brand, would undo each other's marks. The second file
-  in name order is skipped, with the log line `line "<name>" is already loaded by another
-fixture` (or `its beads are already loaded`). Split a maker across files by line, never within
-  one.
+  in name order is skipped, with the log line `line "<name>" is claimed by an earlier fixture in
+this run` (or `its beads are claimed`). Split a maker across files by line, never within one.
 - **It never creates a brand or a line.** Those are made by migrations, `prisma/seed.ts`, or Beth
   in the app.
 - **It never fails a build.** A fixture it cannot place is **skipped**, with one log line giving
@@ -96,7 +101,7 @@ fixture` (or `its beads are already loaded`). Split a maker across files by line
   - the only brands with that name are of another supply type;
   - more than one brand of the fixture's type has that name;
   - a line the fixture names does not exist under the brand (line names are compared exactly);
-  - another file earlier in name order already loads one of its lines, or its bead brand;
+  - a file earlier in name order already claims one of its lines, or its bead brand;
   - the database lookup or the write itself failed.
 
   At deploy the whole load also has a time limit, three minutes (`CATALOGUE_TIME_LIMIT_MS`): a
@@ -115,7 +120,8 @@ fixture` (or `its beads are already loaded`). Split a maker across files by line
   the preview before anything merges.
 - **Renaming a brand or line stops its fixture from loading.** The loader finds brands and lines by
   name, so after a rename in the app it skips that fixture, with a log line, until the fixture is
-  renamed to match in a data PR. Rows already loaded are unaffected. If this ever becomes a
+  renamed to match in a data PR. Rows already loaded stay, but lose the mark until then, since
+  no fixture covers their line. If this ever becomes a
   problem, the fix is a stable key on brands and lines.
 
 ## How a code is matched

@@ -227,7 +227,7 @@ model Thread {
   discontinued   Boolean         @default(false)
   substituteNote String?
   /// Set by the catalogue loader on a row its maker's list names, whose code and brand that list
-  /// owns (the app's lock arrives with item C-1f). False on a colour Beth entered herself.
+  /// owns. False on a colour Beth entered herself, or one no loaded list names any longer.
   fromCatalogue  Boolean         @default(false)
   projectThreads ProjectThread[]
   createdAt      DateTime        @default(now())
