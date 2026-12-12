@@ -1,6 +1,11 @@
 import { z } from "zod";
 import { DEFAULT_SUPPLY_HEX } from "@/lib/constants";
-import { optionalUrl, wholeNumber, ZOD3_WORDING } from "@/lib/validations/fields";
+import {
+  optionalTextKeptWhenLeftOut,
+  optionalUrl,
+  wholeNumber,
+  ZOD3_WORDING,
+} from "@/lib/validations/fields";
 
 const SUPPLY_TYPES = ["THREAD", "BEAD", "SPECIALTY"] as const;
 const COLOR_FAMILIES = [
@@ -62,6 +67,12 @@ export const threadSchema = z.object({
   colorName: z.string().trim().min(1, "Color name is required").max(200, ZOD3_WORDING.tooLong(200)),
   hexColor: publishedColor,
   colorFamily: optionalColorFamily,
+  /**
+   * The discontinued mark and its free-text substitute (D-51). Left out keeps what is saved: the
+   * chart form's quick add sends neither, and a new thread then takes the column's own default.
+   */
+  discontinued: z.boolean().optional(),
+  substituteNote: optionalTextKeptWhenLeftOut(300, ZOD3_WORDING.tooLong(300)),
 });
 
 export type ThreadInput = z.input<typeof threadSchema>;

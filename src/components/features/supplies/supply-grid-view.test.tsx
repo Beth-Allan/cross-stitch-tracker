@@ -60,4 +60,26 @@ describe("SupplyGridView", () => {
 
     expect(onEdit).not.toHaveBeenCalled();
   });
+
+  it("shows the word alone on a discontinued thread's card, never its note", () => {
+    const marked = {
+      id: "t9",
+      colorCode: "3887",
+      colorName: "Very Dark Lavender",
+      hexColor: null,
+      brand: { name: "DMC" },
+      discontinued: true,
+      substituteNote: "Usual swap: 3837 or 208",
+    };
+    render(<SupplyGridView items={[marked]} onEdit={vi.fn()} onDelete={vi.fn()} />);
+
+    expect(screen.getByText("Discontinued")).toBeInTheDocument();
+    expect(screen.queryByText("Usual swap: 3837 or 208")).not.toBeInTheDocument();
+  });
+
+  it("shows no mark on a card that is not discontinued", () => {
+    render(<SupplyGridView items={ITEMS} onEdit={vi.fn()} onDelete={vi.fn()} />);
+
+    expect(screen.queryByText("Discontinued")).not.toBeInTheDocument();
+  });
 });

@@ -146,6 +146,8 @@ describe("SupplyFormModal", () => {
       colorName: "Gold",
       hexColor: null,
       colorFamily: null,
+      discontinued: false,
+      substituteNote: null,
     };
 
     function renderEdit() {
@@ -247,6 +249,8 @@ describe("SupplyFormModal", () => {
           colorName: "Black",
           hexColor: "#000000",
           colorFamily: "BLACK",
+          discontinued: false,
+          substituteNote: null,
         }}
       />,
     );
@@ -282,6 +286,8 @@ describe("SupplyFormModal", () => {
       hexColor: "#C9A43A",
       colorFamily: "YELLOW" as const,
       lineName: "Very Fine #4 Braid",
+      discontinued: false,
+      substituteNote: null,
     };
 
     it("names a thread's line after its brand, and drops it when the thread moves brand", async () => {
@@ -344,6 +350,146 @@ describe("SupplyFormModal", () => {
       await user.click(await screen.findByRole("option", { name: "Other Beads" }));
 
       expect(screen.getByText(/^Other Beads · Glass Seed/)).toBeInTheDocument();
+    });
+  });
+
+  describe("the discontinued mark", () => {
+    const lavender = {
+      id: "thread-3887",
+      brandId: "brand-dmc",
+      colorCode: "3887",
+      colorName: "Very Dark Lavender",
+      hexColor: "#6B4C8A" as string | null,
+      colorFamily: "PURPLE" as "PURPLE" | null,
+      discontinued: false,
+      substituteNote: null as string | null,
+    };
+
+    function renderEdit(initialData = lavender) {
+      render(
+        <SupplyFormModal
+          open={true}
+          onOpenChange={vi.fn()}
+          mode="edit"
+          supplyType="thread"
+          brands={brands}
+          initialData={initialData}
+        />,
+      );
+    }
+
+    async function saveAndRead(user: ReturnType<typeof userEvent.setup>) {
+      await user.click(screen.getByRole("button", { name: /Save Changes/i }));
+      await waitFor(() => expect(mockUpdateThread).toHaveBeenCalledTimes(1));
+      return threadSchema.parse(mockUpdateThread.mock.calls[0][1]);
+    }
+
+    beforeEach(() => {
+      mockUpdateThread.mockResolvedValue({ success: true });
+    });
+
+    it("offers an unticked box on a new thread, with no note box until it is ticked", async () => {
+      const user = userEvent.setup();
+      render(
+        <SupplyFormModal
+          open={true}
+          onOpenChange={vi.fn()}
+          mode="create"
+          supplyType="thread"
+          brands={brands}
+        />,
+      );
+
+      const box = screen.getByRole("checkbox", { name: "Discontinued" });
+      expect(box).not.toBeChecked();
+      expect(screen.queryByLabelText("Substitute note")).not.toBeInTheDocument();
+
+      await user.click(box);
+
+      expect(screen.getByLabelText("Substitute note")).toBeInTheDocument();
+    });
+
+    it("ticks the mark and saves the note", async () => {
+      const user = userEvent.setup();
+      renderEdit();
+
+      await user.click(screen.getByRole("checkbox", { name: "Discontinued" }));
+      await user.type(screen.getByLabelText("Substitute note"), "Usual swap: 3837 or 208");
+
+      expect(await saveAndRead(user)).toMatchObject({
+        discontinued: true,
+        substituteNote: "Usual swap: 3837 or 208",
+      });
+    });
+
+    it("unticks the mark, hiding the note but keeping it for a later tick", async () => {
+      const user = userEvent.setup();
+      renderEdit({ ...lavender, discontinued: true, substituteNote: "Usual swap: 3837 or 208" });
+
+      await user.click(screen.getByRole("checkbox", { name: "Discontinued" }));
+
+      expect(screen.queryByLabelText("Substitute note")).not.toBeInTheDocument();
+      expect(await saveAndRead(user)).toMatchObject({
+        discontinued: false,
+        substituteNote: "Usual swap: 3837 or 208",
+      });
+    });
+
+    it("brings a kept note back when the mark is ticked again", async () => {
+      const user = userEvent.setup();
+      renderEdit({ ...lavender, substituteNote: "Usual swap: 3837 or 208" });
+
+      await user.click(screen.getByRole("checkbox", { name: "Discontinued" }));
+
+      expect(screen.getByLabelText("Substitute note")).toHaveValue("Usual swap: 3837 or 208");
+    });
+
+    it("keeps the mark and the note when an edit leaves them alone", async () => {
+      const user = userEvent.setup();
+      renderEdit({ ...lavender, discontinued: true, substituteNote: "Usual swap: 3837 or 208" });
+
+      await user.clear(screen.getByLabelText(/Color Name/i));
+      await user.type(screen.getByLabelText(/Color Name/i), "Lavender");
+
+      expect(await saveAndRead(user)).toMatchObject({
+        colorName: "Lavender",
+        discontinued: true,
+        substituteNote: "Usual swap: 3837 or 208",
+      });
+    });
+
+    it("leaves a no-colour thread no-colour when it is ticked", async () => {
+      const user = userEvent.setup();
+      renderEdit({ ...lavender, hexColor: null, colorFamily: null });
+
+      await user.click(screen.getByRole("checkbox", { name: "Discontinued" }));
+
+      expect(await saveAndRead(user)).toMatchObject({
+        hexColor: null,
+        colorFamily: null,
+        discontinued: true,
+      });
+    });
+
+    it("holds the note to the 300 characters the server takes", () => {
+      renderEdit({ ...lavender, discontinued: true });
+
+      expect(screen.getByLabelText("Substitute note")).toHaveAttribute("maxLength", "300");
+    });
+
+    it.each(["bead", "specialty"] as const)("offers no mark on a %s", (supplyType) => {
+      render(
+        <SupplyFormModal
+          open={true}
+          onOpenChange={vi.fn()}
+          mode="create"
+          supplyType={supplyType}
+          brands={brands}
+        />,
+      );
+
+      expect(screen.queryByRole("checkbox", { name: "Discontinued" })).not.toBeInTheDocument();
+      expect(screen.queryByLabelText("Substitute note")).not.toBeInTheDocument();
     });
   });
 

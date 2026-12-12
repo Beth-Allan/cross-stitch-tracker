@@ -5,6 +5,7 @@ import { ChevronUp, ChevronDown, Pencil, Trash2 } from "lucide-react";
 import { naturalSortByCode } from "@/lib/utils/natural-sort";
 import { brandWithLine } from "@/lib/utils/supply-label";
 import { ColorSwatch } from "./color-swatch";
+import { DiscontinuedMark } from "./discontinued-mark";
 
 /* ─── Types ─────────────────────────────────────────────────────────────────── */
 
@@ -19,6 +20,9 @@ interface TableItem {
   lineName?: string | null;
   description?: string;
   colorFamily?: string | null;
+  /** A thread's discontinued mark (D-51); beads and specialty items leave it out. */
+  discontinued?: boolean;
+  substituteNote?: string | null;
 }
 
 interface ColumnConfig {
@@ -149,7 +153,14 @@ export function SupplyTableView({ items, columns, onEdit, onDelete }: SupplyTabl
                 </td>
                 {columns.map((col) => (
                   <td key={col.key} className="px-4 py-3">
-                    <span className="text-foreground text-sm">{col.accessor(item)}</span>
+                    {col.key === "name" && item.discontinued ? (
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                        <span className="text-foreground text-sm">{col.accessor(item)}</span>
+                        <DiscontinuedMark discontinued substituteNote={item.substituteNote} />
+                      </div>
+                    ) : (
+                      <span className="text-foreground text-sm">{col.accessor(item)}</span>
+                    )}
                   </td>
                 ))}
                 <td className="px-4 py-3">
@@ -198,11 +209,15 @@ export function SupplyTableView({ items, columns, onEdit, onDelete }: SupplyTabl
             >
               <ColorSwatch hexColor={item.hexColor} size="sm" />
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                   <span className="text-foreground text-sm font-medium">{getItemLabel(item)}</span>
-                  <span className="text-muted-foreground truncate text-xs">
+                  <span className="text-muted-foreground min-w-0 truncate text-xs">
                     {item.colorName !== getItemLabel(item) && item.colorName}
                   </span>
+                  <DiscontinuedMark
+                    discontinued={item.discontinued ?? false}
+                    substituteNote={item.substituteNote}
+                  />
                 </div>
                 <p className="text-muted-foreground mt-0.5 truncate text-xs">
                   {brandWithLine(item.brand.name, item.lineName)}

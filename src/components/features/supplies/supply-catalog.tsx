@@ -310,6 +310,7 @@ export function SupplyCatalog({
           hexColor: t.hexColor,
           brand: t.brand,
           lineName: lineNameOf(t.line.name),
+          discontinued: t.discontinued,
         }));
       case "beads":
         return filteredBeads.map((b) => ({
@@ -342,6 +343,8 @@ export function SupplyCatalog({
           colorFamily: t.colorFamily,
           brand: t.brand,
           lineName: lineNameOf(t.line.name),
+          discontinued: t.discontinued,
+          substituteNote: t.substituteNote,
         }));
       case "beads":
         return filteredBeads.map((b) => ({
@@ -391,6 +394,8 @@ export function SupplyCatalog({
           hexColor: thread.hexColor,
           colorFamily: thread.colorFamily,
           lineName: lineNameOf(thread.line.name),
+          discontinued: thread.discontinued,
+          substituteNote: thread.substituteNote,
         };
       }
     } else if (supplyType === "bead") {

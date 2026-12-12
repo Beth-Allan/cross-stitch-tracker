@@ -3,6 +3,7 @@
 import { Pencil, Trash2 } from "lucide-react";
 import { brandWithLine } from "@/lib/utils/supply-label";
 import { ColorSwatch } from "./color-swatch";
+import { DiscontinuedMark } from "./discontinued-mark";
 
 /* ─── Types ─────────────────────────────────────────────────────────────────── */
 
@@ -15,6 +16,8 @@ interface GridItem {
   brand: { name: string };
   /** The line's name when the brand has several, shown after the brand; null or absent shows none. */
   lineName?: string | null;
+  /** A thread's discontinued mark (D-51): the card has room for the word, not the note. */
+  discontinued?: boolean;
 }
 
 interface SupplyGridViewProps {
@@ -45,6 +48,7 @@ export function SupplyGridView({ items, onEdit, onDelete }: SupplyGridViewProps)
               <span className="text-muted-foreground/70 text-xs">
                 {brandWithLine(item.brand.name, item.lineName)}
               </span>
+              <DiscontinuedMark discontinued={item.discontinued ?? false} wordOnly />
             </button>
             <span
               aria-hidden="true"

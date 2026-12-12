@@ -284,3 +284,45 @@ describe("a colour with no published value", () => {
     expect(beadSchema.safeParse(bead).success).toBe(false);
   });
 });
+
+describe("threadSchema's discontinued mark", () => {
+  const thread = {
+    brandId: "b1",
+    colorCode: "3887",
+    colorName: "Very Dark Lavender",
+    hexColor: null,
+    colorFamily: null,
+  };
+
+  it("carries the mark and the substitute note, trimmed", () => {
+    const parsed = threadSchema.parse({
+      ...thread,
+      discontinued: true,
+      substituteNote: "  Usual swap: 3837 or 208  ",
+    });
+    expect(parsed).toMatchObject({ discontinued: true, substituteNote: "Usual swap: 3837 or 208" });
+  });
+
+  it("saves a blank note as no note", () => {
+    expect(threadSchema.parse({ ...thread, substituteNote: "   " }).substituteNote).toBeNull();
+  });
+
+  it("leaves both out when a caller sends neither, so an update keeps what is saved", () => {
+    const parsed = threadSchema.parse(thread);
+    expect(parsed).not.toHaveProperty("discontinued");
+    expect(parsed).not.toHaveProperty("substituteNote");
+  });
+
+  it("takes a 300-character note, which Kreinik's longest fits, and refuses a longer one", () => {
+    expect(threadSchema.safeParse({ ...thread, substituteNote: "x".repeat(300) }).success).toBe(
+      true,
+    );
+    const tooLong = threadSchema.safeParse({ ...thread, substituteNote: "x".repeat(301) });
+    expect(tooLong.success).toBe(false);
+    expect(tooLong.error?.issues[0].message).toBe("String must contain at most 300 character(s)");
+  });
+
+  it("refuses a mark that is not true or false", () => {
+    expect(threadSchema.safeParse({ ...thread, discontinued: "yes" }).success).toBe(false);
+  });
+});
