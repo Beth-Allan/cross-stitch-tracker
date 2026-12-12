@@ -1684,8 +1684,9 @@ line "Very Fine #4 Braid" under brand "Kreinik"` — and the build goes on; the 
 - **Traps:** ① **The build re-fetches the sources.** If either list now disagrees with the table
   above, that is a stop-and-ask. ② These fifteen rows are the first DMC colours
   with no swatch and no family, so they show C-1's empty swatch and sit under "Unclassified".
-  ③ 3887 keeps the grey stand-in swatch quick-add gave it. Changing it is Beth's own edit, not this
-  item's. ④ `/supplies` loads the whole catalogue (P9b): check the preview's load and say what you
+  ③ 3887 kept the grey stand-in swatch quick-add gave it (#79796e). Beth ruled it a leftover to clear
+  (`/tweak`, 2026-12-12: "Leftover — clear it"), her own edit in the app, not this item's: on the
+  preview, 3887 shows the empty swatch if she has cleared it and the grey if not. ④ `/supplies` loads the whole catalogue (P9b): check the preview's load and say what you
   saw.
 - **Done-when:** test-first: the fixture passes its tests; on a fresh throwaway Postgres the loader
   adds all 511 and a second run adds none; the reset `preview` shows `DMC: 15 added, 496 already

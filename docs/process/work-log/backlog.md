@@ -164,6 +164,8 @@ leave them behind.
 
 **Dashboard + stats** — redesign #3, DS-4 → D-4:
 
+- The stats thread list's no-colour square follows the no-colour look Beth picks at DS-5 (entry
+  under Supplies + shopping below).
 - What's Next cards should use gallery-card presentation matching the Browse tab. _(999.8,
   POLISH-02)_
 - The "Kitting" label is misleading at 0% progress when no supplies are tracked — needs a
@@ -193,7 +195,8 @@ leave them behind.
   logged for the design track on her choice)_. At C-1m's preview she asked for _"No colour" drawn
   as grey with lines through it_; asked which lines, she said _"Since we're adding it to the
   design track, I'd like to explore a few different options for it when looking at design."_ So
-  DS-5 shows her a few no-colour looks to pick from. Today it is an empty outline circle
+  DS-5 shows her a few no-colour looks to pick from, weighed against D-42 ③ (no stand-in swatch: a
+  grey fill must not read as a real colour). Today it is an empty outline circle
   (`supplies/color-swatch.tsx`, C-1), used across Supplies, the project tab, the pickers and the
   shopping list; the stats page's thread list draws its own plain grey square
   (`stats/thread-insight-list.tsx`), which should follow the same choice. **The fidelity fix:**
