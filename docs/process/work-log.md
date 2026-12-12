@@ -48,7 +48,7 @@ The queue is **Beth's to reorder anytime** — say the word in any session, or a
 `/progress` reads this queue and never changes it. Model lanes are not a column: **Opus is the
 default**, and a row says otherwise only when it is otherwise (protocol §1).
 
-1. `/work-item C-1m` — **The discontinued mark on the Supplies page** (D-51) — "Discontinued" and the suggested substitute beside a colour's name; a tick box and note on the thread form. Preview before merge
+1. `/tweak the no-colour swatch` — **"No colour" drawn as grey with lines through it** (Beth at C-1m's preview, 2026-12-12) — today it is an empty outline circle; also ask her whether 3887's saved colour, #79796e, is hers or a leftover to clear. Preview before merge
 2. `/work-item C-1n` — **The discontinued mark on a project, in the pickers and on the shopping list** (D-51; split from C-1m) — the same mark wherever else a thread is named. Preview before merge
 3. `/work-item C-1c` — **Corrections come from the list** (A2-4, D-85) — a catalogue colour's code and brand are read-only in the app; a list correction moves the row, never adds a second; near-identical codes match; DMC's 868 and 967 faults; two delete dialogs tell the truth. Gated; before C-1b
 4. `/review C-1c` — the fresh review that merges C-1c — **Lane: Fable**
@@ -129,7 +129,7 @@ Briefs live in `docs/process/build-plan.md`. Finished lines leave after 30 days 
   - **C-1** the catalogue loader · reviewed · 2026-12-03 · Opus 5.5 · PR #163
   - **C-1a** the natural sort + two stale texts (D-99) · built · 2026-12-11 · Fable 5.2 · PR #222
   - **C-1e** the line in the label (split from C-1a) · built · 2026-12-11 · Opus 5.5 · PR #223
-  - **C-1m** the discontinued mark on the Supplies page (C-1n split off) · in progress · 2026-12-12 · Opus 5.5
+  - **C-1m** the discontinued mark on the Supplies page (C-1n split off) · built · 2026-12-12 · Opus 5.5 · PR #225
   - **C-1n** the discontinued mark on a project, the pickers and the shopping list (split from C-1m) · queued
   - **C-1c** corrections come from the list (D-85) · queued
   - **C-1b** the Kreinik catalogue · queued
