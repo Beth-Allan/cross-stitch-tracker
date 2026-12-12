@@ -33,7 +33,12 @@ import type {
   ThreadInput,
   UpdateQuantityInput,
 } from "@/lib/validations/supply";
-import { firstValidationMessage, isDuplicateKeyError } from "@/lib/utils/action-errors";
+import {
+  CATALOGUE_CODE_LOCKED,
+  brandStillHoldsSupplies,
+  firstValidationMessage,
+  isDuplicateKeyError,
+} from "@/lib/utils/action-errors";
 import type { SkeinLine } from "@/types/supply";
 
 /**
@@ -190,11 +195,22 @@ export async function updateThread(id: string, formData: ThreadInput) {
         where: { id },
         select: {
           brandId: true,
+          colorCode: true,
+          fromCatalogue: true,
           line: { select: THREAD_LINE_FIELDS },
           discontinued: true,
           substituteNote: true,
         },
       });
+      // The list owns a marked colour's code and brand: an edit here would leave the next
+      // deploy re-adding the original beside it. Compared with what is saved, so a form that
+      // resends them unchanged still saves
+      if (
+        current?.fromCatalogue &&
+        (current.colorCode !== validated.colorCode || current.brandId !== validated.brandId)
+      ) {
+        return { refusal: CATALOGUE_CODE_LOCKED };
+      }
       // The mark shows on project pages and the shopping list too, which a tick does not
       // otherwise refresh, since it changes no need
       const markChanged =
@@ -320,6 +336,17 @@ export async function updateBead(id: string, formData: BeadInput) {
 
   try {
     const validated = beadSchema.parse(formData);
+    const current = await prisma.bead.findUnique({
+      where: { id },
+      select: { brandId: true, productCode: true, fromCatalogue: true },
+    });
+    // As on a thread, the list owns a marked bead's code and brand
+    if (
+      current?.fromCatalogue &&
+      (current.productCode !== validated.productCode || current.brandId !== validated.brandId)
+    ) {
+      return { success: false as const, error: CATALOGUE_CODE_LOCKED };
+    }
     const bead = await prisma.bead.update({
       where: { id },
       data: validated,
@@ -539,6 +566,18 @@ export async function deleteSupplyBrand(id: string) {
   await requireAuth();
 
   try {
+    // The database refuses to delete a brand that still holds supplies, so say why rather than
+    // let the refusal surface as a bare failure
+    const held = await prisma.supplyBrand.findUnique({
+      where: { id },
+      select: { _count: { select: { threads: true, beads: true, specialtyItems: true } } },
+    });
+    const itemCount = held
+      ? held._count.threads + held._count.beads + held._count.specialtyItems
+      : 0;
+    if (itemCount > 0) {
+      return { success: false as const, error: brandStillHoldsSupplies(itemCount) };
+    }
     await prisma.supplyBrand.delete({ where: { id } });
     revalidatePath("/supplies");
     revalidatePath("/supplies/brands");

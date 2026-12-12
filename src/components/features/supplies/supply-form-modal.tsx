@@ -54,6 +54,8 @@ interface ThreadInitialData {
   /** Required, so an edit always sends the saved mark back rather than a default over it. */
   discontinued: boolean;
   substituteNote: string | null;
+  /** Marked by the catalogue loader: its list owns the code and brand, so the form locks them. */
+  fromCatalogue?: boolean;
 }
 
 interface BeadInitialData {
@@ -65,6 +67,8 @@ interface BeadInitialData {
   colorFamily: ColorFamily | null;
   /** The bead's own line (`Bead.line`); shown in the summary, never edited here. */
   lineName?: string | null;
+  /** As on a thread. */
+  fromCatalogue?: boolean;
 }
 
 interface SpecialtyInitialData {
@@ -271,6 +275,11 @@ export function SupplyFormModal({
   const submitLabel = SUBMIT_LABELS[mode][supplyType];
   const titleLabel = TITLE_LABELS[mode][supplyType];
   const codeLabel = supplyType === "thread" ? "Color Code" : "Product Code";
+  // The server refuses a change to either; the form says so before Beth tries
+  const codeLocked =
+    initialData != null && "fromCatalogue" in initialData && !!initialData.fromCatalogue;
+  const savedBrandName =
+    localBrands.find((b) => b.id === initialData?.brandId)?.name ?? "The maker";
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -302,6 +311,7 @@ export function SupplyFormModal({
               value={brandId || null}
               onChange={(val) => setBrandId(val ?? "")}
               placeholder="Select brand..."
+              disabled={codeLocked}
               onAddNew={(searchTerm) => {
                 setBrandDialogName(searchTerm);
                 setBrandDialogOpen(true);
@@ -315,14 +325,24 @@ export function SupplyFormModal({
             />
           </FormField>
 
-          <FormField label={codeLabel} htmlFor="supply-code" required error={errors.code}>
+          <FormField
+            label={codeLabel}
+            htmlFor="supply-code"
+            required
+            error={errors.code}
+            hint={
+              codeLocked ? `${savedBrandName}'s list sets this colour's code and brand` : undefined
+            }
+          >
             <Input
               id="supply-code"
               aria-label={codeLabel}
+              aria-describedby={codeLocked ? "supply-code-hint" : undefined}
               value={code}
               onChange={(e) => setCode(e.target.value)}
               placeholder={supplyType === "thread" ? "e.g., 310" : "e.g., 00123"}
-              autoFocus
+              disabled={codeLocked}
+              autoFocus={!codeLocked}
             />
           </FormField>
 
@@ -338,6 +358,7 @@ export function SupplyFormModal({
               value={colorName}
               onChange={(e) => setColorName(e.target.value)}
               placeholder="e.g., Black"
+              autoFocus={codeLocked}
             />
           </FormField>
 

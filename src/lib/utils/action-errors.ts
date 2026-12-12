@@ -38,3 +38,16 @@ export function isDuplicateKeyError(error: unknown): boolean {
  * a fabric, so a refusal reads the same whichever page made it.
  */
 export const FABRIC_ALREADY_LINKED = "Fabric is already assigned to another project";
+
+/**
+ * Why a colour's code or brand cannot change: its maker's list owns them. Shared by the
+ * thread and bead edits so the two read alike.
+ */
+export const CATALOGUE_CODE_LOCKED =
+  "This colour's code and brand come from its maker's list, so they can't be changed here";
+
+/** Why a brand cannot be deleted: the database refuses while supplies still sit under it. */
+export function brandStillHoldsSupplies(itemCount: number): string {
+  const items = itemCount === 1 ? "1 supply item" : `${itemCount} supply items`;
+  return `This brand still has ${items}, so it can't be deleted. Delete them first.`;
+}

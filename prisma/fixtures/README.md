@@ -50,9 +50,10 @@ error. So is a code that appears twice in one line, or a line named twice.
 - **The list is the truth for a colour's code and brand** (Beth's ruling D-85, 2026-12-06). The
   loader matches each line's rows to its fixture by code (below). A colour no row matches is added;
   a row that matches is left as it is, except that its code takes the list's spelling. Every
-  matched row carries the "from the list" mark (`fromCatalogue`). Item C-1f makes the app read it,
-  keeping such a colour's code and brand as the list has them; until then a code changed in the
-  app is still re-added beside the edited row at the next deploy. A second run changes nothing.
+  matched row carries the "from the list" mark (`fromCatalogue`), and the app reads it: such a
+  colour's code and brand show read-only in the edit form, and `updateThread` and `updateBead`
+  refuse a change to either (C-1f). A colour Beth entered herself stays editable. A second run
+  changes nothing.
 - **A correction is made in the list.** Fix the code in the fixture, in a data PR, and the next
   deploy moves the existing row to it rather than adding a second, so its project lines go with
   it:

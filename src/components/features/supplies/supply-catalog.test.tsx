@@ -377,6 +377,67 @@ describe("SupplyCatalog", () => {
     });
   });
 
+  describe("a colour from its maker's list", () => {
+    const listBlack: ThreadWithBrand = { ...mockThreads[0], fromCatalogue: true };
+    const listBead: BeadWithBrand = { ...mockBeads[0], fromCatalogue: true };
+
+    function renderWithList() {
+      render(
+        <SupplyCatalog
+          threads={[listBlack, mockThreads[1]]}
+          beads={[listBead]}
+          specialtyItems={mockSpecialty}
+          brands={brands}
+        />,
+      );
+    }
+
+    it("opens the edit form with a list thread's code locked, and a hand-entered one's free", async () => {
+      const user = userEvent.setup();
+      renderWithList();
+
+      await user.click(screen.getByRole("button", { name: "Edit 310 — Black" }));
+      expect(within(await screen.findByRole("dialog")).getByLabelText("Color Code")).toBeDisabled();
+
+      await user.click(screen.getByRole("button", { name: "Cancel" }));
+      await user.click(screen.getByRole("button", { name: "Edit 321 — Red" }));
+      expect(within(await screen.findByRole("dialog")).getByLabelText("Color Code")).toBeEnabled();
+    });
+
+    it("opens the edit form with a list bead's code locked", async () => {
+      const user = userEvent.setup();
+      renderWithList();
+
+      await user.click(screen.getByRole("tab", { name: /Beads/ }));
+      await user.click(screen.getAllByRole("button", { name: /^Edit 00123/ })[0]);
+
+      expect(
+        within(await screen.findByRole("dialog")).getByLabelText("Product Code"),
+      ).toBeDisabled();
+    });
+
+    it("warns that a list thread comes back at the next update when deleted", async () => {
+      const user = userEvent.setup();
+      renderWithList();
+
+      await user.click(screen.getByRole("button", { name: "Delete 310 — Black" }));
+
+      expect(
+        await screen.findByText(/It's on DMC's list, so it comes back at the next app update/),
+      ).toBeInTheDocument();
+    });
+
+    it("gives a hand-entered thread's delete no such warning", async () => {
+      const user = userEvent.setup();
+      renderWithList();
+
+      await user.click(screen.getByRole("button", { name: "Delete 321 — Red" }));
+
+      expect(await screen.findByText(/from every project that uses it\.$/)).toBeInTheDocument();
+      expect(screen.queryByText(/comes back/)).not.toBeInTheDocument();
+    });
+  });
+
   describe("the discontinued mark", () => {
     const lavender: ThreadWithBrand = {
       ...createMockThread({
