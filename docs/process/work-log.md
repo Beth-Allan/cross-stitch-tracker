@@ -168,7 +168,7 @@ Briefs live in `docs/process/build-plan.md`. Finished lines leave after 30 days 
   - **W-9b** a preview build cannot migrate production; the baseline step refuses a `db push` database (D-87, D-89) · reviewed · 2026-12-06 · Opus 5.5 · PR #211
   - **W-10a** the protected list, its notes, the Node warning (D-80, D-97) · reviewed · 2026-12-10 · Opus 5.5 · PR #217
   - **W-10b** the guards' gaps (D-97, D-98) · reviewed · 2026-12-11 · Opus 5.5 · PR #218
-  - **W-11** one-line journal notes (D-91 ①) · built · 2026-12-11 · Opus 5.5 · PR #PRNUM
+  - **W-11** one-line journal notes (D-91 ①) · built · 2026-12-11 · Opus 5.5 · PR #219
   - **W-12** splits without a stop · **W-13** one pass on notes-only PRs (D-91) · both queued
 - **Stage D — the redesigns** · forward-declared; a redesign item cannot be briefed before its canon exists (hard rule 4). D-1 token swap + the four hot files · D-2 chart form + detail · D-3 browse + gallery · D-4 dashboard + stats · D-5 supplies + shopping · D-6 reference data — all not yet briefed.
 - **History before this log** — nine milestones and 39 phases, 2026-03-28 to 2026-07-02, under the retired GSD process: `docs/archive/planning/` and the archive file above.
