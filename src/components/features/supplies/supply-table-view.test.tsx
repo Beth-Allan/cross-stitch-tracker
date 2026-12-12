@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent } from "@/__tests__/test-utils";
+import { render, screen, fireEvent, within } from "@/__tests__/test-utils";
 import { SupplyTableView } from "./supply-table-view";
 
 const COLUMNS = [
@@ -168,6 +168,73 @@ describe("SupplyTableView", () => {
       fireEvent.click(screen.getByRole("columnheader", { name: /code/i }));
 
       expect(codesInTableOrder()).toEqual(["Blanc", "5505", "100", "002V", "002HL", "002"]);
+    });
+  });
+
+  describe("the discontinued mark", () => {
+    const marked = {
+      id: "t9",
+      colorCode: "3887",
+      colorName: "Very Dark Lavender",
+      hexColor: null,
+      brand: { name: "DMC" },
+      discontinued: true,
+      substituteNote: "Usual swap: 3837 or 208",
+    };
+
+    it("shows the word and the note beside the name, in the table and on the phone card", () => {
+      const { container } = render(
+        <SupplyTableView {...defaultProps} items={[...ITEMS, marked]} />,
+      );
+
+      const table = container.querySelector("table")!;
+      const cards = container.querySelector(".md\\:hidden")!;
+      for (const view of [table, cards]) {
+        expect(within(view as HTMLElement).getByText("Discontinued")).toBeInTheDocument();
+        expect(
+          within(view as HTMLElement).getByText("Usual swap: 3837 or 208"),
+        ).toBeInTheDocument();
+      }
+    });
+
+    it("puts the mark in the name cell, not beside the code or the brand", () => {
+      render(<SupplyTableView {...defaultProps} items={[marked]} />);
+
+      const row = screen.getAllByRole("row")[1];
+      const nameCell = within(row).getAllByRole("cell")[2];
+      expect(nameCell).toHaveTextContent("Very Dark Lavender");
+      expect(nameCell).toHaveTextContent("Discontinued");
+      expect(nameCell).toHaveTextContent("Usual swap: 3837 or 208");
+    });
+
+    it("hides a kept note while the thread is unmarked", () => {
+      render(<SupplyTableView {...defaultProps} items={[{ ...marked, discontinued: false }]} />);
+
+      expect(screen.queryByText("Discontinued")).not.toBeInTheDocument();
+      expect(screen.queryByText("Usual swap: 3837 or 208")).not.toBeInTheDocument();
+    });
+
+    it("keeps the phone card's top row as it was, putting the mark on a row of its own", () => {
+      const { container } = render(
+        <SupplyTableView {...defaultProps} items={[...ITEMS, marked]} />,
+      );
+
+      const cards = container.querySelector(".md\\:hidden")!;
+      const nameRows = cards.querySelectorAll(".min-w-0.flex-1 > div:first-child");
+      for (const row of nameRows) {
+        expect(row).toHaveClass("flex", "items-center", "gap-2");
+        expect(row).not.toHaveClass("flex-wrap");
+        expect(row).not.toHaveTextContent("Discontinued");
+      }
+      expect(within(cards as HTMLElement).getByText("Discontinued")).toBeInTheDocument();
+    });
+
+    it("leaves an unmarked row exactly as it was", () => {
+      render(<SupplyTableView {...defaultProps} />);
+
+      expect(screen.queryByText("Discontinued")).not.toBeInTheDocument();
+      const row = screen.getAllByRole("row")[1];
+      expect(within(row).getAllByRole("cell")[2]).toHaveTextContent(/^Black$/);
     });
   });
 

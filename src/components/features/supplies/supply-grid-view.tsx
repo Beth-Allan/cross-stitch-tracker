@@ -3,6 +3,7 @@
 import { Pencil, Trash2 } from "lucide-react";
 import { brandWithLine } from "@/lib/utils/supply-label";
 import { ColorSwatch } from "./color-swatch";
+import { DiscontinuedMark } from "./discontinued-mark";
 
 /* ─── Types ─────────────────────────────────────────────────────────────────── */
 
@@ -15,6 +16,8 @@ interface GridItem {
   brand: { name: string };
   /** The line's name when the brand has several, shown after the brand; null or absent shows none. */
   lineName?: string | null;
+  /** A thread's discontinued mark: the card has room for the word, not the note. */
+  discontinued?: boolean;
 }
 
 interface SupplyGridViewProps {
@@ -31,12 +34,14 @@ export function SupplyGridView({ items, onEdit, onDelete }: SupplyGridViewProps)
       {items.map((item) => {
         const code = item.colorCode ?? item.productCode ?? "";
         const label = `${code ? `${code} — ` : ""}${item.colorName}`;
+        // The edit button's label replaces the text inside it, so the mark must be in it too
+        const editLabel = `Edit ${label}${item.discontinued ? ", discontinued" : ""}`;
         return (
           <div key={item.id} className="group relative">
             <button
               type="button"
               onClick={() => onEdit(item.id)}
-              aria-label={`Edit ${label}`}
+              aria-label={editLabel}
               className="bg-card border-border hover:border-primary/30 flex w-full flex-col items-center gap-2 rounded-xl border p-4 shadow-sm transition-[shadow,border-color] hover:shadow-md"
             >
               <ColorSwatch hexColor={item.hexColor} size="lg" />
@@ -45,6 +50,7 @@ export function SupplyGridView({ items, onEdit, onDelete }: SupplyGridViewProps)
               <span className="text-muted-foreground/70 text-xs">
                 {brandWithLine(item.brand.name, item.lineName)}
               </span>
+              <DiscontinuedMark discontinued={item.discontinued ?? false} wordOnly />
             </button>
             <span
               aria-hidden="true"

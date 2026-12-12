@@ -5,6 +5,7 @@ import { ChevronUp, ChevronDown, Pencil, Trash2 } from "lucide-react";
 import { naturalSortByCode } from "@/lib/utils/natural-sort";
 import { brandWithLine } from "@/lib/utils/supply-label";
 import { ColorSwatch } from "./color-swatch";
+import { DiscontinuedMark } from "./discontinued-mark";
 
 /* ─── Types ─────────────────────────────────────────────────────────────────── */
 
@@ -19,6 +20,9 @@ interface TableItem {
   lineName?: string | null;
   description?: string;
   colorFamily?: string | null;
+  /** A thread's discontinued mark; beads and specialty items leave it out. */
+  discontinued?: boolean;
+  substituteNote?: string | null;
 }
 
 interface ColumnConfig {
@@ -149,7 +153,14 @@ export function SupplyTableView({ items, columns, onEdit, onDelete }: SupplyTabl
                 </td>
                 {columns.map((col) => (
                   <td key={col.key} className="px-4 py-3">
-                    <span className="text-foreground text-sm">{col.accessor(item)}</span>
+                    {col.key === "name" && item.discontinued ? (
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                        <span className="text-foreground text-sm">{col.accessor(item)}</span>
+                        <DiscontinuedMark discontinued substituteNote={item.substituteNote} />
+                      </div>
+                    ) : (
+                      <span className="text-foreground text-sm">{col.accessor(item)}</span>
+                    )}
                   </td>
                 ))}
                 <td className="px-4 py-3">
@@ -204,6 +215,11 @@ export function SupplyTableView({ items, columns, onEdit, onDelete }: SupplyTabl
                     {item.colorName !== getItemLabel(item) && item.colorName}
                   </span>
                 </div>
+                {item.discontinued && (
+                  <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                    <DiscontinuedMark discontinued substituteNote={item.substituteNote} />
+                  </div>
+                )}
                 <p className="text-muted-foreground mt-0.5 truncate text-xs">
                   {brandWithLine(item.brand.name, item.lineName)}
                   {columns.some((c) => c.key === "family") && item.colorFamily

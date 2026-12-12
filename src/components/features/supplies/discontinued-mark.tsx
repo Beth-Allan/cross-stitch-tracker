@@ -1,0 +1,33 @@
+import { Badge } from "@/components/ui/badge";
+
+interface DiscontinuedMarkProps {
+  discontinued: boolean;
+  /** Free text, shown exactly as stored; kept but hidden while the thread is unmarked. */
+  substituteNote?: string | null;
+  /** For a surface too small for the note (the grid card): the word alone. */
+  wordOnly?: boolean;
+}
+
+/**
+ * The discontinued mark: the word in an outline badge, and the substitute note under the
+ * colour's name. The word carries the meaning, never colour alone. Returns two siblings so the badge
+ * sits beside the name and the note breaks onto its own line: place it in a `flex flex-wrap` row
+ * after the name.
+ */
+export function DiscontinuedMark({
+  discontinued,
+  substituteNote,
+  wordOnly,
+}: DiscontinuedMarkProps) {
+  if (!discontinued) return null;
+  return (
+    <>
+      <Badge variant="outline">Discontinued</Badge>
+      {!wordOnly && substituteNote && (
+        <span className="text-muted-foreground min-w-0 basis-full text-xs break-words">
+          {substituteNote}
+        </span>
+      )}
+    </>
+  );
+}

@@ -1895,6 +1895,25 @@ describe("supply-actions", () => {
     };
 
     describe("createThread", () => {
+      it("writes the discontinued mark and the note a new thread is given", async () => {
+        mockPrisma.threadLine.findMany.mockResolvedValueOnce([
+          { ...DMC_LINE, brand: { name: "DMC" } },
+        ]);
+        mockPrisma.thread.create.mockResolvedValueOnce(createMockThread({ discontinued: true }));
+        const { createThread } = await import("./supply-actions");
+
+        const result = await createThread({
+          ...threadInput,
+          discontinued: true,
+          substituteNote: "Usual swap: 3813",
+        });
+
+        assertSuccess(result);
+        expect(mockPrisma.thread.create).toHaveBeenCalledWith({
+          data: expect.objectContaining({ discontinued: true, substituteNote: "Usual swap: 3813" }),
+        });
+      });
+
       it("creates the brand's one blank line, length unknown, when it has none, and files the thread on it", async () => {
         mockPrisma.threadLine.findMany.mockResolvedValueOnce([]);
         mockPrisma.threadLine.upsert.mockResolvedValueOnce({
@@ -2221,6 +2240,141 @@ describe("supply-actions", () => {
 
           assertSuccess(result);
           expect(mockPrisma.projectThread.updateMany).not.toHaveBeenCalled();
+        });
+      });
+
+      describe("the discontinued mark", () => {
+        const savedAs = (mark: { discontinued: boolean; substituteNote: string | null }) => {
+          mockPrisma.thread.findUnique.mockResolvedValueOnce({
+            brandId: "brand-1",
+            line: DMC_LINE,
+            ...mark,
+          });
+          mockPrisma.thread.update.mockResolvedValueOnce(createMockThread({ id: "t1", ...mark }));
+        };
+
+        it("ticks the mark and saves the note", async () => {
+          savedAs({ discontinued: false, substituteNote: null });
+          const { updateThread } = await import("./supply-actions");
+
+          const result = await updateThread("t1", {
+            ...threadInput,
+            discontinued: true,
+            substituteNote: "Usual swap: 3837 or 208",
+          });
+
+          assertSuccess(result);
+          expect(mockPrisma.thread.update).toHaveBeenCalledWith({
+            where: { id: "t1" },
+            data: expect.objectContaining({
+              discontinued: true,
+              substituteNote: "Usual swap: 3837 or 208",
+            }),
+          });
+        });
+
+        it("unticks the mark and keeps the note it was sent", async () => {
+          savedAs({ discontinued: true, substituteNote: "Usual swap: 732" });
+          const { updateThread } = await import("./supply-actions");
+
+          const result = await updateThread("t1", {
+            ...threadInput,
+            discontinued: false,
+            substituteNote: "Usual swap: 732",
+          });
+
+          assertSuccess(result);
+          expect(mockPrisma.thread.update).toHaveBeenCalledWith({
+            where: { id: "t1" },
+            data: expect.objectContaining({
+              discontinued: false,
+              substituteNote: "Usual swap: 732",
+            }),
+          });
+        });
+
+        it("leaves the mark and the note as saved when an edit sends neither", async () => {
+          savedAs({ discontinued: true, substituteNote: "Usual swap: 732" });
+          const { updateThread } = await import("./supply-actions");
+
+          const result = await updateThread("t1", threadInput);
+
+          assertSuccess(result);
+          const { data } = mockPrisma.thread.update.mock.calls[0][0];
+          expect(data).not.toHaveProperty("discontinued");
+          expect(data).not.toHaveProperty("substituteNote");
+        });
+
+        it.each([
+          [
+            "the mark is ticked",
+            { discontinued: false, substituteNote: null },
+            { discontinued: true, substituteNote: null },
+          ],
+          [
+            "the mark is unticked",
+            { discontinued: true, substituteNote: null },
+            { discontinued: false, substituteNote: null },
+          ],
+          [
+            "the note changes",
+            { discontinued: true, substituteNote: "Usual swap: 776" },
+            { discontinued: true, substituteNote: "Usual swap: 3326" },
+          ],
+        ])(
+          "refreshes the project pages and the shopping list when %s",
+          async (_label, saved, sent) => {
+            savedAs(saved);
+            const { updateThread } = await import("./supply-actions");
+            const { revalidatePath } = await import("next/cache");
+
+            const result = await updateThread("t1", { ...threadInput, ...sent });
+
+            assertSuccess(result);
+            expect(vi.mocked(revalidatePath)).toHaveBeenCalledWith("/charts");
+            expect(vi.mocked(revalidatePath)).toHaveBeenCalledWith("/shopping");
+          },
+        );
+
+        it("refreshes only the catalogue when the mark and the note are sent unchanged", async () => {
+          savedAs({ discontinued: true, substituteNote: "Usual swap: 732" });
+          const { updateThread } = await import("./supply-actions");
+          const { revalidatePath } = await import("next/cache");
+
+          const result = await updateThread("t1", {
+            ...threadInput,
+            discontinued: true,
+            substituteNote: "Usual swap: 732",
+          });
+
+          assertSuccess(result);
+          expect(vi.mocked(revalidatePath)).toHaveBeenCalledWith("/supplies");
+          expect(vi.mocked(revalidatePath)).not.toHaveBeenCalledWith("/charts");
+          expect(vi.mocked(revalidatePath)).not.toHaveBeenCalledWith("/shopping");
+        });
+
+        it("leaves a no-colour thread no-colour when it is ticked", async () => {
+          savedAs({ discontinued: false, substituteNote: null });
+          const { updateThread } = await import("./supply-actions");
+
+          const result = await updateThread("t1", {
+            ...threadInput,
+            hexColor: "",
+            colorFamily: "",
+            discontinued: true,
+            substituteNote: "",
+          });
+
+          assertSuccess(result);
+          expect(mockPrisma.thread.update).toHaveBeenCalledWith({
+            where: { id: "t1" },
+            data: expect.objectContaining({
+              hexColor: null,
+              colorFamily: null,
+              discontinued: true,
+              substituteNote: null,
+            }),
+          });
         });
       });
     });

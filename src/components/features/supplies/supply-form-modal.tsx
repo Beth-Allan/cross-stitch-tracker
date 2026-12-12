@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FormField } from "@/components/features/charts/form-primitives/form-field";
 import { SearchableSelect } from "@/components/features/charts/form-primitives/searchable-select";
+import { StyledCheckbox } from "@/components/features/charts/form-primitives/styled-checkbox";
 import { InlineBrandDialog } from "@/components/features/shared/inline-brand-dialog";
 import { brandWithLine } from "@/lib/utils/supply-label";
 import {
@@ -50,6 +51,9 @@ interface ThreadInitialData {
   colorFamily: ColorFamily | null;
   /** The line's name when the brand has several; shown in the summary, never edited here. */
   lineName?: string | null;
+  /** Required, so an edit always sends the saved mark back rather than a default over it. */
+  discontinued: boolean;
+  substituteNote: string | null;
 }
 
 interface BeadInitialData {
@@ -132,6 +136,13 @@ export function SupplyFormModal({
   const [description, setDescription] = useState(
     initialData && "description" in initialData ? (initialData.description ?? "") : "",
   );
+  const [discontinued, setDiscontinued] = useState(
+    initialData && "discontinued" in initialData ? initialData.discontinued : false,
+  );
+  // Kept while the box is unticked, so a note survives an untick and returns with the next tick
+  const [substituteNote, setSubstituteNote] = useState(
+    initialData && "substituteNote" in initialData ? (initialData.substituteNote ?? "") : "",
+  );
 
   // Brand state
   const [localBrands, setLocalBrands] = useState(brands);
@@ -195,6 +206,8 @@ export function SupplyFormModal({
             colorName: colorName.trim(),
             hexColor,
             colorFamily,
+            discontinued,
+            substituteNote,
           };
           result =
             mode === "edit" && initialData
@@ -372,6 +385,32 @@ export function SupplyFormModal({
               </FormField>
             )}
           </div>
+
+          {supplyType === "thread" && (
+            <div className="space-y-3">
+              <StyledCheckbox
+                label="Discontinued"
+                checked={discontinued}
+                onChange={setDiscontinued}
+              />
+              {discontinued && (
+                <FormField
+                  label="Substitute note"
+                  htmlFor="supply-substitute-note"
+                  hint="Shown under the colour's name, beside the mark"
+                >
+                  <Textarea
+                    id="supply-substitute-note"
+                    value={substituteNote}
+                    onChange={(e) => setSubstituteNote(e.target.value)}
+                    placeholder="e.g., Usual swap: 3813"
+                    maxLength={300}
+                    rows={2}
+                  />
+                </FormField>
+              )}
+            </div>
+          )}
 
           {supplyType === "specialty" && (
             <FormField

@@ -59,6 +59,15 @@ export function optionalText(max: number, tooLongMessage: string) {
 }
 
 /**
+ * `optionalText` for a field an edit may leave out: left out stays `undefined`, which the action
+ * reads as "keep what is saved", while blank still means "no text". For a field one form sends and
+ * another caller of the same action does not.
+ */
+export function optionalTextKeptWhenLeftOut(max: number, tooLongMessage: string) {
+  return z.string().trim().max(max, tooLongMessage).transform(blankToNull).nullable().optional();
+}
+
+/**
  * An optional link: same trim/blank-is-absent rule, then the URL check. Order
  * matters — checking the URL first would reject a field the user simply left
  * empty, which is why the client forms were pre-emptying it.
