@@ -337,7 +337,9 @@ export function SupplyFormModal({
             <Input
               id="supply-code"
               aria-label={codeLabel}
-              aria-describedby={codeLocked ? "supply-code-hint" : undefined}
+              aria-describedby={
+                errors.code ? "supply-code-error" : codeLocked ? "supply-code-hint" : undefined
+              }
               value={code}
               onChange={(e) => setCode(e.target.value)}
               placeholder={supplyType === "thread" ? "e.g., 310" : "e.g., 00123"}

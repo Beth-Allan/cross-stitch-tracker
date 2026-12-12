@@ -51,7 +51,7 @@ error. So is a code that appears twice in one line, or a line named twice.
   loader matches each line's rows to its fixture by code (below). A colour no row matches is added;
   a row that matches is left as it is, except that its code takes the list's spelling. Every
   matched row carries the "from the list" mark (`fromCatalogue`), and the app reads it: such a
-  colour's code and brand show read-only in the edit form, and `updateThread` and `updateBead`
+  colour's code and brand show greyed out, unchangeable, in the edit form, and `updateThread` and `updateBead`
   refuse a change to either (C-1f). A colour Beth entered herself stays editable. A second run
   changes nothing.
 - **A correction is made in the list.** Fix the code in the fixture, in a data PR, and the next

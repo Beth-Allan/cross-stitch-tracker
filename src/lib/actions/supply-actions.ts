@@ -336,21 +336,22 @@ export async function updateBead(id: string, formData: BeadInput) {
 
   try {
     const validated = beadSchema.parse(formData);
-    const current = await prisma.bead.findUnique({
-      where: { id },
-      select: { brandId: true, productCode: true, fromCatalogue: true },
+    const updated = await prisma.$transaction(async (tx) => {
+      const current = await tx.bead.findUnique({
+        where: { id },
+        select: { brandId: true, productCode: true, fromCatalogue: true },
+      });
+      // As on a thread, the list owns a marked bead's code and brand
+      if (
+        current?.fromCatalogue &&
+        (current.productCode !== validated.productCode || current.brandId !== validated.brandId)
+      ) {
+        return { refusal: CATALOGUE_CODE_LOCKED };
+      }
+      return { bead: await tx.bead.update({ where: { id }, data: validated }) };
     });
-    // As on a thread, the list owns a marked bead's code and brand
-    if (
-      current?.fromCatalogue &&
-      (current.productCode !== validated.productCode || current.brandId !== validated.brandId)
-    ) {
-      return { success: false as const, error: CATALOGUE_CODE_LOCKED };
-    }
-    const bead = await prisma.bead.update({
-      where: { id },
-      data: validated,
-    });
+    if ("refusal" in updated) return { success: false as const, error: updated.refusal };
+    const { bead } = updated;
     revalidatePath("/supplies");
     revalidateTag("stats", { expire: 0 });
     return { success: true as const, bead };
