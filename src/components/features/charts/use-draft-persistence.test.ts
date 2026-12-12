@@ -455,6 +455,7 @@ describe("use-draft-persistence", () => {
         },
         { ...row, id: "row-old" },
         { ...row, id: "row-strange", discontinued: "yes", substituteNote: 7 },
+        { ...row, id: "row-bead", type: "BEAD", discontinued: true, substituteNote: "x" },
       ];
       localStorage.setItem(
         DRAFT_KEY,
@@ -467,6 +468,7 @@ describe("use-draft-persistence", () => {
         ["row-marked", true, "Usual swap: 3837 or 208"],
         ["row-old", false, null],
         ["row-strange", false, null],
+        ["row-bead", undefined, undefined],
       ]);
     });
 

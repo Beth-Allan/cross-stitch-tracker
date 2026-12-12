@@ -269,10 +269,12 @@ export function ShoppingListTab({ threads, beads, specialty, fabrics }: Shopping
                           {item.detail}
                         </span>
                       )}
-                      <DiscontinuedLine
-                        discontinued={item.discontinued}
-                        substituteNote={item.substituteNote}
-                      />
+                      <div className={cn(isChecked && "opacity-60")}>
+                        <DiscontinuedLine
+                          discontinued={item.discontinued}
+                          substituteNote={item.substituteNote}
+                        />
+                      </div>
                     </div>
 
                     <span

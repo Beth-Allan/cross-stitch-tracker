@@ -163,7 +163,7 @@ describe("CreationFlowAdapter", () => {
     it("leaves a row with no picked details unmarked", async () => {
       await adapter.addThread("unseen", 500, 1);
 
-      expect(adapter.getRows()[0].discontinued).toBeFalsy();
+      expect(adapter.getRows()[0].discontinued).toBe(false);
     });
   });
 

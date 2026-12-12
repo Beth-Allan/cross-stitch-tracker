@@ -77,6 +77,8 @@ export class LocalStateAdapter implements SupplyTableAdapter {
       have: 0,
       isNeedOverridden,
       line: supply?.line ?? null,
+      discontinued: supply?.discontinued ?? false,
+      substituteNote: supply?.substituteNote ?? null,
     };
     this.rows.threads.set(id, row);
     return { success: true };

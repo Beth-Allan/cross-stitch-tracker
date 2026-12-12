@@ -171,6 +171,30 @@ describe("PortalAutocomplete", () => {
     expect(unmarked).not.toHaveTextContent("Discontinued");
   });
 
+  it("leaves the mark off a colour already added, as it leaves the name", () => {
+    const items = [
+      makeItem({
+        id: "t-3887",
+        code: "3887",
+        discontinued: true,
+        substituteNote: "Usual swap: 3837 or 208",
+      }),
+    ];
+    render(
+      <PortalAutocomplete
+        {...defaultProps}
+        displayItems={items}
+        existingIds={new Set(["t-3887"])}
+        anchorRef={anchorRef}
+      />,
+    );
+
+    const [added] = screen.getAllByRole("option");
+    expect(added).toHaveTextContent("Added");
+    expect(added).not.toHaveTextContent("Discontinued");
+    expect(added).not.toHaveTextContent("Usual swap");
+  });
+
   it("already-added items render with 'Added' label and disabled appearance", () => {
     const existingIds = new Set(["t-2"]);
     render(

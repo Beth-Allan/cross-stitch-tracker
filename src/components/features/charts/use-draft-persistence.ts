@@ -64,16 +64,21 @@ function restoreLine(line: unknown): SkeinLine | null {
 }
 
 /**
- * A row saved before rows carried their line's name has none, and shows its brand alone; one saved
- * before they carried the discontinued mark is unmarked until its thread is read again.
+ * A row saved before rows carried their line's name has none, and shows its brand alone. A thread
+ * row shows the discontinued mark it was saved with, unmarked if saved before rows carried one; a
+ * mark changed since shows once the chart is saved and its project tab reads the thread. Beads and
+ * specialty items carry no mark.
  */
 function restoreSupplyRow(row: StoredSupplyRow): SupplyRow {
+  const { discontinued, substituteNote, ...rest } = row;
   return {
-    ...row,
+    ...rest,
     line: restoreLine(row.line),
     lineName: typeof row.lineName === "string" ? lineNameOf(row.lineName) : null,
-    discontinued: row.discontinued === true,
-    substituteNote: typeof row.substituteNote === "string" ? row.substituteNote : null,
+    ...(row.type === "THREAD" && {
+      discontinued: discontinued === true,
+      substituteNote: typeof substituteNote === "string" ? substituteNote : null,
+    }),
   };
 }
 

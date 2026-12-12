@@ -137,10 +137,12 @@ export function PortalAutocomplete({
                   {!disabled && item.name && (
                     <span className="text-muted-foreground text-xs"> · {item.name}</span>
                   )}
-                  <DiscontinuedLine
-                    discontinued={item.discontinued}
-                    substituteNote={item.substituteNote}
-                  />
+                  {!disabled && (
+                    <DiscontinuedLine
+                      discontinued={item.discontinued}
+                      substituteNote={item.substituteNote}
+                    />
+                  )}
                 </span>
                 {disabled && <span className="text-muted-foreground shrink-0 text-xs">Added</span>}
               </div>

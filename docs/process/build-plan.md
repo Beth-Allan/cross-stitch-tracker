@@ -1498,10 +1498,15 @@ line "Very Fine #4 Braid" under brand "Kreinik"` — and the build goes on; the 
   ② **The two fields are optional** on `SupplyRow`, `SupplySearchResult` and `ShoppingSupplyNeed`:
   absent reads as unmarked, which is what a bead, a specialty item and an old draft are, and it
   spares every test fixture an edit. A restored draft row is checked (`discontinued === true`, a
-  string note) like its line name. ③ **One shared line, `DiscontinuedLine`,** beside
-  `DiscontinuedMark`: the word and the note on their own wrapping line under a name that
-  truncates, the shape C-1m's phone card already used. A newly created thread is unmarked, so the
-  create paths carry nothing.
+  string note) like its line name, on a thread row only. A draft keeps the mark it was saved
+  with, as it keeps the line name: a mark changed since shows once the chart is saved and its
+  project tab reads the thread. Optional fields also mean `tsc` cannot catch a fill site that
+  forgets them; each fill site has its own test instead (layer-1 review). ③ **One shared line,
+  `DiscontinuedLine`,** beside `DiscontinuedMark`: the word and the note on their own wrapping line
+  under a name that truncates, the shape C-1m's phone card already used. A newly created thread is
+  unmarked, so the create paths carry nothing. ④ **Layer-1 review:** a colour already added in the
+  picker shows neither its name nor its mark; a bought item on the shopping list dims its mark with
+  its name; the test-only `LocalStateAdapter` carries the mark too.
 - **Done-when:** test-first: the word and the note show on each surface listed; a thread with no mark
   looks exactly as it does today; a colour picked in either picker carries its mark into the new row;
   a tick shows on the project tab and the shopping list; a draft saved without the mark still

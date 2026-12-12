@@ -33,7 +33,7 @@ export function DiscontinuedMark({
 }
 
 interface DiscontinuedLineProps {
-  /** Absent on a bead, a specialty item, and a row saved before rows carried the mark. */
+  /** Absent on a bead or a specialty item, which carry no mark. */
   discontinued?: boolean;
   substituteNote?: string | null;
 }
