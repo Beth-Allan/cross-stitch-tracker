@@ -268,6 +268,44 @@ describe("SupplyFormModal", () => {
     expect(screen.getByRole("button", { name: /Cancel/i })).toBeInTheDocument();
   });
 
+  describe("the line in the summary", () => {
+    const kreinik = createMockSupplyBrand({
+      id: "brand-kt",
+      name: "Kreinik",
+      supplyType: "THREAD",
+    });
+    const braid = {
+      id: "thread-k002",
+      brandId: "brand-kt",
+      colorCode: "002",
+      colorName: "Gold",
+      hexColor: "#C9A43A",
+      colorFamily: "YELLOW" as const,
+      lineName: "Very Fine #4 Braid",
+    };
+
+    it("names a thread's line after its brand, and drops it when the thread moves brand", async () => {
+      const user = userEvent.setup();
+      render(
+        <SupplyFormModal
+          open={true}
+          onOpenChange={vi.fn()}
+          mode="edit"
+          supplyType="thread"
+          brands={[dmcBrand, kreinik]}
+          initialData={braid}
+        />,
+      );
+
+      expect(screen.getByText(/^Kreinik · Very Fine #4 Braid/)).toBeInTheDocument();
+
+      await user.click(screen.getByText("Kreinik"));
+      await user.click(await screen.findByRole("option", { name: "DMC" }));
+
+      expect(screen.queryByText(/Very Fine #4 Braid/)).not.toBeInTheDocument();
+    });
+  });
+
   describe("brand selection via SearchableSelect", () => {
     it("renders a searchable brand selector with brand options", () => {
       render(
