@@ -432,6 +432,46 @@ describe("use-draft-persistence", () => {
       ]);
     });
 
+    it("restores a row's discontinued mark, and reads a row saved before rows carried one as unmarked", async () => {
+      const { loadDraftV2 } = await import("./use-draft-persistence");
+      const row = {
+        supplyId: "t1",
+        type: "THREAD",
+        code: "3887",
+        name: "Ultra Light Lavender",
+        brandName: "DMC",
+        hexColor: "#C8C8F0",
+        stitchCount: 5000,
+        need: 2,
+        have: 0,
+        isNeedOverridden: false,
+      };
+      const supplies = [
+        {
+          ...row,
+          id: "row-marked",
+          discontinued: true,
+          substituteNote: "Usual swap: 3837 or 208",
+        },
+        { ...row, id: "row-old" },
+        { ...row, id: "row-strange", discontinued: "yes", substituteNote: 7 },
+        { ...row, id: "row-bead", type: "BEAD", discontinued: true, substituteNote: "x" },
+      ];
+      localStorage.setItem(
+        DRAFT_KEY,
+        JSON.stringify({ version: 2, form: createDraftValues(), supplies, calcParams: {} }),
+      );
+
+      const result = loadDraftV2(createDefaultValues(), ["designer-1"], ["storage-1"], ["app-1"]);
+
+      expect(result!.supplies.map((s) => [s.id, s.discontinued, s.substituteNote])).toEqual([
+        ["row-marked", true, "Usual swap: 3837 or 208"],
+        ["row-old", false, null],
+        ["row-strange", false, null],
+        ["row-bead", undefined, undefined],
+      ]);
+    });
+
     it("reads a stored line that is empty, missing a field, or carrying a strange value as line unknown", async () => {
       const { loadDraftV2 } = await import("./use-draft-persistence");
       const row = {

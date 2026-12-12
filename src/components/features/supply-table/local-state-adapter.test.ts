@@ -133,6 +133,25 @@ describe("LocalStateAdapter", () => {
     });
   });
 
+  describe("the discontinued mark", () => {
+    it("carries a picked thread's mark and note into its row", async () => {
+      const marked = makeSearchResult({
+        id: "t-3887",
+        code: "3887",
+        discontinued: true,
+        substituteNote: "Usual swap: 3837 or 208",
+      });
+      const a = new LocalStateAdapter([marked], [], []);
+
+      await a.addThread("t-3887", 500, 1);
+
+      expect(a.getRows()[0]).toMatchObject({
+        discontinued: true,
+        substituteNote: "Usual swap: 3837 or 208",
+      });
+    });
+  });
+
   describe("addBead", () => {
     it("adds bead to internal state and returns success", async () => {
       const result = await adapter.addBead("b1", 1);

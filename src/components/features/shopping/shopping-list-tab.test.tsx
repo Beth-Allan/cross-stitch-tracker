@@ -82,6 +82,32 @@ describe("ShoppingListTab", () => {
     expect(screen.getByText("DMC 310 Black")).toBeInTheDocument();
   });
 
+  it("marks a discontinued thread with the word and its note, and still lists it to buy", () => {
+    render(
+      <ShoppingListTab
+        threads={[
+          createNeed(),
+          createNeed({
+            junctionId: "jt-3887",
+            code: "3887",
+            colorName: "Ultra Light Lavender",
+            discontinued: true,
+            substituteNote: "Usual swap: 3837 or 208",
+            quantityRequired: 2,
+            quantityAcquired: 0,
+          }),
+        ]}
+        beads={[]}
+        specialty={[]}
+        fabrics={[]}
+      />,
+    );
+
+    expect(screen.getByText("2 items to buy")).toBeInTheDocument();
+    expect(screen.getAllByText("Discontinued")).toHaveLength(1);
+    expect(screen.getByText("Usual swap: 3837 or 208")).toBeInTheDocument();
+  });
+
   it("keeps the swatch for a colour with no published value, so the row shows its empty state", () => {
     render(
       <ShoppingListTab

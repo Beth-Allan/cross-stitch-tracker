@@ -619,6 +619,29 @@ describe("ServerActionAdapter", () => {
       expect(result.hexColor).toBeNull();
     });
 
+    it("carries a discontinued thread's mark and note into its result", async () => {
+      mockGetThreads.mockResolvedValue([
+        {
+          id: "t-3887",
+          colorCode: "3887",
+          colorName: "Ultra Light Lavender",
+          hexColor: "#C8C8F0",
+          discontinued: true,
+          substituteNote: "Usual swap: 3837 or 208",
+          brandId: "brand-1",
+          brand: { id: "brand-1", name: "DMC" },
+          line: createMockThreadLine(),
+        },
+      ] as never);
+
+      const [result] = await adapter.searchSupplies("THREAD", "3887");
+
+      expect(result).toMatchObject({
+        discontinued: true,
+        substituteNote: "Usual swap: 3837 or 208",
+      });
+    });
+
     it("calls getBeads for BEAD type", async () => {
       mockGetBeads.mockResolvedValue([]);
 

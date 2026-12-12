@@ -176,6 +176,12 @@ export interface ShoppingSupplyNeed {
   colorName: string;
   hexColor: string | null;
   /**
+   * A thread's discontinued mark and its substitute note; absent on beads and specialty items. A
+   * warning only: a marked thread still counts in every need and stays on the list.
+   */
+  discontinued?: boolean;
+  substituteNote?: string | null;
+  /**
    * `null` only on a thread line with no known skein length, strand structure or cut, so no need
    * can be worked out (THR-011). Such a line is still to buy and never in hand, and shows as
    * "Unknown" — never 0.

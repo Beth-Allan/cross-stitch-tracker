@@ -329,6 +329,30 @@ describe("SuppliesTab", () => {
       expect(screen.getByText("DMC")).toBeInTheDocument();
     });
 
+    it("marks a discontinued thread's row with the word and its note, and only that row", () => {
+      const lavender = makeThread({ id: "pt-2" });
+      lavender.thread = {
+        ...lavender.thread,
+        id: "thread-2",
+        colorCode: "3887",
+        colorName: "Ultra Light Lavender",
+        discontinued: true,
+        substituteNote: "Usual swap: 3837 or 208",
+      };
+      lavender.threadId = "thread-2";
+      render(
+        <SuppliesTab
+          project={defaultProject}
+          supplies={{ threads: [makeThread(), lavender], beads: [makeBead()], specialty: [] }}
+        />,
+      );
+
+      const markedRow = screen.getByText("3887").closest("tr")!;
+      expect(markedRow).toHaveTextContent("Discontinued");
+      expect(markedRow).toHaveTextContent("Usual swap: 3837 or 208");
+      expect(screen.getAllByText("Discontinued")).toHaveLength(1);
+    });
+
     it("names a bead's line after its brand", () => {
       const bead = makeBead();
       bead.bead = { ...bead.bead, line: "Glass Seed" };

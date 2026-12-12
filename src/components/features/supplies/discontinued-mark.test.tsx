@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@/__tests__/test-utils";
-import { DiscontinuedMark } from "./discontinued-mark";
+import { DiscontinuedLine, DiscontinuedMark } from "./discontinued-mark";
 
 describe("DiscontinuedMark", () => {
   it("shows the word and the note, exactly as stored, for a discontinued thread", () => {
@@ -41,5 +41,25 @@ describe("DiscontinuedMark", () => {
     expect(shown).not.toHaveClass("truncate");
     expect(shown).not.toHaveClass("whitespace-nowrap");
     expect(shown).toHaveClass("break-words");
+  });
+});
+
+describe("DiscontinuedLine", () => {
+  it("puts the word and the note on a line of their own under a colour's name", () => {
+    render(<DiscontinuedLine discontinued substituteNote="Usual swap: 3837 or 208" />);
+
+    const word = screen.getByText("Discontinued");
+    expect(word.parentElement).toHaveClass("flex-wrap");
+    expect(screen.getByText("Usual swap: 3837 or 208").parentElement).toBe(word.parentElement);
+  });
+
+  it("adds nothing for a colour that is not discontinued, or carries no mark at all", () => {
+    const { container: unmarked } = render(
+      <DiscontinuedLine discontinued={false} substituteNote="Usual swap: 732" />,
+    );
+    const { container: noMark } = render(<DiscontinuedLine />);
+
+    expect(unmarked).toBeEmptyDOMElement();
+    expect(noMark).toBeEmptyDOMElement();
   });
 });

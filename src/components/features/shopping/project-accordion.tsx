@@ -19,6 +19,7 @@ import type {
 import type { OnUpdateAcquired } from "@/types/shopping";
 import type { ProjectStatus } from "@/generated/prisma/client";
 import { brandWithLine } from "@/lib/utils/supply-label";
+import { DiscontinuedLine } from "@/components/features/supplies/discontinued-mark";
 
 function buildIndex<T extends { projectId: string }>(items: T[]): Map<string, T[]> {
   const map = new Map<string, T[]>();
@@ -379,6 +380,10 @@ function SupplyGroup({
                   {brandWithLine(supply.brandName, supply.lineName)} {supply.code}
                 </span>{" "}
                 <span className="text-muted-foreground text-xs">{supply.colorName}</span>
+                <DiscontinuedLine
+                  discontinued={supply.discontinued}
+                  substituteNote={supply.substituteNote}
+                />
                 {otherProjects.length > 0 && (
                   <div className="text-progress-foreground mt-0.5 flex items-center gap-1 text-[11px]">
                     <span className="bg-progress inline-block h-1.5 w-1.5 rounded-full" />

@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Plus } from "lucide-react";
 import { ColorSwatch } from "@/components/features/supplies/color-swatch";
+import { DiscontinuedLine } from "@/components/features/supplies/discontinued-mark";
 import type { SupplySearchResult } from "./types";
 import { brandWithLine } from "@/lib/utils/supply-label";
 
@@ -135,6 +136,12 @@ export function PortalAutocomplete({
                   </span>
                   {!disabled && item.name && (
                     <span className="text-muted-foreground text-xs"> · {item.name}</span>
+                  )}
+                  {!disabled && (
+                    <DiscontinuedLine
+                      discontinued={item.discontinued}
+                      substituteNote={item.substituteNote}
+                    />
                   )}
                 </span>
                 {disabled && <span className="text-muted-foreground shrink-0 text-xs">Added</span>}

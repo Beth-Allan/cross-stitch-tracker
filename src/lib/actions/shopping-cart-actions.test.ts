@@ -383,6 +383,68 @@ describe("shopping-cart-actions", () => {
       expect(result.beads[0].lineName).toBe("Glass Seed");
     });
 
+    it("carries a thread's discontinued mark and note, and leaves a bead without one", async () => {
+      mockPrisma.project.findMany.mockResolvedValue([
+        {
+          id: "p1",
+          chartId: "c1",
+          userId: "user-1",
+          status: "KITTING",
+          chart: {
+            name: "Lavender Chart",
+            stitchesWide: 0,
+            stitchesHigh: 0,
+            coverThumbnailUrl: null,
+            designer: null,
+          },
+          projectThreads: [
+            {
+              id: "pt-3887",
+              threadId: "t-3887",
+              quantityRequired: 2,
+              quantityAcquired: 0,
+              thread: {
+                colorCode: "3887",
+                colorName: "Ultra Light Lavender",
+                hexColor: "#C8C8F0",
+                discontinued: true,
+                substituteNote: "Usual swap: 3837 or 208",
+                brand: { name: "DMC" },
+                line: { name: "" },
+              },
+            },
+          ],
+          projectBeads: [
+            {
+              id: "pb-1",
+              beadId: "b1",
+              quantityRequired: 1,
+              quantityAcquired: 0,
+              bead: {
+                productCode: "00123",
+                colorName: "Red",
+                hexColor: "#FF0000",
+                brand: { name: "Mill Hill" },
+                line: null,
+              },
+            },
+          ],
+          projectSpecialty: [],
+          fabric: null,
+        },
+      ]);
+
+      const { getShoppingCartData } = await import("./shopping-cart-actions");
+      const result = await getShoppingCartData();
+
+      expect(result.threads[0]).toMatchObject({
+        discontinued: true,
+        substituteNote: "Usual swap: 3837 or 208",
+        quantityRequired: 2,
+      });
+      expect(result.beads[0]).not.toHaveProperty("discontinued");
+    });
+
     it("maps specialty junction records to ShoppingSupplyNeed", async () => {
       mockPrisma.project.findMany.mockResolvedValue([
         {
