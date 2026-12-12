@@ -223,7 +223,7 @@ reviewed as if gated whenever a diff touches it.
 
 - **Sensitive** (any file, or a renamed file's old name, is on the list): refused when this
   session opened the PR, refused while the PR lacks its layer-1 record, and refused while no PR
-  comment **posted after the latest commit** carries the layer-3 record. A push after the review
+  comment carries the layer-3 record **naming the PR's head commit**. A push after the review
   needs a fresh record.
 - **Notes only** — every file is a record: `docs/process/work-log.md` and its folder, the
   maintenance ledger, `docs/process/work-log-archive.md` and `docs/archive/` (Beth's ruling D-61).
@@ -232,8 +232,15 @@ reviewed as if gated whenever a diff touches it.
 - **Other code:** refused while neither the description nor a comment carries the layer-1 record.
 - **GitHub cannot say what changed:** refused. The fence never guesses.
 
+**A record counts only from an account with access to the repository** (D-97 ②), which is
+public: GitHub's author association `OWNER`, `MEMBER` or `COLLABORATOR` — a comment's author for a
+comment, the PR's author for its description. Claude's `adolwyn` comments and PRs read `MEMBER`; a
+bot's or a stranger's do not count, so a Dependabot PR's layer-1 record goes in a comment.
+
 So that the PR checked is the PR merged, a merge must name its PR (`gh pr merge <number>`), and a
-merge with `-R` or through `gh api` is refused.
+merge with `-R`, through `gh api` or with `--auto` (which merges later, whatever the head is then)
+is refused. A sensitive PR's merge also names the reviewed commit with `--match-head-commit`
+(D-98), so GitHub itself refuses it if a push lands between the check and the merge.
 
 "This session opened the PR" is the test, not "this session committed to the branch", so a
 reviewer may land a trivial fix and still merge. The note of who opened what is local state in
@@ -243,7 +250,7 @@ none, and the layer-3 record alone decides. There is no pass file and nothing fo
 comment any session can write. The fence makes a review impossible to forget, not impossible to
 fake; a session that writes a record for work nobody reviewed has broken hard rule 3 in plain
 sight. Nor does a record say which commits a layer-1 review read; only the layer-3 record is tied
-to the latest commit. A merge run some way the hook cannot read (a script calling `gh`, a `gh`
+to a commit, the head it names. A merge run some way the hook cannot read (a script calling `gh`, a `gh`
 alias) is out of its reach: it guards against a session drifting, not one working against Beth.
 Dependabot's PRs carry no layer-1 record until the session that reviews them adds one, and the
 fence refusing them until then is it working.
@@ -253,15 +260,19 @@ the item's brief, the PR diff, and the cited docs. Check out the branch; run `np
 Checklist: ① done-when literally verified ② conventions spot-check on the diff ③ schema change
 matches `prisma/schema.prisma` intent and the migration is in the PR ④ tests honest and
 sufficient (§3) ⑤ domain facts trace to their source (§7) ⑥ `security-checklist.md` pass over
-the diff ⑦ work log/docs current. **Pass:** post the layer-3 record as a PR comment whose line
-reads exactly
+the diff ⑦ work log/docs current. **Pass, in this order:** ① commit any fix and the work log's
+status `reviewed` with its one-line REVIEW note in the journal (§4) to the branch, and push; ②
+post the layer-3 record as a PR comment naming the commit you reviewed and pushed, by its full
+40-character hash: `git rev-parse HEAD` in the checkout you read, which must equal `gh pr view
+<number> --json headRefOid -q .headRefOid` (if it does not, someone pushed since: review the new
+commits first); its line reads exactly
 
-    Layer-3 review — passed in a fresh `/review` session
+    Layer-3 review — passed in a fresh `/review` session of commit <that hash>
 
-then squash-merge (`gh pr merge <number> --squash --delete-branch`), status `reviewed`, one-line
-REVIEW note in the journal (§4). The comment goes on only after the review of the latest commit
-has passed, so any fix the reviewer lands comes first, and never from the session that built the
-item. **Findings:** PR comments + a REVIEW block in the PR, pointed to by a
+③ squash-merge (`gh pr merge <number> --squash --delete-branch --match-head-commit <that
+hash>`). The record names a commit so
+that a push after it needs a fresh review (D-97 ②), which is why nothing is committed between ②
+and ③. Never posted from the session that built the item. **Findings:** PR comments + a REVIEW block in the PR, pointed to by a
 dated journal line; fixes land on the same branch
 (trivial ones the reviewer may fix); re-review the delta only.
 

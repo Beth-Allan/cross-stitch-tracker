@@ -41,6 +41,25 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-10 · D-98 · auto-merge, and a gated merge that names its reviewed commit — ruled during W-10b
+
+**What needed a ruling.** W-10b's layer-1 review (`/code-review high`) found that D-97 ②'s record
+naming the head commit is checked when the merge is asked for, not when it happens. `gh pr merge
+--auto` passes the fence and leaves GitHub to merge later, so a commit pushed after it would merge
+unreviewed; a plain merge has the same gap for the seconds between check and merge. Refusing either
+is a new refusal (hard rule 6).
+
+**Surfaced to Beth** as one question: close both, refusing `--auto` everywhere and making a gated
+merge name the reviewed commit with `--match-head-commit`, so GitHub itself refuses if the head moved
+(recommended; nothing here auto-merges, because merging deploys) · refuse `--auto` only · log it for
+`/cleanup`.
+
+**Her ruling: "Close both (Recommended)".**
+
+**What it changed.** The guard refuses `gh pr merge --auto` on any PR, and the review fence refuses a
+review-gated PR's merge unless it carries `--match-head-commit` naming the commit its layer-3 record
+names. Protocol §5, the `/review` door and `git-workflow.md` give the merge command with the flag.
+
 ### 2026-12-10 · D-97 · W-10's gate changes, its split, and auto mode's description — ruled as W-10 opened
 
 **What needed a ruling.** W-10 (the fence's slivers, D-89) opens by asking Beth's word on each gate

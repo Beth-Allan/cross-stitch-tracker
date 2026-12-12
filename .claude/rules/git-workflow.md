@@ -46,7 +46,9 @@ Message style, as used in this repo: `type(scope): imperative summary` — `feat
 GH_TOKEN=$(gh auth token --user adolwyn) gh pr merge <n> --squash --delete-branch
 ```
 
-The PR title becomes the squash commit — write it as the commit you want.
+A review-gated PR's merge adds `--match-head-commit <the hash its layer-3 record names>` (D-98),
+so GitHub refuses it if the head has moved. The PR title becomes the squash commit — write it as
+the commit you want.
 
 **Before any merge, in order** (protocol §5 — this list is its one always-loaded home):
 
@@ -65,10 +67,13 @@ A stage's end adds the fourth layer, `/stage-review`.
 ## The guard hook and the review fence
 
 `.claude/hooks/guard-git.sh` runs as a `PreToolUse` fence and refuses, with a deny message:
-bypassing hooks with `--no-verify`, force-pushes, any push targeting or from main, and
-`gh pr merge --admin`. It also carries **the review fence** (protocol §5): `gh pr merge` on a
-sensitive PR is refused for the session that opened it and without its layer-3 record, and on
-any other code without its layer-1 record. **Name the PR in every merge** (`gh pr merge <n>`);
+bypassing hooks with `--no-verify`, or switching them off with `HUSKY=0` (set for a command or
+exported) or by moving `core.hooksPath` off Husky's `.husky/_` (another value, an unset); force-pushes, any push targeting or from main, and
+`gh pr merge --admin` or `--auto`. It also carries **the review fence** (protocol §5): `gh pr merge` on a
+sensitive PR is refused for the session that opened it and without its layer-3 record naming the
+PR's head commit or with a merge that does not name that commit, and on any other code without
+its layer-1 record. **A record counts only from
+an account with access to the repository**, which is public: Claude's `adolwyn` comments and PRs do. **Name the PR in every merge** (`gh pr merge <n>`);
 one with `-R` or through `gh api` is refused. **Open a PR with `gh pr create` in its own call**:
 the hook notes which session opened which branch's PR, and refuses a call that also switches
 branch or folder.

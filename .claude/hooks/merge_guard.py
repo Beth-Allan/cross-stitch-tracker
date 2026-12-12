@@ -1,28 +1,33 @@
 #!/usr/bin/env python3
-"""The review fence: decide whether a `gh pr merge` may run (item W-3; Beth's rulings D-55 ③, D-57).
+"""The review fence: decide whether a `gh pr merge` may run.
 
 guard-git.sh calls this once per merge the command runs, with the PR the merge names ("" for the
-checked-out branch's), the session's id, and the project root. It prints nothing when the merge
+checked-out branch's), the session's id, the project root, and the commit the merge names with
+--match-head-commit ("" for none). It prints nothing when the merge
 may go ahead, and the refusal, ready for the session to relay, when it may not.
 
 A PR's changed files put it in one of three classes:
 
   * sensitive — any file, or the old name of a renamed one, matches review-gated-paths.txt.
     Refused when this session opened the PR, while it lacks the layer-1 record, and while no
-    comment posted after its latest commit carries the layer-3 record. The builder never merges
-    its own sensitive work (CLAUDE.md hard rule 3).
+    comment carries the layer-3 record naming the PR's head commit, so a push after the review
+    needs a fresh one; and while the merge does not name that commit with --match-head-commit, so
+    that GitHub refuses it if the head moves before it runs. The builder never merges its own
+    sensitive work (CLAUDE.md hard rule 3).
   * notes — every file is a record: the work log and its folder, the maintenance ledger, the
-    archives (Beth's ruling D-61). Passes. Everything that steers a later session is not notes.
+    archives. Passes. Everything that steers a later session is not notes.
   * code — anything else. Refused while neither the description nor a comment carries the
     layer-1 record.
 
 When GitHub cannot say what changed, it refuses: a guard that guesses has stopped being one.
 
 The records are whole lines (Markdown heading marks ignored) matched exactly, so a PR that quotes
-a record inside a sentence or a code block does not carry it. The layer-3 record counts only as a comment, because
-the builder writes the description. Builder and reviewer share one GitHub account and anyone can
-write a comment, so this makes a review impossible to forget, not impossible to fake
-(session-protocol §5).
+a record inside a sentence or a code block does not carry it. The repository is public, so a
+record counts only from an account with access to it (GitHub's author association OWNER, MEMBER
+or COLLABORATOR; Claude's comments and PRs read MEMBER): a comment by its author, the description
+by the PR's. The layer-3 record counts only as a comment,
+because the builder writes the description. Builder and reviewer share one GitHub account, so this
+makes a review impossible to forget, not impossible to fake (session-protocol §5).
 """
 
 import json
@@ -33,7 +38,10 @@ import subprocess
 import sys
 
 LAYER_1_RECORD = "Layer-1 review — `/code-review high` + checklist pass"
-LAYER_3_RECORD = "Layer-3 review — passed in a fresh `/review` session"
+LAYER_3_RECORD = "Layer-3 review — passed in a fresh `/review` session of commit"
+LAYER_3_LINE = re.compile(re.escape(LAYER_3_RECORD) + r" ([0-9a-fA-F]{40})")
+COMMIT = re.compile(r"[0-9a-f]{40}")
+WITH_ACCESS = {"OWNER", "MEMBER", "COLLABORATOR"}
 NOTES = re.compile(
     r"^docs/process/(work-log(-archive)?\.md|work-log/.+\.md|maintenance-ledger\.md)$"
     r"|^docs/archive/.+\.md$"
@@ -81,7 +89,7 @@ def patterns():
 
 
 def pr_facts(ref, root, token):
-    view = ["pr", "view", "--json", "number,headRefName,body,comments,commits,changedFiles"]
+    view = ["pr", "view", "--json", "number,headRefName,headRefOid,body,comments,changedFiles"]
     if ref:
         view.insert(2, ref)
     try:
@@ -108,17 +116,25 @@ def pr_facts(ref, root, token):
             f"GitHub listed {len(rows)} changed file(s) for PR #{number}, which says it changes {expected}"
         )
     paths = [name for row in rows for name in row if name]
-    commits = pr.get("commits") or []
-    latest = max((commit.get("committedDate") or "" for commit in commits), default="")
+    author = gh(
+        ["api", f"repos/{{owner}}/{{repo}}/pulls/{number}", "--jq", ".author_association"],
+        root,
+        token,
+    ).strip()
+    body = (pr.get("body") or "") if author in WITH_ACCESS else ""
+    head = str(pr.get("headRefOid") or "").lower()
+    if not COMMIT.fullmatch(head):
+        raise Unknown(f"`gh pr view` named no head commit for PR #{number}")
     comments = [
-        (comment.get("createdAt") or "", comment.get("body") or "")
+        comment.get("body") or ""
         for comment in pr.get("comments") or []
+        if comment.get("authorAssociation") in WITH_ACCESS
     ]
-    return number, pr.get("headRefName") or "", pr.get("body") or "", comments, latest, paths
+    return number, pr.get("headRefName") or "", head, body, comments, paths
 
 
-def carries(record, texts):
-    """Whether any text holds the record as a line of its own, outside code blocks."""
+def record_lines(texts):
+    """Each line of the texts that could be a record: outside code blocks, heading marks dropped."""
     for text in texts:
         fenced = False
         for line in text.splitlines():
@@ -127,9 +143,18 @@ def carries(record, texts):
                 continue
             if fenced or line.startswith(("    ", "\t")):
                 continue
-            if line.strip().lstrip("#").strip() == record:
-                return True
-    return False
+            yield line.strip().lstrip("#").strip()
+
+
+def carries(record, texts):
+    """Whether any text holds the record as a line of its own, outside code blocks."""
+    return any(line == record for line in record_lines(texts))
+
+
+def reviewed_commits(texts):
+    """The commits the texts' layer-3 records name, lower-cased."""
+    named = (LAYER_3_LINE.fullmatch(line) for line in record_lines(texts))
+    return [match.group(1).lower() for match in named if match]
 
 
 def opened_here(session, branch, root):
@@ -143,11 +168,11 @@ def opened_here(session, branch, root):
     return any(len(row) >= 2 and row[0] == session and row[1] == branch for row in rows)
 
 
-def decide(ref, session, root):
+def decide(ref, session, root, match=""):
     """The refusal for one merge, or "" when it may go ahead."""
     named = f"PR {ref}" if ref else "this branch's PR"
     try:
-        number, branch, body, comments, latest, paths = pr_facts(ref, root, adolwyn_token(root))
+        number, branch, head, body, comments, paths = pr_facts(ref, root, adolwyn_token(root))
     except Unknown as error:
         return (
             f"could not tell what {named} changes: {error}. The fence refuses rather than guess. "
@@ -165,21 +190,36 @@ def decide(ref, session, root):
                 "Next: set the item to `built, awaiting review` in the work log and stop; "
                 "a fresh `/review` session merges it."
             )
-        if not carries(LAYER_1_RECORD, [body, *(text for _, text in comments)]):
+        if not carries(LAYER_1_RECORD, [body, *comments]):
             return layer_1_refusal(number, "changes review-gated files")
-        if not carries(LAYER_3_RECORD, [text for posted, text in comments if posted >= latest]):
+        reviewed = reviewed_commits(comments)
+        if head in reviewed:
+            if match.lower() == head:
+                return ""
             return (
-                f"PR #{number} changes review-gated files ({shown}) and no comment posted since its "
-                f"latest commit carries the layer-3 record, a line reading exactly: {LAYER_3_RECORD}. "
-                "Next: it waits for a fresh `/review` session, which posts that comment when its "
-                "review of the latest commit passes (session-protocol §5)."
+                f"PR #{number} changes review-gated files ({shown}) and its review names commit "
+                f"{head}, but the merge does not name it, so a push landing before it runs would "
+                f"merge unreviewed. Next: gh pr merge {number} --squash --delete-branch "
+                f"--match-head-commit {head}"
             )
-        return ""
+        if reviewed:
+            return (
+                f"PR #{number} changes review-gated files ({shown}) and its layer-3 record names "
+                f"commit {reviewed[-1]}, but the PR's head is {head}: a push after the review needs "
+                "a fresh one. Next: a fresh `/review` session reviews the head and posts the record "
+                "naming it (session-protocol §5)."
+            )
+        return (
+            f"PR #{number} changes review-gated files ({shown}) and no comment carries the layer-3 "
+            f"record, a line reading exactly: {LAYER_3_RECORD} {head}. "
+            "Next: it waits for a fresh `/review` session, which posts that comment when its "
+            "review of the head commit passes (session-protocol §5)."
+        )
 
     if all(NOTES.match(path) for path in paths):
         return ""
 
-    if not carries(LAYER_1_RECORD, [body, *(text for _, text in comments)]):
+    if not carries(LAYER_1_RECORD, [body, *comments]):
         return layer_1_refusal(number, "changes code")
     return ""
 
@@ -193,10 +233,13 @@ def layer_1_refusal(number, what):
 
 
 def main(argv):
-    if len(argv) != 4:
-        print("usage: merge_guard.py <pr ref or ''> <session id> <project root>", file=sys.stderr)
+    if len(argv) not in (4, 5):
+        print(
+            "usage: merge_guard.py <pr ref or ''> <session id> <project root> [head it names]",
+            file=sys.stderr,
+        )
         return 2
-    reason = decide(argv[1], argv[2], argv[3])
+    reason = decide(argv[1], argv[2], argv[3], argv[4] if len(argv) == 5 else "")
     if reason:
         print(reason)
     return 0
