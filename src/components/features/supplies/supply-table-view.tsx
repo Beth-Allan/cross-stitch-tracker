@@ -20,7 +20,7 @@ interface TableItem {
   lineName?: string | null;
   description?: string;
   colorFamily?: string | null;
-  /** A thread's discontinued mark (D-51); beads and specialty items leave it out. */
+  /** A thread's discontinued mark; beads and specialty items leave it out. */
   discontinued?: boolean;
   substituteNote?: string | null;
 }
@@ -209,16 +209,17 @@ export function SupplyTableView({ items, columns, onEdit, onDelete }: SupplyTabl
             >
               <ColorSwatch hexColor={item.hexColor} size="sm" />
               <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                <div className="flex items-center gap-2">
                   <span className="text-foreground text-sm font-medium">{getItemLabel(item)}</span>
-                  <span className="text-muted-foreground min-w-0 truncate text-xs">
+                  <span className="text-muted-foreground truncate text-xs">
                     {item.colorName !== getItemLabel(item) && item.colorName}
                   </span>
-                  <DiscontinuedMark
-                    discontinued={item.discontinued ?? false}
-                    substituteNote={item.substituteNote}
-                  />
                 </div>
+                {item.discontinued && (
+                  <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                    <DiscontinuedMark discontinued substituteNote={item.substituteNote} />
+                  </div>
+                )}
                 <p className="text-muted-foreground mt-0.5 truncate text-xs">
                   {brandWithLine(item.brand.name, item.lineName)}
                   {columns.some((c) => c.key === "family") && item.colorFamily

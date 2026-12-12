@@ -1390,7 +1390,7 @@ line "Very Fine #4 Braid" under brand "Kreinik"` — and the build goes on; the 
   so "show the line when its name is not blank" needs no count of a brand's lines. Check it against
   what F-16b's form will allow before relying on it. ③ **A draft saved before this deploy has no
   line name** (`use-draft-persistence.ts` checks each saved row's shape): a restored row must still
-  load, the same care as C-1n trap ③ (C-1m trap ④ when this was written). ④ **C-1m touches these same surfaces** (its trap ⑥) and
+  load, the same care as C-1n trap ③ (C-1m trap ④ when this was written). ④ **C-1m touches these same surfaces** (its trap ⑥; since the split of 2026-12-12 they are C-1n's) and
   carries two more fields down the same path; build this first. ⑤ **Nothing shows on the preview
   unless a several-line thread exists there:** Kreinik's lines exist (F-16a) but its colours arrive
   with C-1b, so the preview note asks Beth for DMC unchanged, and for the line itself only if a
@@ -1449,7 +1449,10 @@ line "Very Fine #4 Braid" under brand "Kreinik"` — and the build goes on; the 
   `optionalChoiceKeptWhenLeftOut` in `fields.ts`), and `discontinued` is `z.boolean().optional()`; a
   new thread takes the column's default, unmarked. ② The form's `ThreadInitialData` requires both
   fields, so an edit always sends the saved mark back. ③ The note box shows only while the box is
-  ticked, and its text is kept while unticked (trap ②).
+  ticked, and its text is kept while unticked (trap ②). ④ **The Add Thread form kept the last thread's values** between
+  opens (it was never remounted), so a new thread would have inherited the last one's tick; it now
+  opens blank each time. ⑤ The grid card's edit button names the card for a screen reader, which
+  replaces the text inside it, so its name now ends ", discontinued" (layer-1 review).
 - **Done-when:** test-first: the word and the note show in the list view and the word alone on the
   grid card; a thread with no mark looks exactly as it does today; the form ticks and unticks the
   mark and saves the note; an edit that leaves the mark alone keeps it; ticking a no-colour thread
@@ -1481,7 +1484,13 @@ line "Very Fine #4 Braid" under brand "Kreinik"` — and the build goes on; the 
   width on the preview with a throwaway note (C-1m trap ③). ③ The picker and the project tab read the
   mark from the thread they hold; a chart draft saved in the browser before this deploy carries no
   mark (`use-draft-persistence.ts` checks each saved row's shape, as C-1e's trap ③ found for the line
-  name), so a restored row must still load, unmarked until the thread is read again.
+  name), so a restored row must still load, unmarked until the thread is read again. ④ **Which
+  pages a tick refreshes.** C-1m's `updateThread` calls `revalidatePath("/charts")` and
+  `revalidatePath("/shopping")` when the mark or the note changes, the same calls its need refresh
+  already made. `revalidatePath("/charts")` names the list page, not `/charts/[id]`, where a
+  project's tab shows the mark (C-1m's layer-1 review). Check whether the project page is rendered
+  per request; if a stale mark can show there, widen the call (`revalidatePath("/charts/[id]",
+"page")`, checked against Next.js 16 in `node_modules/`, hard rule 8), test-first.
 - **Done-when:** test-first: the word and the note show on each surface listed; a thread with no mark
   looks exactly as it does today; a colour picked in either picker carries its mark into the new row;
   a tick shows on the project tab and the shopping list; a draft saved without the mark still

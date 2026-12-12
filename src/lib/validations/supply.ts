@@ -68,7 +68,7 @@ export const threadSchema = z.object({
   hexColor: publishedColor,
   colorFamily: optionalColorFamily,
   /**
-   * The discontinued mark and its free-text substitute (D-51). Left out keeps what is saved: the
+   * The discontinued mark and its free-text substitute. Left out keeps what is saved: the
    * chart form's quick add sends neither, and a new thread then takes the column's own default.
    */
   discontinued: z.boolean().optional(),

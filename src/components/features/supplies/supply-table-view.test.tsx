@@ -214,6 +214,21 @@ describe("SupplyTableView", () => {
       expect(screen.queryByText("Usual swap: 3837 or 208")).not.toBeInTheDocument();
     });
 
+    it("keeps the phone card's top row as it was, putting the mark on a row of its own", () => {
+      const { container } = render(
+        <SupplyTableView {...defaultProps} items={[...ITEMS, marked]} />,
+      );
+
+      const cards = container.querySelector(".md\\:hidden")!;
+      const nameRows = cards.querySelectorAll(".min-w-0.flex-1 > div:first-child");
+      for (const row of nameRows) {
+        expect(row).toHaveClass("flex", "items-center", "gap-2");
+        expect(row).not.toHaveClass("flex-wrap");
+        expect(row).not.toHaveTextContent("Discontinued");
+      }
+      expect(within(cards as HTMLElement).getByText("Discontinued")).toBeInTheDocument();
+    });
+
     it("leaves an unmarked row exactly as it was", () => {
       render(<SupplyTableView {...defaultProps} />);
 

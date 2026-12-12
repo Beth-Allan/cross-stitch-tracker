@@ -407,7 +407,9 @@ describe("SupplyCatalog", () => {
     it("shows the word alone on a marked thread's card, and none on the others", () => {
       renderWithMark();
 
-      const card = screen.getByRole("button", { name: "Edit 3887 — Very Dark Lavender" });
+      const card = screen.getByRole("button", {
+        name: "Edit 3887 — Very Dark Lavender, discontinued",
+      });
       expect(within(card).getByText("Discontinued")).toBeInTheDocument();
       expect(within(card).queryByText("Usual swap: 3837 or 208")).not.toBeInTheDocument();
       expect(screen.getAllByText("Discontinued")).toHaveLength(1);
@@ -427,7 +429,9 @@ describe("SupplyCatalog", () => {
       const user = userEvent.setup();
       renderWithMark();
 
-      await user.click(screen.getByRole("button", { name: "Edit 3887 — Very Dark Lavender" }));
+      await user.click(
+        screen.getByRole("button", { name: "Edit 3887 — Very Dark Lavender, discontinued" }),
+      );
 
       const dialog = await screen.findByRole("dialog");
       expect(within(dialog).getByRole("checkbox", { name: "Discontinued" })).toBeChecked();
@@ -441,7 +445,9 @@ describe("SupplyCatalog", () => {
       mockUpdateThread.mockResolvedValueOnce({ success: true });
       renderWithMark();
 
-      await user.click(screen.getByRole("button", { name: "Edit 3887 — Very Dark Lavender" }));
+      await user.click(
+        screen.getByRole("button", { name: "Edit 3887 — Very Dark Lavender, discontinued" }),
+      );
       const dialog = await screen.findByRole("dialog");
       await user.clear(within(dialog).getByLabelText("Color Name"));
       await user.type(within(dialog).getByLabelText("Color Name"), "Lavender, very dark");
@@ -457,6 +463,28 @@ describe("SupplyCatalog", () => {
           }),
         ),
       );
+    });
+
+    it("opens the next Add Thread fresh, so a new thread never inherits the last one's mark", async () => {
+      const user = userEvent.setup();
+      mockCreateThread.mockResolvedValueOnce({ success: true });
+      renderWithMark();
+
+      await user.click(screen.getByRole("button", { name: "Add Thread" }));
+      let dialog = await screen.findByRole("dialog");
+      await user.type(within(dialog).getByLabelText("Color Code"), "3890");
+      await user.type(within(dialog).getByLabelText("Color Name"), "Turquoise");
+      await user.click(within(dialog).getByRole("checkbox", { name: "Discontinued" }));
+      await user.type(within(dialog).getByLabelText("Substitute note"), "Usual swap: 3845");
+      await user.click(within(dialog).getByRole("button", { name: "Add Thread" }));
+      await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+
+      await user.click(screen.getByRole("button", { name: "Add Thread" }));
+      dialog = await screen.findByRole("dialog");
+
+      expect(within(dialog).getByRole("checkbox", { name: "Discontinued" })).not.toBeChecked();
+      expect(within(dialog).queryByLabelText("Substitute note")).not.toBeInTheDocument();
+      expect(within(dialog).getByLabelText("Color Code")).toHaveValue("");
     });
 
     it("leaves beads and specialty items without a mark", async () => {

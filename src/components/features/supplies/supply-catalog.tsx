@@ -224,6 +224,13 @@ export function SupplyCatalog({
 
   // Modal state
   const [createModalOpen, setCreateModalOpen] = useState(false);
+  // Bumped on every open, so the add form starts blank instead of holding the last thread's
+  // code, name and discontinued mark
+  const [createCount, setCreateCount] = useState(0);
+  function openCreateModal() {
+    setCreateCount((n) => n + 1);
+    setCreateModalOpen(true);
+  }
   const [editingItem, setEditingItem] = useState<{
     type: "thread" | "bead" | "specialty";
     data: InitialData;
@@ -522,7 +529,7 @@ export function SupplyCatalog({
             <p className="text-muted-foreground mt-1.5 max-w-xs text-sm">
               Add beads from brands like Mill Hill to start building your bead catalog.
             </p>
-            <Button className="mt-4" onClick={() => setCreateModalOpen(true)}>
+            <Button className="mt-4" onClick={openCreateModal}>
               <Plus className="h-4 w-4" data-icon="inline-start" />
               Add Bead
             </Button>
@@ -536,7 +543,7 @@ export function SupplyCatalog({
             <p className="text-muted-foreground mt-1.5 max-w-xs text-sm">
               Track metallic threads, braids, ribbons, and other specialty supplies here.
             </p>
-            <Button className="mt-4" onClick={() => setCreateModalOpen(true)}>
+            <Button className="mt-4" onClick={openCreateModal}>
               <Plus className="h-4 w-4" data-icon="inline-start" />
               Add Item
             </Button>
@@ -663,7 +670,7 @@ export function SupplyCatalog({
             Manage Brands
           </LinkButton>
 
-          <Button onClick={() => setCreateModalOpen(true)}>
+          <Button onClick={openCreateModal}>
             <Plus className="h-4 w-4" data-icon="inline-start" />
             {currentTabConfig.addLabel}
           </Button>
@@ -684,7 +691,7 @@ export function SupplyCatalog({
       )}
 
       <SupplyFormModal
-        key={`create-${activeTab}`}
+        key={`create-${activeTab}-${createCount}`}
         open={createModalOpen}
         onOpenChange={setCreateModalOpen}
         mode="create"

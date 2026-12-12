@@ -9,7 +9,7 @@ interface DiscontinuedMarkProps {
 }
 
 /**
- * The discontinued mark (D-51 ①): the word in an outline badge, and the substitute note under the
+ * The discontinued mark: the word in an outline badge, and the substitute note under the
  * colour's name. The word carries the meaning, never colour alone. Returns two siblings so the badge
  * sits beside the name and the note breaks onto its own line: place it in a `flex flex-wrap` row
  * after the name.
