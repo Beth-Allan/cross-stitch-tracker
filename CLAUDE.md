@@ -137,7 +137,8 @@ Eight rules, numbered because the protocol, the doors and the briefs cite them b
   cleanly: WIP commit, work-log handoff note, the one command that resumes fresh.
 - **Update the work log before you finish, every session** (`/progress` alone is exempt: it
   changes nothing and only reads the queue back) — the status line, the Up-next
-  queue (pop the finished row, add rows the session created) and a dated note in the journal —
+  queue (pop the finished row, add rows the session created) and a one-line note in the journal
+  (its shape is protocol §4's) —
   **then close by telling Beth the queue's new top row**, the literal thing she types next. It
   is the only memory between sessions, so a session that can't finish honestly finishes by
   documenting. This is the rule's one home: the other doors do not repeat it.

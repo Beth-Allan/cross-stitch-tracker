@@ -15,7 +15,6 @@ import {
   countOpenDrift,
   formatAlerts,
   formatLogSizes,
-  journalMonth,
   formatPr,
   parseQueueTop,
   WORK_LOG_MAX_BYTES,
@@ -37,20 +36,15 @@ const PRS_SHOWN = 6;
  * The other log files, with the size past which the brief marks each: about half again past its
  * size when these were set (2026-12-04), so a mark means the file is growing. They never block:
  * only the work log has a limit, and another limit is a gate change that needs Beth's word.
+ * The journal is not watched: nothing reads it whole, so its size costs nothing.
  */
-function watchedLogs(today: Date) {
+function watchedLogs() {
   const KB = 1024;
-  const month = journalMonth(today);
   return [
     { label: "drift", path: DRIFT, warnBytes: 200 * KB },
     { label: "notes", path: "docs/process/work-log/notes.md", warnBytes: 40 * KB },
     { label: "backlog", path: "docs/process/work-log/backlog.md", warnBytes: 40 * KB },
     { label: "ledger", path: "docs/process/maintenance-ledger.md", warnBytes: 140 * KB },
-    {
-      label: `journal ${month}`,
-      path: `docs/process/work-log/journal/${month}.md`,
-      warnBytes: 40 * KB,
-    },
   ];
 }
 
@@ -162,7 +156,6 @@ function sizeOf(path: string): number | null {
 }
 
 async function main(): Promise<string> {
-  const today = new Date();
   const [model, branch, githubLines] = await Promise.all([readModel(), branchLine(), github()]);
   const lines = ["── Cross-Stitch Tracker · start-of-session brief ──", branch, ...githubLines];
 
@@ -187,7 +180,7 @@ async function main(): Promise<string> {
   }
 
   const workLogBytes = sizeOf(WORK_LOG) ?? 0;
-  const others = watchedLogs(today).flatMap(({ label, path, warnBytes }) => {
+  const others = watchedLogs().flatMap(({ label, path, warnBytes }) => {
     const bytes = sizeOf(path);
     return bytes === null ? [] : [{ label, bytes, warnBytes }];
   });
