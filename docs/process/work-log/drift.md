@@ -65,7 +65,7 @@ keep it for now (recommended), trial `high` in this project, or lower it everywh
 **What it changed.** The meter (`~/.claude/statusline-lifeos.sh`, outside the repo) now shows real
 tokens and the percentage of the compact window ("212k · 53% of compact"). The effort trial needed
 no change: the "xhigh" key in Beth's user settings is ignored for Opus 5.5, whose effort comes from
-`modelSettings`, already `high` (and `CLAUDE_EFFORT=high` in the environment). The 39% is at `high`.
+`modelSettings`, already `high` (and `CLAUDE_EFFORT=high` in the environment). The 39% is at `high`. Beth was told at this session's close that her effort choice changed nothing; the trial is simply the standing setting.
 Item W-14, the item-brief lookup, is briefed and queued first. The two tools she did not pick are
 not queued.
 
