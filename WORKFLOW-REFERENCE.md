@@ -13,6 +13,12 @@ Every session ends by telling you the one thing to type next. That running order
 work log, and `/progress` will read it back to you any time you have lost the thread. If you want
 a different order, say so — the queue is yours to reorder, in any session or at `/cleanup`.
 
+If a piece of work turns out to be two jobs, the session splits it the way it would recommend,
+builds the first and puts the rest next in the queue, and tells you so at the end rather than
+stopping to ask. Say the word if you'd rather it went back together. You are still asked first
+when a split would leave something out, change what you get, or add an extra review the
+piece would not otherwise have needed.
+
 ## Which Claude a session starts on
 
 Every new session here starts on **Opus 5.5** by itself. When the next row says **Lane: Fable**,

@@ -92,11 +92,19 @@ adds:
 3. **Confirm scope.** Restate the brief's done-when in your own words before writing code.
    Ambiguity, contradiction, or a missing domain fact = stop and surface to Beth (§8 frame);
    she may rule on the spot (record it) or park it for `/cleanup`. Never interpret creatively.
-   **Size check (Beth's ruling D-64):** an item is the smallest piece that can still be
+   **Size check (Beth's rulings D-64, D-91 ②):** an item is the smallest piece that can still be
    finished, checked and merged by itself. If the brief holds separable jobs, or honestly cannot
-   fit one clean session inside the context budget (§9), say so now and propose a split with a
-   recommendation — never knowingly start a marathon. A piece that could not merge by itself
-   is not a split: work is not sliced thinner than is useful.
+   fit one clean session inside the context budget (§9), split it the way you would recommend and
+   carry on, without stopping to ask — never knowingly start a marathon. This session builds the
+   first piece, and its PR cuts this item's brief to that piece, the heading naming the split.
+   The rest is briefed in `build-plan.md`, its heading naming what it was split from and when,
+   and queued after this item's row, or after its `/review` row when this piece is gated, so it is
+   built on the first piece merged. The journal note (§4) records the split, since it makes no
+   drift row, and the close tells Beth (CLAUDE.md, "Session discipline"). She reverses it on a
+   word. A piece that could not merge by itself is not a split: work is not sliced thinner than is
+   useful. **A split that is not plain still stops for her word:** one that drops scope from the
+   brief, changes what Beth gets, or adds a `/review` the item as briefed
+   would not have needed (hard rule 3).
 4. **Build, test-first.** TDD per §3. Final quality — no placeholders, no TODOs-instead-of-code.
    The conventions are CLAUDE.md's "Conventions" and the rule files that load with the files
    you open; any UI follows hard rule 4 (canon, then DesignOS, else stop and ask).
@@ -143,7 +151,8 @@ finds it and nothing is told to read it whole:
 
   ``- 2026-12-11 · Opus 5.5 · `/work-item W-11` · PR #219 · built · next `/work-item W-12` ``
 
-  The outcome is the status the session left (`built`, `built, awaiting review`, a handoff); a
+  The outcome is the status the session left (`built`, `built, awaiting review`, a handoff), and
+  a split the size check made follows whichever it is, as `split: <id> queued` (§2 step 3); a
   `/review` session's reads `REVIEW: pass` or `REVIEW: findings` (§5). A look-back keeps its
   own line, `YYYY-MM-DD · LOOK-BACK · …`, whose content is §8's, because `/cleanup` finds the last one by that word. **The long story** (what was measured, tried and
   ruled) goes in the PR description, a review's in its REVIEW block or layer-3 record, a ruling's
@@ -459,8 +468,9 @@ changes a door updates the card in the same PR.
   **Wanted stops:**
   - **Beth's word is needed** — every stop-and-ask this protocol names, including: scope
     ambiguity, a missing domain fact, drift, a screen with no design reference (hard rule 4),
-    an item too big for one session or holding separable jobs (§2 size check), the Vercel preview before a UI merge, a
-    test removal, a gate change.
+    a split that is not plain (§2 size check: it drops scope, changes what Beth gets, or adds a
+    `/review` — a plain split goes ahead and is told at the close), the Vercel
+    preview before a UI merge, a test removal, a gate change.
   - **The next step is protected from this session:** a review-gated diff waits for a fresh
     `/review`, and a guard-hook refusal is never something to route around.
   - **The item is finished** — its close-out done (CLAUDE.md, "Session discipline"), the session ends by telling Beth the
