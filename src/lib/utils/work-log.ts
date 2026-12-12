@@ -233,7 +233,7 @@ function localDate(date: Date): string {
 }
 
 /** `YYYY-MM` on the local clock: the name of the current journal file. */
-export function journalMonth(date: Date): string {
+function journalMonth(date: Date): string {
   return localDate(date).slice(0, 7);
 }
 

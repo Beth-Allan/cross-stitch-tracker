@@ -36,7 +36,7 @@ const PRS_SHOWN = 6;
  * The other log files, with the size past which the brief marks each: about half again past its
  * size when these were set (2026-12-04), so a mark means the file is growing. They never block:
  * only the work log has a limit, and another limit is a gate change that needs Beth's word.
- * The journal is not watched (D-91 ①): nothing reads it whole, so its size costs nothing.
+ * The journal is not watched: nothing reads it whole, so its size costs nothing.
  */
 function watchedLogs() {
   const KB = 1024;
