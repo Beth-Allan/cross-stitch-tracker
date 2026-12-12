@@ -189,6 +189,17 @@ leave them behind.
   box that opens while ticked. It sits beside C-1's empty swatch and the thread's line in the label.
   DS-5 should settle how the three read together on a row.
 
+- **"No colour" should look like grey with lines through it** _(Beth, `/tweak`, 2026-12-12 —
+  logged for the design track on her choice)_. At C-1m's preview she asked for _"No colour" drawn
+  as grey with lines through it_; asked which lines, she said _"Since we're adding it to the
+  design track, I'd like to explore a few different options for it when looking at design."_ So
+  DS-5 shows her a few no-colour looks to pick from. Today it is an empty outline circle
+  (`supplies/color-swatch.tsx`, C-1), used across Supplies, the project tab, the pickers and the
+  shopping list; the stats page's thread list draws its own plain grey square
+  (`stats/thread-insight-list.tsx`), which should follow the same choice. **The fidelity fix:**
+  whichever look she picks, D-5 (or a small fix straight after DS-5) applies it to both, so the
+  app actually changes.
+
 - **The shopping list reads every junction row.** `getShoppingCartData` loads every
   thread/bead/specialty row of every unfinished project with its supply and brand joined — the
   only unbounded read whose rows are the point. Designed into the D-5 shopping screen, not
