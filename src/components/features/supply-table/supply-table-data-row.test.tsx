@@ -105,6 +105,33 @@ describe("SupplyTableDataRow", () => {
     expect(screen.getByText("Kreinik · Fine #8 Braid")).toBeInTheDocument();
   });
 
+  describe("the discontinued mark", () => {
+    it("shows the word and the note under a discontinued thread's name, and still its need", () => {
+      renderRow(
+        makeRow({ code: "3887", discontinued: true, substituteNote: "Usual swap: 3837 or 208" }),
+      );
+
+      expect(screen.getByText("Discontinued")).toBeInTheDocument();
+      expect(screen.getByText("Usual swap: 3837 or 208")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Need for 3887" })).toHaveTextContent("3");
+    });
+
+    it("lets a long note wrap rather than share the truncated name's line", () => {
+      const note =
+        "A substitute note of about a hundred and thirty characters, which runs well past the width of a phone screen.";
+      renderRow(makeRow({ discontinued: true, substituteNote: note }));
+
+      expect(screen.getByText(note).closest(".truncate")).toBeNull();
+    });
+
+    it("shows nothing for an unmarked thread, even one that keeps a note", () => {
+      renderRow(makeRow({ discontinued: false, substituteNote: "Usual swap: 732" }));
+
+      expect(screen.queryByText("Discontinued")).not.toBeInTheDocument();
+      expect(screen.queryByText("Usual swap: 732")).not.toBeInTheDocument();
+    });
+  });
+
   it("names a one-line brand alone", () => {
     renderRow(makeRow());
 

@@ -153,6 +153,24 @@ describe("PortalAutocomplete", () => {
     expect(screen.getByText("DMC")).toBeInTheDocument();
   });
 
+  it("marks a discontinued colour with the word and its note", () => {
+    const items = [
+      makeItem({
+        id: "t-3887",
+        code: "3887",
+        discontinued: true,
+        substituteNote: "Usual swap: 3837 or 208",
+      }),
+      makeItem({ id: "t-310", code: "310" }),
+    ];
+    render(<PortalAutocomplete {...defaultProps} displayItems={items} anchorRef={anchorRef} />);
+
+    const [marked, unmarked] = screen.getAllByRole("option");
+    expect(marked).toHaveTextContent("Discontinued");
+    expect(marked).toHaveTextContent("Usual swap: 3837 or 208");
+    expect(unmarked).not.toHaveTextContent("Discontinued");
+  });
+
   it("already-added items render with 'Added' label and disabled appearance", () => {
     const existingIds = new Set(["t-2"]);
     render(

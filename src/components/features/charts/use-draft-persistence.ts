@@ -14,16 +14,21 @@ const STRAND_STRUCTURES: Record<StrandStructure, true> = { SIX_STRAND: true, USE
 const isStrandStructure = (v: unknown): v is StrandStructure =>
   typeof v === "string" && Object.hasOwn(STRAND_STRUCTURES, v);
 
-/** A stored row as the guard vouches for it: its line and line name are `restoreSupplyRow`'s. */
-type StoredSupplyRow = Omit<SupplyRow, "line" | "lineName"> & {
+/**
+ * A stored row as the guard vouches for it: its line, line name and discontinued mark are
+ * `restoreSupplyRow`'s.
+ */
+type StoredSupplyRow = Omit<SupplyRow, "line" | "lineName" | "discontinued" | "substituteNote"> & {
   line?: unknown;
   lineName?: unknown;
+  discontinued?: unknown;
+  substituteNote?: unknown;
 };
 
 /**
  * Lightweight runtime guard — rejects malformed supply rows from localStorage. Only a thread's
- * need may be null (unknown). The row's line and line name are not checked here:
- * `restoreSupplyRow` reads a missing or malformed one as unknown or absent.
+ * need may be null (unknown). The row's line, line name and mark are not checked here:
+ * `restoreSupplyRow` reads a missing or malformed one as unknown, absent or unmarked.
  */
 function isValidSupplyRow(s: unknown): s is StoredSupplyRow {
   if (typeof s !== "object" || s === null) return false;
@@ -58,12 +63,17 @@ function restoreLine(line: unknown): SkeinLine | null {
   return { skeinLengthMm, strandStructure, cutLengthInches };
 }
 
-/** A row saved before rows carried their line's name has none, and shows its brand alone. */
+/**
+ * A row saved before rows carried their line's name has none, and shows its brand alone; one saved
+ * before they carried the discontinued mark is unmarked until its thread is read again.
+ */
 function restoreSupplyRow(row: StoredSupplyRow): SupplyRow {
   return {
     ...row,
     line: restoreLine(row.line),
     lineName: typeof row.lineName === "string" ? lineNameOf(row.lineName) : null,
+    discontinued: row.discontinued === true,
+    substituteNote: typeof row.substituteNote === "string" ? row.substituteNote : null,
   };
 }
 

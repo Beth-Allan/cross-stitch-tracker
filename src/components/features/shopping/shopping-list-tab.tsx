@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { ColorSwatch } from "@/components/features/supplies/color-swatch";
 import type { ShoppingSupplyNeed, ShoppingFabricNeed } from "@/types/dashboard";
 import { brandWithLine } from "@/lib/utils/supply-label";
+import { DiscontinuedLine } from "@/components/features/supplies/discontinued-mark";
 
 interface ShoppingListTabProps {
   threads: ShoppingSupplyNeed[];
@@ -21,6 +22,8 @@ interface ListItem {
   detail: string;
   quantity: string;
   hexColor: string | null;
+  discontinued?: boolean;
+  substituteNote?: string | null;
 }
 
 /**
@@ -47,6 +50,8 @@ function buildListItems(
           ? "Unknown"
           : `${t.quantityRequired - t.quantityAcquired} ${t.unit}`,
       hexColor: t.hexColor,
+      discontinued: t.discontinued,
+      substituteNote: t.substituteNote,
     });
   }
 
@@ -264,6 +269,10 @@ export function ShoppingListTab({ threads, beads, specialty, fabrics }: Shopping
                           {item.detail}
                         </span>
                       )}
+                      <DiscontinuedLine
+                        discontinued={item.discontinued}
+                        substituteNote={item.substituteNote}
+                      />
                     </div>
 
                     <span

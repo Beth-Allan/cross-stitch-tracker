@@ -212,6 +212,35 @@ describe("SupplyTableAddRow", () => {
     expect(screen.getByText("Kreinik · Very Fine #4 Braid")).toBeInTheDocument();
   });
 
+  it("marks a selected discontinued thread with the word and its note", async () => {
+    const results = [
+      makeSearchResult({
+        id: "t-3887",
+        code: "3887",
+        discontinued: true,
+        substituteNote: "Usual swap: 3837 or 208",
+      }),
+    ];
+    vi.mocked(adapter.searchSupplies).mockResolvedValue(results);
+    renderAddRow();
+
+    await act(async () => {
+      fireEvent.change(screen.getByPlaceholderText("Search by code or name..."), {
+        target: { value: "3887" },
+      });
+    });
+    await act(async () => {
+      vi.advanceTimersByTime(150);
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("autocomplete-item-t-3887"));
+    });
+
+    const cell = screen.getByText("3887").closest("td")!;
+    expect(cell).toHaveTextContent("Discontinued");
+    expect(cell).toHaveTextContent("Usual swap: 3837 or 208");
+  });
+
   it("renders stitches input for THREAD type after item selection", async () => {
     const results = [makeSearchResult({ id: "t1", code: "310", name: "Black" })];
     vi.mocked(adapter.searchSupplies).mockResolvedValue(results);

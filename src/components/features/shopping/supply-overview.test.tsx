@@ -88,6 +88,39 @@ describe("SupplyOverview", () => {
     expect(screen.getByText("DMC 310")).toBeInTheDocument();
   });
 
+  it("marks a discontinued thread with the word and its note, and still adds up its need", () => {
+    const lavender = {
+      supplyId: "t-3887",
+      code: "3887",
+      colorName: "Ultra Light Lavender",
+      discontinued: true,
+      substituteNote: "Usual swap: 3837 or 208",
+      quantityRequired: 2,
+      quantityAcquired: 0,
+    };
+    render(
+      <SupplyOverview
+        threads={[
+          createMockSupplyNeed(),
+          createMockSupplyNeed({ ...lavender, junctionId: "j-a", projectId: "p-a" }),
+          createMockSupplyNeed({ ...lavender, junctionId: "j-b", projectId: "p-b" }),
+        ]}
+        beads={[]}
+        specialty={[]}
+        fabrics={[]}
+        onUpdateAcquired={vi.fn()}
+        pendingIds={new Set()}
+        failedIds={new Set()}
+        supplySearchQuery=""
+        onSupplySearchChange={vi.fn()}
+      />,
+    );
+
+    expect(screen.getAllByText("Discontinued")).toHaveLength(1);
+    expect(screen.getByText("Usual swap: 3837 or 208")).toBeInTheDocument();
+    expect(screen.getByLabelText("0 of 4 acquired, click to edit")).toBeInTheDocument();
+  });
+
   it("finds a supply by its line's name", () => {
     render(
       <SupplyOverview

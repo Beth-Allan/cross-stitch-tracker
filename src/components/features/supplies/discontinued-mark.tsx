@@ -31,3 +31,22 @@ export function DiscontinuedMark({
     </>
   );
 }
+
+interface DiscontinuedLineProps {
+  /** Absent on a bead, a specialty item, and a row saved before rows carried the mark. */
+  discontinued?: boolean;
+  substituteNote?: string | null;
+}
+
+/**
+ * The mark on a line of its own, for a row whose name truncates on one line: the note then wraps
+ * under the word rather than being cut off or widening the row. Renders nothing when unmarked.
+ */
+export function DiscontinuedLine({ discontinued, substituteNote }: DiscontinuedLineProps) {
+  if (!discontinued) return null;
+  return (
+    <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+      <DiscontinuedMark discontinued substituteNote={substituteNote} />
+    </span>
+  );
+}

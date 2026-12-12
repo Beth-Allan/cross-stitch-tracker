@@ -140,6 +140,33 @@ describe("CreationFlowAdapter", () => {
     });
   });
 
+  describe("the discontinued mark", () => {
+    it("carries a picked thread's mark and note into its row", async () => {
+      searchFn.mockResolvedValueOnce([
+        makeSearchResult({
+          id: "t-3887",
+          code: "3887",
+          discontinued: true,
+          substituteNote: "Usual swap: 3837 or 208",
+        }),
+      ]);
+      await adapter.searchSupplies("THREAD", "3887");
+
+      await adapter.addThread("t-3887", 500, 1);
+
+      expect(adapter.getRows()[0]).toMatchObject({
+        discontinued: true,
+        substituteNote: "Usual swap: 3837 or 208",
+      });
+    });
+
+    it("leaves a row with no picked details unmarked", async () => {
+      await adapter.addThread("unseen", 500, 1);
+
+      expect(adapter.getRows()[0].discontinued).toBeFalsy();
+    });
+  });
+
   describe("addBead", () => {
     it("stores bead row in buffer and calls onRowsChange", async () => {
       const beadResult = makeSearchResult({

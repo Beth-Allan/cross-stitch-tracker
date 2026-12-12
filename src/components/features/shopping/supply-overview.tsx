@@ -10,6 +10,7 @@ import { QuantityControl } from "./quantity-control";
 import type { ShoppingSupplyNeed, ShoppingFabricNeed } from "@/types/dashboard";
 import type { OnUpdateAcquired } from "@/types/shopping";
 import { brandWithLine } from "@/lib/utils/supply-label";
+import { DiscontinuedLine } from "@/components/features/supplies/discontinued-mark";
 
 interface SupplyOverviewProps {
   threads: ShoppingSupplyNeed[];
@@ -30,6 +31,8 @@ interface AggregatedSupply {
   code: string;
   colorName: string;
   hexColor: string | null;
+  discontinued?: boolean;
+  substituteNote?: string | null;
   unit: string;
   /** The sum of the known needs only — an unknown one has no figure to add. */
   totalRequired: number;
@@ -58,6 +61,8 @@ function aggregateSupplies(supplies: ShoppingSupplyNeed[]): AggregatedSupply[] {
         code: supply.code,
         colorName: supply.colorName,
         hexColor: supply.hexColor,
+        discontinued: supply.discontinued,
+        substituteNote: supply.substituteNote,
         unit: supply.unit,
         totalRequired: supply.quantityRequired ?? 0,
         totalAcquired: supply.quantityAcquired,
@@ -278,6 +283,10 @@ function AggregatedSupplyRow({
         <p className="text-muted-foreground mt-0.5 text-xs">
           {supply.colorName} · {projectNames}
         </p>
+        <DiscontinuedLine
+          discontinued={supply.discontinued}
+          substituteNote={supply.substituteNote}
+        />
       </div>
       <QuantityControl
         acquired={supply.totalAcquired}

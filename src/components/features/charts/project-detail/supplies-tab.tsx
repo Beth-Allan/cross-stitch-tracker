@@ -42,6 +42,8 @@ function threadToSupplyRow(pt: ProjectThreadWithThread): SupplyRow {
     have: pt.quantityAcquired,
     isNeedOverridden: pt.isNeedOverridden,
     line: skeinLineOf(pt.thread.line),
+    discontinued: pt.thread.discontinued,
+    substituteNote: pt.thread.substituteNote,
   };
 }
 

@@ -2,6 +2,7 @@
 
 import { ArrowRight, RotateCcw, Trash2 } from "lucide-react";
 import { ColorSwatch } from "@/components/features/supplies/color-swatch";
+import { DiscontinuedLine } from "@/components/features/supplies/discontinued-mark";
 import { AutoCalcSparkle } from "./auto-calc-sparkle";
 import { EditableNumber } from "./editable-number";
 import { StatusDonut } from "./status-donut";
@@ -56,6 +57,7 @@ export function SupplyTableDataRow({
           <span className="font-mono text-xs font-semibold whitespace-nowrap">{row.code}</span>
           <span className="text-muted-foreground truncate text-xs">{row.name}</span>
         </div>
+        <DiscontinuedLine discontinued={row.discontinued} substituteNote={row.substituteNote} />
       </td>
 
       <td className="border-muted border-b px-3 py-[5px] [font-variant-numeric:tabular-nums]">

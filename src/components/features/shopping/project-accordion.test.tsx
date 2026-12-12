@@ -367,6 +367,63 @@ describe("ProjectAccordion", () => {
       expect(screen.getByTestId("swatch")).toBeInTheDocument();
     });
 
+    it("marks a discontinued thread with the word and its note, and still lists its need", async () => {
+      const user = userEvent.setup();
+      const project = makeProject({ projectId: "p1", status: "IN_PROGRESS" });
+      render(
+        <ProjectAccordion
+          {...defaultProps}
+          projects={[project]}
+          imageUrls={{}}
+          selectedIds={new Set(["p1"])}
+          threads={[
+            {
+              junctionId: "jt-3887",
+              supplyId: "t-3887",
+              brandName: "DMC",
+              lineName: null,
+              code: "3887",
+              colorName: "Ultra Light Lavender",
+              hexColor: "#C8C8F0",
+              discontinued: true,
+              substituteNote: "Usual swap: 3837 or 208",
+              quantityRequired: 2,
+              quantityAcquired: 0,
+              unit: "skeins",
+              projectId: "p1",
+              projectName: "Test Project",
+            },
+            {
+              junctionId: "jt-310",
+              supplyId: "t-310",
+              brandName: "DMC",
+              lineName: null,
+              code: "310",
+              colorName: "Black",
+              hexColor: "#000000",
+              discontinued: false,
+              substituteNote: null,
+              quantityRequired: 1,
+              quantityAcquired: 0,
+              unit: "skeins",
+              projectId: "p1",
+              projectName: "Test Project",
+            },
+          ]}
+          totalCount={1}
+          visibleCount={1}
+          selectedCount={1}
+          visibleSelectedCount={1}
+        />,
+      );
+
+      await user.click(screen.getByRole("button", { name: /Expand Test Project supplies/ }));
+
+      expect(screen.getAllByText("Discontinued")).toHaveLength(1);
+      expect(screen.getByText("Usual swap: 3837 or 208")).toBeInTheDocument();
+      expect(screen.getByText("Threads (2)")).toBeInTheDocument();
+    });
+
     it("names a several-line brand's line between the brand and the code", async () => {
       const user = userEvent.setup();
       const project = makeProject({ projectId: "p1", status: "IN_PROGRESS" });

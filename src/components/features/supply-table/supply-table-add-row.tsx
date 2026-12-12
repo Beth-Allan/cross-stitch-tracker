@@ -11,6 +11,7 @@ import { AutoCalcSparkle } from "./auto-calc-sparkle";
 import { useSupplyTable, MAX_DISPLAY_ITEMS } from "./use-supply-table";
 import type { SupplyTableAdapter, CalcParams } from "./types";
 import { brandWithLine } from "@/lib/utils/supply-label";
+import { DiscontinuedLine } from "@/components/features/supplies/discontinued-mark";
 
 interface SupplyTableAddRowProps {
   adapter: SupplyTableAdapter;
@@ -164,26 +165,32 @@ export function SupplyTableAddRow({
       >
         <td className="px-2 py-1.5" style={{ width: "41%" }}>
           {selectedItem ? (
-            <div className="flex items-center gap-2">
-              <ColorSwatch hexColor={selectedItem.hexColor} size="sm" />
-              {(selectedItem.brandName || selectedItem.lineName) && (
-                <span className="text-muted-foreground text-xs">
-                  {brandWithLine(selectedItem.brandName, selectedItem.lineName)}
+            <>
+              <div className="flex items-center gap-2">
+                <ColorSwatch hexColor={selectedItem.hexColor} size="sm" />
+                {(selectedItem.brandName || selectedItem.lineName) && (
+                  <span className="text-muted-foreground text-xs">
+                    {brandWithLine(selectedItem.brandName, selectedItem.lineName)}
+                  </span>
+                )}
+                <span className="text-foreground font-mono text-xs font-semibold">
+                  {selectedItem.code}
                 </span>
-              )}
-              <span className="text-foreground font-mono text-xs font-semibold">
-                {selectedItem.code}
-              </span>
-              <span className="text-muted-foreground truncate text-xs">{selectedItem.name}</span>
-              <button
-                type="button"
-                onClick={handleClearSelection}
-                className="text-muted-foreground hover:text-foreground hover:bg-muted ml-auto shrink-0 rounded p-0.5 transition-colors"
-                aria-label="Clear selection"
-              >
-                <X className="h-3 w-3" />
-              </button>
-            </div>
+                <span className="text-muted-foreground truncate text-xs">{selectedItem.name}</span>
+                <button
+                  type="button"
+                  onClick={handleClearSelection}
+                  className="text-muted-foreground hover:text-foreground hover:bg-muted ml-auto shrink-0 rounded p-0.5 transition-colors"
+                  aria-label="Clear selection"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </div>
+              <DiscontinuedLine
+                discontinued={selectedItem.discontinued}
+                substituteNote={selectedItem.substituteNote}
+              />
+            </>
           ) : (
             <div className="flex flex-col gap-1.5">
               <SegmentedTypeToggle value={supplyType} onChange={setSupplyType} />

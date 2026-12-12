@@ -72,6 +72,8 @@ export async function getShoppingCartData(): Promise<ShoppingCartData> {
       code: pt.thread.colorCode,
       colorName: pt.thread.colorName,
       hexColor: pt.thread.hexColor,
+      discontinued: pt.thread.discontinued,
+      substituteNote: pt.thread.substituteNote,
       quantityRequired: pt.quantityRequired,
       quantityAcquired: pt.quantityAcquired,
       unit: "skeins",

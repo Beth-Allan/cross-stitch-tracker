@@ -18,6 +18,8 @@ export function threadSearchResult(t: ThreadWithBrand): SupplySearchResult {
     brandId: t.brandId,
     hexColor: t.hexColor,
     line: skeinLineOf(t.line),
+    discontinued: t.discontinued,
+    substituteNote: t.substituteNote,
   };
 }
 
