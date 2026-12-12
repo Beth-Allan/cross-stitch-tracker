@@ -2940,6 +2940,31 @@ review is A-2a, the measurements are A-2b, and one `/cleanup` triages both.
 
 ---
 
+### W-14 The item-brief lookup — **ungated (a script, the doors that read briefs); no screen changes; merges on green after the layer-1 review**
+
+- **Objective (D-100, Beth, 2026-12-12: "Item brief lookup (Recommended)"):** a session reads
+  its item's brief and the protocol sections it needs without searching `build-plan.md` (276 KB) or
+  re-reading `session-protocol.md` whole. Measured at D-100: 13% of a session's context growth is
+  file reads, about 80% of them process documents; reading documents piecemeal through the shell is
+  the largest share of the 32% that is shell output. Same information, less hunting.
+- **Cited specs:** drift D-100 · protocol §2 (the work-item flow: what a session reads) ·
+  `.claude/skills/work-item/SKILL.md` and the other doors that open a brief (`review`,
+  `stage-review`) · `scripts/README.md` · `docs/process/build-plan.md`'s heading shape
+  (`### <id> <title> — …`) and `build-plan-finished.md`'s.
+- **Traps:** ① **An id is a prefix of another** (`W-1` and `W-10a`, `C-1` and `C-1a`): match the
+  whole id. ② **A brief can sit in either file**: a finished item's brief moves to
+  `build-plan-finished.md`, leaving a stub, so `/review` and `/stage-review` must find it. ③ **No
+  second copy of the rule**: the doors point at the script; protocol §2 says how a brief is read,
+  once. ④ **Prints, never summarises**: the brief comes out verbatim, so nothing is lost. ⑤ A
+  missing id says so and lists the nearest ids, so a typo does not send a session searching.
+  ⑥ Measure it: the PR says what the script's output is in bytes, against what a session read
+  before (the D-100 figures), so Beth can see whether it paid off.
+- **Gate changes:** none. Review-gated paths touched: none expected (check the one list).
+- **Done-when:** one command prints an item's brief verbatim from either file, matching the whole
+  id · one command prints one numbered section of the protocol · the work-item, review and
+  stage-review doors use them, and protocol §2 says so once · a missing id names the nearest ids ·
+  the PR reports the before-and-after size · gate green; merges on green.
+
 ## Stage D — the redesigns (forward-declared, Beth's ruling D-07)
 
 **These are not briefs yet, and must not be written as briefs before their canon exists.** The

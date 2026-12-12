@@ -41,6 +41,34 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-12 · D-100 · the context meter, where a session's tokens go, and the item-brief lookup — ruled at Beth's context check
+
+**What needed a ruling.** Beth reported sessions using "consistently more than 500k tokens", twice
+her other projects, and asked whether the statusline meter was right and what to build. Measured
+from the session transcripts (68 sessions here; the horse database's 77 and toplinesim's 533 beside
+them): the live context here never passed **289k**, usually peaks at **163k**, and starts at
+**52k** before any work. Her meter labelled Claude Code's `used_percentage` "(1M)", but since Claude
+Code 2.1.336 that figure is a share of the **auto-compact window (~400k)**, so it read about 2.5×
+high. Per session this project is 5.9M tokens processed plus 1.7M in review subagents, against
+6.9M and 5.5M elsewhere: 10–30% more, not twice. Context growth over the last 20 sessions: 39% the
+assistant's own output and thinking, 32% shell output (mostly reading documents piecemeal, then
+searches, then diffs), 13% file reads (about 80% of them process documents, not app code:
+`build-plan.md` at 276 KB is searched every session, `session-protocol.md` re-read in 12 of 20).
+
+**Surfaced to Beth** as three questions: fix the meter (recommended) or leave it · which tools to
+build (the item-brief lookup recommended; CI rules loaded on demand; diffs to a file) · effort level:
+keep it for now (recommended), trial `high` in this project, or lower it everywhere.
+
+**Her rulings:** "Yes, fix it (Recommended)" · "Item brief lookup (Recommended)" alone · "Trial
+'high' in this project".
+
+**What it changed.** The meter (`~/.claude/statusline-lifeos.sh`, outside the repo) now shows real
+tokens and the percentage of the compact window ("212k · 53% of compact"). The effort trial needed
+no change: the "xhigh" key in Beth's user settings is ignored for Opus 5.5, whose effort comes from
+`modelSettings`, already `high` (and `CLAUDE_EFFORT=high` in the environment). The 39% is at `high`.
+Item W-14, the item-brief lookup, is briefed and queued first. The two tools she did not pick are
+not queued.
+
 ### 2026-12-11 · D-99 · the specialty hint shows no example, and its test is renamed — ruled during C-1a
 
 **What needed a ruling.** C-1a removes the specialty create dialog's "e.g. Kreinik Braid" example,
