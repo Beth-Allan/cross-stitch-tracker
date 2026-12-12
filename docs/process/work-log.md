@@ -127,7 +127,7 @@ Briefs live in `docs/process/build-plan.md`. Finished lines leave after 30 days 
 - **Stage R — process-enabling fixes** · R-1, R-2 and R-3 finished; their lines have left. Nothing live.
 - **Stage C — the supply catalogues**
   - **C-1** the catalogue loader · reviewed · 2026-12-03 · Opus 5.5 · PR #163
-  - **C-1a** the natural sort + two stale texts (D-99) · in progress · 2026-12-11 · Fable 5.2 · preview awaiting Beth
+  - **C-1a** the natural sort + two stale texts (D-99) · built · 2026-12-11 · Fable 5.2 · PR #222
   - **C-1e** the line in the label (split from C-1a) · queued
   - **C-1m** the discontinued mark · queued
   - **C-1c** corrections come from the list (D-85) · queued

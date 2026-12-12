@@ -70,18 +70,18 @@ describe("naturalSortByCode", () => {
     expect(naturalSortByCode("1", "01")).toBeGreaterThan(0);
   });
 
-  it("leaves DMC's whole list in its old order: numbers by value, then B5200, Blanc, Ecru, White", () => {
-    const codes = dmcFixture.lines.flatMap((line) => line.threads.map((t) => t.colorCode));
-    const numbersByValue = codes
-      .filter((code) => /^\d+$/.test(code))
-      .sort((a, b) => Number(a) - Number(b));
+  it("keeps a code that starts with a symbol after the numbers, as before (#4 after 5505)", () => {
+    expect(["#4", "5505", "001"].sort(naturalSortByCode)).toEqual(["001", "5505", "#4"]);
+  });
 
-    expect([...codes].sort(naturalSortByCode)).toEqual([
-      ...numbersByValue,
-      "B5200",
-      "Blanc",
-      "Ecru",
-      "White",
-    ]);
+  it("leaves DMC's whole list in its old order: numbers by value, then text codes alphabetically", () => {
+    const codes = dmcFixture.lines.flatMap((line) => line.threads.map((t) => t.colorCode));
+    const isNumber = (code: string) => /^\d+$/.test(code);
+    const oldOrder = [
+      ...codes.filter(isNumber).sort((a, b) => Number(a) - Number(b)),
+      ...codes.filter((code) => !isNumber(code)).sort((a, b) => a.localeCompare(b)),
+    ];
+
+    expect([...codes].sort(naturalSortByCode)).toEqual(oldOrder);
   });
 });

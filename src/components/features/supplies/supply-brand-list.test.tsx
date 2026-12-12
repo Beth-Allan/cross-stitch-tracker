@@ -124,7 +124,7 @@ describe("SupplyBrandList", () => {
     render(<SupplyBrandList brands={[]} />);
     expect(
       screen.getByText(
-        "Brands you add here can be chosen when you add a thread, bead or specialty item.",
+        "Add a brand here, then choose it when you add its threads, beads or specialty items.",
       ),
     ).toBeInTheDocument();
     expect(screen.queryByText(/Kreinik|Mill Hill|seeding/)).not.toBeInTheDocument();

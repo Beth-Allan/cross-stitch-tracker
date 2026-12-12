@@ -1368,7 +1368,7 @@ line "Very Fine #4 Braid" under brand "Kreinik"` — and the build goes on; the 
   change on existing surfaces, not a new screen.
 - **Where a thread is named today, mapped 2026-12-11 (line numbers will move):** the Supplies page
   — `supply-catalog.tsx` (the BRAND column's accessors and the delete labels, about lines 95–162
-  and 423–429), `supply-table-view.tsx` (the phone card, about line 214), `supply-grid-view.tsx`
+  and 423–429), `supply-table-view.tsx` (the phone card, about line 205), `supply-grid-view.tsx`
   (line 42), `supply-form-modal.tsx`; the pickers and the project tab — `portal-autocomplete.tsx`
   (127), `supply-table-add-row.tsx` (168), `supply-table-data-row.tsx` (50), all reading
   `brandName` from `SupplyRow` and `SupplySearchResult` in `supply-table/types.ts`, which are

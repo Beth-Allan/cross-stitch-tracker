@@ -11,10 +11,14 @@ const naturalOrder = new Intl.Collator("en", { numeric: true });
  * suffix (Kreinik's 002HL, 002V), and a few are text only (Blanc, Ecru). Prisma's orderBy sorts
  * alphabetically, producing 334, 3761, 500 instead of 334, 500, 3761.
  *
- * Sort order: by leading number, a suffixed code straight after its own number (002, 002HL,
- * 002V, 100), then text codes alphabetically. Two spellings of one number (01, 1) compare equal
- * to the collator, so plain text order settles them rather than the order the rows arrived in.
+ * Sort order: codes that start with a number first, by that number, a suffixed code straight
+ * after its own number (002, 002HL, 002V, 100); then every other code alphabetically. Two
+ * spellings of one number (01, 1) compare equal to the collator, so plain text order settles them
+ * rather than the order the rows arrived in.
  */
 export function naturalSortByCode(a: string, b: string): number {
+  const aStartsWithNumber = /^\d/.test(a);
+  if (aStartsWithNumber !== /^\d/.test(b)) return aStartsWithNumber ? -1 : 1;
+
   return naturalOrder.compare(a, b) || (a < b ? -1 : a > b ? 1 : 0);
 }

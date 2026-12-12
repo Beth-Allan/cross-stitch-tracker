@@ -147,7 +147,7 @@ export function SupplyBrandList({ brands }: { brands: SupplyBrandWithCounts[] })
           <Package className="text-muted-foreground/40 mb-3 h-12 w-12" />
           <h2 className="font-heading text-lg font-semibold">No supply brands yet</h2>
           <p className="text-muted-foreground mt-1.5 max-w-xs text-sm">
-            Brands you add here can be chosen when you add a thread, bead or specialty item.
+            Add a brand here, then choose it when you add its threads, beads or specialty items.
           </p>
           <Button className="mt-4" onClick={() => setCreateModalOpen(true)}>
             <Plus className="h-4 w-4" data-icon="inline-start" />
