@@ -103,7 +103,7 @@ const THREAD_COLUMNS = [
     accessor: (item: { colorFamily?: string | null }) =>
       item.colorFamily
         ? (COLOR_FAMILY_LABELS[item.colorFamily as ColorFamily] ?? item.colorFamily)
-        : "",
+        : UNCLASSIFIED_LABEL,
   },
 ];
 

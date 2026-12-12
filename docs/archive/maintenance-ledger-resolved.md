@@ -6,6 +6,10 @@
 
 Rows that have been closed. Kept verbatim; never deleted.
 
+**Closed 2026-12-12 by item C-1b (D-89; `item/C-1b-kreinik-catalogue`).** The Threads table's Color Family column prints "Unclassified" for a thread with no colour family, the word the colour filter uses (`supply-catalog.tsx`, test-first in `supply-catalog.test.tsx`); Kreinik's colours are the first such rows, and Beth sees them on the C-1b preview.
+
+- 2026-12-03 · `src/components/features/supplies/supply-catalog.tsx` — the Color Family column · **A thread with no colour family shows a blank cell, while the colour filter calls the same thread "Unclassified".** Introduced by C-1's nullable `colorFamily`, but no such row exists until a catalogue loads one (C-1b's Kreinik colours are the first). The fix is to print "Unclassified" in the cell. It is the catalogue page's wording, so it belongs with C-1a or C-1b's preview, where Beth can see a real row. Found by PR #163's layer-1 review. · `/work-item C-1` (layer-1 review)
+
 **Closed 2026-12-12 by item C-1c (D-85; Beth's word 2026-12-12; `item/C-1c-corrections-from-list`).** 868 has left the DMC fixture, and migration `20261212220100_remove_dmc_868` deletes its row where no project line uses it; 967 Very Light Apricot is in the fixture with the colour value Beth gave (`#FFDED5`), and the loader matches it to her hand-entered row rather than adding a second.
 
 - 2026-11-02 · `prisma/fixtures/dmc-threads.json` — 868, and the missing 967 · **One DMC colour never existed, and one that does is missing.** 868 and 869 are both named "Very Dark Hazelnut Brown" with different hex values. Lord Libidan's `did-dmc-868-ever-exist` says DMC confirmed it "does not, and has never existed", Sirithre reports the same answer, and it is on none of Beth's projects. 967 "Very Light Apricot" is on three of Beth's project lines as a hand-added row and is not in the fixture, so a fresh database would lack it. Neither hurts the live app. Owner: `/cleanup`, for Beth to rule on removing 868; D-51 ③ left it unmarked. · `/plan-feature discontinued colours`
