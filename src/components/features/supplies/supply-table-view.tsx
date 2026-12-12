@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from "react";
 import { ChevronUp, ChevronDown, Pencil, Trash2 } from "lucide-react";
+import { naturalSortByCode } from "@/lib/utils/natural-sort";
 import { ColorSwatch } from "./color-swatch";
 
 /* ─── Types ─────────────────────────────────────────────────────────────────── */
@@ -106,18 +107,8 @@ export function SupplyTableView({ items, columns, onEdit, onDelete }: SupplyTabl
   const sortedItems = useMemo(() => {
     const col = columns.find((c) => c.key === sort.key);
     if (!col) return items;
-    return [...items].sort((a, b) => {
-      const aVal = col.accessor(a);
-      const bVal = col.accessor(b);
-      const dir = sort.dir === "asc" ? 1 : -1;
-
-      // Attempt numeric sort for codes
-      const aNum = parseFloat(aVal.replace(/[^0-9.]/g, ""));
-      const bNum = parseFloat(bVal.replace(/[^0-9.]/g, ""));
-      if (!isNaN(aNum) && !isNaN(bNum)) return dir * (aNum - bNum);
-
-      return dir * aVal.localeCompare(bVal);
-    });
+    const dir = sort.dir === "asc" ? 1 : -1;
+    return [...items].sort((a, b) => dir * naturalSortByCode(col.accessor(a), col.accessor(b)));
   }, [items, sort, columns]);
 
   const getItemLabel = (item: TableItem) => item.colorCode ?? item.productCode ?? item.colorName;

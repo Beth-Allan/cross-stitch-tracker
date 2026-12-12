@@ -140,6 +140,37 @@ describe("SupplyTableView", () => {
     expect(rows).toHaveLength(4);
   });
 
+  describe("the CODE column's order", () => {
+    const kreinikItems = ["100", "002V", "Blanc", "002", "5505", "002HL"].map((code) => ({
+      id: code,
+      colorCode: code,
+      colorName: `Colour ${code}`,
+      hexColor: null,
+      brand: { name: "Kreinik" },
+    }));
+
+    function codesInTableOrder() {
+      return screen
+        .getAllByRole("row")
+        .slice(1)
+        .map((row) => row.querySelectorAll("td")[1]?.textContent);
+    }
+
+    it("sorts suffixed codes among the numbers, text codes last", () => {
+      render(<SupplyTableView {...defaultProps} items={kreinikItems} />);
+
+      expect(codesInTableOrder()).toEqual(["002", "002HL", "002V", "100", "5505", "Blanc"]);
+    });
+
+    it("reverses that order exactly when the CODE header is clicked", () => {
+      render(<SupplyTableView {...defaultProps} items={kreinikItems} />);
+
+      fireEvent.click(screen.getByRole("columnheader", { name: /code/i }));
+
+      expect(codesInTableOrder()).toEqual(["Blanc", "5505", "100", "002V", "002HL", "002"]);
+    });
+  });
+
   it("desktop table has sr-only caption", () => {
     render(<SupplyTableView {...defaultProps} />);
 
