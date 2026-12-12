@@ -1173,7 +1173,7 @@ about 3 lost from each (THR-016) — which contradicts the 255, so F-19 follows 
 (D-44)._
 
 **Order (D-42 ②, D-43, D-44, D-51):** `/stitch-fact` → F-16a → `/review F-16a` → F-19 → `/review F-19`
-→ R-3 → `/plan-feature discontinued colours` → **C-1** → `/review C-1` → **C-1a** (D-53) → **C-1m** → **C-1b** →
+→ R-3 → `/plan-feature discontinued colours` → **C-1** → `/review C-1` → **C-1a** (D-53) → **C-1e** → **C-1m** → **C-1b** →
 **C-1d** → `/plan-feature DMC's other threads` → **C-2** → **C-3** → F-16b. Kreinik colours are usable after C-1b merges. **P9b**
 (`/supplies` and the pickers load the whole catalogue — `getThreads()` unbounded, sorted and
 filtered in the browser) is not moved by this plan; each catalogue item checks the preview's load
@@ -1191,8 +1191,8 @@ passes ~2,000 rows).
   DMC colours that already exist. The mark's screens are **C-1m**, after this item's review, so this
   item stays one session.
 - **Split 2026-12-03 at the size check (D-53):** the sorter, the line in the label and the two stale
-  texts moved to **C-1a**, below. Their scope bullets stay here as written, for C-1a's brief to
-  cite. **The gate-list question below was answered "Gate the program" (D-52).**
+  texts moved to **C-1a**, below, and the line in the label moved on to **C-1e** at C-1a's own size
+  check (2026-12-11). Their scope bullets stay here as written, for those two briefs to cite. **The gate-list question below was answered "Gate the program" (D-52).**
 - **Opens with one question for Beth:** the loader's code is deploy-time code that writes
   production data on every build, so it belongs with D-38's gated deploy step — propose gating its
   directory (e.g. `^prisma/catalogues/`) **and not** `prisma/fixtures/`, so C-1b, C-1d, C-2 and C-3 stay
@@ -1329,25 +1329,71 @@ line "Very Fine #4 Braid" under brand "Kreinik"` — and the build goes on; the 
   sorter's order on a throwaway row); gate green; stops at `built, awaiting review`; fresh
   `/review C-1`.
 
-### C-1a The line in the label and the natural sort — **ungated; UI-touching; preview before merge** (split from C-1 by D-53, 2026-12-03)
+### C-1a The natural sort and the two stale texts — **ungated; UI-touching; preview before merge** (split from C-1 by D-53, 2026-12-03; the line in the label split off as C-1e at the size check, 2026-12-11)
+
+- **Objective:** suffixed codes (002HL, 002V) sort among the numbers instead of after them, and the
+  two texts that still treat Kreinik as something other than a thread with lines are gone. Lands
+  after `/review C-1` merges and before C-1e, C-1m and C-1b, whose suffixed codes need the sorter.
+- **Scope, exactly as C-1's brief wrote it:** C-1's two scope bullets **"The sorter."** and **"The
+  two stale texts"**, and the sorter's tests from C-1's test list. **Not** the line in the label,
+  which is C-1e.
+- **Cited specs:** as C-1. `.claude/rules/ui-design-reference.md`: a text change on existing
+  surfaces, not a new screen.
+- **Found while building (2026-12-11):** ① C-1's bullet says the sorter "is shared by `getThreads`
+  and the catalogue views". It was not: the Supplies table (`supply-table-view.tsx`) had a sort of
+  its own that stripped every non-digit from a code, so 002, 002HL and 002V tied. It now calls
+  `naturalSortByCode`, for every column. ② The specialty dialog's code box read "e.g. 002HL
+  (optional)", a Kreinik code and stale the same way as the name beside it; both went on Beth's
+  word (D-99: no example, since no source says what she records as a specialty item).
+- **Done-when:** test-first, the sorter's new order is pinned and DMC's is unchanged (334 before
+  500 before 3761; Blanc and Ecru last); the two stale texts are gone; Beth has seen the preview
+  (the sorter's order on a throwaway row; DMC's supplies pages unchanged); gate green; merges on
+  her word.
+
+### C-1e The line in the label — **ungated; UI-touching; preview before merge** (split from C-1a at its size check, 2026-12-11)
 
 - **Objective:** a thread of a several-line brand shows its line wherever it is named, and a bead
-  shows its `Bead.line`; suffixed codes (002HL, 002V) sort among the numbers instead of after them.
-  Lands after `/review C-1` merges and before C-1m and C-1b. C-1b's lines are told apart only by the
-  label (C-1 trap ⑥), and its suffixed codes need the sorter.
-- **Scope, exactly as C-1's brief wrote it:** C-1's three scope bullets **"The sorter."**, **"The
-  line in the label"** and **"The two stale texts"**, and their tests from C-1's test list (the
-  sorter; the label on each surface with a fixture thread of a two-line brand and a fixture bead
-  with a line). C-1 traps ⑥ (the picker's search returns one "002" per Kreinik line, so a unit
-  test proves the line is in the rendered text) and ⑨ apply. **Not** the stats page (backlog row
-  "The thread line on the stats page").
-- **Cited specs:** as C-1, plus C-1's schema as merged (`Bead.line`, nullable colours).
-  `.claude/rules/ui-design-reference.md`: a text change on existing surfaces, not a new screen.
-- **Done-when:** test-first, the sorter's new order is pinned and DMC's is unchanged (334 before
-  500 before 3761; Blanc and Ecru last); the line shows in a thread's label and a bead's label on
-  every surface C-1 listed, and DMC's labels are unchanged; the two stale texts are gone; Beth has
-  seen the preview (the sorter's order on a throwaway row; DMC's supplies pages unchanged); gate
-  green; merges on her word.
+  shows its `Bead.line`. Lands after C-1a and before C-1m and C-1b: C-1b's lines are told apart only
+  by the label (C-1 trap ⑥).
+- **Why it was split off:** the label reaches seven surfaces through about seventeen source files
+  and their tests, a session of its own beside the sorter and the texts (protocol §2's size check;
+  nothing was dropped, and neither piece is gated).
+- **Scope, exactly as C-1's brief wrote it:** C-1's scope bullet **"The line in the label"** and its
+  tests from C-1's test list (the label on each surface with a fixture thread of a two-line brand
+  and a fixture bead with a line). C-1 trap ⑥ applies (the picker's search returns one "002" per
+  Kreinik line, so a unit test proves the line is in the rendered text). **Not** the stats page
+  (backlog row "The thread line on the stats page").
+- **Cited specs:** as C-1, plus C-1's schema as merged (`Bead.line`, nullable colours) and the
+  notes entry "The thread line as F-16a built it". `.claude/rules/ui-design-reference.md`: a text
+  change on existing surfaces, not a new screen.
+- **Where a thread is named today, mapped 2026-12-11 (line numbers will move):** the Supplies page
+  — `supply-catalog.tsx` (the BRAND column's accessors and the delete labels, about lines 95–162
+  and 423–429), `supply-table-view.tsx` (the phone card, about line 205), `supply-grid-view.tsx`
+  (line 42), `supply-form-modal.tsx`; the pickers and the project tab — `portal-autocomplete.tsx`
+  (127), `supply-table-add-row.tsx` (168), `supply-table-data-row.tsx` (50), all reading
+  `brandName` from `SupplyRow` and `SupplySearchResult` in `supply-table/types.ts`, which are
+  filled by `project-detail/supplies-tab.tsx`, `chart-merged-form.tsx`, the search and the add in
+  `server-action-adapter.ts`, `local-state-adapter.ts` and `creation-flow-adapter.ts`; the shopping
+  list — `getShoppingCartData` (`shopping-cart-actions.ts`) and its types, shown by
+  `project-accordion.tsx` (378), `supply-overview.tsx` (272, and its search at 78) and
+  `shopping-list-tab.tsx` (42–72); and `use-chart-form.ts` (287), which names a thread in a
+  message.
+- **Traps:** ① **`line` on a supply row is not the line's name.** `SupplyRow.line` is the skein
+  calculator's view (`skeinLineOf`): length, structure and cut. The name needs its own field,
+  filled from `thread.line.name` or `bead.line`. ② **"More than one line" can be read off the name.**
+  A one-line brand's line is named `""` and never shown (the schema's own comment on `ThreadLine`),
+  so "show the line when its name is not blank" needs no count of a brand's lines. Check it against
+  what F-16b's form will allow before relying on it. ③ **A draft saved before this deploy has no
+  line name** (`use-draft-persistence.ts` checks each saved row's shape): a restored row must still
+  load, the same care as C-1m trap ④. ④ **C-1m touches these same surfaces** (its trap ⑥) and
+  carries two more fields down the same path; build this first. ⑤ **Nothing shows on the preview
+  unless a several-line thread exists there:** Kreinik's lines exist (F-16a) but its colours arrive
+  with C-1b, so the preview note asks Beth for DMC unchanged, and for the line itself only if a
+  Kreinik thread she entered by hand is there.
+- **Done-when:** test-first, the line shows in a thread's label and a bead's label on every surface
+  C-1 listed, and DMC's labels are unchanged; a draft saved without a line name still restores;
+  Beth has seen the preview (DMC's supplies pages, a project's supplies and the shopping list
+  unchanged); gate green; merges on her word.
 
 ### C-1m The discontinued mark — **ungated (screens, one form, one schema); UI-touching; preview before merge**
 
@@ -1390,8 +1436,8 @@ line "Very Fine #4 Braid" under brand "Kreinik"` — and the build goes on; the 
   revalidates `/charts` and `/shopping` only when a need changed, and a tick changes no need, so those
   pages could keep showing the old mark. Revalidate both when the mark or the note changes. Its
   `revalidateTag('stats')` test stands, and this adds no new mutation.
-  ⑥ **C-1's seam:** if C-1 split the line in the label out as C-1a, it touches these same surfaces.
-  Build C-1a first, or both in one session if the size check allows.
+  ⑥ **C-1's seam:** the line in the label was split out, to C-1a and then to **C-1e**, and it
+  touches these same surfaces. Build C-1e first.
 - **Done-when:** test-first: the word and the note show on each surface listed and the word alone on
   the grid card; a thread with no mark looks exactly as it does today; the form ticks and unticks
   the mark and saves the note; an edit that leaves the mark alone keeps it; ticking a no-colour
@@ -1518,6 +1564,10 @@ line "Very Fine #4 Braid" under brand "Kreinik"` — and the build goes on; the 
   capture is today's file gzipped, and the 2020 and 2022-09 captures are cut short. Read the five
   rows and 9132's by eye on both copies. 9132 already differs (2021 stars it, 2022 prints
   "discontinued"), which D-51 settles: the stars win. Any other disagreement is a stop-and-ask.
+  ⑨ **One code in three lines ties in the sort** (found at C-1a, 2026-12-11): `getThreads` orders by
+  code alone, so the three "002" rows come back in whatever order the database gives them, and it
+  can differ from one load to the next. Give the tie a fixed order, and show Beth that order on the
+  preview: which line comes first is her eye's to judge, as the suffixes were.
 - **Runs after C-1c** (D-85, Beth: "List is the truth (Recommended)"): C-1c makes the loader match
   near-identical codes rather than add a silent second row, where its rule covers the difference
   (C-1c trap ② may rule some differences out for Kreinik's codes). Read the `n added` lines against her hand-entered

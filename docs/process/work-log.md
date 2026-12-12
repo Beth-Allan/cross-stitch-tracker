@@ -49,7 +49,7 @@ The queue is **Beth's to reorder anytime** — say the word in any session, or a
 default**, and a row says otherwise only when it is otherwise (protocol §1).
 
 1. `/work-item M-6` — **Dependency maintenance, January** — **due 2027-01-24**; the monthly security check and the list of majors behind. **Move it up when the date nears**: date-driven rows sink
-2. `/work-item C-1a` — **The line in the label and the natural sort** (D-53) — "Kreinik · Very Fine #4 Braid · 002 Gold" wherever a thread is named; 002HL sorts among the numbers; two outdated hints go. Preview before merge
+2. `/work-item C-1e` — **The line in the label** (D-53; split from C-1a 2026-12-11) — "Kreinik · Very Fine #4 Braid · 002 Gold" wherever a thread is named, and a bead's line the same way. Preview before merge
 3. `/work-item C-1m` — **The discontinued mark** (D-51) — "Discontinued" and the suggested substitute beside a colour's name; a tick box and note on the thread form. Preview before merge
 4. `/work-item C-1c` — **Corrections come from the list** (A2-4, D-85) — a catalogue colour's code and brand are read-only in the app; a list correction moves the row, never adds a second; near-identical codes match; DMC's 868 and 967 faults; two delete dialogs tell the truth. Gated; before C-1b
 5. `/review C-1c` — the fresh review that merges C-1c — **Lane: Fable**
@@ -127,7 +127,8 @@ Briefs live in `docs/process/build-plan.md`. Finished lines leave after 30 days 
 - **Stage R — process-enabling fixes** · R-1, R-2 and R-3 finished; their lines have left. Nothing live.
 - **Stage C — the supply catalogues**
   - **C-1** the catalogue loader · reviewed · 2026-12-03 · Opus 5.5 · PR #163
-  - **C-1a** the line in the label + sort · queued
+  - **C-1a** the natural sort + two stale texts (D-99) · built · 2026-12-11 · Fable 5.2 · PR #222
+  - **C-1e** the line in the label (split from C-1a) · queued
   - **C-1m** the discontinued mark · queued
   - **C-1c** corrections come from the list (D-85) · queued
   - **C-1b** the Kreinik catalogue · queued
