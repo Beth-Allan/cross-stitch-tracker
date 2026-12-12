@@ -73,9 +73,9 @@ bypassing hooks with `--no-verify`, or switching them off with `HUSKY=0` (set fo
 exported) or by moving `core.hooksPath` off Husky's `.husky/_` (another value, an unset); force-pushes, any push targeting or from main, and
 `gh pr merge --admin` or `--auto`. It also carries **the review fence** (protocol §5): `gh pr merge` on a
 sensitive PR is refused for the session that opened it and without its layer-3 record naming the
-PR's head commit or with a merge that does not name that commit, and on any other change, records alone
-apart (D-61), without the layer-1 record its kind needs (notes-only: the checklist record or the full one; code: the full
-one). **A record counts only from
+PR's head commit or with a merge that does not name that commit, and on any other change without the
+layer-1 record its kind needs: none for the records alone (D-61), the checklist record or the full
+one for notes only, the full one for code. **A record counts only from
 an account with access to the repository**, which is public: Claude's `adolwyn` comments and PRs do. **Name the PR in every merge** (`gh pr merge <n>`);
 one with `-R` or through `gh api` is refused. **Open a PR with `gh pr create` in its own call**:
 the hook notes which session opened which branch's PR, and refuses a call that also switches

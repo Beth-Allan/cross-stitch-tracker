@@ -285,7 +285,9 @@ none, and the layer-3 record alone decides. There is no pass file and nothing fo
 **What the fence cannot do:** builder and reviewer share one GitHub account, and a record is a
 comment any session can write. The fence makes a review impossible to forget, not impossible to
 fake; a session that writes a record for work nobody reviewed has broken hard rule 3 in plain
-sight. Nor does a record say which commits a layer-1 review read; only the layer-3 record is tied
+sight. Nor does the notes-only answer see a test main gained after the merging checkout was cut: it greps
+that checkout's test files, so such a doc's PR can pass on the checklist record alone, while CI
+still runs the test. Nor does a record say which commits a layer-1 review read; only the layer-3 record is tied
 to a commit, the head it names. A merge run some way the hook cannot read (a script calling `gh`, a `gh`
 alias) is out of its reach: it guards against a session drifting, not one working against Beth.
 Dependabot's PRs carry no layer-1 record until the session that reviews them adds one, and the

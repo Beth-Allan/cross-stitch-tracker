@@ -16,10 +16,12 @@ A PR's changed files put it in one of four classes:
     sensitive work (CLAUDE.md hard rule 3).
   * records — every file is a record: the work log and its folder, the maintenance ledger, the
     archives. Passes (D-61). Everything that steers a later session is not a record.
-  * notes — scripts/change-scope.sh, the gate's own test (D-69), reads every file, and the old
-    name of a renamed one, as notes. Layer 1 is the checklist pass alone (D-91 ③), so it is
-    refused while neither the description nor a comment carries the checklist record or the
-    layer-1 record. A script that cannot answer reads as code.
+  * notes — scripts/change-scope.sh, the gate's fast-path classifier (D-69), reads every file,
+    and the old name of a renamed one, as notes. Layer 1 is the checklist pass alone (D-91 ③), so
+    it is refused while neither the description nor a comment carries the checklist record or the
+    layer-1 record. A script that cannot answer reads as code. Its "does a test read this doc?"
+    half greps the test files of this checkout, not the PR's merge with main, so a test main gained
+    after this checkout was cut goes unseen; CI still runs that test, from the merge commit.
   * code — anything else. Refused while neither carries the layer-1 record, the one that says
     both passes ran; the checklist record does not count here.
 
@@ -52,7 +54,7 @@ NOTES = re.compile(
     r"|^docs/archive/.+\.md$"
 )
 GH_TIMEOUT = 12
-SCOPE_TIMEOUT = 30
+SCOPE_TIMEOUT = 5
 OPENERS_FILE = os.path.join(".claude", "run", "pr-openers.tsv")
 HOOKS_DIR = os.path.dirname(os.path.abspath(__file__))
 PATHS_FILE = os.path.join(HOOKS_DIR, "review-gated-paths.txt")

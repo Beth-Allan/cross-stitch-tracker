@@ -37,11 +37,8 @@ uncommitted (pre-push) or from the PR's merge commit (CI). Its answer fails safe
 work out runs everything, and it reads a rename as a delete and an add, so code moved into `docs/`
 is still code. It judges the checked-out branch, so pre-push runs the whole gate for a push of
 anything else. It and its self-test are review-gated (D-70), because a wrong answer switches the
-gate off for code.
-
-The same answer decides layer 1's size: a notes-only PR takes the checklist pass alone and its own
-record (D-91 ③; protocol §5), so a build-plan edit takes the fast path and the checklist record.
-The records alone (D-61) are narrower still: the merge fence passes them with no record.
+gate off for code, and, since the merge fence asks it too, cuts layer 1 to one pass (D-91 ③): what a
+notes-only PR's review is lives in `git-workflow.md`'s before-merge list and protocol §5.
 
 ## Git hooks are live
 

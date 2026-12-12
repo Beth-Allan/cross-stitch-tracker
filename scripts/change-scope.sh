@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Is this change notes only? Prints one line, for CI ($GITHUB_OUTPUT) and the pre-push hook:
+# Is this change notes only? Prints one line, for CI ($GITHUB_OUTPUT), the pre-push hook and the
+# merge fence (.claude/hooks/merge_guard.py, which sends a PR's files to --classify, D-91 ③):
 #   code=true    run the whole gate (`npm run gate`)
 #   code=false   every changed file is notes: run the fast path (`npm run gate:notes`)
 # Item W-5b. Beth's rulings: D-58 (a notes-only change skips the gate), D-69 (what notes are),

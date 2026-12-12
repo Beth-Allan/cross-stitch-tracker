@@ -291,16 +291,16 @@ check "fence: a layer-1 record quoted inside a sentence does not count" 2 guard-
 
 scenario CLAUDE.md
 pr item/x "Summary."
-check "fence: Markdown outside docs/ is not notes (D-61)" 2 guard-git.sh "$merge_cmd" "$repo_fence"
+check "fence: Markdown outside docs/ is not a record (D-61)" 2 guard-git.sh "$merge_cmd" "$repo_fence"
 scenario docs/process/session-protocol.md
 pr item/x "Summary."
-check "fence: a rulebook under docs/ is not notes (D-61)" 2 guard-git.sh "$merge_cmd" "$repo_fence"
+check "fence: a rulebook under docs/ is not a record (D-61)" 2 guard-git.sh "$merge_cmd" "$repo_fence"
 scenario docs/process/build-plan.md docs/domain/threads.md
 pr item/x "Summary."
-check "fence: a brief or a domain fact is not notes (D-61)" 2 guard-git.sh "$merge_cmd" "$repo_fence"
+check "fence: a brief or a domain fact is not a record (D-61)" 2 guard-git.sh "$merge_cmd" "$repo_fence"
 scenario docs/process/maintenance-ledger.md docs/archive/old.md docs/process/work-log-archive.md docs/process/work-log/drift.md
 pr item/x "Summary."
-check "fence: the ledger, the archives and the work log's folder are notes (D-61)" 0 guard-git.sh "$merge_cmd" "$repo_fence"
+check "fence: the ledger, the archives and the work log's folder are records (D-61)" 0 guard-git.sh "$merge_cmd" "$repo_fence"
 
 # Notes in D-69's meaning, as scripts/change-scope.sh answers it, take the checklist pass alone and
 # carry its own record (D-91 ③); code keeps both passes and the record that says so.
@@ -325,11 +325,22 @@ refuses_with "fence: a code PR carrying only the checklist record is refused" "$
 scenario $'docs/moved.md\tsrc/app/page.tsx'
 pr item/x "Summary." "$L1_NOTES"
 check "fence: code renamed into docs/ is still code for the checklist record" 2 guard-git.sh "$merge_cmd" "$repo_fence"
-# change-scope.sh reads a doc a test names as code. load-catalogues.test.ts names README.md today;
-# if that changes, swap in another doc a test names (`git grep -n '\.md' -- '*.test.ts'`).
-scenario README.md
+# change-scope.sh reads a doc a test names as code. A throwaway repo holding a copy of the fence, the
+# script and one test that names GUIDE.md shows the fence takes that answer, not a copy of the rule.
+own="$(mkrepo main)"
+mkdir -p "$own/.claude/hooks" "$own/scripts" "$own/src"
+cp "$HOOKS/merge_guard.py" "$HOOKS/review-gated-paths.txt" "$own/.claude/hooks/"
+cp "$HOOKS/../../scripts/change-scope.sh" "$own/scripts/"
+echo 'const guide = readFileSync("GUIDE.md", "utf8");' >"$own/src/reads.test.ts"
+git -C "$own" add -A && git -C "$own" -c user.email=t@t -c user.name=t commit -qm fixture
+scenario GUIDE.md
 pr item/x "Summary." "$L1_NOTES"
-check "fence: a doc a test reads is code for the checklist record (change-scope.sh's answer)" 2 guard-git.sh "$merge_cmd" "$repo_fence"
+said="$(/usr/bin/python3 "$own/.claude/hooks/merge_guard.py" 99 reviewer "$repo_fence" 2>&1)"
+if [[ "$said" == *"$L1"* ]]; then pass; else fail "fence: a doc a test reads is code for the checklist record (said: $said)"; fi
+scenario OTHER.md
+pr item/x "Summary." "$L1_NOTES"
+said="$(/usr/bin/python3 "$own/.claude/hooks/merge_guard.py" 99 reviewer "$repo_fence" 2>&1)"
+if [ -z "$said" ]; then pass; else fail "fence: a doc no test reads is notes in the same repo (said: $said)"; fi
 scenario prisma/schema.prisma
 pr item/W-9-sensitive "$L1_NOTES" "$L3"
 refuses_with "fence: a sensitive PR carrying only the checklist record is refused" "$reviewed_merge" "$repo_fence" "no layer-1 record"
