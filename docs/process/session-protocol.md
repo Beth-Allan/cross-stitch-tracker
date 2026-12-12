@@ -80,8 +80,8 @@ adds:
 ## 2. Work-item session flow (`/work-item <id>`)
 
 1. **Start.** Branch `item/<id>-<slug>` off fresh main.
-2. **Read, in order:** CLAUDE.md (auto-loaded) · your item's brief in
-   `docs/process/build-plan.md`, including its traps · every doc the brief cites
+2. **Read, in order:** CLAUDE.md (auto-loaded) · your item's brief, including its traps · every
+   doc the brief cites
    (`CROSS_STITCH_TRACKER_PLAN.md` sections, design canon in `docs/design/screens/`, the
    codebase docs in `docs/`) · the domain files the item touches (`docs/domain/`) · the
    work-log front door (`docs/process/work-log.md`) — rules + the live-stage lines · open
@@ -89,6 +89,14 @@ adds:
    Open list, searched for the files your item touches (§9) · only the
    `docs/process/work-log/notes.md` entries whose tags name this item or stage — never the
    file whole.
+
+   **How a brief is read** (W-14, D-100), the one home of it: `npm run -s brief <id>` prints the
+   item's brief verbatim, from `docs/process/build-plan.md` or, once the item is finished,
+   `build-plan-finished.md`. It matches the whole id, and an id with no heading of its own (W-10a)
+   prints the brief that holds it and says so; a miss names the nearest ids.
+   `npm run -s protocol <n>` prints one numbered section of this file. Neither file is searched
+   or read whole for a brief or a section.
+
 3. **Confirm scope.** Restate the brief's done-when in your own words before writing code.
    Ambiguity, contradiction, or a missing domain fact = stop and surface to Beth (§8 frame);
    she may rule on the spot (record it) or park it for `/cleanup`. Never interpret creatively.
@@ -294,7 +302,7 @@ Dependabot's PRs carry no layer-1 record until the session that reviews them add
 fence refusing them until then is it working.
 
 **`/review` flow:** fresh session, **Fable lane**, never the session that built the item. Read
-the item's brief, the PR diff, and the cited docs. Check out the branch; run `npm run gate`.
+the item's brief (read as §2 says), the PR diff, and the cited docs. Check out the branch; run `npm run gate`.
 Checklist: ① done-when literally verified ② conventions spot-check on the diff ③ schema change
 matches `prisma/schema.prisma` intent and the migration is in the PR ④ tests honest and
 sufficient (§3) ⑤ domain facts trace to their source (§7) ⑥ `security-checklist.md` pass over
@@ -324,8 +332,7 @@ app back to "All repositories" would put this repository back on its list**, and
 
 **Layer 4 — `/stage-review <stage>`:** when a stage's items are all `built`/`reviewed`, a fresh
 session — **Fable lane**, never one that built any of the stage's items — reviews the stage as
-one piece, before Beth's walkthrough. Read the stage's briefs (a finished item's brief is in
-`docs/process/build-plan-finished.md`, §4), then the full stage diff (every
+one piece, before Beth's walkthrough. Read the stage's briefs (as §2 says), then the full stage diff (every
 squash commit the stage landed on main). Sweep: ① the seams between items — each done-when
 still holding when the items meet ② convention drift beyond the gate's checks ③ schema and
 cache coherence for everything the stage touched ④ test honesty and adequacy across the stage
