@@ -1514,7 +1514,13 @@ line "Very Fine #4 Braid" under brand "Kreinik"` — and the build goes on; the 
   marked thread as they did before; **Beth saw 3887 marked with "Usual swap: 3837 or 208" on one of
   its two projects and on the shopping list** on the preview; gate green; merges on her word.
 
-### C-1c Corrections come from the list — **gated (`prisma/catalogues/`); UI-touching; preview, then `/review C-1c`; runs before C-1b (D-85)**
+### C-1c Corrections come from the list: the mark and the loader (split 2026-12-12; the screens are C-1f) — **gated (`prisma/catalogues/`, `prisma/schema.prisma`, `prisma/migrations/`); preview, then `/review C-1c`; runs before C-1b (D-85)**
+
+_**Split at the size check, 2026-12-12 (D-64, D-91 ②):** this piece is the database side: trap ①'s
+mark, scope ②–④ and the README. Scope ① (the lock in `updateThread` and on screen) and ⑤ (the two
+dialogs) are **C-1f**, ungated and UI-touching, built on this piece once merged. **Trap ① answered
+(D-101):** a stored `fromCatalogue` on `Thread` and `Bead`, set by the loader. **Trap ② answered
+(D-101):** case and spaces ignored, leading zeros count._
 
 - **Objective (D-85, Beth, 2026-12-06: "List is the truth (Recommended)"; A-2a's A2-4):** a
   catalogue colour's code and brand come from its fixture. Today the loader decides "missing" by the
@@ -1557,13 +1563,43 @@ line "Very Fine #4 Braid" under brand "Kreinik"` — and the build goes on; the 
   loader's lines go in the PR.
 - **Gate changes:** none. **Review-gated paths touched:** `prisma/catalogues/`; `prisma/schema.prisma`
   and `prisma/migrations/` only if trap ① needs a field.
-- **Done-when:** test-first: changing a catalogue colour's code or brand is refused by the server and
-  not offered on screen, while a hand-entered colour's still saves · a fixture correction run twice on
+- **Done-when (this piece):** test-first: the loader marks every row a fixture names · a fixture correction run twice on
   the throwaway Postgres leaves one row, moved · each difference the match ignores has a test from a
   real code, and the README records which candidates were rejected and why · 868 and 967 as Beth
-  ruled, with 967 matched to her existing row · both dialogs say what happens · the README says a
-  correction is made in the list · the ledger row of 2026-11-02 Resolved · gate green; Beth has seen
-  the preview; status `built, awaiting review`; `/review C-1c` merges.
+  ruled, with 967 matched to her existing row · the README says a correction is made in the list ·
+  the ledger row of 2026-11-02 Resolved · gate green; the preview build's loader lines in the PR;
+  status `built, awaiting review`; `/review C-1c` merges.
+
+### C-1f The list's colours on screen: code and brand locked, two delete dialogs that tell the truth (split from C-1c, 2026-12-12) — **ungated; UI-touching; preview before merge; runs after C-1c merges, before C-1b**
+
+- **Objective (D-85 ① and ⑤, A2-4):** the screen half of C-1c. A colour the loader has marked
+  `fromCatalogue` (C-1c, D-101) keeps the code and brand its list gives: the server refuses a change
+  to either, and the edit form shows them read-only. A colour Beth entered herself stays editable.
+  The two delete dialogs say what actually happens.
+- **Cited specs:** drift D-85, D-101, D-54 · A2-4 · C-1c's brief (the scope numbering is its) ·
+  `prisma/fixtures/README.md` ("The loader's rules") · `.claude/rules/testing-requirements.md`
+  (stats invalidation).
+- **Scope:** ① `updateThread` (`supply-actions.ts`) refuses, with a plain message, a change of code
+  or brand on a marked thread, and the thread edit form shows both read-only on one, with a line
+  saying the list sets them; `updateBead` and its form the same for a marked bead · ⑤ deleting a
+  catalogue thread says that every project line using it goes too (`ProjectThread.thread`
+  cascades) and, for a marked colour, that it returns from the list at the next deploy without
+  those project lines (D-54); the brand dialog
+  (`designers/delete-confirmation-dialog.tsx:55`) stops promising "N supply item(s) from this brand
+  will also be deleted", where the database refuses the delete and the toast says only "Failed to
+  delete brand", and says plainly what blocks it.
+- **Traps:** ① **The lock is a server rule first** (C-1c trap ④); the read-only box is the second
+  half. Compare against the stored row, so a save that resends the same code and brand still
+  passes. ② `updateThread`'s reset of needs when a code or brand changes stays for hand-entered
+  colours, with its `revalidateTag("stats")` test (C-1c trap ⑥). ③ The dialogs' wording is Beth's,
+  on the preview (C-1c trap ⑤). ④ Hard rule 4: the edit form and the dialogs exist; this changes
+  fields' state and words, not layout. If the read-only state needs more than the form's existing
+  disabled style, that is a design-track input.
+- **Gate changes:** none. **Review-gated paths touched:** none.
+- **Done-when:** test-first: changing a marked colour's code or brand is refused by the server and
+  not offered on screen, while a hand-entered colour's still saves, for a thread and a bead · both
+  dialogs say what happens · gate green; Beth has seen the preview and given her word; merged;
+  status `built`.
 
 ### C-1b The Kreinik catalogue — **ungated (data and tests); UI-touching; preview before merge**
 
@@ -1638,7 +1674,7 @@ line "Very Fine #4 Braid" under brand "Kreinik"` — and the build goes on; the 
   preview: which line comes first is her eye's to judge, as the suffixes were.
 - **Runs after C-1c** (D-85, Beth: "List is the truth (Recommended)"): C-1c makes the loader match
   near-identical codes rather than add a silent second row, where its rule covers the difference
-  (C-1c trap ② may rule some differences out for Kreinik's codes). Read the `n added` lines against her hand-entered
+  (D-101: case and spaces only; leading zeros count, so a hand-typed `2` is not Kreinik's `002`). Read the `n added` lines against her hand-entered
   Kreinik rows: an add that should have been a match is a stop before merge.
 - **Also carries (D-89):** ledger row 2026-12-03 (`supply-catalog.tsx`, the Color Family column): a
   thread with no colour family shows a blank cell while the colour filter calls it "Unclassified".

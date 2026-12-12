@@ -1624,12 +1624,6 @@
           "colorFamily": "GRAY"
         },
         {
-          "colorCode": "868",
-          "colorName": "Very Dark Hazelnut Brown",
-          "hexColor": "#8C5C20",
-          "colorFamily": "ORANGE"
-        },
-        {
           "colorCode": "869",
           "colorName": "Very Dark Hazelnut Brown",
           "hexColor": "#7C4C18",
@@ -1988,6 +1982,12 @@
           "colorName": "Medium Light Baby Green",
           "hexColor": "#B4E0B8",
           "colorFamily": "GREEN"
+        },
+        {
+          "colorCode": "967",
+          "colorName": "Very Light Apricot",
+          "hexColor": "#FFDED5",
+          "colorFamily": null
         },
         {
           "colorCode": "970",

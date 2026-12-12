@@ -61,9 +61,16 @@ describe("DMC thread catalog", () => {
     ]);
   });
 
-  it("leaves 868 unmarked", () => {
-    const thread = dmcThreads.find((t) => t.colorCode === "868");
-    expect(thread).toBeDefined();
-    expect(thread).not.toHaveProperty("discontinued");
+  it("leaves out 868, which DMC says never existed (Beth, 2026-12-12)", () => {
+    expect(dmcThreads.find((t) => t.colorCode === "868")).toBeUndefined();
+  });
+
+  it("holds 967 Very Light Apricot with the swatch Beth gave, and no family (Beth, 2026-12-12)", () => {
+    expect(dmcThreads.find((t) => t.colorCode === "967")).toEqual({
+      colorCode: "967",
+      colorName: "Very Light Apricot",
+      hexColor: "#FFDED5",
+      colorFamily: null,
+    });
   });
 });

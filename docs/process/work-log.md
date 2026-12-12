@@ -48,8 +48,8 @@ The queue is **Beth's to reorder anytime** — say the word in any session, or a
 `/progress` reads this queue and never changes it. Model lanes are not a column: **Opus is the
 default**, and a row says otherwise only when it is otherwise (protocol §1).
 
-1. `/work-item C-1c` — **Corrections come from the list** (A2-4, D-85) — a catalogue colour's code and brand are read-only in the app; a list correction moves the row, never adds a second; near-identical codes match; DMC's 868 and 967 faults; two delete dialogs tell the truth. Gated; before C-1b
-2. `/review C-1c` — the fresh review that merges C-1c — **Lane: Fable**
+1. `/review C-1c` — the fresh review that merges C-1c (the "from the list" mark, the loader's match and moves, DMC 868 out and 967 in) — **Lane: Fable**
+2. `/work-item C-1f` — **The list's colours on screen** (split from C-1c, D-85, D-101) — a list colour's code and brand locked in the app, the server refusing a change; the two delete dialogs tell the truth. Ungated; merges on Beth's preview word
 3. `/work-item C-1b` — **The Kreinik catalogue** (D-42, D-43, D-51) — Blending Filament, Very Fine #4 and Fine #8 Braid as Kreinik's chart marks them, discontinued colours marked. Opens by asking Beth to reset the preview copy; merges on her word
 4. `/work-item C-1d` — **DMC's discontinued colours** (D-51) — 3880–3895, marked, each with its usual swap; Beth's 3887 stays as entered. Opens by asking Beth to reset the preview copy; merges on her word
 5. `/plan-feature DMC's other threads` — **DMC's variegated, Variations and Light Effects threads** (D-51 ④) — needs facts from Beth first. **Lane: Fable**
@@ -129,7 +129,8 @@ Briefs live in `docs/process/build-plan.md`. Finished lines leave after 30 days 
   - **C-1e** the line in the label (split from C-1a) · built · 2026-12-11 · Opus 5.5 · PR #223
   - **C-1m** the discontinued mark on the Supplies page (C-1n split off) · built · 2026-12-12 · Opus 5.5 · PR #225
   - **C-1n** the discontinued mark on a project, the pickers and the shopping list (split from C-1m) · built · 2026-12-12 · Opus 5.5 · PR #230
-  - **C-1c** corrections come from the list (D-85) · queued
+  - **C-1c** corrections come from the list: the mark and the loader (C-1f split off; D-85, D-101) · built, awaiting review · 2026-12-12 · Opus 5.5 · PR #TBD
+  - **C-1f** the list's colours on screen (split from C-1c) · queued
   - **C-1b** the Kreinik catalogue · queued
   - **C-1d** DMC's discontinued colours · queued
   - **C-2** the Mill Hill bead catalogue · queued

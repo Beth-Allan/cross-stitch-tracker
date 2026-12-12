@@ -6,6 +6,10 @@
 
 Rows that have been closed. Kept verbatim; never deleted.
 
+**Closed 2026-12-12 by item C-1c (D-85; Beth's word 2026-12-12; `item/C-1c-corrections-from-list`).** 868 has left the DMC fixture, and migration `20261212220100_remove_dmc_868` deletes its row where no project line uses it; 967 Very Light Apricot is in the fixture with the colour value Beth gave (`#FFDED5`), and the loader matches it to her hand-entered row rather than adding a second.
+
+- 2026-11-02 · `prisma/fixtures/dmc-threads.json` — 868, and the missing 967 · **One DMC colour never existed, and one that does is missing.** 868 and 869 are both named "Very Dark Hazelnut Brown" with different hex values. Lord Libidan's `did-dmc-868-ever-exist` says DMC confirmed it "does not, and has never existed", Sirithre reports the same answer, and it is on none of Beth's projects. 967 "Very Light Apricot" is on three of Beth's project lines as a hand-added row and is not in the fixture, so a fresh database would lack it. Neither hurts the live app. Owner: `/cleanup`, for Beth to rule on removing 868; D-51 ③ left it unmarked. · `/plan-feature discontinued colours`
+
 **Closed 2026-12-11 by item C-1e (the line in the label; `item/C-1e-line-in-label`).** The project tab's A-Z order now calls `naturalSortByCode`, pinned by a test where "01" and "1" arrive in either order and land "01" first.
 
 - 2026-12-11 · `src/components/features/charts/project-detail/supplies-tab.tsx` — `sortSupplyRows` · **A third code sort of its own, beside the shared one.** The project tab's "alpha" order calls `a.code.localeCompare(b.code, undefined, { numeric: true })` rather than `naturalSortByCode`, which C-1a made the one sorter for `getThreads` and the Supplies table. The order is the same today (002HL already sits after 002), so nothing is wrong on screen; the differences are the browser's own locale, where the shared sorter fixes `en` so server and browser agree, and no fixed order for two spellings of one number. The fix is one call. **C-1e** opens this file for the line in the label and can carry it · C-1a's layer-1 checklist pass

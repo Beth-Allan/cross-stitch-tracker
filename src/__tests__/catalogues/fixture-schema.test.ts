@@ -114,6 +114,96 @@ describe("catalogueFixtureSchema", () => {
     expect(result.success).toBe(false);
   });
 
+  describe("codes the loader would match as one (D-85)", () => {
+    it("refuses two codes in one line that differ only in case, like Blanc and BLANC", () => {
+      const blanc = { ...goldThread, colorCode: "Blanc" };
+      const result = catalogueFixtureSchema.safeParse(
+        threadFixture([blanc, { ...blanc, colorCode: "BLANC" }]),
+      );
+      expect(result.success).toBe(false);
+    });
+
+    it("refuses two codes in one line that differ only in an inner space, like 002HL and 002 HL", () => {
+      const result = catalogueFixtureSchema.safeParse(
+        threadFixture([
+          { ...goldThread, colorCode: "002HL" },
+          { ...goldThread, colorCode: "002 HL" },
+        ]),
+      );
+      expect(result.success).toBe(false);
+    });
+
+    it("allows codes that differ only in leading zeros, like Kreinik's 001 and 1", () => {
+      const result = catalogueFixtureSchema.safeParse(
+        threadFixture([
+          { ...goldThread, colorCode: "001" },
+          { ...goldThread, colorCode: "1" },
+        ]),
+      );
+      expect(result.success).toBe(true);
+    });
+
+    it("refuses two beads whose codes differ only in case", () => {
+      const bead = { productCode: "02001a", colorName: "Cream", hexColor: null, colorFamily: null };
+      const result = catalogueFixtureSchema.safeParse({
+        brand: "Mill Hill",
+        supplyType: "BEAD",
+        beads: [bead, { ...bead, productCode: "02001A" }],
+      });
+      expect(result.success).toBe(false);
+    });
+  });
+
+  describe("a corrected code's formerCodes", () => {
+    it("are accepted on a thread and a bead", () => {
+      const threads = catalogueFixtureSchema.safeParse(
+        threadFixture([{ ...goldThread, formerCodes: ["020"] }]),
+      );
+      const beads = catalogueFixtureSchema.safeParse({
+        brand: "Mill Hill",
+        supplyType: "BEAD",
+        beads: [
+          {
+            productCode: "00123",
+            colorName: "Cream",
+            hexColor: null,
+            colorFamily: null,
+            formerCodes: ["00132"],
+          },
+        ],
+      });
+      expect(threads.success).toBe(true);
+      expect(beads.success).toBe(true);
+    });
+
+    it("refuse a former code that is still a code in the same line", () => {
+      const result = catalogueFixtureSchema.safeParse(
+        threadFixture([
+          { ...goldThread, colorCode: "001" },
+          { ...goldThread, formerCodes: ["001"] },
+        ]),
+      );
+      expect(result.success).toBe(false);
+    });
+
+    it("refuse one former code claimed by two colours", () => {
+      const result = catalogueFixtureSchema.safeParse(
+        threadFixture([
+          { ...goldThread, colorCode: "001", formerCodes: ["020"] },
+          { ...goldThread, formerCodes: ["020"] },
+        ]),
+      );
+      expect(result.success).toBe(false);
+    });
+
+    it("refuse a former code that matches the colour's own code", () => {
+      const result = catalogueFixtureSchema.safeParse(
+        threadFixture([{ ...goldThread, formerCodes: ["002"] }]),
+      );
+      expect(result.success).toBe(false);
+    });
+  });
+
   describe("the discontinued mark's two keys", () => {
     it("are optional", () => {
       const parsed = catalogueFixtureSchema.parse(threadFixture([goldThread]));

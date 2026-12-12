@@ -94,6 +94,8 @@ beforeEach(() => {
   db.bead.createMany.mockImplementation(async (args: { data: unknown[] }) => ({
     count: args.data.length,
   }));
+  db.thread.findMany.mockResolvedValue([]);
+  db.bead.findMany.mockResolvedValue([]);
   brandsInDatabase(dmc, kreinik, millHill);
 });
 
@@ -112,6 +114,7 @@ describe("loadCatalogues", () => {
             colorName: "Colour 310",
             hexColor: null,
             colorFamily: null,
+            fromCatalogue: true,
           },
           {
             brandId: "brand-dmc",
@@ -120,6 +123,7 @@ describe("loadCatalogues", () => {
             colorName: "Colour 321",
             hexColor: null,
             colorFamily: null,
+            fromCatalogue: true,
           },
         ],
         skipDuplicates: true,
@@ -230,6 +234,7 @@ describe("loadCatalogues", () => {
             hexColor: null,
             colorFamily: null,
             line: "Glass Seed Beads",
+            fromCatalogue: true,
           },
           {
             brandId: "brand-mh",
@@ -237,6 +242,7 @@ describe("loadCatalogues", () => {
             colorName: "Cream",
             hexColor: null,
             colorFamily: null,
+            fromCatalogue: true,
           },
         ],
         skipDuplicates: true,
@@ -251,6 +257,122 @@ describe("loadCatalogues", () => {
       expect(db.supplyBrand.upsert).not.toHaveBeenCalled();
       expect(db.threadLine.create).not.toHaveBeenCalled();
       expect(db.threadLine.upsert).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("matching rows already there (D-85)", () => {
+    function rowsInDatabase(rows: { id: string; colorCode: string; fromCatalogue: boolean }[]) {
+      db.thread.findMany.mockResolvedValue(rows);
+    }
+
+    it("reads the rows already in each line before deciding what is missing", async () => {
+      await run(dmcFile());
+
+      expect(db.thread.findMany).toHaveBeenCalledWith({
+        where: { lineId: "line-dmc" },
+        select: { id: true, colorCode: true, fromCatalogue: true },
+      });
+    });
+
+    it("matches Beth's hand-entered 967 and marks it, adding no second 967", async () => {
+      rowsInDatabase([{ id: "beths-967", colorCode: "967", fromCatalogue: false }]);
+
+      await run(dmcFile([thread("967")]));
+
+      expect(db.thread.createMany).not.toHaveBeenCalled();
+      expect(db.thread.updateMany).toHaveBeenCalledWith({
+        where: { id: { in: ["beths-967"] } },
+        data: { fromCatalogue: true },
+      });
+      expect(logged).toContain(
+        "[catalogue] DMC: 0 added, 1 already present, 1 marked as from the list",
+      );
+    });
+
+    it("moves a near-identical code to the list's spelling instead of adding a second row", async () => {
+      rowsInDatabase([{ id: "t1", colorCode: "b 5200", fromCatalogue: false }]);
+
+      await run(dmcFile([thread("B5200")]));
+
+      expect(db.thread.createMany).not.toHaveBeenCalled();
+      expect(db.thread.update).toHaveBeenCalledWith({
+        where: { id: "t1" },
+        data: { colorCode: "B5200", fromCatalogue: true },
+      });
+      expect(logged).toContain("[catalogue] DMC: 0 added, 1 moved, 0 already present");
+    });
+
+    it("moves the row a corrected code names in formerCodes, and keeps formerCodes out of the row", async () => {
+      rowsInDatabase([
+        { id: "t1", colorCode: "3800", fromCatalogue: true },
+        { id: "t2", colorCode: "310", fromCatalogue: true },
+      ]);
+
+      await run(dmcFile([thread("3880", { formerCodes: ["3800"] }), thread("310"), thread("321")]));
+
+      expect(db.thread.update).toHaveBeenCalledWith({
+        where: { id: "t1" },
+        data: { colorCode: "3880", fromCatalogue: true },
+      });
+      const inserted = db.thread.createMany.mock.calls[0][0].data;
+      expect(inserted.map((r: { colorCode: string }) => r.colorCode)).toEqual(["321"]);
+      expect(inserted[0]).not.toHaveProperty("formerCodes");
+    });
+
+    it("unmarks a marked row the list no longer names, and logs it", async () => {
+      rowsInDatabase([
+        { id: "t868", colorCode: "868", fromCatalogue: true },
+        { id: "t310", colorCode: "310", fromCatalogue: true },
+      ]);
+
+      await run(dmcFile([thread("310")]));
+
+      expect(db.thread.updateMany).toHaveBeenCalledWith({
+        where: { id: { in: ["t868"] } },
+        data: { fromCatalogue: false },
+      });
+      expect(logged).toContain(
+        "[catalogue] DMC: 0 added, 1 already present, 1 no longer on the list",
+      );
+    });
+
+    it("leaves a colour two rows match alone, and names both in the log", async () => {
+      rowsInDatabase([
+        { id: "a", colorCode: "b5200", fromCatalogue: false },
+        { id: "b", colorCode: "B 5200", fromCatalogue: false },
+      ]);
+
+      await run(dmcFile([thread("B5200")]));
+
+      expect(db.thread.createMany).not.toHaveBeenCalled();
+      expect(db.thread.update).not.toHaveBeenCalled();
+      expect(logged).toContain(
+        '[catalogue] DMC: "B5200" left alone — 2 rows match it (b5200, B 5200)',
+      );
+    });
+
+    it("matches a bead fixture's codes against the brand's beads the same way", async () => {
+      db.bead.findMany.mockResolvedValue([
+        { id: "b1", productCode: "00123", fromCatalogue: false },
+      ]);
+
+      await run(
+        file("mill-hill-beads.json", {
+          brand: "Mill Hill",
+          supplyType: "BEAD",
+          beads: [{ productCode: "00123", colorName: "Cream", hexColor: null, colorFamily: null }],
+        }),
+      );
+
+      expect(db.bead.findMany).toHaveBeenCalledWith({
+        where: { brandId: "brand-mh" },
+        select: { id: true, productCode: true, fromCatalogue: true },
+      });
+      expect(db.bead.createMany).not.toHaveBeenCalled();
+      expect(db.bead.updateMany).toHaveBeenCalledWith({
+        where: { id: { in: ["b1"] } },
+        data: { fromCatalogue: true },
+      });
     });
   });
 

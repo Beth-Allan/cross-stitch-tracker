@@ -8,17 +8,25 @@
  */
 import { z } from "zod";
 import { beadSchema, supplyBrandSchema, threadSchema } from "../../src/lib/validations/supply";
+import { matchKey } from "./reconcile";
 
 const substituteNote = z.string().trim().min(1).max(300);
 
 const fixtureThread = threadSchema
   .omit({ brandId: true })
-  .extend({ discontinued: z.boolean().optional(), substituteNote: substituteNote.optional() })
+  .extend({
+    discontinued: z.boolean().optional(),
+    substituteNote: substituteNote.optional(),
+    formerCodes: z.array(threadSchema.shape.colorCode).min(1).optional(),
+  })
   .strict();
 
 const fixtureBead = beadSchema
   .omit({ brandId: true })
-  .extend({ line: z.string().trim().min(1).max(200).optional() })
+  .extend({
+    line: z.string().trim().min(1).max(200).optional(),
+    formerCodes: z.array(beadSchema.shape.productCode).min(1).optional(),
+  })
   .strict();
 
 const fixtureLine = z
@@ -29,14 +37,25 @@ const fixtureLine = z
   })
   .strict();
 
-function duplicatesOf(values: string[]): string[] {
+function duplicatesOf(values: string[], key: (value: string) => string = (value) => value) {
   const seen = new Set<string>();
   const repeated = new Set<string>();
   for (const value of values) {
-    if (seen.has(value)) repeated.add(value);
-    seen.add(value);
+    if (seen.has(key(value))) repeated.add(value);
+    seen.add(key(value));
   }
   return [...repeated];
+}
+
+/**
+ * Every code and former code in one line, or one bead brand, as the loader compares them: two that
+ * share a key would claim the same row (`reconcile.ts`).
+ */
+function codeClashes(rows: { code: string; formerCodes?: string[] }[]): string[] {
+  return duplicatesOf(
+    rows.flatMap((row) => [row.code, ...(row.formerCodes ?? [])]),
+    matchKey,
+  );
 }
 
 const threadFixture = z
@@ -51,11 +70,12 @@ const threadFixture = z
       ctx.addIssue({ code: "custom", path: ["lines"], message: `line "${name}" appears twice` });
     }
     fixture.lines.forEach((line, index) => {
-      for (const code of duplicatesOf(line.threads.map((thread) => thread.colorCode))) {
+      const rows = line.threads.map((t) => ({ code: t.colorCode, formerCodes: t.formerCodes }));
+      for (const code of codeClashes(rows)) {
         ctx.addIssue({
           code: "custom",
           path: ["lines", index, "threads"],
-          message: `code "${code}" appears twice in line "${line.line}"`,
+          message: `code "${code}" appears twice in line "${line.line}", case and spaces aside`,
         });
       }
     });
@@ -69,8 +89,13 @@ const beadFixture = z
   })
   .strict()
   .superRefine((fixture, ctx) => {
-    for (const code of duplicatesOf(fixture.beads.map((bead) => bead.productCode))) {
-      ctx.addIssue({ code: "custom", path: ["beads"], message: `code "${code}" appears twice` });
+    const rows = fixture.beads.map((b) => ({ code: b.productCode, formerCodes: b.formerCodes }));
+    for (const code of codeClashes(rows)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["beads"],
+        message: `code "${code}" appears twice, case and spaces aside`,
+      });
     }
   });
 
