@@ -162,6 +162,44 @@ describe("lookupBrief", () => {
     expect(result.found && result.text).toContain("  - **W-10a — the list.** Rows: six.");
   });
 
+  it("takes the parent's full brief from the finished file, never its stub", () => {
+    const sources = [
+      {
+        path: "c.md",
+        text: "### W-10 Fence — **split into W-10a and W-10b**\n\nFinished — moved.\n",
+      },
+      {
+        path: "f.md",
+        text: "### W-10 Fence — **split into W-10a and W-10b**\n\n- **Objective:** slivers.\n",
+      },
+    ];
+    expect(lookupBrief("W-10a", sources)).toMatchObject({ found: true, path: "f.md" });
+  });
+
+  it("takes a parent only for a letter or hyphen suffix, never a further digit", () => {
+    const sources = [{ path: "p.md", text: "### W-1 One\n\nLater W-15 will do this.\n" }];
+    expect(lookupBrief("W-15", sources)).toMatchObject({ found: false });
+  });
+
+  it("returns the parent's own spelling of an id asked for in another case", () => {
+    expect(lookupBrief("w-10a", SOURCES)).toMatchObject({ found: true, id: "W-10a" });
+  });
+
+  it("keeps a numbered or dated sub-heading inside the brief", () => {
+    const text =
+      "### F-8 Batch\n\n#### 1. The first fix\n\nOne.\n\n#### 2026-12-12 amendment\n\nTwo.\n";
+    const sources = [{ path: "p.md", text }];
+    expect(lookupBrief("F-8", sources)).toMatchObject({ found: true, text: text.trimEnd() });
+    expect(lookupBrief("1.", sources)).toMatchObject({ found: false, nearest: ["F-8"] });
+  });
+
+  it("closes a fence only on a marker of the same kind and at least its length", () => {
+    const text = "### X-1 One\n\n````md\n```\n### X-2 inside\n```\n````\n\nStill X-1\n";
+    const sources = [{ path: "p.md", text }];
+    expect(lookupBrief("X-1", sources)).toMatchObject({ found: true, text: text.trimEnd() });
+    expect(lookupBrief("X-2", sources)).toMatchObject({ found: false });
+  });
+
   it("does not take a parent that never names the id", () => {
     expect(lookupBrief("W-10c", SOURCES)).toMatchObject({ found: false });
   });

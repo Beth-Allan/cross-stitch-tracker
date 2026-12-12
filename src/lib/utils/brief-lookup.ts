@@ -1,7 +1,7 @@
 /**
- * The item-brief lookup (W-14, Beth's ruling D-100): finds one build-plan item's brief, or one
- * numbered protocol section, and returns it verbatim, so a session reads what it needs without
- * searching the whole plan. `scripts/lookup.ts` is the I/O around it.
+ * The item-brief lookup: finds one build-plan item's brief, or one numbered protocol section, and
+ * returns it verbatim, so a session reads what it needs without searching the whole plan.
+ * `scripts/lookup.ts` is the I/O around it.
  */
 
 export interface BriefSource {
@@ -26,8 +26,12 @@ interface Section {
 
 const NEAREST_COUNT = 6;
 
+/** An item id's shape: A-1, P9, P9a-2, P11b, F-16a, M-D1. */
+const ITEM_ID = /^[A-Z]+\d*(-[A-Z]?\d+)?[a-z]?(-\d+)?$/i;
+
 /**
- * Splits text into sections at headings of `minLevel` to `maxLevel` hashes, skipping fenced code.
+ * Splits text into sections at headings of `minLevel` to `maxLevel` hashes, skipping fenced code
+ * (a fence closes only on a bare marker of its own kind, at least as long as the one it opened with).
  * Each section runs to the next heading at its own level or above, or one `endsAlsoAt` accepts,
  * with trailing blank lines and a trailing `---` rule dropped.
  */
@@ -39,10 +43,18 @@ function sections(
 ): { level: number; heading: string; line: number; text: string }[] {
   const lines = text.split("\n");
   const headings: { level: number; heading: string; index: number }[] = [];
-  let inFence = false;
+  let fence: string | null = null;
   lines.forEach((line, index) => {
-    if (/^\s*(```|~~~)/.test(line)) inFence = !inFence;
-    if (inFence) return;
+    if (fence !== null) {
+      const close = /^\s*(`{3,}|~{3,})\s*$/.exec(line)?.[1];
+      if (close && close[0] === fence[0] && close.length >= fence.length) fence = null;
+      return;
+    }
+    const open = /^\s*(`{3,}|~{3,})/.exec(line)?.[1];
+    if (open) {
+      fence = open;
+      return;
+    }
     const match = /^(#{1,6})\s+(.*)$/.exec(line);
     if (match) headings.push({ level: match[1].length, heading: match[2], index });
   });
@@ -62,7 +74,7 @@ function sections(
 /** The item id a brief's heading opens with, or null for a heading that is not an item. */
 function headingId(heading: string): string | null {
   const first = heading.split(/\s+/)[0].replace(/[:.,]+$/, "");
-  return /\d/.test(first) ? first : null;
+  return ITEM_ID.test(first) && /\d/.test(first) ? first : null;
 }
 
 function briefSections(sources: BriefSource[]): Section[] {
@@ -85,9 +97,10 @@ function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-/** True when `text` names `id` as a whole id, not as the start of a longer one. */
-function namesWholeId(text: string, id: string): boolean {
-  return new RegExp(`(^|[^\\w-])${escapeRegExp(id)}(?![\\w]|-\\w)`, "i").test(text);
+/** `text`'s own spelling of `id` where it names it as a whole id, not the start of a longer one. */
+function findWholeId(text: string, id: string): string | null {
+  const match = new RegExp(`(^|[^\\w-])(${escapeRegExp(id)})(?![\\w]|-\\w)`, "i").exec(text);
+  return match ? match[2] : null;
 }
 
 function editDistance(a: string, b: string): number {
@@ -115,9 +128,10 @@ function commonPrefix(a: string, b: string): number {
 /**
  * Finds an item's brief in the sources, matching the whole id, case ignored. Where the id has a
  * heading in more than one source, the last source's wins: a finished item's brief moves on to the
- * finished file and leaves only a stub under its heading in the plan (protocol §4). An
- * id with no heading of its own takes the brief of the longest heading id it begins with whose
- * text names it (W-10a inside W-10). A missing id returns the nearest heading ids.
+ * finished file and leaves only a stub under its heading in the plan. An id with no heading of its
+ * own, written only inside another brief, takes the brief of the longest heading id it extends by a
+ * letter or a hyphen suffix whose text names it, the last source's again. A missing id returns the
+ * nearest heading ids.
  */
 export function lookupBrief(id: string, sources: BriefSource[]): BriefLookup {
   const wanted = id.trim().toUpperCase();
@@ -130,17 +144,18 @@ export function lookupBrief(id: string, sources: BriefSource[]): BriefLookup {
   }
 
   const parent = all
+    .map((s, order) => ({ ...s, order, spelling: findWholeId(s.text, wanted) }))
     .filter(
       (s) =>
         wanted.startsWith(s.id.toUpperCase()) &&
-        wanted.length > s.id.length &&
-        namesWholeId(s.text, wanted),
+        /^([A-Z]|-[A-Z0-9])/.test(wanted.slice(s.id.length)) &&
+        s.spelling !== null,
     )
-    .sort((a, b) => b.id.length - a.id.length)[0];
+    .sort((a, b) => b.id.length - a.id.length || b.order - a.order)[0];
   if (parent) {
     return {
       found: true,
-      id: id.trim(),
+      id: parent.spelling ?? id.trim(),
       parentId: parent.id,
       path: parent.path,
       line: parent.line,

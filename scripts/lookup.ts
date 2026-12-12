@@ -1,5 +1,5 @@
 /**
- * The item-brief lookup (W-14, D-100), so a session reads only what it needs:
+ * The item-brief lookup, so a session reads only what it needs:
  *   npm run -s brief <id>        one item's brief, verbatim, from the plan or the finished briefs
  *   npm run -s protocol <n>      one numbered section of the session protocol, verbatim
  * The decisions live in `src/lib/utils/brief-lookup.ts`, where they are tested; this file is I/O.

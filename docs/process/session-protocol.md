@@ -93,9 +93,9 @@ adds:
    **How a brief is read** (W-14, D-100), the one home of it: `npm run -s brief <id>` prints the
    item's brief verbatim, from `docs/process/build-plan.md` or, once the item is finished,
    `build-plan-finished.md`. It matches the whole id, and an id with no heading of its own (W-10a)
-   prints the brief that holds it and says so; a miss names the nearest ids. `npm run -s protocol
-<n>` prints one numbered section of this file. Neither file is searched or read whole for a
-   brief or a section.
+   prints the brief that holds it and says so; a miss names the nearest ids.
+   `npm run -s protocol <n>` prints one numbered section of this file. Neither file is searched
+   or read whole for a brief or a section.
 
 3. **Confirm scope.** Restate the brief's done-when in your own words before writing code.
    Ambiguity, contradiction, or a missing domain fact = stop and surface to Beth (§8 frame);
@@ -332,8 +332,7 @@ app back to "All repositories" would put this repository back on its list**, and
 
 **Layer 4 — `/stage-review <stage>`:** when a stage's items are all `built`/`reviewed`, a fresh
 session — **Fable lane**, never one that built any of the stage's items — reviews the stage as
-one piece, before Beth's walkthrough. Read the stage's briefs (as §2 says; a finished item's
-brief is in `docs/process/build-plan-finished.md`, §4), then the full stage diff (every
+one piece, before Beth's walkthrough. Read the stage's briefs (as §2 says), then the full stage diff (every
 squash commit the stage landed on main). Sweep: ① the seams between items — each done-when
 still holding when the items meet ② convention drift beyond the gate's checks ③ schema and
 cache coherence for everything the stage touched ④ test honesty and adequacy across the stage
