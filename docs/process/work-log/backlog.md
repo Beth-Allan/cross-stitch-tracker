@@ -189,7 +189,13 @@ leave them behind.
   (`supplies/discontinued-mark.tsx`, built 2026-12-12), chosen by Beth from a text mock; the
   Supplies grid card has room for the word alone. On the thread form it is a tick box with a note
   box that opens while ticked. It sits beside C-1's empty swatch and the thread's line in the label.
-  DS-5 should settle how the three read together on a row.
+  DS-5 should settle how the three read together on a row. **Beth wants better options explored**
+  _(C-1n preview, 2026-12-12)_: approving C-1n, she asked for a note _"that I'd like to explore
+  better options for this because it's awkward how it is now."_ Since C-1n, every surface puts the
+  word and the note on a line of their own under the name (`DiscontinuedLine`): the project's
+  Supplies tab, both pickers, and the shopping list's three views. So DS-5 shows her a few
+  alternatives for the mark as well as the no-colour look, and the fidelity fix applies her choice
+  everywhere it shows.
 
 - **"No colour" should look like grey with lines through it** _(Beth, `/tweak`, 2026-12-12 —
   logged for the design track on her choice)_. At C-1m's preview she asked for _"No colour" drawn
