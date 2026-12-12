@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Builds prisma/fixtures/kreinik-threads.json from Kreinik's official colour chart (item C-1b).
+Builds prisma/fixtures/kreinik-threads.json from Kreinik's official colour chart.
 
 Run it from a Python with pdfplumber installed, giving the three copies of the chart:
 
@@ -31,7 +31,7 @@ SHA256 = {
     "2021": "49c5da03f142abca2d56c2dcb5591f1860ffcd67c396cb649f815c4ee419391a",
 }
 
-# The chart's size columns that are lines in the app (THR-012, the strings verbatim).
+# The chart's size columns that are lines in the app, named exactly as Beth named them.
 LINE_FOR_SIZE = {"BF": "Blending Filament", "#4": "Very Fine #4 Braid", "#8": "Fine #8 Braid"}
 SIZE_NOT_LISTED = "Size not listed"
 
@@ -160,6 +160,8 @@ def read_matrix(words, matrix, label):
             name, x = min(columns, key=lambda c: abs(c[1] - centre(s)))
             if abs(x - centre(s)) > COLUMN_TOLERANCE:
                 fail(f"{label}: a star in row {code_word['text']} sits under no column")
+            if id(s) in claimed:
+                fail(f"{label}: a star near row {code_word['text']} also sits beside the row above")
             sizes.append(name)
             claimed.add(id(s))
         if len(set(sizes)) != len(row_stars):
@@ -285,7 +287,9 @@ def read_column(words, x_from, x_to, top_from):
         by_line[round(w["top"])].append(w)
     tops = sorted(by_line)
     lines = [(t, " ".join(w["text"] for w in sorted(by_line[t], key=lambda w: w["x0"]))) for t in tops]
-    start = next(i for i, (_, text) in enumerate(lines) if text.startswith("•"))
+    start = next((i for i, (_, text) in enumerate(lines) if text.startswith("•")), None)
+    if start is None:
+        fail(f"no bullet in the substitutions table's column at x={x_from:.0f}")
     lines = lines[start:]
     spacing = statistics.median(b[0] - a[0] for a, b in zip(lines, lines[1:]))
     kept = [lines[0]]
@@ -314,8 +318,10 @@ def read_substitutions(pdf):
     words = words_of(pdf.pages[1])
     # "NM means no close match", the legend line under the table's heading, starts the left column.
     heading = next(
-        w for w in words if w["text"] == "NM" and 880 < w["x0"] < 1000 and w["top"] < 100
+        (w for w in words if w["text"] == "NM" and 880 < w["x0"] < 1000 and w["top"] < 100), None
     )
+    if heading is None:
+        fail("could not find the substitutions table's legend, \"NM means no close match\"")
     left_x = heading["x0"]
     right = [w for w in words if w["text"] == "•" and w["x0"] > left_x + 100 and w["top"] < 400]
     right_x = min(w["x0"] for w in right)
@@ -349,7 +355,14 @@ def sized(rows):
     }
 
 
+# A fixture code is a number with at most a two-letter finish (HL, J, L, F, V); page 1 also prints
+# wired codes such as 021HLW, which no line here holds.
+FIXTURE_CODE = re.compile(r"^\d{3,4}[A-Z]{0,2}$")
+
+
 def thread(code, name, note=None, discontinued=False):
+    if not FIXTURE_CODE.match(code):
+        fail(f"{code} is not a colour number this fixture expects")
     row = {"colorCode": code, "colorName": name, "hexColor": None, "colorFamily": None}
     if discontinued:
         row["discontinued"] = True
