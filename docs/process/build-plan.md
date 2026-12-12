@@ -2938,6 +2938,44 @@ review is A-2a, the measurements are A-2b, and one `/cleanup` triages both.
   the work log is updated and the Up-next queue names the `/cleanup` that triages A-2a and A-2b
   together.
 
+### W-14 The item-brief lookup — **ungated (a script, the doors that read briefs); no screen changes; merges on green after the layer-1 review**
+
+- **Objective (D-100, Beth, 2026-12-12: "Item brief lookup (Recommended)"):** a session reads
+  its item's brief and the protocol sections it needs without searching `build-plan.md` (276 KB) or
+  re-reading `session-protocol.md` (40 KB) whole. Measured at D-100: 13% of a session's context
+  growth is file reads, about 80% of them process documents; reading documents piecemeal through the
+  shell is the largest share of the 32% that is shell output. Same information, less hunting.
+- **Cited specs:** drift D-100 · protocol §2 (the work-item flow: what a session reads) and §5 (where
+  `/review` and `/stage-review` read the brief) · `.claude/skills/work-item/SKILL.md`, `review` and
+  `stage-review` · `scripts/README.md` · the headings of `docs/process/build-plan.md` and
+  `build-plan-finished.md` · `scripts/change-scope.sh` and `scripts/test-change-scope.sh` (read only:
+  what makes a doc stop being notes).
+- **Traps:** ① **Headings vary:** briefs sit under `###` or `####` (P9b, P9c and F-16b are
+  `####`), and not every heading carries `—` (A-1). ② **Match the whole id:** one id can begin
+  another with a letter or a hyphen suffix (`C-1` and `C-1a`, `W-1` and `W-13`, `P9a` and `P9a-2`).
+  ③ **Some ids have no heading:** W-10a and W-10b are bullets inside W-10's brief. Such an id prints
+  its parent brief and says so. ④ **A brief can sit in either file:** a finished item leaves a stub in
+  `build-plan.md`, and its brief moves to `build-plan-finished.md`; the lookup finds the brief, never
+  stops at the stub. ⑤ **Tests read fixture text, never the real files.** `change-scope.sh` counts a
+  doc as code once any `*.test.ts` names it, and for a doc under `docs/` any quoted `"docs/` path is
+  enough. `test-change-scope.sh` holds the build plan and the protocol to notes, so a test naming
+  either turns `check:scope` red, and every way out runs through review-gated files (D-70). ⑥ **One
+  home:** protocol §2 says once how a brief is read and §5 points to it; the doors name the command
+  in one line, with no process detail, as they are deliberately thin. ⑦ **Prints, never
+  summarises:** the brief comes out verbatim, so nothing is lost. ⑧ A missing id says so and lists
+  the nearest ids, so a typo does not send a session searching.
+- **Measure it:** before building, take the before figure from the transcripts of the last ten
+  `/work-item` sessions: the bytes their reads and shell output pulled from `build-plan.md` and
+  `session-protocol.md`. The PR sets that against the bytes the two commands print for the same
+  items.
+- **Gate changes:** none. Review-gated paths touched: none (trap ⑤ is how to keep it so).
+- **Done-when:** one command prints an item's brief verbatim from either file, matching the whole
+  id, for `###` and `####` headings and for an id that lives inside a parent brief · one command
+  prints one numbered section of the protocol · protocol §2 says how a brief is read, §5 points to
+  it, and the work-item, review and stage-review doors name the command · a missing id names the
+  nearest ids · its tests use fixture text and `check:scope` stays green · the PR reports the
+  before figure and the after figure · gate green; merges on green.
+
 ---
 
 ## Stage D — the redesigns (forward-declared, Beth's ruling D-07)
