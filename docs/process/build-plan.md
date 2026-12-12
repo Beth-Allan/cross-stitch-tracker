@@ -1491,6 +1491,17 @@ line "Very Fine #4 Braid" under brand "Kreinik"` — and the build goes on; the 
   project's tab shows the mark (C-1m's layer-1 review). Check whether the project page is rendered
   per request; if a stale mark can show there, widen the call (`revalidatePath("/charts/[id]",
 "page")`, checked against Next.js 16 in `node_modules/`, hard rule 8), test-first.
+- **Found while building (2026-12-12):** ① **Trap ④ needs no change.** The build's route table
+  marks `/charts/[id]` and `/shopping` dynamic (ƒ, rendered on demand: both read the signed-in
+  session), there is no `cacheComponents`, and Next.js 16's client cache keeps a dynamic page for
+  0 seconds (`staleTimes.dynamic`, `config-shared.js`), so each visit reads the thread afresh.
+  ② **The two fields are optional** on `SupplyRow`, `SupplySearchResult` and `ShoppingSupplyNeed`:
+  absent reads as unmarked, which is what a bead, a specialty item and an old draft are, and it
+  spares every test fixture an edit. A restored draft row is checked (`discontinued === true`, a
+  string note) like its line name. ③ **One shared line, `DiscontinuedLine`,** beside
+  `DiscontinuedMark`: the word and the note on their own wrapping line under a name that
+  truncates, the shape C-1m's phone card already used. A newly created thread is unmarked, so the
+  create paths carry nothing.
 - **Done-when:** test-first: the word and the note show on each surface listed; a thread with no mark
   looks exactly as it does today; a colour picked in either picker carries its mark into the new row;
   a tick shows on the project tab and the shopping list; a draft saved without the mark still

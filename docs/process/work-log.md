@@ -129,7 +129,7 @@ Briefs live in `docs/process/build-plan.md`. Finished lines leave after 30 days 
   - **C-1a** the natural sort + two stale texts (D-99) · built · 2026-12-11 · Fable 5.2 · PR #222
   - **C-1e** the line in the label (split from C-1a) · built · 2026-12-11 · Opus 5.5 · PR #223
   - **C-1m** the discontinued mark on the Supplies page (C-1n split off) · built · 2026-12-12 · Opus 5.5 · PR #225
-  - **C-1n** the discontinued mark on a project, the pickers and the shopping list (split from C-1m) · queued
+  - **C-1n** the discontinued mark on a project, the pickers and the shopping list (split from C-1m) · in progress, awaiting Beth's preview word · 2026-12-12 · Opus 5.5
   - **C-1c** corrections come from the list (D-85) · queued
   - **C-1b** the Kreinik catalogue · queued
   - **C-1d** DMC's discontinued colours · queued
