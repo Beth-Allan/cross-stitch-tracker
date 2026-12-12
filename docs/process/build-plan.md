@@ -1092,7 +1092,11 @@ line.
 inside the app as a **self-describing fixture** in `prisma/fixtures/` (the file carries its maker's
 brand name and supply type and, for threads, the line each colour belongs to) and is applied by the
 deploy step after `migrate deploy` — **missing rows only; it never updates or deletes anything, and
-never touches a row Beth entered.** The loader discovers fixtures by scanning the folder, so adding
+never touches a row Beth entered.** **Since C-1c (D-85, D-101) the list is the truth for a code:**
+the loader matches each row to its list (case and spaces aside), moves a matched row to the list's
+spelling, and marks every row a list names `fromCatalogue`, a hand-entered row included once a
+list names its code. It still never deletes, and changes nothing but a code and the mark
+(`prisma/fixtures/README.md`, "The loader's rules"). The loader discovers fixtures by scanning the folder, so adding
 a catalogue is adding a file, never editing the loader. It **never creates a brand or a line**
 (brands and lines are F-16a's, F-16b's and Beth's to make) and **never fails a build**: a fixture
 it cannot place — brand missing, brand of another type, more than one brand matching, a line
