@@ -31,7 +31,7 @@ describe("matchKey", () => {
 });
 
 describe("planCatalogue", () => {
-  it("inserts a colour no row matches, and marks it as from the list", () => {
+  it("inserts a colour no row matches", () => {
     const plan = planCatalogue([], [{ code: "310" }]);
 
     expect(plan.insert).toEqual([{ code: "310" }]);

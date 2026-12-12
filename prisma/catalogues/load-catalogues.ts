@@ -4,7 +4,7 @@
  * `prisma/seed.ts`, so a deployed database and a fresh one agree.
  *
  * Its rules, which `prisma/fixtures/README.md` restates for whoever adds a fixture:
- * - **The list is the truth for a colour's code (D-85).** Each line's rows are matched to its
+ * - **The list is the truth for a colour's code.** Each line's rows are matched to its
  *   fixture by code, case and spaces aside (`reconcile.ts`): a missing colour is added, a row whose
  *   code differs only in that way, or that a corrected colour names in `formerCodes`, is moved to
  *   the list's spelling, and every matched row carries the "from the list" mark. A marked row the
@@ -197,11 +197,24 @@ async function reconcileScope<Row, W extends object>(scope: Scope<Row, W>): Prom
   };
 }
 
-async function writeFixture(db: CatalogueDb, fixture: CatalogueFixture): Promise<Tally[]> {
+/**
+ * Writes one fixture. `claimed` holds the bead brands and thread lines earlier fixtures in the run
+ * loaded: a second file for one of them is skipped, because each file unmarks what it does not
+ * name, so two files over one line would undo each other's marks on every deploy.
+ */
+async function writeFixture(
+  db: CatalogueDb,
+  fixture: CatalogueFixture,
+  claimed: Set<string>,
+): Promise<Tally[]> {
   const brand = await resolveBrand(db, fixture);
   const options = { timeout: TRANSACTION_TIMEOUT_MS };
 
   if (fixture.supplyType === "BEAD") {
+    if (claimed.has(brand.id)) {
+      throw new Skip("its beads are already loaded by another fixture; one file per brand");
+    }
+    claimed.add(brand.id);
     return db.$transaction(async (tx) => {
       const tally = await reconcileScope({
         label: fixture.brand,
@@ -232,6 +245,11 @@ async function writeFixture(db: CatalogueDb, fixture: CatalogueFixture): Promise
     if (!found) throw new Skip(`no line "${line.line}" under brand "${brand.name}"`);
     return { name: line.line, id: found.id, threads: line.threads };
   });
+  const taken = lines.find((line) => claimed.has(line.id));
+  if (taken) {
+    throw new Skip(`line "${taken.name}" is already loaded by another fixture; one file per line`);
+  }
+  for (const line of lines) claimed.add(line.id);
 
   return db.$transaction(async (tx) => {
     const tallies: Tally[] = [];
@@ -281,18 +299,20 @@ export async function loadCatalogues(
   const fixtures = files
     .map((file) => parse(file, log))
     .filter((fixture): fixture is CatalogueFixture => fixture !== null);
+  const claimed = new Set<string>();
 
   for (const fixture of fixtures) {
     let tallies: Tally[];
     try {
-      tallies = await writeFixture(db, fixture);
+      tallies = await writeFixture(db, fixture, claimed);
     } catch (error) {
       const why = error instanceof Skip ? error.message : `the write failed: ${reason(error)}`;
       log(`[catalogue] ${fixture.brand}: skipped — ${why}`);
       continue;
     }
     for (const tally of tallies) {
-      for (const line of tally.leftAlone) log(`[catalogue] ${fixture.brand}: ${line}`);
+      const where = tallies.length === 1 ? fixture.brand : tally.label;
+      for (const line of tally.leftAlone) log(`[catalogue] ${where}: ${line}`);
     }
     if (tallies.length === 1) {
       log(counts({ ...tallies[0], label: fixture.brand }));

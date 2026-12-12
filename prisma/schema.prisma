@@ -226,8 +226,8 @@ model Thread {
   /// Discontinued by its maker; shown with `substituteNote` wherever the thread is named.
   discontinued   Boolean         @default(false)
   substituteNote String?
-  /// Set by the catalogue loader on a row its maker's list names (D-85); code and brand come from
-  /// that list. False on a colour Beth entered herself, which the list does not name.
+  /// Set by the catalogue loader on a row its maker's list names, whose code and brand that list
+  /// owns (the app's lock arrives with item C-1f). False on a colour Beth entered herself.
   fromCatalogue  Boolean         @default(false)
   projectThreads ProjectThread[]
   createdAt      DateTime        @default(now())

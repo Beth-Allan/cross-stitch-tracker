@@ -50,8 +50,9 @@ error. So is a code that appears twice in one line, or a line named twice.
 - **The list is the truth for a colour's code and brand** (Beth's ruling D-85, 2026-12-06). The
   loader matches each line's rows to its fixture by code (below). A colour no row matches is added;
   a row that matches is left as it is, except that its code takes the list's spelling. Every
-  matched row carries the "from the list" mark (`fromCatalogue`), which the app reads to keep its
-  code and brand as the list has them. A second run changes nothing.
+  matched row carries the "from the list" mark (`fromCatalogue`). Item C-1f makes the app read it,
+  keeping such a colour's code and brand as the list has them; until then a code changed in the
+  app is still re-added beside the edited row at the next deploy. A second run changes nothing.
 - **A correction is made in the list.** Fix the code in the fixture, in a data PR, and the next
   deploy moves the existing row to it rather than adding a second, so its project lines go with
   it:
@@ -77,7 +78,13 @@ error. So is a code that appears twice in one line, or a line named twice.
   than doubled (her own 967, D-85).
 - **A colour two rows match is left alone.** If a line holds two rows the match cannot tell apart
   (`b5200` and `B 5200`, say), neither is changed or marked, nothing is added, and the log says
-  `[catalogue] <maker>: "<code>" left alone — 2 rows match it (<codes>)`, for a person to sort out.
+  `[catalogue] <maker>: "<code>" left alone — 2 rows match it (<codes>)`, for a person to sort out
+  (the maker and the line, for a fixture with several lines).
+- **One file per line, and per bead brand.** Each run unmarks what a file does not name, so two
+  files over one thread line, or one bead brand, would undo each other's marks. The second file
+  in name order is skipped, with the log line `line "<name>" is already loaded by another
+fixture` (or `its beads are already loaded`). Split a maker across files by line, never within
+  one.
 - **It never creates a brand or a line.** Those are made by migrations, `prisma/seed.ts`, or Beth
   in the app.
 - **It never fails a build.** A fixture it cannot place is **skipped**, with one log line giving
@@ -89,6 +96,7 @@ error. So is a code that appears twice in one line, or a line named twice.
   - the only brands with that name are of another supply type;
   - more than one brand of the fixture's type has that name;
   - a line the fixture names does not exist under the brand (line names are compared exactly);
+  - another file earlier in name order already loads one of its lines, or its bead brand;
   - the database lookup or the write itself failed.
 
   At deploy the whole load also has a time limit, three minutes (`CATALOGUE_TIME_LIMIT_MS`): a

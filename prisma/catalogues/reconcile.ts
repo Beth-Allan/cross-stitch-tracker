@@ -1,6 +1,6 @@
 /**
  * How the catalogue loader matches a fixture's colours to the rows already in a line or brand
- * (Beth's ruling D-85, "the list is the truth"): one plan per line, worked out before anything is
+ * (Beth's ruling: the list is the truth): one plan per line, worked out before anything is
  * written, so the write path only carries it out.
  */
 

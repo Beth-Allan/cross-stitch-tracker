@@ -351,6 +351,55 @@ describe("loadCatalogues", () => {
       );
     });
 
+    it("names the line in a left-alone line when the fixture has several", async () => {
+      rowsInDatabase([
+        { id: "a", colorCode: "002hl", fromCatalogue: false },
+        { id: "b", colorCode: "002 HL", fromCatalogue: false },
+      ]);
+
+      await run(
+        kreinikFile([
+          { line: "Fine #8 Braid", threads: [thread("002HL")] },
+          { line: "Blending Filament", threads: [thread("001")] },
+        ]),
+      );
+
+      expect(logged).toContain(
+        '[catalogue] Kreinik · "Fine #8 Braid": "002HL" left alone — 2 rows match it (002hl, 002 HL)',
+      );
+    });
+
+    it("skips a second fixture for a thread line another file already loads, so the two cannot unmark each other", async () => {
+      await run(
+        dmcFile([thread("310")]),
+        file("dmc-extra.json", {
+          brand: "DMC",
+          supplyType: "THREAD",
+          lines: [{ line: "", threads: [thread("321")] }],
+        }),
+      );
+
+      expect(db.$transaction).toHaveBeenCalledTimes(1);
+      expect(logged).toContain(
+        '[catalogue] DMC: skipped — line "" is already loaded by another fixture; one file per line',
+      );
+    });
+
+    it("skips a second bead fixture for a brand another file already loads", async () => {
+      const beads = (code: string) => ({
+        brand: "Mill Hill",
+        supplyType: "BEAD",
+        beads: [{ productCode: code, colorName: "Cream", hexColor: null, colorFamily: null }],
+      });
+
+      await run(file("a.json", beads("00123")), file("b.json", beads("40123")));
+
+      expect(db.$transaction).toHaveBeenCalledTimes(1);
+      expect(logged).toContain(
+        "[catalogue] Mill Hill: skipped — its beads are already loaded by another fixture; one file per brand",
+      );
+    });
+
     it("matches a bead fixture's codes against the brand's beads the same way", async () => {
       db.bead.findMany.mockResolvedValue([
         { id: "b1", productCode: "00123", fromCatalogue: false },
