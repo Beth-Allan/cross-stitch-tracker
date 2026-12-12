@@ -355,6 +355,16 @@ describe("SupplyCatalog", () => {
       expect(within(dialog).getByText(/Kreinik · Very Fine #4 Braid/)).toBeInTheDocument();
     });
 
+    it("names a bead's line in the delete question", async () => {
+      const user = userEvent.setup();
+      renderWithLines();
+
+      await user.click(screen.getByRole("tab", { name: /Beads/ }));
+      await user.click(screen.getAllByRole("button", { name: "Delete 00557" })[0]);
+
+      expect(await screen.findByText("Delete Mill Hill · Glass Seed 00557?")).toBeInTheDocument();
+    });
+
     it("shows a bead's line in the table view", async () => {
       const user = userEvent.setup();
       renderWithLines();

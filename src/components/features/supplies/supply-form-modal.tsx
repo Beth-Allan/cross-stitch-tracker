@@ -59,7 +59,7 @@ interface BeadInitialData {
   colorName: string;
   hexColor: string | null;
   colorFamily: ColorFamily | null;
-  /** The line's name when the brand has several; shown in the summary, never edited here. */
+  /** The bead's own line (`Bead.line`); shown in the summary, never edited here. */
   lineName?: string | null;
 }
 
@@ -249,7 +249,9 @@ export function SupplyFormModal({
   }
 
   // A thread moved to another brand takes that brand's line when saved, so its old line's name
-  // stops applying; a bead's line is its own text and moves with it
+  // stops applying. The form holds no other brand's lines, so it names none; today that is right,
+  // because a one-line brand's line is unnamed (F-16b may change that). A bead's line is its own
+  // text and moves with it
   const savedLineName = initialData && "lineName" in initialData ? initialData.lineName : null;
   const summaryLineName =
     supplyType === "thread" && brandId !== initialData?.brandId ? null : savedLineName;
