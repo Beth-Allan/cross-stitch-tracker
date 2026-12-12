@@ -41,6 +41,32 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-12 · D-101 · C-1c's four answers: a stored list mark, 868 out, 967 in, zeros count — ruled at `/work-item C-1c`
+
+**What needed a ruling.** C-1c's trap ①: nothing in the schema tells a catalogue colour from one
+Beth entered, so the lock D-85 asks for had nothing to read, and a new field's shape goes to Beth.
+Trap ②: Kreinik's chart text holds `1`, `01` and `001`, and `5`, `05` and `005`, so a match that
+drops leading zeros might join two colours (a collision is a stop-and-ask). D-85 ④ put 868 and 967
+to her one at a time.
+
+**Surfaced to Beth** as four questions: a stored yes/no "from the list" mark the loader sets
+(recommended) or checking the list files each time · remove 868 (recommended) or keep it · 967's
+swatch for a fresh database: none (recommended) or leave 967 out · zeros count (recommended) or are
+ignored.
+
+**Her rulings: "Add a stored mark (Recommended)" · "Remove 868 (Recommended)" · for 967, her own
+answer: "Hex code #FFDED5" · "Zeros count (Recommended)".**
+
+**What it changed.** `Thread` and `Bead` gain `fromCatalogue` (migration
+`20261212220000_catalogue_mark`), set by the loader on every row a fixture names. 868 leaves
+`dmc-threads.json`, and migration `20261212220100_remove_dmc_868` deletes the row where no project
+line uses it. 967 Very Light Apricot joins the fixture with `#FFDED5` and no family, matched to her
+hand-entered row. The match ignores case and spaces only. **Test change (hard rule 2):** "leaves
+868 unmarked" in `src/__tests__/fixtures/dmc-threads.test.ts` pinned 868's presence, which this
+ruling ends; it becomes "leaves out 868, which DMC says never existed", approved by this row.
+**The split (D-64, D-91 ②, no ruling needed):** the lock on screen and in `updateThread` (D-85 ①)
+and the two delete dialogs (⑤) are item **C-1f**, ungated, queued after `/review C-1c`.
+
 ### 2026-12-12 · D-100 · the context meter, where a session's tokens go, and the item-brief lookup — ruled at Beth's context check
 
 **What needed a ruling.** Beth reported sessions using "consistently more than 500k tokens", twice

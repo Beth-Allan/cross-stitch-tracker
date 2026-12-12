@@ -1332,6 +1332,7 @@ describe("ChartMergedForm", () => {
           lineId: "line-1",
           discontinued: false,
           substituteNote: null,
+          fromCatalogue: false,
           createdAt: new Date(),
           updatedAt: new Date(),
           line: {
@@ -1383,6 +1384,7 @@ describe("ChartMergedForm", () => {
           lineId: "line-custom",
           discontinued: false,
           substituteNote: null,
+          fromCatalogue: false,
           createdAt: new Date(),
           updatedAt: new Date(),
           line: {
@@ -1417,6 +1419,7 @@ describe("ChartMergedForm", () => {
         bead: {
           id: "new-b-1",
           productCode: "00001",
+          fromCatalogue: false,
           colorName: "Red Glass",
           hexColor: DEFAULT_SUPPLY_HEX,
           colorFamily: "RED",
