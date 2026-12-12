@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Is this change notes only? Prints one line, for CI ($GITHUB_OUTPUT) and the pre-push hook:
+# Is this change notes only? Prints one line, for CI ($GITHUB_OUTPUT), the pre-push hook and the
+# merge fence (.claude/hooks/merge_guard.py, which sends a PR's files to --classify, D-91 ③):
 #   code=true    run the whole gate (`npm run gate`)
 #   code=false   every changed file is notes: run the fast path (`npm run gate:notes`)
 # Item W-5b. Beth's rulings: D-58 (a notes-only change skips the gate), D-69 (what notes are),
@@ -11,8 +12,9 @@
 # outside a comment, it names the file (its name alone is enough, so a path built from parts
 # counts) or, for a doc under docs/, the docs folder itself as a quoted or relative path. The
 # fast path's own tests, FAST_TESTS, are the exception, because `gate:notes` runs them; the
-# self-test holds that list and `gate:notes` to the same files. This is a question about what the
-# gate can find, not about review: the merge fence's "notes only" is narrower (D-61).
+# self-test holds that list and `gate:notes` to the same files. The merge fence asks this script the
+# same question, about a PR's files, to decide whether layer 1 is the checklist pass alone (D-91 ③);
+# its records-only class, which needs no record, is narrower (D-61).
 #
 # Usage:
 #   change-scope.sh                local: the branch against origin/main, plus uncommitted files

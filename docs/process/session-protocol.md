@@ -196,8 +196,8 @@ because the process consults that file, never because Beth remembers to ask.
 the full diff against `security-checklist.md` and the quality bar: DRY/SOLID/YAGNI/KISS, repo
 conventions (`.claude/rules/`), test honesty (§3), and since D-65 the brief's done-when, which
 on an ungated PR no one but the builder had checked. Independent means never the builder
-re-reading its own diff. **It is the same two passes every time** (Beth's ruling D-27), each
-run outside the builder's own context — a forked skill or a subagent — which also keeps the
+re-reading its own diff. **On code it is the same two passes every time** (Beth's ruling D-27),
+each run outside the builder's own context — a forked skill or a subagent — which also keeps the
 session lean (§9):
 
 1. **`/code-review high`** on the PR — correctness bugs.
@@ -209,6 +209,12 @@ session lean (§9):
    the diff as a file (`git diff origin/main...HEAD`) and the item's brief, never the builder's
    own account of the change.
 
+**A notes-only PR takes the second pass alone** (Beth's ruling D-91 ③): on notes the two passes
+largely repeated each other, and the useful finds came from the checklist pass. Notes means what the
+gate's fast path means by it (D-69, whose home is `quality-gates.md`), and the fence asks the
+fast path's own script, `scripts/change-scope.sh`, rather than keep a copy of the rule. An answer it
+cannot work out is code: both passes.
+
 Each finding is checked against the code before acting on it, then **fixed, ledgered, or
 dismissed with one line saying why it is not real** — the bug hunt at `high` errs toward
 surfacing, so false alarms are expected and are never "fixed" for the sake of it. All of it goes
@@ -216,8 +222,13 @@ on the record in the PR under a line reading exactly
 
     Layer-1 review — `/code-review high` + checklist pass
 
+or, for a notes-only PR that took the checklist pass alone,
+
+    Layer-1 review — checklist pass alone, notes only
+
 as a heading of its own or a plain line, in the description or a comment. **That line is the
-layer-1 record the review fence looks for**; quoted inside a sentence it does not count.
+layer-1 record the review fence looks for**; quoted inside a sentence it does not count, and the
+second form does not count on code.
 
 **Layer 2 — UI-touching PRs: preview before merge.** Beth gets the Vercel preview link with a
 plain-language note of what to look at; her word ships it. **The note has one shape** (W-4a),
@@ -246,11 +257,15 @@ reviewed as if gated whenever a diff touches it.
   session opened the PR, refused while the PR lacks its layer-1 record, and refused while no PR
   comment carries the layer-3 record **naming the PR's head commit**. A push after the review
   needs a fresh record.
-- **Notes only** — every file is a record: `docs/process/work-log.md` and its folder, the
+- **Records only** — every file is a record: `docs/process/work-log.md` and its folder, the
   maintenance ledger, `docs/process/work-log-archive.md` and `docs/archive/` (Beth's ruling D-61).
   Passes. Everything that steers a later session (CLAUDE.md, `.claude/`, the protocol, the
-  checklist, the build plan, the codebase, domain and design docs) is not notes.
-- **Other code:** refused while neither the description nor a comment carries the layer-1 record.
+  checklist, the build plan, the codebase, domain and design docs) is not a record.
+- **Notes only** — `change-scope.sh` reads every file, a renamed file's old name included, as notes
+  (D-69, D-91 ③): refused while neither the description nor a comment carries either layer-1
+  record. `.claude/` is code there, so no notes-only PR touches a gated path.
+- **Other code:** refused while neither the description nor a comment carries the layer-1 record
+  of both passes.
 - **GitHub cannot say what changed:** refused. The fence never guesses.
 
 **A record counts only from an account with access to the repository** (D-97 ②), which is
@@ -270,7 +285,9 @@ none, and the layer-3 record alone decides. There is no pass file and nothing fo
 **What the fence cannot do:** builder and reviewer share one GitHub account, and a record is a
 comment any session can write. The fence makes a review impossible to forget, not impossible to
 fake; a session that writes a record for work nobody reviewed has broken hard rule 3 in plain
-sight. Nor does a record say which commits a layer-1 review read; only the layer-3 record is tied
+sight. Nor does the notes-only answer see a test main gained after the merging checkout was cut: it greps
+that checkout's test files, so such a doc's PR can pass on the checklist record alone, while CI
+still runs the test. Nor does a record say which commits a layer-1 review read; only the layer-3 record is tied
 to a commit, the head it names. A merge run some way the hook cannot read (a script calling `gh`, a `gh`
 alias) is out of its reach: it guards against a session drifting, not one working against Beth.
 Dependabot's PRs carry no layer-1 record until the session that reviews them adds one, and the
