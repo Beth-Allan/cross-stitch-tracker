@@ -12,6 +12,7 @@ function createNeed(overrides: Partial<ShoppingSupplyNeed> = {}): ShoppingSupply
     junctionId: "jt-1",
     supplyId: "s-1",
     brandName: "DMC",
+    lineName: null,
     code: "310",
     colorName: "Black",
     hexColor: "#000000",
@@ -27,6 +28,7 @@ function createNeed(overrides: Partial<ShoppingSupplyNeed> = {}): ShoppingSupply
 const unknownLine = createNeed({
   junctionId: "jt-u",
   brandName: "Kreinik",
+  lineName: null,
   code: "001",
   colorName: "Silver",
   quantityRequired: null,
@@ -46,6 +48,38 @@ describe("ShoppingListTab", () => {
 
     expect(screen.getByText("1 item to buy")).toBeInTheDocument();
     expect(screen.getByText("2 skeins")).toBeInTheDocument();
+  });
+
+  it("names a several-line brand's line between the brand and the code, and a one-line brand as before", () => {
+    render(
+      <ShoppingListTab
+        threads={[
+          createNeed(),
+          createNeed({
+            junctionId: "jt-k",
+            brandName: "Kreinik",
+            lineName: "Very Fine #4 Braid",
+            code: "002",
+            colorName: "Gold",
+          }),
+        ]}
+        beads={[
+          createNeed({
+            junctionId: "jb-g",
+            brandName: "Mill Hill",
+            lineName: "Glass Seed",
+            code: "00557",
+            colorName: "Gold",
+          }),
+        ]}
+        specialty={[]}
+        fabrics={[]}
+      />,
+    );
+
+    expect(screen.getByText("Kreinik · Very Fine #4 Braid 002 Gold")).toBeInTheDocument();
+    expect(screen.getByText("Mill Hill · Glass Seed 00557 Gold")).toBeInTheDocument();
+    expect(screen.getByText("DMC 310 Black")).toBeInTheDocument();
   });
 
   it("keeps the swatch for a colour with no published value, so the row shows its empty state", () => {

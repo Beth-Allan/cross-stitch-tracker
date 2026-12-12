@@ -49,6 +49,12 @@ import type {
   SupplySearchResult,
   CreateSupplyData,
 } from "@/components/features/supply-table";
+import { lineNameOf } from "@/lib/utils/supply-label";
+import {
+  beadSearchResult,
+  specialtySearchResult,
+  threadSearchResult,
+} from "@/components/features/supply-table/search-results";
 import {
   getThreads,
   getBeads,
@@ -83,6 +89,7 @@ export function buildCreateFn() {
         code: result.thread.colorCode,
         name: result.thread.colorName,
         brandName: "",
+        lineName: lineNameOf(result.thread.line.name),
         brandId: data.brandId,
         hexColor: result.thread.hexColor,
         line: skeinLineOf(result.thread.line),
@@ -104,6 +111,7 @@ export function buildCreateFn() {
         code: result.bead.productCode,
         name: result.bead.colorName,
         brandName: "",
+        lineName: lineNameOf(result.bead.line),
         brandId: data.brandId,
         hexColor: result.bead.hexColor,
         line: null,
@@ -122,6 +130,7 @@ export function buildCreateFn() {
       code: result.specialtyItem.productCode,
       name: result.specialtyItem.colorName,
       brandName: "",
+      lineName: null,
       brandId: data.brandId,
       hexColor: result.specialtyItem.hexColor,
       line: null,
@@ -186,41 +195,14 @@ export function ChartMergedForm({
     const searchFn = async (type: SupplyType, query: string): Promise<SupplySearchResult[]> => {
       if (type === "THREAD") {
         const threads = await getThreads(undefined, undefined, query);
-        return threads.map((t) => ({
-          id: t.id,
-          type: "THREAD" as const,
-          code: t.colorCode,
-          name: t.colorName,
-          brandName: t.brand.name,
-          brandId: t.brandId,
-          hexColor: t.hexColor,
-          line: skeinLineOf(t.line),
-        }));
+        return threads.map(threadSearchResult);
       }
       if (type === "BEAD") {
         const beads = await getBeads(query);
-        return beads.map((b) => ({
-          id: b.id,
-          type: "BEAD" as const,
-          code: b.productCode,
-          name: b.colorName,
-          brandName: b.brand.name,
-          brandId: b.brandId,
-          hexColor: b.hexColor,
-          line: null,
-        }));
+        return beads.map(beadSearchResult);
       }
       const items = await getSpecialtyItems(query);
-      return items.map((s) => ({
-        id: s.id,
-        type: "SPECIALTY" as const,
-        code: s.productCode,
-        name: s.colorName,
-        brandName: s.brand.name,
-        brandId: s.brandId,
-        hexColor: s.hexColor,
-        line: null,
-      }));
+      return items.map(specialtySearchResult);
     };
     adapterRef.current = new CreationFlowAdapter(setSupplyRows, searchFn, buildCreateFn());
   }

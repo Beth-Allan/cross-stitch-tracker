@@ -7,6 +7,7 @@ import { EditableNumber } from "./editable-number";
 import { StatusDonut } from "./status-donut";
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "@/components/ui/tooltip";
 import type { SupplyRow, SupplyType } from "./types";
+import { brandWithLine } from "@/lib/utils/supply-label";
 
 const UNIT_LABELS: Record<SupplyType, string> = {
   THREAD: "sk",
@@ -47,8 +48,10 @@ export function SupplyTableDataRow({
       <td className="border-muted border-b px-3 py-[5px]">
         <div className="flex items-center gap-2">
           <ColorSwatch hexColor={row.hexColor} size="sm" />
-          {row.brandName && (
-            <span className="text-muted-foreground text-xs whitespace-nowrap">{row.brandName}</span>
+          {(row.brandName || row.lineName) && (
+            <span className="text-muted-foreground text-xs whitespace-nowrap">
+              {brandWithLine(row.brandName, row.lineName)}
+            </span>
           )}
           <span className="font-mono text-xs font-semibold whitespace-nowrap">{row.code}</span>
           <span className="text-muted-foreground truncate text-xs">{row.name}</span>

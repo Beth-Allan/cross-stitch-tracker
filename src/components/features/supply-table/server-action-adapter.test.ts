@@ -319,6 +319,7 @@ describe("ServerActionAdapter", () => {
           code: "310",
           name: "Black",
           brandName: "DMC",
+          lineName: null,
           hexColor: "#000000",
           stitchCount: 500,
           need: 2,
@@ -350,6 +351,7 @@ describe("ServerActionAdapter", () => {
           code: "310",
           name: "Black",
           brandName: "DMC",
+          lineName: null,
           hexColor: "#000000",
           stitchCount: 500,
           need: 2,
@@ -379,6 +381,7 @@ describe("ServerActionAdapter", () => {
           code: "310",
           name: "Black",
           brandName: "DMC",
+          lineName: null,
           hexColor: "#000000",
           stitchCount: 500,
           need: 10,
@@ -407,6 +410,7 @@ describe("ServerActionAdapter", () => {
           code: "002",
           name: "Gold",
           brandName: "Kreinik",
+          lineName: null,
           hexColor: "#FFD700",
           stitchCount: 0,
           need: 1,
@@ -505,6 +509,7 @@ describe("ServerActionAdapter", () => {
           code: "310",
           name: "Black",
           brandName: "DMC",
+          lineName: null,
           hexColor: "#000000",
           stitchCount: 500,
           need: 10,
@@ -652,6 +657,7 @@ describe("ServerActionAdapter", () => {
           code: "310",
           name: "Black",
           brandName: "DMC",
+          lineName: null,
           brandId: "brand-1",
           hexColor: "#000000",
           line: DMC_LINE,
@@ -680,6 +686,7 @@ describe("ServerActionAdapter", () => {
           code: "00123",
           name: "Red",
           brandName: "Mill Hill",
+          lineName: null,
           brandId: "brand-2",
           hexColor: "#FF0000",
           line: null,
@@ -708,11 +715,57 @@ describe("ServerActionAdapter", () => {
           code: "K001",
           name: "Gold Braid",
           brandName: "Kreinik",
+          lineName: null,
           brandId: "brand-3",
           hexColor: "#FFD700",
           line: null,
         },
       ]);
+    });
+
+    it("names the line of a thread in a several-line brand, so two 002s can be told apart", async () => {
+      mockGetThreads.mockResolvedValue([
+        {
+          id: "t-vf4",
+          colorCode: "002",
+          colorName: "Gold",
+          hexColor: "#C9A43A",
+          brandId: "brand-k",
+          brand: { id: "brand-k", name: "Kreinik" },
+          line: createMockThreadLine({ name: "Very Fine #4 Braid" }),
+        },
+        {
+          id: "t-f8",
+          colorCode: "002",
+          colorName: "Gold",
+          hexColor: "#C9A43A",
+          brandId: "brand-k",
+          brand: { id: "brand-k", name: "Kreinik" },
+          line: createMockThreadLine({ name: "Fine #8 Braid" }),
+        },
+      ] as never);
+
+      const results = await adapter.searchSupplies("THREAD", "002");
+
+      expect(results.map((r) => r.lineName)).toEqual(["Very Fine #4 Braid", "Fine #8 Braid"]);
+    });
+
+    it("names a bead's line from the bead itself", async () => {
+      mockGetBeads.mockResolvedValue([
+        {
+          id: "b-557",
+          productCode: "00557",
+          colorName: "Gold",
+          hexColor: "#C9A43A",
+          brandId: "brand-2",
+          brand: { id: "brand-2", name: "Mill Hill" },
+          line: "Glass Seed",
+        },
+      ] as never);
+
+      const [result] = await adapter.searchSupplies("BEAD", "557");
+
+      expect(result.lineName).toBe("Glass Seed");
     });
 
     it("returns empty array when server action returns empty array", async () => {
@@ -857,6 +910,7 @@ describe("ServerActionAdapter", () => {
         code: "CT1",
         name: "Custom Thread",
         brandName: "DMC",
+        lineName: null,
         brandId: "brand-1",
         hexColor: "#FF00FF",
         line: UNKNOWN_LINE,

@@ -9,6 +9,7 @@ import { SearchInput } from "./search-input";
 import { QuantityControl } from "./quantity-control";
 import type { ShoppingSupplyNeed, ShoppingFabricNeed } from "@/types/dashboard";
 import type { OnUpdateAcquired } from "@/types/shopping";
+import { brandWithLine } from "@/lib/utils/supply-label";
 
 interface SupplyOverviewProps {
   threads: ShoppingSupplyNeed[];
@@ -25,6 +26,7 @@ interface SupplyOverviewProps {
 interface AggregatedSupply {
   supplyId: string;
   brandName: string;
+  lineName: string | null;
   code: string;
   colorName: string;
   hexColor: string | null;
@@ -52,6 +54,7 @@ function aggregateSupplies(supplies: ShoppingSupplyNeed[]): AggregatedSupply[] {
       map.set(supply.supplyId, {
         supplyId: supply.supplyId,
         brandName: supply.brandName,
+        lineName: supply.lineName,
         code: supply.code,
         colorName: supply.colorName,
         hexColor: supply.hexColor,
@@ -76,6 +79,7 @@ function filterAggregatedSupplies(
   return aggregated.filter(
     (s) =>
       s.brandName.toLowerCase().includes(lower) ||
+      (s.lineName?.toLowerCase().includes(lower) ?? false) ||
       s.code.toLowerCase().includes(lower) ||
       s.colorName.toLowerCase().includes(lower),
   );
@@ -269,7 +273,7 @@ function AggregatedSupplyRow({
       <ColorSwatch hexColor={supply.hexColor} size="sm" />
       <div className="min-w-0 flex-1">
         <span className="text-foreground text-sm font-semibold">
-          {supply.brandName} {supply.code}
+          {brandWithLine(supply.brandName, supply.lineName)} {supply.code}
         </span>
         <p className="text-muted-foreground mt-0.5 text-xs">
           {supply.colorName} · {projectNames}

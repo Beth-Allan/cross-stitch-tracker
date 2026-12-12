@@ -4,6 +4,8 @@ import { useState, useMemo, useCallback, useTransition, useRef, useEffect } from
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { SupplyTable, projectCalcParams, skeinLineOf } from "@/components/features/supply-table";
+import { lineNameOf } from "@/lib/utils/supply-label";
+import { naturalSortByCode } from "@/lib/utils/natural-sort";
 import type { SupplyRow, CalcParams, FabricOption } from "@/components/features/supply-table";
 import { ServerActionAdapter } from "@/components/features/supply-table/server-action-adapter";
 import { CalculatorCard } from "@/components/features/charts/form-primitives/calculator-card";
@@ -33,6 +35,7 @@ function threadToSupplyRow(pt: ProjectThreadWithThread): SupplyRow {
     code: pt.thread.colorCode,
     name: pt.thread.colorName,
     brandName: pt.thread.brand.name,
+    lineName: lineNameOf(pt.thread.line.name),
     hexColor: pt.thread.hexColor,
     stitchCount: pt.stitchCount,
     need: pt.quantityRequired,
@@ -50,6 +53,7 @@ function beadToSupplyRow(pb: ProjectBeadWithBead): SupplyRow {
     code: pb.bead.productCode,
     name: pb.bead.colorName,
     brandName: pb.bead.brand.name,
+    lineName: lineNameOf(pb.bead.line),
     hexColor: pb.bead.hexColor,
     stitchCount: 0,
     need: pb.quantityRequired,
@@ -69,6 +73,7 @@ function specialtyToSupplyRow(ps: ProjectSpecialtyWithItem): SupplyRow {
       ? `${ps.specialtyItem.colorName} — ${ps.specialtyItem.description}`
       : ps.specialtyItem.colorName,
     brandName: ps.specialtyItem.brand.name,
+    lineName: null,
     hexColor: ps.specialtyItem.hexColor,
     stitchCount: 0,
     need: ps.quantityRequired,
@@ -80,7 +85,7 @@ function specialtyToSupplyRow(ps: ProjectSpecialtyWithItem): SupplyRow {
 
 function sortSupplyRows(items: SupplyRow[], sortOption: SupplySortOption): SupplyRow[] {
   if (sortOption === "alpha") {
-    return [...items].sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }));
+    return [...items].sort((a, b) => naturalSortByCode(a.code, b.code));
   }
   return items; // "added" = insertion order (already from server)
 }

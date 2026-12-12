@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { Plus } from "lucide-react";
 import { ColorSwatch } from "@/components/features/supplies/color-swatch";
 import type { SupplySearchResult } from "./types";
+import { brandWithLine } from "@/lib/utils/supply-label";
 
 interface PortalAutocompleteProps {
   isOpen: boolean;
@@ -124,8 +125,10 @@ export function PortalAutocomplete({
               >
                 <ColorSwatch hexColor={item.hexColor} size="sm" />
                 <span className="min-w-0 flex-1">
-                  {item.brandName && (
-                    <span className="text-muted-foreground text-xs">{item.brandName}</span>
+                  {(item.brandName || item.lineName) && (
+                    <span className="text-muted-foreground text-xs">
+                      {brandWithLine(item.brandName, item.lineName)}
+                    </span>
                   )}{" "}
                   <span className="text-foreground font-mono text-xs font-semibold">
                     {item.code}

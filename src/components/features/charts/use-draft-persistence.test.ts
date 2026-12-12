@@ -268,6 +268,7 @@ describe("use-draft-persistence", () => {
           code: "310",
           name: "Black",
           brandName: "DMC",
+          lineName: null,
           hexColor: "#000000",
           stitchCount: 500,
           need: 2,
@@ -396,6 +397,39 @@ describe("use-draft-persistence", () => {
         expect.objectContaining({ need: null, line: unknownLine }),
       );
       expect(result!.supplies[1]).toEqual(expect.objectContaining({ need: 3, line: null }));
+    });
+
+    it("restores a row's line name, and reads a row saved before rows carried one as no line name", async () => {
+      const { loadDraftV2 } = await import("./use-draft-persistence");
+      const row = {
+        supplyId: "t1",
+        type: "THREAD",
+        code: "002",
+        name: "Gold",
+        brandName: "Kreinik",
+        hexColor: "#FFD700",
+        stitchCount: 5000,
+        need: 2,
+        have: 0,
+        isNeedOverridden: false,
+      };
+      const supplies = [
+        { ...row, id: "row-named", lineName: "Very Fine #4 Braid" },
+        { ...row, id: "row-old" },
+        { ...row, id: "row-strange", lineName: 7 },
+      ];
+      localStorage.setItem(
+        DRAFT_KEY,
+        JSON.stringify({ version: 2, form: createDraftValues(), supplies, calcParams: {} }),
+      );
+
+      const result = loadDraftV2(createDefaultValues(), ["designer-1"], ["storage-1"], ["app-1"]);
+
+      expect(result!.supplies.map((s) => [s.id, s.lineName])).toEqual([
+        ["row-named", "Very Fine #4 Braid"],
+        ["row-old", null],
+        ["row-strange", null],
+      ]);
     });
 
     it("reads a stored line that is empty, missing a field, or carrying a strange value as line unknown", async () => {

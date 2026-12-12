@@ -568,7 +568,12 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   matches both by name, so after a rename it skips that fixture on later deploys — harmless to what
   is already loaded, logged, and put right by renaming the fixture in a small data PR. The form need
   not stop a rename; it is enough that the README says what a rename costs and this item tells Beth
-  on the preview note. A stable key is the upgrade if it ever bites.
+  on the preview note. A stable key is the upgrade if it ever bites. ⑥ **A named line shows in
+  every label** (C-1e): the label reads a line whose name is not blank as a several-line brand's,
+  since a one-line brand's line is named `""`. So naming the only line of a one-line brand puts that
+  name beside every one of its threads, and adding a named line to a brand whose first line is
+  unnamed leaves the first line's threads with the brand alone. Either is a choice for Beth on this
+  form, not a bug in the label.
 - **Also carries — the 2026-12-06 `/cleanup` (D-89, Beth: "Yes, as recommended"):** ledger row
   2026-10-31 (`supply-actions.ts`, `updateProjectSupplyQuantity`, thread arm): the server takes the
   client's word that a thread's need may be unknown. Refuse `quantityRequired: null` when the row's
@@ -1390,6 +1395,14 @@ line "Very Fine #4 Braid" under brand "Kreinik"` — and the build goes on; the 
   unless a several-line thread exists there:** Kreinik's lines exist (F-16a) but its colours arrive
   with C-1b, so the preview note asks Beth for DMC unchanged, and for the line itself only if a
   Kreinik thread she entered by hand is there.
+- **Found while building (2026-12-11):** ① Trap ② holds: a line is shown when its name is not
+  blank (`src/lib/utils/supply-label.ts`). F-16b's form can rename lines, which bends that rule, so
+  its brief now carries the point as trap ⑥. ② The two pickers built their search results each in
+  their own copy; both now call `supply-table/search-results.ts`, so the next field (C-1m's two)
+  reaches both at once. ③ The thread form's summary drops the line when Beth moves a thread to
+  another brand, since the save gives it that brand's line. ④ The project tab's A–Z order now uses
+  the shared sorter (maintenance ledger, 2026-12-11, routed here). ⑤ The line could not be seen at
+  phone width with no several-line thread on the preview; C-1b's trap ⑥ checks it.
 - **Done-when:** test-first, the line shows in a thread's label and a bead's label on every surface
   C-1 listed, and DMC's labels are unchanged; a draft saved without a line name still restores;
   Beth has seen the preview (DMC's supplies pages, a project's supplies and the shopping list
@@ -1422,7 +1435,8 @@ line "Very Fine #4 Braid" under brand "Kreinik"` — and the build goes on; the 
     `initialData` decides what the form saves); `SupplyRow` and `SupplySearchResult` in
     `supply-table/types.ts` and everything that fills them (`project-detail/supplies-tab.tsx`,
     `chart-merged-form.tsx`, both the search and the add in `server-action-adapter.ts`,
-    `local-state-adapter.ts`, `creation-flow-adapter.ts`); and `getShoppingCartData` with its types.
+    `local-state-adapter.ts`, `creation-flow-adapter.ts`; both pickers' searches build their results
+    in `supply-table/search-results.ts` since C-1e); and `getShoppingCartData` with its types.
     `threadSchema` gains `discontinued` and `substituteNote` (`optionalText`, 300 characters, which
     Kreinik's longest note fits), and `createThread` and `updateThread` write them.
 - **Traps:** ① **The mark changes nothing else.** A discontinued thread still counts in Need, in
@@ -1555,7 +1569,9 @@ line "Very Fine #4 Braid" under brand "Kreinik"` — and the build goes on; the 
   ⑤ `/supplies` loads the whole catalogue (P9b): check the preview's load with the new rows and say
   what you saw. ⑥ Hard rule 4 is already satisfied by C-1 — nothing visual is new here; if the
   preview shows the label needs more than C-1 built, that is a design-track input, not a fix in
-  this item. ⑦ **The substitutions table is two columns packed against other matrices.** Plain text
+  this item. This is the first preview with a several-line thread on it (C-1e built the label
+  unseen): look at a project's Supplies tab at phone width, where the brand and line stay on one
+  line (`whitespace-nowrap` in `supply-table-data-row.tsx`) and could widen the table. ⑦ **The substitutions table is two columns packed against other matrices.** Plain text
   runs them together, so read it by word position (bullets near x=894 and x=1053 of 1224), rejoin
   wrapped entries ("with- out" becomes "without"), and fail the script unless it reads 52 entries
   and keeps 35. The left column ends at 271 Plum: the "Bead-like yarn" text under it is the Facets

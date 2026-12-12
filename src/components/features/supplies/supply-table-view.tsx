@@ -3,6 +3,7 @@
 import { useState, useMemo } from "react";
 import { ChevronUp, ChevronDown, Pencil, Trash2 } from "lucide-react";
 import { naturalSortByCode } from "@/lib/utils/natural-sort";
+import { brandWithLine } from "@/lib/utils/supply-label";
 import { ColorSwatch } from "./color-swatch";
 
 /* ─── Types ─────────────────────────────────────────────────────────────────── */
@@ -14,6 +15,8 @@ interface TableItem {
   colorName: string;
   hexColor: string | null;
   brand: { name: string };
+  /** The line's name when the brand has several, shown after the brand; null or absent shows none. */
+  lineName?: string | null;
   description?: string;
   colorFamily?: string | null;
 }
@@ -202,7 +205,7 @@ export function SupplyTableView({ items, columns, onEdit, onDelete }: SupplyTabl
                   </span>
                 </div>
                 <p className="text-muted-foreground mt-0.5 truncate text-xs">
-                  {item.brand.name}
+                  {brandWithLine(item.brand.name, item.lineName)}
                   {columns.some((c) => c.key === "family") && item.colorFamily
                     ? ` · ${item.colorFamily}`
                     : columns.some((c) => c.key === "description") && item.description

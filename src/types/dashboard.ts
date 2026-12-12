@@ -170,6 +170,8 @@ export interface ShoppingSupplyNeed {
   junctionId: string;
   supplyId: string;
   brandName: string;
+  /** The line's name when the brand has several; null for a one-line brand and specialty items. */
+  lineName: string | null;
   code: string;
   colorName: string;
   hexColor: string | null;

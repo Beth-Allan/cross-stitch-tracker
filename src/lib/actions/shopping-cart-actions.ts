@@ -8,6 +8,7 @@ import { mapFocalPoint } from "@/types/focal-point";
 import type { ShoppingCartData } from "@/types/dashboard";
 import { firstValidationMessage } from "@/lib/utils/action-errors";
 import { wholeNumber, ZOD3_WORDING } from "@/lib/validations/fields";
+import { lineNameOf } from "@/lib/utils/supply-label";
 
 const updateSupplyAcquiredSchema = z.object({
   type: z.enum(["thread", "bead", "specialty"]),
@@ -36,7 +37,7 @@ export async function getShoppingCartData(): Promise<ShoppingCartData> {
         },
       },
       projectThreads: {
-        include: { thread: { include: { brand: true } } },
+        include: { thread: { include: { brand: true, line: { select: { name: true } } } } },
       },
       projectBeads: {
         include: { bead: { include: { brand: true } } },
@@ -67,6 +68,7 @@ export async function getShoppingCartData(): Promise<ShoppingCartData> {
       junctionId: pt.id,
       supplyId: pt.threadId,
       brandName: pt.thread.brand.name,
+      lineName: lineNameOf(pt.thread.line.name),
       code: pt.thread.colorCode,
       colorName: pt.thread.colorName,
       hexColor: pt.thread.hexColor,
@@ -83,6 +85,7 @@ export async function getShoppingCartData(): Promise<ShoppingCartData> {
       junctionId: pb.id,
       supplyId: pb.beadId,
       brandName: pb.bead.brand.name,
+      lineName: lineNameOf(pb.bead.line),
       code: pb.bead.productCode,
       colorName: pb.bead.colorName,
       hexColor: pb.bead.hexColor,
@@ -99,6 +102,7 @@ export async function getShoppingCartData(): Promise<ShoppingCartData> {
       junctionId: ps.id,
       supplyId: ps.specialtyItemId,
       brandName: ps.specialtyItem.brand.name,
+      lineName: null,
       code: ps.specialtyItem.productCode,
       colorName: ps.specialtyItem.colorName,
       hexColor: ps.specialtyItem.hexColor,

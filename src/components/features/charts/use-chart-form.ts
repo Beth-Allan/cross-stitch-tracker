@@ -17,6 +17,7 @@ import { createSeries } from "@/lib/actions/series-actions";
 import type { StorageLocationWithStats, StitchingAppWithStats } from "@/types/storage";
 import type { SeriesWithStats } from "@/types/series";
 import { z } from "zod";
+import { brandWithLine } from "@/lib/utils/supply-label";
 
 export interface ChartFormValues {
   name: string;
@@ -284,7 +285,9 @@ export function useChartForm({
         );
         if (zeroNeed) {
           const label =
-            [zeroNeed.brandName, zeroNeed.code].filter(Boolean).join(" ") || zeroNeed.name;
+            [brandWithLine(zeroNeed.brandName, zeroNeed.lineName), zeroNeed.code]
+              .filter(Boolean)
+              .join(" ") || zeroNeed.name;
           setErrors({ _form: `${label} needs at least 1 — change its Need in the supplies list.` });
           suppressUnloadRef.current = false;
           return;

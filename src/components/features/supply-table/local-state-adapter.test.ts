@@ -9,6 +9,7 @@ function makeSearchResult(overrides: Partial<SupplySearchResult>): SupplySearchR
     code: "310",
     name: "Black",
     brandName: "DMC",
+    lineName: null,
     brandId: "brand-1",
     hexColor: "#000000",
     line: { skeinLengthMm: 8000, strandStructure: "SIX_STRAND", cutLengthInches: 24 },
@@ -36,6 +37,7 @@ describe("LocalStateAdapter", () => {
         code: "00123",
         name: "Red",
         brandName: "Mill Hill",
+        lineName: null,
         brandId: "brand-2",
       }),
       makeSearchResult({
@@ -44,6 +46,7 @@ describe("LocalStateAdapter", () => {
         code: "00456",
         name: "Blue",
         brandName: "Mill Hill",
+        lineName: null,
         brandId: "brand-2",
       }),
     ];
@@ -54,6 +57,7 @@ describe("LocalStateAdapter", () => {
         code: "K001",
         name: "Gold Braid",
         brandName: "Kreinik",
+        lineName: null,
         brandId: "brand-3",
       }),
     ];

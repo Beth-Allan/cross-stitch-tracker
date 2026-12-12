@@ -61,6 +61,7 @@ async function resolveDefaultBrandId(
 
 const THREAD_LINE_FIELDS = {
   id: true,
+  name: true,
   skeinLengthMm: true,
   strandStructure: true,
   cutLengthInches: true,

@@ -24,6 +24,7 @@ function makeRow(overrides: Partial<SupplyRow> = {}): SupplyRow {
     code: "310",
     name: "Black",
     brandName: "DMC",
+    lineName: null,
     hexColor: "#000000",
     stitchCount: 33678,
     need: 30,
