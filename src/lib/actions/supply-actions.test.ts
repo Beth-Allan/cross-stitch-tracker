@@ -292,6 +292,61 @@ describe("supply-actions", () => {
       assertFailure(result);
       expect(result.error).toBe("A thread with that code already exists for this brand");
     });
+
+    describe("a colour from its maker's list", () => {
+      const saved = { brandId: "brand-1", colorCode: "310", fromCatalogue: true };
+      const resent = {
+        brandId: "brand-1",
+        colorCode: "310",
+        colorName: "Black",
+        hexColor: "#000000",
+        colorFamily: "BLACK" as const,
+      };
+
+      it.each([
+        ["code", { colorCode: "311" }],
+        ["brand", { brandId: "brand-2" }],
+      ])("refuses a change of its %s and saves nothing", async (_label, change) => {
+        mockPrisma.thread.findUnique.mockResolvedValueOnce(saved);
+        const { updateThread } = await import("./supply-actions");
+        const { revalidateTag } = await import("next/cache");
+
+        const result = await updateThread("t1", { ...resent, ...change });
+
+        expect(result).toEqual({
+          success: false,
+          error:
+            "This colour's code and brand come from its maker's list, so they can't be changed here",
+        });
+        expect(mockPrisma.thread.update).not.toHaveBeenCalled();
+        expect(vi.mocked(revalidateTag)).not.toHaveBeenCalled();
+      });
+
+      it("saves when its code and brand come back as saved", async () => {
+        mockPrisma.thread.findUnique.mockResolvedValueOnce(saved);
+        mockPrisma.thread.update.mockResolvedValueOnce(createMockThread({ id: "t1" }));
+        const { updateThread } = await import("./supply-actions");
+
+        const result = await updateThread("t1", { ...resent, colorName: "Black (dark)" });
+
+        assertSuccess(result);
+        expect(mockPrisma.thread.update).toHaveBeenCalled();
+      });
+
+      it("still lets a colour Beth entered herself change its code", async () => {
+        mockPrisma.thread.findUnique.mockResolvedValueOnce({ ...saved, fromCatalogue: false });
+        mockPrisma.thread.update.mockResolvedValueOnce(createMockThread({ id: "t1" }));
+        const { updateThread } = await import("./supply-actions");
+
+        const result = await updateThread("t1", { ...resent, colorCode: "311" });
+
+        assertSuccess(result);
+        expect(mockPrisma.thread.update).toHaveBeenCalledWith({
+          where: { id: "t1" },
+          data: expect.objectContaining({ colorCode: "311" }),
+        });
+      });
+    });
   });
 
   describe("deleteThread", () => {
@@ -450,6 +505,61 @@ describe("supply-actions", () => {
       expect(mockPrisma.bead.update).toHaveBeenCalledWith({
         where: { id: "b1" },
         data: expect.objectContaining({ colorName: "Updated Red" }),
+      });
+    });
+
+    describe("a bead from its maker's list", () => {
+      const saved = { brandId: "brand-1", productCode: "00123", fromCatalogue: true };
+      const resent = {
+        brandId: "brand-1",
+        productCode: "00123",
+        colorName: "Red",
+        hexColor: "#FF0000",
+        colorFamily: "RED" as const,
+      };
+
+      it.each([
+        ["code", { productCode: "00124" }],
+        ["brand", { brandId: "brand-2" }],
+      ])("refuses a change of its %s and saves nothing", async (_label, change) => {
+        mockPrisma.bead.findUnique.mockResolvedValueOnce(saved);
+        const { updateBead } = await import("./supply-actions");
+        const { revalidateTag } = await import("next/cache");
+
+        const result = await updateBead("b1", { ...resent, ...change });
+
+        expect(result).toEqual({
+          success: false,
+          error:
+            "This colour's code and brand come from its maker's list, so they can't be changed here",
+        });
+        expect(mockPrisma.bead.update).not.toHaveBeenCalled();
+        expect(vi.mocked(revalidateTag)).not.toHaveBeenCalled();
+      });
+
+      it("saves when its code and brand come back as saved", async () => {
+        mockPrisma.bead.findUnique.mockResolvedValueOnce(saved);
+        mockPrisma.bead.update.mockResolvedValueOnce(createMockBead({ id: "b1" }));
+        const { updateBead } = await import("./supply-actions");
+
+        const result = await updateBead("b1", { ...resent, colorName: "Deep Red" });
+
+        assertSuccess(result);
+        expect(mockPrisma.bead.update).toHaveBeenCalled();
+      });
+
+      it("still lets a bead Beth entered herself change its code", async () => {
+        mockPrisma.bead.findUnique.mockResolvedValueOnce({ ...saved, fromCatalogue: false });
+        mockPrisma.bead.update.mockResolvedValueOnce(createMockBead({ id: "b1" }));
+        const { updateBead } = await import("./supply-actions");
+
+        const result = await updateBead("b1", { ...resent, productCode: "00124" });
+
+        assertSuccess(result);
+        expect(mockPrisma.bead.update).toHaveBeenCalledWith({
+          where: { id: "b1" },
+          data: expect.objectContaining({ productCode: "00124" }),
+        });
       });
     });
   });
@@ -693,6 +803,36 @@ describe("supply-actions", () => {
       expect(mockPrisma.supplyBrand.delete).toHaveBeenCalledWith({
         where: { id: "sb1" },
       });
+    });
+
+    it("says plainly that a brand still holding supplies cannot be deleted, and deletes nothing", async () => {
+      mockPrisma.supplyBrand.findUnique.mockResolvedValueOnce({
+        _count: { threads: 3, beads: 0, specialtyItems: 1 },
+      });
+      const { deleteSupplyBrand } = await import("./supply-actions");
+      const { revalidateTag } = await import("next/cache");
+
+      const result = await deleteSupplyBrand("sb1");
+
+      expect(result).toEqual({
+        success: false,
+        error: "This brand still has 4 supply items, so it can't be deleted. Delete them first.",
+      });
+      expect(mockPrisma.supplyBrand.delete).not.toHaveBeenCalled();
+      expect(vi.mocked(revalidateTag)).not.toHaveBeenCalled();
+    });
+
+    it("deletes a brand with no supplies left", async () => {
+      mockPrisma.supplyBrand.findUnique.mockResolvedValueOnce({
+        _count: { threads: 0, beads: 0, specialtyItems: 0 },
+      });
+      mockPrisma.supplyBrand.delete.mockResolvedValueOnce({});
+      const { deleteSupplyBrand } = await import("./supply-actions");
+
+      const result = await deleteSupplyBrand("sb1");
+
+      assertSuccess(result);
+      expect(mockPrisma.supplyBrand.delete).toHaveBeenCalledWith({ where: { id: "sb1" } });
     });
   });
 

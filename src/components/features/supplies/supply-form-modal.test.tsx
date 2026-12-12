@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@/__tests__/test-utils";
 import userEvent from "@testing-library/user-event";
-import { SupplyFormModal } from "./supply-form-modal";
+import { SupplyFormModal, type InitialData } from "./supply-form-modal";
 import { createMockSupplyBrand, createMockThread } from "@/__tests__/mocks";
 import type { SupplyBrand } from "@/generated/prisma/client";
 import { threadSchema } from "@/lib/validations/supply";
@@ -350,6 +350,102 @@ describe("SupplyFormModal", () => {
       await user.click(await screen.findByRole("option", { name: "Other Beads" }));
 
       expect(screen.getByText(/^Other Beads · Glass Seed/)).toBeInTheDocument();
+    });
+  });
+
+  describe("a colour from its maker's list", () => {
+    const black = {
+      id: "thread-310",
+      brandId: "brand-dmc",
+      colorCode: "310",
+      colorName: "Black",
+      hexColor: "#000000" as string | null,
+      colorFamily: "BLACK" as "BLACK" | null,
+      discontinued: false,
+      substituteNote: null as string | null,
+    };
+    const millHill = createMockSupplyBrand({
+      id: "brand-mh",
+      name: "Mill Hill",
+      supplyType: "BEAD",
+    });
+    const gold = {
+      id: "bead-557",
+      brandId: "brand-mh",
+      productCode: "00557",
+      colorName: "Gold",
+      hexColor: "#C9A43A" as string | null,
+      colorFamily: "YELLOW" as "YELLOW" | null,
+    };
+
+    /** The brand picker's trigger, which is named only by the brand it shows. */
+    const brandPicker = (brandName: string) =>
+      screen.getByText(brandName).closest('[role="combobox"]');
+
+    function renderEdit(
+      supplyType: "thread" | "bead",
+      initialData: InitialData,
+      brandList: SupplyBrand[],
+    ) {
+      render(
+        <SupplyFormModal
+          open={true}
+          onOpenChange={vi.fn()}
+          mode="edit"
+          supplyType={supplyType}
+          brands={brandList}
+          initialData={initialData}
+        />,
+      );
+    }
+
+    it.each([
+      ["thread", "Color Code", { ...black, fromCatalogue: true }, brands, "DMC"],
+      ["bead", "Product Code", { ...gold, fromCatalogue: true }, [millHill], "Mill Hill"],
+    ] as const)(
+      "shows a marked %s's code and brand without letting either change, and says why",
+      (supplyType, codeLabel, initialData, brandList, brandName) => {
+        renderEdit(supplyType, initialData, [...brandList]);
+
+        expect(screen.getByLabelText(codeLabel)).toBeDisabled();
+        expect(brandPicker(brandName)).toBeDisabled();
+        expect(
+          screen.getByText(`${brandName}'s list sets this colour's code and brand`),
+        ).toBeInTheDocument();
+      },
+    );
+
+    it.each([
+      ["thread", "Color Code", black, brands, "DMC"],
+      ["bead", "Product Code", gold, [millHill], "Mill Hill"],
+    ] as const)(
+      "leaves a %s Beth entered herself free to change",
+      (supplyType, codeLabel, initialData, brandList, brandName) => {
+        renderEdit(supplyType, initialData, [...brandList]);
+
+        expect(screen.getByLabelText(codeLabel)).toBeEnabled();
+        expect(brandPicker(brandName)).toBeEnabled();
+        expect(
+          screen.queryByText(/list sets this colour's code and brand/),
+        ).not.toBeInTheDocument();
+      },
+    );
+
+    it("still saves a marked thread's other changes, sending its code and brand as saved", async () => {
+      const user = userEvent.setup();
+      mockUpdateThread.mockResolvedValue({ success: true });
+      renderEdit("thread", { ...black, fromCatalogue: true }, brands);
+
+      await user.clear(screen.getByLabelText("Color Name"));
+      await user.type(screen.getByLabelText("Color Name"), "Black (dark)");
+      await user.click(screen.getByRole("button", { name: /Save Changes/i }));
+
+      await waitFor(() => expect(mockUpdateThread).toHaveBeenCalledTimes(1));
+      expect(mockUpdateThread.mock.calls[0][1]).toMatchObject({
+        brandId: "brand-dmc",
+        colorCode: "310",
+        colorName: "Black (dark)",
+      });
     });
   });
 

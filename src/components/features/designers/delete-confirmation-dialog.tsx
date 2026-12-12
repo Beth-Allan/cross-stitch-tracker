@@ -10,6 +10,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { brandStillHoldsSupplies } from "@/lib/utils/action-errors";
 
 interface DeleteConfirmationDialogProps {
   open: boolean;
@@ -18,6 +19,8 @@ interface DeleteConfirmationDialogProps {
   entityName: string;
   chartCount: number;
   entityType: "designer" | "genre" | "brand" | "supply" | "series";
+  /** A supply from its maker's list names that maker, because the next deploy brings it back. */
+  catalogueBrand?: string;
   onConfirm: () => Promise<void>;
 }
 
@@ -28,8 +31,12 @@ export function DeleteConfirmationDialog({
   entityName,
   chartCount,
   entityType,
+  catalogueBrand,
   onConfirm,
 }: DeleteConfirmationDialogProps) {
+  // The database refuses to delete a brand with supplies under it, so the dialog offers no delete
+  const blocked = entityType === "brand" && chartCount > 0;
+
   const [isPending, startTransition] = useTransition();
 
   function handleConfirm() {
@@ -52,9 +59,16 @@ export function DeleteConfirmationDialog({
       case "genre":
         return `This will remove the "${entityName}" tag from your collection. ${chartCount} chart(s) will lose this genre tag. Charts will NOT be deleted.`;
       case "brand":
-        return `This will remove "${entityName}" from your brands. ${chartCount} supply item(s) from this brand will also be deleted.`;
-      case "supply":
-        return `This will permanently delete "${entityName}" from your supply catalog.`;
+        return blocked
+          ? brandStillHoldsSupplies(chartCount)
+          : `This will remove "${entityName}" from your brands.`;
+      case "supply": {
+        // A project's supply line goes with its supply: the junction rows cascade
+        const deleted = `This will permanently delete "${entityName}" from your supply catalog, and from every project that uses it.`;
+        return catalogueBrand
+          ? `${deleted} It's on ${catalogueBrand}'s list, so it comes back at the next app update, but not on those projects.`
+          : deleted;
+      }
       case "series":
         return `This will remove "${entityName}" from your collection. ${chartCount} chart(s) will be unassigned from this series. Charts will NOT be deleted.`;
     }
@@ -78,7 +92,12 @@ export function DeleteConfirmationDialog({
           >
             Cancel
           </Button>
-          <Button type="button" variant="destructive" onClick={handleConfirm} disabled={isPending}>
+          <Button
+            type="button"
+            variant="destructive"
+            onClick={handleConfirm}
+            disabled={isPending || blocked}
+          >
             {isPending ? "Deleting..." : "Delete"}
           </Button>
         </DialogFooter>

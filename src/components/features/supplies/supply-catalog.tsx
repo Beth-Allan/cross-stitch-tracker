@@ -239,6 +239,8 @@ export function SupplyCatalog({
     type: "thread" | "bead" | "specialty";
     id: string;
     label: string;
+    /** Set for a colour from its maker's list, whose delete the next deploy undoes. */
+    catalogueBrand?: string;
   } | null>(null);
 
   // Persist view mode to localStorage + URL
@@ -403,6 +405,7 @@ export function SupplyCatalog({
           lineName: lineNameOf(thread.line.name),
           discontinued: thread.discontinued,
           substituteNote: thread.substituteNote,
+          fromCatalogue: thread.fromCatalogue,
         };
       }
     } else if (supplyType === "bead") {
@@ -416,6 +419,7 @@ export function SupplyCatalog({
           hexColor: bead.hexColor,
           colorFamily: bead.colorFamily,
           lineName: lineNameOf(bead.line),
+          fromCatalogue: bead.fromCatalogue,
         };
       }
     } else {
@@ -438,21 +442,24 @@ export function SupplyCatalog({
   function handleDeleteClick(id: string) {
     const supplyType = currentTabConfig.supplyType;
     let label = "";
+    let catalogueBrand: string | undefined;
 
     if (supplyType === "thread") {
       const thread = threads.find((t) => t.id === id);
       label = thread
         ? `${brandWithLine(thread.brand.name, thread.line.name)} ${thread.colorCode}`
         : id;
+      if (thread?.fromCatalogue) catalogueBrand = thread.brand.name;
     } else if (supplyType === "bead") {
       const bead = beads.find((b) => b.id === id);
       label = bead ? `${brandWithLine(bead.brand.name, bead.line)} ${bead.productCode}` : id;
+      if (bead?.fromCatalogue) catalogueBrand = bead.brand.name;
     } else {
       const item = specialtyItems.find((s) => s.id === id);
       label = item ? `${item.brand.name} ${item.productCode}` : id;
     }
 
-    setDeletingItem({ type: supplyType, id, label });
+    setDeletingItem({ type: supplyType, id, label, catalogueBrand });
   }
 
   async function handleDelete() {
@@ -720,6 +727,7 @@ export function SupplyCatalog({
         entityName={deletingItem?.label ?? ""}
         chartCount={0}
         entityType="supply"
+        catalogueBrand={deletingItem?.catalogueBrand}
         onConfirm={handleDelete}
       />
     </div>

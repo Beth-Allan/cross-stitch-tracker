@@ -106,6 +106,75 @@ describe("DeleteConfirmationDialog", () => {
     });
   });
 
+  describe("a brand", () => {
+    const brandProps = {
+      ...defaultProps,
+      title: "Delete Brand?",
+      entityName: "DMC",
+      entityType: "brand" as const,
+    };
+
+    it("says a brand still holding supplies cannot be deleted, and offers no delete", async () => {
+      const user = userEvent.setup();
+      render(<DeleteConfirmationDialog {...brandProps} chartCount={495} />);
+
+      expect(
+        screen.getByText(
+          "This brand still has 495 supply items, so it can't be deleted. Delete them first.",
+        ),
+      ).toBeInTheDocument();
+      expect(screen.queryByText(/will also be deleted/)).not.toBeInTheDocument();
+      const deleteButton = screen.getByRole("button", { name: /^delete$/i });
+      expect(deleteButton).toBeDisabled();
+      await user.click(deleteButton);
+      expect(brandProps.onConfirm).not.toHaveBeenCalled();
+    });
+
+    it("counts one supply item as one", () => {
+      render(<DeleteConfirmationDialog {...brandProps} chartCount={1} />);
+
+      expect(screen.getByText(/still has 1 supply item,/)).toBeInTheDocument();
+    });
+
+    it("offers to delete a brand with nothing left under it", () => {
+      render(<DeleteConfirmationDialog {...brandProps} chartCount={0} />);
+
+      expect(screen.getByText('This will remove "DMC" from your brands.')).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /^delete$/i })).toBeEnabled();
+    });
+  });
+
+  describe("a supply", () => {
+    const supplyProps = {
+      ...defaultProps,
+      title: "Delete DMC 310?",
+      entityName: "DMC 310",
+      entityType: "supply" as const,
+      chartCount: 0,
+    };
+
+    it("says the projects that use it lose it too", () => {
+      render(<DeleteConfirmationDialog {...supplyProps} />);
+
+      expect(
+        screen.getByText(
+          'This will permanently delete "DMC 310" from your supply catalog, and from every project that uses it.',
+        ),
+      ).toBeInTheDocument();
+      expect(screen.queryByText(/comes back/)).not.toBeInTheDocument();
+    });
+
+    it("says a colour from its maker's list comes back at the next update, but not on those projects", () => {
+      render(<DeleteConfirmationDialog {...supplyProps} catalogueBrand="DMC" />);
+
+      expect(
+        screen.getByText(
+          /every project that uses it\. It's on DMC's list, so it comes back at the next app update, but not on those projects\.$/,
+        ),
+      ).toBeInTheDocument();
+    });
+  });
+
   it("keeps dialog open when onConfirm throws", async () => {
     const user = userEvent.setup();
     const onOpenChange = vi.fn();
