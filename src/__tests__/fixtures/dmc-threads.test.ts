@@ -108,7 +108,9 @@ describe("DMC thread catalog", () => {
 
   it("names, in every usual swap, only colours that are in the list", () => {
     const codes = new Set(dmcThreads.map((t) => t.colorCode));
-    const notes = dmcThreads.flatMap((t) => ("substituteNote" in t ? [t.substituteNote] : []));
+    const notes = dmcThreads.flatMap((t) =>
+      "substituteNote" in t && t.substituteNote ? [t.substituteNote] : [],
+    );
     expect(notes).toHaveLength(23);
     for (const note of notes) {
       const swaps = note.replace(/^Usual swap: /, "").split(" or ");
