@@ -296,7 +296,9 @@ Improvements to how sessions run — nothing contradicts, it could just be bette
   change after them will ask the same. Two ways to stop asking, both Beth's to weigh: a read-only
   Vercel token scoped to logs, kept the way the preview key is (D-37), or a line the runner leaves
   where a signed-in page can show it. Until she rules, the ask stays a step in the reviewing
-  session, recorded in the work log — not a rule written into protocol by a reviewer.
+  session, recorded in the work log — not a rule written into protocol by a reviewer. **Beth asked
+  for it on 2026-12-13** (`/work-item C-1j`, after another build-log screenshot): "Can I connect you
+  to vercel so you can check these for yourself?" It wants a session of its own (`/tweak`).
 
 - **A lockfile for the CI workflow's Actions** _(noticed 2026-12-05, W-5b)_: GitHub's "Secure use
   reference" now ranks "lock your workflow dependencies with a lockfile" above SHA pinning, saying

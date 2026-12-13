@@ -41,6 +41,25 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-13 · D-105 · The ten pack-only Light Effects colours stay unmarked, though one list calls them gone — ruled at `/work-item C-1j`
+
+**What contradicted what.** C-1j's brief leaves the ten Light Effects colours sold only in packs
+unmarked because "no source says they are gone" (D-104, the planning session's call). The build's
+re-fetch (trap ⑤) found that one does: Lord Libidan's "What Happened To DMC Light Effect
+Threads?" (`https://lordlibidan.com/what-happened-to-dmc-light-effect-threads/`, last modified
+2025-04-18) lists all ten (E985, E987, E995, E1010, E1020, E1024, E1026, E1040, E1050, E1055)
+under "Discontinued Threads". No other list does, and DMC's live Tropical Glow pack page still sells
+six of them.
+
+**Surfaced to Beth** in one question, the session's rule that a mark only one list gives is not
+used (as with E3821) set out: "All ten unmarked (Recommended)" — as the brief says, the README
+records what Lord Libidan says, she ticks Discontinued herself on any she cannot buy · "Mark the
+old four only" — E1010, E1020, E1040 and E1050, which no DMC page sells today · "Mark all ten".
+
+**Her ruling: "All ten unmarked (Recommended)".** C-1j builds as briefed; the fixture README
+records the claim. In the same session she approved downloading DMC's archived pages from the
+Internet Archive, which the fetch tool refuses, as at C-1h.
+
 ### 2026-12-13 · D-104 · DMC's other threads: which she uses, Light Effects as its own line, the old
 
 numbers, how much goes in, the 24 Color Variations, Sirithre's swaps, permission, and three reworded
