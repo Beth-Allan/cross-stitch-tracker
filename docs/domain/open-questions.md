@@ -60,6 +60,11 @@ default. F-16a shipped the brands already stated without it, with an unknown str
 line she gives a length to later should take is hers to say; F-19 shipped with a missing cut read as
 unknown, so such a line shows no figure until she gives it.
 
+_Narrowed 2026-12-13: three of DMC's other lines are answered — variegated and Color Variations as
+ordinary floss (**THR-020**), Light Effects six strands, split, cut to about 15 inches
+(**THR-021**). DMC's remaining lines (Coloris, Étoile, Satin, Diamant, pearl cotton and any other;
+THR-019) and the other brands remain open._
+
 ### Q-010 — Three edges of the daily average and the month comparison
 
 Left over from SES-004–SES-006 (2026-12-10), none asked:

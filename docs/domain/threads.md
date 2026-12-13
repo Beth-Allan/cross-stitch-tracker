@@ -5,7 +5,9 @@ worst open question** (THR-005): the skein calculator uses one skein length for 
 that is wrong for at least three brands Beth buys. **She answered it on 2026-10-25** (THR-007–THR-011),
 and the app reads each line's own length since item F-16a. Her Kreinik lines, how Kreinik numbers
 its colours, and the length she cuts followed on 2026-10-29 (THR-012–THR-017); the app uses her cut
-since item F-19.
+since item F-19. DMC's variegated, Color Variations and Light Effects threads followed on 2026-12-13
+(THR-019–THR-021); the DMC list the app ships holds none of them, and her own hand-entered
+colours were not read that day.
 
 Seeded 2026-08-16 (overhaul step 5) from `CROSS_STITCH_TRACKER_PLAN.md` §3 and from the constants
 already encoded in `src/lib/utils/skein-calculator.ts`.
@@ -216,6 +218,8 @@ until F-16a the app used 255 for every brand.
 
 [stated by Beth 2026-10-29]
 
+_2026-12-13: DMC Light Effects is cut to about 15 inches, as Kreinik is (**THR-021**)._
+
 ### THR-017 — Beth goes by number for Anchor
 
 Asked whether she goes by number or name when she buys or stitches with Anchor, she chose "Number
@@ -242,3 +246,45 @@ over-count is never blank, because every project starts at over one (the databas
 answer confirms the code, so nothing changes. Raised as drift **D-81**.
 
 [stated by Beth 2026-12-10]
+
+### THR-019 — Beth stitches with, owns or sees in her charts DMC's variegated floss, Color Variations and Light Effects
+
+Asked which of DMC's threads besides its ordinary solid-colour floss she stitches with, owns, or
+sees called for in her charts, she ticked all three offered: **variegated floss** ("DMC's older
+multi-colour skeins, where the colour changes along the thread"), **Color Variations** ("DMC's
+newer hand-dyed-look multi-colour skeins") and **Light Effects** ("DMC's metallic and glow floss
+(the numbers that start with E), and the older metallic skeins it replaced").
+
+The question invited any other DMC thread under Other, naming Coloris, Étoile, Satin, Diamant and
+pearl cotton; she typed none.
+
+_The session's reading, not Beth's words:_ that records no more lines to plan, not that she never
+uses them.
+
+[stated by Beth 2026-12-13]
+
+### THR-020 — DMC variegated and Color Variations behave as ordinary DMC floss
+
+An 8 m skein of six strands that she splits, cut to about 24 inches (THR-008, THR-016). Put to her
+as "For ordinary DMC floss you told me: an 8 metre skein, six strands that you split, cut to about
+24 inches. Is that also true of these three threads, as you actually stitch with them?"; she chose "Light
+Effects differs", which the option described as "Variegated and Color Variations are like ordinary
+floss, but you handle Light Effects differently".
+
+[stated by Beth 2026-12-13]
+
+### THR-021 — DMC Light Effects: the same skein, a 15-inch cut
+
+Asked what is different about Light Effects, she chose "Only the cut is shorter": "Same 8 m skein,
+same six strands that you split; you just cut it shorter". Asked how long, she chose **about 15
+inches**, described as "The same as you cut Kreinik: about 15 inches, of which about 12 gets
+stitched" — so the 3 inches lost (THR-016) holds for Light Effects too.
+
+_The option's wording, not hers:_ "because metallic frays and tangles" was offered as the reason;
+she was not asked why.
+
+_The session's arithmetic, not Beth's words_ (whole cuts, as THR-016's): an 8 m skein gives 20 cuts
+of 15 inches → **240** usable inches, against 273 at a 24-inch cut. Counted as ordinary floss, a
+Light Effects skein would be credited with about one-seventh more thread than she gets from it.
+
+[stated by Beth 2026-12-13]
