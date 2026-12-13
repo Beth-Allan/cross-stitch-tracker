@@ -1,13 +1,15 @@
 /*
-  Beth's hand-entered 3884 joins DMC's (her ruling D-103, 2026-12-13). She entered 3884 Medium
-  Light Pewter under "Custom (Thread)" before DMC's list carried it; C-1d's deploy then added DMC's
-  own 3884, because the catalogue loader matches codes within one line only. This moves every
-  project line from her row to DMC's, keeping its stitch count, need and every other column, then
-  deletes her row, as 3887 was moved under DMC (D-45, `20261031120000_thread_lines` step 5).
+  Beth's hand-entered 3884 joins DMC's (her ruling, 2026-12-13). She entered 3884 Medium Light
+  Pewter under "Custom (Thread)" before DMC's list carried it; the deploy that loaded DMC's
+  discontinued colours then added DMC's own 3884, because the catalogue loader matches codes within
+  one line only. This moves every project line from her row to DMC's, keeping its stitch count,
+  need and every other column, then deletes her row, as her 3887 was moved under DMC
+  (`20261031120000_thread_lines` step 5).
 
   DMC's row is left exactly as the loader made it: its empty swatch stays, since the grey on hers
-  was quick-add's stand-in (D-42 ③). A need her line leaves unknown stays unknown: no skein maths
-  here (D-45 ①); re-entering the stitch count works it out from DMC's line.
+  was quick-add's stand-in, never a maker's colour value. A need is kept as it is, unknown or not:
+  no skein maths here (Beth's ruling, 2026-10-31); re-entering the stitch count works it out from
+  DMC's line.
 
   It changes nothing unless there is exactly one DMC thread brand, holding its one unnamed line;
   exactly one Custom 3884; exactly one DMC 3884 in that line; and no project holding both, since a
