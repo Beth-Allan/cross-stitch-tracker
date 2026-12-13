@@ -3116,6 +3116,614 @@
           "colorFamily": null,
           "discontinued": true,
           "substituteNote": "Usual swap: 648 or 646"
+        },
+        {
+          "colorCode": "48",
+          "colorName": "Variegated Baby Pink",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "51",
+          "colorName": "Variegated Burnt Orange",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "52",
+          "colorName": "Variegated Violet",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "53",
+          "colorName": "Variegated Steel Gray",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "67",
+          "colorName": "Variegated Baby Blue",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "69",
+          "colorName": "Variegated Terra Cotta",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "90",
+          "colorName": "Variegated Yellow",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "92",
+          "colorName": "Variegated Avocado",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "93",
+          "colorName": "Variegated Cornflower Blue",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "94",
+          "colorName": "Variegated Khaki Green",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "99",
+          "colorName": "Variegated Mauve",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "105",
+          "colorName": "Variegated Tan/Brown",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "106",
+          "colorName": "Variegated Coral",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "107",
+          "colorName": "Variegated Carnation",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "111",
+          "colorName": "Variegated Mustard",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "115",
+          "colorName": "Variegated Garnet",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "121",
+          "colorName": "Variegated Delft Blue",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "125",
+          "colorName": "Variegated Seafoam Green",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "57",
+          "colorName": "Variegated Red",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true
+        },
+        {
+          "colorCode": "61",
+          "colorName": "Variegated Topaz",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true
+        },
+        {
+          "colorCode": "62",
+          "colorName": "Variegated Dusty Rose",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true
+        },
+        {
+          "colorCode": "75",
+          "colorName": "Variegated Cranberry",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true
+        },
+        {
+          "colorCode": "91",
+          "colorName": "Variegated Turquoise",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true
+        },
+        {
+          "colorCode": "95",
+          "colorName": "Variegated Purple",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true
+        },
+        {
+          "colorCode": "101",
+          "colorName": "Variegated Spring Green",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true
+        },
+        {
+          "colorCode": "102",
+          "colorName": "Variegated Dark Violet",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true
+        },
+        {
+          "colorCode": "103",
+          "colorName": "Variegated Royal Blue",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true
+        },
+        {
+          "colorCode": "104",
+          "colorName": "Variegated Lemon",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true
+        },
+        {
+          "colorCode": "108",
+          "colorName": "Variegated Yellow Orange",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true
+        },
+        {
+          "colorCode": "112",
+          "colorName": "Variegated Salmon",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true
+        },
+        {
+          "colorCode": "113",
+          "colorName": "Variegated Wedgewood Blue",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true
+        },
+        {
+          "colorCode": "114",
+          "colorName": "Variegated Lime Green",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true
+        },
+        {
+          "colorCode": "116",
+          "colorName": "Variegated Cyclamen Pink",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true
+        },
+        {
+          "colorCode": "122",
+          "colorName": "Variegated Olive Green",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true
+        },
+        {
+          "colorCode": "123",
+          "colorName": "Variegated Teal",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true
+        },
+        {
+          "colorCode": "124",
+          "colorName": "Variegated Periwinkle",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true
+        },
+        {
+          "colorCode": "126",
+          "colorName": "Variegated Lavender",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true
+        },
+        {
+          "colorCode": "127",
+          "colorName": "Variegated Dark Blue",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true
+        },
+        {
+          "colorCode": "4000",
+          "colorName": "Espresso",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4010",
+          "colorName": "Winter Sky",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4015",
+          "colorName": "Stormy Skies",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4017",
+          "colorName": "Polar Ice",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4020",
+          "colorName": "Tropical Waters",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4022",
+          "colorName": "Mediterranean Sea",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4025",
+          "colorName": "Caribbean Bay",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4030",
+          "colorName": "Monet's Garden",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4040",
+          "colorName": "Water Lilies",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4042",
+          "colorName": "Very Merry",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4045",
+          "colorName": "Evergreen Forest",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4047",
+          "colorName": "Emerald Isle",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4050",
+          "colorName": "Roaming Pastures",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4060",
+          "colorName": "Weeping Willow",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4065",
+          "colorName": "Morning Meadow",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4066",
+          "colorName": "Amazon Moss",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4068",
+          "colorName": "Camouflage",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4069",
+          "colorName": "Margarita",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4070",
+          "colorName": "Autumn Leaves",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4072",
+          "colorName": "Toasted Almond",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4073",
+          "colorName": "Buttercup",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4075",
+          "colorName": "Wheat Fields",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4077",
+          "colorName": "Morning Sunshine",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4080",
+          "colorName": "Daffodil Fields",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4090",
+          "colorName": "Golden Oasis",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4095",
+          "colorName": "Cupcake",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4100",
+          "colorName": "Summer Breeze",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4110",
+          "colorName": "Sunrise",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4120",
+          "colorName": "Tropical Sunset",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4122",
+          "colorName": "Fall Harvest",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4124",
+          "colorName": "Bonfire",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4126",
+          "colorName": "Desert Canyon",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4128",
+          "colorName": "Gold Coast",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4129",
+          "colorName": "Peanut Brittle",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4130",
+          "colorName": "Chilean Sunset",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4135",
+          "colorName": "Terra Cotta",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4140",
+          "colorName": "Driftwood",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4145",
+          "colorName": "Sand Dune",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4150",
+          "colorName": "Desert Sand",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4160",
+          "colorName": "Glistening Pearl",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4170",
+          "colorName": "Whispering Wind",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4180",
+          "colorName": "Rose Petals",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4190",
+          "colorName": "Ocean Coral",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4200",
+          "colorName": "Wild Fire",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4205",
+          "colorName": "Caliente",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4210",
+          "colorName": "Radiant Ruby",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4211",
+          "colorName": "Azalea",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4212",
+          "colorName": "Mixed Berries",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4214",
+          "colorName": "Cotton Candy",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4215",
+          "colorName": "Northern Lights",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4220",
+          "colorName": "Lavender Fields",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4230",
+          "colorName": "Crystal Water",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4235",
+          "colorName": "Arctic Sea",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4237",
+          "colorName": "Laguna Blue",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4240",
+          "colorName": "Mid Summer Night",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4245",
+          "colorName": "Twilight",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4250",
+          "colorName": "Berry Parfait",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4255",
+          "colorName": "Orchid",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4260",
+          "colorName": "Enchanted",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "4265",
+          "colorName": "Purple Pansy",
+          "hexColor": null,
+          "colorFamily": null
         }
       ]
     }
