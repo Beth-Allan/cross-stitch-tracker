@@ -41,6 +41,37 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-13 · D-106 · Claude connects to Vercel directly, which amends D-16 — ruled at `/tweak`
+
+**What needed a ruling.** Beth asked during C-1j: "Can I connect you to vercel so you can check
+these for yourself?" (the build-log screenshot after every merge that migrates production;
+backlog row "Seeing a production migration run without a screenshot"). D-16 says Claude never
+holds credentials to the live site, and D-37 gives sessions the preview copy's database key, never
+production's. Vercel's docs, read at the tweak (vercel.com/docs/agent-resources/vercel-mcp, its
+Deployments, Environment Variables, Observability and Projects tool pages, and the access-tokens
+page dated 2026-11-14), offer no read-only way in. Its official connector (MCP, OAuth sign-in)
+"grants the AI system you're using the same access as your Vercel user account": besides
+`get_deployment_build_logs` and `get_runtime_logs`, it can deploy, cancel a deployment, change
+project settings and deployment protection, add and edit environment variables, and return their
+decrypted values (`get_project_env`), production's database password among them. A Vercel access
+token can be limited to one project, but every level reads and writes.
+
+**Surfaced to Beth** in one question: "Robot reads, Claude never holds key (Recommended)" — a
+project-scoped Vercel key kept in GitHub's secret store; after each live deploy a GitHub job
+fetches the build log and prints only the migration lines; D-16 unchanged; one gated item and
+about five minutes of dashboard steps · "Connect Claude to Vercel directly" — Vercel's connector,
+one sign-in, Claude reads any build or error log but gets her account's powers, including the live
+database password; overturns D-16 · "Keep sending screenshots". A second question placed it:
+"Queue it right after C-2 (Recommended)" · "Next, ahead of C-2" · "Later".
+
+**Her ruling: "Connect Claude to Vercel directly"**, and **"Queue it right after C-2
+(Recommended)"**. **What it changed:** D-16 is amended for Vercel only: a session may reach
+Beth's Vercel account through the official connector, with her account's reach. Cloudflare keys
+stay with her. D-37's line holds in intent (no session asks for production's database key), but
+the connector can read it, so the item opens by asking whether to block the connector's changing
+tools and its decrypted-value readers in `.claude/settings.json` (recommended). Queued as **W-15**,
+briefed in `docs/process/build-plan.md`, second in the queue.
+
 ### 2026-12-13 · D-105 · The ten pack-only Light Effects colours stay unmarked, though one list calls them gone — ruled at `/work-item C-1j`
 
 **What contradicted what.** C-1j's brief leaves the ten Light Effects colours sold only in packs
