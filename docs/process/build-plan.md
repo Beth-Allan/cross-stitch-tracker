@@ -573,7 +573,9 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   since a one-line brand's line is named `""`. So naming the only line of a one-line brand puts that
   name beside every one of its threads, and adding a named line to a brand whose first line is
   unnamed leaves the first line's threads with the brand alone. Either is a choice for Beth on this
-  form, not a bug in the label.
+  form, not a bug in the label. **Since C-1i (D-104 ②) DMC is the first such brand**: an unnamed line
+  and "Light Effects". From C-1i until this item's line picker, a thread hand-added under DMC is
+  refused; Beth accepted that pause and was told it lifts here.
 - **Also carries — the 2026-12-06 `/cleanup` (D-89, Beth: "Yes, as recommended"):** ledger row
   2026-10-31 (`supply-actions.ts`, `updateProjectSupplyQuantity`, thread arm): the server takes the
   client's word that a thread's need may be unknown. Refuse `quantityRequired: null` when the row's
@@ -1125,6 +1127,50 @@ discontinued colours, and **C-1d** loads DMC's sixteen. Marks on existing rows c
 migration because the loader only inserts, and it stays that way: a loader that updated marks would
 re-mark, on every deploy, a colour Beth had unticked.
 
+**DMC's other threads, planned 2026-12-13 (D-104).** Beth stitches with DMC's variegated floss,
+Color Variations and Light Effects (THR-019), and none of them was in the app, current colours
+included. The first two behave as ordinary DMC floss (THR-020), so their colours join DMC's unnamed
+line: **C-1h**. Light Effects is cut to 15 inches (THR-021) and the cut belongs to the line, so it
+gets a line of its own under DMC: **C-1i**, gated, which makes DMC the first brand with an unnamed
+line and a named one. Its colours follow in a fixture file of their own: **C-1j**. No colour here
+has a colour value (D-42 ③). **The sources, read 2026-12-13** (each build re-fetches its own and
+records the retrieval date):
+
+- **DMC's own lists, no longer live on dmc.com, read from the Internet Archive.** Variegated, 18
+  colours: `https://web.archive.org/web/20211102203059/https://www.dmc.com/media/color_charts/DMC_Variegated_Floss_Breakdowns.pdf`,
+  and the same 18 under "Variegated" in the January 2021 numerical list,
+  `https://web.archive.org/web/20210920145644/https://www.dmc.com/media/color_charts/DMC_Embroidery_Floss_Numerical_List_2021.pdf`.
+  Color Variations, 60 colours: `https://web.archive.org/web/20211102202414/https://www.dmc.com/media/color_charts/DMC_Color_Variations_Floss_Breakdowns.pdf`.
+  Light Effects, 36 colours (2016): `https://web.archive.org/web/20161219103918/http://www.dmc-usa.com/~/media/Media/Conversion%20Charts/Light%20Effects%20Color%20Descriptions.ashx`.
+- **DMC's live pages** give numbers in packs and the skein, never a full named list: the 60-skein
+  Color Variations pack (`https://www.dmc.com/US/en/products/60-skein-color-variations-pack`, "the
+  full Color Variations range"; it prints 4235 twice and omits 4245), the 36-skein Light Effects
+  pack (`https://www.dmc.com/US/en/products/36-skein-light-effects-pack-2`, the same 36 codes as
+  the 2016 list) and the Tropical Glow pack
+  (`https://www.dmc.com/US/en/products/dmc-light-effects-tropical-glow-thread-pack`). Their counts
+  disagree with each other (Color Variations "51 options" and "36 shades" on one page). Each line
+  is "Sold in 8.7 yard/8 meter skeins, its six strands separate easily" — a cited source beside
+  Beth's own THR-020 and THR-021, never instead of them.
+- **What DMC does not publish:** which numbers are discontinued, in any line; any colour value; a
+  code list for the old metallic numbers. The live shade picker loads from a path DMC's
+  `robots.txt` disallows (`/api/`), so it was not read and **no build fetches it**.
+- **DMC's terms** (`https://www.dmc.com/US/en/terms-and-conditions`, §1): "DMC Color Cards and
+  other proprietary content are also protected by copyright. Reproduction without prior written
+  consent of DMC is strictly prohibited, in particular in case of conversion cards." Its 2021 list
+  adds "DMC refers to its colors by number only. Names given to our colors are by the individual
+  designer of a publication or chart." Beth ruled the basis enough (D-104 ⑦); each README section
+  quotes the terms.
+- **Three stitchers' lists**, for what DMC does not say: Sirithre
+  (`https://sirithre.com/discontinued-dmc-hard-to-find-threads-and-their-replacements/`, dated
+  2022-10-11, edited since), Studio Koekoek
+  (`https://studio-koekoek.com/discontinued-dmc-mouline-embroidery-floss/`, 2021-12-07) and Lord
+  Libidan (`https://lordlibidan.com/full-list-of-discontinued-dmc-threads/`, "Last checked September
+  2025"). They agree on 24 discontinued Color Variations and on eleven old metallic numbers that
+  became E-numbers; they differ on which variegated numbers exist (49 on one list; 62 and 127 on
+  two), on six Light Effects names, and with DMC's own lists on whether the 18 variegated and the
+  24 Color Variations are gone at all. Only Sirithre suggests swaps for Light Effects, and they are
+  Kreinik colours.
+
 **The sources, found and checked 2026-10-25** (hard rule 5: a list is a documented source; what it
 does not say is not guessed). The build re-fetches each one and records the retrieval date, the
 licence basis and every derivation rule in `prisma/fixtures/README.md`, which C-1 creates:
@@ -1181,9 +1227,9 @@ by number for Anchor (THR-017). (c) Q-008 answered — about 24 inches of floss 
 about 3 lost from each (THR-016) — which contradicts the 255, so F-19 follows F-16a's review
 (D-44)._
 
-**Order (D-42 ②, D-43, D-44, D-51):** `/stitch-fact` → F-16a → `/review F-16a` → F-19 → `/review F-19`
+**Order (D-42 ②, D-43, D-44, D-51, D-104):** `/stitch-fact` → F-16a → `/review F-16a` → F-19 → `/review F-19`
 → R-3 → `/plan-feature discontinued colours` → **C-1** → `/review C-1` → **C-1a** (D-53) → **C-1e** → **C-1m** → **C-1n** → **C-1b** →
-**C-1d** → `/plan-feature DMC's other threads` → **C-2** → **C-3** → F-16b. Kreinik colours are usable after C-1b merges. **P9b**
+**C-1d** → **C-1g** → `/plan-feature DMC's other threads` (ran 2026-12-13, D-104) → **C-1h** → **C-1i** → `/review C-1i` → **C-1j** → **C-2** → **C-3** → F-16b. Kreinik colours are usable after C-1b merges. **P9b**
 (`/supplies` and the pickers load the whole catalogue — `getThreads()` unbounded, sorted and
 filtered in the browser) is not moved by this plan; each catalogue item checks the preview's load
 and says so, and Beth can move P9b up (the session recommended it be before C-2, when the catalogue
@@ -1780,6 +1826,245 @@ present`, and Beth's 3887 is unchanged; **Beth searched three of these numbers o
   row gone, a second run changes nothing, a database without the Custom row unchanged); the reset
   `preview` shows one 3884, under DMC, on the same projects as before; **Beth saw it on the
   preview**; gate green; merged by a fresh `/review C-1g`.
+
+### C-1h DMC's variegated and Color Variations colours — **ungated (data and tests); UI-touching; preview before merge** (planned 2026-12-13, D-104)
+
+- **Objective:** every DMC variegated and Color Variations colour is in the app under DMC, so one a
+  chart calls for is a search-and-select; the older variegated colours DMC no longer lists are
+  marked Discontinued.
+- **Cited specs:** THR-019, THR-020 (they behave as ordinary DMC floss, so they join DMC's unnamed
+  line) · D-104 ④ ⑤ ⑦ · D-42 ③ · D-51 (the mark) · Stage C, "DMC's other threads, planned
+  2026-12-13" (the sources) · C-1's loader and `prisma/fixtures/README.md` · C-1d (the pattern) ·
+  D-103 and C-1g (a hand-entered twin).
+- **Scope:** **98 rows** added to DMC's `""` line in `prisma/fixtures/dmc-threads.json`, each with
+  `hexColor: null` and `colorFamily: null` written out (D-42 ③).
+
+  **Variegated, 18, not marked** — DMC's own list ("DMC Variegated Embroidery Floss Art. 117"),
+  names as it prints them, "Variegated" first:
+
+  48 Variegated Baby Pink · 51 Variegated Burnt Orange · 52 Variegated Violet · 53 Variegated Steel
+  Gray · 67 Variegated Baby Blue · 69 Variegated Terra Cotta · 90 Variegated Yellow · 92 Variegated
+  Avocado · 93 Variegated Cornflower Blue · 94 Variegated Khaki Green · 99 Variegated Mauve · 105
+  Variegated Tan/Brown · 106 Variegated Coral · 107 Variegated Carnation · 111 Variegated Mustard ·
+  115 Variegated Garnet · 121 Variegated Delft Blue · 125 Variegated Seafoam Green
+
+  **Variegated, 20, `discontinued: true`, no note** — on at least two of the three stitchers' lists
+  and not on DMC's; every list says "no replacement". Names are Sirithre's with "Variegated" put
+  first to match DMC's eighteen (the session's rule, D-104):
+
+  57 Variegated Red · 61 Variegated Topaz · 62 Variegated Dusty Rose · 75 Variegated Cranberry · 91
+  Variegated Turquoise · 95 Variegated Purple · 101 Variegated Spring Green · 102 Variegated Dark
+  Violet · 103 Variegated Royal Blue · 104 Variegated Lemon · 108 Variegated Yellow Orange · 112
+  Variegated Salmon · 113 Variegated Wedgewood Blue · 114 Variegated Lime Green · 116 Variegated
+  Cyclamen Pink · 122 Variegated Olive Green · 123 Variegated Teal · 124 Variegated Periwinkle · 126
+  Variegated Lavender · 127 Variegated Dark Blue
+
+  **Color Variations, 60, none marked (D-104 ⑤)** — DMC's own list ("DMC Color Variations®
+  Embroidery Floss Art. 417F", 2021):
+
+  4000 Espresso · 4010 Winter Sky · 4015 Stormy Skies · 4017 Polar Ice · 4020 Tropical Waters · 4022
+  Mediterranean Sea · 4025 Caribbean Bay · 4030 Monet's Garden · 4040 Water Lilies · 4042 Very Merry
+  · 4045 Evergreen Forest · 4047 Emerald Isle · 4050 Roaming Pastures · 4060 Weeping Willow · 4065
+  Morning Meadow · 4066 Amazon Moss · 4068 Camouflage · 4069 Margarita · 4070 Autumn Leaves · 4072
+  Toasted Almond · 4073 Buttercup · 4075 Wheat Fields · 4077 Morning Sunshine · 4080 Daffodil Fields
+  · 4090 Golden Oasis · 4095 Cupcake · 4100 Summer Breeze · 4110 Sunrise · 4120 Tropical Sunset ·
+  4122 Fall Harvest · 4124 Bonfire · 4126 Desert Canyon · 4128 Gold Coast · 4129 Peanut Brittle ·
+  4130 Chilean Sunset · 4135 Terra Cotta · 4140 Driftwood · 4145 Sand Dune · 4150 Desert Sand · 4160
+  Glistening Pearl · 4170 Whispering Wind · 4180 Rose Petals · 4190 Ocean Coral · 4200 Wild Fire ·
+  4205 Caliente · 4210 Radiant Ruby · 4211 Azalea · 4212 Mixed Berries · 4214 Cotton Candy · 4215
+  Northern Lights · 4220 Lavender Fields · 4230 Crystal Water · 4235 Arctic Sea · 4237 Laguna Blue ·
+  4240 Mid Summer Night · 4245 Twilight · 4250 Berry Parfait · 4255 Orchid · 4260 Enchanted · 4265
+  Purple Pansy
+
+  **Five names are not the 2021 list's.** It prints 4066 "Fresh Cut Grass", 4211 "Amour", 4237
+  "Northern Lights" (4215's name again), 4250 "Amethyst Ripple" and 4255 "Royal Plum"; DMC's live
+  pack pages and all the stitchers' lists that name them print the five above. The rule: the 2021
+  list's name unless a live DMC page prints another (the session's rule, D-104). So 4245 stays
+  "Twilight", the 2021 list's, though Sirithre calls it "Mystical Midnight"; the README notes it.
+
+  **Left out, and the README says why:** 49 (Lord Libidan's list only). The README records every
+  source with its retrieval date, both rules above, that the 24 Color Variations the stitchers'
+  lists call discontinued are unmarked on Beth's ruling, Lord Libidan's "1996" against DMC's 2021
+  list for the eighteen, the permission ruling with DMC's terms quoted (D-104 ⑦), and the
+  provenance tag `[from a cited source …, not confirmed by Beth]`. Fixture tests: **609 rows** in
+  DMC's line; the 98 codes present; exactly the 20 marked among them and none with a note; no code
+  twice. **This item writes data at deploy**, so before its preview build ask Beth to reset the Neon
+  `preview` branch from production (show her the dialog first). The preview build's loader line for
+  DMC's unnamed line, `98 added, 511 already present`, goes in the PR.
+
+- **Traps:** ① **The build re-fetches every source** (the Wayback URLs for DMC's lists; the three
+  stitchers' pages). A code or name that now disagrees with the lists above is a stop-and-ask.
+  **Do not fetch `dmc.com/…/api/…`**: DMC's `robots.txt` disallows it, so the live shade picker
+  stays unread. ② **A hand-entered twin (D-103).** The loader matches codes within a line: a colour
+  Beth typed under DMC is matched and keeps her name; one under "Custom (Thread)" gets a twin
+  beside it. The 2026-12-13 read of the reset preview found no Custom colour but 3884, since
+  merged. If the preview's search shows two of any of these numbers, that is a stop-and-ask and a
+  follow-up like C-1g, never a fix inside this item. ③ **Nothing tells the two kinds apart but the
+  number and, for the variegated, the name**: all 98 sit on DMC's unnamed line and read "DMC 4010
+  Winter Sky". That is THR-020's consequence and Beth's to judge on the preview; a line of their
+  own would be a new item, not a change here. ④ No swatch and no family: 98 more rows under
+  "Unclassified" with C-1's empty swatch. ⑤ **127's name differs** (Sirithre "(Limited Edition)
+  Dark Blue", Lord Libidan "Variegated – Just Cross Stitch") and Studio Koekoek omits 62 and 127;
+  the README says so. ⑥ `/supplies` loads the whole catalogue (P9b): check the preview's load and
+  say what you saw. ⑦ The fixture test's row count for DMC is a literal; C-1j must not change it.
+- **Done-when:** test-first: the fixture passes its tests; on a fresh throwaway Postgres the loader
+  adds all 609 to DMC's line and a second run adds none; the reset `preview` shows `98 added, 511
+already present` for DMC's unnamed line; **Beth searched three of these numbers on the preview
+  (one of the 18, one of the 20, one Color Variations) and found each, the old variegated one
+  marked**; gate green; merges on her word.
+
+### C-1i DMC's Light Effects line — **gated (`prisma/migrations/`, `prisma/catalogues/seed-brands.ts`); `/review C-1i`** (planned 2026-12-13, D-104)
+
+- **Objective:** DMC has a second thread line, **"Light Effects"**: an 8 m skein of six strands,
+  cut at 15 inches (THR-021), on production and on a fresh database alike, so C-1j's colours have a
+  home and a Light Effects need is worked out with Beth's cut. **No colour ships here.**
+- **Cited specs:** THR-021 · D-104 ② · `prisma/schema.prisma` `ThreadLine` ·
+  `docs/process/work-log/notes.md`, "The thread line as F-16a built it" · migrations
+  `20261031120000_thread_lines`, `20261101185151_the_length_beth_cuts` and
+  `20261204032216_catalogue_loader` step 1 ("Size not listed", the pattern) ·
+  `prisma/catalogues/seed-brands.ts` · C-1e and `src/lib/utils/supply-label.ts` (the label) · F-16b
+  trap ⑥.
+- **Scope:** ① a migration, wrapped in `BEGIN;` … `COMMIT;`, that inserts one `ThreadLine` — name
+  `Light Effects` (that exact string: C-1j's fixture names it), `skeinLengthMm` 8000,
+  `strandStructure` `SIX_STRAND`, `cutLengthInches` 15 — under the DMC thread brand. Guarded as
+  C-1g's was: exactly one brand named DMC, of type THREAD, with its `""` line and no line of this
+  name already; otherwise it changes nothing. ② `seed-brands.ts` upserts the same line, because on
+  an empty database DMC does not exist when migrations run (the seed creates it), and its header
+  comment stops saying DMC has one line. ③ Tests, first: `seedBrands` gives DMC both lines with
+  those three values and a second run changes nothing; a thread on each of DMC's lines is labelled
+  "DMC" and "DMC · Light Effects" (a brand with an unnamed and a named line, which no test builds
+  yet); `calculateSkeins` on the new line's values credits **240** usable inches a skein (20 whole
+  cuts of 15, 12 stitched from each — THR-021's arithmetic, worked by hand, D-65). ④ Every stale
+  "DMC's one line" in code comments and docs the change makes untrue, fixed here (`README.md` of the
+  fixtures; `docs/domain/` is not this item's to edit).
+- **Traps:** ① **DMC becomes a several-line brand.** `resolveThreadLine` (`supply-actions.ts`) then
+  refuses a thread hand-added under DMC, and a thread re-branded to DMC, until F-16b's line picker.
+  Beth accepted this (D-104 ②): quick-add files under "Custom (Thread)" and is not affected. Say it
+  again in the PR. **Grep for every reader that assumes a brand, or DMC, has one line**
+  (`threadLines[0]`, a `findFirst` on `threadLine` by brand alone, a hard-coded `name: ""`), in
+  `src/`, `prisma/` and the tests' factories; one that would now pick the wrong line is in scope if
+  it is on a path this item already touches, and a stop-and-ask if fixing it widens the item.
+  ② **Read the data first.** Open by asking Beth to reset `preview` from production (show her the
+  dialog), then read it read-only; auto mode has refused the `.env` script before, so ask her before
+  running it (memory). List every thread, under any brand, whose code is `E` followed by digits or
+  one of 5269–5291. **Any hit is a stop-and-ask**: one on DMC's unnamed line would need moving to
+  the new line with its project lines, and its saved needs were worked with the 24-inch cut; one
+  under "Custom (Thread)" would get a twin from C-1j (D-103). ③ **The line holds nothing until
+  C-1j**, so nothing new shows on any screen, and the loader's unmarking step (which touches only
+  marked rows outside every list) has nothing to touch. ④ `check:migrations` compares shape, not
+  rows: a wrong value passes it. The rehearsal is what proves the row. ⑤ A migration that can fail
+  on data gets `preview` reset first (protocol §2 step 5), which ② already does. ⑥ The brand list and
+  the brand modal (`supply-brand-list.tsx`, `supply-brand-form-modal.tsx`): look at what they show
+  for DMC on the preview once it has two lines, and say what you saw.
+- **Done-when:** test-first; `check:migrations` green; rehearsed on the embedded Postgres, every
+  earlier migration replayed first: a database shaped like production (DMC with its `""` line) gains
+  exactly one line with 8000 · `SIX_STRAND` · 15 and no other row changes; a second run changes
+  nothing; a database with no DMC, with two brands named DMC, with DMC as a bead brand, and with the
+  line already there are each left exactly as found; a fresh `seed` gives the same line; the reset
+  `preview`, read after its deploy, shows DMC with both lines and every DMC thread still on the
+  unnamed one; the builder tried the full add-a-thread form under DMC on the preview and quotes the
+  refusal; gate green; **no preview step for Beth beyond the reset**; merged by a fresh
+  `/review C-1i`.
+
+### C-1j DMC's Light Effects colours — **ungated (data and tests); UI-touching; preview before merge; runs after C-1i merges** (planned 2026-12-13, D-104)
+
+- **Objective:** every DMC Light Effects colour is in the app on its own line, labelled "DMC · Light
+  Effects"; the older blends are marked Discontinued with Sirithre's Kreinik suggestion; and the
+  eleven old metallic numbers are findable, each marked with the E-number it is sold as now.
+- **Cited specs:** THR-019, THR-021 · D-104 ③ ④ ⑥ ⑦ · D-42 ③ · D-51 (the mark) · Stage C, "DMC's
+  other threads, planned 2026-12-13" (the sources) · C-1i (the line exists) · C-1's loader and
+  `prisma/fixtures/README.md` · C-1b (a note's wording rule) · C-1e, C-1m and C-1n (label and mark).
+- **Scope:** a new fixture, **`prisma/fixtures/dmc-light-effects-threads.json`** — brand `DMC`, one
+  line, `Light Effects` — holding **69 rows**, each with `hexColor: null` and `colorFamily: null`.
+  **A file of its own, not a second line in `dmc-threads.json`:** the loader skips a whole file
+  when one of its lines is missing and then unmarks every line no file covered, so a shared file
+  would put DMC's 609 marks at the mercy of this one line. The loader allows it (it claims one file per
+  line, not per brand: `writeFixture`), and this item's README section says so.
+
+  **36, not marked** — DMC's own list ("DMC® Light Effects Floss Colors – Numerical listing of
+  available colors", the same 36 codes as today's 36-skein pack):
+
+  E130 Gemstones · E135 Golden Dawn · E155 Amethyst · E168 Silver · E211 Lilac · E301 Copper · E310
+  Ebony · E316 Pink Amethyst · E317 Titanium · E321 Red Ruby · E334 Blue Topaz · E415 Pewter · E436
+  Golden Oak · E677 White Gold · E699 Green Emerald · E703 Light Green Emerald · E718 Pink Garnet ·
+  E746 Cream · E747 Baby Blue · E815 Dark Red Ruby · E818 Soft Pink · E825 Blue Sapphire · E898 Dark
+  Oak · E940 Glow-in-the-Dark · E966 Lime · E967 Soft Peach · E980 Neon Yellow · E990 Neon Green ·
+  E3685 Rosewood · E3747 Sky Blue · E3821 Light Gold · E3837 Purple Ruby · E3843 Light Blue Sapphire
+  · E3849 Aquamarine Blue · E3852 Dark Gold · E5200 White
+
+  **10 sold in packs, not marked** (no source says they are gone) — DMC's live Tropical Glow pack:
+  E985 Lemon Zest · E987 Key Lime Splash · E995 Melon Blast · E1024 Tangerine Zing · E1026 Blueberry
+  Blast · E1055 Raspberry Rush; DMC's archived 2016 Fluorescent pack: E1010 Tropical Pink · E1020
+  Bright Orange · E1040 Electric Blue · E1050 Luminous Lavender.
+
+  **12 older blends, `discontinued: true`** — on neither DMC list; Lord Libidan dates them 2013.
+  The note is Sirithre's suggestion as that page prints it, by one rule (D-104 ⑥): "Sirithre
+  suggests <what the page prints>", or "Sirithre: no good match". Names below are Sirithre's and
+  **six are disputed (trap ①)**:
+
+  | code | name (Sirithre's) | note                                                                   |
+  | ---- | ----------------- | ---------------------------------------------------------------------- |
+  | E131 | Holiday Sparkle   | Sirithre suggests Kreinik 3250 Aventurine                              |
+  | E133 | Midnight Madness  | Sirithre: no good match                                                |
+  | E136 | Emerald Isle      | Sirithre suggests Kreinik 5982 Forest Green                            |
+  | E138 | Caribbean Ripples | Sirithre suggests Kreinik 044 (lighter) or Kreinik 3506 Blue Samba     |
+  | E140 | Carnivale Fun     | Sirithre suggests Kreinik 033L Royal Blast                             |
+  | E141 | All That Jazz     | Sirithre suggests Kreinik 024L Fiery Fuchsia                           |
+  | E144 | Majestic Metals   | Sirithre suggests Kreinik 002L Chromo Gold or Kreinik 3250 Adventurine |
+  | E146 | Tropical Delight  | Sirithre suggests Kreinik 002L Chromo Gold or Kreinik 3250 Adventurine |
+  | E148 | Purple Essence    | Sirithre suggests Kreinik 1223 Passion Plum                            |
+  | E150 | Deep Water Blue   | Sirithre suggests Kreinik 044 or Kreinik 3506                          |
+  | E152 | Pink Shimmer      | Sirithre suggests Kreinik 007L Power Pink                              |
+  | E154 | Opalescent Rays   | Sirithre suggests Kreinik 9294 Periwinkle                              |
+
+  The table is the planning session's reading of a summary: **the build takes each note's words
+  from the page itself**, spelling included.
+
+  **11 old numbers, `discontinued: true`, note "Now sold as <E-number>" (D-104 ③)** — the eleven
+  that Sirithre, Studio Koekoek and Lord Libidan all give; names are Lord Libidan's:
+
+  5269 Green Emerald → E699 · 5270 Dark Red Ruby → E815 · 5272 Bright White → E5200 · 5279 Copper →
+  E301 · 5282 Light Gold → E3821 · 5283 Silver → E168 · 5284 Dark Gold → E3852 · 5287 Titanium →
+  E317 · 5288 Pink Amethyst → E316 · 5289 Purple Ruby → E3837 · 5290 Light Blue Sapphire → E3843
+
+  **Left out, and the README says why** (a number only one list names stays out — the session's
+  rule, D-104): 5291 → E3825 (Sirithre only; E3825 is on no DMC list); E170, E305, E3868 and E3870
+  (Lord Libidan only); and Lord Libidan's discontinued mark on E3821, which DMC's list and today's
+  pack both carry. The README gets a section for this file: every source with its retrieval date,
+  the rules above, the disputed names and how trap ① came out, that DMC says nothing about which
+  colours are discontinued, the permission ruling with DMC's terms quoted (D-104 ⑦), and the
+  provenance tag. Fixture tests: 69 rows; exactly 23 marked; every marked row has a note; every
+  E-number an old number's note names is an unmarked row of this file; every Kreinik code a note
+  names is a row of `kreinik-threads.json` or is listed in the README as not; no code twice;
+  `dmc-threads.json` still 609 rows. **This item writes data at deploy**: ask Beth to reset
+  `preview` from production first (show her the dialog). The preview build's loader line for
+  `DMC · "Light Effects"`, `69 added, 0 already present`, goes in the PR.
+
+- **Traps:** ① **Six names are disputed.** Sirithre and Lord Libidan give different names to E131,
+  E138, E140, E141, E146 and E154 (Lord Libidan: Carnivale Fun, Opalescent Rays, Tropical Delight,
+  Holiday Sparkle, Caribbean Ripples, All That Jazz); Studio Koekoek lists none. Look first for
+  DMC's own pack pages on the Internet Archive ("Blended Favorites" and "Classical Blends" Light
+  Effects collections, `dmc-usa.com`, about 2016). If DMC's page prints the names, use DMC's and
+  say so; if nothing of DMC's is found, **stop and ask Beth, never pick** (she may own the skeins,
+  though a skein's label carries the number). The notes go by code, so they do not move with a
+  name. ② **Two codes DMC's own archived page prints without the E** ("Bright Orange (1020)",
+  "Luminous Lavender (1050)"): the fixture uses E1020 and E1050, on DMC's own rule ("There is simply
+  an 'E' prefix in front of the color number") and Sirithre's list. ③ **E140's suggestion is a
+  Kreinik colour that has itself left Kreinik's chart** (033L, marked by C-1b). The note still shows
+  as printed; say so on the preview note. ④ **The line must exist.** If the preview's loader says
+  `skipped — no line "Light Effects"`, C-1i is not deployed there: stop. ⑤ **The build re-fetches
+  every source**; a disagreement with the lists above is a stop-and-ask. **Do not fetch
+  `dmc.com/…/api/…`** (`robots.txt`). ⑥ **A hand-entered twin**: C-1i's read of Beth's data named
+  any E-number or 52xx colour she had typed; whatever it found and Beth ruled binds here.
+  ⑦ **First sight of a brand with a named and an unnamed line**: "DMC · Light Effects · E3821 Light
+  Gold" beside "DMC 310". Hers to judge on the preview (F-16b trap ⑥). ⑧ `/supplies` loads the whole
+  catalogue (P9b): check the preview's load and say what you saw.
+- **Done-when:** test-first: the fixture passes its tests; on a fresh throwaway Postgres (seeded, so
+  the line exists) the loader adds 69 to "Light Effects" and none to DMC's unnamed line, and a
+  second run adds none; the reset `preview` shows `69 added, 0 already present` for the line and
+  DMC's 609 untouched; **Beth searched three on the preview (an E-number such as E3821, an old
+  number such as 5282, and one of the twelve blends) and saw the label, the mark and the note**;
+  gate green; merges on her word.
 
 ### C-2 The Mill Hill bead catalogue — **ungated (data, tests, and the label C-1 built); UI-touching; preview before merge**
 
