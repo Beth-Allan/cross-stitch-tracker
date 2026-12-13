@@ -196,7 +196,10 @@ leave them behind.
   word and the note on a line of their own under the name (`DiscontinuedLine`): the project's
   Supplies tab, both pickers, and the shopping list's three views. So DS-5 shows her a few
   alternatives for the mark as well as the no-colour look, and the fidelity fix applies her choice
-  everywhere it shows.
+  everywhere it shows. **The grid's cards should all be one size** _(Beth, C-1h preview,
+  2026-12-13)_: on Supplies, a card with the badge is taller than its unmarked neighbours in the
+  same row (her screenshot: DMC 127, marked, beside two Kreinik 127s). Whatever mark DS-5 lands
+  on, the cards in a row keep one height.
 
 - **"No colour" should look like grey with lines through it** _(Beth, `/tweak`, 2026-12-12 —
   logged for the design track on her choice)_. At C-1m's preview she asked for _"No colour" drawn

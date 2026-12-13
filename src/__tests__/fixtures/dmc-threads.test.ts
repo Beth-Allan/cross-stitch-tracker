@@ -27,6 +27,122 @@ const SIXTEEN_OF_2013: [code: string, name: string, note: string][] = [
   ["3895", "Medium Dark Beaver Gray", "Usual swap: 648 or 646"],
 ];
 
+/** DMC's own variegated list, Art. 117 (2021), names as its breakdown list prints them. */
+const DMC_VARIEGATED: [code: string, name: string][] = [
+  ["48", "Variegated Baby Pink"],
+  ["51", "Variegated Burnt Orange"],
+  ["52", "Variegated Violet"],
+  ["53", "Variegated Steel Gray"],
+  ["67", "Variegated Baby Blue"],
+  ["69", "Variegated Terra Cotta"],
+  ["90", "Variegated Yellow"],
+  ["92", "Variegated Avocado"],
+  ["93", "Variegated Cornflower Blue"],
+  ["94", "Variegated Khaki Green"],
+  ["99", "Variegated Mauve"],
+  ["105", "Variegated Tan/Brown"],
+  ["106", "Variegated Coral"],
+  ["107", "Variegated Carnation"],
+  ["111", "Variegated Mustard"],
+  ["115", "Variegated Garnet"],
+  ["121", "Variegated Delft Blue"],
+  ["125", "Variegated Seafoam Green"],
+];
+
+/**
+ * Variegated colours on at least two of the three stitchers' lists and not on DMC's: Sirithre's
+ * names with "Variegated" first, 127 without her "(Limited Edition)".
+ */
+const OLDER_VARIEGATED: [code: string, name: string][] = [
+  ["57", "Variegated Red"],
+  ["61", "Variegated Topaz"],
+  ["62", "Variegated Dusty Rose"],
+  ["75", "Variegated Cranberry"],
+  ["91", "Variegated Turquoise"],
+  ["95", "Variegated Purple"],
+  ["101", "Variegated Spring Green"],
+  ["102", "Variegated Dark Violet"],
+  ["103", "Variegated Royal Blue"],
+  ["104", "Variegated Lemon"],
+  ["108", "Variegated Yellow Orange"],
+  ["112", "Variegated Salmon"],
+  ["113", "Variegated Wedgewood Blue"],
+  ["114", "Variegated Lime Green"],
+  ["116", "Variegated Cyclamen Pink"],
+  ["122", "Variegated Olive Green"],
+  ["123", "Variegated Teal"],
+  ["124", "Variegated Periwinkle"],
+  ["126", "Variegated Lavender"],
+  ["127", "Variegated Dark Blue"],
+];
+
+/**
+ * DMC's Color Variations list, Art. 417F (2021), except the five names DMC's live pack pages
+ * print instead: 4066, 4211, 4237, 4250 and 4255.
+ */
+const COLOR_VARIATIONS: [code: string, name: string][] = [
+  ["4000", "Espresso"],
+  ["4010", "Winter Sky"],
+  ["4015", "Stormy Skies"],
+  ["4017", "Polar Ice"],
+  ["4020", "Tropical Waters"],
+  ["4022", "Mediterranean Sea"],
+  ["4025", "Caribbean Bay"],
+  ["4030", "Monet's Garden"],
+  ["4040", "Water Lilies"],
+  ["4042", "Very Merry"],
+  ["4045", "Evergreen Forest"],
+  ["4047", "Emerald Isle"],
+  ["4050", "Roaming Pastures"],
+  ["4060", "Weeping Willow"],
+  ["4065", "Morning Meadow"],
+  ["4066", "Amazon Moss"],
+  ["4068", "Camouflage"],
+  ["4069", "Margarita"],
+  ["4070", "Autumn Leaves"],
+  ["4072", "Toasted Almond"],
+  ["4073", "Buttercup"],
+  ["4075", "Wheat Fields"],
+  ["4077", "Morning Sunshine"],
+  ["4080", "Daffodil Fields"],
+  ["4090", "Golden Oasis"],
+  ["4095", "Cupcake"],
+  ["4100", "Summer Breeze"],
+  ["4110", "Sunrise"],
+  ["4120", "Tropical Sunset"],
+  ["4122", "Fall Harvest"],
+  ["4124", "Bonfire"],
+  ["4126", "Desert Canyon"],
+  ["4128", "Gold Coast"],
+  ["4129", "Peanut Brittle"],
+  ["4130", "Chilean Sunset"],
+  ["4135", "Terra Cotta"],
+  ["4140", "Driftwood"],
+  ["4145", "Sand Dune"],
+  ["4150", "Desert Sand"],
+  ["4160", "Glistening Pearl"],
+  ["4170", "Whispering Wind"],
+  ["4180", "Rose Petals"],
+  ["4190", "Ocean Coral"],
+  ["4200", "Wild Fire"],
+  ["4205", "Caliente"],
+  ["4210", "Radiant Ruby"],
+  ["4211", "Azalea"],
+  ["4212", "Mixed Berries"],
+  ["4214", "Cotton Candy"],
+  ["4215", "Northern Lights"],
+  ["4220", "Lavender Fields"],
+  ["4230", "Crystal Water"],
+  ["4235", "Arctic Sea"],
+  ["4237", "Laguna Blue"],
+  ["4240", "Mid Summer Night"],
+  ["4245", "Twilight"],
+  ["4250", "Berry Parfait"],
+  ["4255", "Orchid"],
+  ["4260", "Enchanted"],
+  ["4265", "Purple Pansy"],
+];
+
 describe("DMC thread catalog", () => {
   it("names its brand, its supply type and DMC's one line", () => {
     expect(dmcFixture.brand).toBe("DMC");
@@ -73,6 +189,7 @@ describe("DMC thread catalog", () => {
     const marked = dmcThreads
       .filter((t) => "discontinued" in t && t.discontinued)
       .filter((t) => !SIXTEEN_OF_2013.some(([code]) => code === t.colorCode))
+      .filter((t) => !OLDER_VARIEGATED.some(([code]) => code === t.colorCode))
       .map((t) => [t.colorCode, "substituteNote" in t ? t.substituteNote : undefined]);
     expect(marked).toEqual([
       ["504", "Usual swap: 3813"],
@@ -98,12 +215,53 @@ describe("DMC thread catalog", () => {
     }
   });
 
-  it("marks nothing but the seven older colours and the sixteen of 2013", () => {
-    expect(dmcThreads.filter((t) => "discontinued" in t && t.discontinued)).toHaveLength(23);
+  it("holds DMC's eighteen variegated colours, unmarked, with no swatch and no family", () => {
+    for (const [colorCode, colorName] of DMC_VARIEGATED) {
+      expect(dmcThreads.find((t) => t.colorCode === colorCode)).toEqual({
+        colorCode,
+        colorName,
+        hexColor: null,
+        colorFamily: null,
+      });
+    }
   });
 
-  it("holds 511 colours in all", () => {
-    expect(dmcThreads).toHaveLength(511);
+  it("holds the twenty older variegated colours, each marked with no note, no swatch and no family", () => {
+    for (const [colorCode, colorName] of OLDER_VARIEGATED) {
+      expect(dmcThreads.find((t) => t.colorCode === colorCode)).toEqual({
+        colorCode,
+        colorName,
+        hexColor: null,
+        colorFamily: null,
+        discontinued: true,
+      });
+    }
+  });
+
+  it("holds DMC's sixty Color Variations colours, unmarked, with no swatch and no family", () => {
+    for (const [colorCode, colorName] of COLOR_VARIATIONS) {
+      expect(dmcThreads.find((t) => t.colorCode === colorCode)).toEqual({
+        colorCode,
+        colorName,
+        hexColor: null,
+        colorFamily: null,
+      });
+    }
+  });
+
+  it("leaves out variegated 49, which only one stitchers' list names", () => {
+    expect(dmcThreads.find((t) => t.colorCode === "49")).toBeUndefined();
+  });
+
+  it("marks nothing but the seven older colours, the sixteen of 2013 and the twenty older variegated", () => {
+    const marked = dmcThreads.filter((t) => "discontinued" in t && t.discontinued);
+    expect(marked).toHaveLength(43);
+    const olderVariegated = new Set(OLDER_VARIEGATED.map(([code]) => code));
+    expect(marked.filter((t) => olderVariegated.has(t.colorCode))).toHaveLength(20);
+  });
+
+  it("holds 609 colours in all", () => {
+    expect(dmcThreads).toHaveLength(609);
   });
 
   it("names, in every usual swap, only colours that are in the list", () => {

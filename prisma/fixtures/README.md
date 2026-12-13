@@ -147,14 +147,14 @@ code in the same line under these rules fails the fixture schema.
 
 ## The fixtures
 
-### `dmc-threads.json` — DMC six-strand floss, 511 colours
+### `dmc-threads.json` — DMC six-strand floss, 609 colours
 
 - **Brand, type, line:** `DMC` · `THREAD` · `""` (DMC's one line: an 8 m skein, six-strand, cut
   at 24 inches — THR-008, THR-016).
 - **Source:** `[in the app, origin unknown — treat as unverified]`, for 495 of them. The codes,
   names, colour values and families were in the repository before any source was recorded
-  (maintenance ledger, 2026-10-25), all but 967. The sixteen colours of 2013 (below) have sources
-  of their own.
+  (maintenance ledger, 2026-10-25), all but 967. The sixteen colours of 2013 and the 98
+  variegated and Color Variations colours (below) have sources of their own.
 - **The two known faults, corrected** (maintenance ledger, 2026-11-02; Beth's word, 2026-12-12):
   **868 removed**: DMC says it "does not, and has never existed" (Lord Libidan, Sirithre), and it
   repeated 869's name. Migration `20261212220100_remove_dmc_868` deletes the row where no project
@@ -165,7 +165,8 @@ code in the same line under these rules fails the fixture schema.
 - **Licence basis:** unknown, for the same reason.
 - **Derivation:** none recorded for the 495. Item C-1 changed only the shape: it wrapped the rows
   in the brand, type and line, and added the seven marks below. Item C-1d added the sixteen rows of
-  2013 at the end, by hand from the sources below.
+  2013 at the end, by hand from the sources below; item C-1h added the 98 variegated and Color
+  Variations rows after them, the same way.
 - **The seven discontinued marks** (D-51):
   `[from a cited source 2026-11-02 — Lord Libidan, studio-koekoek, Sirithre, not confirmed by Beth]`.
   Codes 504, 731, 776, 781, 806, 971 and 3773 are the same on every stitchers' list, which say they
@@ -215,6 +216,66 @@ code in the same line under these rules fails the fixture schema.
     entered under "Custom (Thread)", since it matches codes within one line, so it added DMC's
     beside it; migration `20261213200000_merge_custom_3884` moves her row's project lines onto
     DMC's and deletes her row (D-103).
+- **The variegated and Color Variations colours, 98 rows** (item C-1h; D-104 ④, ⑤ and ⑦). Beth
+  stitches with both, and they behave as ordinary DMC floss (THR-019, THR-020), so they sit in
+  DMC's unnamed line after the sixteen of 2013: 18 current variegated, then 20 older variegated,
+  then 60 Color Variations. Every row has `hexColor` and `colorFamily` of `null`, since no source
+  gives a colour value (D-42 ③), so they show an empty swatch and file under "Unclassified".
+  **Nothing tells the two kinds apart but the number** and, for the variegated, the name: a
+  search shows "DMC 4010 Winter Sky" like any other DMC colour. That follows from THR-020; a line
+  of their own would be a new item.
+  - **Provenance:** `[from a cited source 2026-12-13 — DMC (Internet Archive copies and live pack pages), Sirithre, studio-koekoek, Lord Libidan, not confirmed by Beth]`.
+    All retrieved 2026-12-13.
+  - **DMC's own lists**, no longer on dmc.com, read from the Internet Archive: the 18 variegated
+    colours in "DMC Variegated Embroidery Floss Art. 117"
+    (`https://web.archive.org/web/20211102203059/https://www.dmc.com/media/color_charts/DMC_Variegated_Floss_Breakdowns.pdf`)
+    and under "Variegated" in the numerical list "Issued January 2021"
+    (`https://web.archive.org/web/20210920145644/https://www.dmc.com/media/color_charts/DMC_Embroidery_Floss_Numerical_List_2021.pdf`);
+    the 60 Color Variations in "DMC Color Variations® Embroidery Floss Art. 417F"
+    (`https://web.archive.org/web/20211102202414/https://www.dmc.com/media/color_charts/DMC_Color_Variations_Floss_Breakdowns.pdf`).
+    DMC's live 60-skein pack page (`https://www.dmc.com/US/en/products/60-skein-color-variations-pack`)
+    prints the same numbers without names, 4235 twice and 4245 not at all.
+  - **Names, two rules** (D-104, the planning session's). **The variegated names are the
+    breakdown list's**, "Variegated" first, because it names all eighteen the same way; the
+    numerical list calls 93 "Variegated Med Blue", the breakdown list "Variegated Cornflower
+    Blue". **A Color Variations name is the 2021 list's unless a live DMC page prints another.**
+    Five do: the 2021 list's 4066 "Fresh Cut Grass", 4211 "Amour", 4237 "Northern Lights" (4215's
+    name again), 4250 "Amethyst Ripple" and 4255 "Royal Plum" are here **Amazon Moss**,
+    **Azalea**, **Laguna Blue**, **Berry Parfait** and **Orchid**, as DMC's Amazon and Blue
+    Lagoon packs print them
+    (`https://www.dmc.com/US/en/products/dmc-color-variationsa-thread-amazon-pack`,
+    `https://www.dmc.com/US/en/products/dmc-color-variationsa-thread-blue-lagoon-pack`) and
+    Sirithre agrees. 4245 stays "Twilight", the 2021 list's, though Sirithre calls it "Mystical
+    Midnight": no live DMC page names it. **Three repeat an ordinary colour's name**, each as
+    DMC's own 2021 lists print both: 4135 and 3830 Terra Cotta, 4140 and 7 Driftwood, 4150 and
+    3064 Desert Sand. A search by name finds both, told apart by the code.
+  - **The 20 older variegated colours**, `"discontinued": true` and no note: each is on at least
+    two of the three stitchers' lists and not on DMC's, and every list says there is no
+    replacement. The lists are Sirithre
+    (`https://sirithre.com/discontinued-dmc-hard-to-find-threads-and-their-replacements/`, dated
+    2022-10-11 and since updated), Studio Koekoek
+    (`https://studio-koekoek.com/discontinued-dmc-mouline-embroidery-floss/`, 2021-12-07) and Lord
+    Libidan (`https://lordlibidan.com/full-list-of-discontinued-dmc-threads/`, "Last checked
+    September 2025"). The names are Sirithre's, the only list that names them, with "Variegated"
+    put first to match DMC's eighteen. **127** is Sirithre's "(Limited Edition) Dark Blue" without
+    the bracket; Lord Libidan calls it "Variegated – Just Cross Stitch". Studio Koekoek omits 62
+    and 127, so each rests on the other two.
+  - **Left out: 49**, on Lord Libidan's list only.
+  - **What stays unmarked though a list says otherwise.** Lord Libidan dates every variegated
+    colour's end to 1996 (127's to 2013), yet DMC's 2021 lists name eighteen of them, so those
+    eighteen are unmarked. All three stitchers' lists call 24 of the 60 Color Variations
+    discontinued (between 2013 and 2015); DMC's 2021 list names all 60, and **Beth ruled them
+    unmarked** (D-104 ⑤): she ticks Discontinued herself on any she cannot buy.
+  - **DMC's terms** (`https://www.dmc.com/US/en/terms-and-conditions`, §1): "DMC Color Cards and
+    other proprietary content are also protected by copyright. Reproduction without prior written
+    consent of DMC is strictly prohibited, in particular in case of conversion cards." Its 2021
+    numerical list adds: "DMC refers to its colors by number only. Names given to our colors are by
+    the individual designer of a publication or chart." **Beth ruled the basis enough** (D-104 ⑦),
+    told that the repository is public and that the 511 ordinary colours stand in the same place.
+  - **On an existing database** the loader adds the 98 that are missing. A colour Beth typed under
+    DMC herself is matched and keeps her name and her own Discontinued setting, so an older
+    variegated colour she typed herself is not marked; one she typed under "Custom (Thread)" would get
+    DMC's beside it (D-103).
 
 ### `kreinik-threads.json` — Kreinik's three lines and the discontinued colours, 567 rows
 
