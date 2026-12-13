@@ -206,7 +206,9 @@ code in the same line under these rules fails the fixture schema.
     (`https://ancoracrafts.com/review-new-dmc-floss-colors-10-2013/`), with two exceptions. **3887
     is Beth's "Very Dark Lavender"**, not the review's "Ultra Very Dark Lavender", so a fresh
     database matches production. **3890 Light Bright Turquoise and 3891 Dark Bright Turquoise**
-    are Lord Libidan's, because the review leaves "the two turquoises" unnamed.
+    are Lord Libidan's, because the review leaves "the two turquoises" unnamed. **Those three repeat
+    their own swap's name**: 208 is also Very Dark Lavender, 3846 Light Bright Turquoise and 3844
+    Dark Bright Turquoise. A search by name finds both, told apart by the code and the mark.
   - **On an existing database** the loader adds the fifteen that are missing. It matches Beth's
     own 3887 and marks it as from the list, which locks its code and brand (C-1f), and leaves its
     name, swatch, discontinued mark and note as they are.

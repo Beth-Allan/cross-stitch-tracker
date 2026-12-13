@@ -5,8 +5,8 @@ import { catalogueFixtureSchema } from "../../../prisma/catalogues/fixture-schem
 const dmcThreads = dmcFixture.lines.flatMap((line) => line.threads);
 
 /**
- * The colours DMC sold in 2013 as 3880–3895, copied from C-1d's brief: names from the 2013
- * review, except Beth's own 3887 and Lord Libidan's two turquoises; swaps newer list first (D-51 ⑤).
+ * The colours DMC sold in 2013 as 3880–3895, as Beth approved them: names from the 2013 review,
+ * except her own 3887 and Lord Libidan's two turquoises; swaps give the newer list's pick first.
  */
 const SIXTEEN_OF_2013: [code: string, name: string, note: string][] = [
   ["3880", "Medium Very Dark Shell Pink", "Usual swap: 3722 or 223"],
