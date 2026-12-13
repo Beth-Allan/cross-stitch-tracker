@@ -71,7 +71,7 @@ const PACK_ONLY: [code: string, name: string][] = [
 
 /**
  * The older blends, named as DMC's archived Blended Favorites and Classical Blends pack pages
- * print them; each note is Sirithre's suggestion as her page prints it (D-104 ⑥).
+ * print them; each note is Sirithre's suggestion as her page prints it.
  */
 const OLDER_BLENDS: [code: string, name: string, note: string][] = [
   ["E131", "Holiday Sparkle", "Sirithre suggests Kreinik 3250 Aventurine"],
@@ -112,7 +112,7 @@ const OLDER_BLENDS: [code: string, name: string, note: string][] = [
   ],
 ];
 
-/** The old metallic numbers all three stitchers' lists give, names Lord Libidan's (D-104 ③). */
+/** The old metallic numbers all three stitchers' lists give, names Lord Libidan's. */
 const OLD_NUMBERS: [code: string, name: string, now: string][] = [
   ["5269", "Green Emerald", "E699"],
   ["5270", "Dark Red Ruby", "E815"],
