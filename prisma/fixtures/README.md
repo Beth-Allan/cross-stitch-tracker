@@ -179,3 +179,78 @@ code in the same line under these rules fails the fixture schema.
   own words — D-51 ⑤), were written by migration `20261204032216_catalogue_loader`, because the
   loader only inserts. The fixture carries them for a fresh database, where that migration runs
   before the seed and finds nothing to mark.
+
+### `kreinik-threads.json` — Kreinik's three lines and the discontinued colours, 567 rows
+
+- **Brand, type, lines:** `Kreinik` · `THREAD` · `"Blending Filament"` (111), `"Very Fine #4 Braid"`
+  (204), `"Fine #8 Braid"` (220), and `"Size not listed"` (32). The three names are Beth's, verbatim
+  (THR-012); the fourth line is C-1's (D-51 ②). One code may sit in several lines, the same colour
+  in each (THR-014), and a finish letter is part of the code (THR-015).
+- **Source:** `[from a cited source 2026-12-12 — Kreinik's own chart, not confirmed by Beth]`.
+  `https://www.kreinik.com/PDF/Metallic_Color_Reference_Chart.pdf`, "updated January 2024",
+  retrieved 2026-12-12 (sha256 `d3be321a…cd413`). Two archived copies of the same file, from the
+  Internet Archive (an `id_` address serves the original bytes), both retrieved 2026-12-12:
+  `https://web.archive.org/web/20221010095836id_/https://www.kreinik.com/PDF/Metallic_Color_Reference_Chart.pdf`
+  (captured 2022-10-10, sha256 `b94f28f8…ee53`) and
+  `https://web.archive.org/web/20210203192100id_/https://www.kreinik.com/PDF/Metallic_Color_Reference_Chart.pdf`
+  (captured 2021-02-03, sha256 `49c5da03…391a`). The full hashes are in the script, which refuses
+  any other file.
+- **Licence basis:** the maker's own colour chart, published for its customers. Only codes, names
+  and which sizes a colour comes in are taken; no picture, and no colour value (the chart has
+  photographs only, D-42 ③), so every row has an empty swatch and files under "Unclassified".
+- **Derivation:** `scripts/build-kreinik-fixture.py`, run with a Python that has `pdfplumber`
+  (this file was built with pdfplumber 0.11.8 in a virtual environment; `-I` skips a `--user`
+  install): `<venv>/bin/python -I scripts/build-kreinik-fixture.py TODAY.pdf ARCHIVE_2022.pdf ARCHIVE_2021.pdf`, then
+  `npx prettier --write prisma/fixtures/kreinik-threads.json`. It reads text and word positions,
+  never pixels, and stops on anything it cannot account for. Its rules:
+  - **Which colours go in a line.** Page 2's matrices star each size a colour comes in. A colour
+    goes into Blending Filament, Very Fine #4 Braid or Fine #8 Braid when its row stars the BF, #4
+    or #8 column, read from the main matrices (Basic, HL, V, F and L colours) and the Japan matrix,
+    which has braid columns but no BF (so 001J, 002J and 321J go into #4 and #8). A star belongs
+    to the column whose heading it sits under; a star under no heading, two in one column or one
+    belonging to no row stops the script. Cords, Micro Ice Chenille, Petite Facets and ribbons stay
+    out, with no line to hold them, so no code ends in `C`.
+  - **Names** come from page 1, each read from the words set under its number, from today's copy
+    or, for a colour it no longer prints, the 2022 copy's. The tabled discontinued colours are on
+    neither page 1 except 026L, 027L and 029L (2022, the same spelling as the table), so the rest
+    take the table's name, as printed there. A name the chart
+    wraps is rejoined: a line-end hyphen joins two halves of one word ("Mid-night" is Midnight),
+    unless a capital follows it ("Lemon-Lime" keeps its hyphen). Two names are settled by hand,
+    checked against the rendered page: 9295 is printed run together as "BlueHydrangea" and loads
+    as **Blue Hydrangea**, and 033L, which page 1 prints both as a Holographic colour ("Royal
+    Blast") and as a Facets yarn ("Royal"), takes the Holographic name, since the braids are
+    Holographic thread. Every other name is as printed, including its spelling ("Lavendar-tric" and
+    "Cat’s Eye" on page 1, "ChaChaVerde" in the table).
+  - **The 36 discontinued colours** (D-51). Page 2's "Discontinued colors & suggested
+    substitutions" table, read by word position in its two columns, holds 52 entries; leaving out
+    the 13 cords, 2 Micro Ice Chenille and 2 Petite Facets keeps 35, and page 1's grey **9132 Lemon
+    Grass**, which the table does not list, makes 36. None is starred on today's chart. A colour
+    starred on an archived copy goes into the lines its newest starring copy gives: **026L Punchy
+    Purple, 027L Orangeruptis and 029L Dyelectric Blue** into all three (both copies star them), and
+    **9132** into Blending Filament and Fine #8 Braid (the 2021 copy; the 2022 copy prints its row
+    as "discontinued", and D-51 lets the stars win). The other **32** go once each into "Size not
+    listed": 031L Berry Red, 034 Confetti, 041 Confetti Pink, 042 Confetti Fuchsia, 043 Confetti
+    Green, 056F Blueberry, 057F Grape, 070 Mardi Gras, 195 Sunburst, 235 Red Ember, 271 Plum, 393
+    Silver Night, 664 Magenta Blue, 2094HL Heather Hi Lustre, 3240 Opal, 3508 Rhumba Green, 3509
+    ChaChaVerde, 3540 Bolero Black, 4001 Green Tea, 4002 Spiced Chai, 4003 Ginseng Gold, 4004 Earl
+    Grey, 4005 Sugar Cube, 4006 Rosehip, 4639 Light Aqua, 5002 Pixiedust, 5004 Love Potion, 5007
+    Brocade, 5008 Leprechaun, 5525 Lemon, 5530 Rosemary Green and 9300 Orchid. All 36 carry
+    `discontinued: true`.
+  - **Each discontinued colour's note** follows one rule from the table: `= <code name>` becomes
+    "Kreinik suggests <code name>", `= NM` becomes "Kreinik: no close match", and `= NM (…)` becomes
+    "Kreinik: no close match (…)", all as printed. 9132 has no table entry, so it has no note.
+  - **033L Royal Blast and 042L Optic Opal**, starred under BF, #4 and #8 on both archived copies,
+    are on no size of today's chart and not in the table. They go into the three lines, marked,
+    with the note "No longer on Kreinik's chart (gone since 2022); Kreinik names no substitute"
+    (D-51, the C-1b session's call). The script lists every BF, #4 or #8 colour on the 2022 copy
+    that today's chart neither stars nor tables, and stops if it finds any other.
+  - **051F–055F**, the glow-in-the-dark colours, stay in the lines the matrix stars for them,
+    marked, with the note "Temporarily discontinued (Kreinik, May 2026). Kreinik hopes to bring it
+    back.", from the notice on `https://www.kreinik.com/store/shop-needlework/metallic-threads/color-card/`
+    (2026-05-29): "temporarily discontinued … in all sizes", and "hope to bring them back in the
+    future".
+- **Read by eye** on the rendered pages (C-1b): 001 in all nine sizes, 556 and 5765 in #4, #8, #12
+  and #16, 002HL, 001L, 001J, and the five archived rows and 9132's on both copies, which agree.
+- **On a deployed database** the loader adds these rows. A colour Beth entered herself under one of
+  the lines with the same code, case and spaces aside, is matched and marked rather than doubled
+  (D-85).

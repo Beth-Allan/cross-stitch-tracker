@@ -251,6 +251,17 @@ describe("SupplyCatalog", () => {
       expect(screen.queryByText("321")).not.toBeInTheDocument();
     });
 
+    it("reads Unclassified in the table's colour family column, as the filter names it", async () => {
+      const user = userEvent.setup();
+      renderWithColourless();
+
+      await user.click(screen.getByRole("button", { name: "Table view" }));
+
+      const row = screen.getAllByRole("row").find((r) => within(r).queryByText("Gold"));
+      expect(row).toBeDefined();
+      expect(within(row!).getByText("Unclassified")).toBeInTheDocument();
+    });
+
     it("is left out by a named colour family", async () => {
       const user = userEvent.setup();
       renderWithColourless();

@@ -5,6 +5,7 @@ import {
   createMockBead,
   createMockSpecialtyItem,
   createMockSupplyBrand,
+  createMockThreadLine,
   createMockProjectThread,
   createMockProjectBead,
   createMockProjectSpecialty,
@@ -381,6 +382,33 @@ describe("supply-actions", () => {
       expect(result[0].colorCode).toBe("334");
       expect(result[1].colorCode).toBe("500");
       expect(result[2].colorCode).toBe("3761");
+    });
+
+    it("orders one code in several lines by brand, then line name, whatever order the database gives", async () => {
+      const kreinik = createMockSupplyBrand({ id: "brand-k", name: "Kreinik" });
+      const dmc = createMockSupplyBrand({ id: "brand-d", name: "DMC" });
+      const row = (id: string, brand: typeof kreinik, lineName: string) => ({
+        ...createMockThread({ id, brandId: brand.id, colorCode: "002" }),
+        brand,
+        line: createMockThreadLine({ id: `line-${id}`, brandId: brand.id, name: lineName }),
+      });
+      const shuffled = [
+        row("t4", kreinik, "Very Fine #4 Braid"),
+        row("t2", kreinik, "Blending Filament"),
+        row("t1", dmc, ""),
+        row("t3", kreinik, "Fine #8 Braid"),
+      ];
+      mockPrisma.thread.findMany.mockResolvedValueOnce(shuffled);
+      const { getThreads } = await import("./supply-actions");
+
+      const result = await getThreads();
+
+      expect(result.map((t) => [t.brand.name, t.line.name])).toEqual([
+        ["DMC", ""],
+        ["Kreinik", "Blending Filament"],
+        ["Kreinik", "Fine #8 Braid"],
+        ["Kreinik", "Very Fine #4 Braid"],
+      ]);
     });
 
     it("filters by brandId when provided", async () => {

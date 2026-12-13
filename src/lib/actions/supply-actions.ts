@@ -298,7 +298,15 @@ export async function getThreads(brandId?: string, colorFamily?: string, search?
     where,
     include: { brand: true, line: true },
   });
-  return threads.sort((a, b) => naturalSortByCode(a.colorCode, b.colorCode));
+  // One Kreinik code sits in up to three lines; without a tie-break the database's order shows,
+  // and it can change from one load to the next.
+  return threads.sort(
+    (a, b) =>
+      naturalSortByCode(a.colorCode, b.colorCode) ||
+      naturalSortByCode(a.brand.name, b.brand.name) ||
+      naturalSortByCode(a.line.name, b.line.name) ||
+      (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
+  );
 }
 
 export async function createBead(formData: BeadInput) {
