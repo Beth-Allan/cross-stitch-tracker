@@ -51,7 +51,7 @@ const DMC_VARIEGATED: [code: string, name: string][] = [
 
 /**
  * Variegated colours on at least two of the three stitchers' lists and not on DMC's: Sirithre's
- * names with "Variegated" first, 127 without her "(Limited Edition)" (D-104).
+ * names with "Variegated" first, 127 without her "(Limited Edition)".
  */
 const OLDER_VARIEGATED: [code: string, name: string][] = [
   ["57", "Variegated Red"],
@@ -78,7 +78,7 @@ const OLDER_VARIEGATED: [code: string, name: string][] = [
 
 /**
  * DMC's Color Variations list, Art. 417F (2021), except the five names DMC's live pack pages
- * print instead: 4066, 4211, 4237, 4250 and 4255 (D-104).
+ * print instead: 4066, 4211, 4237, 4250 and 4255.
  */
 const COLOR_VARIATIONS: [code: string, name: string][] = [
   ["4000", "Espresso"],
