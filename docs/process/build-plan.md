@@ -3387,7 +3387,7 @@ review is A-2a, the measurements are A-2b, and one `/cleanup` triages both.
   nearest ids · its tests use fixture text and `check:scope` stays green · the PR reports the
   before figure and the after figure · gate green; merges on green.
 
-### W-15 Claude reads Vercel's logs — **gated (`.claude/settings.json`); `/review W-15` follows; no screen changes; one sign-in from Beth (D-106)**
+### W-15 Claude reads Vercel's logs — **gated if it touches `.claude/settings.json` (the deny list, trap ①); `/review W-15` follows either way; no screen changes; one sign-in from Beth (D-106)**
 
 - **Objective (D-106, Beth, 2026-12-13: "Connect Claude to Vercel directly"):** a session reads a
   deployment's build log, and the live site's runtime errors, itself, through Vercel's official
@@ -3403,8 +3403,8 @@ review is A-2a, the measurements are A-2b, and one `/cleanup` triages both.
 - **Traps:** ① **Opens with one question to Beth, two parts** (both her calls, put as options with a
   recommendation): **(a)** block the connector's changing tools (deploy, cancel, project and
   protection settings, domains, adding or editing variables, pausing) and its decrypted-value
-  readers (`get_project_env`, `get_shared_env_var`, `filter_project_envs` with `decrypt`) through
-  `permissions.deny` in `.claude/settings.json`, so reading logs is all a session can do
+  readers (`get_project_env`, `get_shared_env_var`, and the whole of `filter_project_envs`, since a
+  deny rule names a tool and cannot block its `decrypt` switch alone) through `permissions.deny` in `.claude/settings.json`, so reading logs is all a session can do
   (recommended: it takes nothing she asked for, and is what keeps D-37's line in practice), or leave
   everything on, which D-106 accepts; **(b)** whether `.mcp.json` joins
   `review-gated-paths.txt`, since it decides which outside service every session reaches (a
@@ -3417,17 +3417,19 @@ review is A-2a, the measurements are A-2b, and one `/cleanup` triages both.
   URL only, and the sign-in token stays on Beth's machine. Confirm both before committing it.
   ④ **The sign-in is Beth's, in her browser:** Vercel asks which teams to grant. Ask her for a
   screenshot of that page before she clicks (a dashboard step, protocol §8), and grant only the team
-  that holds this project. ⑤ **Editing `settings.json` needs a session outside auto mode**, and Beth
-  approves it in the session. `test-guards.sh` must still pass after the edit. ⑥ **Nothing secret
+  that holds this project. ⑤ **Editing `settings.json`:** follow notes.md, "Editing `.claude/settings.json` —
+  one ask to Beth, not a workaround". `test-guards.sh` must still pass after the edit. ⑥ **Nothing secret
   goes on the record.** A log read lands in the conversation, and the PR and journal are public:
-  quote only the lines needed (the `[migrate]` and `[catalogue]` lines), never a variable's value.
+  quote only the lines needed (the `[migrate]` and `[catalogue]` lines) with the database host cut to
+  its first two words, as `docs/INTEGRATIONS.md` does, and never a variable's value.
   ⑦ **D-16's other halves stand:** Cloudflare keys stay with Beth, and no session asks for
   production's database key (D-37).
 - **Gate changes:** none to the gate's steps. The protected list gains `.mcp.json` only if Beth says
-  so at trap ①(b).
+  so at trap ①(b). Review-gated paths touched: `.claude/settings.json` if she chooses the deny
+  list, `review-gated-paths.txt` if she says yes at ①(b).
 - **Done-when:** the connector is wired, Beth has signed in, and the brief's session lists the
   tools its connection offers in the PR · the session reads the build log of the latest production
-  deployment and quotes its `[migrate]` line in the PR · the `PRODUCTION_ENDPOINT` ledger row is
+  deployment and quotes its `[migrate]` line in the PR, the host cut to its first two words · the `PRODUCTION_ENDPOINT` ledger row is
   checked against that line and closed or updated · if Beth chose the deny list, it is in
   `settings.json`, and a call to one blocked tool is shown refused in the PR · notes.md's "R-2 at
   merge" check and `docs/INTEGRATIONS.md` say how the log is read now, citing D-106, and every
