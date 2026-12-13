@@ -1,0 +1,471 @@
+{
+  "brand": "DMC",
+  "supplyType": "THREAD",
+  "lines": [
+    {
+      "line": "Light Effects",
+      "threads": [
+        {
+          "colorCode": "E168",
+          "colorName": "Silver",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "E301",
+          "colorName": "Copper",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "E317",
+          "colorName": "Titanium",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "E677",
+          "colorName": "White Gold",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "E3821",
+          "colorName": "Light Gold",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "E3852",
+          "colorName": "Dark Gold",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "E130",
+          "colorName": "Gemstones",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "E135",
+          "colorName": "Golden Dawn",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "E155",
+          "colorName": "Amethyst",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "E316",
+          "colorName": "Pink Amethyst",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "E321",
+          "colorName": "Red Ruby",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "E334",
+          "colorName": "Blue Topaz",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "E699",
+          "colorName": "Green Emerald",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "E703",
+          "colorName": "Light Green Emerald",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "E718",
+          "colorName": "Pink Garnet",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "E815",
+          "colorName": "Dark Red Ruby",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "E825",
+          "colorName": "Blue Sapphire",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "E3837",
+          "colorName": "Purple Ruby",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "E3843",
+          "colorName": "Light Blue Sapphire",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "E3849",
+          "colorName": "Aquamarine Blue",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "E310",
+          "colorName": "Ebony",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "E415",
+          "colorName": "Pewter",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "E436",
+          "colorName": "Golden Oak",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "E898",
+          "colorName": "Dark Oak",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "E3685",
+          "colorName": "Rosewood",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "E211",
+          "colorName": "Lilac",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "E746",
+          "colorName": "Cream",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "E747",
+          "colorName": "Baby Blue",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "E818",
+          "colorName": "Soft Pink",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "E966",
+          "colorName": "Lime",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "E967",
+          "colorName": "Soft Peach",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "E3747",
+          "colorName": "Sky Blue",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "E5200",
+          "colorName": "White",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "E980",
+          "colorName": "Neon Yellow",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "E990",
+          "colorName": "Neon Green",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "E940",
+          "colorName": "Glow-in-the-Dark",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "E985",
+          "colorName": "Lemon Zest",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "E987",
+          "colorName": "Key Lime Splash",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "E995",
+          "colorName": "Melon Blast",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "E1024",
+          "colorName": "Tangerine Zing",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "E1026",
+          "colorName": "Blueberry Blast",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "E1055",
+          "colorName": "Raspberry Rush",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "E1010",
+          "colorName": "Tropical Pink",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "E1020",
+          "colorName": "Bright Orange",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "E1040",
+          "colorName": "Electric Blue",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "E1050",
+          "colorName": "Luminous Lavender",
+          "hexColor": null,
+          "colorFamily": null
+        },
+        {
+          "colorCode": "E131",
+          "colorName": "Holiday Sparkle",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true,
+          "substituteNote": "Sirithre suggests Kreinik 3250 Aventurine"
+        },
+        {
+          "colorCode": "E133",
+          "colorName": "Midnight Madness",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true,
+          "substituteNote": "Sirithre: no good match"
+        },
+        {
+          "colorCode": "E136",
+          "colorName": "Emerald Isle",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true,
+          "substituteNote": "Sirithre suggests Kreinik 5982 Forest Green"
+        },
+        {
+          "colorCode": "E138",
+          "colorName": "Caribbean Ripples",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true,
+          "substituteNote": "Sirithre suggests Kreinik 044 (lighter) or Kreinik 3506 Blue Samba (but no variegation)"
+        },
+        {
+          "colorCode": "E140",
+          "colorName": "Carnivale Fun",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true,
+          "substituteNote": "Sirithre suggests Kreinik 033L Royal Blast (but no variegation)"
+        },
+        {
+          "colorCode": "E141",
+          "colorName": "All That Jazz",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true,
+          "substituteNote": "Sirithre suggests Kreinik 024L Fiery Fuchsia (but no variegation)"
+        },
+        {
+          "colorCode": "E144",
+          "colorName": "Majestic Metals",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true,
+          "substituteNote": "Sirithre suggests Kreinik 002L Chromo Gold or Kreinik 3250 Adventurine"
+        },
+        {
+          "colorCode": "E146",
+          "colorName": "Tropical Delight",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true,
+          "substituteNote": "Sirithre suggests Kreinik 002L Chromo Gold or Kreinik 3250 Adventurine"
+        },
+        {
+          "colorCode": "E148",
+          "colorName": "Purple Essence",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true,
+          "substituteNote": "Sirithre suggests Kreinik 1223 Passion Plum (no variegated flecks though)"
+        },
+        {
+          "colorCode": "E150",
+          "colorName": "Deep Water Blue",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true,
+          "substituteNote": "Sirithre suggests Kreinik 044 (which is more teal) or Kreinik 3506 (but no no variegation)"
+        },
+        {
+          "colorCode": "E152",
+          "colorName": "Pink Shimmer",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true,
+          "substituteNote": "Sirithre suggests Kreinik 007L Power Pink"
+        },
+        {
+          "colorCode": "E154",
+          "colorName": "Opalescent Rays",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true,
+          "substituteNote": "Sirithre suggests Kreinik 9294 Periwinkle (but no gold, and much lighter)"
+        },
+        {
+          "colorCode": "5269",
+          "colorName": "Green Emerald",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true,
+          "substituteNote": "Now sold as E699"
+        },
+        {
+          "colorCode": "5270",
+          "colorName": "Dark Red Ruby",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true,
+          "substituteNote": "Now sold as E815"
+        },
+        {
+          "colorCode": "5272",
+          "colorName": "Bright White",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true,
+          "substituteNote": "Now sold as E5200"
+        },
+        {
+          "colorCode": "5279",
+          "colorName": "Copper",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true,
+          "substituteNote": "Now sold as E301"
+        },
+        {
+          "colorCode": "5282",
+          "colorName": "Light Gold",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true,
+          "substituteNote": "Now sold as E3821"
+        },
+        {
+          "colorCode": "5283",
+          "colorName": "Silver",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true,
+          "substituteNote": "Now sold as E168"
+        },
+        {
+          "colorCode": "5284",
+          "colorName": "Dark Gold",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true,
+          "substituteNote": "Now sold as E3852"
+        },
+        {
+          "colorCode": "5287",
+          "colorName": "Titanium",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true,
+          "substituteNote": "Now sold as E317"
+        },
+        {
+          "colorCode": "5288",
+          "colorName": "Pink Amethyst",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true,
+          "substituteNote": "Now sold as E316"
+        },
+        {
+          "colorCode": "5289",
+          "colorName": "Purple Ruby",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true,
+          "substituteNote": "Now sold as E3837"
+        },
+        {
+          "colorCode": "5290",
+          "colorName": "Light Blue Sapphire",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true,
+          "substituteNote": "Now sold as E3843"
+        }
+      ]
+    }
+  ]
+}

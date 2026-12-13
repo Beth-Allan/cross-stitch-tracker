@@ -278,6 +278,92 @@ code in the same line under these rules fails the fixture schema.
     variegated colour she typed herself is not marked; one she typed under "Custom (Thread)" would get
     DMC's beside it (D-103).
 
+### `dmc-light-effects-threads.json` — DMC Light Effects, 69 colours
+
+- **Brand, type, line:** `DMC` · `THREAD` · `"Light Effects"` (an 8 m six-strand skein cut at 15
+  inches — THR-021; the line is made by migration `20261213230000_dmc_light_effects_line` and the
+  seed, item C-1i). Every row has `hexColor` and `colorFamily` of `null`, since no source gives a
+  colour value (D-42 ③), so they show an empty swatch and file under "Unclassified".
+- **A file of its own, not a second line in `dmc-threads.json`** (item C-1j). The loader skips a
+  whole file when one of its lines is missing, and then unmarks every line no file covered, so a
+  shared file would put DMC's 609 marks at the mercy of this one line. Two files for one brand are
+  allowed: the loader claims one file per _line_, not per brand, and a test in
+  `src/__tests__/catalogues/load-catalogues.test.ts` pins that the two load side by side and
+  neither unmarks the other's rows. Because a one-line file is logged by its brand alone, a deploy
+  prints two lines that differ only in their numbers: `[catalogue] DMC: <n> added, …` for this file
+  first (it sorts first), then the same for `dmc-threads.json`.
+- **Provenance:** `[from a cited source 2026-12-13 — DMC (Internet Archive copies and live pack pages), Sirithre, studio-koekoek, Lord Libidan, not confirmed by Beth]`.
+  All retrieved 2026-12-13.
+- **36 colours, unmarked: DMC's own list**, "Color Descriptions — DMC® Light Effects Floss Colors
+  — Numerical listing of available colors" (2016), no longer on DMC's site, read from the Internet
+  Archive
+  (`https://web.archive.org/web/20161219103918/http://www.dmc-usa.com/~/media/Media/Conversion%20Charts/Light%20Effects%20Color%20Descriptions.ashx`).
+  Names as it prints them, in its order (Precious Metals, Jewels, Antiques, Pearlescent,
+  Fluorescent, Glow-in-the-Dark). **E940 is "Glow-in-the-Dark"**, the name the list prints beside it
+  under its "Glow-in-the-Dark" heading. DMC's live 36-skein pack
+  (`https://www.dmc.com/US/en/products/36-skein-light-effects-pack-2`) prints the same 36 codes,
+  without names.
+- **10 colours sold in packs, unmarked.** Six from DMC's live Tropical Glow pack, names as it
+  prints them (`https://www.dmc.com/US/en/products/dmc-light-effects-tropical-glow-thread-pack`):
+  E985 Lemon Zest, E987 Key Lime Splash, E995 Melon Blast, E1024 Tangerine Zing, E1026 Blueberry
+  Blast, E1055 Raspberry Rush. Four from DMC's Fluorescent Collection pack, Art. LTE317WPK3, which
+  marks them "Color available exclusively in this pack"
+  (`https://web.archive.org/web/20140203072529/http://www.dmc-usa.com/Products/Needlework-Threads/Thread-Packs/Light-Effects-Fluorescent-Collection-Floss-Pack.aspx`;
+  the 2016 capture is only a redirect): E1010 Tropical Pink, E1020 Bright Orange, E1040 Electric
+  Blue, E1050 Luminous Lavender. **DMC's page prints "Bright Orange (1020)" and "Luminous Lavender
+  (1050)" without the E**; the fixture writes E1020 and E1050, on DMC's own rule that the old
+  numbers simply gained "an 'E' prefix in front of the color number" and as Sirithre writes them.
+  **Lord Libidan's Light Effects page calls all ten discontinued**
+  (`https://lordlibidan.com/what-happened-to-dmc-light-effect-threads/`, last modified
+  2025-04-18); no other list does, and DMC still sells six. **Beth ruled them unmarked** (D-105):
+  she ticks Discontinued herself on any she cannot buy.
+- **12 older blends, `"discontinued": true`.** On neither DMC list; Lord Libidan dates them 2013.
+  The names are DMC's own, as its archived pack pages print them: Blended Favorites, Art.
+  LTE317WPK8
+  (`https://web.archive.org/web/20140204030853/http://www.dmc-usa.com/Products/Needlework-Threads/Thread-Packs/Light-Effects-Blended-Favorites-Floss-Pack.aspx`),
+  and Classical Blends, Art. LTE317WPK7
+  (`https://web.archive.org/web/20140204231924/http://www.dmc-usa.com/Products/Needlework-Threads/Thread-Packs/Light-Effects-Classical-Blends-Floss-Pack.aspx`).
+  **Six names were disputed** (C-1j trap ①): Lord Libidan gives E131 Carnivale Fun, E138
+  Opalescent Rays, E140 Tropical Delight, E141 Holiday Sparkle, E146 Caribbean Ripples and E154
+  All That Jazz. DMC's pages print E131 Holiday Sparkle, E138 Caribbean Ripples, E140 Carnivale
+  Fun, E141 All That Jazz, E146 Tropical Delight and E154 Opalescent Rays, as Sirithre does, so the
+  fixture uses DMC's. Studio Koekoek lists none of the twelve.
+  - **The note is Sirithre's suggestion as her page prints it**
+    (`https://sirithre.com/discontinued-dmc-hard-to-find-threads-and-their-replacements/`, dated
+    2022-10-11, edited since), by one rule (D-104 ⑥): "Sirithre suggests <what the page prints>",
+    or "Sirithre: no good match" for E133, where the page reads "No good match. There's Kreinik
+    042L, but it's _also_ been discontinued, and is lighter." Brackets are kept whole and spelling
+    as printed: E131 says "Aventurine", E144 and E146 "Adventurine", and E150 "(but no no
+    variegation)". Only runs of spaces were made one.
+  - **Every Kreinik colour a note names is a row of `kreinik-threads.json`** (3250, 5982, 044,
+    3506, 033L, 024L, 002L, 1223, 007L, 9294), which its test checks. **E140's, 033L Royal Blast,
+    has itself left Kreinik's chart** and is marked there (item C-1b); the note still shows as
+    printed.
+- **11 old numbers, `"discontinued": true`, note "Now sold as <E-number>"** (D-104 ③). DMC sold
+  these metallics as 52xx before the E numbering, and Sirithre ("They were simply renumbered when
+  DMC moved to adding the E at the beginning"), Studio Koekoek
+  (`https://studio-koekoek.com/discontinued-dmc-mouline-embroidery-floss/`, 2021-12-07) and Lord
+  Libidan (`https://lordlibidan.com/full-list-of-discontinued-dmc-threads/`, "Last checked
+  September 2025") all give the same eleven: 5269 → E699, 5270 → E815, 5272 → E5200, 5279 → E301,
+  5282 → E3821, 5283 → E168, 5284 → E3852, 5287 → E317, 5288 → E316, 5289 → E3837, 5290 → E3843.
+  The names are Lord Libidan's, the only list that names them, without his "Variegated –". Every
+  E-number a note names is an unmarked row of this file, which its test checks.
+- **Left out** (a number only one list names stays out — D-104): **5291 → E3825**, Sirithre's only,
+  and E3825 is on no DMC list; **E170, E305, E3868 and E3870**, Lord Libidan's only. **Lord
+  Libidan's discontinued mark on E3821** ("Straw Gold") is not used, since DMC's list and today's
+  36-skein pack both carry it.
+- **DMC says nothing about which colours are discontinued**, in this line or any other: every mark
+  here rests on the stitchers' lists and DMC's own lists leaving the colour out.
+- **DMC's terms** (`https://www.dmc.com/US/en/terms-and-conditions`, §1): "DMC Color Cards and
+  other proprietary content are also protected by copyright. Reproduction without prior written
+  consent of DMC is strictly prohibited, in particular in case of conversion cards." **Beth ruled
+  the basis enough** (D-104 ⑦), told that the repository is public and that DMC's ordinary colours
+  stand in the same place.
+- **On an existing database** the loader adds the 69 to the Light Effects line. Beth had typed no
+  E-number or 52xx colour under any brand when C-1i read the `preview` copy (PR #240), so nothing
+  is matched or doubled. One she types by hand under "Custom (Thread)" later would get DMC's beside
+  it (D-103); hand-typing a DMC colour in the full form is paused until F-16b (D-104 ②).
+
 ### `kreinik-threads.json` — Kreinik's three lines and the discontinued colours, 567 rows
 
 - **Brand, type, lines:** `Kreinik` · `THREAD` · `"Blending Filament"` (111), `"Very Fine #4 Braid"`

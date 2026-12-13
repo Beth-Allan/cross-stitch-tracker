@@ -387,6 +387,51 @@ describe("loadCatalogues", () => {
       );
     });
 
+    it("loads two files for one brand on different lines, and neither unmarks the other's rows", async () => {
+      brandsInDatabase(
+        {
+          ...dmc,
+          threadLines: [
+            { id: "line-dmc", name: "" },
+            { id: "line-le", name: "Light Effects" },
+          ],
+        },
+        kreinik,
+        millHill,
+      );
+      const rowsByLine: Record<
+        string,
+        { id: string; colorCode: string; fromCatalogue: boolean }[]
+      > = {
+        "line-dmc": [{ id: "t310", colorCode: "310", fromCatalogue: true }],
+        "line-le": [{ id: "tE168", colorCode: "E168", fromCatalogue: true }],
+      };
+      db.thread.findMany.mockImplementation(
+        async (args: { where: { lineId: string } }) => rowsByLine[args.where.lineId] ?? [],
+      );
+
+      await run(
+        file("dmc-light-effects-threads.json", {
+          brand: "DMC",
+          supplyType: "THREAD",
+          lines: [{ line: "Light Effects", threads: [thread("E168"), thread("E3821")] }],
+        }),
+        dmcFile([thread("310"), thread("321")]),
+      );
+
+      expect(db.$transaction).toHaveBeenCalledTimes(2);
+      expect(logged.filter((l) => l.includes("skipped"))).toEqual([]);
+      const inserted = db.thread.createMany.mock.calls.map(([args]) =>
+        args.data.map((r: { lineId: string; colorCode: string }) => `${r.lineId} ${r.colorCode}`),
+      );
+      expect(inserted).toEqual([["line-le E3821"], ["line-dmc 321"]]);
+      expect(db.thread.updateMany).toHaveBeenCalledTimes(1);
+      expect(db.thread.updateMany).toHaveBeenCalledWith({
+        where: { fromCatalogue: true, lineId: { notIn: ["line-le", "line-dmc"] } },
+        data: { fromCatalogue: false },
+      });
+    });
+
     it("skips a second bead fixture for a brand another file already loads", async () => {
       const beads = (code: string) => ({
         brand: "Mill Hill",
