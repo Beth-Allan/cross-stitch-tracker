@@ -1749,6 +1749,38 @@ dialogs) are **C-1f**, ungated and UI-touching, built on this piece once merged.
 present`, and Beth's 3887 is unchanged; **Beth searched three of these numbers on the preview and
   found each with its mark and swap**; gate green; merges on her word.
 
+### C-1g Beth's own 3884 joins DMC's — **gated (`prisma/migrations/`); preview, then `/review C-1g`** (from C-1d's preview, 2026-12-13, D-103)
+
+- **Objective:** one 3884 Medium Light Pewter in the app, DMC's from the list, carrying every
+  project line Beth's hand-entered 3884 had.
+- **Cited specs:** D-103 · D-45 and migration `20261031120000_thread_lines` step 5 (3887's move,
+  the pattern) · D-85 and `prisma/fixtures/README.md`, "The loader's rules" · D-42 ③ · C-1f's
+  delete dialog.
+- **Where things stand once C-1d merges:** production holds DMC's 3884 (marked from the list,
+  discontinued, "Usual swap: 4 or 535", no swatch) and Beth's own 3884 under "Custom (Thread)"
+  (name "Medium Light Pewter", grey swatch, entered by her after 2026-10-31, on how many projects
+  unknown). The loader matches codes within one line only, so it could not see hers.
+- **Scope:** a migration, wrapped in `BEGIN;` … `COMMIT;`, that moves each `ProjectThread` from the
+  Custom 3884 to DMC's 3884 (keeping its stitch count, need and every other column), then deletes
+  the Custom row. Guarded as step 5 was: exactly one DMC thread brand with its `""` line, exactly
+  one Custom 3884 and one DMC 3884, otherwise it changes nothing. DMC's row keeps its empty swatch
+  (D-42 ③: the grey was quick-add's stand-in, as 3887's was). Only 3884: Beth ruled on that colour
+  alone.
+- **Traps:** ① `ProjectThread` is unique on `(projectId, threadId)`: a project holding **both**
+  3884s cannot simply be repointed. If the preview shows one, that is a stop-and-ask (add the two
+  lines' figures, or keep one). ② **Read the data first:** open by asking Beth to reset `preview`
+  from production, then read it read-only. Auto mode has refused the `.env` script before, so ask
+  Beth before running it (memory). Count the Custom 3884's project lines, and list every other
+  "Custom (Thread)" colour whose code DMC's list holds. Any such colour is a stop-and-ask, never
+  swept in. ③ Deleting the Custom row cascades its `ProjectThread`s, so the move must come first,
+  in the same transaction. ④ A migration that can fail on data gets `preview` reset first
+  (protocol §2 step 5), which ② already does.
+- **Done-when:** test-first where any TypeScript changes; `check:migrations` green; rehearsed on the
+  embedded Postgres with a Custom 3884 on two projects and a DMC 3884 (both lines moved, the Custom
+  row gone, a second run changes nothing, a database without the Custom row unchanged); the reset
+  `preview` shows one 3884, under DMC, on the same projects as before; **Beth saw it on the
+  preview**; gate green; merged by a fresh `/review C-1g`.
+
 ### C-2 The Mill Hill bead catalogue — **ungated (data, tests, and the label C-1 built); UI-touching; preview before merge**
 
 - **Objective:** every bead on Wichelt's inventory sheet is in the app under Mill Hill, with its
