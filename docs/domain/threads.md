@@ -209,6 +209,8 @@ This replaces the cited source's 18-inch cut with 15 usable inches (THR-006) as 
 describes her stitching. The app kept the old figure until item F-19, by her ruling D-44, and has
 used hers since.
 
+_2026-12-13: DMC Light Effects is also cut to about 15 inches (**THR-021**)._
+
 _The session's arithmetic, not Beth's words_ (whole cuts, as F-16a reads THR-006): an 8 m skein
 gives 13 cuts → **273** usable inches (at 18-inch cuts: 255); a 5 yd skein 7 cuts → **147**
 (150); Very Fine #4 Braid, 11 m, 28 cuts → **336** (360); Fine #8 Braid, 10 m, 26 cuts → **312**
@@ -244,7 +246,7 @@ answer confirms the code, so nothing changes. Raised as drift **D-81**.
 
 [stated by Beth 2026-12-10]
 
-### THR-019 — Beth uses DMC's variegated floss, Color Variations and Light Effects
+### THR-019 — Beth stitches with, owns or sees in her charts DMC's variegated floss, Color Variations and Light Effects
 
 Asked which of DMC's threads besides its ordinary solid-colour floss she stitches with, owns, or
 sees called for in her charts, she ticked all three offered: **variegated floss** ("DMC's older
@@ -253,7 +255,10 @@ newer hand-dyed-look multi-colour skeins") and **Light Effects** ("DMC's metalli
 (the numbers that start with E), and the older metallic skeins it replaced").
 
 The question invited any other DMC thread under Other, naming Coloris, Étoile, Satin, Diamant and
-pearl cotton; she typed none. That records no more lines to plan, not that she never uses them.
+pearl cotton; she typed none.
+
+_The session's reading, not Beth's words:_ that records no more lines to plan, not that she never
+uses them.
 
 [stated by Beth 2026-12-13]
 
@@ -280,7 +285,7 @@ _The session's arithmetic, not Beth's words_ (whole cuts, as THR-016's): an 8 m 
 of 15 inches → **240** usable inches, against 273 at a 24-inch cut. Counted as ordinary floss, a
 Light Effects skein would be credited with about one-seventh more thread than she gets from it.
 
-_Her ruling the same day (D-104):_ Light Effects is its own line under DMC, so this cut can be
-used; the cut is a property of the line.
+_Her ruling the same day, at `/plan-feature DMC's other threads` (`drift.md`):_ Light Effects is
+its own line under DMC, so this cut can be used; the cut is a property of the line.
 
 [stated by Beth 2026-12-13]
