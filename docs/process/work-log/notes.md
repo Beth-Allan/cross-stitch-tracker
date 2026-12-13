@@ -243,8 +243,9 @@ exit 0. The host's first two words are in `docs/INTEGRATIONS.md` (Migrations).
 F-16a (2026-10-31) added `ThreadLine` (`prisma/schema.prisma`). What the later items need to know
 without re-deriving it:
 
-- **A brand with one kind of thread has one line whose `name` is `""`** — never shown. DMC,
-  Anchor, Weeks Dye Works, The Gentle Art and "Custom (Thread)" each have one. Kreinik has exactly
+- **A brand with one kind of thread has one line whose `name` is `""`** — never shown. Anchor,
+  Weeks Dye Works, The Gentle Art and "Custom (Thread)" each have one; DMC's ordinary floss keeps
+  its `""` line beside "Light Effects", its second (C-1i, 2026-12-13). Kreinik has exactly
   three, named as THR-012 spells them. So C-1's DMC fixture names DMC's line as `""` (or the loader
   treats "the brand's only line" as that line) — C-1's call, but the line it loads into exists.
 - **Line names are unique per brand by exact text only** (`@@unique([brandId, name])`). "Case

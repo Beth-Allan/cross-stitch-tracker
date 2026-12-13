@@ -2,7 +2,7 @@
   DMC's second thread line, "Light Effects" (Beth's ruling, 2026-12-13): the same 8 m skein of six
   strands as DMC's ordinary floss, cut at about 15 inches, of which about 12 is stitched (THR-021).
   The cut is a property of the line, so her shorter cut needs a line of its own. No colour arrives
-  here; C-1j's fixture files them on this line by its exact name.
+  here; a later fixture files them on this line by its exact name.
 
   It changes nothing unless there is exactly one DMC thread brand (case aside), holding its unnamed
   line, and no line of this name yet. So it is safe on a fresh database, where DMC does not exist

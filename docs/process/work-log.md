@@ -132,7 +132,7 @@ Briefs live in `docs/process/build-plan.md`. Finished lines leave after 30 days 
   - **C-1d** DMC's discontinued colours · built · 2026-12-13 · Opus 5.5 · PR #235
   - **C-1g** Beth's own 3884 joins DMC's (from C-1d's preview, D-103) · reviewed · 2026-12-13 · Opus 5.5 · PR #236
   - **C-1h** DMC's variegated and Color Variations colours (D-104) · built · 2026-12-13 · Opus 5.5 · PR #239
-  - **C-1i** DMC's Light Effects line (D-104) · built, awaiting review · 2026-12-13 · Opus 5.5
+  - **C-1i** DMC's Light Effects line (D-104) · built, awaiting review · 2026-12-13 · Opus 5.5 · PR #240
   - **C-1j** DMC's Light Effects colours (D-104) · queued
   - **C-2** the Mill Hill bead catalogue · queued
   - **C-3** the Anchor catalogue · queued

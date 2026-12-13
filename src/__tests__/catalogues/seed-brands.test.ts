@@ -14,7 +14,7 @@ type Line = {
 };
 
 /**
- * Just enough of a database for the two upserts `seedBrands` makes, with the schema's own unique
+ * Just enough of a database for the two kinds of upsert `seedBrands` makes, with the schema's own unique
  * keys (`SupplyBrand.name`, `ThreadLine` by brand and name) and its blank default line name, so a
  * second run meets the rows the first one made.
  */
