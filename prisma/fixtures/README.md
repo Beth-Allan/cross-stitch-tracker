@@ -211,7 +211,10 @@ code in the same line under these rules fails the fixture schema.
     Dark Bright Turquoise. A search by name finds both, told apart by the code and the mark.
   - **On an existing database** the loader adds the fifteen that are missing. It matches Beth's
     own 3887 and marks it as from the list, which locks its code and brand (C-1f), and leaves its
-    name, swatch, discontinued mark and note as they are.
+    name, swatch, discontinued mark and note as they are. It could not see Beth's own 3884,
+    entered under "Custom (Thread)", since it matches codes within one line, so it added DMC's
+    beside it; migration `20261213200000_merge_custom_3884` moves her row's project lines onto
+    DMC's and deletes her row (D-103).
 
 ### `kreinik-threads.json` — Kreinik's three lines and the discontinued colours, 567 rows
 
