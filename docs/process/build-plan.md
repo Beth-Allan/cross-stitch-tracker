@@ -542,7 +542,8 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   cut reads unknown, so a form that sets the first two and leaves the cut blank saves a line that
   still gives no figure. Any new Kreinik line takes 15 inches (D-44); any other line's cut is hers
   to give (Q-009). The 3 inches lost is one constant in `skein-calculator.ts`, said of floss and
-  Kreinik only (THR-016), so a cut she gives for another brand is a chance to ask.
+  Kreinik (THR-016) and, since 2026-12-13, DMC Light Effects (THR-021), and of nothing else, so a
+  cut she gives for another brand is a chance to ask.
   _Moved to C-1 by the catalogue plan (D-42, 2026-10-25), which lands before this item: the line in
   a thread's label wherever a thread of a several-line brand is named, and the two stale Kreinik
   texts from trap ⑧. One colour code does appear in more than one line — Kreinik's own chart says
@@ -1840,7 +1841,9 @@ present`, and Beth's 3887 is unchanged; **Beth searched three of these numbers o
   `hexColor: null` and `colorFamily: null` written out (D-42 ③).
 
   **Variegated, 18, not marked** — DMC's own list ("DMC Variegated Embroidery Floss Art. 117"),
-  names as it prints them, "Variegated" first:
+  names as its breakdown list prints them, "Variegated" first (the January 2021 numerical list calls
+  93 "Variegated Med Blue"; the breakdown list wins, being the one that names all eighteen the same
+  way — the session's rule, D-104):
 
   48 Variegated Baby Pink · 51 Variegated Burnt Orange · 52 Variegated Violet · 53 Variegated Steel
   Gray · 67 Variegated Baby Blue · 69 Variegated Terra Cotta · 90 Variegated Yellow · 92 Variegated
@@ -1850,7 +1853,8 @@ present`, and Beth's 3887 is unchanged; **Beth searched three of these numbers o
 
   **Variegated, 20, `discontinued: true`, no note** — on at least two of the three stitchers' lists
   and not on DMC's; every list says "no replacement". Names are Sirithre's with "Variegated" put
-  first to match DMC's eighteen (the session's rule, D-104):
+  first to match DMC's eighteen, and 127 without her "(Limited Edition)" (the session's rules,
+  D-104):
 
   57 Variegated Red · 61 Variegated Topaz · 62 Variegated Dusty Rose · 75 Variegated Cranberry · 91
   Variegated Turquoise · 95 Variegated Purple · 101 Variegated Spring Green · 102 Variegated Dark
@@ -1889,8 +1893,9 @@ present`, and Beth's 3887 is unchanged; **Beth searched three of these numbers o
   provenance tag `[from a cited source …, not confirmed by Beth]`. Fixture tests: **609 rows** in
   DMC's line; the 98 codes present; exactly the 20 marked among them and none with a note; no code
   twice. **This item writes data at deploy**, so before its preview build ask Beth to reset the Neon
-  `preview` branch from production (show her the dialog first). The preview build's loader line for
-  DMC's unnamed line, `98 added, 511 already present`, goes in the PR.
+  `preview` branch from production (show her the dialog first). The preview build's loader line,
+  `[catalogue] DMC: 98 added, 511 already present`, goes in the PR (a colour Beth typed under DMC
+  herself would show as one fewer added and `1 marked as from the list`: trap ②).
 
 - **Traps:** ① **The build re-fetches every source** (the Wayback URLs for DMC's lists; the three
   stitchers' pages). A code or name that now disagrees with the lists above is a stop-and-ask.
@@ -1905,11 +1910,25 @@ present`, and Beth's 3887 is unchanged; **Beth searched three of these numbers o
   own would be a new item, not a change here. ④ No swatch and no family: 98 more rows under
   "Unclassified" with C-1's empty swatch. ⑤ **127's name differs** (Sirithre "(Limited Edition)
   Dark Blue", Lord Libidan "Variegated – Just Cross Stitch") and Studio Koekoek omits 62 and 127;
-  the README says so. ⑥ `/supplies` loads the whole catalogue (P9b): check the preview's load and
-  say what you saw. ⑦ The fixture test's row count for DMC is a literal; C-1j must not change it.
+  the README says so. ⑥ `/supplies` loads the whole catalogue (P9b), and the builder cannot sign in
+  to a preview (C-1d could not see its load): with her three searches, ask Beth only whether the
+  Supplies page opened as usual, and record her answer. ⑦ **Three existing tests are worded for
+  today's list** (`src/__tests__/fixtures/dmc-threads.test.ts`): "holds 511 colours in all", "marks
+  nothing but the seven older colours and the sixteen of 2013", and "marks exactly the seven older
+  discontinued colours, each with its usual swap", whose filter lets the 20 new marks through.
+  Rewording a title is a removal to CI's check. **Beth approved the rewording at planning (D-104
+  ⑧)**, so do not stop for it: reword them to the new figures, as strict as before, and put the
+  trailer below in a commit's last paragraph, on one line. Any other test that must lose its title
+  is a fresh stop-and-ask. C-1j must not change the 609.
+
+  ```
+  Test-Removal-Approved: D-104 ⑧ — Beth, 2026-12-13: "Yes, reword them (Recommended)"
+  ```
+
 - **Done-when:** test-first: the fixture passes its tests; on a fresh throwaway Postgres the loader
-  adds all 609 to DMC's line and a second run adds none; the reset `preview` shows `98 added, 511
-already present` for DMC's unnamed line; **Beth searched three of these numbers on the preview
+  adds all 609 to DMC's line and a second run adds none; the reset `preview`'s build log shows
+  `[catalogue] DMC: 98 added, 511 already present` (or trap ②'s variant, explained); **Beth searched
+  three of these numbers on the preview
   (one of the 18, one of the 20, one Color Variations) and found each, the old variegated one
   marked**; gate green; merges on her word.
 
@@ -1930,13 +1949,18 @@ already present` for DMC's unnamed line; **Beth searched three of these numbers 
   C-1g's was: exactly one brand named DMC, of type THREAD, with its `""` line and no line of this
   name already; otherwise it changes nothing. ② `seed-brands.ts` upserts the same line, because on
   an empty database DMC does not exist when migrations run (the seed creates it), and its header
-  comment stops saying DMC has one line. ③ Tests, first: `seedBrands` gives DMC both lines with
-  those three values and a second run changes nothing; a thread on each of DMC's lines is labelled
-  "DMC" and "DMC · Light Effects" (a brand with an unnamed and a named line, which no test builds
-  yet); `calculateSkeins` on the new line's values credits **240** usable inches a skein (20 whole
-  cuts of 15, 12 stitched from each — THR-021's arithmetic, worked by hand, D-65). ④ Every stale
-  "DMC's one line" in code comments and docs the change makes untrue, fixed here (`README.md` of the
-  fixtures; `docs/domain/` is not this item's to edit).
+  comment stops saying DMC has one line. ③ One test, first, and it is the only one that can fail
+  first: `seedBrands` (which has no test yet) gives DMC both lines with those three values, a second
+  run changes nothing, and the calculator credits the line it created with **240** usable inches a
+  skein (20 whole cuts of 15, 12 stitched from each — THR-021's arithmetic, worked by hand, D-65).
+  The label needs no new test: `brandWithLine` reads one line's name and its tests already cover a
+  blank and a named one. The refusal needs none either if a test already covers `createThread` under
+  a several-line brand: name it in the PR; if none does, add it. ④ Every stale
+  "DMC's one line" in code comments and docs the change makes untrue, fixed here: the fixtures'
+  `README.md`, and the comment on `INCHES_LOST_PER_CUT` in `src/lib/utils/skein-calculator.ts` ("the
+  two she has described" becomes three, THR-021; that file is gated, as this item already is).
+  `docs/domain/` is not this item's to edit, and **the test title "names its brand, its supply type
+  and DMC's one line" stays**: it is still true of `dmc-threads.json`, and renaming it is a removal.
 - **Traps:** ① **DMC becomes a several-line brand.** `resolveThreadLine` (`supply-actions.ts`) then
   refuses a thread hand-added under DMC, and a thread re-branded to DMC, until F-16b's line picker.
   Beth accepted this (D-104 ②): quick-add files under "Custom (Thread)" and is not affected. Say it
@@ -1953,17 +1977,18 @@ already present` for DMC's unnamed line; **Beth searched three of these numbers 
   C-1j**, so nothing new shows on any screen, and the loader's unmarking step (which touches only
   marked rows outside every list) has nothing to touch. ④ `check:migrations` compares shape, not
   rows: a wrong value passes it. The rehearsal is what proves the row. ⑤ A migration that can fail
-  on data gets `preview` reset first (protocol §2 step 5), which ② already does. ⑥ The brand list and
-  the brand modal (`supply-brand-list.tsx`, `supply-brand-form-modal.tsx`): look at what they show
-  for DMC on the preview once it has two lines, and say what you saw.
+  on data gets `preview` reset first (protocol §2 step 5), which ② already does. ⑥ The brand list
+  and the brand modal (`supply-brand-list.tsx`, `supply-brand-form-modal.tsx`): the builder cannot
+  sign in to a preview, so read from the code what each shows for a brand with two lines and say so
+  in the PR; anything that would read wrongly for DMC is a stop-and-ask.
 - **Done-when:** test-first; `check:migrations` green; rehearsed on the embedded Postgres, every
   earlier migration replayed first: a database shaped like production (DMC with its `""` line) gains
   exactly one line with 8000 · `SIX_STRAND` · 15 and no other row changes; a second run changes
   nothing; a database with no DMC, with two brands named DMC, with DMC as a bead brand, and with the
   line already there are each left exactly as found; a fresh `seed` gives the same line; the reset
-  `preview`, read after its deploy, shows DMC with both lines and every DMC thread still on the
-  unnamed one; the builder tried the full add-a-thread form under DMC on the preview and quotes the
-  refusal; gate green; **no preview step for Beth beyond the reset**; merged by a fresh
+  `preview`, read read-only after its deploy, shows DMC with both lines and every DMC thread still
+  on the unnamed one; a test (named in the PR) shows `createThread` under a two-line brand returning
+  the refusal; gate green; **no preview step for Beth beyond the reset**; merged by a fresh
   `/review C-1i`.
 
 ### C-1j DMC's Light Effects colours — **ungated (data and tests); UI-touching; preview before merge; runs after C-1i merges** (planned 2026-12-13, D-104)
@@ -1988,7 +2013,8 @@ already present` for DMC's unnamed line; **Beth searched three of these numbers 
   Ebony · E316 Pink Amethyst · E317 Titanium · E321 Red Ruby · E334 Blue Topaz · E415 Pewter · E436
   Golden Oak · E677 White Gold · E699 Green Emerald · E703 Light Green Emerald · E718 Pink Garnet ·
   E746 Cream · E747 Baby Blue · E815 Dark Red Ruby · E818 Soft Pink · E825 Blue Sapphire · E898 Dark
-  Oak · E940 Glow-in-the-Dark · E966 Lime · E967 Soft Peach · E980 Neon Yellow · E990 Neon Green ·
+  Oak · E940 Glow-in-the-Dark (trap ⑨) · E966 Lime · E967 Soft Peach · E980 Neon Yellow · E990 Neon
+  Green ·
   E3685 Rosewood · E3747 Sky Blue · E3821 Light Gold · E3837 Purple Ruby · E3843 Light Blue Sapphire
   · E3849 Aquamarine Blue · E3852 Dark Gold · E5200 White
 
@@ -2036,9 +2062,15 @@ already present` for DMC's unnamed line; **Beth searched three of these numbers 
   provenance tag. Fixture tests: 69 rows; exactly 23 marked; every marked row has a note; every
   E-number an old number's note names is an unmarked row of this file; every Kreinik code a note
   names is a row of `kreinik-threads.json` or is listed in the README as not; no code twice;
-  `dmc-threads.json` still 609 rows. **This item writes data at deploy**: ask Beth to reset
-  `preview` from production first (show her the dialog). The preview build's loader line for
-  `DMC · "Light Effects"`, `69 added, 0 already present`, goes in the PR.
+  `dmc-threads.json` still 609 rows. One loader test beside the others
+  (`src/__tests__/catalogues/load-catalogues.test.ts`): two files for one brand on different lines
+  both load, and neither unmarks the other's rows. It passes today; it pins what this item relies
+  on. **This item writes data at deploy**: ask Beth to reset
+  `preview` from production first (show her the dialog). The loader labels a one-line file with its
+  brand alone, so the preview build's log carries two lines that differ only in their numbers, and
+  both go in the PR: `[catalogue] DMC: 69 added, 0 already present` (this file) and `[catalogue]
+DMC: 0 added, 609 already present` (`dmc-threads.json`). A clearer label would be a change to the
+  gated loader, not this item's.
 
 - **Traps:** ① **Six names are disputed.** Sirithre and Lord Libidan give different names to E131,
   E138, E140, E141, E146 and E154 (Lord Libidan: Carnivale Fun, Opalescent Rays, Tropical Delight,
@@ -2058,11 +2090,16 @@ already present` for DMC's unnamed line; **Beth searched three of these numbers 
   any E-number or 52xx colour she had typed; whatever it found and Beth ruled binds here.
   ⑦ **First sight of a brand with a named and an unnamed line**: "DMC · Light Effects · E3821 Light
   Gold" beside "DMC 310". Hers to judge on the preview (F-16b trap ⑥). ⑧ `/supplies` loads the whole
-  catalogue (P9b): check the preview's load and say what you saw.
-- **Done-when:** test-first: the fixture passes its tests; on a fresh throwaway Postgres (seeded, so
-  the line exists) the loader adds 69 to "Light Effects" and none to DMC's unnamed line, and a
-  second run adds none; the reset `preview` shows `69 added, 0 already present` for the line and
-  DMC's 609 untouched; **Beth searched three on the preview (an E-number such as E3821, an old
+  catalogue (P9b), and the builder cannot sign in to a preview: with her three searches, ask Beth
+  only whether the Supplies page opened as usual. ⑨ **E940 has no name on DMC's list**, only its
+  family heading, "Glow-in-the-Dark Effects (1 color)", and a colour needs a name. The fixture uses
+  "Glow-in-the-Dark" (the session's call, D-104) unless the re-fetched list prints one; the README
+  says which.
+- **Done-when:** test-first: the fixture passes its tests; on a fresh throwaway Postgres
+  (`seedBrands` run, so both lines exist and are empty) the loader adds 609 to DMC's unnamed line
+  and 69 to "Light Effects", and a second run adds none to either; the reset `preview`'s build log
+  shows `[catalogue] DMC: 69 added, 0 already present` and `[catalogue] DMC: 0 added, 609 already
+present`; **Beth searched three on the preview (an E-number such as E3821, an old
   number such as 5282, and one of the twelve blends) and saw the label, the mark and the note**;
   gate green; merges on her word.
 

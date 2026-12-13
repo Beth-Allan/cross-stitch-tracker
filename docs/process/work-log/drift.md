@@ -41,7 +41,10 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
-### 2026-12-13 · D-104 · DMC's other threads: which she uses, Light Effects as its own line, the old numbers, how much goes in, the 24 Color Variations, Sirithre's swaps, and permission — ruled during `/plan-feature DMC's other threads`
+### 2026-12-13 · D-104 · DMC's other threads: which she uses, Light Effects as its own line, the old
+
+numbers, how much goes in, the 24 Color Variations, Sirithre's swaps, permission, and three reworded
+checks — ruled during `/plan-feature DMC's other threads`
 
 **What needed a ruling.** D-51 ④ sent DMC's variegated, Variations and Light Effects threads to a
 planning session of their own, "because facts from her are needed first". The facts are now
@@ -52,11 +55,12 @@ the three is in the app at all**, current colours included, so "the discontinued
 smaller half of the job. **The cut is a property of the line**, so her 15 inches needs a second
 DMC line, and a brand with several lines refuses a hand-added thread until F-16b. **DMC and the
 stitchers disagree**: DMC's own 2021 list names all 60 Color Variations and 18 variegated colours,
-while Sirithre, Studio Koekoek and Lord Libidan call 24 of those Variations discontinued (2013 to 2015) and Lord Libidan dates every variegated colour's end to 1996. **DMC's website terms** say its
-colour cards may not be reproduced without written consent, "in particular in case of conversion
+while Sirithre, Studio Koekoek and Lord Libidan call 24 of those Variations discontinued (between
+2013 and 2015) and Lord Libidan dates every variegated colour's end to 1996 (127's to 2013).
+**DMC's website terms** say its colour cards may not be reproduced without written consent, "in particular in case of conversion
 cards", and the repository is public.
 
-**Surfaced to Beth** in seven questions, one at a time, option labels as she saw them. (The three
+**Surfaced to Beth** in eight questions, one at a time, option labels as she saw them. (The three
 fact questions are quoted in THR-019 to THR-021.)
 
 1. **Which threads** (tick all): "Variegated floss" · "Color Variations" · "Light Effects" · "None
@@ -64,7 +68,8 @@ fact questions are quoted in THR-019 to THR-021.)
 2. **How Light Effects is filed:** "Own line, now (Recommended)" — its own DMC line with her
    15-inch cut, built straight after the variegated and Color Variations colours, hand-typing a new
    DMC colour in the full form paused until the brand form · "Own line, after the brand form" ·
-   "In the ordinary DMC list" — counted with the 24-inch cut, "about one skein in eight short". She
+   "In the ordinary DMC list" — counted with the 24-inch cut, "roughly one skein in eight"
+   under-counted. She
    was shown the label "DMC · Light Effects · E3821" and told quick-add is not affected.
 3. **The old 52xx numbers:** "Yes, add the old numbers" · "No, E-numbers only" · "Not sure, add
    them anyway".
@@ -79,10 +84,16 @@ fact questions are quoted in THR-019 to THR-021.)
 7. **Permission:** "Go ahead (Recommended)" — the notes beside the list record where each came from
    and quote DMC's terms · "Hold until I've thought about it". She was told the session is not a
    lawyer, that the code is public, and that the 511 ordinary colours are in the same position.
+8. **Three checks reworded** (asked after layer-1 review found them): three tests of DMC's list are
+   worded for today's 511 colours and 23 marks, and ④ makes them 609 and 43. "Yes, reword them
+   (Recommended)" — updated to the new figures, her approval recorded, the build does not stop ·
+   "Ask me again at build time".
 
 **Her rulings:** ① **all three ticked** (THR-019). ② **"Own line, now (Recommended)".** ③ **"Not
 sure, add them anyway".** ④ **"Everything (Recommended)".** ⑤ **"Not marked (Recommended)".**
-⑥ **"Show them, named as Sirithre's (Recommended)".** ⑦ **"Go ahead (Recommended)".**
+⑥ **"Show them, named as Sirithre's (Recommended)".** ⑦ **"Go ahead (Recommended)".** ⑧ **"Yes,
+reword them (Recommended)"** — a test-removal approval (hard rule 2) for the three titles C-1h's
+trap ⑦ names in `src/__tests__/fixtures/dmc-threads.test.ts`, and no others.
 
 **What it changed.** Three items in `build-plan.md`, Stage C, queued ahead of C-2 as D-51 ④ placed
 them: **C-1h** (98 variegated and Color Variations colours into DMC's unnamed line, data), **C-1i**
@@ -102,8 +113,11 @@ stays out (49; 5291; E170, E305, E3868, E3870), and Lord Libidan's discontinued 
 not used, since DMC lists it. Variegated names carry "Variegated" first, as DMC's list prints its
 eighteen. Five Color Variations take the name DMC's live pages print over the 2021 list's. The ten
 pack-only Light Effects colours are unmarked: no source says they are gone. Light Effects has a
-fixture file of its own. The disputed names of six older blends are a stop-and-ask in C-1j, not
-settled here. **None of this is a domain fact:** the lists stay cited sources in `build-plan.md`
+fixture file of its own. DMC's breakdown list names variegated 93, not its numerical list ("Med
+Blue"). 127 loses Sirithre's "(Limited Edition)". E940, which DMC's list leaves unnamed, is called
+"Glow-in-the-Dark" after its family heading. E1020 and E1050 carry the E that one archived DMC page
+omits. The disputed names of six older blends are a stop-and-ask in C-1j, not settled here. **None
+of this is a domain fact:** the lists stay cited sources in `build-plan.md`
 and the fixtures' README.
 
 ### 2026-12-13 · D-103 · Beth's hand-entered 3884 joins DMC's, in a follow-up — ruled at `/work-item C-1d`
