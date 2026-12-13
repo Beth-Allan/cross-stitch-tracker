@@ -27,7 +27,10 @@
 import type { SkeinLine, StrandCount } from "@/types/supply";
 
 const TENTH_MM_PER_INCH = 254;
-/** THR-016: what each length of floss or Kreinik loses, the two she has described. */
+/**
+ * THR-016: what each length of floss, Kreinik or Light Effects loses, the three she has described
+ * (THR-021).
+ */
 const INCHES_LOST_PER_CUT = 3;
 const SIX_STRANDS = 6;
 

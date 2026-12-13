@@ -31,8 +31,8 @@ colour belongs to. The names must match the app's brand and line names.
 }
 ```
 
-- `line` is the line's exact name. For a brand with only one line (DMC), the line has no name:
-  `""`.
+- `line` is the line's exact name. A brand's only line has no name, `""`, and so does DMC's
+  ordinary floss, which was its only line until Light Effects (THR-021) became its second.
 - A thread may also carry `"discontinued": true` and a `"substituteNote"`.
 - A bead fixture has `"supplyType": "BEAD"` and a flat `"beads"` list. Each bead has a
   `productCode`, a `colorName`, a `hexColor`, a `colorFamily` and, optionally, its `line` (plain
@@ -149,8 +149,9 @@ code in the same line under these rules fails the fixture schema.
 
 ### `dmc-threads.json` — DMC six-strand floss, 609 colours
 
-- **Brand, type, line:** `DMC` · `THREAD` · `""` (DMC's one line: an 8 m skein, six-strand, cut
-  at 24 inches — THR-008, THR-016).
+- **Brand, type, line:** `DMC` · `THREAD` · `""` (DMC's unnamed line: an 8 m skein, six-strand, cut
+  at 24 inches — THR-008, THR-016. DMC's other line, "Light Effects", is cut at 15 inches —
+  THR-021 — and none of these colours is on it).
 - **Source:** `[in the app, origin unknown — treat as unverified]`, for 495 of them. The codes,
   names, colour values and families were in the repository before any source was recorded
   (maintenance ledger, 2026-10-25), all but 967. The sixteen colours of 2013 and the 98
