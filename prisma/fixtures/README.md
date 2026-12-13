@@ -273,7 +273,8 @@ code in the same line under these rules fails the fixture schema.
     the individual designer of a publication or chart." **Beth ruled the basis enough** (D-104 ⑦),
     told that the repository is public and that the 511 ordinary colours stand in the same place.
   - **On an existing database** the loader adds the 98 that are missing. A colour Beth typed under
-    DMC herself is matched and keeps her name; one she typed under "Custom (Thread)" would get
+    DMC herself is matched and keeps her name and her own Discontinued setting, so an older
+    variegated colour she typed herself is not marked; one she typed under "Custom (Thread)" would get
     DMC's beside it (D-103).
 
 ### `kreinik-threads.json` — Kreinik's three lines and the discontinued colours, 567 rows
