@@ -6,7 +6,8 @@ that is wrong for at least three brands Beth buys. **She answered it on 2026-10-
 and the app reads each line's own length since item F-16a. Her Kreinik lines, how Kreinik numbers
 its colours, and the length she cuts followed on 2026-10-29 (THR-012–THR-017); the app uses her cut
 since item F-19. DMC's variegated, Color Variations and Light Effects threads followed on 2026-12-13
-(THR-019–THR-021); they are not in the app yet.
+(THR-019–THR-021); the DMC list the app ships holds none of them, and her own hand-entered
+colours were not read that day.
 
 Seeded 2026-08-16 (overhaul step 5) from `CROSS_STITCH_TRACKER_PLAN.md` §3 and from the constants
 already encoded in `src/lib/utils/skein-calculator.ts`.
@@ -209,8 +210,6 @@ This replaces the cited source's 18-inch cut with 15 usable inches (THR-006) as 
 describes her stitching. The app kept the old figure until item F-19, by her ruling D-44, and has
 used hers since.
 
-_2026-12-13: DMC Light Effects is also cut to about 15 inches (**THR-021**)._
-
 _The session's arithmetic, not Beth's words_ (whole cuts, as F-16a reads THR-006): an 8 m skein
 gives 13 cuts → **273** usable inches (at 18-inch cuts: 255); a 5 yd skein 7 cuts → **147**
 (150); Very Fine #4 Braid, 11 m, 28 cuts → **336** (360); Fine #8 Braid, 10 m, 26 cuts → **312**
@@ -218,6 +217,8 @@ gives 13 cuts → **273** usable inches (at 18-inch cuts: 255); a 5 yd skein 7 c
 until F-16a the app used 255 for every brand.
 
 [stated by Beth 2026-10-29]
+
+_2026-12-13: DMC Light Effects is cut to about 15 inches, as Kreinik is (**THR-021**)._
 
 ### THR-017 — Beth goes by number for Anchor
 
@@ -265,7 +266,8 @@ uses them.
 ### THR-020 — DMC variegated and Color Variations behave as ordinary DMC floss
 
 An 8 m skein of six strands that she splits, cut to about 24 inches (THR-008, THR-016). Put to her
-as "Is that also true of these three threads, as you actually stitch with them?"; she chose "Light
+as "For ordinary DMC floss you told me: an 8 metre skein, six strands that you split, cut to about
+24 inches. Is that also true of these three threads, as you actually stitch with them?"; she chose "Light
 Effects differs", which the option described as "Variegated and Color Variations are like ordinary
 floss, but you handle Light Effects differently".
 
@@ -284,8 +286,5 @@ she was not asked why.
 _The session's arithmetic, not Beth's words_ (whole cuts, as THR-016's): an 8 m skein gives 20 cuts
 of 15 inches → **240** usable inches, against 273 at a 24-inch cut. Counted as ordinary floss, a
 Light Effects skein would be credited with about one-seventh more thread than she gets from it.
-
-_Her ruling the same day, at `/plan-feature DMC's other threads` (`drift.md`):_ Light Effects is
-its own line under DMC, so this cut can be used; the cut is a property of the line.
 
 [stated by Beth 2026-12-13]

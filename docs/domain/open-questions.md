@@ -54,15 +54,16 @@ line she stitches with, the strand count, or "used whole" — and the length she
 answer on cutting was about 24 inches "usually", with Kreinik the exception she named (THR-016);
 whether that holds for these brands was not asked.
 
-_Narrowed 2026-12-13: DMC's own other lines are answered — variegated and Color Variations as
-ordinary floss (**THR-020**), Light Effects six strands, split, cut to about 15 inches
-(**THR-021**). The other brands remain._
-
 **Blocks:** part of F-16b — a line she adds later must not be divided into six by
 default. F-16a shipped the brands already stated without it, with an unknown strand structure read
 "unknown" the same way an unknown length does. **Since D-44 it also bears on F-19:** which cut a
 line she gives a length to later should take is hers to say; F-19 shipped with a missing cut read as
 unknown, so such a line shows no figure until she gives it.
+
+_Narrowed 2026-12-13: three of DMC's other lines are answered — variegated and Color Variations as
+ordinary floss (**THR-020**), Light Effects six strands, split, cut to about 15 inches
+(**THR-021**). DMC's remaining lines (Coloris, Étoile, Satin, Diamant, pearl cotton and any other;
+THR-019) and the other brands remain open._
 
 ### Q-010 — Three edges of the daily average and the month comparison
 
