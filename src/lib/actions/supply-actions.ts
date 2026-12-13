@@ -79,7 +79,7 @@ type ResolvedThreadLine =
 /**
  * The line a new or re-branded thread is filed on. A brand's only line is the answer; a brand
  * with none gets its one blank line, length, strand structure and cut unknown. A brand with several
- * (Kreinik) is refused, never guessed: which line a thread belongs to changes its skein count,
+ * (Kreinik, DMC) is refused, never guessed: which line a thread belongs to changes its skein count,
  * and no form can ask yet.
  */
 async function resolveThreadLine(

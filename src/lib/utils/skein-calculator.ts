@@ -15,8 +15,9 @@
  * Inverted: skeins = stitches * strandTerm / (effectiveCount * usableInches) * wasteFactor
  *
  * usableInches comes from the thread's own line: its skein length in whole cuts of the length
- * Beth cuts from it, each about 3 inches short after tie-off (THR-016) — an 8 m DMC or Anchor
- * skein gives 13 24-inch cuts, 273 inches. These replace the cited source's 18-inch cut.
+ * Beth cuts from it, each about 3 inches short after tie-off (THR-016) — an 8 m skein of DMC or
+ * Anchor floss gives 13 24-inch cuts, 273 inches, and one of DMC Light Effects 20 15-inch cuts,
+ * 240 inches (THR-021). These replace the cited source's 18-inch cut.
  * A line with no recorded length, strand structure or cut has no figure (THR-011, Q-009): the need
  * is unknown, never one worked out from a default.
  *
@@ -27,7 +28,10 @@
 import type { SkeinLine, StrandCount } from "@/types/supply";
 
 const TENTH_MM_PER_INCH = 254;
-/** THR-016: what each length of floss or Kreinik loses, the two she has described. */
+/**
+ * THR-016: what each length of floss, Kreinik or Light Effects loses, the three she has described
+ * (THR-021).
+ */
 const INCHES_LOST_PER_CUT = 3;
 const SIX_STRANDS = 6;
 

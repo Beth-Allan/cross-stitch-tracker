@@ -189,7 +189,8 @@ model SupplyBrand {
 
 /// A kind of thread within a brand, carrying what the skein calculator needs (THR-010, THR-011).
 /// Every thread belongs to one. A brand with one kind of thread has one line, whose `name` is
-/// blank and never shown; a brand whose lines differ (Kreinik) names each line.
+/// blank and never shown; a brand whose lines differ (Kreinik) names each line. DMC's ordinary
+/// floss kept its blank name when Light Effects became its second, named line (THR-021).
 /// A null length, structure or cut is unknown — the calculator gives no figure for it rather than
 /// work one out from a guessed value (THR-011, Q-009).
 model ThreadLine {
