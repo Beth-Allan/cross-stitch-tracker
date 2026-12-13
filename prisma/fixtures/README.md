@@ -147,13 +147,14 @@ code in the same line under these rules fails the fixture schema.
 
 ## The fixtures
 
-### `dmc-threads.json` — DMC six-strand floss, 495 colours
+### `dmc-threads.json` — DMC six-strand floss, 511 colours
 
 - **Brand, type, line:** `DMC` · `THREAD` · `""` (DMC's one line: an 8 m skein, six-strand, cut
   at 24 inches — THR-008, THR-016).
-- **Source:** `[in the app, origin unknown — treat as unverified]`. The codes, names, colour
-  values and families were in the repository before any source was recorded (maintenance ledger,
-  2026-10-25), all but 967.
+- **Source:** `[in the app, origin unknown — treat as unverified]`, for 495 of them. The codes,
+  names, colour values and families were in the repository before any source was recorded
+  (maintenance ledger, 2026-10-25), all but 967. The sixteen colours of 2013 (below) have sources
+  of their own.
 - **The two known faults, corrected** (maintenance ledger, 2026-11-02; Beth's word, 2026-12-12):
   **868 removed**: DMC says it "does not, and has never existed" (Lord Libidan, Sirithre), and it
   repeated 869's name. Migration `20261212220100_remove_dmc_868` deletes the row where no project
@@ -162,8 +163,9 @@ code in the same line under these rules fails the fixture schema.
   existing database the loader matches it to the 967 she entered herself, which keeps its own
   name and colour. 868 is not a mistyped 967, so nothing moved one onto the other.
 - **Licence basis:** unknown, for the same reason.
-- **Derivation:** none recorded. Item C-1 changed only the shape: it wrapped the rows in the brand,
-  type and line, and added the seven marks below.
+- **Derivation:** none recorded for the 495. Item C-1 changed only the shape: it wrapped the rows
+  in the brand, type and line, and added the seven marks below. Item C-1d added the sixteen rows of
+  2013 at the end, by hand from the sources below.
 - **The seven discontinued marks** (D-51):
   `[from a cited source 2026-11-02 — Lord Libidan, studio-koekoek, Sirithre, not confirmed by Beth]`.
   Codes 504, 731, 776, 781, 806, 971 and 3773 are the same on every stitchers' list, which say they
@@ -179,6 +181,37 @@ code in the same line under these rules fails the fixture schema.
   own words — D-51 ⑤), were written by migration `20261204032216_catalogue_loader`, because the
   loader only inserts. The fixture carries them for a fresh database, where that migration runs
   before the seed and finds nothing to mark.
+- **The sixteen colours of 2013, 3880–3895** (item C-1d; D-43 ④, D-51 ④ and ⑤). DMC sold them in
+  2013 as a set and has since discontinued them. Each row carries `"discontinued": true`, a
+  `substituteNote` and `hexColor` and `colorFamily` of `null`, since no source gives a colour
+  value (D-42 ③), so they show an empty swatch and file under "Unclassified".
+  - **Provenance:** `[from a cited source 2026-12-13 — Lord Libidan, studio-koekoek, Sirithre, ancoracrafts, not confirmed by Beth]`.
+    All retrieved 2026-12-13. Nothing public from DMC lists these colours, so **neither
+    replacement list can be checked with DMC**. Lord Libidan says DMC supplied both "direct from
+    the DMC company", the newer one around 2023
+    (`https://lordlibidan.com/discontinued-thread-replacement-update/`).
+  - **The newer list** is the replacement column of
+    `https://lordlibidan.com/full-list-of-discontinued-dmc-threads/` (its intro says "Last checked
+    September 2025"). It writes 3884's swap, DMC 4, as **"04"**; the note writes `4`, the
+    catalogue's code.
+  - **The older list** is the same on
+    `https://lordlibidan.com/why-were-those-threads-discontinued/`,
+    `https://studio-koekoek.com/discontinued-dmc-mouline-embroidery-floss/` and the first choice
+    of `https://sirithre.com/discontinued-dmc-hard-to-find-threads-and-their-replacements/`.
+  - **The note** is `Usual swap: <newer> or <older>`, newer first (D-51 ⑤), or one code where the
+    two lists agree (3883 → 722, 3885 → 312, 3889 → 445, 3893 → 543, 3894 → 907). They differ on
+    the other eleven. Every code a note names is a colour in this fixture, which its test checks.
+  - **The names disagree between sources.** The newer list repeats its replacement's name
+    ("Dark Tin" for 3884), so the names are the 2013 review's
+    (`https://ancoracrafts.com/review-new-dmc-floss-colors-10-2013/`), with two exceptions. **3887
+    is Beth's "Very Dark Lavender"**, not the review's "Ultra Very Dark Lavender", so a fresh
+    database matches production. **3890 Light Bright Turquoise and 3891 Dark Bright Turquoise**
+    are Lord Libidan's, because the review leaves "the two turquoises" unnamed. **Those three repeat
+    their own swap's name**: 208 is also Very Dark Lavender, 3846 Light Bright Turquoise and 3844
+    Dark Bright Turquoise. A search by name finds both, told apart by the code and the mark.
+  - **On an existing database** the loader adds the fifteen that are missing. It matches Beth's
+    own 3887 and marks it as from the list, which locks its code and brand (C-1f), and leaves its
+    name, swatch, discontinued mark and note as they are.
 
 ### `kreinik-threads.json` — Kreinik's three lines and the discontinued colours, 567 rows
 

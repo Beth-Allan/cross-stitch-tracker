@@ -41,6 +41,36 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-13 · D-103 · Beth's hand-entered 3884 joins DMC's, in a follow-up — ruled at `/work-item C-1d`
+
+**What needed a ruling.** On C-1d's preview (reset from production), Beth's search for 3884 found
+two: DMC's new one, marked, and one she had entered herself under "Custom (Thread)", "Medium Light
+Pewter" with a grey swatch. The loader matches codes within a line, so it added DMC's beside hers,
+as it would have with 3887 before D-45 moved that one under DMC.
+
+**Surfaced to Beth** in one question: "Merge now, fix next (Recommended)" — C-1d merges as built,
+and a small gated follow-up moves her 3884's project lines onto DMC's and removes the duplicate, as
+3887 was fixed · "Fix it in this change" — the migration added here, C-1d then needing `/review`
+and another reset · "I'll tidy it myself" — deleting hers also takes it off any project.
+
+**Her ruling: "Merge now, fix next (Recommended)".** C-1d merges; **C-1g** is briefed in
+`build-plan.md` and queued next, with `/review C-1g` after it.
+
+### 2026-12-13 · D-102 · DMC 3890 and 3891 keep Lord Libidan's names, the same as their swaps' — ruled at `/work-item C-1d`
+
+**What needed a ruling.** D-51 left the two turquoises' names open to Beth on the preview: the
+2013 review leaves them unnamed, so C-1d took Lord Libidan's, "Light Bright Turquoise" and "Dark
+Bright Turquoise". Layer-1 review of PR #235 found those are exactly the names of 3846 and 3844,
+their newer swaps, the same repeat the fixtures README gives as the reason for not using the newer
+list's names elsewhere. Her 3887 "Very Dark Lavender" repeats 208's name the same way.
+
+**Surfaced to Beth** in one question: "Keep the names (Recommended)" — the only names any source
+gives, each pair told apart by the number and the Discontinued mark, renameable in the app · "I'll
+name them".
+
+**Her ruling: "Keep the names (Recommended)".** Nothing changed in the fixture; the README records
+the three repeats. Six older pairs that share a name went to the maintenance ledger (2026-12-13).
+
 ### 2026-12-12 · D-101 · C-1c's four answers: a stored list mark, 868 out, 967 in, zeros count — ruled at `/work-item C-1c`
 
 **What needed a ruling.** C-1c's trap ①: nothing in the schema tells a catalogue colour from one

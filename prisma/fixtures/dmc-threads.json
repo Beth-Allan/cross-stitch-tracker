@@ -2988,6 +2988,134 @@
           "colorName": "Ultra Very Light Mocha Brown",
           "hexColor": "#FAF0E8",
           "colorFamily": "ORANGE"
+        },
+        {
+          "colorCode": "3880",
+          "colorName": "Medium Very Dark Shell Pink",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true,
+          "substituteNote": "Usual swap: 3722 or 223"
+        },
+        {
+          "colorCode": "3881",
+          "colorName": "Pale Avocado Green",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true,
+          "substituteNote": "Usual swap: 3364 or 164"
+        },
+        {
+          "colorCode": "3882",
+          "colorName": "Medium Light Cocoa",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true,
+          "substituteNote": "Usual swap: 801 or 839"
+        },
+        {
+          "colorCode": "3883",
+          "colorName": "Medium Light Copper",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true,
+          "substituteNote": "Usual swap: 722"
+        },
+        {
+          "colorCode": "3884",
+          "colorName": "Medium Light Pewter",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true,
+          "substituteNote": "Usual swap: 4 or 535"
+        },
+        {
+          "colorCode": "3885",
+          "colorName": "Medium Very Dark Blue",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true,
+          "substituteNote": "Usual swap: 312"
+        },
+        {
+          "colorCode": "3886",
+          "colorName": "Very Dark Plum",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true,
+          "substituteNote": "Usual swap: 35 or 3685"
+        },
+        {
+          "colorCode": "3887",
+          "colorName": "Very Dark Lavender",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true,
+          "substituteNote": "Usual swap: 3837 or 208"
+        },
+        {
+          "colorCode": "3888",
+          "colorName": "Medium Dark Antique Violet",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true,
+          "substituteNote": "Usual swap: 3041 or 3740"
+        },
+        {
+          "colorCode": "3889",
+          "colorName": "Medium Light Lemon",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true,
+          "substituteNote": "Usual swap: 445"
+        },
+        {
+          "colorCode": "3890",
+          "colorName": "Light Bright Turquoise",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true,
+          "substituteNote": "Usual swap: 3846 or 3766"
+        },
+        {
+          "colorCode": "3891",
+          "colorName": "Dark Bright Turquoise",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true,
+          "substituteNote": "Usual swap: 3844 or 995"
+        },
+        {
+          "colorCode": "3892",
+          "colorName": "Medium Light Orange Spice",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true,
+          "substituteNote": "Usual swap: 970 or 740"
+        },
+        {
+          "colorCode": "3893",
+          "colorName": "Very Light Mocha Beige",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true,
+          "substituteNote": "Usual swap: 543"
+        },
+        {
+          "colorCode": "3894",
+          "colorName": "Very Light Parrot Green",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true,
+          "substituteNote": "Usual swap: 907"
+        },
+        {
+          "colorCode": "3895",
+          "colorName": "Medium Dark Beaver Gray",
+          "hexColor": null,
+          "colorFamily": null,
+          "discontinued": true,
+          "substituteNote": "Usual swap: 648 or 646"
         }
       ]
     }
