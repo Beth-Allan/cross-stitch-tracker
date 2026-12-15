@@ -1,0 +1,3786 @@
+{
+  "brand": "Mill Hill",
+  "supplyType": "BEAD",
+  "beads": [
+    {
+      "productCode": "00020",
+      "colorName": "Royal Blue",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "00081",
+      "colorName": "Jet",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "00123",
+      "colorName": "Cream",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "00128",
+      "colorName": "Yellow",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "00143",
+      "colorName": "Robin Egg Blue",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "00145",
+      "colorName": "Pink",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "00146",
+      "colorName": "Light Blue",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "00148",
+      "colorName": "Pale Peach",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "00150",
+      "colorName": "Grey",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "00151",
+      "colorName": "Ash Mauve",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "00161",
+      "colorName": "Crystal",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "00165",
+      "colorName": "Christmas Red",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "00167",
+      "colorName": "Christmas Green",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "00168",
+      "colorName": "Sapphire",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "00206",
+      "colorName": "Violet",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "00221",
+      "colorName": "Bronze",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "00252",
+      "colorName": "Iris",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "00275",
+      "colorName": "Coral",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "00283",
+      "colorName": "Mercury",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "00330",
+      "colorName": "Copper",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "00332",
+      "colorName": "Emerald",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "00358",
+      "colorName": "Cobalt Blue",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "00367",
+      "colorName": "Garnet",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "00374",
+      "colorName": "Rainbow",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "00423",
+      "colorName": "Tangerine",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "00431",
+      "colorName": "Jade",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "00479",
+      "colorName": "White",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "00525",
+      "colorName": "Light Green",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "00553",
+      "colorName": "Old Rose",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "00556",
+      "colorName": "Antique Silver",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "00557",
+      "colorName": "Old Gold",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "00561",
+      "colorName": "Ice Green",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "00777",
+      "colorName": "Potpourri",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "00968",
+      "colorName": "Red",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02001",
+      "colorName": "Pearl",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02002",
+      "colorName": "Yellow Creme",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02003",
+      "colorName": "Peach Creme",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02004",
+      "colorName": "Tea Rose",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02005",
+      "colorName": "Dusty Rose",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02006",
+      "colorName": "Ice Blue",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02007",
+      "colorName": "Satin Blue",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02008",
+      "colorName": "Sea Breeze",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02009",
+      "colorName": "Ice Lilac",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02010",
+      "colorName": "Ice",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02011",
+      "colorName": "Victorian Gold",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02012",
+      "colorName": "Royal Plum",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02013",
+      "colorName": "Red Red",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02014",
+      "colorName": "Black",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02015",
+      "colorName": "Sea Blue",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02016",
+      "colorName": "Crystal Mint",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02017",
+      "colorName": "Crystal Aqua",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02018",
+      "colorName": "Crystal Pink",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02019",
+      "colorName": "Crystal Honey",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02020",
+      "colorName": "Creme de Mint",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02021",
+      "colorName": "Gunmetal",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02022",
+      "colorName": "Silver",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02023",
+      "colorName": "Root Beer",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02024",
+      "colorName": "Heather Mauve",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02025",
+      "colorName": "Heather",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02026",
+      "colorName": "Crystal Blue",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02031",
+      "colorName": "Citron",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02033",
+      "colorName": "Brilliant Orange",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02034",
+      "colorName": "Autumn Flame",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02035",
+      "colorName": "Shim. Apricot",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02036",
+      "colorName": "Shim. Bittersweet",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02037",
+      "colorName": "Sheer Cinnamon",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02038",
+      "colorName": "Brilliant Copper",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02039",
+      "colorName": "Matte Maize",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02040",
+      "colorName": "Light Amber",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02041",
+      "colorName": "Maple",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02042",
+      "colorName": "Matte Pumpkin",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02043",
+      "colorName": "Mt. Pomegranate",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02044",
+      "colorName": "Allspice",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02045",
+      "colorName": "Santa Fe Sunset",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02046",
+      "colorName": "Matte Willow",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02047",
+      "colorName": "Soft Willow",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02048",
+      "colorName": "Golden Olive",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02049",
+      "colorName": "Dark Basil",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02050",
+      "colorName": "Matte Chocolate",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02051",
+      "colorName": "Nutmeg",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02052",
+      "colorName": "Dark Coral",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02053",
+      "colorName": "Opaque Celadon",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02054",
+      "colorName": "Bril. Shamrock",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02055",
+      "colorName": "Brilliant Green",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02056",
+      "colorName": "Sable",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02057",
+      "colorName": "Crystal Sea",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02070",
+      "colorName": "Sea Mist",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02071",
+      "colorName": "Opaque Seafoam",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02072",
+      "colorName": "Teal",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02073",
+      "colorName": "Matte Dark Teal",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02074",
+      "colorName": "Brilliant Teal",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02075",
+      "colorName": "Grenadine",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02076",
+      "colorName": "Elderberry",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02077",
+      "colorName": "Brilliant. Magenta",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02078",
+      "colorName": "Wild Plum",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02079",
+      "colorName": "Matte Wisteria",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02080",
+      "colorName": "Dark Plum",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02081",
+      "colorName": "Matte Lilac",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02082",
+      "colorName": "Opal Hyacinth",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02083",
+      "colorName": "Opaque Lt. Mauve",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02084",
+      "colorName": "Shimmering Lilac",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02085",
+      "colorName": "Brilliant Orchid",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02086",
+      "colorName": "Purple Electra",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02087",
+      "colorName": "Shimmering Sea",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02088",
+      "colorName": "Opal Capri",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02089",
+      "colorName": "Brilliant Sea Blue",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02090",
+      "colorName": "Brilliant Navy",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02091",
+      "colorName": "Purple Blue",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02092",
+      "colorName": "Dark Denim",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02093",
+      "colorName": "Opaque Autumn",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02094",
+      "colorName": "Opaque Moss",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02095",
+      "colorName": "Indigo Passion",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02096",
+      "colorName": "Orange",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02097",
+      "colorName": "Bahama Blue",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02098",
+      "colorName": "Pine Green",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02099",
+      "colorName": "Ruby",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02101",
+      "colorName": "Purple",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02103",
+      "colorName": "Periwinkle",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02104",
+      "colorName": "Grasshopper",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "02105",
+      "colorName": "Sweet Corn",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glass Seed"
+    },
+    {
+      "productCode": "03002",
+      "colorName": "Midnight",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03003",
+      "colorName": "Ant. Cranberry",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03004",
+      "colorName": "Eggplant",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03005",
+      "colorName": "Platinum Rose",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03007",
+      "colorName": "Silver Moon",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03008",
+      "colorName": "Pewter",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03009",
+      "colorName": "Charcoal",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03010",
+      "colorName": "Slate Blue",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03011",
+      "colorName": "Pebble Grey",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03012",
+      "colorName": "Autumn Heather",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03013",
+      "colorName": "Stormy Blue Heath.",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03014",
+      "colorName": "Matte Olive",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03015",
+      "colorName": "Snow White",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03016",
+      "colorName": "Vanilla",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03017",
+      "colorName": "Peachy Blush",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03018",
+      "colorName": "Coral Reef",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03019",
+      "colorName": "Soft Mauve",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03020",
+      "colorName": "Dusty Mauve",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03021",
+      "colorName": "Royal Pearl",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03022",
+      "colorName": "Royal Teal",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03023",
+      "colorName": "Platinum Violet",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03024",
+      "colorName": "Mocha",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03025",
+      "colorName": "Wildberry",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03026",
+      "colorName": "Wild Blueberry",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03027",
+      "colorName": "Caspian Blue",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03028",
+      "colorName": "Juniper Green",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03029",
+      "colorName": "Autumn Green",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03030",
+      "colorName": "Camouflage",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03031",
+      "colorName": "Smokey Heather",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03033",
+      "colorName": "Claret",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03034",
+      "colorName": "Royal Amethyst",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03035",
+      "colorName": "Royal Green",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03036",
+      "colorName": "Cognac",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03037",
+      "colorName": "Abalone",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03038",
+      "colorName": "Antique Ginger",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03039",
+      "colorName": "Ant. Champagne",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03040",
+      "colorName": "Flat Black",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03041",
+      "colorName": "White Opal",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03042",
+      "colorName": "Indigo",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03043",
+      "colorName": "Oriental Red",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03044",
+      "colorName": "Crystal Lilac",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03045",
+      "colorName": "Metallic Lilac",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03046",
+      "colorName": "Matte Cadet Blue",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03047",
+      "colorName": "Blue Iris",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03048",
+      "colorName": "Cinnamon Red",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03049",
+      "colorName": "Rich Red",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03050",
+      "colorName": "Champagne Ice",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03051",
+      "colorName": "Misty",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03052",
+      "colorName": "Desert Peach",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03053",
+      "colorName": "Purple Passion",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03054",
+      "colorName": "Desert Sand",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03055",
+      "colorName": "Bay Leaf",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03056",
+      "colorName": "Antique Red",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03057",
+      "colorName": "Cherry Sorbet",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03058",
+      "colorName": "Mardi Gras Red",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03059",
+      "colorName": "Green Velvet",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03060",
+      "colorName": "Sage Blue",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03061",
+      "colorName": "Matte Periwinkle",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03062",
+      "colorName": "Blue Velvet",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03063",
+      "colorName": "Blue Twilight",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03501",
+      "colorName": "Satin Blush",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03502",
+      "colorName": "Satin Willow",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03503",
+      "colorName": "Satin Cranberry",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03504",
+      "colorName": "Satin Moss",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03505",
+      "colorName": "Satin Purple",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03506",
+      "colorName": "Satin Stone",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03507",
+      "colorName": "Satin Turquoise",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03545",
+      "colorName": "Satin Lilac",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03550",
+      "colorName": "Satin Chocolate",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03553",
+      "colorName": "Satin Old Rose",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03557",
+      "colorName": "Satin Old Gold",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03561",
+      "colorName": "Satin Ice Green",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "03575",
+      "colorName": "Satin Coral",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Antique Seed"
+    },
+    {
+      "productCode": "02058",
+      "colorName": "Crayon White",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Crayon Seed"
+    },
+    {
+      "productCode": "02059",
+      "colorName": "Crayon Yellow",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Crayon Seed"
+    },
+    {
+      "productCode": "02061",
+      "colorName": "Cr. Dark Orange",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Crayon Seed"
+    },
+    {
+      "productCode": "02062",
+      "colorName": "Cr. Light Crimson",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Crayon Seed"
+    },
+    {
+      "productCode": "02063",
+      "colorName": "Crayon Crimson",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Crayon Seed"
+    },
+    {
+      "productCode": "02064",
+      "colorName": "Crayon Sky Blue",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Crayon Seed"
+    },
+    {
+      "productCode": "02065",
+      "colorName": "Cr. Royal Blue",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Crayon Seed"
+    },
+    {
+      "productCode": "02066",
+      "colorName": "Cr. Yellow Green",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Crayon Seed"
+    },
+    {
+      "productCode": "02068",
+      "colorName": "Crayon Brown",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Crayon Seed"
+    },
+    {
+      "productCode": "02069",
+      "colorName": "Crayon Purple",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Crayon Seed"
+    },
+    {
+      "productCode": "60020",
+      "colorName": "Fr. Royal Blue",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Frosted Seed"
+    },
+    {
+      "productCode": "60161",
+      "colorName": "Frosted Crystal",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Frosted Seed"
+    },
+    {
+      "productCode": "60168",
+      "colorName": "Fr. Sapphire",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Frosted Seed"
+    },
+    {
+      "productCode": "60367",
+      "colorName": "Frosted Garnet",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Frosted Seed"
+    },
+    {
+      "productCode": "60479",
+      "colorName": "Frosted White",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Frosted Seed"
+    },
+    {
+      "productCode": "62004",
+      "colorName": "Fr. Tea Rose",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Frosted Seed"
+    },
+    {
+      "productCode": "62005",
+      "colorName": "Fr. Dusty Rose",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Frosted Seed"
+    },
+    {
+      "productCode": "62010",
+      "colorName": "Frosted Ice",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Frosted Seed"
+    },
+    {
+      "productCode": "62012",
+      "colorName": "Fr. Royal Plum",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Frosted Seed"
+    },
+    {
+      "productCode": "62013",
+      "colorName": "Fr. Red Red",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Frosted Seed"
+    },
+    {
+      "productCode": "62014",
+      "colorName": "Frosted Black",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Frosted Seed"
+    },
+    {
+      "productCode": "62020",
+      "colorName": "Fr. Creme de Mint",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Frosted Seed"
+    },
+    {
+      "productCode": "62021",
+      "colorName": "Fr. Gunmetal",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Frosted Seed"
+    },
+    {
+      "productCode": "62023",
+      "colorName": "Fr. Root Beer",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Frosted Seed"
+    },
+    {
+      "productCode": "62024",
+      "colorName": "Fr. Heather Mauve",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Frosted Seed"
+    },
+    {
+      "productCode": "62031",
+      "colorName": "Frosted Gold",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Frosted Seed"
+    },
+    {
+      "productCode": "62032",
+      "colorName": "Fr. Cranberry",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Frosted Seed"
+    },
+    {
+      "productCode": "62033",
+      "colorName": "Fr. Dusty Pink",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Frosted Seed"
+    },
+    {
+      "productCode": "62034",
+      "colorName": "Fr. Blue Violet",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Frosted Seed"
+    },
+    {
+      "productCode": "62035",
+      "colorName": "Fr. Peppermint",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Frosted Seed"
+    },
+    {
+      "productCode": "62036",
+      "colorName": "Fr. Pink Coral",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Frosted Seed"
+    },
+    {
+      "productCode": "62037",
+      "colorName": "Fr. Mauve",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Frosted Seed"
+    },
+    {
+      "productCode": "62038",
+      "colorName": "Fr. Aquamarine",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Frosted Seed"
+    },
+    {
+      "productCode": "62039",
+      "colorName": "Fr. Ivory Creme",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Frosted Seed"
+    },
+    {
+      "productCode": "62040",
+      "colorName": "Frosted Apricot",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Frosted Seed"
+    },
+    {
+      "productCode": "62041",
+      "colorName": "Fr. Buttercup",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Frosted Seed"
+    },
+    {
+      "productCode": "62042",
+      "colorName": "Fr. Royal Purple",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Frosted Seed"
+    },
+    {
+      "productCode": "62043",
+      "colorName": "Fr. Denim",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Frosted Seed"
+    },
+    {
+      "productCode": "62044",
+      "colorName": "Fr. Autumn",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Frosted Seed"
+    },
+    {
+      "productCode": "62046",
+      "colorName": "Fr. Pale Blue",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Frosted Seed"
+    },
+    {
+      "productCode": "62047",
+      "colorName": "Fr. Lavender",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Frosted Seed"
+    },
+    {
+      "productCode": "62048",
+      "colorName": "Fr. Pink Parfait",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Frosted Seed"
+    },
+    {
+      "productCode": "62049",
+      "colorName": "Fr. Spring Green",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Frosted Seed"
+    },
+    {
+      "productCode": "62056",
+      "colorName": "Fr. Boysenberry",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Frosted Seed"
+    },
+    {
+      "productCode": "62057",
+      "colorName": "Frosted Khaki",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Frosted Seed"
+    },
+    {
+      "productCode": "65270",
+      "colorName": "Fr. Bottle Green",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Frosted Seed"
+    },
+    {
+      "productCode": "40020",
+      "colorName": "Royal Blue",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Petite Seed"
+    },
+    {
+      "productCode": "40065",
+      "colorName": "Eggplant",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Petite Seed"
+    },
+    {
+      "productCode": "40123",
+      "colorName": "Cream",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Petite Seed"
+    },
+    {
+      "productCode": "40161",
+      "colorName": "Crystal",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Petite Seed"
+    },
+    {
+      "productCode": "40168",
+      "colorName": "Sapphire",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Petite Seed"
+    },
+    {
+      "productCode": "40252",
+      "colorName": "Iris",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Petite Seed"
+    },
+    {
+      "productCode": "40332",
+      "colorName": "Emerald",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Petite Seed"
+    },
+    {
+      "productCode": "40374",
+      "colorName": "Rainbow",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Petite Seed"
+    },
+    {
+      "productCode": "40479",
+      "colorName": "White",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Petite Seed"
+    },
+    {
+      "productCode": "40553",
+      "colorName": "Old Rose",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Petite Seed"
+    },
+    {
+      "productCode": "40556",
+      "colorName": "Antique Silver",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Petite Seed"
+    },
+    {
+      "productCode": "40557",
+      "colorName": "Old Gold",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Petite Seed"
+    },
+    {
+      "productCode": "40777",
+      "colorName": "Potpourri",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Petite Seed"
+    },
+    {
+      "productCode": "42010",
+      "colorName": "Ice",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Petite Seed"
+    },
+    {
+      "productCode": "42011",
+      "colorName": "Victorian Gold",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Petite Seed"
+    },
+    {
+      "productCode": "42012",
+      "colorName": "Royal Plum",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Petite Seed"
+    },
+    {
+      "productCode": "42013",
+      "colorName": "Red Red",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Petite Seed"
+    },
+    {
+      "productCode": "42014",
+      "colorName": "Black",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Petite Seed"
+    },
+    {
+      "productCode": "42017",
+      "colorName": "Crystal Aqua",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Petite Seed"
+    },
+    {
+      "productCode": "42018",
+      "colorName": "Crystal Pink",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Petite Seed"
+    },
+    {
+      "productCode": "42019",
+      "colorName": "Crystal Honey",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Petite Seed"
+    },
+    {
+      "productCode": "42024",
+      "colorName": "Heather Mauve",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Petite Seed"
+    },
+    {
+      "productCode": "42027",
+      "colorName": "Champagne",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Petite Seed"
+    },
+    {
+      "productCode": "42028",
+      "colorName": "Ginger",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Petite Seed"
+    },
+    {
+      "productCode": "42029",
+      "colorName": "Tapestry Teal",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Petite Seed"
+    },
+    {
+      "productCode": "42030",
+      "colorName": "Victorian Copper",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Petite Seed"
+    },
+    {
+      "productCode": "42031",
+      "colorName": "Citron",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Petite Seed"
+    },
+    {
+      "productCode": "42033",
+      "colorName": "Autumn Flame",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Petite Seed"
+    },
+    {
+      "productCode": "42034",
+      "colorName": "Matte Pumpkin",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Petite Seed"
+    },
+    {
+      "productCode": "42035",
+      "colorName": "Matte Maize",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Petite Seed"
+    },
+    {
+      "productCode": "42036",
+      "colorName": "Bay Leaf",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Petite Seed"
+    },
+    {
+      "productCode": "42037",
+      "colorName": "Green Velvet",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Petite Seed"
+    },
+    {
+      "productCode": "42038",
+      "colorName": "Matte Chocolate",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Petite Seed"
+    },
+    {
+      "productCode": "42039",
+      "colorName": "Brilliant Green",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Petite Seed"
+    },
+    {
+      "productCode": "42040",
+      "colorName": "Periwinkle",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Petite Seed"
+    },
+    {
+      "productCode": "42041",
+      "colorName": "Dark Denim",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Petite Seed"
+    },
+    {
+      "productCode": "42042",
+      "colorName": "Misty",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Petite Seed"
+    },
+    {
+      "productCode": "42043",
+      "colorName": "Rich Red",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Petite Seed"
+    },
+    {
+      "productCode": "42101",
+      "colorName": "Purple",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Petite Seed"
+    },
+    {
+      "productCode": "42102",
+      "colorName": "Lemon",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Petite Seed"
+    },
+    {
+      "productCode": "45270",
+      "colorName": "Bottle Green",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Petite Seed"
+    },
+    {
+      "productCode": "05002",
+      "colorName": "Yellow Creme",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Pebble"
+    },
+    {
+      "productCode": "05011",
+      "colorName": "Victorian Gold",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Pebble"
+    },
+    {
+      "productCode": "05015",
+      "colorName": "Frosted Citrus",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Pebble"
+    },
+    {
+      "productCode": "05016",
+      "colorName": "Matte Fiesta Sunset",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Pebble"
+    },
+    {
+      "productCode": "05021",
+      "colorName": "Silver",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Pebble"
+    },
+    {
+      "productCode": "05022",
+      "colorName": "Frosted Opal Capri",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Pebble"
+    },
+    {
+      "productCode": "05025",
+      "colorName": "Ruby",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Pebble"
+    },
+    {
+      "productCode": "05065",
+      "colorName": "Eggplant",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Pebble"
+    },
+    {
+      "productCode": "05081",
+      "colorName": "Black Frost",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Pebble"
+    },
+    {
+      "productCode": "05086",
+      "colorName": "Midnight Rainbow",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Pebble"
+    },
+    {
+      "productCode": "05145",
+      "colorName": "Pale Pink",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Pebble"
+    },
+    {
+      "productCode": "05147",
+      "colorName": "Oriental Pearl",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Pebble"
+    },
+    {
+      "productCode": "05161",
+      "colorName": "Crystal",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Pebble"
+    },
+    {
+      "productCode": "05168",
+      "colorName": "Sapphire",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Pebble"
+    },
+    {
+      "productCode": "05202",
+      "colorName": "Amethyst",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Pebble"
+    },
+    {
+      "productCode": "05270",
+      "colorName": "Bottle Green",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Pebble"
+    },
+    {
+      "productCode": "05311",
+      "colorName": "Pebble Gray",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Pebble"
+    },
+    {
+      "productCode": "05555",
+      "colorName": "New Penny",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Pebble"
+    },
+    {
+      "productCode": "05557",
+      "colorName": "Old Gold",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Pebble"
+    },
+    {
+      "productCode": "05609",
+      "colorName": "Opal Smoky Topaz",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Pebble"
+    },
+    {
+      "productCode": "16002",
+      "colorName": "Midnight",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 6"
+    },
+    {
+      "productCode": "16004",
+      "colorName": "Eggplant",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 6"
+    },
+    {
+      "productCode": "16010",
+      "colorName": "Ice",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 6"
+    },
+    {
+      "productCode": "16011",
+      "colorName": "Victorian Gold",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 6"
+    },
+    {
+      "productCode": "16014",
+      "colorName": "Black",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 6"
+    },
+    {
+      "productCode": "16021",
+      "colorName": "Frosted Periwinkle",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 6"
+    },
+    {
+      "productCode": "16022",
+      "colorName": "Frosted Opal Capri",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 6"
+    },
+    {
+      "productCode": "16024",
+      "colorName": "Heather Mauve",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 6"
+    },
+    {
+      "productCode": "16025",
+      "colorName": "Wildberry",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 6"
+    },
+    {
+      "productCode": "16026",
+      "colorName": "Crystal Blue",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 6"
+    },
+    {
+      "productCode": "16031",
+      "colorName": "Frosted Gold",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 6"
+    },
+    {
+      "productCode": "16037",
+      "colorName": "Abalone",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 6"
+    },
+    {
+      "productCode": "16081",
+      "colorName": "Jet",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 6"
+    },
+    {
+      "productCode": "16151",
+      "colorName": "Ash Mauve",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 6"
+    },
+    {
+      "productCode": "16161",
+      "colorName": "Crystal",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 6"
+    },
+    {
+      "productCode": "16168",
+      "colorName": "Sapphire",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 6"
+    },
+    {
+      "productCode": "16221",
+      "colorName": "Bronze",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 6"
+    },
+    {
+      "productCode": "16374",
+      "colorName": "Rainbow",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 6"
+    },
+    {
+      "productCode": "16601",
+      "colorName": "White Opal",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 6"
+    },
+    {
+      "productCode": "16602",
+      "colorName": "Frosted Ice",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 6"
+    },
+    {
+      "productCode": "16603",
+      "colorName": "Creamy Pearl",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 6"
+    },
+    {
+      "productCode": "16604",
+      "colorName": "Antique Mocha",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 6"
+    },
+    {
+      "productCode": "16605",
+      "colorName": "Golden Amber",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 6"
+    },
+    {
+      "productCode": "16606",
+      "colorName": "Brilliant Bronze",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 6"
+    },
+    {
+      "productCode": "16607",
+      "colorName": "Umber",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 6"
+    },
+    {
+      "productCode": "16608",
+      "colorName": "Amethyst Ice",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 6"
+    },
+    {
+      "productCode": "16609",
+      "colorName": "Opal Smokey Topaz",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 6"
+    },
+    {
+      "productCode": "16610",
+      "colorName": "Frosted Lilac",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 6"
+    },
+    {
+      "productCode": "16611",
+      "colorName": "Frosted Jewel Tones",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 6"
+    },
+    {
+      "productCode": "16612",
+      "colorName": "Opal Periwinkle",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 6"
+    },
+    {
+      "productCode": "16613",
+      "colorName": "Juniper Green",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 6"
+    },
+    {
+      "productCode": "16614",
+      "colorName": "Brilliant Green",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 6"
+    },
+    {
+      "productCode": "16615",
+      "colorName": "Frosted Citrus",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 6"
+    },
+    {
+      "productCode": "16616",
+      "colorName": "Mt. Fiesta Sunset",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 6"
+    },
+    {
+      "productCode": "16617",
+      "colorName": "Frosted Red Red",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 6"
+    },
+    {
+      "productCode": "16618",
+      "colorName": "Mayan Gold",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 6"
+    },
+    {
+      "productCode": "18002",
+      "colorName": "Midnight",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 8"
+    },
+    {
+      "productCode": "18010",
+      "colorName": "Ice",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 8"
+    },
+    {
+      "productCode": "18011",
+      "colorName": "Victorian Gold",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 8"
+    },
+    {
+      "productCode": "18014",
+      "colorName": "Black",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 8"
+    },
+    {
+      "productCode": "18027",
+      "colorName": "Caspian Blue",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 8"
+    },
+    {
+      "productCode": "18046",
+      "colorName": "Mt. Cadet Blue",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 8"
+    },
+    {
+      "productCode": "18081",
+      "colorName": "Jet",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 8"
+    },
+    {
+      "productCode": "18099",
+      "colorName": "Ruby",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 8"
+    },
+    {
+      "productCode": "18123",
+      "colorName": "Cream",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 8"
+    },
+    {
+      "productCode": "18221",
+      "colorName": "Bronze",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 8"
+    },
+    {
+      "productCode": "18801",
+      "colorName": "White Opal",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 8"
+    },
+    {
+      "productCode": "18812",
+      "colorName": "Opal Periwinkle",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 8"
+    },
+    {
+      "productCode": "18819",
+      "colorName": "Opal Blush",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 8"
+    },
+    {
+      "productCode": "18820",
+      "colorName": "Op. Persimmon",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 8"
+    },
+    {
+      "productCode": "18821",
+      "colorName": "Opal Dark Mauve",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 8"
+    },
+    {
+      "productCode": "18822",
+      "colorName": "Golden Opal",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 8"
+    },
+    {
+      "productCode": "18823",
+      "colorName": "Fr. Opal Sm. Topaz",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 8"
+    },
+    {
+      "productCode": "18824",
+      "colorName": "Opal Lilac",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 8"
+    },
+    {
+      "productCode": "18825",
+      "colorName": "Iced Nutmeg",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 8"
+    },
+    {
+      "productCode": "18826",
+      "colorName": "Opal Hyacinth",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 8"
+    },
+    {
+      "productCode": "18827",
+      "colorName": "Mt. Conf. Amethyst",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 8"
+    },
+    {
+      "productCode": "18828",
+      "colorName": "Opal Seafoam",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 8"
+    },
+    {
+      "productCode": "18829",
+      "colorName": "Opal Cornflower",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 8"
+    },
+    {
+      "productCode": "18830",
+      "colorName": "Ocean Blue Ice",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 8"
+    },
+    {
+      "productCode": "18831",
+      "colorName": "Golden Emerald",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Size 8"
+    },
+    {
+      "productCode": "70020",
+      "colorName": "Royal Blue",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Small Bugle"
+    },
+    {
+      "productCode": "70123",
+      "colorName": "Cream",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Small Bugle"
+    },
+    {
+      "productCode": "70161",
+      "colorName": "Crystal",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Small Bugle"
+    },
+    {
+      "productCode": "70374",
+      "colorName": "Rainbow",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Small Bugle"
+    },
+    {
+      "productCode": "70479",
+      "colorName": "White",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Small Bugle"
+    },
+    {
+      "productCode": "70777",
+      "colorName": "Potpourri",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Small Bugle"
+    },
+    {
+      "productCode": "72001",
+      "colorName": "Pearl",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Small Bugle"
+    },
+    {
+      "productCode": "72003",
+      "colorName": "Peach Creme",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Small Bugle"
+    },
+    {
+      "productCode": "72005",
+      "colorName": "Dusty Rose",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Small Bugle"
+    },
+    {
+      "productCode": "72006",
+      "colorName": "Ice Blue",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Small Bugle"
+    },
+    {
+      "productCode": "72008",
+      "colorName": "Sea Breeze",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Small Bugle"
+    },
+    {
+      "productCode": "72009",
+      "colorName": "Ice Lilac",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Small Bugle"
+    },
+    {
+      "productCode": "72010",
+      "colorName": "Ice",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Small Bugle"
+    },
+    {
+      "productCode": "72011",
+      "colorName": "Victorian Gold",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Small Bugle"
+    },
+    {
+      "productCode": "72012",
+      "colorName": "Royal Plum",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Small Bugle"
+    },
+    {
+      "productCode": "72013",
+      "colorName": "Red Red",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Small Bugle"
+    },
+    {
+      "productCode": "72014",
+      "colorName": "Black",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Small Bugle"
+    },
+    {
+      "productCode": "72020",
+      "colorName": "Creme de Mint",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Small Bugle"
+    },
+    {
+      "productCode": "72023",
+      "colorName": "Root Beer",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Small Bugle"
+    },
+    {
+      "productCode": "72035",
+      "colorName": "Peppermint",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Small Bugle"
+    },
+    {
+      "productCode": "72045",
+      "colorName": "Willow",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Small Bugle"
+    },
+    {
+      "productCode": "72051",
+      "colorName": "Royal Mauve",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Small Bugle"
+    },
+    {
+      "productCode": "72052",
+      "colorName": "Red Velvet",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Small Bugle"
+    },
+    {
+      "productCode": "72053",
+      "colorName": "Nutmeg",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Small Bugle"
+    },
+    {
+      "productCode": "80020",
+      "colorName": "Royal Blue",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Medium Bugle"
+    },
+    {
+      "productCode": "80123",
+      "colorName": "Cream",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Medium Bugle"
+    },
+    {
+      "productCode": "80161",
+      "colorName": "Crystal",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Medium Bugle"
+    },
+    {
+      "productCode": "80168",
+      "colorName": "Sapphire",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Medium Bugle"
+    },
+    {
+      "productCode": "80374",
+      "colorName": "Rainbow",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Medium Bugle"
+    },
+    {
+      "productCode": "80479",
+      "colorName": "White",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Medium Bugle"
+    },
+    {
+      "productCode": "80777",
+      "colorName": "Potpourri",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Medium Bugle"
+    },
+    {
+      "productCode": "82010",
+      "colorName": "Ice",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Medium Bugle"
+    },
+    {
+      "productCode": "82011",
+      "colorName": "Victorian Gold",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Medium Bugle"
+    },
+    {
+      "productCode": "82012",
+      "colorName": "Royal Plum",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Medium Bugle"
+    },
+    {
+      "productCode": "82014",
+      "colorName": "Black",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Medium Bugle"
+    },
+    {
+      "productCode": "82020",
+      "colorName": "Creme de Mint",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Medium Bugle"
+    },
+    {
+      "productCode": "82023",
+      "colorName": "Root Beer",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Medium Bugle"
+    },
+    {
+      "productCode": "82045",
+      "colorName": "Willow",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Medium Bugle"
+    },
+    {
+      "productCode": "82050",
+      "colorName": "Red Rainbow",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Medium Bugle"
+    },
+    {
+      "productCode": "82051",
+      "colorName": "Royal Mauve",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Medium Bugle"
+    },
+    {
+      "productCode": "82053",
+      "colorName": "Nutmeg",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Medium Bugle"
+    },
+    {
+      "productCode": "82054",
+      "colorName": "Aqua Ice",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Medium Bugle"
+    },
+    {
+      "productCode": "90020",
+      "colorName": "Royal Blue",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Large Bugle"
+    },
+    {
+      "productCode": "90123",
+      "colorName": "Cream",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Large Bugle"
+    },
+    {
+      "productCode": "90161",
+      "colorName": "Crystal",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Large Bugle"
+    },
+    {
+      "productCode": "90168",
+      "colorName": "Sapphire",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Large Bugle"
+    },
+    {
+      "productCode": "90374",
+      "colorName": "Rainbow",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Large Bugle"
+    },
+    {
+      "productCode": "90479",
+      "colorName": "White",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Large Bugle"
+    },
+    {
+      "productCode": "92010",
+      "colorName": "Ice",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Large Bugle"
+    },
+    {
+      "productCode": "92011",
+      "colorName": "Victorian Gold",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Large Bugle"
+    },
+    {
+      "productCode": "92014",
+      "colorName": "Black",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Large Bugle"
+    },
+    {
+      "productCode": "92023",
+      "colorName": "Root Beer",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Large Bugle"
+    },
+    {
+      "productCode": "92054",
+      "colorName": "Aqua Ice",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Large Bugle"
+    },
+    {
+      "productCode": "92055",
+      "colorName": "Red Rainbow",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Large Bugle"
+    },
+    {
+      "productCode": "10001",
+      "colorName": "Ice",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10002",
+      "colorName": "Autumn Flame",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10003",
+      "colorName": "Black",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10004",
+      "colorName": "Jet",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10005",
+      "colorName": "Midnight",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10006",
+      "colorName": "Eggplant",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10007",
+      "colorName": "Mercury",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10008",
+      "colorName": "Black Plum",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10009",
+      "colorName": "White",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10010",
+      "colorName": "Royal Pearl",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10011",
+      "colorName": "Opal Honey",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10012",
+      "colorName": "Bronze",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10013",
+      "colorName": "Copper",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10014",
+      "colorName": "Dk. Blue Iris",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10015",
+      "colorName": "Golden Ginger",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10016",
+      "colorName": "Royal Plum",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10017",
+      "colorName": "Olive Brilliance",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10018",
+      "colorName": "Sheer Blueberry",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10019",
+      "colorName": "Claret",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10020",
+      "colorName": "Royal Amethyst",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10021",
+      "colorName": "Bril.Blue Green",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10022",
+      "colorName": "Royal Green",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10023",
+      "colorName": "Evergreen",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10024",
+      "colorName": "Cognac",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10025",
+      "colorName": "Platinum Rose",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10026",
+      "colorName": "Old Rose",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10027",
+      "colorName": "Metallic Lilac",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10028",
+      "colorName": "Silver",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10029",
+      "colorName": "Brilliant Sage",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10030",
+      "colorName": "Ice Green",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10031",
+      "colorName": "Persimmon",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10032",
+      "colorName": "Brilliant Fuchsia",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10033",
+      "colorName": "Ant Cranberry",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10034",
+      "colorName": "Silver Moon",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10035",
+      "colorName": "Flat Black",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10036",
+      "colorName": "Victorian Gold",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10037",
+      "colorName": "Wild Blueberry",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10038",
+      "colorName": "Caspian Blue",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10039",
+      "colorName": "Juniper Green",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10040",
+      "colorName": "Autumn Green",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10041",
+      "colorName": "Abalone",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10042",
+      "colorName": "Vanilla",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10043",
+      "colorName": "Butter Cream",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10044",
+      "colorName": "Blue Iris",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10045",
+      "colorName": "Opaline Jade",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10046",
+      "colorName": "White Opal",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10047",
+      "colorName": "Opales. Periwinkle",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10048",
+      "colorName": "Opal. Tea Rose",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10049",
+      "colorName": "Sky Blue Opal",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10050",
+      "colorName": "Azure Opal",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10051",
+      "colorName": "Opal Salmon",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10052",
+      "colorName": "Fuchsia Opal",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10053",
+      "colorName": "Crystal Lilac",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10054",
+      "colorName": "Sheer Deep Teal",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10055",
+      "colorName": "Royal Blue",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10056",
+      "colorName": "Misty Pink",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10057",
+      "colorName": "Crystal Clear",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10058",
+      "colorName": "Sheer Aqua",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10059",
+      "colorName": "Caribbean Blue",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10060",
+      "colorName": "Sheer Coral Red",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10061",
+      "colorName": "Silver Fox",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10062",
+      "colorName": "Taupe Shimmer",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10063",
+      "colorName": "Deep Periwinkle",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10064",
+      "colorName": "Deep Sea Green",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10065",
+      "colorName": "Christmas Green.",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10066",
+      "colorName": "Opal Sm. Topaz",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10067",
+      "colorName": "True Green.Opal",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10068",
+      "colorName": "Nutmeg",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10069",
+      "colorName": "Royal Opal",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10070",
+      "colorName": "Opalescent Aqua",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10071",
+      "colorName": "Opal Cinn. Red",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10072",
+      "colorName": "Khaki",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10073",
+      "colorName": "Soft Willow",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10074",
+      "colorName": "Purple Passion",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10075",
+      "colorName": "Vict. Copper",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10076",
+      "colorName": "Gold",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10077",
+      "colorName": "Charcoal",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10078",
+      "colorName": "Dusty Mauve",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10079",
+      "colorName": "Brilliant Teal",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10080",
+      "colorName": "Brilliant Bronze",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10081",
+      "colorName": "Brilliant Green",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10082",
+      "colorName": "Heather Mauve",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10083",
+      "colorName": "Orange Sherbet",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10084",
+      "colorName": "Golden Khaki",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10085",
+      "colorName": "Olivine",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10086",
+      "colorName": "Capri Blue",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10087",
+      "colorName": "Pale Honey",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10088",
+      "colorName": "Goldenrod",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10089",
+      "colorName": "True Silver",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10091",
+      "colorName": "Gold Nugget",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10092",
+      "colorName": "Iris",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10093",
+      "colorName": "Pink Shimmer",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10094",
+      "colorName": "Matte Heather",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10095",
+      "colorName": "Root Beer",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10096",
+      "colorName": "Bril. Blueberry",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10097",
+      "colorName": "Matte Olive",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10098",
+      "colorName": "Matte Orange",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10099",
+      "colorName": "Sterling Rose",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10100",
+      "colorName": "Matte Cranberry",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10101",
+      "colorName": "Navy Seas",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10102",
+      "colorName": "Opal Autmn Green",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10103",
+      "colorName": "Sheer Lilac",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10104",
+      "colorName": "Tropic Seas",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10105",
+      "colorName": "Sheer Pink",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10106",
+      "colorName": "Azalea",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10107",
+      "colorName": "Spring Green",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10108",
+      "colorName": "Matte Pewter",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10109",
+      "colorName": "Antique Silver",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10110",
+      "colorName": "Purple Pizzazz",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10111",
+      "colorName": "Mt. Wildberry",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10112",
+      "colorName": "Cappuccino Rose",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10113",
+      "colorName": "Aqua",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10114",
+      "colorName": "Cherry Red",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10115",
+      "colorName": "Purple",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10116",
+      "colorName": "Blue Satin",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10117",
+      "colorName": "Lilac Satin",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10118",
+      "colorName": "Dusty Purple",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10119",
+      "colorName": "Pumpkin",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "10120",
+      "colorName": "Spice Brown",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Magnifica"
+    },
+    {
+      "productCode": "02700",
+      "colorName": "Crystal Glow",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glow in the Dark"
+    },
+    {
+      "productCode": "02721",
+      "colorName": "Yellow Glow",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glow in the Dark"
+    },
+    {
+      "productCode": "02722",
+      "colorName": "Green Glow",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glow in the Dark"
+    },
+    {
+      "productCode": "02723",
+      "colorName": "Aqua Glow",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glow in the Dark"
+    },
+    {
+      "productCode": "02724",
+      "colorName": "Pink Glow",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glow in the Dark"
+    },
+    {
+      "productCode": "02799",
+      "colorName": "Ice Glow",
+      "hexColor": null,
+      "colorFamily": null,
+      "line": "Glow in the Dark"
+    }
+  ]
+}

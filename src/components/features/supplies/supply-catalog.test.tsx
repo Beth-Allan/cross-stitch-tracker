@@ -209,6 +209,23 @@ describe("SupplyCatalog", () => {
     expect(screen.getByText("No threads in your catalog")).toBeInTheDocument();
   });
 
+  it("shows the beads tab's empty state without the old Mill Hill suggestion, now that Mill Hill's beads load themselves", async () => {
+    const user = userEvent.setup();
+    render(
+      <SupplyCatalog
+        threads={mockThreads}
+        beads={[]}
+        specialtyItems={mockSpecialty}
+        brands={brands}
+      />,
+    );
+
+    await user.click(screen.getByRole("tab", { name: /Beads/ }));
+
+    expect(screen.getByText("No beads yet")).toBeInTheDocument();
+    expect(screen.queryByText(/brands like Mill Hill/)).not.toBeInTheDocument();
+  });
+
   describe("a thread with no published colour", () => {
     const colourless: ThreadWithBrand = {
       ...createMockThread({

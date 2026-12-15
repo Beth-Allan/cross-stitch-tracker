@@ -3,6 +3,9 @@ import { render, screen, fireEvent } from "@/__tests__/test-utils";
 import { PortalAutocomplete } from "./portal-autocomplete";
 import type { SupplySearchResult } from "./types";
 import { MAX_DISPLAY_ITEMS } from "./use-supply-table";
+import { beadSearchResult } from "./search-results";
+import { createMockBead, createMockSupplyBrand } from "@/__tests__/mocks";
+import millHillFixture from "../../../../prisma/fixtures/mill-hill-beads.json";
 
 // Mock createPortal to render children inline (RTL handles portals fine,
 // but we want to verify createPortal is used in the source)
@@ -143,6 +146,42 @@ describe("PortalAutocomplete", () => {
     const [first, second] = screen.getAllByRole("option");
     expect(first).toHaveTextContent("Kreinik · Very Fine #4 Braid");
     expect(second).toHaveTextContent("Kreinik · Fine #8 Braid");
+  });
+
+  it("shows each Mill Hill Royal Blue with its line, so the six of one name read as six beads", () => {
+    const millHill = createMockSupplyBrand({
+      id: "brand-mh",
+      name: "Mill Hill",
+      supplyType: "BEAD",
+    });
+    const royalBlues = millHillFixture.beads
+      .filter((b) => b.colorName === "Royal Blue")
+      .map((b) =>
+        beadSearchResult({
+          ...createMockBead({
+            id: `mh-${b.productCode}`,
+            brandId: millHill.id,
+            productCode: b.productCode,
+            colorName: b.colorName,
+            hexColor: null,
+            colorFamily: null,
+            line: b.line,
+          }),
+          brand: millHill,
+        }),
+      );
+    render(
+      <PortalAutocomplete {...defaultProps} displayItems={royalBlues} anchorRef={anchorRef} />,
+    );
+
+    expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual([
+      expect.stringContaining("Mill Hill · Glass Seed"),
+      expect.stringContaining("Mill Hill · Petite Seed"),
+      expect.stringContaining("Mill Hill · Small Bugle"),
+      expect.stringContaining("Mill Hill · Medium Bugle"),
+      expect.stringContaining("Mill Hill · Large Bugle"),
+      expect.stringContaining("Mill Hill · Magnifica"),
+    ]);
   });
 
   it("shows a one-line brand's result with the brand alone", () => {

@@ -41,6 +41,28 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-14 · D-107 · Mill Hill's 2026 sheet: Glow in the Dark is a thirteenth type, the 22 dropped beads load, and beads get a mark — ruled at `/work-item C-2`
+
+**What needed a ruling.** C-2's first act was to look for a Mill Hill sheet newer than 2010. Wichelt
+serves one (`https://www.wichelt.com/freegraphs/bead_inventory.pdf`, "updated 2026", made
+2026-06-18), and it differs from the 2010 sheet the plan knew in two ways the brief had no answer
+for. ① A heading BEAD-001 does not have, "Glow in the Dark Beads", over six beads (02700,
+02721–02724, 02799): the brief made any heading that reads differently a stop-and-ask. ② 22 beads
+on the 2010 sheet are not on the 2026 one (02044 Allspice, 03040 Flat Black and the rest; the
+fixtures README lists them), probably no longer made, and the app has no discontinued mark for
+beads (D-51 made one for threads only, since no source then said any bead was gone).
+
+**Surfaced to Beth** in two questions. ① "Own type (Recommended)" · "Under Glass Seed" · "Leave them
+out". ② "Load them, unmarked (Recommended)" · "2026 sheet only". Her answer to ② was "We should
+build a discontinued for beads too.", so a third question placed it: "Mark first, then the 22
+(Recommended)" (518 beads now, the 22 arriving marked with the mark) · "All 540 now, marked later".
+
+**Her rulings:** ① **"Own type"**, recorded as BEAD-003 in `docs/domain/beads.md`; ② **a
+discontinued mark for beads**, and **"All 540 now, marked later"**. **What it changed:** C-2 loads
+all 540 beads, the 22 unmarked, from the 2026 sheet and, for the 22, the 2010 one. A new gated item,
+**C-2b**, builds the bead mark and marks the 22, briefed in `docs/process/build-plan.md` and queued
+after C-2 with its `/review` row.
+
 ### 2026-12-13 · D-106 · Claude connects to Vercel directly, which amends D-16 — ruled at `/tweak`
 
 **What needed a ruling.** Beth asked during C-1j: "Can I connect you to vercel so you can check

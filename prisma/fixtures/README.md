@@ -364,6 +364,84 @@ code in the same line under these rules fails the fixture schema.
   is matched or doubled. One she types by hand under "Custom (Thread)" later would get DMC's beside
   it (D-103); hand-typing a DMC colour in the full form is paused until F-16b (D-104 ②).
 
+### `mill-hill-beads.json` — Mill Hill's beads, 540 rows in thirteen lines
+
+- **Brand, type, lines:** `Mill Hill` · `BEAD` · each bead's `line` is its heading on the sheet, in
+  Beth's words: Glass Seed (120), Antique Seed (73), Crayon Seed (10), Frosted Seed (36), Petite
+  Seed (41), Pebble (20), Size 6 (36), Size 8 (25), Small Bugle (24), Medium Bugle (18), Large
+  Bugle (12), Magnifica (119) — BEAD-001 — and Glow in the Dark (6), which the 2026 sheet added —
+  BEAD-003. A bead's line is a label and a filter, never a length, so it is text on the bead, not
+  a line row: nothing needs creating for it.
+- **The brand must exist.** The loader never creates a brand, so the fixture expects a `BEAD`
+  brand named "Mill Hill". `prisma/seed.ts` makes it on a fresh database; on a deployed one Beth
+  makes it in the app (Supplies → Brands), and until she does the loader skips the file with
+  `[catalogue] Mill Hill: skipped — no brand "Mill Hill"`.
+- **Source:** `[from a cited source 2026-12-14 — Wichelt's Mill Hill sheets, 2026 and 2010, not confirmed by Beth]`
+  (the line names are Beth's own: BEAD-001, BEAD-003).
+  - **The 2026 sheet, used for every bead it prints:** Wichelt's "Glass Bead Inventory", "updated
+    2026 ©2003, Mill Hill®", `https://www.wichelt.com/freegraphs/bead_inventory.pdf`, linked from
+    wichelt.com as "Bead Inventory List" (300,988 bytes, sha256 `3d57e7fe…fddd`, made
+    2026-06-18), retrieved 2026-12-14. **Why this one:** it is the maker's own and the newest; the
+    plan knew only the 2010 sheet (`docs/process/build-plan.md`, Stage C sources table), and
+    C-2's first act was to look for a newer one. `millhill.com` did not answer on 2026-12-14, as on
+    2026-10-25; `millhillbeads.com` is a shop that links no sheet.
+  - **The 2010 sheet, for the 22 beads the 2026 one dropped:** the same title, "update 2010
+    ©2003, Mill Hill®", `http://www.millhillbeads.com/images/bead_inventory.pdf` over plain
+    `http://` (`https://` has an expired certificate), 68,924 bytes, sha256 `f3c106d8…160ab6e`,
+    the hash the plan recorded, retrieved 2026-12-14. The full hashes are in the script, which
+    refuses any other file.
+- **Licence basis:** the maker's own inventory sheet, published free for its customers. Only codes,
+  names and headings are taken; no colour value (the sheet has none), so every row has an empty
+  swatch and files under "Unclassified" (D-42 ③).
+- **Derivation:** `scripts/build-mill-hill-fixture.py`, run with a Python that has `pdfplumber`
+  (built with pdfplumber 0.11.8 in a virtual environment):
+  `<venv>/bin/python -I scripts/build-mill-hill-fixture.py SHEET_2026.pdf SHEET_2010.pdf`, then
+  `npx prettier --write prisma/fixtures/mill-hill-beads.json`. It reads text and word positions,
+  never pixels, and stops on anything it cannot account for. Its rules:
+  - **Line.** The sheet is four columns a page, read top to bottom, first page then second; a
+    bead is in the line of the last heading read before it. A heading with no line in the script
+    stops it. Each bead's line is then checked against the number ranges the sheet gives (glass
+    seed 00xxx and 02xxx, crayon 02058–02069, glow 027xx, antique 03xxx, frosted 6xxxx, petite
+    40xxx, 42xxx and 45xxx, pebble 05xxx, size 6 16xxx, size 8 18xxx, bugles 7xxxx, 8xxxx and
+    9xxxx, Magnifica 10xxx); a disagreement stops it.
+  - **Code.** Five digits as printed, leading zeros kept (`00020`). Codes are unique across the
+    whole sheet, and the script stops on a code printed twice. **No economy pack or 7-gram pack
+    is a row** (BEAD-002): the sheet prints only the regular number and explains the others ("begins
+    with a '2' instead of a '0'", Magnifica 7 grams "begins with number 11").
+  - **Marks are dropped, never kept in a name.** Beside the code: `»` (2026) or `≈` (2010), a
+    smaller pack; `+`, a 250-bead pack; `×`, also sold in an economy pack. After the name, care
+    marks from the sheet's legend: `•` "Colors may be affected by bleach or detergent over a time",
+    `*` "Colors may be affected by excessive friction" and, new on the 2026 sheet, `~` "Colors may
+    fade by sun". None means discontinued.
+  - **Names as printed**, spelling and abbreviations kept, never expanded by guess: "Fr.",
+    "Mt.", "Bril.", "Cr.", "Dk.", "Ant", "Opales.", "Opal Sm. Topaz", and the sheet's own slips,
+    "Opal Autmn Green", "Christmas Green." and "True Green.Opal". A word printed far to the right of a
+    name belongs to the legend beside the last column, not to the name. Where the two sheets name a
+    bead differently, the 2026 name is used: 03013 "Stormy Blue Heath." (2010 "Stormy Blue H.")
+    and 10048 "Opal. Tea Rose" (2010 "Opaline Tea Rose").
+  - **Order:** by line as listed above, codes ascending within each.
+- **The 22 beads off the 2026 sheet, loaded unmarked** (Beth's ruling D-107 ②: "All 540 now, marked
+  later"). Probably no longer made, but the sheet does not say so, and the app has no bead mark
+  yet; item C-2b builds one and marks these. Glass Seed 02037 Sheer Cinnamon, 02043 Mt.
+  Pomegranate, 02044 Allspice, 02057 Crystal Sea, 02075 Grenadine, 02083 Opaque Lt. Mauve, 02086
+  Purple Electra, 02093 Opaque Autumn, 02094 Opaque Moss; Antique Seed 03040 Flat Black, 03052
+  Desert Peach, 03060 Sage Blue, 03063 Blue Twilight; Frosted Seed 62035 Fr. Peppermint; Small
+  Bugle 72003 Peach Creme, 72005 Dusty Rose, 72006 Ice Blue, 72008 Sea Breeze, 72009 Ice Lilac,
+  72035 Peppermint; Magnifica 10056 Misty Pink, 10115 Purple. No bead moved line between the
+  sheets, which the script checks. The 2026 sheet added seven: 02101 Purple and the six Glow in
+  the Dark beads.
+- **Read by eye** on the rendered sheets: the nine glass seed beads above on the 2010 sheet, the
+  six Glow in the Dark beads, and the Magnifica columns of the 2026 sheet, with the legend's `~`.
+- **"Royal Blue" is six beads,** in Glass Seed, Petite Seed, Small, Medium and Large Bugle and
+  Magnifica, beside 02065 Cr. Royal Blue and 60020 Fr. Royal Blue: only the line tells them
+  apart, which is why every bead label shows it ("Mill Hill · Small Bugle").
+- **On a deployed database** the loader adds the beads that are missing. A bead Beth entered
+  herself under Mill Hill with the same five-digit code, case and spaces aside, is matched and
+  marked rather than doubled (D-85); its line is left as she set it. **A code typed any other way
+  is not matched**: zeros count (the table above), so a hand-typed `20` or `2020` stays beside the
+  list's `00020`, and so does an economy-pack `22020`. Such a bead is merged by a data PR with a
+  `formerCodes` entry (above).
+
 ### `kreinik-threads.json` — Kreinik's three lines and the discontinued colours, 567 rows
 
 - **Brand, type, lines:** `Kreinik` · `THREAD` · `"Blending Filament"` (111), `"Very Fine #4 Braid"`
