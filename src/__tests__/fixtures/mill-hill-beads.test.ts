@@ -27,7 +27,7 @@ const LINES = [
   "Glow in the Dark",
 ];
 
-/** On the 2010 sheet and gone from the 2026 one, loaded unmarked (D-107 ②), read off the 2010 sheet. */
+/** On the 2010 sheet and gone from the 2026 one, loaded unmarked until beads have a mark; read off the 2010 sheet. */
 const OFF_THE_2026_SHEET: [string, string, string][] = [
   ["02037", "Sheer Cinnamon", "Glass Seed"],
   ["02043", "Mt. Pomegranate", "Glass Seed"],

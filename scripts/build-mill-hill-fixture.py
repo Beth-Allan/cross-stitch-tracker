@@ -75,6 +75,7 @@ NAME = re.compile(r"^[A-Za-z][A-Za-z .'-]*$")
 # belongs to the sheet's legend, printed beside the last column.
 FIRST_WORD_GAP = 40
 NEXT_WORD_GAP = 12
+PACK_LABELS = {"2g", "7g"}
 
 
 def fail(message):
@@ -118,7 +119,10 @@ def read_sheet(path):
                 fail(f"page {page_number} of {path} has {len(columns)} code columns, not 4")
 
             def column_of(x):
-                return max(i for i, start in enumerate(columns) if start <= x + 25)
+                column = max((i for i, start in enumerate(columns) if start <= x + 25), default=None)
+                if column is None:
+                    fail(f"a word at x={x:.0f} on page {page_number} of {path} sits left of every code column")
+                return column
 
             for word in words:
                 if word["text"] == "BEADS":
@@ -128,14 +132,23 @@ def read_sheet(path):
                         fail(f"a heading the fixture has no line for: {heading!r} (a stop-and-ask, BEAD-001)")
                     items.append((page_number, column_of(run[0]["x0"]), word["top"], "heading", heading))
             for code_word in codes:
+                column = column_of(code_word["x0"])
                 name, edge = [], code_word["x1"]
                 for word in sorted((w for w in words if same_row(w, code_word) and w["x0"] > code_word["x0"]), key=lambda w: w["x0"]):
-                    if CODE.match(word["text"]) or word["x0"] - edge > (NEXT_WORD_GAP if name else FIRST_WORD_GAP):
+                    if CODE.match(word["text"]):
+                        break
+                    if word["x0"] - edge > (NEXT_WORD_GAP if name else FIRST_WORD_GAP):
+                        # The sheet's legend is set beside the last two columns of its last page,
+                        # and "2g" and "7g" label Magnifica's pack columns; a far word anywhere else
+                        # in the bead's own column means the name would be cut short.
+                        beside_legend = page_number == len(pdf.pages) and column >= 2
+                        if column_of(word["x0"]) == column and not beside_legend and word["text"] not in PACK_LABELS:
+                            fail(f"{code_word['text']}'s name stops before {word['text']!r} on page {page_number} of {path}")
                         break
                     name.append(word["text"])
                     edge = word["x1"]
                 code = CODE.match(code_word["text"]).group(1)
-                items.append((page_number, column_of(code_word["x0"]), code_word["top"], "bead", (code, " ".join(name))))
+                items.append((page_number, column, code_word["top"], "bead", (code, " ".join(name))))
 
     beads, line = [], None
     for _, _, _, kind, value in sorted(items, key=lambda item: item[:3]):

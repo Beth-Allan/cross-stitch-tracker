@@ -21,6 +21,8 @@ list, that is a stop-and-ask for C-2, not a silent pick of either spelling._
 
 [stated by Beth 2026-10-29]
 
+_A thirteenth type, Glow in the Dark, was added from the 2026 sheet: BEAD-003._
+
 ### BEAD-002 — A pack size is not a different bead
 
 Mill Hill sells some beads in a 1,000-bead pack numbered the same with a 2 at the front instead of
@@ -36,7 +38,7 @@ sheet's rule; she chose "Same bead, one entry".
 2026") added the heading "Glow in the Dark Beads" over six beads numbered like glass seed (02700,
 02721–02724, 02799); the 2010 sheet BEAD-001 was transcribed from has no such heading. Put to her
 at C-2 as a stop-and-ask with three options (its own type, under Glass Seed, or left out); she
-chose "Own type", named as the sheet heads it, so a bead shows as "Mill Hill 02721 Yellow Glow ·
-Glow in the Dark".
+chose "Own type", put to her as "named as the sheet heads it" (the app labels such a bead "Mill
+Hill · Glow in the Dark").
 
 [stated by Beth 2026-12-14]

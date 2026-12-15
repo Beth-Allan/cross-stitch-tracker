@@ -2128,7 +2128,7 @@ present`; **Beth searched three on the preview (an E-number such as E3821, an ol
   Midnight, 18002 Midnight, 70020 Royal Blue, 80020 Royal Blue, 90020 Royal Blue, 10001 Ice — as
   printed). Writes data at deploy: reset `preview` from production before the preview build, as
   C-1b did.
-- **Traps:** ① "Royal Blue" is seven different beads — the label C-1 built is what keeps them
+- **Traps:** ① "Royal Blue" is six different beads (eight with Cr. and Fr. Royal Blue, C-2 found) — the label C-1 built is what keeps them
   apart; a picker test proves the line is in the rendered text. ② The sheet abbreviates ("Fr.",
   "Mt.", "Bril.", "Opal Sm. Topaz"): keep the sheet's spelling, never expand by guess — the README
   says so. ③ A bead's quantity is typed by hand (no calculator), so nothing in the skein maths is

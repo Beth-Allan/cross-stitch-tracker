@@ -436,8 +436,11 @@ code in the same line under these rules fails the fixture schema.
   Magnifica, beside 02065 Cr. Royal Blue and 60020 Fr. Royal Blue: only the line tells them
   apart, which is why every bead label shows it ("Mill Hill · Small Bugle").
 - **On a deployed database** the loader adds the beads that are missing. A bead Beth entered
-  herself under Mill Hill with the same code, case and spaces aside, is matched and marked rather
-  than doubled (D-85); its line is left as she set it.
+  herself under Mill Hill with the same five-digit code, case and spaces aside, is matched and
+  marked rather than doubled (D-85); its line is left as she set it. **A code typed any other way
+  is not matched**: zeros count (the table above), so a hand-typed `20` or `2020` stays beside the
+  list's `00020`, and so does an economy-pack `22020`. Such a bead is merged by a data PR with a
+  `formerCodes` entry (above).
 
 ### `kreinik-threads.json` — Kreinik's three lines and the discontinued colours, 567 rows
 
