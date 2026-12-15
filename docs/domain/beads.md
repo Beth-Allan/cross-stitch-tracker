@@ -29,3 +29,14 @@ regular number, so the app keeps **one entry per bead, not one per pack size**. 
 sheet's rule; she chose "Same bead, one entry".
 
 [stated by Beth 2026-10-29]
+
+### BEAD-003 — Glow in the Dark is Mill Hill's thirteenth type
+
+**Glow in the Dark**, a type of its own beside BEAD-001's twelve. Wichelt's 2026 sheet ("updated
+2026") added the heading "Glow in the Dark Beads" over six beads numbered like glass seed (02700,
+02721–02724, 02799); the 2010 sheet BEAD-001 was transcribed from has no such heading. Put to her
+at C-2 as a stop-and-ask with three options (its own type, under Glass Seed, or left out); she
+chose "Own type", named as the sheet heads it, so a bead shows as "Mill Hill 02721 Yellow Glow ·
+Glow in the Dark".
+
+[stated by Beth 2026-12-14]

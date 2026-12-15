@@ -1230,7 +1230,7 @@ about 3 lost from each (THR-016) — which contradicts the 255, so F-19 follows 
 
 **Order (D-42 ②, D-43, D-44, D-51, D-104):** `/stitch-fact` → F-16a → `/review F-16a` → F-19 → `/review F-19`
 → R-3 → `/plan-feature discontinued colours` → **C-1** → `/review C-1` → **C-1a** (D-53) → **C-1e** → **C-1m** → **C-1n** → **C-1b** →
-**C-1d** → **C-1g** → `/plan-feature DMC's other threads` (ran 2026-12-13, D-104) → **C-1h** → **C-1i** → `/review C-1i` → **C-1j** → **C-2** → **C-3** → F-16b. Kreinik colours are usable after C-1b merges. **P9b**
+**C-1d** → **C-1g** → `/plan-feature DMC's other threads` (ran 2026-12-13, D-104) → **C-1h** → **C-1i** → `/review C-1i` → **C-1j** → **C-2** → **C-2b** (D-107) → `/review C-2b` → **C-3** → F-16b. Kreinik colours are usable after C-1b merges. **P9b**
 (`/supplies` and the pickers load the whole catalogue — `getThreads()` unbounded, sorted and
 filtered in the browser) is not moved by this plan; each catalogue item checks the preview's load
 and says so, and Beth can move P9b up (the session recommended it be before C-2, when the catalogue
@@ -2141,6 +2141,38 @@ present`; **Beth searched three on the preview (an E-number such as E3821, an ol
   second run adds none; the preview shows the catalogue with lines in the labels and the
   empty-state line gone; **Beth named five beads she owns and found each with the right name and
   line on the preview**; gate green; merges on her word.
+- **What the build found (2026-12-14, D-107).** Wichelt serves a newer sheet, "updated 2026"
+  (`https://www.wichelt.com/freegraphs/bead_inventory.pdf`), so the fixture reads it, and the
+  2010 sheet only for the 22 beads the 2026 one dropped. The 2026 sheet adds a thirteenth heading,
+  Glow in the Dark: Beth made it a type of its own (BEAD-003). She ruled the 22 loaded now,
+  unmarked, and a discontinued mark for beads built next: **C-2b**. 540 beads in all; the sheet
+  also adds a care mark, `~` (sun), dropped like the others (`prisma/fixtures/README.md`).
+
+### C-2b The bead discontinued mark — **gated (schema, a migration, the loader's fixture schema); UI-touching; created by C-2 (D-107)**
+
+- **Objective:** a bead Mill Hill no longer makes says so wherever it is named, as a thread does,
+  and the 22 beads C-2 loaded from the 2010 sheet only carry the mark.
+- **Cited specs:** D-107 ② · D-51 (the thread mark: its fields, Beth's tick box, "shown together
+  wherever a thread is named") · C-1's migration `20261204032216_catalogue_loader` (how marks
+  reach rows that already exist) · C-1m and C-1n (the thread mark's screens: the Supplies page, a
+  project, the pickers, the shopping list) · `src/components/features/supplies/discontinued-mark.tsx`
+  · `prisma/fixtures/README.md`, the Mill Hill section (the 22 codes).
+- **Opens with one question for Beth:** does a bead take a free-text note beside the mark, as a
+  thread's `substituteNote` does? Mill Hill names no substitutes, so the 22 would have none; the
+  recommended default is the same two fields as a thread, so the screens and her tick box read
+  the same for both.
+- **Scope:** `Bead.discontinued` (and the note, on her word) in `prisma/schema.prisma` with a
+  migration that also marks the 22 where they exist under Mill Hill (the loader only inserts, so a
+  fixture mark never reaches a loaded row, D-51); the fixture schema (`prisma/catalogues/`, gated)
+  accepts the mark on a bead; `mill-hill-beads.json` carries `"discontinued": true` on the 22 for a
+  fresh database; the mark on every screen that names a bead, and the tick box on the bead form.
+- **Traps:** ① a bead Beth has unticked is never re-marked: the migration runs once, and the loader
+  never writes marks to an existing row. ② The size check will likely split the screens from the
+  schema, as C-1m and C-1n split for threads. ③ The migration writes data at deploy: rehearse it on
+  the embedded Postgres, and reset `preview` from production before the preview build.
+- **Done-when:** test-first; the migration rehearsed (the 22 marked, nothing else changed, a second
+  run changes nothing); the mark on the preview where a bead is named; Beth has seen it; gate
+  green; stops at `built, awaiting review`.
 
 ### C-3 The Anchor catalogue — **ungated (data and tests); preview before merge**
 

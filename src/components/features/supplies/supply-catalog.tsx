@@ -534,7 +534,7 @@ export function SupplyCatalog({
             <Gem className="text-muted-foreground/40 mb-3 h-12 w-12" />
             <h2 className="font-heading text-lg font-semibold">No beads yet</h2>
             <p className="text-muted-foreground mt-1.5 max-w-xs text-sm">
-              Add beads from brands like Mill Hill to start building your bead catalog.
+              Add a bead to start building your bead catalog.
             </p>
             <Button className="mt-4" onClick={openCreateModal}>
               <Plus className="h-4 w-4" data-icon="inline-start" />
