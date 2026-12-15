@@ -182,7 +182,7 @@ awk '/^\| -+ \|/ { h=prev; gsub(/\\\|/,"",h); gsub(/[^|]/,"",h); d=$0; gsub(/[^|
 
 ## R-2 at merge — production's first migration, and how to see it happened
 
-**Tags:** `/review` · R-2 · P9c · F-16 · migrations · Neon · Vercel
+**Tags:** `/review` · R-2 · P9c · F-16 · migrations · Neon · Vercel · W-15
 
 The squash-merge of PR #142 is the **first time anything migrates production**. Production's build
 will find the March migration recorded and the baseline not, check the database against
@@ -192,13 +192,19 @@ will find the March migration recorded and the baseline not, check the database 
 of production with an unchanged schema
 since May — but production itself is unverified until its own build runs.
 
-**No session can read production's database or Vercel's build log** (D-16, D-37), so after merging:
+**No session can read production's database** (D-37), **but since W-15 (2026-12-15, D-106) a
+session reads Vercel's build log itself** through Vercel's connector, so after merging:
 
 1. Wait for the production deployment of the squash commit to finish
    (`gh api repos/Beth-Allan/cross-stitch-tracker/commits/<sha>/status` — the `Vercel` context).
    A refusal or failed migration fails the deployment; success means the step exited 0.
-2. Ask Beth for one screenshot (protocol §8 — dashboards are hers): Vercel → Deployments → that
-   production deployment → Build Logs, searched for `[migrate]`. Expect
+2. Read that production deployment's build log through Vercel's connector, by the recipe in
+   `docs/INTEGRATIONS.md` (Monitoring & Observability, "Reading a production build's log"), and
+   quote its `[migrate]` and `[catalogue]` lines on the record, the host cut to its first two
+   words. No screenshot from Beth. **Check the host's first words against `PRODUCTION_ENDPOINT`
+   (`src/lib/utils/migration-baseline.ts`):** a host that no longer begins with it is the silent
+   failure its ledger row describes, and a stop for Beth. _(Until 2026-12-15 this step was a screenshot from her; R-2's
+   expectations below are that first read.)_ For R-2, expect
    `Vercel environment "production" → database "…" at <host>` with **no `-pooler`** in the host,
    then `Migration 20261026002357_baseline_db_push_era marked as applied.`, then
    `Applying migration 20261026010000_pipeline_check`. Record the first two words of the host

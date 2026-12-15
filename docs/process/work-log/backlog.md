@@ -301,7 +301,9 @@ Improvements to how sessions run — nothing contradicts, it could just be bette
   to vercel so you can check these for yourself?" It wants a session of its own (`/tweak`).
   **Planned 2026-12-13 at `/tweak` as item W-15 (D-106):** Beth chose Vercel's own connector over
   a GitHub job that would keep the key from Claude; its brief in `docs/process/build-plan.md` is
-  the spec now.
+  the spec now. **Done 2026-12-15 (W-15):** a session reads the build
+  log itself through Vercel's connector (`docs/INTEGRATIONS.md`, Monitoring & Observability), and
+  the post-merge check (`notes.md`, "R-2 at merge") no longer asks Beth for a screenshot.
 
 - **A lockfile for the CI workflow's Actions** _(noticed 2026-12-05, W-5b)_: GitHub's "Secure use
   reference" now ranks "lock your workflow dependencies with a lockfile" above SHA pinning, saying
