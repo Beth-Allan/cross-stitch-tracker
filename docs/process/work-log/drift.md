@@ -41,6 +41,27 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-15 · D-108 · Vercel's connector keeps every tool, and `.mcp.json` is review-gated — ruled at `/work-item W-15`
+
+**What needed a ruling.** W-15's brief opens with one question in two parts (trap ①). **(a)**
+Vercel's connector carries Beth's account's whole reach (D-106): besides the log readers, it can
+deploy, cancel, change settings and domains, add or edit variables, and return decrypted values
+(`get_project_env`, `get_shared_env_var`, `filter_project_envs` with its `decrypt` switch). Claude
+Code's `permissions.deny` can block those by name (`mcp__vercel__<tool>`), though not by argument (a
+settings file skips any `mcp__` rule with parentheses, code.claude.com/docs/en/permissions, read
+2026-12-15). **(b)** The new `.mcp.json` decides which outside service every session reaches, and
+adding it to `.claude/hooks/review-gated-paths.txt` is a change to the protected list (hard rule 6).
+
+**Surfaced to Beth** in two questions: "Block them (Recommended)" (reading logs is all a session can
+do; a tool Vercel adds later is not blocked until named) · "Leave everything on" (D-106 accepts it);
+and "Yes, gate it (Recommended)" · "No, leave it ungated".
+
+**Her rulings: "Leave everything on"** and **"Yes, gate it"**. **What it changed:** no deny list;
+`.claude/settings.json` is untouched. D-37's line holds by practice alone: no session calls a
+decrypted-value reader or a changing tool unasked, which `docs/INTEGRATIONS.md` (Deployment topology)
+states. `^\.mcp\.json$` joins the review-gated list, so W-15 is gated by that line, and `/review W-15`
+merges it.
+
 ### 2026-12-14 · D-107 · Mill Hill's 2026 sheet: Glow in the Dark is a thirteenth type, the 22 dropped beads load, and beads get a mark — ruled at `/work-item C-2`
 
 **What needed a ruling.** C-2's first act was to look for a Mill Hill sheet newer than 2010. Wichelt
