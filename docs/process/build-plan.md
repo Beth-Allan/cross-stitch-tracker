@@ -3480,7 +3480,8 @@ review is A-2a, the measurements are A-2b, and one `/cleanup` triages both.
   `proxy.ts` row) · `.claude/rules/quality-gates.md` (the gate's line, "Changing the gate") ·
   `node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/proxy.md`.
 - **Traps:** ① **It is a gate change** (hard rule 6): it opens by asking Beth, and whether the new
-  check's files join the review-gated list (the reasoning of D-62 and D-70 says a check the gate
+  check's files, and `src/__tests__/proxy-location.test.ts` (until now the one thing holding the
+  file in place, loosenable on layer 1 alone), join the review-gated list (the reasoning of D-62 and D-70 says a check the gate
   relies on is gated). ② **Where Next records it:** in Next 16.4.6 a Node-runtime proxy is in
   `.next/server/functions-config-manifest.json` under `/_middleware`; `middleware-manifest.json` is
   empty whether or not the proxy exists, so reading it alone passes a missing fence. An Edge-runtime
