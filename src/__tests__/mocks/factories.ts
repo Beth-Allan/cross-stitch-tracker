@@ -305,6 +305,8 @@ export function createMockBead(overrides?: Partial<Bead>): Bead {
     hexColor: "#FF0000",
     colorFamily: "RED",
     line: null,
+    discontinued: false,
+    substituteNote: null,
     fromCatalogue: false,
     createdAt: new Date(),
     updatedAt: new Date(),

@@ -1425,6 +1425,8 @@ describe("ChartMergedForm", () => {
           colorFamily: "RED",
           brandId: "brand-2",
           line: null,
+          discontinued: false,
+          substituteNote: null,
           createdAt: new Date(),
           updatedAt: new Date(),
         },

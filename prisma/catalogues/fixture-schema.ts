@@ -25,6 +25,8 @@ const fixtureBead = beadSchema
   .omit({ brandId: true })
   .extend({
     line: z.string().trim().min(1).max(200).optional(),
+    discontinued: z.boolean().optional(),
+    substituteNote: substituteNote.optional(),
     formerCodes: z.array(beadSchema.shape.productCode).min(1).optional(),
   })
   .strict();
