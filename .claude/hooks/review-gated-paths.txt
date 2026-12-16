@@ -129,6 +129,13 @@
 # that runs them, so a debugging change cannot loosen either on layer 1 alone.
 ^e2e/
 ^playwright\.config\.ts$
+# What holds the sign-in fence's place (item W-16; Beth's ruling D-110, 2026-12-15): the
+# build check reads each finished build for the proxy, and the place test fails when
+# src/proxy.ts leaves the folder Next reads it from. At the root it never ran (D-109).
+# A routine PR could otherwise loosen either and let the fence vanish unseen again.
+^scripts/check-proxy-build\.ts$
+^src/lib/utils/proxy-build-check(\.test)?\.ts$
+^src/__tests__/proxy-location\.test\.ts$
 
 # RULED by Beth (2026-08-17, /cleanup; drift.md Ruled): the revalidateTag("stats")
 # caller files (chart-actions.ts, supply-actions.ts, session-actions.ts) are NOT

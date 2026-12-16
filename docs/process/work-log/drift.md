@@ -41,6 +41,29 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-15 · D-110 · The build check joins the gate, gated with the place test; deploys left alone; the checklist names the place — ruled at `/work-item W-16`
+
+**What needed a ruling.** W-16's brief opens with a gate change (hard rule 6) and three questions
+beside it (its traps ①, ③, ⑤): **(a)** a new step after `build` in `npm run gate` that fails when
+the finished build holds no proxy (D-109 ②'s queued B); **(b)** whether the step's files, and
+`src/__tests__/proxy-location.test.ts` (until now the one thing holding the file's place, loosenable
+on layer 1 alone), join the review-gated list; **(c)** whether Vercel's `build:deploy` runs it too;
+**(d)** `docs/process/security-checklist.md` §2 says `proxy.ts` with no folder and nothing about
+its place.
+
+**Surfaced to Beth** in four questions: "Yes, add it (Recommended)" · "No, leave the gate as it
+is"; "Yes, protect both (Recommended)" · "Protect the new check only" · "Protect neither"; "No, the
+gate only (Recommended)" (CI builds the same commit and runs the check before any merge, and a
+faulty check would stop live deploys rather than one PR) · "Yes, live deploys too"; "Yes, update it
+(Recommended)" · "No, leave it".
+
+**Her rulings: "Yes, add it"**, **"Yes, protect both"**, **"No, the gate only"** and **"Yes,
+update it"**. **What it changed:** `check:proxy` runs after `build` in `npm run gate`, and as a CI
+step of its own after the gate, so dropping it from the ungated `gate` line cannot stop CI running
+it (D-62's reasoning, which "protect both" adopts); the check's script, its logic and the logic's
+test, and `src/__tests__/proxy-location.test.ts`, join `.claude/hooks/review-gated-paths.txt`;
+`build:deploy` is untouched; the checklist's §2 names `src/proxy.ts`, its place, and the check.
+
 ### 2026-12-15 · D-109 · The fence file moves to `src/`, its protected line with it; the build check is queued — ruled at `/broken`
 
 **What needed a ruling.** The outer sign-in fence (`proxy.ts`) sat at the repo root; Next 16 reads
