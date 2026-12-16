@@ -513,6 +513,26 @@ describe("supply-actions", () => {
         "Mill Hill already has a colour with no code. Give this one a code (any short label) so the two can be told apart.",
       );
     });
+
+    it("writes the discontinued mark and the note a new bead is given", async () => {
+      mockPrisma.bead.create.mockResolvedValueOnce(createMockBead({ discontinued: true }));
+      const { createBead } = await import("./supply-actions");
+
+      const result = await createBead({
+        brandId: "brand-1",
+        productCode: "02044",
+        colorName: "Allspice",
+        hexColor: null,
+        colorFamily: null,
+        discontinued: true,
+        substituteNote: "Try 00330 Copper",
+      });
+
+      assertSuccess(result);
+      expect(mockPrisma.bead.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({ discontinued: true, substituteNote: "Try 00330 Copper" }),
+      });
+    });
   });
 
   describe("updateBead", () => {
@@ -588,6 +608,122 @@ describe("supply-actions", () => {
           where: { id: "b1" },
           data: expect.objectContaining({ productCode: "00124" }),
         });
+      });
+    });
+
+    describe("the discontinued mark", () => {
+      const beadInput = {
+        brandId: "brand-1",
+        productCode: "02044",
+        colorName: "Allspice",
+        hexColor: null,
+        colorFamily: null,
+      };
+      const savedAs = (mark: { discontinued: boolean; substituteNote: string | null }) => {
+        mockPrisma.bead.findUnique.mockResolvedValueOnce({
+          brandId: "brand-1",
+          productCode: "02044",
+          fromCatalogue: true,
+          ...mark,
+        });
+        mockPrisma.bead.update.mockResolvedValueOnce(createMockBead({ id: "b1", ...mark }));
+      };
+
+      it("ticks the mark and saves the note", async () => {
+        savedAs({ discontinued: false, substituteNote: null });
+        const { updateBead } = await import("./supply-actions");
+
+        const result = await updateBead("b1", {
+          ...beadInput,
+          discontinued: true,
+          substituteNote: "Try 00330 Copper",
+        });
+
+        assertSuccess(result);
+        expect(mockPrisma.bead.update).toHaveBeenCalledWith({
+          where: { id: "b1" },
+          data: expect.objectContaining({ discontinued: true, substituteNote: "Try 00330 Copper" }),
+        });
+      });
+
+      it("unticks the mark and keeps the note it was sent", async () => {
+        savedAs({ discontinued: true, substituteNote: "Try 00330 Copper" });
+        const { updateBead } = await import("./supply-actions");
+
+        const result = await updateBead("b1", {
+          ...beadInput,
+          discontinued: false,
+          substituteNote: "Try 00330 Copper",
+        });
+
+        assertSuccess(result);
+        expect(mockPrisma.bead.update).toHaveBeenCalledWith({
+          where: { id: "b1" },
+          data: expect.objectContaining({
+            discontinued: false,
+            substituteNote: "Try 00330 Copper",
+          }),
+        });
+      });
+
+      it("leaves the mark and the note as saved when an edit sends neither", async () => {
+        savedAs({ discontinued: true, substituteNote: "Try 00330 Copper" });
+        const { updateBead } = await import("./supply-actions");
+
+        const result = await updateBead("b1", beadInput);
+
+        assertSuccess(result);
+        const { data } = mockPrisma.bead.update.mock.calls[0][0];
+        expect(data).not.toHaveProperty("discontinued");
+        expect(data).not.toHaveProperty("substituteNote");
+      });
+
+      it.each([
+        [
+          "the mark is ticked",
+          { discontinued: false, substituteNote: null },
+          { discontinued: true, substituteNote: null },
+        ],
+        [
+          "the mark is unticked",
+          { discontinued: true, substituteNote: null },
+          { discontinued: false, substituteNote: null },
+        ],
+        [
+          "the note changes",
+          { discontinued: true, substituteNote: "Try 00330 Copper" },
+          { discontinued: true, substituteNote: "Try 02053 Ginger" },
+        ],
+      ])(
+        "updateBead refreshes the project pages and the shopping list when %s",
+        async (_label, saved, sent) => {
+          savedAs(saved);
+          const { updateBead } = await import("./supply-actions");
+          const { revalidatePath } = await import("next/cache");
+
+          const result = await updateBead("b1", { ...beadInput, ...sent });
+
+          assertSuccess(result);
+          expect(vi.mocked(revalidatePath)).toHaveBeenCalledWith("/charts");
+          expect(vi.mocked(revalidatePath)).toHaveBeenCalledWith("/shopping");
+        },
+      );
+
+      it("updateBead refreshes only the catalogue when the mark and the note are sent unchanged", async () => {
+        savedAs({ discontinued: true, substituteNote: "Try 00330 Copper" });
+        const { updateBead } = await import("./supply-actions");
+        const { revalidatePath } = await import("next/cache");
+
+        const result = await updateBead("b1", {
+          ...beadInput,
+          discontinued: true,
+          substituteNote: "Try 00330 Copper",
+        });
+
+        assertSuccess(result);
+        expect(vi.mocked(revalidatePath)).toHaveBeenCalledWith("/supplies");
+        expect(vi.mocked(revalidatePath)).not.toHaveBeenCalledWith("/charts");
+        expect(vi.mocked(revalidatePath)).not.toHaveBeenCalledWith("/shopping");
       });
     });
   });

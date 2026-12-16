@@ -326,3 +326,43 @@ describe("threadSchema's discontinued mark", () => {
     expect(threadSchema.safeParse({ ...thread, discontinued: "yes" }).success).toBe(false);
   });
 });
+
+describe("beadSchema's discontinued mark", () => {
+  const bead = {
+    brandId: "b1",
+    productCode: "02044",
+    colorName: "Allspice",
+    hexColor: null,
+    colorFamily: null,
+  };
+
+  it("carries the mark and the substitute note, trimmed", () => {
+    const parsed = beadSchema.parse({
+      ...bead,
+      discontinued: true,
+      substituteNote: "  Try 00330 Copper  ",
+    });
+    expect(parsed).toMatchObject({ discontinued: true, substituteNote: "Try 00330 Copper" });
+  });
+
+  it("saves a blank note as no note", () => {
+    expect(beadSchema.parse({ ...bead, substituteNote: "   " }).substituteNote).toBeNull();
+  });
+
+  it("leaves both out when a caller sends neither, so an update keeps what is saved", () => {
+    const parsed = beadSchema.parse(bead);
+    expect(parsed).not.toHaveProperty("discontinued");
+    expect(parsed).not.toHaveProperty("substituteNote");
+  });
+
+  it("takes a 300-character note, as a thread does, and refuses a longer one", () => {
+    expect(beadSchema.safeParse({ ...bead, substituteNote: "x".repeat(300) }).success).toBe(true);
+    const tooLong = beadSchema.safeParse({ ...bead, substituteNote: "x".repeat(301) });
+    expect(tooLong.success).toBe(false);
+    expect(tooLong.error?.issues[0].message).toBe("String must contain at most 300 character(s)");
+  });
+
+  it("refuses a mark that is not true or false", () => {
+    expect(beadSchema.safeParse({ ...bead, discontinued: "yes" }).success).toBe(false);
+  });
+});

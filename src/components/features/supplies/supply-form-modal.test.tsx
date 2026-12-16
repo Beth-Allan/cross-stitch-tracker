@@ -4,11 +4,12 @@ import userEvent from "@testing-library/user-event";
 import { SupplyFormModal, type InitialData } from "./supply-form-modal";
 import { createMockSupplyBrand, createMockThread } from "@/__tests__/mocks";
 import type { SupplyBrand } from "@/generated/prisma/client";
-import { threadSchema } from "@/lib/validations/supply";
+import { beadSchema, threadSchema } from "@/lib/validations/supply";
 
 const mockCreateThread = vi.fn();
 const mockUpdateThread = vi.fn();
 const mockCreateBead = vi.fn();
+const mockUpdateBead = vi.fn();
 const mockCreateSpecialtyItem = vi.fn();
 const mockCreateSupplyBrand = vi.fn();
 
@@ -18,7 +19,7 @@ vi.mock("@/lib/actions/supply-actions", () => ({
   createBead: (...args: unknown[]) => mockCreateBead(...args),
   createSpecialtyItem: (...args: unknown[]) => mockCreateSpecialtyItem(...args),
   createSupplyBrand: (...args: unknown[]) => mockCreateSupplyBrand(...args),
-  updateBead: vi.fn(),
+  updateBead: (...args: unknown[]) => mockUpdateBead(...args),
   updateSpecialtyItem: vi.fn(),
 }));
 
@@ -340,6 +341,8 @@ describe("SupplyFormModal", () => {
             hexColor: "#C9A43A",
             colorFamily: "YELLOW",
             lineName: "Glass Seed",
+            discontinued: false,
+            substituteNote: null,
           }}
         />,
       );
@@ -376,6 +379,8 @@ describe("SupplyFormModal", () => {
       colorName: "Gold",
       hexColor: "#C9A43A" as string | null,
       colorFamily: "YELLOW" as "YELLOW" | null,
+      discontinued: false,
+      substituteNote: null as string | null,
     };
 
     /** The brand picker's trigger, which is named only by the brand it shows. */
@@ -573,19 +578,147 @@ describe("SupplyFormModal", () => {
       expect(screen.getByLabelText("Substitute note")).toHaveAttribute("maxLength", "300");
     });
 
-    it.each(["bead", "specialty"] as const)("offers no mark on a %s", (supplyType) => {
+    it("offers no mark on a specialty item", () => {
       render(
         <SupplyFormModal
           open={true}
           onOpenChange={vi.fn()}
           mode="create"
-          supplyType={supplyType}
+          supplyType="specialty"
           brands={brands}
         />,
       );
 
       expect(screen.queryByRole("checkbox", { name: "Discontinued" })).not.toBeInTheDocument();
       expect(screen.queryByLabelText("Substitute note")).not.toBeInTheDocument();
+    });
+  });
+
+  describe("a bead's discontinued mark", () => {
+    const millHill = createMockSupplyBrand({
+      id: "brand-mh",
+      name: "Mill Hill",
+      supplyType: "BEAD",
+    });
+    const allspice = {
+      id: "bead-02044",
+      brandId: "brand-mh",
+      productCode: "02044",
+      colorName: "Allspice",
+      hexColor: null as string | null,
+      colorFamily: null as "BROWN" | null,
+      discontinued: false,
+      substituteNote: null as string | null,
+    };
+
+    function renderEdit(initialData = allspice) {
+      render(
+        <SupplyFormModal
+          open={true}
+          onOpenChange={vi.fn()}
+          mode="edit"
+          supplyType="bead"
+          brands={[millHill]}
+          initialData={initialData}
+        />,
+      );
+    }
+
+    async function saveAndRead(user: ReturnType<typeof userEvent.setup>) {
+      await user.click(screen.getByRole("button", { name: /Save Changes/i }));
+      await waitFor(() => expect(mockUpdateBead).toHaveBeenCalledTimes(1));
+      return beadSchema.parse(mockUpdateBead.mock.calls[0][1]);
+    }
+
+    beforeEach(() => {
+      mockUpdateBead.mockResolvedValue({ success: true });
+    });
+
+    it("offers an unticked box on a new bead, with no note box until it is ticked", async () => {
+      const user = userEvent.setup();
+      render(
+        <SupplyFormModal
+          open={true}
+          onOpenChange={vi.fn()}
+          mode="create"
+          supplyType="bead"
+          brands={[millHill]}
+        />,
+      );
+
+      const box = screen.getByRole("checkbox", { name: "Discontinued" });
+      expect(box).not.toBeChecked();
+      expect(screen.queryByLabelText("Substitute note")).not.toBeInTheDocument();
+
+      await user.click(box);
+
+      expect(screen.getByLabelText("Substitute note")).toBeInTheDocument();
+    });
+
+    it("shows a marked bead's box ticked, with its note", () => {
+      renderEdit({ ...allspice, discontinued: true, substituteNote: "Try 00330 Copper" });
+
+      expect(screen.getByRole("checkbox", { name: "Discontinued" })).toBeChecked();
+      expect(screen.getByLabelText("Substitute note")).toHaveValue("Try 00330 Copper");
+    });
+
+    it("ticks the mark and saves the note", async () => {
+      const user = userEvent.setup();
+      renderEdit();
+
+      await user.click(screen.getByRole("checkbox", { name: "Discontinued" }));
+      await user.type(screen.getByLabelText("Substitute note"), "Try 00330 Copper");
+
+      expect(await saveAndRead(user)).toMatchObject({
+        discontinued: true,
+        substituteNote: "Try 00330 Copper",
+      });
+    });
+
+    it("unticks the mark, hiding the note but keeping it for a later tick", async () => {
+      const user = userEvent.setup();
+      renderEdit({ ...allspice, discontinued: true, substituteNote: "Try 00330 Copper" });
+
+      await user.click(screen.getByRole("checkbox", { name: "Discontinued" }));
+
+      expect(screen.queryByLabelText("Substitute note")).not.toBeInTheDocument();
+      expect(await saveAndRead(user)).toMatchObject({
+        discontinued: false,
+        substituteNote: "Try 00330 Copper",
+      });
+    });
+
+    it("keeps the mark and the note when an edit leaves them alone", async () => {
+      const user = userEvent.setup();
+      renderEdit({ ...allspice, discontinued: true, substituteNote: "Try 00330 Copper" });
+
+      await user.clear(screen.getByLabelText(/Color Name/i));
+      await user.type(screen.getByLabelText(/Color Name/i), "Allspice Brown");
+
+      expect(await saveAndRead(user)).toMatchObject({
+        colorName: "Allspice Brown",
+        discontinued: true,
+        substituteNote: "Try 00330 Copper",
+      });
+    });
+
+    it("leaves a no-colour bead no-colour when it is ticked", async () => {
+      const user = userEvent.setup();
+      renderEdit();
+
+      await user.click(screen.getByRole("checkbox", { name: "Discontinued" }));
+
+      expect(await saveAndRead(user)).toMatchObject({
+        hexColor: null,
+        colorFamily: null,
+        discontinued: true,
+      });
+    });
+
+    it("holds the note to the 300 characters the server takes", () => {
+      renderEdit({ ...allspice, discontinued: true });
+
+      expect(screen.getByLabelText("Substitute note")).toHaveAttribute("maxLength", "300");
     });
   });
 

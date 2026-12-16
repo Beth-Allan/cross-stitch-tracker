@@ -587,6 +587,91 @@ describe("SupplyCatalog", () => {
     });
   });
 
+  describe("a bead's discontinued mark", () => {
+    const allspice: BeadWithBrand = {
+      ...createMockBead({
+        id: "b9",
+        productCode: "02044",
+        colorName: "Allspice",
+        hexColor: null,
+        colorFamily: null,
+        brandId: "brand-mh",
+        discontinued: true,
+        substituteNote: "Try 00330 Copper",
+      }),
+      brand: millHillBrand,
+    };
+
+    async function renderBeadsWithMark(user: ReturnType<typeof userEvent.setup>) {
+      render(
+        <SupplyCatalog
+          threads={mockThreads}
+          beads={[...mockBeads, allspice]}
+          specialtyItems={mockSpecialty}
+          brands={brands}
+        />,
+      );
+      await user.click(screen.getByRole("tab", { name: /Beads/ }));
+    }
+
+    async function showCards(user: ReturnType<typeof userEvent.setup>) {
+      await user.click(screen.getByRole("button", { name: "Grid view" }));
+    }
+
+    it("shows the word alone on a marked bead's card, and none on the others", async () => {
+      const user = userEvent.setup();
+      await renderBeadsWithMark(user);
+      await showCards(user);
+
+      const card = screen.getByRole("button", { name: "Edit 02044 — Allspice, discontinued" });
+      expect(within(card).getByText("Discontinued")).toBeInTheDocument();
+      expect(within(card).queryByText("Try 00330 Copper")).not.toBeInTheDocument();
+      expect(screen.getAllByText("Discontinued")).toHaveLength(1);
+      expect(screen.getByRole("button", { name: "Edit 00123 — Red Bead" })).toBeInTheDocument();
+    });
+
+    it("shows the word and the note in the table view", async () => {
+      const user = userEvent.setup();
+      await renderBeadsWithMark(user);
+
+      await user.click(screen.getByRole("button", { name: "Table view" }));
+
+      const rows = screen.getAllByRole("row");
+      const allspiceRow = rows.find((r) => within(r).queryByText("Allspice"));
+      const redBeadRow = rows.find((r) => within(r).queryByText("Red Bead"));
+      expect(within(allspiceRow!).getByText("Discontinued")).toBeInTheDocument();
+      expect(within(allspiceRow!).getByText("Try 00330 Copper")).toBeInTheDocument();
+      expect(within(redBeadRow!).queryByText("Discontinued")).not.toBeInTheDocument();
+    });
+
+    it("opens the edit form with the mark ticked, and saves an edit that leaves it alone", async () => {
+      const user = userEvent.setup();
+      mockUpdateBead.mockResolvedValueOnce({ success: true });
+      await renderBeadsWithMark(user);
+      await showCards(user);
+
+      await user.click(screen.getByRole("button", { name: "Edit 02044 — Allspice, discontinued" }));
+      const dialog = await screen.findByRole("dialog");
+      expect(within(dialog).getByRole("checkbox", { name: "Discontinued" })).toBeChecked();
+      expect(within(dialog).getByLabelText("Substitute note")).toHaveValue("Try 00330 Copper");
+
+      await user.clear(within(dialog).getByLabelText("Color Name"));
+      await user.type(within(dialog).getByLabelText("Color Name"), "Allspice Brown");
+      await user.click(within(dialog).getByRole("button", { name: "Save Changes" }));
+
+      await waitFor(() =>
+        expect(mockUpdateBead).toHaveBeenCalledWith(
+          "b9",
+          expect.objectContaining({
+            colorName: "Allspice Brown",
+            discontinued: true,
+            substituteNote: "Try 00330 Copper",
+          }),
+        ),
+      );
+    });
+  });
+
   describe("SSR hydration safety", () => {
     it("does not read localStorage during state initialization", () => {
       localStorage.setItem("supply-view-threads", "table");

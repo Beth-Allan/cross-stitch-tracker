@@ -188,8 +188,8 @@ leave them behind.
 - **The discontinued mark (C-1m and C-1n, D-51) was never designed.** It is an outline badge reading
   "Discontinued" beside the colour's name and a muted note under it
   (`supplies/discontinued-mark.tsx`, built 2026-12-12), chosen by Beth from a text mock; the
-  Supplies grid card has room for the word alone. On the thread form it is a tick box with a note
-  box that opens while ticked. It sits beside C-1's empty swatch and the thread's line in the label.
+  Supplies grid card has room for the word alone. On the thread form, and the bead form since C-2c
+  (D-111), it is a tick box with a note box that opens while ticked. It sits beside C-1's empty swatch and the thread's line in the label.
   DS-5 should settle how the three read together on a row. **Beth wants better options explored**
   _(C-1n preview, 2026-12-12)_: approving C-1n, she asked for a note _"that I'd like to explore
   better options for this because it's awkward how it is now."_ Since C-1n, every surface puts the
