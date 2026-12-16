@@ -48,8 +48,8 @@ The queue is **Beth's to reorder anytime** — say the word in any session, or a
 `/progress` reads this queue and never changes it. Model lanes are not a column: **Opus is the
 default**, and a row says otherwise only when it is otherwise (protocol §1).
 
-1. `/work-item C-2b` — **The bead discontinued mark** (D-107) — the 22 Mill Hill beads gone from the 2026 sheet get the mark threads have; opens by asking whether a bead takes a note too. Gated
-2. `/review C-2b` — the fresh review that merges C-2b — **Lane: Fable**
+1. `/review C-2b` — the fresh review that merges C-2b, the bead mark's data (PR #247) — **Lane: Fable**
+2. `/work-item C-2c` — **The bead discontinued mark on screen** (D-107, D-111) — every surface a thread's mark shows on, and the tick box and note on the bead form. Preview before merge
 3. `/work-item C-3` — **The Anchor catalogue** (D-42) — opens by asking Beth whether the dataset's licence note is basis enough. Merges on her word
 4. `/work-item F-16b` — **The brand form** (D-40, D-42) — lines, their lengths and strands; picking a line when adding a thread. Preview before merge
 5. `/work-item F-20` — **The project's own count** (D-79) — the COUNT box saves to the project, used until a fabric is linked; opens by asking how the two interact. Gated
@@ -134,7 +134,8 @@ Briefs live in `docs/process/build-plan.md`. Finished lines leave after 30 days 
   - **C-1i** DMC's Light Effects line (D-104) · reviewed · 2026-12-13 · Opus 5.5 · PR #240
   - **C-1j** DMC's Light Effects colours (D-104, D-105) · built · 2026-12-13 · Opus 5.5 · PR #241
   - **C-2** the Mill Hill bead catalogue: 540 beads, thirteen lines, from the 2026 sheet (D-107) · built · 2026-12-14 · Opus 5.5 · PR #243
-  - **C-2b** the bead discontinued mark (D-107) · queued
+  - **C-2b** the bead discontinued mark: the schema, the migration and the 22 (D-107, D-111) · built, awaiting review · 2026-12-15 · Opus 5.5 · PR #247
+  - **C-2c** the bead discontinued mark on screen (split from C-2b) · queued
   - **C-3** the Anchor catalogue · queued
   - **C-4** the rest of the brands she buys · not yet briefed
 - **Stage M — maintenance recurrences** · M-1 and M-2 finished; their lines have left. Live:
