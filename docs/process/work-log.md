@@ -48,7 +48,7 @@ The queue is **Beth's to reorder anytime** — say the word in any session, or a
 `/progress` reads this queue and never changes it. Model lanes are not a column: **Opus is the
 default**, and a row says otherwise only when it is otherwise (protocol §1).
 
-1. `/review PR #PRNUM` — the fresh review that merges the sign-in fence fix (D-109) — the fence file moved to `src/`, where Next reads it; its protected line moved with it. Live once merged — **Lane: Fable**
+1. `/review PR #245` — the fresh review that merges the sign-in fence fix (D-109) — the fence file moved to `src/`, where Next reads it; its protected line moved with it. Live once merged — **Lane: Fable**
 2. `/work-item W-16` — **The build holds the sign-in fence** (D-109) — the gate fails when a build has no proxy; opens by asking Beth for the gate change. Gated
 3. `/review W-16` — the fresh review that merges W-16 — **Lane: Fable**
 4. `/work-item C-2b` — **The bead discontinued mark** (D-107) — the 22 Mill Hill beads gone from the 2026 sheet get the mark threads have; opens by asking whether a bead takes a note too. Gated
@@ -175,7 +175,7 @@ Briefs live in `docs/process/build-plan.md`. Finished lines leave after 30 days 
   - **W-13** one pass on notes-only PRs (D-91 ③) · reviewed · 2026-12-11 · Opus 5.5 · PR #221
   - **W-14** the item-brief lookup (D-100) · built · 2026-12-12 · Opus 5.5 · PR #227
   - **W-15** Claude reads Vercel's logs (D-106, D-108) · reviewed · 2026-12-15 · Opus 5.5 · PR #244
-  - **`/broken`: the sign-in fence never ran** (D-109) · built, awaiting review · 2026-12-15 · Opus 5.5 · PR #PRNUM
+  - **`/broken`: the sign-in fence never ran** (D-109) · built, awaiting review · 2026-12-15 · Opus 5.5 · PR #245
   - **W-16** the build holds the sign-in fence (D-109) · queued
 - **Stage D — the redesigns** · forward-declared; a redesign item cannot be briefed before its canon exists (hard rule 4). D-1 token swap + the four hot files · D-2 chart form + detail · D-3 browse + gallery · D-4 dashboard + stats · D-5 supplies + shopping · D-6 reference data — all not yet briefed.
 - **History before this log** — nine milestones and 39 phases, 2026-03-28 to 2026-07-02, under the retired GSD process: `docs/archive/planning/` and the archive file above.
