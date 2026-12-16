@@ -135,7 +135,7 @@ Briefs live in `docs/process/build-plan.md`. Finished lines leave after 30 days 
   - **C-2** the Mill Hill bead catalogue: 540 beads, thirteen lines, from the 2026 sheet (D-107) · built · 2026-12-14 · Opus 5.5 · PR #243
   - **C-2b** the bead discontinued mark: the schema, the migration and the 22 (D-107, D-111) · reviewed · 2026-12-15 · Opus 5.5 · PR #247
   - **C-2c** the bead discontinued mark on the Supplies page and its form (split from C-2b) · built · 2026-12-15 · Opus 5.5 · PR #248
-  - **C-2d** the bead discontinued mark on a project, in the pickers and on the shopping list (split from C-2c) · queued
+  - **C-2d** the bead discontinued mark on a project, in the pickers and on the shopping list (split from C-2c) · in progress, awaiting Beth's preview · 2026-12-15 · Opus 5.5
   - **C-3** the Anchor catalogue · queued
   - **C-4** the rest of the brands she buys · not yet briefed
 - **Stage M — maintenance recurrences** · M-1 and M-2 finished; their lines have left. Live:
