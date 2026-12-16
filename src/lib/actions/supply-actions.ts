@@ -143,6 +143,24 @@ async function duplicateCodeRefusal(
   return `${brand?.name ?? "This brand"} already has a colour with no code. Give this one a code (any short label) so the two can be told apart.`;
 }
 
+type DiscontinuedMarkFields = { discontinued: boolean; substituteNote: string | null };
+
+/**
+ * Whether an edit changes a saved thread's or bead's mark or note. A field left out keeps what is
+ * saved, so it changes nothing. The mark shows on project pages and the shopping list, which a
+ * tick does not otherwise refresh.
+ */
+function markChanged(
+  saved: DiscontinuedMarkFields | null,
+  sent: { discontinued?: boolean; substituteNote?: string | null },
+) {
+  return (
+    saved != null &&
+    ((sent.discontinued !== undefined && sent.discontinued !== saved.discontinued) ||
+      (sent.substituteNote !== undefined && sent.substituteNote !== saved.substituteNote))
+  );
+}
+
 const sameSkeinLine = (a: SkeinLine, b: SkeinLine) =>
   a.skeinLengthMm === b.skeinLengthMm &&
   a.strandStructure === b.strandStructure &&
@@ -211,14 +229,7 @@ export async function updateThread(id: string, formData: ThreadInput) {
       ) {
         return { refusal: CATALOGUE_CODE_LOCKED };
       }
-      // The mark shows on project pages and the shopping list too, which a tick does not
-      // otherwise refresh, since it changes no need
-      const markChanged =
-        current != null &&
-        ((validated.discontinued !== undefined &&
-          validated.discontinued !== current.discontinued) ||
-          (validated.substituteNote !== undefined &&
-            validated.substituteNote !== current.substituteNote));
+      const projectMarkChanged = markChanged(current, validated);
       // A line belongs to one brand, so a thread changing brand must change line with it
       if (current && current.brandId !== validated.brandId) {
         const resolved = await resolveThreadLine(tx, validated.brandId);
@@ -238,10 +249,10 @@ export async function updateThread(id: string, formData: ThreadInput) {
           });
           return { thread, projectPagesChanged: true };
         }
-        return { thread, projectPagesChanged: markChanged };
+        return { thread, projectPagesChanged: projectMarkChanged };
       }
       const thread = await tx.thread.update({ where: { id }, data: validated });
-      return { thread, projectPagesChanged: markChanged };
+      return { thread, projectPagesChanged: projectMarkChanged };
     });
     if ("refusal" in updated) return { success: false as const, error: updated.refusal };
     revalidatePath("/supplies");
@@ -362,20 +373,14 @@ export async function updateBead(id: string, formData: BeadInput) {
       ) {
         return { refusal: CATALOGUE_CODE_LOCKED };
       }
-      // As on a thread, the mark shows on project pages and the shopping list
-      const markChanged =
-        current != null &&
-        ((validated.discontinued !== undefined &&
-          validated.discontinued !== current.discontinued) ||
-          (validated.substituteNote !== undefined &&
-            validated.substituteNote !== current.substituteNote));
       const bead = await tx.bead.update({ where: { id }, data: validated });
-      return { bead, markChanged };
+      return { bead, projectPagesChanged: markChanged(current, validated) };
     });
     if ("refusal" in updated) return { success: false as const, error: updated.refusal };
     const { bead } = updated;
     revalidatePath("/supplies");
-    if (updated.markChanged) {
+    if (updated.projectPagesChanged) {
+      // Refreshed as a thread's are, so the bead mark is current wherever those pages show it
       revalidatePath("/charts");
       revalidatePath("/shopping");
     }

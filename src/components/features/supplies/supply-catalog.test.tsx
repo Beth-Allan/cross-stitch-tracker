@@ -636,8 +636,12 @@ describe("SupplyCatalog", () => {
 
       await user.click(screen.getByRole("button", { name: "Table view" }));
 
-      expect(screen.getAllByText("Discontinued").length).toBeGreaterThan(0);
-      expect(screen.getAllByText("Try 00330 Copper").length).toBeGreaterThan(0);
+      const rows = screen.getAllByRole("row");
+      const allspiceRow = rows.find((r) => within(r).queryByText("Allspice"));
+      const redBeadRow = rows.find((r) => within(r).queryByText("Red Bead"));
+      expect(within(allspiceRow!).getByText("Discontinued")).toBeInTheDocument();
+      expect(within(allspiceRow!).getByText("Try 00330 Copper")).toBeInTheDocument();
+      expect(within(redBeadRow!).queryByText("Discontinued")).not.toBeInTheDocument();
     });
 
     it("opens the edit form with the mark ticked, and saves an edit that leaves it alone", async () => {
