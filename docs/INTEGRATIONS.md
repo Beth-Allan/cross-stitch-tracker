@@ -161,7 +161,7 @@ deliberately absent.
 
 - Auth.js v5 (next-auth 5.0.0-beta.32) — single-user credentials-based authentication
   - Implementation: `src/lib/auth.ts`
-  - Strategy: JWT sessions (30-day maxAge)
+  - Strategy: JWT sessions (30-day maxAge, counted from the last visit: the fence re-issues the cookie on each request it checks, since D-109)
   - Provider: `Credentials` — email + bcrypt password hash from env vars
   - Custom callbacks: `jwt` threads `user.id` into the token; `session` exposes `token.id` as
     `session.user.id`. Removing them breaks every `requireAuth()` call

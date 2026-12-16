@@ -19,7 +19,7 @@ Browser
 
 ## Architectural Layers
 
-### Layer 0: Auth Edge (`proxy.ts`)
+### Layer 0: Auth Edge (`src/proxy.ts`)
 
 `src/proxy.ts` is Next.js 16's rename of middleware; it sits beside `app/`, the only place Next reads it (at the repo root it never ran, until D-109). It re-exports Auth.js's `auth` as `proxy`; the matcher excludes `api/auth`, `_next/static`, `_next/image`, `favicon.ico`, `icon-*.png`, and `manifest.webmanifest`. Every other request passes the session check here **before** routing. The `(dashboard)` layout's `redirect("/login")` is the second gate, not the only one.
 
@@ -236,7 +236,7 @@ R2 key pattern: `{category}/{entityId}/{nanoid()}-{filename}` (categories: `cove
 | Abstraction                 | Location                         | Purpose                                                                             |
 | --------------------------- | -------------------------------- | ----------------------------------------------------------------------------------- |
 | Lazy Singleton              | `db.ts`, `r2.ts`                 | Deferred init via Proxy/getter to avoid build-time env failures                     |
-| Auth Edge                   | `proxy.ts`                       | Session gate ahead of routing; layout redirect is the second line                   |
+| Auth Edge                   | `src/proxy.ts`                   | Session gate ahead of routing; layout redirect is the second line                   |
 | Auth Guard                  | `auth-guard.ts`                  | Single chokepoint for auth enforcement inside actions                               |
 | Discriminated Union Results | All actions                      | `{ success: true } \| { success: false; error }` — never throw to client            |
 | Gallery Transform           | `gallery-utils.ts`               | Pure DB→UI type transformation with computed fields, including series identity      |

@@ -3488,7 +3488,9 @@ review is A-2a, the measurements are A-2b, and one `/cleanup` triages both.
   proxy lands in the other file: accept either, and read `node_modules/next` on the day. ③ The check
   runs after `next build` in `npm run gate`; Vercel's `build:deploy` is a separate question for Beth
   (failing a production deploy over it is stronger and riskier). ④ Prove it red: run it against a
-  build with the file moved away.
+  build with the file moved away. ⑤ `docs/process/security-checklist.md` §2 still says `proxy.ts`
+  with no folder, and nothing about its place; changing that file is a gate-config change, so ask
+  Beth in the same question (`/review PR #245`).
 - **Gate changes:** one, added after `build`. Review-gated paths touched: per trap ①.
 - **Done-when:** the check fails on a build with no proxy and passes on main's · it runs in `npm run
 gate` (and so in CI) · `quality-gates.md` names it in the gate's line and says what it checks ·
