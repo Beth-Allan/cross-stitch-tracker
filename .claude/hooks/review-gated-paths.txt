@@ -46,12 +46,13 @@
 # opens Beth's data to anyone. auth.ts, auth-guard.ts and rate-limit.ts were gated by the August
 # 2026 overhaul (WORKFLOW-OVERHAUL-HANDOFF.md §3.4); proxy.ts and the two route directories were
 # added at PR #72's review and confirmed by Beth's ruling at the 2026-08-17 /cleanup (drift.md,
-# Ruled, unnumbered, ③). No numbered ruling names the family.
+# Ruled, unnumbered, ③). No numbered ruling names the family. proxy.ts moved from the repo root
+# to src/, where Next reads it, by Beth's ruling D-109 (2026-12-15): at the root it never ran.
 # The route group and the API segment are gated as directories, per the lesson above:
 # a sibling added beside login/actions.ts would otherwise arrive ungated. (Since
 # item P1, 2026-08-17, the rate limit is enforced in auth.ts's authorizeCredentials
 # — the one point both login entry paths share — and login/actions.ts only peeks.)
-^proxy\.ts$
+^src/proxy\.ts$
 ^src/lib/auth\.ts$
 ^src/lib/auth-guard\.ts$
 ^src/lib/rate-limit\.ts$

@@ -41,6 +41,24 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-15 · D-109 · The fence file moves to `src/`, its protected line with it; the build check is queued — ruled at `/broken`
+
+**What needed a ruling.** The outer sign-in fence (`proxy.ts`) sat at the repo root; Next 16 reads
+it only beside the `app` folder, here `src/`, so it never ran (maintenance ledger, 2026-12-15).
+Reproduced at `/broken`: `next build` printed no Proxy line; with the file at `src/proxy.ts` it
+prints `ƒ Proxy (Middleware)` and `.next/server/functions-config-manifest.json` holds
+`/_middleware` (a Node-runtime proxy is recorded there, not in `middleware-manifest.json`, which is
+empty either way). Two decisions: **(a)** the review-gated list names `^proxy\.ts$`, and moving the
+line is a change to the protected list (hard rule 6); **(b)** which guard keeps it from recurring.
+
+**Surfaced to Beth** in two questions: "Yes, move it (Recommended)" · "No, leave it"; and "A now, B
+queued (Recommended)" (A: a test that fails when the file is not where Next's docs say; B: a new
+gate step reading each build for the proxy) · "A and B now" · "A only".
+
+**Her rulings: "Yes, move it"** and **"A now, B queued"**. **What it changed:** `^proxy\.ts$`
+became `^src/proxy\.ts$`; `src/__tests__/proxy-location.test.ts` holds the file's place; the build
+check (B) is its own queued item, a gate change for Beth to rule on when it comes up.
+
 ### 2026-12-15 · D-108 · Vercel's connector keeps every tool, and `.mcp.json` is review-gated — ruled at `/work-item W-15`
 
 **What needed a ruling.** W-15's brief opens with one question in two parts (trap ①). **(a)**

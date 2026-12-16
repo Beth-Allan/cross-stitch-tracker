@@ -1,12 +1,10 @@
 import { describe, it, expect, vi } from "vitest";
 
-// proxy.ts sits at the repo root, outside the `src/**` glob the runner collects,
-// so its test cannot be colocated beside it.
 vi.mock("next-auth", () => ({
   default: () => ({ auth: vi.fn(), handlers: {}, signIn: vi.fn(), signOut: vi.fn() }),
 }));
 
-const { config } = await import("../../proxy");
+const { config } = await import("./proxy");
 
 // Next compiles `config.matcher` through path-to-regexp, not `new RegExp`, so this
 // checks the pattern's intent rather than the runtime matcher. A pattern that

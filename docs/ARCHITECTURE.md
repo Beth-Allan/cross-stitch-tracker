@@ -19,9 +19,9 @@ Browser
 
 ## Architectural Layers
 
-### Layer 0: Auth Edge (`proxy.ts`)
+### Layer 0: Auth Edge (`src/proxy.ts`)
 
-Root-level `proxy.ts` is Next.js 16's rename of middleware. It re-exports Auth.js's `auth` as `proxy`; the matcher excludes `api/auth`, `_next/static`, `_next/image`, `favicon.ico`, `icon-*.png`, and `manifest.webmanifest`. Every other request passes the session check here **before** routing. The `(dashboard)` layout's `redirect("/login")` is the second gate, not the only one.
+`src/proxy.ts` is Next.js 16's rename of middleware; it sits beside `app/`, the only place Next reads it (at the repo root it never ran, until D-109). It re-exports Auth.js's `auth` as `proxy`; the matcher excludes `api/auth`, `_next/static`, `_next/image`, `favicon.ico`, `icon-*.png`, and `manifest.webmanifest`. Every other request passes the session check here **before** routing. The `(dashboard)` layout's `redirect("/login")` is the second gate, not the only one.
 
 **Two parts, and both are load-bearing.** The matcher decides which requests reach the fence; the `authorized` callback in `src/lib/auth.ts` decides what the fence does with them — public paths (`/login`) pass, everything else needs `auth.user.id` — the same predicate `requireAuth()` enforces — and an unauthorized request is redirected to the sign-in page. Without that callback Auth.js defaults `authorized` to `true`, so the middleware fetches the session and discards the answer and every route passes (the state this file described until item P1, 2026-08-17). Anything added to the matcher's exclusion list, or to the callback's public set, is unauthenticated from then on.
 
@@ -140,7 +140,7 @@ Caching: `unstable_cache` keyed per user, tagged `"stats"`, invalidated by `reva
 
 ### Layer 9: Auth
 
-- `proxy.ts` — The edge gate (Layer 0); the matcher only, with the decision in `auth.ts`'s `authorized` callback
+- `src/proxy.ts` — The edge gate (Layer 0); the matcher only, with the decision in `auth.ts`'s `authorized` callback
 - `src/lib/auth.ts` — NextAuth v5 config; single-user credentials from env vars; JWT strategy, 30-day session; `jwt`/`session` callbacks thread `user.id` through; `authorized` is the outer fence's decision; `authorizeCredentials` is the one point both login entry paths pass through, so it carries the rate limit and rejects a missing or mangled `AUTH_USER_*` by throwing rather than reporting bad credentials
 - `src/lib/auth-guard.ts` — `requireAuth()`: single enforcement function called by every server action
 - `src/lib/rate-limit.ts` — In-memory rate limiter (5 attempts, 30s cooldown). `recordAttempt()` enforces and is called only from `authorizeCredentials`; `peekRateLimit()` reads without consuming, so the login form can name the wait
@@ -236,7 +236,7 @@ R2 key pattern: `{category}/{entityId}/{nanoid()}-{filename}` (categories: `cove
 | Abstraction                 | Location                         | Purpose                                                                             |
 | --------------------------- | -------------------------------- | ----------------------------------------------------------------------------------- |
 | Lazy Singleton              | `db.ts`, `r2.ts`                 | Deferred init via Proxy/getter to avoid build-time env failures                     |
-| Auth Edge                   | `proxy.ts`                       | Session gate ahead of routing; layout redirect is the second line                   |
+| Auth Edge                   | `src/proxy.ts`                   | Session gate ahead of routing; layout redirect is the second line                   |
 | Auth Guard                  | `auth-guard.ts`                  | Single chokepoint for auth enforcement inside actions                               |
 | Discriminated Union Results | All actions                      | `{ success: true } \| { success: false; error }` — never throw to client            |
 | Gallery Transform           | `gallery-utils.ts`               | Pure DB→UI type transformation with computed fields, including series identity      |

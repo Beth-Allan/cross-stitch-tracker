@@ -161,7 +161,7 @@ deliberately absent.
 
 - Auth.js v5 (next-auth 5.0.0-beta.32) — single-user credentials-based authentication
   - Implementation: `src/lib/auth.ts`
-  - Strategy: JWT sessions (30-day maxAge)
+  - Strategy: JWT sessions (30-day maxAge, counted from the last visit: the fence re-issues the cookie on each request it checks, since D-109)
   - Provider: `Credentials` — email + bcrypt password hash from env vars
   - Custom callbacks: `jwt` threads `user.id` into the token; `session` exposes `token.id` as
     `session.user.id`. Removing them breaks every `requireAuth()` call
@@ -227,7 +227,7 @@ pull`, which writes `VERCEL_ENV="preview"`; no session here does. A missing or m
 
 **Enforcement surfaces — there are two:**
 
-- **`proxy.ts` (repo root)** — the app-wide fence. Next.js 16 renamed middleware to proxy; this
+- **`src/proxy.ts`** — the app-wide fence. Next.js 16 renamed middleware to proxy; this
   file re-exports Auth.js's `auth` as `proxy`, so every request passes a session check except the
   matcher's exclusions: `api/auth`, `_next/static`, `_next/image`, `favicon.ico`, `icon-*.png`,
   `manifest.webmanifest`

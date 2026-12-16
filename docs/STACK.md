@@ -218,7 +218,8 @@ Loaded at build time and self-hosted by Next.js; configured in `src/app/layout.t
 - Config: `next.config.ts` — security headers (`X-Content-Type-Options`, `X-Frame-Options`,
   `Referrer-Policy`, and a baseline CSP). The R2 domain `https://*.r2.cloudflarestorage.com` is
   allowed in `img-src` and `connect-src`
-- **`proxy.ts` (repo root) is the app's entire route-protection surface.** Next.js 16 renamed
+- **`src/proxy.ts` is the app's entire route-protection surface.** It must sit beside `app/`, or
+  Next skips it without a word (it did, at the repo root, until D-109). Next.js 16 renamed
   middleware to proxy; this file re-exports Auth.js's `auth` as `proxy`, so every request is
   session-checked except the matcher's exclusions (`api/auth`, `_next/static`, `_next/image`,
   `favicon.ico`, `icon-*.png`, `manifest.webmanifest`). Server actions guard independently via
