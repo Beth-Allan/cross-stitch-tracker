@@ -432,7 +432,7 @@ for gated in .claude/hooks/guard-git.sh .claude/settings.json .github/workflows/
 done
 for gated in .claude/agents/checklist-reviewer.md next.config.ts src/lib/security-headers.ts \
   src/lib/canonical-host.ts prisma/check-migrations.ts prisma/check-migrations.config.ts \
-  src/lib/utils/migration-check.ts; do
+  src/lib/utils/migration-check.ts .mcp.json; do
   scenario "$gated"
   pr item/x "$L1"
   check "fence: the listed file $gated is sensitive" 2 guard-git.sh "$reviewer_merge" "$repo_fence"

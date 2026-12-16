@@ -58,8 +58,8 @@ and "Yes, gate it (Recommended)" · "No, leave it ungated".
 
 **Her rulings: "Leave everything on"** and **"Yes, gate it"**. **What it changed:** no deny list;
 `.claude/settings.json` is untouched. D-37's line holds by practice alone: no session calls a
-decrypted-value reader or a changing tool unasked, which `docs/INTEGRATIONS.md` (Deployment topology)
-states. `^\.mcp\.json$` joins the review-gated list, so W-15 is gated by that line, and `/review W-15`
+decrypted-value reader or a changing tool unasked, which CLAUDE.md (Stack facts) states, with the
+detail in `docs/INTEGRATIONS.md` (Monitoring & Observability). `^\.mcp\.json$` joins the review-gated list, so W-15 is gated by that line, and `/review W-15`
 merges it.
 
 ### 2026-12-14 · D-107 · Mill Hill's 2026 sheet: Glow in the Dark is a thirteenth type, the 22 dropped beads load, and beads get a mark — ruled at `/work-item C-2`
