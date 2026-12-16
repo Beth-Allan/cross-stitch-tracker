@@ -227,7 +227,7 @@ pull`, which writes `VERCEL_ENV="preview"`; no session here does. A missing or m
 
 **Enforcement surfaces — there are two:**
 
-- **`proxy.ts` (repo root)** — the app-wide fence. Next.js 16 renamed middleware to proxy; this
+- **`src/proxy.ts`** — the app-wide fence. Next.js 16 renamed middleware to proxy; this
   file re-exports Auth.js's `auth` as `proxy`, so every request passes a session check except the
   matcher's exclusions: `api/auth`, `_next/static`, `_next/image`, `favicon.ico`, `icon-*.png`,
   `manifest.webmanifest`

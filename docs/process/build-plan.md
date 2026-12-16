@@ -873,7 +873,7 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   (`validations/chart.ts:64`) · nothing testing that `next.config.ts` applies the security headers ·
   four titles that describe a path their test does not take · the mock leak at
   `chart-file-actions.test.ts:124`. From A2-8 (b): the cover upload flow's screen tests.
-- **Also carries (D-89), ledger rows of 2026-12-06:** `proxy.test.ts:11-13`: the matcher is tested
+- **Also carries (D-89), ledger rows of 2026-12-06:** `src/proxy.test.ts` (moved from `src/__tests__/` by D-109): the matcher is tested
   through `RegExp`, with no negative case · the eight weak assertions, and 17 exported actions with no
   signed-out test of their own · `fabric-calculator.test.ts`, `skein-calculator.test.ts`: Stryker's
   three missing tests · `supply-table-add-row.gaps.test.tsx` and the drifted Popover and Command mock
@@ -3469,6 +3469,29 @@ review is A-2a, the measurements are A-2b, and one `/cleanup` triages both.
   gate green; stops at `built, awaiting review`; `/review W-15` merges.
 
 ---
+
+### W-16 The build holds the sign-in fence — **gated (`.github/workflows/` if CI changes, and the new check's own files if Beth gates them); `/review W-16` follows; one gate change, opened by asking Beth**
+
+- **Objective (D-109 ②, Beth, 2026-12-15: "A now, B queued"):** the gate fails when a finished build
+  has no proxy. `/broken` (D-109) moved `proxy.ts` to `src/`, where Next reads it, and
+  `src/__tests__/proxy-location.test.ts` holds the file's place by Next's documented rule; this item
+  reads the build itself, so a Next update that moves the rule again is caught too.
+- **Cited specs:** drift D-109 · `docs/archive/maintenance-ledger-resolved.md` (the 2026-12-15
+  `proxy.ts` row) · `.claude/rules/quality-gates.md` (the gate's line, "Changing the gate") ·
+  `node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/proxy.md`.
+- **Traps:** ① **It is a gate change** (hard rule 6): it opens by asking Beth, and whether the new
+  check's files join the review-gated list (the reasoning of D-62 and D-70 says a check the gate
+  relies on is gated). ② **Where Next records it:** in Next 16.4.6 a Node-runtime proxy is in
+  `.next/server/functions-config-manifest.json` under `/_middleware`; `middleware-manifest.json` is
+  empty whether or not the proxy exists, so reading it alone passes a missing fence. An Edge-runtime
+  proxy lands in the other file: accept either, and read `node_modules/next` on the day. ③ The check
+  runs after `next build` in `npm run gate`; Vercel's `build:deploy` is a separate question for Beth
+  (failing a production deploy over it is stronger and riskier). ④ Prove it red: run it against a
+  build with the file moved away.
+- **Gate changes:** one, added after `build`. Review-gated paths touched: per trap ①.
+- **Done-when:** the check fails on a build with no proxy and passes on main's · it runs in `npm run
+gate` (and so in CI) · `quality-gates.md` names it in the gate's line and says what it checks ·
+  gate green; `/review W-16` merges.
 
 ## Stage D — the redesigns (forward-declared, Beth's ruling D-07)
 

@@ -48,7 +48,6 @@ cross-stitch-tracker/
 ├── WORKFLOW-OVERHAUL-HANDOFF.md  # How this process was built — history, except §2 (Beth's rulings D-01–D-14, still binding)
 ├── DESIGN.md                  # Written design direction (pairs with .impeccable/design.json)
 ├── PRODUCT.md, SECURITY.md, README.md
-├── proxy.ts                   # Auth.js session gate (Next.js 16's middleware rename)
 ├── next.config.ts             # Security headers, CSP
 ├── prisma.config.ts           # Prisma 7 config (schema, migrations, seed, datasource)
 ├── vercel.json                # Vercel build command: build, then migrate (R-2)
@@ -107,7 +106,9 @@ src/
 │   ├── fixtures/
 │   │   └── dmc-threads.test.ts
 │   ├── setup.ts               # jsdom polyfills (ResizeObserver, scrollIntoView)
-│   └── test-utils.tsx         # Custom render with AllProviders wrapper
+│   ├── test-utils.tsx         # Custom render with AllProviders wrapper
+│   └── proxy-location.test.ts # Fails if proxy.ts leaves src/, where Next reads it (D-109)
+├── proxy.ts                   # Auth.js session gate (Next.js 16's middleware rename); beside app/ or Next skips it
 │
 ├── app/                       # Next.js App Router
 │   ├── (auth)/
