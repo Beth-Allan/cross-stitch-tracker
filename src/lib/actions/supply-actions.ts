@@ -347,7 +347,13 @@ export async function updateBead(id: string, formData: BeadInput) {
     const updated = await prisma.$transaction(async (tx) => {
       const current = await tx.bead.findUnique({
         where: { id },
-        select: { brandId: true, productCode: true, fromCatalogue: true },
+        select: {
+          brandId: true,
+          productCode: true,
+          fromCatalogue: true,
+          discontinued: true,
+          substituteNote: true,
+        },
       });
       // As on a thread, the list owns a marked bead's code and brand
       if (
@@ -356,11 +362,23 @@ export async function updateBead(id: string, formData: BeadInput) {
       ) {
         return { refusal: CATALOGUE_CODE_LOCKED };
       }
-      return { bead: await tx.bead.update({ where: { id }, data: validated }) };
+      // As on a thread, the mark shows on project pages and the shopping list
+      const markChanged =
+        current != null &&
+        ((validated.discontinued !== undefined &&
+          validated.discontinued !== current.discontinued) ||
+          (validated.substituteNote !== undefined &&
+            validated.substituteNote !== current.substituteNote));
+      const bead = await tx.bead.update({ where: { id }, data: validated });
+      return { bead, markChanged };
     });
     if ("refusal" in updated) return { success: false as const, error: updated.refusal };
     const { bead } = updated;
     revalidatePath("/supplies");
+    if (updated.markChanged) {
+      revalidatePath("/charts");
+      revalidatePath("/shopping");
+    }
     revalidateTag("stats", { expire: 0 });
     return { success: true as const, bead };
   } catch (error) {

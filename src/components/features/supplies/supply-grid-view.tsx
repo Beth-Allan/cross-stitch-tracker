@@ -16,7 +16,7 @@ interface GridItem {
   brand: { name: string };
   /** The line's name when the brand has several, shown after the brand; null or absent shows none. */
   lineName?: string | null;
-  /** A thread's discontinued mark: the card has room for the word, not the note. */
+  /** A thread's or bead's discontinued mark: the card has room for the word, not the note. */
   discontinued?: boolean;
 }
 

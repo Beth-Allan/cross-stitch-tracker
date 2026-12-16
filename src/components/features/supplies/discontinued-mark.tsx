@@ -2,7 +2,7 @@ import { Badge } from "@/components/ui/badge";
 
 interface DiscontinuedMarkProps {
   discontinued: boolean;
-  /** Free text, shown exactly as stored; kept but hidden while the thread is unmarked. */
+  /** Free text, shown exactly as stored; kept but hidden while the colour is unmarked. */
   substituteNote?: string | null;
   /** For a surface too small for the note (the grid card): the word alone. */
   wordOnly?: boolean;

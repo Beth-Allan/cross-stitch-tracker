@@ -20,7 +20,7 @@ interface TableItem {
   lineName?: string | null;
   description?: string;
   colorFamily?: string | null;
-  /** A thread's discontinued mark; beads and specialty items leave it out. */
+  /** A thread's or bead's discontinued mark; specialty items leave it out. */
   discontinued?: boolean;
   substituteNote?: string | null;
 }

@@ -2171,31 +2171,64 @@ present`; **Beth searched three on the preview (an E-number such as E3821, an ol
   run changes nothing); the preview build's log shows the migration applied; gate green; stops at
   `built, awaiting review`.
 
-### C-2c The bead discontinued mark on screen — **ungated (screens, one form, one schema); UI-touching; preview before merge** (split from C-2b at its size check, 2026-12-15; runs after C-2b merges)
+### C-2c The bead discontinued mark on the Supplies page — **ungated (one screen, one form, one schema); UI-touching; preview before merge** (split from C-2b at its size check, 2026-12-15; runs after C-2b merges. The project tab, the pickers and the shopping list split off as C-2d at its own size check, 2026-12-15)
 
-- **Objective:** a bead Mill Hill no longer makes says so wherever it is named, as a thread does,
+- **Objective:** a bead Mill Hill no longer makes says so on the Supplies page, as a thread does,
   and Beth can mark or unmark any bead and write its note herself (D-107 ②, D-111 ①).
-- **Cited specs:** C-2b's two columns as merged · C-1m and C-1n's briefs and their "Found while
-  building" notes (the thread mark's screens, and every trap they met) ·
-  `src/components/features/supplies/discontinued-mark.tsx` (`DiscontinuedMark`,
-  `DiscontinuedLine`) · `.claude/rules/ui-design-reference.md`: **no canon**; the same footing as
-  C-1m, the thread mark's shape Beth approved on its preview, so a bead reads the same.
-- **Scope:** every surface C-1m and C-1n gave threads, for beads: Supplies' list view (word and
-  note) and grid card (word); a project's Supplies tab, both pickers and the shopping list (word and
-  note); the data path that carries the two fields to each (`supply-catalog.tsx`,
-  `supply-table/types.ts` and its fill sites, `getShoppingCartData`); the form's tick box and note
-  box on the bead form in `supply-form-modal.tsx`; `beadSchema` gains both fields as `threadSchema`
-  has them (`optionalTextKeptWhenLeftOut`, `z.boolean().optional()`), and `createBead` and
-  `updateBead` write them.
-- **Traps:** every one C-1m and C-1n met applies, and the first to check are: ① left out, the two
-  fields keep what is saved; ② a note shows only beside the mark, kept while unticked; ③ long notes
-  wrap at phone width; ④ a tick or a changed note refreshes `/charts` and `/shopping`; ⑤ a chart
-  draft saved before this deploy still restores; ⑥ the mark changes nothing else (Need, kitting, the
-  shopping list). ⑦ The size check may split the Supplies page from the rest, as C-1m and C-1n split.
-- **Done-when:** test-first: the word and the note show on each surface; a bead with no mark looks
-  exactly as it does today; a thread and a specialty item are unchanged; the form ticks and unticks
-  the mark and saves the note; **Beth saw 02044 Allspice marked on the Supplies page, and ticked and
-  unticked a bead** on the preview; gate green; merges on her word.
+- **Why it was split:** as briefed, the item reached every surface C-1m and C-1n gave threads, two
+  sessions' work for threads, and its trap ⑦ named this split. Nothing was dropped and neither piece
+  is gated: this piece holds the form, the save and the Supplies page, and **C-2d** carries the two
+  fields down to the project tab, the pickers and the shopping list, as C-1n did for threads.
+- **Cited specs:** C-2b's two columns as merged · C-1m's brief and its "Found while building" notes ·
+  `src/components/features/supplies/discontinued-mark.tsx` (`DiscontinuedMark`) ·
+  `.claude/rules/ui-design-reference.md`: **no canon**; the same footing as C-1m, the thread mark's
+  shape Beth approved on its preview, so a bead reads the same.
+- **Scope:** Supplies' list view (word and note) and grid card (word); the data path in
+  `supply-catalog.tsx` (`getGridItems`, `getTableItems`, `handleEdit`); the tick box and note box
+  on the bead form in `supply-form-modal.tsx`; `beadSchema` gains both fields as `threadSchema` has
+  them (`optionalTextKeptWhenLeftOut`, `z.boolean().optional()`), and `createBead` and `updateBead`
+  write them.
+- **Traps:** ① left out, the two fields keep what is saved; ② a note shows only beside the mark, kept
+  while unticked; ③ long notes wrap at phone width; ④ a tick or a changed note refreshes `/charts` and
+  `/shopping`, as `updateThread` does, so C-2d's screens are fresh the day they show it.
+- **Found while building (2026-12-15):** ① `BeadInitialData` requires both fields, as
+  `ThreadInitialData` does, so an edit always sends the saved mark back. ② The note box has no
+  example text on a bead: the thread's ("Usual swap: 3813") names a DMC code, and Mill Hill names no
+  substitutes (D-111). ③ The form's test "offers no mark on a bead" pinned the behaviour D-107 ②
+  changed, so its bead row went, with Beth's D-107 words as the commit's test-removal trailer. ④ The
+  Beads tab opens in table view, so the card tests switch to grid first.
+- **Done-when:** test-first: the word and the note show in the list view and the word alone on the
+  grid card; a bead with no mark looks exactly as it does today; a thread and a specialty item are
+  unchanged; the form ticks and unticks the mark and saves the note; an edit that leaves the mark
+  alone keeps it; a tick or a changed note refreshes `/charts` and `/shopping`; **Beth saw 02044
+  Allspice marked on the Supplies page, and ticked and unticked a bead** on the preview; gate green;
+  merges on her word.
+
+### C-2d The bead discontinued mark on a project, in the pickers and on the shopping list — **ungated (screens); UI-touching; preview before merge** (split from C-2c at its size check, 2026-12-15; runs after C-2c merges)
+
+- **Objective:** the mark C-2c gave beads shows wherever else Beth meets a bead: a project's Supplies
+  tab, the pickers and the shopping list, as C-1n did for threads (D-107 ②, D-111 ①).
+- **Cited specs:** C-2c as merged · C-1n's brief and its "Found while building" notes (every trap it
+  met) · `DiscontinuedLine` in `src/components/features/supplies/discontinued-mark.tsx`.
+- **Scope:** the screens already draw `DiscontinuedLine` from the row they hold
+  (`supply-table-data-row.tsx`, `portal-autocomplete.tsx`, `supply-table-add-row.tsx`,
+  `project-accordion.tsx`, `supply-overview.tsx`, `shopping-list-tab.tsx`), so the work is the data
+  path: the bead arm of every fill site of `SupplyRow`, `SupplySearchResult` and
+  `ShoppingSupplyNeed` (`project-detail/supplies-tab.tsx`, `search-results.ts`,
+  `server-action-adapter.ts`, `local-state-adapter.ts`, `creation-flow-adapter.ts`,
+  `chart-merged-form.tsx`, `getShoppingCartData` and `shopping-list-tab.tsx`'s own mapping), and
+  the restored draft row's check in `use-draft-persistence.ts`, which today reads the mark on a
+  thread row only. The comments on those types that say "absent on beads" change with them.
+- **Traps:** ① **The mark changes nothing else** (C-1n trap ①): a marked bead still counts in Need,
+  in kitting and on the shopping list. ② A chart draft saved before this deploy still restores,
+  unmarked (C-1n trap ③). ③ Each fill site has its own test, since the fields are optional and `tsc`
+  cannot catch a site that forgets them (C-1n's layer-1 review). ④ Long notes wrap at phone width.
+- **Done-when:** test-first: the word and the note show for a bead on each surface listed; a bead
+  with no mark looks exactly as it does today; a bead picked in either picker carries its mark into
+  the new row; a draft saved without the mark still restores; a thread and a specialty item are
+  unchanged; Need, kitting and the shopping list treat a marked bead as they did before; **Beth saw
+  a marked bead on a project's Supplies tab and on the shopping list** on the preview; gate green;
+  merges on her word.
 
 ### C-3 The Anchor catalogue — **ungated (data and tests); preview before merge**
 

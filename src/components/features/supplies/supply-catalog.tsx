@@ -224,7 +224,7 @@ export function SupplyCatalog({
 
   // Modal state
   const [createModalOpen, setCreateModalOpen] = useState(false);
-  // Bumped on every open, so the add form starts blank instead of holding the last thread's
+  // Bumped on every open, so the add form starts blank instead of holding the last colour's
   // code, name and discontinued mark
   const [createCount, setCreateCount] = useState(0);
   function openCreateModal() {
@@ -329,6 +329,7 @@ export function SupplyCatalog({
           hexColor: b.hexColor,
           brand: b.brand,
           lineName: lineNameOf(b.line),
+          discontinued: b.discontinued,
         }));
       case "specialty":
         return filteredSpecialty.map((s) => ({
@@ -364,6 +365,8 @@ export function SupplyCatalog({
           colorFamily: b.colorFamily,
           brand: b.brand,
           lineName: lineNameOf(b.line),
+          discontinued: b.discontinued,
+          substituteNote: b.substituteNote,
         }));
       case "specialty":
         return filteredSpecialty.map((s) => ({
@@ -419,6 +422,8 @@ export function SupplyCatalog({
           hexColor: bead.hexColor,
           colorFamily: bead.colorFamily,
           lineName: lineNameOf(bead.line),
+          discontinued: bead.discontinued,
+          substituteNote: bead.substituteNote,
           fromCatalogue: bead.fromCatalogue,
         };
       }

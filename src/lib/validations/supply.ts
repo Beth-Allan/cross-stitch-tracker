@@ -87,6 +87,9 @@ export const beadSchema = z.object({
   colorName: z.string().trim().min(1, "Color name is required").max(200, ZOD3_WORDING.tooLong(200)),
   hexColor: publishedColor,
   colorFamily: optionalColorFamily,
+  /** The discontinued mark and its note, as on a thread: left out keeps what is saved. */
+  discontinued: z.boolean().optional(),
+  substituteNote: optionalTextKeptWhenLeftOut(300, ZOD3_WORDING.tooLong(300)),
 });
 
 export type BeadInput = z.input<typeof beadSchema>;

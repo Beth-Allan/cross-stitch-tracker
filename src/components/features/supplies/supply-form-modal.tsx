@@ -67,6 +67,9 @@ interface BeadInitialData {
   colorFamily: ColorFamily | null;
   /** The bead's own line (`Bead.line`); shown in the summary, never edited here. */
   lineName?: string | null;
+  /** Required, as on a thread. */
+  discontinued: boolean;
+  substituteNote: string | null;
   /** As on a thread. */
   fromCatalogue?: boolean;
 }
@@ -224,6 +227,8 @@ export function SupplyFormModal({
             colorName: colorName.trim(),
             hexColor,
             colorFamily,
+            discontinued,
+            substituteNote,
           };
           result =
             mode === "edit" && initialData
@@ -409,7 +414,7 @@ export function SupplyFormModal({
             )}
           </div>
 
-          {supplyType === "thread" && (
+          {supplyType !== "specialty" && (
             <div className="space-y-3">
               <StyledCheckbox
                 label="Discontinued"
@@ -426,7 +431,7 @@ export function SupplyFormModal({
                     id="supply-substitute-note"
                     value={substituteNote}
                     onChange={(e) => setSubstituteNote(e.target.value)}
-                    placeholder="e.g., Usual swap: 3813"
+                    placeholder={supplyType === "thread" ? "e.g., Usual swap: 3813" : undefined}
                     maxLength={300}
                     rows={2}
                   />
