@@ -210,6 +210,27 @@ describe("PortalAutocomplete", () => {
     expect(unmarked).not.toHaveTextContent("Discontinued");
   });
 
+  it("marks a discontinued bead with the word and its note", () => {
+    const bead = { type: "BEAD" as const, brandName: "Mill Hill", line: null };
+    const items = [
+      makeItem({
+        ...bead,
+        id: "b-02044",
+        code: "02044",
+        name: "Allspice",
+        discontinued: true,
+        substituteNote: "Try 02038",
+      }),
+      makeItem({ ...bead, id: "b-00123", code: "00123", name: "Red" }),
+    ];
+    render(<PortalAutocomplete {...defaultProps} displayItems={items} anchorRef={anchorRef} />);
+
+    const [marked, unmarked] = screen.getAllByRole("option");
+    expect(marked).toHaveTextContent("Discontinued");
+    expect(marked).toHaveTextContent("Try 02038");
+    expect(unmarked).not.toHaveTextContent("Discontinued");
+  });
+
   it("leaves the mark off a colour already added, as it leaves the name", () => {
     const items = [
       makeItem({

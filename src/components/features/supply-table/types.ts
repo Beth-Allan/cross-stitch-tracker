@@ -59,9 +59,9 @@ export interface SupplyRow {
   /** The thread's line, which the skein calculator reads; null for beads and specialty. */
   line: SkeinLine | null;
   /**
-   * A thread's discontinued mark and its substitute note, shown with the colour's name. Absent on
-   * a bead or a specialty item; a thread row restored from a draft saved before rows carried it
-   * reads `false`. Either way, unmarked.
+   * A thread's or bead's discontinued mark and its substitute note, shown with the colour's name.
+   * Absent on a specialty item; a thread or bead row restored from a draft saved before rows
+   * carried it reads `false`. Either way, unmarked.
    */
   discontinued?: boolean;
   substituteNote?: string | null;
@@ -87,7 +87,7 @@ export interface SupplySearchResult {
   hexColor: string | null;
   /** The thread's line, which the skein calculator reads; null for beads and specialty. */
   line: SkeinLine | null;
-  /** A thread's discontinued mark and its substitute note; absent on a bead or a specialty item. */
+  /** A thread's or bead's discontinued mark and its substitute note; absent on a specialty item. */
   discontinued?: boolean;
   substituteNote?: string | null;
 }

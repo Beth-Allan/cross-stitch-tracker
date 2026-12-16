@@ -353,6 +353,30 @@ describe("SuppliesTab", () => {
       expect(screen.getAllByText("Discontinued")).toHaveLength(1);
     });
 
+    it("marks a discontinued bead's row with the word and its note, and only that row", () => {
+      const allspice = makeBead({ id: "pb-2" });
+      allspice.bead = {
+        ...allspice.bead,
+        id: "bead-2",
+        productCode: "02044",
+        colorName: "Allspice",
+        discontinued: true,
+        substituteNote: "Try 02038",
+      };
+      allspice.beadId = "bead-2";
+      render(
+        <SuppliesTab
+          project={defaultProject}
+          supplies={{ threads: [makeThread()], beads: [makeBead(), allspice], specialty: [] }}
+        />,
+      );
+
+      const markedRow = screen.getByText("02044").closest("tr")!;
+      expect(markedRow).toHaveTextContent("Discontinued");
+      expect(markedRow).toHaveTextContent("Try 02038");
+      expect(screen.getAllByText("Discontinued")).toHaveLength(1);
+    });
+
     it("names a bead's line after its brand", () => {
       const bead = makeBead();
       bead.bead = { ...bead.bead, line: "Glass Seed" };

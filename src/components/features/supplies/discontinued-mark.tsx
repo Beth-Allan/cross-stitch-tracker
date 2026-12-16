@@ -33,7 +33,7 @@ export function DiscontinuedMark({
 }
 
 interface DiscontinuedLineProps {
-  /** Absent on a bead or a specialty item, which carry no mark. */
+  /** Absent on a specialty item, which carries no mark. */
   discontinued?: boolean;
   substituteNote?: string | null;
 }

@@ -150,6 +150,22 @@ describe("LocalStateAdapter", () => {
         substituteNote: "Usual swap: 3837 or 208",
       });
     });
+
+    it("carries a picked bead's mark and note into its row", async () => {
+      const marked = makeSearchResult({
+        id: "b-02044",
+        type: "BEAD",
+        code: "02044",
+        line: null,
+        discontinued: true,
+        substituteNote: "Try 02038",
+      });
+      const a = new LocalStateAdapter([], [marked], []);
+
+      await a.addBead("b-02044", 1);
+
+      expect(a.getRows()[0]).toMatchObject({ discontinued: true, substituteNote: "Try 02038" });
+    });
   });
 
   describe("addBead", () => {

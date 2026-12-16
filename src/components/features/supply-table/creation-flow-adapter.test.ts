@@ -165,6 +165,41 @@ describe("CreationFlowAdapter", () => {
 
       expect(adapter.getRows()[0].discontinued).toBe(false);
     });
+
+    it("carries a picked bead's mark and note into its row", async () => {
+      searchFn.mockResolvedValueOnce([
+        makeSearchResult({
+          id: "b-02044",
+          type: "BEAD",
+          code: "02044",
+          discontinued: true,
+          substituteNote: "Try 02038",
+        }),
+      ]);
+      await adapter.searchSupplies("BEAD", "02044");
+
+      await adapter.addBead("b-02044", 1);
+
+      expect(adapter.getRows()[0]).toMatchObject({
+        discontinued: true,
+        substituteNote: "Try 02038",
+      });
+    });
+
+    it("leaves a bead row with no picked details unmarked", async () => {
+      await adapter.addBead("unseen", 1);
+
+      expect(adapter.getRows()[0]).toMatchObject({ discontinued: false, substituteNote: null });
+    });
+
+    it("leaves a specialty row unmarked", async () => {
+      searchFn.mockResolvedValueOnce([makeSearchResult({ id: "s-1", type: "SPECIALTY" })]);
+      await adapter.searchSupplies("SPECIALTY", "Gold");
+
+      await adapter.addSpecialty("s-1", 1);
+
+      expect(adapter.getRows()[0]).not.toHaveProperty("discontinued");
+    });
   });
 
   describe("addBead", () => {

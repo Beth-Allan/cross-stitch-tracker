@@ -455,7 +455,9 @@ describe("use-draft-persistence", () => {
         },
         { ...row, id: "row-old" },
         { ...row, id: "row-strange", discontinued: "yes", substituteNote: 7 },
-        { ...row, id: "row-bead", type: "BEAD", discontinued: true, substituteNote: "x" },
+        { ...row, id: "row-bead", type: "BEAD", discontinued: true, substituteNote: "Try 02038" },
+        { ...row, id: "row-old-bead", type: "BEAD" },
+        { ...row, id: "row-specialty", type: "SPECIALTY", discontinued: true, substituteNote: "x" },
       ];
       localStorage.setItem(
         DRAFT_KEY,
@@ -468,7 +470,9 @@ describe("use-draft-persistence", () => {
         ["row-marked", true, "Usual swap: 3837 or 208"],
         ["row-old", false, null],
         ["row-strange", false, null],
-        ["row-bead", undefined, undefined],
+        ["row-bead", true, "Try 02038"],
+        ["row-old-bead", false, null],
+        ["row-specialty", undefined, undefined],
       ]);
     });
 

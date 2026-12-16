@@ -91,6 +91,8 @@ export class CreationFlowAdapter implements SupplyTableAdapter {
       have: 0,
       isNeedOverridden: false,
       line: null,
+      discontinued: meta?.discontinued ?? false,
+      substituteNote: meta?.substituteNote ?? null,
     };
     this.rows.set(id, row);
     this.onRowsChange(this.getRows());

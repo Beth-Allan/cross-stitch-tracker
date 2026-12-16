@@ -62,6 +62,8 @@ function beadToSupplyRow(pb: ProjectBeadWithBead): SupplyRow {
     have: pb.quantityAcquired,
     isNeedOverridden: false,
     line: null,
+    discontinued: pb.bead.discontinued,
+    substituteNote: pb.bead.substituteNote,
   };
 }
 

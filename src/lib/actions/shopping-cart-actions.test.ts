@@ -383,7 +383,7 @@ describe("shopping-cart-actions", () => {
       expect(result.beads[0].lineName).toBe("Glass Seed");
     });
 
-    it("carries a thread's discontinued mark and note, and leaves a bead without one", async () => {
+    it("carries a thread's and a bead's discontinued mark and note, and leaves a specialty item without one", async () => {
       mockPrisma.project.findMany.mockResolvedValue([
         {
           id: "p1",
@@ -421,15 +421,30 @@ describe("shopping-cart-actions", () => {
               quantityRequired: 1,
               quantityAcquired: 0,
               bead: {
-                productCode: "00123",
-                colorName: "Red",
-                hexColor: "#FF0000",
+                productCode: "02044",
+                colorName: "Allspice",
+                hexColor: null,
+                discontinued: true,
+                substituteNote: "Try 02038",
                 brand: { name: "Mill Hill" },
                 line: null,
               },
             },
           ],
-          projectSpecialty: [],
+          projectSpecialty: [
+            {
+              id: "ps-1",
+              specialtyItemId: "s1",
+              quantityRequired: 1,
+              quantityAcquired: 0,
+              specialtyItem: {
+                productCode: "001",
+                colorName: "Silver",
+                hexColor: null,
+                brand: { name: "Kreinik" },
+              },
+            },
+          ],
           fabric: null,
         },
       ]);
@@ -442,7 +457,12 @@ describe("shopping-cart-actions", () => {
         substituteNote: "Usual swap: 3837 or 208",
         quantityRequired: 2,
       });
-      expect(result.beads[0]).not.toHaveProperty("discontinued");
+      expect(result.beads[0]).toMatchObject({
+        discontinued: true,
+        substituteNote: "Try 02038",
+        quantityRequired: 1,
+      });
+      expect(result.specialty[0]).not.toHaveProperty("discontinued");
     });
 
     it("maps specialty junction records to ShoppingSupplyNeed", async () => {
