@@ -69,6 +69,11 @@ adds:
     `cowork-plugin-management@synced: false`. **The harness reports a denied connector as
     "blocked by the organization's managed policy".** That message is this setting, not an
     administrator; deleting the entry brings the connector back.
+  - **Vercel's connector** (W-15): the server is committed in `.mcp.json` (review-gated, D-108),
+    Beth's approval of it is `enabledMcpjsonServers` in `.claude/settings.local.json`, and her
+    sign-in is in Claude Code's credential store on her machine. A session without the `vercel`
+    tools needs Claude restarted (it reads `.mcp.json` only at start), then `/mcp` if the
+    sign-in lapsed (`docs/INTEGRATIONS.md`, Monitoring & Observability).
   - **Impeccable's hook is quiet:** `hook.quiet: true` in `.impeccable/config.json`, tracked on
     purpose (force-added, like `design.json`, because `.impeccable/` is git-ignored). A clean
     screen-file edit prints no all-clear note; a finding still prints.

@@ -102,6 +102,11 @@
 ^\.claude/settings\.json$
 ^\.github/workflows/
 ^\.husky/
+# The outside services every session connects to (item W-15; Beth's ruling D-108,
+# 2026-12-15): .mcp.json names them, Vercel's connector first, which carries her
+# account's whole reach (D-106). A routine PR could otherwise point every session
+# at a new service, or swap the address of one it trusts.
+^\.mcp\.json$
 # The reviewers (Beth's ruling D-80, 2026-12-06): .claude/agents/ holds layer 1's checklist pass,
 # its model, effort and tools. A routine PR could otherwise weaken the review that judges it.
 ^\.claude/agents/
