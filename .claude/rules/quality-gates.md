@@ -7,7 +7,7 @@
 ## `npm run gate` — exactly what CI runs
 
 ```
-prisma generate → check:work-log → check:guards → check:scope → check:migrations → format:check → lint → tsc --noEmit → test → build
+prisma generate → check:work-log → check:guards → check:scope → check:migrations → format:check → lint → tsc --noEmit → test → build → check:proxy
 ```
 
 ~2.5 min end to end; the test suite itself is ~16s. **`prisma generate` runs first, always**
@@ -86,7 +86,8 @@ search fails it.
 
 CI (`.github/workflows/ci.yml`) works out the change's scope first, then runs `npm run gate:notes`
 for a notes-only PR and, for anything else, the two self-tests as steps of their own, the
-test-removal check on a pull request (below), and then `npm run gate`. The self-tests run twice in that case on purpose: their own steps are in the
+test-removal check on a pull request (below), `npm run gate`, and then the proxy build check again
+over the build the gate left (below). The self-tests run twice in that case on purpose: their own steps are in the
 review-gated workflow file, so dropping one from the ungated `gate` line of `package.json` cannot
 stop CI running it (D-62, D-70). It is one job, so `build`, the required check, reports on every PR.
 Each Action is pinned to a full commit SHA with its version as a comment, which Dependabot updates
@@ -147,6 +148,31 @@ throwaway database: Prisma wipes what it replays into, so `prisma.config.ts` mus
 The time limit lives on its own thread for the same in-process reason: the database shares the main
 one, so a statement that never returns would stop a timer there too.
 A real migration file is still written against a throwaway Postgres (`docs/INTEGRATIONS.md`).
+
+## What `check:proxy` enforces
+
+**The finished build holds the proxy, the outer sign-in fence** (item W-16; Beth's rulings D-109
+and D-110). Next reads `proxy.ts` only beside the `app` folder, here `src/`, and skips a file
+anywhere else without a word: at the repo root it never ran, from the day it was written until
+2026-12-15. `src/__tests__/proxy-location.test.ts` holds the file to the place Next's docs name;
+this step reads what Next actually built, so a Next release that moves the rule again fails too.
+It runs after `build` because it reads `.next/`.
+
+`scripts/check-proxy-build.ts` hands two of the build's files to `src/lib/utils/proxy-build-check.ts`,
+tested beside it. In Next 16.4.6 a Node-runtime proxy, the default, is recorded under `/_middleware`
+in `.next/server/functions-config-manifest.json`; an Edge-runtime one is recorded under
+`middleware["/"]` in `middleware-manifest.json`, which is empty otherwise. **Either passes; reading
+the second alone would pass a missing fence.** A proxy recorded with no matchers fails, since it
+runs on no request, and so does a missing or unreadable file ("could not tell"): a Next release
+that renames either file fails the gate rather than passing it, and the fix is to read
+`node_modules/next` on the day. **What it cannot see:** what the proxy does. A matcher that skips
+a page, or an `authorized` callback that lets every request through, builds exactly like a working
+fence; those stay the review layers' (the security checklist, §2).
+
+It is also a CI step of its own, after the gate, called directly so dropping it from the ungated
+`gate` line cannot stop CI running it (D-62's reasoning). Vercel's `build:deploy` does not run it
+(D-110): CI builds and checks the same commit before any merge. The script, its logic and the
+logic's test, and the place test, are review-gated (D-110).
 
 ## What lint mechanically enforces
 

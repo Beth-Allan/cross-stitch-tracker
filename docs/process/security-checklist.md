@@ -29,14 +29,18 @@ gate-config change (drift, session-protocol §6).
 ## 2. Access control
 
 - [ ] **The outer fence still gates the routes it should.** It is two files, and both are
-      load-bearing: `proxy.ts` — Next.js 16's middleware rename, re-exporting Auth.js's `auth`
+      load-bearing: `src/proxy.ts` — Next.js 16's middleware rename, re-exporting Auth.js's `auth`
       with a matcher that excludes `api/auth`, `_next/*`, icons and the manifest — decides which
       requests reach the fence, and the **`authorized` callback in `src/lib/auth.ts`** decides
       what happens to them. Auth.js defaults `authorized` to `true`, so a fence missing that
       callback passes every request while looking exactly like a working one (the defect item P1
       closed). Anything added to the matcher's exclusion list **or** to the callback's public-path
       set is unauthenticated from then on, and nothing else in the app will say so. Both
-      review-gated.
+      review-gated. **The proxy runs only from beside the `app` folder, here `src/`:** Next skips
+      a file anywhere else without a word, and at the repo root it never ran until 2026-12-15
+      (D-109). `src/__tests__/proxy-location.test.ts` holds its place and the gate's last step,
+      `check:proxy`, fails a build that holds no proxy (D-110); neither sees what the proxy
+      lets through, which stays this item's.
 - [ ] Every server action and API route calls `requireAuth()` from `@/lib/auth-guard` and
       checks `user.id` exists. Fallback IDs (`user.id ?? "1"`) are banned. No local copies of
       the guard.

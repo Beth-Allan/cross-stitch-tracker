@@ -1,7 +1,7 @@
 # scripts/
 
 Helpers outside the app. Nothing here is imported by the app or runs in the build or a deploy.
-Six run as process machinery. `check-work-log.ts` is a step of `npm run gate`, and
+Seven run as process machinery. `check-work-log.ts` is a step of `npm run gate`, and
 `session-brief.ts` is the start-of-session brief, run by `.claude/hooks/session-brief.sh` (W-2b);
 their decisions live in `src/lib/utils/work-log.ts`, which is tested. `change-scope.sh` decides
 whether a change is notes only and may take the fast path, an answer the merge fence also uses to
@@ -11,6 +11,9 @@ CI runs on a pull request (W-5c); its decisions live in `src/lib/utils/test-remo
 beside it, and all three files are review-gated (D-71). `lookup.ts` is the item-brief lookup a
 session reads its brief with (W-14, D-100; protocol §2); its decisions live in
 `src/lib/utils/brief-lookup.ts`, tested beside it on fixture text, never the real plan.
+`check-proxy-build.ts` is the gate's last step, which reads the finished build for the sign-in
+fence (W-16, D-110); its decisions live in `src/lib/utils/proxy-build-check.ts`, tested beside it,
+and all three files are review-gated.
 
 | File                         | What it is                                                                                                                                                                                                                                                                         |
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -18,6 +21,7 @@ session reads its brief with (W-14, D-100; protocol §2); its decisions live in
 | `change-scope.sh`            | Prints `code=false` when every changed file is notes, so pre-push and CI run `npm run gate:notes` instead of the gate, and the merge fence takes the checklist pass alone; anything it cannot work out is `code=true`.                                                             |
 | `test-change-scope.sh`       | Gate step `check:scope`, and a CI step of its own — the self-test of `change-scope.sh`.                                                                                                                                                                                            |
 | `check-test-removals.ts`     | A CI step on pull requests, and `npm run check:removals` locally — refuses a deleted, renamed or skipped test unless a commit's `Test-Removal-Approved:` trailer quotes Beth.                                                                                                      |
+| `check-proxy-build.ts`       | Gate step `check:proxy`, the last, and a CI step of its own — fails when the finished build in `.next/` holds no proxy, the outer sign-in fence, or when it cannot tell.                                                                                                           |
 | `session-brief.ts`           | The start-of-session brief: branch, open PRs, queue row 1 and its lane, Node against `.nvmrc`, drift, security alerts, and the sizes of the work log, drift, notes, backlog and ledger (not the journal, which nothing reads whole: D-91). `SESSION_BRIEF_OFFLINE=1` skips GitHub. |
 | `lookup.ts`                  | `npm run -s brief <id>` prints one item's brief verbatim from the build plan or the finished briefs; `npm run -s protocol <n>` prints one numbered section of the session protocol. A miss names the nearest ids or lists the sections.                                            |
 | `build-kreinik-fixture.py`   | Data helper — builds `prisma/fixtures/kreinik-threads.json` from Kreinik's colour chart and two archived copies (C-1b). Python with `pdfplumber`; how to run it, and its rules, are in `prisma/fixtures/README.md`.                                                                |

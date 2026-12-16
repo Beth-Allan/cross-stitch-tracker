@@ -79,7 +79,14 @@ jobs:
 
       # One invocation, so CI and the pre-push hook cannot drift apart: `npm run gate` is prisma
       # generate → check:work-log → check:guards → check:scope → check:migrations → format:check →
-      # lint → tsc --noEmit → test → build.
+      # lint → tsc --noEmit → test → build → check:proxy.
       - name: Gate
         if: steps.scope.outputs.code != 'false'
         run: npm run gate
+
+      # The build holds the sign-in fence (D-109, D-110): the gate's last step, run again here over
+      # the build it left, called directly so dropping it from the ungated `gate` line in
+      # package.json cannot stop CI running it (as D-62 for the fence's self-test).
+      - name: Proxy build check
+        if: steps.scope.outputs.code != 'false'
+        run: npx tsx scripts/check-proxy-build.ts
