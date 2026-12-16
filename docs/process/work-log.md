@@ -48,7 +48,7 @@ The queue is **Beth's to reorder anytime** — say the word in any session, or a
 `/progress` reads this queue and never changes it. Model lanes are not a column: **Opus is the
 default**, and a row says otherwise only when it is otherwise (protocol §1).
 
-1. `/review W-15` — the fresh review that merges W-15 — **Lane: Fable**
+1. `/broken` — **The outer sign-in fence never runs** (ledger, 2026-12-15, `proxy.ts`) — the file sits where Next does not look; the inner checks hold, no data was seen to get out. Opens by asking Beth to move its line in the protected list. Gated
 2. `/work-item C-2b` — **The bead discontinued mark** (D-107) — the 22 Mill Hill beads gone from the 2026 sheet get the mark threads have; opens by asking whether a bead takes a note too. Gated
 3. `/review C-2b` — the fresh review that merges C-2b — **Lane: Fable**
 4. `/work-item C-3` — **The Anchor catalogue** (D-42) — opens by asking Beth whether the dataset's licence note is basis enough. Merges on her word
@@ -172,6 +172,6 @@ Briefs live in `docs/process/build-plan.md`. Finished lines leave after 30 days 
   - **W-12** splits without a stop (D-91 ②) · built · 2026-12-11 · Opus 5.5 · PR #220
   - **W-13** one pass on notes-only PRs (D-91 ③) · reviewed · 2026-12-11 · Opus 5.5 · PR #221
   - **W-14** the item-brief lookup (D-100) · built · 2026-12-12 · Opus 5.5 · PR #227
-  - **W-15** Claude reads Vercel's logs (D-106, D-108) · built, awaiting review · 2026-12-15 · Opus 5.5 · PR #244
+  - **W-15** Claude reads Vercel's logs (D-106, D-108) · reviewed · 2026-12-15 · Opus 5.5 · PR #244
 - **Stage D — the redesigns** · forward-declared; a redesign item cannot be briefed before its canon exists (hard rule 4). D-1 token swap + the four hot files · D-2 chart form + detail · D-3 browse + gallery · D-4 dashboard + stats · D-5 supplies + shopping · D-6 reference data — all not yet briefed.
 - **History before this log** — nine milestones and 39 phases, 2026-03-28 to 2026-07-02, under the retired GSD process: `docs/archive/planning/` and the archive file above.
