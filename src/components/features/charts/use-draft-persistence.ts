@@ -65,9 +65,9 @@ function restoreLine(line: unknown): SkeinLine | null {
 
 /**
  * A row saved before rows carried their line's name has none, and shows its brand alone. A thread
- * row shows the discontinued mark it was saved with, unmarked if saved before rows carried one; a
- * mark changed since shows once the chart is saved and its project tab reads the thread. Beads and
- * specialty items carry no mark.
+ * or bead row shows the discontinued mark it was saved with, unmarked if saved before rows carried
+ * one; a mark changed since shows once the chart is saved and its project tab reads the supply.
+ * Specialty items carry no mark.
  */
 function restoreSupplyRow(row: StoredSupplyRow): SupplyRow {
   const { discontinued, substituteNote, ...rest } = row;
@@ -75,7 +75,7 @@ function restoreSupplyRow(row: StoredSupplyRow): SupplyRow {
     ...rest,
     line: restoreLine(row.line),
     lineName: typeof row.lineName === "string" ? lineNameOf(row.lineName) : null,
-    ...(row.type === "THREAD" && {
+    ...(row.type !== "SPECIALTY" && {
       discontinued: discontinued === true,
       substituteNote: typeof substituteNote === "string" ? substituteNote : null,
     }),

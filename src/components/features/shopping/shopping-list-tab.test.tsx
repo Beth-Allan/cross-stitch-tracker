@@ -82,6 +82,40 @@ describe("ShoppingListTab", () => {
     expect(screen.getByText("DMC 310 Black")).toBeInTheDocument();
   });
 
+  it("marks a discontinued bead with the word and its note, and still lists it to buy", () => {
+    render(
+      <ShoppingListTab
+        threads={[createNeed()]}
+        beads={[
+          createNeed({
+            junctionId: "jb-1",
+            brandName: "Mill Hill",
+            code: "00123",
+            colorName: "Red",
+            unit: "packs",
+          }),
+          createNeed({
+            junctionId: "jb-02044",
+            brandName: "Mill Hill",
+            code: "02044",
+            colorName: "Allspice",
+            discontinued: true,
+            substituteNote: "Try 02038",
+            quantityRequired: 1,
+            quantityAcquired: 0,
+            unit: "packs",
+          }),
+        ]}
+        specialty={[]}
+        fabrics={[]}
+      />,
+    );
+
+    expect(screen.getByText("3 items to buy")).toBeInTheDocument();
+    expect(screen.getAllByText("Discontinued")).toHaveLength(1);
+    expect(screen.getByText("Try 02038")).toBeInTheDocument();
+  });
+
   it("marks a discontinued thread with the word and its note, and still lists it to buy", () => {
     render(
       <ShoppingListTab

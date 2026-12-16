@@ -67,6 +67,8 @@ function buildListItems(
           ? "Unknown"
           : `${b.quantityRequired - b.quantityAcquired} ${b.unit}`,
       hexColor: b.hexColor,
+      discontinued: b.discontinued,
+      substituteNote: b.substituteNote,
     });
   }
 

@@ -88,6 +88,40 @@ describe("SupplyOverview", () => {
     expect(screen.getByText("DMC 310")).toBeInTheDocument();
   });
 
+  it("marks a discontinued bead with the word and its note, and still adds up its need", () => {
+    const allspice = {
+      supplyId: "b-02044",
+      brandName: "Mill Hill",
+      code: "02044",
+      colorName: "Allspice",
+      discontinued: true,
+      substituteNote: "Try 02038",
+      quantityRequired: 1,
+      quantityAcquired: 0,
+      unit: "packs",
+    };
+    render(
+      <SupplyOverview
+        threads={[createMockSupplyNeed()]}
+        beads={[
+          createMockSupplyNeed({ ...allspice, junctionId: "j-a", projectId: "p-a" }),
+          createMockSupplyNeed({ ...allspice, junctionId: "j-b", projectId: "p-b" }),
+        ]}
+        specialty={[]}
+        fabrics={[]}
+        onUpdateAcquired={vi.fn()}
+        pendingIds={new Set()}
+        failedIds={new Set()}
+        supplySearchQuery=""
+        onSupplySearchChange={vi.fn()}
+      />,
+    );
+
+    expect(screen.getAllByText("Discontinued")).toHaveLength(1);
+    expect(screen.getByText("Try 02038")).toBeInTheDocument();
+    expect(screen.getByLabelText("0 of 2 acquired, click to edit")).toBeInTheDocument();
+  });
+
   it("marks a discontinued thread with the word and its note, and still adds up its need", () => {
     const lavender = {
       supplyId: "t-3887",

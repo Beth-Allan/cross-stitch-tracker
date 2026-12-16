@@ -176,8 +176,8 @@ export interface ShoppingSupplyNeed {
   colorName: string;
   hexColor: string | null;
   /**
-   * A thread's discontinued mark and its substitute note; absent on beads and specialty items. A
-   * warning only: a marked thread still counts in every need and stays on the list.
+   * A thread's or bead's discontinued mark and its substitute note; absent on specialty items. A
+   * warning only: a marked thread or bead still counts in every need and stays on the list.
    */
   discontinued?: boolean;
   substituteNote?: string | null;

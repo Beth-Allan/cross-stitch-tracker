@@ -91,6 +91,8 @@ export async function getShoppingCartData(): Promise<ShoppingCartData> {
       code: pb.bead.productCode,
       colorName: pb.bead.colorName,
       hexColor: pb.bead.hexColor,
+      discontinued: pb.bead.discontinued,
+      substituteNote: pb.bead.substituteNote,
       quantityRequired: pb.quantityRequired,
       quantityAcquired: pb.quantityAcquired,
       unit: "packs",

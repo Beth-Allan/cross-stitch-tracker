@@ -4,7 +4,7 @@ import { ServerActionAdapter } from "./server-action-adapter";
 import { threadNeed } from "./thread-need";
 import type { SupplySearchResult } from "./types";
 import type { SkeinLine } from "@/types/supply";
-import { createMockThreadLine } from "@/__tests__/mocks";
+import { createMockBead, createMockThreadLine } from "@/__tests__/mocks";
 import { renderHook, act } from "@/__tests__/test-utils";
 import { useSupplyTable } from "./use-supply-table";
 import { DEFAULT_CALC_PARAMS } from "./types";
@@ -640,6 +640,21 @@ describe("ServerActionAdapter", () => {
         discontinued: true,
         substituteNote: "Usual swap: 3837 or 208",
       });
+    });
+
+    it("carries a discontinued bead's mark and note into its result", async () => {
+      mockGetBeads.mockResolvedValue([
+        {
+          ...createMockBead({ id: "b-02044", productCode: "02044", colorName: "Allspice" }),
+          discontinued: true,
+          substituteNote: "Try 02038",
+          brand: { id: "brand-2", name: "Mill Hill" },
+        },
+      ] as never);
+
+      const [result] = await adapter.searchSupplies("BEAD", "02044");
+
+      expect(result).toMatchObject({ discontinued: true, substituteNote: "Try 02038" });
     });
 
     it("calls getBeads for BEAD type", async () => {

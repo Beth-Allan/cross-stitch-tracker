@@ -34,6 +34,8 @@ export function beadSearchResult(b: BeadWithBrand): SupplySearchResult {
     brandId: b.brandId,
     hexColor: b.hexColor,
     line: null,
+    discontinued: b.discontinued,
+    substituteNote: b.substituteNote,
   };
 }
 

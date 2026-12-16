@@ -2223,6 +2223,17 @@ present`; **Beth searched three on the preview (an E-number such as E3821, an ol
   in kitting and on the shopping list. ② A chart draft saved before this deploy still restores,
   unmarked (C-1n trap ③). ③ Each fill site has its own test, since the fields are optional and `tsc`
   cannot catch a site that forgets them (C-1n's layer-1 review). ④ Long notes wrap at phone width.
+- **Found while building (2026-12-15):** ① Six fill sites and the draft check, each with its own failing test first:
+  the project tab's `beadToSupplyRow`, `beadSearchResult` (the one both pickers' searches share, so
+  `server-action-adapter.ts` and `chart-merged-form.tsx` read it alike), both in-memory adapters'
+  `addBead`, `getShoppingCartData`'s bead map and `shopping-list-tab.tsx`'s own; the draft check
+  now marks any row but a specialty item's. ② The overview, the project list on `/shopping` and the
+  picker draw the mark from whatever row they hold, so their bead tests passed on writing: they
+  pin the bead sections, not new code. ③ The create paths (`createAndAddBead`, the chart form's
+  `createBead`) carry nothing: a bead made there is unmarked, as C-1n found for threads. ④
+  `getShoppingCartData`'s test "leaves a bead without one" pinned what D-107 ② changed; renamed to
+  say a bead carries its mark and a specialty item does not, with Beth's D-107 words as the
+  commit's test-removal trailer, as C-2c did.
 - **Done-when:** test-first: the word and the note show for a bead on each surface listed; a bead
   with no mark looks exactly as it does today; a bead picked in either picker carries its mark into
   the new row; a draft saved without the mark still restores; a thread and a specialty item are

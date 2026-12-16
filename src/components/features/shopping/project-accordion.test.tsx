@@ -367,6 +367,59 @@ describe("ProjectAccordion", () => {
       expect(screen.getByTestId("swatch")).toBeInTheDocument();
     });
 
+    it("marks a discontinued bead with the word and its note, and still lists its need", async () => {
+      const user = userEvent.setup();
+      const project = makeProject({ projectId: "p1", status: "IN_PROGRESS" });
+      const bead = {
+        brandName: "Mill Hill",
+        lineName: null,
+        hexColor: null,
+        quantityRequired: 1,
+        quantityAcquired: 0,
+        unit: "packs",
+        projectId: "p1",
+        projectName: "Test Project",
+      };
+      render(
+        <ProjectAccordion
+          {...defaultProps}
+          projects={[project]}
+          imageUrls={{}}
+          selectedIds={new Set(["p1"])}
+          beads={[
+            {
+              ...bead,
+              junctionId: "jb-02044",
+              supplyId: "b-02044",
+              code: "02044",
+              colorName: "Allspice",
+              discontinued: true,
+              substituteNote: "Try 02038",
+            },
+            {
+              ...bead,
+              junctionId: "jb-00123",
+              supplyId: "b-00123",
+              code: "00123",
+              colorName: "Red",
+              discontinued: false,
+              substituteNote: null,
+            },
+          ]}
+          totalCount={1}
+          visibleCount={1}
+          selectedCount={1}
+          visibleSelectedCount={1}
+        />,
+      );
+
+      await user.click(screen.getByRole("button", { name: /Expand Test Project supplies/ }));
+
+      expect(screen.getAllByText("Discontinued")).toHaveLength(1);
+      expect(screen.getByText("Try 02038")).toBeInTheDocument();
+      expect(screen.getByText("Beads (2)")).toBeInTheDocument();
+    });
+
     it("marks a discontinued thread with the word and its note, and still lists its need", async () => {
       const user = userEvent.setup();
       const project = makeProject({ projectId: "p1", status: "IN_PROGRESS" });
