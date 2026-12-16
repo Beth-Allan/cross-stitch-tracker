@@ -12,7 +12,7 @@ const WHERE_IT_BELONGS =
 /**
  * Whether a finished `next build` holds the proxy, the outer sign-in fence, returning `null` when it
  * does and the reason to fail when it does not. It reads what Next built rather than where the file
- * sits, so a Next release that moves the file's rule again fails here too (D-109, D-110).
+ * sits, so a Next release that moves the file's rule again fails here too.
  *
  * Next 16.4.6 records a Node-runtime proxy, the default, under `/_middleware` in the functions
  * config, and an Edge-runtime one under `middleware["/"]` in the middleware manifest, which stays

@@ -1,5 +1,5 @@
 /**
- * The last step of `npm run gate`, after `build`, and a CI step of its own (D-110): fails when the
+ * The last step of `npm run gate`, after `build`, and a CI step of its own: fails when the
  * finished build holds no proxy, the outer sign-in fence. The decision and its messages live in
  * `src/lib/utils/proxy-build-check.ts`, where they are tested; this file is I/O.
  */
