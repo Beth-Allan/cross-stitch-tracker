@@ -524,7 +524,7 @@ answers. F-16a and F-16b each add their own scope and done-when.
 
 Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, under this heading (W-2a).
 
-#### F-16b The brand form — **ungated if it stays off the gated paths; UI-touching; preview before merge; re-briefed 2026-10-25 by the catalogue plan (D-42): the line label and the two stale texts moved to C-1, and this item now follows C-3**
+#### F-16b The brand form — **ungated if it stays off the gated paths; UI-touching; preview before merge; re-briefed 2026-10-25 by the catalogue plan (D-42): the line label and the two stale texts moved to C-1, and this item followed C-3 until Beth moved C-3 to the bottom of the queue on 2026-12-15 (she does not stitch with Anchor); nothing here needs the Anchor colours**
 
 - **Objective:** Beth sets up a brand's lines and each line's length and strand structure herself
   (D-34, D-40 ①), so no new brand ever needs a developer.
@@ -1230,7 +1230,7 @@ about 3 lost from each (THR-016) — which contradicts the 255, so F-19 follows 
 
 **Order (D-42 ②, D-43, D-44, D-51, D-104):** `/stitch-fact` → F-16a → `/review F-16a` → F-19 → `/review F-19`
 → R-3 → `/plan-feature discontinued colours` → **C-1** → `/review C-1` → **C-1a** (D-53) → **C-1e** → **C-1m** → **C-1n** → **C-1b** →
-**C-1d** → **C-1g** → `/plan-feature DMC's other threads` (ran 2026-12-13, D-104) → **C-1h** → **C-1i** → `/review C-1i` → **C-1j** → **C-2** → **C-2b** (D-107) → `/review C-2b` → **C-2c** → **C-3** → F-16b. Kreinik colours are usable after C-1b merges. **P9b**
+**C-1d** → **C-1g** → `/plan-feature DMC's other threads` (ran 2026-12-13, D-104) → **C-1h** → **C-1i** → `/review C-1i` → **C-1j** → **C-2** → **C-2b** (D-107) → `/review C-2b` → **C-2c** → **C-2d** → F-16b; **C-3** moved to the bottom of the queue by Beth, 2026-12-15. Kreinik colours are usable after C-1b merges. **P9b**
 (`/supplies` and the pickers load the whole catalogue — `getThreads()` unbounded, sorted and
 filtered in the browser) is not moved by this plan; each catalogue item checks the preview's load
 and says so, and Beth can move P9b up (the session recommended it be before C-2, when the catalogue
