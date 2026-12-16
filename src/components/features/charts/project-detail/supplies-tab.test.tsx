@@ -374,6 +374,7 @@ describe("SuppliesTab", () => {
       const markedRow = screen.getByText("02044").closest("tr")!;
       expect(markedRow).toHaveTextContent("Discontinued");
       expect(markedRow).toHaveTextContent("Try 02038");
+      expect(markedRow).toHaveTextContent("1 of 3");
       expect(screen.getAllByText("Discontinued")).toHaveLength(1);
     });
 

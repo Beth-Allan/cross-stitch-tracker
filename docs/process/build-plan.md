@@ -2223,7 +2223,7 @@ present`; **Beth searched three on the preview (an E-number such as E3821, an ol
   in kitting and on the shopping list. ② A chart draft saved before this deploy still restores,
   unmarked (C-1n trap ③). ③ Each fill site has its own test, since the fields are optional and `tsc`
   cannot catch a site that forgets them (C-1n's layer-1 review). ④ Long notes wrap at phone width.
-- **Found while building (2026-12-15):** ① Seven fill sites, each with its own failing test first:
+- **Found while building (2026-12-15):** ① Six fill sites and the draft check, each with its own failing test first:
   the project tab's `beadToSupplyRow`, `beadSearchResult` (the one both pickers' searches share, so
   `server-action-adapter.ts` and `chart-merged-form.tsx` read it alike), both in-memory adapters'
   `addBead`, `getShoppingCartData`'s bead map and `shopping-list-tab.tsx`'s own; the draft check
