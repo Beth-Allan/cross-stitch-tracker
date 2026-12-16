@@ -8,6 +8,8 @@ type FixtureBead = {
   hexColor: string | null;
   colorFamily: string | null;
   line?: string;
+  discontinued?: boolean;
+  substituteNote?: string;
 };
 
 /** BEAD-001's twelve types, and BEAD-003's thirteenth, as the app names them. */
@@ -27,7 +29,7 @@ const LINES = [
   "Glow in the Dark",
 ];
 
-/** On the 2010 sheet and gone from the 2026 one, loaded unmarked until beads have a mark; read off the 2010 sheet. */
+/** On the 2010 sheet and gone from the 2026 one, so marked discontinued; read off the 2010 sheet. */
 const OFF_THE_2026_SHEET: [string, string, string][] = [
   ["02037", "Sheer Cinnamon", "Glass Seed"],
   ["02043", "Mt. Pomegranate", "Glass Seed"],
@@ -150,6 +152,15 @@ describe("Mill Hill bead catalogue", () => {
       expect(bead(code)).toMatchObject({ colorName: name, line });
     },
   );
+
+  it("marks exactly the 22 off the 2026 sheet discontinued, with no substitute note, since Mill Hill names none (D-107)", () => {
+    const marked = beads.filter((b) => b.discontinued).map((b) => b.productCode);
+    expect(marked.sort()).toEqual(OFF_THE_2026_SHEET.map(([code]) => code).sort());
+    for (const b of beads) expect(b, b.productCode).not.toHaveProperty("substituteNote");
+    for (const b of beads.filter((b) => !b.discontinued)) {
+      expect(b, b.productCode).not.toHaveProperty("discontinued");
+    }
+  });
 
   it("holds six beads named Royal Blue, told apart only by their line, beside Cr. and Fr. Royal Blue", () => {
     const royalBlue = beads.filter((b) => b.colorName.endsWith("Royal Blue"));

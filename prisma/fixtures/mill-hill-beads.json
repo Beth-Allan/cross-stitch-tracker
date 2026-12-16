@@ -462,7 +462,8 @@
       "colorName": "Sheer Cinnamon",
       "hexColor": null,
       "colorFamily": null,
-      "line": "Glass Seed"
+      "line": "Glass Seed",
+      "discontinued": true
     },
     {
       "productCode": "02038",
@@ -504,14 +505,16 @@
       "colorName": "Mt. Pomegranate",
       "hexColor": null,
       "colorFamily": null,
-      "line": "Glass Seed"
+      "line": "Glass Seed",
+      "discontinued": true
     },
     {
       "productCode": "02044",
       "colorName": "Allspice",
       "hexColor": null,
       "colorFamily": null,
-      "line": "Glass Seed"
+      "line": "Glass Seed",
+      "discontinued": true
     },
     {
       "productCode": "02045",
@@ -602,7 +605,8 @@
       "colorName": "Crystal Sea",
       "hexColor": null,
       "colorFamily": null,
-      "line": "Glass Seed"
+      "line": "Glass Seed",
+      "discontinued": true
     },
     {
       "productCode": "02070",
@@ -644,7 +648,8 @@
       "colorName": "Grenadine",
       "hexColor": null,
       "colorFamily": null,
-      "line": "Glass Seed"
+      "line": "Glass Seed",
+      "discontinued": true
     },
     {
       "productCode": "02076",
@@ -700,7 +705,8 @@
       "colorName": "Opaque Lt. Mauve",
       "hexColor": null,
       "colorFamily": null,
-      "line": "Glass Seed"
+      "line": "Glass Seed",
+      "discontinued": true
     },
     {
       "productCode": "02084",
@@ -721,7 +727,8 @@
       "colorName": "Purple Electra",
       "hexColor": null,
       "colorFamily": null,
-      "line": "Glass Seed"
+      "line": "Glass Seed",
+      "discontinued": true
     },
     {
       "productCode": "02087",
@@ -770,14 +777,16 @@
       "colorName": "Opaque Autumn",
       "hexColor": null,
       "colorFamily": null,
-      "line": "Glass Seed"
+      "line": "Glass Seed",
+      "discontinued": true
     },
     {
       "productCode": "02094",
       "colorName": "Opaque Moss",
       "hexColor": null,
       "colorFamily": null,
-      "line": "Glass Seed"
+      "line": "Glass Seed",
+      "discontinued": true
     },
     {
       "productCode": "02095",
@@ -1099,7 +1108,8 @@
       "colorName": "Flat Black",
       "hexColor": null,
       "colorFamily": null,
-      "line": "Antique Seed"
+      "line": "Antique Seed",
+      "discontinued": true
     },
     {
       "productCode": "03041",
@@ -1183,7 +1193,8 @@
       "colorName": "Desert Peach",
       "hexColor": null,
       "colorFamily": null,
-      "line": "Antique Seed"
+      "line": "Antique Seed",
+      "discontinued": true
     },
     {
       "productCode": "03053",
@@ -1239,7 +1250,8 @@
       "colorName": "Sage Blue",
       "hexColor": null,
       "colorFamily": null,
-      "line": "Antique Seed"
+      "line": "Antique Seed",
+      "discontinued": true
     },
     {
       "productCode": "03061",
@@ -1260,7 +1272,8 @@
       "colorName": "Blue Twilight",
       "hexColor": null,
       "colorFamily": null,
-      "line": "Antique Seed"
+      "line": "Antique Seed",
+      "discontinued": true
     },
     {
       "productCode": "03501",
@@ -1561,7 +1574,8 @@
       "colorName": "Fr. Peppermint",
       "hexColor": null,
       "colorFamily": null,
-      "line": "Frosted Seed"
+      "line": "Frosted Seed",
+      "discontinued": true
     },
     {
       "productCode": "62036",
@@ -2583,35 +2597,40 @@
       "colorName": "Peach Creme",
       "hexColor": null,
       "colorFamily": null,
-      "line": "Small Bugle"
+      "line": "Small Bugle",
+      "discontinued": true
     },
     {
       "productCode": "72005",
       "colorName": "Dusty Rose",
       "hexColor": null,
       "colorFamily": null,
-      "line": "Small Bugle"
+      "line": "Small Bugle",
+      "discontinued": true
     },
     {
       "productCode": "72006",
       "colorName": "Ice Blue",
       "hexColor": null,
       "colorFamily": null,
-      "line": "Small Bugle"
+      "line": "Small Bugle",
+      "discontinued": true
     },
     {
       "productCode": "72008",
       "colorName": "Sea Breeze",
       "hexColor": null,
       "colorFamily": null,
-      "line": "Small Bugle"
+      "line": "Small Bugle",
+      "discontinued": true
     },
     {
       "productCode": "72009",
       "colorName": "Ice Lilac",
       "hexColor": null,
       "colorFamily": null,
-      "line": "Small Bugle"
+      "line": "Small Bugle",
+      "discontinued": true
     },
     {
       "productCode": "72010",
@@ -2667,7 +2686,8 @@
       "colorName": "Peppermint",
       "hexColor": null,
       "colorFamily": null,
-      "line": "Small Bugle"
+      "line": "Small Bugle",
+      "discontinued": true
     },
     {
       "productCode": "72045",
@@ -3297,7 +3317,8 @@
       "colorName": "Misty Pink",
       "hexColor": null,
       "colorFamily": null,
-      "line": "Magnifica"
+      "line": "Magnifica",
+      "discontinued": true
     },
     {
       "productCode": "10057",
@@ -3703,7 +3724,8 @@
       "colorName": "Purple",
       "hexColor": null,
       "colorFamily": null,
-      "line": "Magnifica"
+      "line": "Magnifica",
+      "discontinued": true
     },
     {
       "productCode": "10116",

@@ -144,6 +144,31 @@ describe("loadCatalogues", () => {
       });
     });
 
+    it("writes a bead's discontinued mark and substitute note when the fixture carries them", async () => {
+      await run(
+        file("mill-hill-beads.json", {
+          brand: "Mill Hill",
+          supplyType: "BEAD",
+          beads: [
+            {
+              productCode: "02044",
+              colorName: "Allspice",
+              hexColor: null,
+              colorFamily: null,
+              discontinued: true,
+              substituteNote: "Try 02038",
+            },
+          ],
+        }),
+      );
+
+      expect(db.bead.createMany.mock.calls[0][0].data[0]).toMatchObject({
+        productCode: "02044",
+        discontinued: true,
+        substituteNote: "Try 02038",
+      });
+    });
+
     it("logs how many rows it added and how many were already there", async () => {
       db.thread.createMany.mockResolvedValueOnce({ count: 1 });
 

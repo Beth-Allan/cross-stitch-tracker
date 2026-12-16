@@ -195,6 +195,7 @@ def main():
             fail(f"{bead['productCode']}'s name {bead['colorName']!r} is not a plain name once its marks are dropped")
 
     beads = sorted(current + dropped, key=lambda b: (LINE_ORDER.index(b["line"]), b["productCode"]))
+    gone = {b["productCode"] for b in dropped}
     fixture = {
         "brand": "Mill Hill",
         "supplyType": "BEAD",
@@ -205,6 +206,8 @@ def main():
                 "hexColor": None,
                 "colorFamily": None,
                 "line": b["line"],
+                # Off the 2026 sheet, so probably no longer made; Mill Hill names no substitute.
+                **({"discontinued": True} if b["productCode"] in gone else {}),
             }
             for b in beads
         ],

@@ -1230,7 +1230,7 @@ about 3 lost from each (THR-016) — which contradicts the 255, so F-19 follows 
 
 **Order (D-42 ②, D-43, D-44, D-51, D-104):** `/stitch-fact` → F-16a → `/review F-16a` → F-19 → `/review F-19`
 → R-3 → `/plan-feature discontinued colours` → **C-1** → `/review C-1` → **C-1a** (D-53) → **C-1e** → **C-1m** → **C-1n** → **C-1b** →
-**C-1d** → **C-1g** → `/plan-feature DMC's other threads` (ran 2026-12-13, D-104) → **C-1h** → **C-1i** → `/review C-1i` → **C-1j** → **C-2** → **C-2b** (D-107) → `/review C-2b` → **C-3** → F-16b. Kreinik colours are usable after C-1b merges. **P9b**
+**C-1d** → **C-1g** → `/plan-feature DMC's other threads` (ran 2026-12-13, D-104) → **C-1h** → **C-1i** → `/review C-1i` → **C-1j** → **C-2** → **C-2b** (D-107) → `/review C-2b` → **C-2c** → **C-3** → F-16b. Kreinik colours are usable after C-1b merges. **P9b**
 (`/supplies` and the pickers load the whole catalogue — `getThreads()` unbounded, sorted and
 filtered in the browser) is not moved by this plan; each catalogue item checks the preview's load
 and says so, and Beth can move P9b up (the session recommended it be before C-2, when the catalogue
@@ -2148,31 +2148,54 @@ present`; **Beth searched three on the preview (an E-number such as E3821, an ol
   unmarked, and a discontinued mark for beads built next: **C-2b**. 540 beads in all; the sheet
   also adds a care mark, `~` (sun), dropped like the others (`prisma/fixtures/README.md`).
 
-### C-2b The bead discontinued mark — **gated (schema, a migration, the loader's fixture schema); UI-touching; created by C-2 (D-107)**
+### C-2b The bead discontinued mark: the schema, the migration and the 22 — **gated (schema, a migration, the loader's fixture schema)** (the screens split off as C-2c at the size check, 2026-12-15)
 
-- **Objective:** a bead Mill Hill no longer makes says so wherever it is named, as a thread does,
-  and the 22 beads C-2 loaded from the 2010 sheet only carry the mark.
-- **Cited specs:** D-107 ② · D-51 (the thread mark: its fields, Beth's tick box, "shown together
-  wherever a thread is named") · C-1's migration `20261204032216_catalogue_loader` (how marks
-  reach rows that already exist) · C-1m and C-1n (the thread mark's screens: the Supplies page, a
-  project, the pickers, the shopping list) · `src/components/features/supplies/discontinued-mark.tsx`
-  · `prisma/fixtures/README.md`, the Mill Hill section (the 22 codes).
-- **Opens with one question for Beth:** does a bead take a free-text note beside the mark, as a
-  thread's `substituteNote` does? Mill Hill names no substitutes, so the 22 would have none; the
-  recommended default is the same two fields as a thread, so the screens and her tick box read
-  the same for both.
-- **Scope:** `Bead.discontinued` (and the note, on her word) in `prisma/schema.prisma` with a
+- **Objective:** a bead can carry the discontinued mark and its note, as a thread does, and the 22
+  beads C-2 loaded from the 2010 sheet only carry the mark, on the deployed database and a fresh one.
+- **Why it was split:** as briefed, the item held two separable jobs, the gated data (schema,
+  migration, fixture schema, fixture) and the ungated screens, which took two sessions for threads
+  (C-1m, C-1n). This piece is the data, invisible until **C-2c** puts it on screen. Nothing was
+  dropped, and C-2c adds no `/review`.
+- **Cited specs:** D-107 ② · D-111 (Beth's two answers at the start: the note, and no `preview`
+  reset) · D-51 · C-1's migration `20261204032216_catalogue_loader` (how marks reach rows that
+  already exist) · `prisma/fixtures/README.md`, the Mill Hill section (the 22 codes).
+- **Scope:** `Bead.discontinued` and `Bead.substituteNote` in `prisma/schema.prisma`, with a
   migration that also marks the 22 where they exist under Mill Hill (the loader only inserts, so a
   fixture mark never reaches a loaded row, D-51); the fixture schema (`prisma/catalogues/`, gated)
-  accepts the mark on a bead; `mill-hill-beads.json` carries `"discontinued": true` on the 22 for a
-  fresh database; the mark on every screen that names a bead, and the tick box on the bead form.
+  accepts both on a bead; `mill-hill-beads.json`, and the script that builds it, carry
+  `"discontinued": true` on the 22 for a fresh database, with no note.
 - **Traps:** ① a bead Beth has unticked is never re-marked: the migration runs once, and the loader
-  never writes marks to an existing row. ② The size check will likely split the screens from the
-  schema, as C-1m and C-1n split for threads. ③ The migration writes data at deploy: rehearse it on
-  the embedded Postgres, and reset `preview` from production before the preview build.
+  never writes marks to an existing row. ② The migration writes data at deploy: rehearse it on the
+  embedded Postgres. Beth ruled no `preview` reset (D-111 ②): read the preview build's log instead.
 - **Done-when:** test-first; the migration rehearsed (the 22 marked, nothing else changed, a second
-  run changes nothing); the mark on the preview where a bead is named; Beth has seen it; gate
-  green; stops at `built, awaiting review`.
+  run changes nothing); the preview build's log shows the migration applied; gate green; stops at
+  `built, awaiting review`.
+
+### C-2c The bead discontinued mark on screen — **ungated (screens, one form, one schema); UI-touching; preview before merge** (split from C-2b at its size check, 2026-12-15; runs after C-2b merges)
+
+- **Objective:** a bead Mill Hill no longer makes says so wherever it is named, as a thread does,
+  and Beth can mark or unmark any bead and write its note herself (D-107 ②, D-111 ①).
+- **Cited specs:** C-2b's two columns as merged · C-1m and C-1n's briefs and their "Found while
+  building" notes (the thread mark's screens, and every trap they met) ·
+  `src/components/features/supplies/discontinued-mark.tsx` (`DiscontinuedMark`,
+  `DiscontinuedLine`) · `.claude/rules/ui-design-reference.md`: **no canon**; the same footing as
+  C-1m, the thread mark's shape Beth approved on its preview, so a bead reads the same.
+- **Scope:** every surface C-1m and C-1n gave threads, for beads: Supplies' list view (word and
+  note) and grid card (word); a project's Supplies tab, both pickers and the shopping list (word and
+  note); the data path that carries the two fields to each (`supply-catalog.tsx`,
+  `supply-table/types.ts` and its fill sites, `getShoppingCartData`); the form's tick box and note
+  box on the bead form in `supply-form-modal.tsx`; `beadSchema` gains both fields as `threadSchema`
+  has them (`optionalTextKeptWhenLeftOut`, `z.boolean().optional()`), and `createBead` and
+  `updateBead` write them.
+- **Traps:** every one C-1m and C-1n met applies, and the first to check are: ① left out, the two
+  fields keep what is saved; ② a note shows only beside the mark, kept while unticked; ③ long notes
+  wrap at phone width; ④ a tick or a changed note refreshes `/charts` and `/shopping`; ⑤ a chart
+  draft saved before this deploy still restores; ⑥ the mark changes nothing else (Need, kitting, the
+  shopping list). ⑦ The size check may split the Supplies page from the rest, as C-1m and C-1n split.
+- **Done-when:** test-first: the word and the note show on each surface; a bead with no mark looks
+  exactly as it does today; a thread and a specialty item are unchanged; the form ticks and unticks
+  the mark and saves the note; **Beth saw 02044 Allspice marked on the Supplies page, and ticked and
+  unticked a bead** on the preview; gate green; merges on her word.
 
 ### C-3 The Anchor catalogue — **ungated (data and tests); preview before merge**
 

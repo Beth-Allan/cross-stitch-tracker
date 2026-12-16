@@ -41,6 +41,25 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-15 · D-111 · A bead's mark takes a note, as a thread's does; `preview` is not reset for C-2b's migration — ruled at `/work-item C-2b`
+
+**What needed a ruling.** ① C-2b's brief opened with a question: does a bead take a free-text note
+beside the discontinued mark, as a thread's `substituteNote` does? Mill Hill names no substitutes,
+so the 22 would start with none. ② Its trap ③ asked for `preview` to be reset from production
+before the preview build, since the migration writes data at deploy. The rehearsal on the embedded
+Postgres showed exactly the 22 marked, nothing else changed, a second run changing nothing, and
+nothing that can fail on existing rows, the one reason `docs/INTEGRATIONS.md` (Migrations) gives
+for a reset; `preview` already holds the 540 beads from C-2's preview.
+
+**Surfaced to Beth** in two questions. ① "Mark and note (Recommended)" · "Mark only". ② "Skip the
+reset (Recommended)" · "Do the reset".
+
+**Her rulings:** ① **"Mark and note"**: `Bead` gains `discontinued` and `substituteNote`, as
+`Thread` has, so the screens and her tick box read the same for both; the 22 get no note. ②
+**"Skip the reset"**: the session reads the preview build's log for the migration and the loader's
+line instead. **What it changed:** C-2b's schema and migration carry both columns; the brief's
+trap ③ is met by the rehearsal and the log read, not a reset.
+
 ### 2026-12-15 · D-110 · The build check joins the gate, gated with the place test; deploys left alone; the checklist names the place — ruled at `/work-item W-16`
 
 **What needed a ruling.** W-16's brief opens with a gate change (hard rule 6) and three questions

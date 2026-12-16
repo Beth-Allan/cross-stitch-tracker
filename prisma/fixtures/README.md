@@ -420,9 +420,12 @@ code in the same line under these rules fails the fixture schema.
     bead differently, the 2026 name is used: 03013 "Stormy Blue Heath." (2010 "Stormy Blue H.")
     and 10048 "Opal. Tea Rose" (2010 "Opaline Tea Rose").
   - **Order:** by line as listed above, codes ascending within each.
-- **The 22 beads off the 2026 sheet, loaded unmarked** (Beth's ruling D-107 ②: "All 540 now, marked
-  later"). Probably no longer made, but the sheet does not say so, and the app has no bead mark
-  yet; item C-2b builds one and marks these. Glass Seed 02037 Sheer Cinnamon, 02043 Mt.
+- **The 22 beads off the 2026 sheet, marked discontinued** (Beth's rulings D-107 ②, "All 540 now,
+  marked later", and D-111). Probably no longer made, though the sheet does not say so. Each
+  carries `"discontinued": true` and no `substituteNote`, since Mill Hill names none; the script
+  writes the mark. On a database that already had them, migration
+  `20261215180000_bead_discontinued_mark` marks them, once (the loader never writes a mark to a row
+  that exists). Glass Seed 02037 Sheer Cinnamon, 02043 Mt.
   Pomegranate, 02044 Allspice, 02057 Crystal Sea, 02075 Grenadine, 02083 Opaque Lt. Mauve, 02086
   Purple Electra, 02093 Opaque Autumn, 02094 Opaque Moss; Antique Seed 03040 Flat Black, 03052
   Desert Peach, 03060 Sage Blue, 03063 Blue Twilight; Frosted Seed 62035 Fr. Peppermint; Small

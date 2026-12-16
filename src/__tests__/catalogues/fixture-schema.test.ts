@@ -236,5 +236,54 @@ describe("catalogueFixtureSchema", () => {
       );
       expect(result.success).toBe(false);
     });
+
+    describe("on a bead (D-107, C-2b)", () => {
+      const allspice = {
+        productCode: "02044",
+        colorName: "Allspice",
+        hexColor: null,
+        colorFamily: null,
+      };
+      const beadFixture = (bead: object) => ({
+        brand: "Mill Hill",
+        supplyType: "BEAD",
+        beads: [bead],
+      });
+
+      it("are optional", () => {
+        const parsed = catalogueFixtureSchema.parse(beadFixture(allspice));
+        if (parsed.supplyType !== "BEAD") throw new Error("expected a bead fixture");
+        expect(parsed.beads[0]).not.toHaveProperty("discontinued");
+        expect(parsed.beads[0]).not.toHaveProperty("substituteNote");
+      });
+
+      it("are accepted together, or the mark alone", () => {
+        const both = catalogueFixtureSchema.parse(
+          beadFixture({ ...allspice, discontinued: true, substituteNote: "Try 02038" }),
+        );
+        const markOnly = catalogueFixtureSchema.parse(
+          beadFixture({ ...allspice, discontinued: true }),
+        );
+        if (both.supplyType !== "BEAD" || markOnly.supplyType !== "BEAD") {
+          throw new Error("expected bead fixtures");
+        }
+        expect(both.beads[0]).toMatchObject({ discontinued: true, substituteNote: "Try 02038" });
+        expect(markOnly.beads[0]).toMatchObject({ discontinued: true });
+      });
+
+      it("refuse a mark that is not true or false", () => {
+        const result = catalogueFixtureSchema.safeParse(
+          beadFixture({ ...allspice, discontinued: "yes" }),
+        );
+        expect(result.success).toBe(false);
+      });
+
+      it("refuse a blank substitute note", () => {
+        const result = catalogueFixtureSchema.safeParse(
+          beadFixture({ ...allspice, discontinued: true, substituteNote: "  " }),
+        );
+        expect(result.success).toBe(false);
+      });
+    });
   });
 });
