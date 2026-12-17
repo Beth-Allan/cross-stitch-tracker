@@ -96,7 +96,7 @@ async function resolveThreadLine(
   });
   if (lines.length > 1) {
     return {
-      refusal: `${lines[0].brand.name} has several thread lines, and picking one arrives with the brand form — this thread can't be added yet.`,
+      refusal: `${lines[0].brand.name} has several thread lines, and choosing one when you add a thread isn't ready yet, so this thread can't be added.`,
     };
   }
   if (lines.length === 1) {
@@ -570,16 +570,41 @@ function planLineWrites(
   const reworkLineIds: string[] = [];
   for (const { id, ...data } of sent) {
     const current = id === undefined ? undefined : savedById.get(id);
-    if (id === undefined || !current) {
+    // Every sent id is one of the brand's, checked above, so a line with no saved match is new
+    if (!current) {
       creates.push(data);
       continue;
     }
     const skeinChanged = !sameSkeinLine(current, data);
-    if (skeinChanged) reworkLineIds.push(id);
-    if (skeinChanged || current.name !== data.name) updates.push({ id, data });
+    if (skeinChanged) reworkLineIds.push(current.id);
+    if (skeinChanged || current.name !== data.name) updates.push({ id: current.id, data });
   }
   return { updates, creates, reworkLineIds };
 }
+
+/**
+ * The brand form's first refused box, naming the line it belongs to: one alert sits under every
+ * line, and Kreinik alone has several.
+ */
+function brandFormMessage(error: z.ZodError, formData: SupplyBrandInput): string {
+  const [issue] = error.issues;
+  const [field, index] = issue.path;
+  if (field !== "lines" || typeof index !== "number" || issue.path.length < 3) {
+    return issue.message;
+  }
+  const name = formData.lines?.[index]?.name.trim();
+  return `On the ${name ? `"${name}" line` : "line with no name"}: ${issue.message}`;
+}
+
+/**
+ * Two of a brand's lines trading names fail on the database's unique name, since each rename is
+ * written while the other still holds its old name. Rare enough to refuse with a way through.
+ */
+const LINE_NAME_TRADE =
+  "Two lines can't trade names in one save. Give one a new name first, save, then finish.";
+
+/** A save that reworks DMC's floss line reads every calculated DMC need in every project. */
+const LINE_REWORK_TIMEOUT_MS = 30_000;
 
 export async function createSupplyBrand(formData: SupplyBrandInput) {
   await requireAuth();
@@ -603,7 +628,7 @@ export async function createSupplyBrand(formData: SupplyBrandInput) {
     return { success: true as const, brand };
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return { success: false as const, error: firstValidationMessage(error) };
+      return { success: false as const, error: brandFormMessage(error, formData) };
     }
     if (isDuplicateKeyError(error)) {
       return {
@@ -624,30 +649,35 @@ export async function createSupplyBrand(formData: SupplyBrandInput) {
 export async function updateSupplyBrand(id: string, formData: SupplyBrandInput) {
   await requireAuth();
 
+  let writingLines = false;
   try {
     const { lines, ...validated } = supplyBrandSchema.parse(formData);
-    const saved = await prisma.$transaction(async (tx) => {
-      // Every check is made before the first write, so a refusal leaves the brand as it was
-      let plan: LinePlan | null = null;
-      if (lines) {
-        const savedLines = await tx.threadLine.findMany({
-          where: { brandId: id },
-          select: THREAD_LINE_FIELDS,
-        });
-        plan = planLineWrites(savedLines, lines);
-        if ("refusal" in plan) return plan;
-      }
-      const brand = await tx.supplyBrand.update({ where: { id }, data: validated });
-      if (!plan) return { brand, linesWritten: false };
-      for (const { id: lineId, data } of plan.updates) {
-        await tx.threadLine.update({ where: { id: lineId }, data });
-      }
-      for (const data of plan.creates) {
-        await tx.threadLine.create({ data: { brandId: id, ...data } });
-      }
-      await reworkLineNeeds(tx, plan.reworkLineIds);
-      return { brand, linesWritten: plan.updates.length + plan.creates.length > 0 };
-    });
+    const saved = await prisma.$transaction(
+      async (tx) => {
+        // Every check is made before the first write, so a refusal leaves the brand as it was
+        let plan: LinePlan | null = null;
+        if (lines) {
+          const savedLines = await tx.threadLine.findMany({
+            where: { brandId: id },
+            select: THREAD_LINE_FIELDS,
+          });
+          plan = planLineWrites(savedLines, lines);
+          if ("refusal" in plan) return plan;
+        }
+        const brand = await tx.supplyBrand.update({ where: { id }, data: validated });
+        if (!plan) return { brand, linesWritten: false };
+        writingLines = true;
+        for (const { id: lineId, data } of plan.updates) {
+          await tx.threadLine.update({ where: { id: lineId }, data });
+        }
+        for (const data of plan.creates) {
+          await tx.threadLine.create({ data: { brandId: id, ...data } });
+        }
+        await reworkLineNeeds(tx, plan.reworkLineIds);
+        return { brand, linesWritten: plan.updates.length + plan.creates.length > 0 };
+      },
+      { timeout: LINE_REWORK_TIMEOUT_MS },
+    );
     if ("refusal" in saved) return { success: false as const, error: saved.refusal };
     revalidatePath("/supplies");
     revalidatePath("/supplies/brands");
@@ -660,12 +690,12 @@ export async function updateSupplyBrand(id: string, formData: SupplyBrandInput) 
     return { success: true as const, brand: saved.brand };
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return { success: false as const, error: firstValidationMessage(error) };
+      return { success: false as const, error: brandFormMessage(error, formData) };
     }
     if (isDuplicateKeyError(error)) {
       return {
         success: false as const,
-        error: "A brand with that name already exists",
+        error: writingLines ? LINE_NAME_TRADE : "A brand with that name already exists",
       };
     }
     console.error("updateSupplyBrand error:", error);

@@ -95,9 +95,3 @@ export const COLOR_FAMILY_LABELS: Record<ColorFamily, string> = {
 export const UNCLASSIFIED_LABEL = "Unclassified";
 
 export const SUPPLY_TYPES: SupplyType[] = ["THREAD", "BEAD", "SPECIALTY"];
-
-/** A line's strand structure, as the brand form offers it and the schema checks it (Q-009). */
-export const STRAND_STRUCTURES = [
-  "SIX_STRAND",
-  "USED_WHOLE",
-] as const satisfies readonly StrandStructure[];

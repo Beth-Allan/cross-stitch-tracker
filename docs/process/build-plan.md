@@ -538,13 +538,14 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   saved length, structure or cut reworks that line's calculated needs in every project, in the same
   transaction, from `threadNeed` (`reworkLineNeeds`, beside `reworkCalculatedNeeds`): a need marked
   as typed keeps its figure, and a line the calculator can no longer read turns its figures back to
-  Unknown. A rename moves no figure. Any new Kreinik line takes 15 inches (D-44) and any other
-  line's cut is hers (Q-009); the 3 inches lost is said of floss, Kreinik and Light Effects only
+  Unknown. A rename moves no figure. A new Kreinik line starts used whole with a 15-inch cut
+  (THR-013, D-44), both hers to change; any other line starts blank and its cut is hers (Q-009); the 3 inches lost is said of floss, Kreinik and Light Effects only
   (THR-016, THR-021), so a cut she gives for another brand is a chance to ask (`/stitch-fact`).
   **Out of scope:** the stats page (`thread-insights.ts`, review-gated; backlog), deleting a line.
 - **Traps:** ① **Hard rule 4.** No canon or DesignOS screen covers a brand's lines; the lines sit
   inside `supply-brand-form-modal.tsx`, the built pattern, as a repeated group of its own fields.
-  ② **Q-009:** the form offers no default structure, and a blank box stays unknown. ③ Zod builders
+  ② **Q-009:** the form offers no default structure beyond Kreinik's (THR-013, Beth's own), and a
+  blank box stays unknown. ③ Zod builders
   and hand-written messages (`.claude/rules/form-patterns.md`); the form sends the boxes as typed
   and the schema converts. ④ The form refuses a line name matching another of the brand's, case
   aside (the F-16a note in `notes.md`), and a length shorter than one of the line's own cuts, read
@@ -582,8 +583,9 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   visits), test-first; the row Resolved.
 - **Traps:** ① **Hard rule 4:** the pickers extend the brand `<select>` each form already has;
   quick-add's dialog has none yet, so its brand picker copies the Supplies form's. A shape beyond
-  that is a stop-and-ask. ② The several-lines refusal's wording ("picking one arrives with the brand
-  form") is pinned by tests and goes stale with this item; replace it, and the tests' copy, with a
+  that is a stop-and-ask. ② The several-lines refusal's wording ("choosing one when you add a thread
+  isn't ready yet", reworded at F-16b's review once the brand form it named had arrived) is pinned
+  by tests and goes stale with this item; replace it, and the tests' copy, with a
   line-picking message. ③ A one-line brand whose only line is named (trap ⑥ of F-16b) still needs no
   picker; the comment in `supply-form-modal.tsx` saying "F-16b may change that" is answered (it
   did), so it changes here. ④ Since C-1i a thread hand-added under DMC is refused; Beth accepted that pause and was

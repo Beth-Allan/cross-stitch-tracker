@@ -8,7 +8,7 @@ import {
 } from "@/lib/validations/fields";
 import { usableInchesPerSkein } from "@/lib/utils/skein-calculator";
 import { SKEIN_LENGTH_UNITS, skeinLengthToMm } from "@/lib/utils/skein-length";
-import { STRAND_STRUCTURES } from "@/types/supply";
+import { StrandStructure } from "@/generated/prisma/enums";
 
 const SUPPLY_TYPES = ["THREAD", "BEAD", "SPECIALTY"] as const;
 const COLOR_FAMILIES = [
@@ -90,7 +90,7 @@ const threadLineSchema = z
     skeinLength: numberBox(LENGTH_MESSAGE),
     skeinLengthUnit: z.enum(SKEIN_LENGTH_UNITS),
     strandStructure: z
-      .enum(STRAND_STRUCTURES)
+      .enum(StrandStructure)
       .or(z.literal("").transform(() => null))
       .nullable(),
     cutLengthInches: numberBox(CUT_MESSAGE).refine(
@@ -101,14 +101,30 @@ const threadLineSchema = z
   .transform(({ skeinLength, skeinLengthUnit, ...line }, ctx) => {
     const skeinLengthMm =
       skeinLength === null ? null : skeinLengthToMm(skeinLength, skeinLengthUnit);
-    if (skeinLengthMm !== null && (skeinLengthMm < 1 || skeinLengthMm > LARGEST_SAVED_NUMBER)) {
+    if (skeinLengthMm !== null && skeinLengthMm < 1) {
       ctx.addIssue({ code: "custom", message: LENGTH_MESSAGE, path: ["skeinLength"] });
+      return z.NEVER;
+    }
+    if (skeinLengthMm !== null && skeinLengthMm > LARGEST_SAVED_NUMBER) {
+      ctx.addIssue({
+        code: "custom",
+        message: "That length is too long to save.",
+        path: ["skeinLength"],
+      });
       return z.NEVER;
     }
     const cut = line.cutLengthInches;
     if (cut !== null) {
+      if (cut > LARGEST_SAVED_NUMBER) {
+        ctx.addIssue({
+          code: "custom",
+          message: "That cut is too long to save.",
+          path: ["cutLengthInches"],
+        });
+        return z.NEVER;
+      }
       // One cut's worth of thread, so the calculator itself says whether a cut leaves anything
-      if (cut > LARGEST_SAVED_NUMBER || usableInchesPerSkein(Math.ceil(cut * 25.4), cut) === 0) {
+      if (usableInchesPerSkein(Math.ceil(cut * 25.4), cut) === 0) {
         ctx.addIssue({
           code: "custom",
           message: "A cut that short leaves nothing to stitch with once the ends are lost.",
@@ -135,7 +151,7 @@ export type ThreadLineValidated = z.output<typeof threadLineSchema>;
 
 /**
  * Why a brand's line names cannot stand together, or `null` when they can. Names are compared
- * trimmed and case aside (D-42); the database's own index sees exact text only.
+ * trimmed and case aside; the database's own index sees exact text only.
  */
 export function duplicateLineNameMessage(names: string[]): string | null {
   const seen = new Set<string>();

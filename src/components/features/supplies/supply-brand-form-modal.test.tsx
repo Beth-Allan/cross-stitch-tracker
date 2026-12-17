@@ -83,13 +83,26 @@ describe("SupplyBrandFormModal — a brand's thread lines", () => {
 
   it("offers no strand structure of its own: a line's strands start as not known", async () => {
     const user = userEvent.setup();
-    renderEditing(kreinik);
+    renderEditing({ ...kreinik, name: "Weeks Dye Works" });
 
     await user.click(screen.getByRole("button", { name: "Add a line" }));
 
     const strands = screen.getAllByLabelText("Strands");
     expect((strands[2] as HTMLSelectElement).value).toBe("");
+    expect((screen.getAllByLabelText("Cut (inches)")[2] as HTMLInputElement).value).toBe("");
     expect(screen.getAllByRole("option", { name: "Not known" }).length).toBeGreaterThan(0);
+  });
+
+  it("starts a new Kreinik line used whole with a 15-inch cut, as Beth gave for every Kreinik line", async () => {
+    // THR-013: every Kreinik line is used whole; THR-016 and D-44: Kreinik is cut to 15 inches
+    const user = userEvent.setup();
+    renderEditing(kreinik);
+
+    await user.click(screen.getByRole("button", { name: "Add a line" }));
+
+    expect((screen.getAllByLabelText("Strands")[2] as HTMLSelectElement).value).toBe("USED_WHOLE");
+    expect((screen.getAllByLabelText("Cut (inches)")[2] as HTMLInputElement).value).toBe("15");
+    expect((screen.getAllByLabelText("Skein length")[2] as HTMLInputElement).value).toBe("");
   });
 
   it("sends every line as typed, a new one included, when the brand is saved", async () => {
@@ -102,6 +115,7 @@ describe("SupplyBrandFormModal — a brand's thread lines", () => {
     await user.type(screen.getAllByLabelText("Skein length")[2], "10");
     await user.selectOptions(screen.getAllByLabelText("Length unit")[2], "yd");
     await user.selectOptions(screen.getAllByLabelText("Strands")[2], "USED_WHOLE");
+    await user.clear(screen.getAllByLabelText("Cut (inches)")[2]);
     await user.type(screen.getAllByLabelText("Cut (inches)")[2], "15");
     await user.click(screen.getByRole("button", { name: "Save Changes" }));
 

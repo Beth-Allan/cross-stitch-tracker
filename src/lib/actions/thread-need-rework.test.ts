@@ -179,7 +179,7 @@ describe("reworkLineNeeds", () => {
       row({ id: "pt-2", project: { ...DEFAULT_PROJECT, fabric: { count: 18 } } }),
     ]);
 
-    const changed = await reworkLineNeeds(tx, ["line-ribbon"]);
+    await reworkLineNeeds(tx, ["line-ribbon"]);
 
     expect(mockPrisma.projectThread.updateMany).toHaveBeenCalledWith({
       where: { id: { in: ["pt-1"] } },
@@ -189,7 +189,6 @@ describe("reworkLineNeeds", () => {
       where: { id: { in: ["pt-2"] } },
       data: { quantityRequired: 7 },
     });
-    expect(changed).toBe(2);
   });
 
   it("turns a figure back to Unknown when the line no longer has a length", async () => {
@@ -212,20 +211,18 @@ describe("reworkLineNeeds", () => {
       row({ id: "pt-3", quantityRequired: 9 }),
     ]);
 
-    const changed = await reworkLineNeeds(tx, ["line-ribbon"]);
+    await reworkLineNeeds(tx, ["line-ribbon"]);
 
     expect(mockPrisma.projectThread.updateMany).toHaveBeenCalledTimes(1);
     expect(mockPrisma.projectThread.updateMany).toHaveBeenCalledWith({
       where: { id: { in: ["pt-1", "pt-2"] } },
       data: { quantityRequired: 9 },
     });
-    expect(changed).toBe(2);
   });
 
   it("reads nothing when no line changed", async () => {
-    const changed = await reworkLineNeeds(tx, []);
+    await reworkLineNeeds(tx, []);
 
     expect(mockPrisma.projectThread.findMany).not.toHaveBeenCalled();
-    expect(changed).toBe(0);
   });
 });

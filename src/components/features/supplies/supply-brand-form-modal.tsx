@@ -80,7 +80,7 @@ export function SupplyBrandFormModal({
         setWebsite("");
         setSupplyType("THREAD");
         // A new thread brand's first line, as the server would make it, ready to fill in
-        setLines([blankDraft(nextNewLineKey())]);
+        setLines([blankDraft(nextNewLineKey(), "")]);
       }
       setNameError(null);
       setFormError(null);
@@ -185,7 +185,7 @@ export function SupplyBrandFormModal({
             <ThreadLineFields
               lines={lines}
               onChange={changeLine}
-              onAdd={() => setLines((current) => [...current, blankDraft(nextNewLineKey())])}
+              onAdd={() => setLines((current) => [...current, blankDraft(nextNewLineKey(), name)])}
             />
           )}
 

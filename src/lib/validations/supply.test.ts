@@ -454,6 +454,18 @@ describe("a brand's thread lines", () => {
     expect(firstMessage(brand([line({ cutLengthInches: "4" })]))).toBeNull();
   });
 
+  it("refuses a cut too long to save as too long, not as too short", () => {
+    expect(firstMessage(brand([line({ cutLengthInches: "3000000000" })]))).toBe(
+      "That cut is too long to save.",
+    );
+  });
+
+  it("refuses a length too long to save as too long, not as below zero", () => {
+    expect(firstMessage(brand([line({ skeinLength: "3000000" })]))).toBe(
+      "That length is too long to save.",
+    );
+  });
+
   it("refuses a length shorter than one of the line's own cuts", () => {
     // 24 in = 609.6 mm, so 0.6 m gives no whole 24-inch cut, and 0.61 m gives one
     expect(firstMessage(brand([line({ skeinLength: "0.6", cutLengthInches: "24" })]))).toBe(

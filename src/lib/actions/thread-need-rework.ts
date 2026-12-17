@@ -54,13 +54,13 @@ export async function reworkCalculatedNeeds(
  * line's length, strand structure or cut was saved. Each row is worked out
  * at its own project's fabric and settings. A line the calculator can no longer read turns its
  * figures back to Unknown: unlike a fabric, the line is what the figure was worked out from.
- * A need marked as typed keeps its figure. Returns how many rows changed.
+ * A need marked as typed keeps its figure.
  */
 export async function reworkLineNeeds(
   tx: Prisma.TransactionClient,
   lineIds: string[],
-): Promise<number> {
-  if (lineIds.length === 0) return 0;
+): Promise<void> {
+  if (lineIds.length === 0) return;
   const rows = await tx.projectThread.findMany({
     where: {
       isNeedOverridden: false,
@@ -90,7 +90,6 @@ export async function reworkLineNeeds(
   });
 
   const rowIdsByNeed = new Map<number | null, string[]>();
-  let changed = 0;
   for (const row of rows) {
     const calcParams = projectCalcParams({
       ...row.project,
@@ -99,10 +98,8 @@ export async function reworkLineNeeds(
     const need = threadNeed(row.stitchCount, calcParams, row.thread.line);
     if (need === row.quantityRequired) continue;
     rowIdsByNeed.set(need, [...(rowIdsByNeed.get(need) ?? []), row.id]);
-    changed += 1;
   }
   await writeNeeds(tx, rowIdsByNeed);
-  return changed;
 }
 
 /** Rows reaching the same figure share one write, which keeps a large rework inside the time limit. */

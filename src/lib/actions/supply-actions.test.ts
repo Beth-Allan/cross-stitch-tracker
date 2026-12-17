@@ -59,7 +59,7 @@ const KREINIK_LINES = [
   },
 ].map((line) => ({ ...line, brand: { name: "Kreinik" } }));
 const SEVERAL_LINES_REFUSAL =
-  "Kreinik has several thread lines, and picking one arrives with the brand form — this thread can't be added yet.";
+  "Kreinik has several thread lines, and choosing one when you add a thread isn't ready yet, so this thread can't be added.";
 
 describe("supply-actions", () => {
   beforeEach(() => {
@@ -1128,6 +1128,85 @@ describe("supply-actions", () => {
       assertFailure(result);
       expect(result.error).toBe('Two lines can\'t both be called "RIBBON".');
       expect(mockPrisma.threadLine.create).not.toHaveBeenCalled();
+    });
+
+    it("reworks a line's needs when only its cut changed", async () => {
+      mockPrisma.threadLine.findMany.mockResolvedValueOnce([SAVED_BLANK]);
+      const { updateSupplyBrand } = await import("./supply-actions");
+
+      await updateSupplyBrand("sb1", kreinik([formLine({ id: "line-1", cutLengthInches: "15" })]));
+
+      expect(mockPrisma.projectThread.findMany).toHaveBeenCalledTimes(1);
+    });
+
+    it("reworks a line's needs when only its strand structure changed", async () => {
+      mockPrisma.threadLine.findMany.mockResolvedValueOnce([SAVED_BLANK]);
+      const { updateSupplyBrand } = await import("./supply-actions");
+
+      await updateSupplyBrand(
+        "sb1",
+        kreinik([formLine({ id: "line-1", strandStructure: "USED_WHOLE" })]),
+      );
+
+      expect(mockPrisma.projectThread.findMany).toHaveBeenCalledTimes(1);
+    });
+
+    it("says which line a refused box belongs to", async () => {
+      const { updateSupplyBrand } = await import("./supply-actions");
+
+      const named = await updateSupplyBrand(
+        "sb1",
+        kreinik([
+          formLine({ name: "Blending Filament" }),
+          formLine({ name: "Ribbon", skeinLength: "ten" }),
+        ]),
+      );
+      const unnamed = await updateSupplyBrand(
+        "sb1",
+        kreinik([formLine({ cutLengthInches: "2.5" })]),
+      );
+
+      assertFailure(named);
+      expect(named.error).toBe(
+        'On the "Ribbon" line: Enter the length as a number above zero, or leave it blank.',
+      );
+      assertFailure(unnamed);
+      expect(unnamed.error).toBe(
+        "On the line with no name: Enter the cut in whole inches, or leave it blank.",
+      );
+    });
+
+    it("says so when two lines trade names in one save, rather than blaming the brand's name", async () => {
+      mockPrisma.threadLine.findMany.mockResolvedValueOnce([
+        { ...SAVED_BLANK, id: "line-a", name: "A" },
+        { ...SAVED_BLANK, id: "line-b", name: "B" },
+      ]);
+      mockPrisma.threadLine.update.mockRejectedValueOnce(
+        Object.assign(new Error("Unique constraint"), { code: "P2002" }),
+      );
+      const { updateSupplyBrand } = await import("./supply-actions");
+
+      const result = await updateSupplyBrand(
+        "sb1",
+        kreinik([formLine({ id: "line-a", name: "B" }), formLine({ id: "line-b", name: "A" })]),
+      );
+
+      assertFailure(result);
+      expect(result.error).toBe(
+        "Two lines can't trade names in one save. Give one a new name first, save, then finish.",
+      );
+    });
+
+    it("gives a save that reworks needs longer than the default five seconds", async () => {
+      mockPrisma.threadLine.findMany.mockResolvedValueOnce([SAVED_BLANK]);
+      const { updateSupplyBrand } = await import("./supply-actions");
+
+      await updateSupplyBrand("sb1", kreinik([formLine({ id: "line-1", skeinLength: "10" })]));
+
+      // A change to DMC's floss line reworks every calculated DMC need in every project
+      expect(mockPrisma.$transaction).toHaveBeenCalledWith(expect.any(Function), {
+        timeout: 30_000,
+      });
     });
 
     it("keeps the lines as saved when the form sends none", async () => {

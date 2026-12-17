@@ -10,10 +10,11 @@ import {
   skeinLengthForDisplay,
   type SkeinLengthUnit,
 } from "@/lib/utils/skein-length";
-import { STRAND_STRUCTURES, type BrandFormLine } from "@/types/supply";
+import { StrandStructure } from "@/generated/prisma/enums";
+import type { BrandFormLine } from "@/types/supply";
 
-const STRAND_CHOICES = ["", ...STRAND_STRUCTURES] as const;
-type StrandChoice = (typeof STRAND_CHOICES)[number];
+type StrandChoice = "" | StrandStructure;
+const STRAND_CHOICES: StrandChoice[] = ["", ...Object.values(StrandStructure)];
 
 const STRAND_LABELS: Record<StrandChoice, string> = {
   "": "Not known",
@@ -48,15 +49,20 @@ export function draftFromLine(line: BrandFormLine): ThreadLineDraft {
   };
 }
 
-/** A new line: every box blank, so every field is unknown until Beth fills it (Q-009). */
-export function blankDraft(key: string): ThreadLineDraft {
+/**
+ * A new line: every box blank, so every field is unknown until Beth fills it (Q-009). A Kreinik
+ * line is the exception she has given: every Kreinik line is used whole (THR-013) and cut to about
+ * 15 inches (THR-016), so those two start filled in and stay hers to change.
+ */
+export function blankDraft(key: string, brandName: string): ThreadLineDraft {
+  const kreinik = brandName.trim().toLocaleLowerCase() === "kreinik";
   return {
     key,
     name: "",
     skeinLength: "",
     skeinLengthUnit: "m",
-    strandStructure: "",
-    cutLengthInches: "",
+    strandStructure: kreinik ? "USED_WHOLE" : "",
+    cutLengthInches: kreinik ? "15" : "",
   };
 }
 
