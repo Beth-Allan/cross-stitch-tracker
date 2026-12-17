@@ -175,6 +175,10 @@ function markChanged(
   );
 }
 
+/**
+ * Whether a line has all three figures the calculator reads. It does not repeat the calculator's
+ * other check, a length shorter than one cut, because the brand form refuses such a line.
+ */
 const isKnownSkeinLine = (line: SkeinLine) =>
   line.skeinLengthMm !== null && line.strandStructure !== null && line.cutLengthInches !== null;
 
@@ -273,7 +277,9 @@ export async function updateThread(id: string, formData: ThreadInput) {
           });
           return { thread, projectPagesChanged: true };
         }
-        return { thread, projectPagesChanged: projectMarkChanged };
+        // Project pages name a thread's line, so a move within its brand shows there even when
+        // every need stands
+        return { thread, projectPagesChanged: projectMarkChanged || lineChosen };
       }
       const thread = await tx.thread.update({ where: { id }, data: validated });
       return { thread, projectPagesChanged: projectMarkChanged };
@@ -908,12 +914,13 @@ export async function updateProjectSupplyQuantity(
         return { success: false as const, error: "Supply not found" };
       }
       // Unknown is the calculator's answer for a line missing a length, strands or a cut, never
-      // the client's to give for a line that has all three
+      // the client's to give for a line that has all three. The app sends it only from a page
+      // loaded before the line got its figures, so the way out is a reload
       if (quantityRequired === null && isKnownSkeinLine(record.thread.line)) {
         return {
           success: false as const,
           error:
-            "This thread's line has a length, strands and a cut, so its need can be worked out — enter the stitch count again.",
+            "This thread's line now has a length, strands and a cut, so its need can be worked out. Reload the page, then enter the stitch count again.",
         };
       }
       await prisma.projectThread.update({

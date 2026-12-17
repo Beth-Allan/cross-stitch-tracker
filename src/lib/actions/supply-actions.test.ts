@@ -3090,6 +3090,29 @@ describe("supply-actions", () => {
           expect(vi.mocked(revalidatePath)).toHaveBeenCalledWith("/charts");
         });
 
+        it("refreshes the project pages when it moves to another line of its brand with the same figures", async () => {
+          const twin = { ...KREINIK_BRAID_4, id: "line-4b", name: "Very Fine #4 Braid (spool)" };
+          mockPrisma.thread.findUnique.mockResolvedValueOnce({
+            brandId: "brand-kreinik",
+            line: KREINIK_LINES[1],
+          });
+          mockPrisma.threadLine.findFirst.mockResolvedValueOnce(twin);
+          mockPrisma.thread.update.mockResolvedValueOnce(createMockThread({ id: "t1" }));
+          const { updateThread } = await import("./supply-actions");
+          const { revalidatePath } = await import("next/cache");
+
+          const result = await updateThread("t1", {
+            ...threadInput,
+            brandId: "brand-kreinik",
+            lineId: "line-4b",
+          });
+
+          assertSuccess(result);
+          expect(mockPrisma.projectThread.updateMany).not.toHaveBeenCalled();
+          expect(vi.mocked(revalidatePath)).toHaveBeenCalledWith("/charts");
+          expect(vi.mocked(revalidatePath)).toHaveBeenCalledWith("/shopping");
+        });
+
         it("leaves its needs alone when its line is left out and its brand is unchanged", async () => {
           mockPrisma.thread.findUnique.mockResolvedValueOnce({
             brandId: "brand-kreinik",
@@ -3377,7 +3400,7 @@ describe("supply-actions", () => {
         expect(result).toEqual({
           success: false,
           error:
-            "This thread's line has a length, strands and a cut, so its need can be worked out — enter the stitch count again.",
+            "This thread's line now has a length, strands and a cut, so its need can be worked out. Reload the page, then enter the stitch count again.",
         });
         expect(mockPrisma.projectThread.update).not.toHaveBeenCalled();
         expect(vi.mocked(revalidateTag)).not.toHaveBeenCalled();

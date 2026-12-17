@@ -359,11 +359,19 @@ export function SupplyFormModal({
           </FormField>
 
           {asksForLine && (
-            <FormField label="Line" htmlFor="supply-line" required error={errors.lineId}>
+            <FormField
+              label="Line"
+              htmlFor="supply-line"
+              required
+              error={errors.lineId}
+              hint={codeLocked ? `${savedBrandName}'s list sets this colour's line` : undefined}
+            >
               <select
                 id="supply-line"
                 aria-label="Line"
-                aria-describedby={errors.lineId ? "supply-line-error" : undefined}
+                aria-describedby={
+                  errors.lineId ? "supply-line-error" : codeLocked ? "supply-line-hint" : undefined
+                }
                 value={lineId}
                 onChange={(e) => setLineId(e.target.value)}
                 disabled={codeLocked}

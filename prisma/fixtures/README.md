@@ -362,7 +362,7 @@ code in the same line under these rules fails the fixture schema.
 - **On an existing database** the loader adds the 69 to the Light Effects line. Beth had typed no
   E-number or 52xx colour under any brand when C-1i read the `preview` copy (PR #240), so nothing
   is matched or doubled. One she types by hand under "Custom (Thread)" later would get DMC's beside
-  it (D-103); hand-typing a DMC colour in the full form is paused until F-16c's line picker (D-104 ②; split from F-16b, D-112).
+  it (D-103); hand-typing a DMC colour in the full form was paused until F-16c's line picker (D-104 ②), which lifted it on 2026-12-16.
 
 ### `mill-hill-beads.json` — Mill Hill's beads, 540 rows in thirteen lines
 

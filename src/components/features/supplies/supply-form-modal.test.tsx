@@ -919,6 +919,7 @@ describe("SupplyFormModal", () => {
         renderEdit({ ...braid, fromCatalogue: true });
 
         expect(screen.getByLabelText("Line")).toBeDisabled();
+        expect(screen.getByText("Kreinik's list sets this colour's line")).toBeInTheDocument();
       });
     });
   });
