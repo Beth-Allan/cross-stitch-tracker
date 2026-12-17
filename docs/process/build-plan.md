@@ -524,68 +524,74 @@ answers. F-16a and F-16b each add their own scope and done-when.
 
 Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, under this heading (W-2a).
 
-#### F-16b The brand form — **ungated if it stays off the gated paths; UI-touching; preview before merge; re-briefed 2026-10-25 by the catalogue plan (D-42): the line label and the two stale texts moved to C-1, and this item followed C-3 until Beth moved C-3 to the bottom of the queue on 2026-12-15 (she does not stitch with Anchor); nothing here needs the Anchor colours**
+#### F-16b The brand form: a thread brand's lines (F-16c split off 2026-12-16) — **ungated; UI-touching; preview before merge; re-briefed 2026-10-25 by the catalogue plan (D-42): the line label and the two stale texts moved to C-1. Split at `/work-item F-16b` (protocol §2 step 3): choosing a line when a thread is added, quick-add's picker and the D-89 ledger row went to F-16c**
 
-- **Objective:** Beth sets up a brand's lines and each line's length and strand structure herself
-  (D-34, D-40 ①), so no new brand ever needs a developer.
-- **Opens with three questions for Beth (the third is in Scope, from F-19):** whether quick-add gets a brand (and line) picker, now that a
-  quick-added thread lands in "Custom (Thread)" and reads unknown (F-16a); and whether saving a
-  length or a cut should recompute that line's saved needs (trap ④ below — the `/work-item F-16` session's
-  reading of D-40 ③, not yet her word).
-- **Scope:** on a thread brand, add and rename lines (Kreinik ribbon is the first she expects to
-  add — D-40; at the 2026-10-29 `/stitch-fact` she chose to add it when a project needs one, so
-  F-16a does not create it, D-43); on each line, a length she can type in metres or yards (she gave
-  both, THR-008–THR-010, THR-012) and its strand structure — six-strand floss she splits, or used
-  whole — either of which may stay unknown; adding a thread picks its line when the brand has more
-  than one. **F-19 made the cut length a property of the line (`cutLengthInches`), so whether this
-  form shows it is a third opening question for Beth.** A line with a length and a structure but no
-  cut reads unknown, so a form that sets the first two and leaves the cut blank saves a line that
-  still gives no figure. Any new Kreinik line takes 15 inches (D-44); any other line's cut is hers
-  to give (Q-009). The 3 inches lost is one constant in `skein-calculator.ts`, said of floss and
-  Kreinik (THR-016) and, since 2026-12-13, DMC Light Effects (THR-021), and of nothing else, so a
-  cut she gives for another brand is a chance to ask.
-  _Moved to C-1 by the catalogue plan (D-42, 2026-10-25), which lands before this item: the line in
-  a thread's label wherever a thread of a several-line brand is named, and the two stale Kreinik
-  texts from trap ⑧. One colour code does appear in more than one line — Kreinik's own chart says
-  so (trap ②, as settled)._
-  **Out of scope: the stats page.** `src/lib/queries/stats/thread-insights.ts` names threads too, and
-  it is review-gated; naming the line there is a small gated follow-up if Beth wants it (backlog).
-- **Traps:** ① **Hard rule 4.** There is no canon and no DesignOS screen for a brand's lines;
-  `supply-brand-form-modal.tsx` is the built pattern to extend, and the DesignOS supplies section
-  (`docs/design/DESIGN-REFERENCE.md`) covers the catalogue and the supplies tab. If the lines need a
-  screen shape beyond the existing modal's, that is a stop-and-ask, not an invention. ② **Q-009:**
-  the form records a structure Beth states; it never offers a default, and a line she leaves blank
-  stays unknown. Strand counts other than six are not modelled until she says a thread of hers has
-  one — if the form seems to need that, ask through `/stitch-fact`. ③ Zod builders from
-  `validations/fields.ts`, and hand-written messages on any check a screen can show
-  (`.claude/rules/form-patterns.md`). ④ A length or cut change moves every unknown or calculated need
-  on that line, which moves stats figures. _F-19's recompute was a one-off in its migration, so
-  there is no shared way to rework a line's needs yet: if Beth wants this, it is built here, from
-  `threadNeed` and never a second copy of the sum._ If Beth confirms the recompute on save, it follows F-16a's
-  rule (never an overridden row) and carries the `revalidateTag` test (trap ⑦). If it has to touch
-  `skein-calculator.ts`, this item is gated after all — confirm every touched file against
-  `.claude/hooks/review-gated-paths.txt`, and if any is gated, add a `/review F-16b` row to the queue. ⑤ **Renaming a
-  brand or a line that a shipped catalogue is keyed to** (D-42; C-1 trap ⑤): the catalogue loader
-  matches both by name, so after a rename it skips that fixture on later deploys — harmless to what
-  is already loaded, logged, and put right by renaming the fixture in a small data PR. The form need
-  not stop a rename; it is enough that the README says what a rename costs and this item tells Beth
-  on the preview note. A stable key is the upgrade if it ever bites. ⑥ **A named line shows in
-  every label** (C-1e): the label reads a line whose name is not blank as a several-line brand's,
-  since a one-line brand's line is named `""`. So naming the only line of a one-line brand puts that
-  name beside every one of its threads, and adding a named line to a brand whose first line is
-  unnamed leaves the first line's threads with the brand alone. Either is a choice for Beth on this
-  form, not a bug in the label. **Since C-1i (D-104 ②) DMC is the first such brand**: an unnamed line
-  and "Light Effects". From C-1i until this item's line picker, a thread hand-added under DMC is
-  refused; Beth accepted that pause and was told it lifts here.
-- **Also carries — the 2026-12-06 `/cleanup` (D-89, Beth: "Yes, as recommended"):** ledger row
+- **Objective:** Beth sets up a brand's lines and each line's length, strand structure and cut
+  herself (D-34, D-40 ①, D-112 ③), so no new brand ever needs a developer.
+- **Opened with three questions for Beth, answered 2026-12-16 (D-112):** ① quick-add gets a brand
+  and line picker (built in F-16c); ② saving a line's length, structure or cut reworks every
+  calculated need on that line; ③ the form shows the cut.
+- **Scope:** on a thread brand's form, add and rename lines (Kreinik ribbon is the first she expects
+  to add — D-40, D-43); on each line a length typed in metres or yards (THR-008–THR-010, THR-012),
+  its strand structure (six-strand floss she splits, or used whole) and its cut in whole inches,
+  any of which may stay blank and so unknown. A new thread brand starts with one blank line. A
+  saved length, structure or cut reworks that line's calculated needs in every project, in the same
+  transaction, from `threadNeed` (`reworkLineNeeds`, beside `reworkCalculatedNeeds`): a need marked
+  as typed keeps its figure, and a line the calculator can no longer read turns its figures back to
+  Unknown. A rename moves no figure. Any new Kreinik line takes 15 inches (D-44) and any other
+  line's cut is hers (Q-009); the 3 inches lost is said of floss, Kreinik and Light Effects only
+  (THR-016, THR-021), so a cut she gives for another brand is a chance to ask (`/stitch-fact`).
+  **Out of scope:** the stats page (`thread-insights.ts`, review-gated; backlog), deleting a line.
+- **Traps:** ① **Hard rule 4.** No canon or DesignOS screen covers a brand's lines; the lines sit
+  inside `supply-brand-form-modal.tsx`, the built pattern, as a repeated group of its own fields.
+  ② **Q-009:** the form offers no default structure, and a blank box stays unknown. ③ Zod builders
+  and hand-written messages (`.claude/rules/form-patterns.md`); the form sends the boxes as typed
+  and the schema converts. ④ The form refuses a line name matching another of the brand's, case
+  aside (the F-16a note in `notes.md`), and a length shorter than one of the line's own cuts, read
+  through `usableInchesPerSkein`, never retyped. ⑤ **Renaming a brand or a line a catalogue is
+  keyed to** (D-42; C-1 trap ⑤): the loader skips that fixture and unmarks its rows; the form need
+  not stop it, `prisma/fixtures/README.md` says what it costs, Beth is told on the preview note, and
+  the maintenance ledger's 2026-12-12 row carries the fix. ⑥ **A named line shows in every label**
+  (C-1e): naming a one-line brand's only line puts that name beside every one of its threads.
+  A choice for Beth on this form, not a bug.
+- **Done-when:** Beth's three opening answers recorded (D-112); then test-first: Beth can add a line,
+  rename one, set its length in metres or yards, its structure and its cut, and leave any blank; two
+  lines of one brand cannot share a name, case aside; a length shorter than one cut is refused;
+  saving a length, structure or cut reworks that line's calculated needs and leaves typed ones,
+  with the `revalidateTag` test; gate green; Beth has seen the preview (set up Kreinik ribbon with a
+  length); merges on her word.
+
+#### F-16c Choosing a line when a thread is added (split from F-16b, 2026-12-16) — **ungated if it stays off the gated paths; UI-touching; preview before merge**
+
+- **Objective:** a thread in a brand with several lines (Kreinik, and DMC since C-1i) can be added
+  again, on the line Beth picks, from the Supplies page, the chart form's quick add and a project's
+  quick-add; and quick-add can file a new colour under its own brand and line (D-112 ①) instead of
+  "Custom (Thread)", so it gets a real figure rather than Unknown.
+- **Scope:** `resolveThreadLine` in `supply-actions.ts` takes a chosen line: a brand with one line
+  still needs none; a brand with several refuses a thread sent without a line, and a line of another
+  brand is refused. The Supplies page's thread form (`supply-form-modal.tsx`), the chart form's
+  `createThread` call (`chart-merged-form.tsx`) and `createAndAddThread` (via
+  `inline-create-dialog.tsx` and `server-action-adapter.ts`) pick the line when the chosen brand has
+  more than one. Quick-add's brand picker starts on "Custom (Thread)", so nothing changes unless she
+  picks. `updateThread` moving a thread between lines of one brand follows the existing rule for a
+  brand change: a calculated need on a line that differs becomes unknown.
+  **Also carries — the 2026-12-06 `/cleanup` (D-89, Beth: "Yes, as recommended"):** ledger row
   2026-10-31 (`supply-actions.ts`, `updateProjectSupplyQuantity`, thread arm): the server takes the
   client's word that a thread's need may be unknown. Refuse `quantityRequired: null` when the row's
-  thread has a line with a length and a structure (a lookup the ownership check already visits),
-  test-first; the row Resolved. It belongs here because this form is where lines gain lengths.
-- **Done-when:** Beth's three opening answers recorded; then test-first: Beth can add a line, set its
-  length in metres or yards and its structure, and leave either blank; a thread in a several-line
-  brand cannot be added without its line; saving a length does what she ruled; gate green; Beth has seen the preview (set up Kreinik ribbon with a
-  length, add a ribbon colour to a project); merges on her word.
+  thread has a line with a length, a structure and a cut (a lookup the ownership check already
+  visits), test-first; the row Resolved.
+- **Traps:** ① **Hard rule 4:** the pickers extend the brand `<select>` each form already has;
+  quick-add's dialog has none yet, so its brand picker copies the Supplies form's. A shape beyond
+  that is a stop-and-ask. ② The several-lines refusal's wording ("picking one arrives with the brand
+  form") is pinned by tests and goes stale with this item; replace it, and the tests' copy, with a
+  line-picking message. ③ A one-line brand whose only line is named (trap ⑥ of F-16b) still needs no
+  picker; the comment in `supply-form-modal.tsx` saying "F-16b may change that" is answered (it
+  did), so it changes here. ④ Since C-1i a thread hand-added under DMC is refused; Beth accepted that pause and was
+  told it lifts here — say so on the preview note.
+- **Done-when:** test-first: a thread in a several-line brand cannot be added without its line, and
+  can be with one, on all three add paths; quick-add files a colour under a chosen brand and line;
+  the server refuses an unknown need on a thread whose line is fully known; gate green; Beth has seen
+  the preview (add a Kreinik ribbon colour to a project); merges on her word.
 
 ### F-17 The stitching calendar and the progress total — **created by Beth's answers at the 2026-10-25 `/stitch-fact` (SES-001–SES-003, D-36); gated (stats queries) — `/review` follows; preview before merge**
 

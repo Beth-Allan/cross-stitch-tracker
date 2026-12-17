@@ -32,10 +32,12 @@ const mockBrands: SupplyBrandWithCounts[] = [
       supplyType: "THREAD",
     }),
     _count: { threads: 500, beads: 0, specialtyItems: 0 },
+    threadLines: [],
   },
   {
     ...createMockSupplyBrand({ id: "b2", name: "Mill Hill", website: null, supplyType: "BEAD" }),
     _count: { threads: 0, beads: 25, specialtyItems: 0 },
+    threadLines: [],
   },
   {
     ...createMockSupplyBrand({
@@ -45,6 +47,7 @@ const mockBrands: SupplyBrandWithCounts[] = [
       supplyType: "SPECIALTY",
     }),
     _count: { threads: 0, beads: 0, specialtyItems: 10 },
+    threadLines: [],
   },
 ];
 

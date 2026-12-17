@@ -956,6 +956,230 @@ describe("supply-actions", () => {
     });
   });
 
+  describe("a brand's lines (the brand form)", () => {
+    /** A line as the brand form sends it: every box blank unless a test fills it. */
+    const formLine = (overrides: Record<string, unknown> = {}) => ({
+      name: "",
+      skeinLength: "",
+      skeinLengthUnit: "m" as const,
+      strandStructure: "" as const,
+      cutLengthInches: "",
+      ...overrides,
+    });
+    /** Kreinik's one saved line, as the update reads it: blank name, nothing known. */
+    const SAVED_BLANK = {
+      id: "line-1",
+      name: "",
+      skeinLengthMm: null,
+      strandStructure: null,
+      cutLengthInches: null,
+    };
+    const kreinik = (lines: ReturnType<typeof formLine>[]) => ({
+      name: "Kreinik",
+      supplyType: "THREAD" as const,
+      lines,
+    });
+
+    beforeEach(() => {
+      mockPrisma.supplyBrand.update.mockResolvedValue(createMockSupplyBrand({ id: "sb1" }));
+      mockPrisma.projectThread.findMany.mockResolvedValue([]);
+    });
+
+    it("creates a new brand with the lines the form sends, in place of the blank one", async () => {
+      mockPrisma.supplyBrand.create.mockResolvedValueOnce(createMockSupplyBrand({ id: "sb1" }));
+      const { createSupplyBrand } = await import("./supply-actions");
+
+      const result = await createSupplyBrand(
+        kreinik([
+          formLine({
+            name: "Ribbon",
+            skeinLength: "10",
+            strandStructure: "USED_WHOLE",
+            cutLengthInches: "15",
+          }),
+        ]),
+      );
+
+      assertSuccess(result);
+      expect(mockPrisma.supplyBrand.create).toHaveBeenCalledWith({
+        data: {
+          name: "Kreinik",
+          website: null,
+          supplyType: "THREAD",
+          threadLines: {
+            create: [
+              {
+                name: "Ribbon",
+                skeinLengthMm: 10000,
+                strandStructure: "USED_WHOLE",
+                cutLengthInches: 15,
+              },
+            ],
+          },
+        },
+      });
+    });
+
+    it("saves a line's new name, length, structure and cut, then reworks that line's needs", async () => {
+      mockPrisma.threadLine.findMany.mockResolvedValueOnce([SAVED_BLANK]);
+      const { updateSupplyBrand } = await import("./supply-actions");
+
+      const result = await updateSupplyBrand(
+        "sb1",
+        kreinik([
+          formLine({
+            id: "line-1",
+            name: "Ribbon",
+            skeinLength: "11",
+            skeinLengthUnit: "yd",
+            strandStructure: "USED_WHOLE",
+            cutLengthInches: "15",
+          }),
+        ]),
+      );
+
+      assertSuccess(result);
+      expect(mockPrisma.threadLine.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { brandId: "sb1" } }),
+      );
+      expect(mockPrisma.threadLine.update).toHaveBeenCalledWith({
+        where: { id: "line-1" },
+        data: {
+          name: "Ribbon",
+          skeinLengthMm: 10058,
+          strandStructure: "USED_WHOLE",
+          cutLengthInches: 15,
+        },
+      });
+      expect(mockPrisma.projectThread.findMany.mock.calls[0][0].where).toEqual({
+        isNeedOverridden: false,
+        stitchCount: { gt: 0 },
+        thread: { lineId: { in: ["line-1"] } },
+      });
+    });
+
+    it("renames a line without reworking anything, since a name moves no figure", async () => {
+      mockPrisma.threadLine.findMany.mockResolvedValueOnce([SAVED_BLANK]);
+      const { updateSupplyBrand } = await import("./supply-actions");
+
+      await updateSupplyBrand("sb1", kreinik([formLine({ id: "line-1", name: "Ribbon" })]));
+
+      expect(mockPrisma.threadLine.update).toHaveBeenCalledWith({
+        where: { id: "line-1" },
+        data: { name: "Ribbon", skeinLengthMm: null, strandStructure: null, cutLengthInches: null },
+      });
+      expect(mockPrisma.projectThread.findMany).not.toHaveBeenCalled();
+    });
+
+    it("writes nothing for a line sent back unchanged", async () => {
+      mockPrisma.threadLine.findMany.mockResolvedValueOnce([SAVED_BLANK]);
+      const { updateSupplyBrand } = await import("./supply-actions");
+
+      await updateSupplyBrand("sb1", kreinik([formLine({ id: "line-1" })]));
+
+      expect(mockPrisma.threadLine.update).not.toHaveBeenCalled();
+      expect(mockPrisma.projectThread.findMany).not.toHaveBeenCalled();
+    });
+
+    it("adds a line the brand did not have", async () => {
+      mockPrisma.threadLine.findMany.mockResolvedValueOnce([SAVED_BLANK]);
+      const { updateSupplyBrand } = await import("./supply-actions");
+
+      const result = await updateSupplyBrand(
+        "sb1",
+        kreinik([formLine({ id: "line-1" }), formLine({ name: "Ribbon", skeinLength: "10" })]),
+      );
+
+      assertSuccess(result);
+      expect(mockPrisma.threadLine.create).toHaveBeenCalledWith({
+        data: {
+          brandId: "sb1",
+          name: "Ribbon",
+          skeinLengthMm: 10000,
+          strandStructure: null,
+          cutLengthInches: null,
+        },
+      });
+    });
+
+    it("refuses a line that is not one of this brand's, and saves nothing", async () => {
+      mockPrisma.threadLine.findMany.mockResolvedValueOnce([SAVED_BLANK]);
+      const { updateSupplyBrand } = await import("./supply-actions");
+
+      const result = await updateSupplyBrand(
+        "sb1",
+        kreinik([formLine({ id: "line-of-another-brand", name: "Ribbon" })]),
+      );
+
+      assertFailure(result);
+      expect(result.error).toBe(
+        "One of these lines isn't this brand's any more. Close the form, reopen it and try again.",
+      );
+      expect(mockPrisma.supplyBrand.update).not.toHaveBeenCalled();
+      expect(mockPrisma.threadLine.update).not.toHaveBeenCalled();
+    });
+
+    it("refuses a new line named like a saved one the form left out, case aside", async () => {
+      mockPrisma.threadLine.findMany.mockResolvedValueOnce([{ ...SAVED_BLANK, name: "Ribbon" }]);
+      const { updateSupplyBrand } = await import("./supply-actions");
+
+      const result = await updateSupplyBrand("sb1", kreinik([formLine({ name: "RIBBON" })]));
+
+      assertFailure(result);
+      expect(result.error).toBe('Two lines can\'t both be called "RIBBON".');
+      expect(mockPrisma.threadLine.create).not.toHaveBeenCalled();
+    });
+
+    it("keeps the lines as saved when the form sends none", async () => {
+      const { updateSupplyBrand } = await import("./supply-actions");
+
+      await updateSupplyBrand("sb1", { name: "DMC", supplyType: "THREAD" });
+
+      expect(mockPrisma.threadLine.findMany).not.toHaveBeenCalled();
+      expect(mockPrisma.threadLine.update).not.toHaveBeenCalled();
+      expect(mockPrisma.threadLine.create).not.toHaveBeenCalled();
+    });
+
+    it("refreshes project pages and the shopping list when a line was written", async () => {
+      mockPrisma.threadLine.findMany.mockResolvedValueOnce([SAVED_BLANK]);
+      const { updateSupplyBrand } = await import("./supply-actions");
+      const { revalidatePath } = await import("next/cache");
+
+      await updateSupplyBrand("sb1", kreinik([formLine({ id: "line-1", name: "Ribbon" })]));
+
+      expect(vi.mocked(revalidatePath)).toHaveBeenCalledWith("/charts");
+      expect(vi.mocked(revalidatePath)).toHaveBeenCalledWith("/shopping");
+    });
+
+    it("updateSupplyBrand calls revalidateTag('stats') after saving a line's length", async () => {
+      mockPrisma.threadLine.findMany.mockResolvedValueOnce([SAVED_BLANK]);
+      const { updateSupplyBrand } = await import("./supply-actions");
+      const { revalidateTag } = await import("next/cache");
+
+      const result = await updateSupplyBrand(
+        "sb1",
+        kreinik([formLine({ id: "line-1", skeinLength: "10" })]),
+      );
+
+      assertSuccess(result);
+      expect(vi.mocked(revalidateTag)).toHaveBeenCalledWith("stats", { expire: 0 });
+    });
+
+    it("updateSupplyBrand does not invalidate stats when a line write is refused", async () => {
+      mockPrisma.threadLine.findMany.mockResolvedValueOnce([SAVED_BLANK]);
+      const { updateSupplyBrand } = await import("./supply-actions");
+      const { revalidateTag } = await import("next/cache");
+
+      const result = await updateSupplyBrand(
+        "sb1",
+        kreinik([formLine({ id: "line-gone", skeinLength: "10" })]),
+      );
+
+      assertFailure(result);
+      expect(vi.mocked(revalidateTag)).not.toHaveBeenCalled();
+    });
+  });
+
   describe("deleteSupplyBrand", () => {
     it("calls prisma.supplyBrand.delete and returns success", async () => {
       mockPrisma.supplyBrand.delete.mockResolvedValueOnce({});
@@ -1016,6 +1240,17 @@ describe("supply-actions", () => {
       expect(mockPrisma.supplyBrand.findMany).toHaveBeenCalledWith({
         include: {
           _count: { select: { threads: true, beads: true, specialtyItems: true } },
+          // Each brand's lines, oldest first, for the brand form
+          threadLines: {
+            select: {
+              id: true,
+              name: true,
+              skeinLengthMm: true,
+              strandStructure: true,
+              cutLengthInches: true,
+            },
+            orderBy: [{ createdAt: "asc" }, { name: "asc" }],
+          },
         },
         orderBy: { name: "asc" },
       });

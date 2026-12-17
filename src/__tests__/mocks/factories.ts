@@ -735,6 +735,7 @@ export function createMockPrisma() {
     threadLine: {
       create: vi.fn(),
       findMany: vi.fn(),
+      update: vi.fn(),
       upsert: vi.fn(),
     },
     thread: {

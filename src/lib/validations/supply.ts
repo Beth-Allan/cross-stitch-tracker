@@ -6,6 +6,9 @@ import {
   wholeNumber,
   ZOD3_WORDING,
 } from "@/lib/validations/fields";
+import { usableInchesPerSkein } from "@/lib/utils/skein-calculator";
+import { SKEIN_LENGTH_UNITS, skeinLengthToMm } from "@/lib/utils/skein-length";
+import { STRAND_STRUCTURES } from "@/types/supply";
 
 const SUPPLY_TYPES = ["THREAD", "BEAD", "SPECIALTY"] as const;
 const COLOR_FAMILIES = [
@@ -53,11 +56,118 @@ const optionalColorFamily = z
   .or(z.literal("").transform(() => null))
   .nullable();
 
-export const supplyBrandSchema = z.object({
-  name: z.string().trim().min(1, "Brand name is required").max(200, "Brand name too long"),
-  website: optionalUrl(),
-  supplyType: z.enum(SUPPLY_TYPES),
-});
+const LENGTH_MESSAGE = "Enter the length as a number above zero, or leave it blank.";
+const CUT_MESSAGE = "Enter the cut in whole inches, or leave it blank.";
+/** The largest figure the `Int` columns hold, so an absurd entry is refused rather than failing the write. */
+const LARGEST_SAVED_NUMBER = 2_147_483_647;
+
+/** A number box as the form sends it: the text typed, blank meaning unknown. */
+function numberBox(message: string) {
+  return z
+    .string()
+    .trim()
+    .transform((value, ctx) => {
+      if (value === "") return null;
+      const number = Number(value);
+      if (!Number.isFinite(number) || number <= 0) {
+        ctx.addIssue({ code: "custom", message });
+        return z.NEVER;
+      }
+      return number;
+    });
+}
+
+/**
+ * A thread line as the brand form edits it. Any field left blank
+ * is unknown and the calculator gives no figure for the line (THR-011); the form offers no default
+ * strand structure (Q-009). A length is typed in metres or yards and saved in whole millimetres.
+ */
+const threadLineSchema = z
+  .object({
+    /** A saved line's id; a line without one is new. */
+    id: z.string().min(1).optional(),
+    name: z.string().trim().max(100, "A line name can be at most 100 characters."),
+    skeinLength: numberBox(LENGTH_MESSAGE),
+    skeinLengthUnit: z.enum(SKEIN_LENGTH_UNITS),
+    strandStructure: z
+      .enum(STRAND_STRUCTURES)
+      .or(z.literal("").transform(() => null))
+      .nullable(),
+    cutLengthInches: numberBox(CUT_MESSAGE).refine(
+      (value) => value === null || Number.isInteger(value),
+      CUT_MESSAGE,
+    ),
+  })
+  .transform(({ skeinLength, skeinLengthUnit, ...line }, ctx) => {
+    const skeinLengthMm =
+      skeinLength === null ? null : skeinLengthToMm(skeinLength, skeinLengthUnit);
+    if (skeinLengthMm !== null && (skeinLengthMm < 1 || skeinLengthMm > LARGEST_SAVED_NUMBER)) {
+      ctx.addIssue({ code: "custom", message: LENGTH_MESSAGE, path: ["skeinLength"] });
+      return z.NEVER;
+    }
+    const cut = line.cutLengthInches;
+    if (cut !== null) {
+      // One cut's worth of thread, so the calculator itself says whether a cut leaves anything
+      if (cut > LARGEST_SAVED_NUMBER || usableInchesPerSkein(Math.ceil(cut * 25.4), cut) === 0) {
+        ctx.addIssue({
+          code: "custom",
+          message: "A cut that short leaves nothing to stitch with once the ends are lost.",
+          path: ["cutLengthInches"],
+        });
+        return z.NEVER;
+      }
+      // Such a line would read Unknown exactly like one with no length, hiding the bad figure
+      if (skeinLengthMm !== null && usableInchesPerSkein(skeinLengthMm, cut) === 0) {
+        ctx.addIssue({
+          code: "custom",
+          message:
+            "That length is shorter than one cut, so it would give no skeins. Check the length and the cut.",
+          path: ["skeinLength"],
+        });
+        return z.NEVER;
+      }
+    }
+    return { ...line, skeinLengthMm, cutLengthInches: cut };
+  });
+
+export type ThreadLineInput = z.input<typeof threadLineSchema>;
+export type ThreadLineValidated = z.output<typeof threadLineSchema>;
+
+/**
+ * Why a brand's line names cannot stand together, or `null` when they can. Names are compared
+ * trimmed and case aside (D-42); the database's own index sees exact text only.
+ */
+export function duplicateLineNameMessage(names: string[]): string | null {
+  const seen = new Set<string>();
+  for (const name of names) {
+    const key = name.trim().toLocaleLowerCase();
+    if (seen.has(key)) {
+      return key === ""
+        ? "Only one line can be left without a name."
+        : `Two lines can't both be called "${name.trim()}".`;
+    }
+    seen.add(key);
+  }
+  return null;
+}
+
+export const supplyBrandSchema = z
+  .object({
+    name: z.string().trim().min(1, "Brand name is required").max(200, "Brand name too long"),
+    website: optionalUrl(),
+    supplyType: z.enum(SUPPLY_TYPES),
+    /** Left out keeps the brand's lines as saved: only the brand form sends them. */
+    lines: z.array(threadLineSchema).max(50, "A brand can have at most 50 lines.").optional(),
+  })
+  .superRefine((brand, ctx) => {
+    if (!brand.lines) return;
+    if (brand.supplyType !== "THREAD" && brand.lines.length > 0) {
+      ctx.addIssue({ code: "custom", message: "Only a thread brand has lines.", path: ["lines"] });
+      return;
+    }
+    const message = duplicateLineNameMessage(brand.lines.map((line) => line.name));
+    if (message) ctx.addIssue({ code: "custom", message, path: ["lines"] });
+  });
 
 export type SupplyBrandInput = z.input<typeof supplyBrandSchema>;
 

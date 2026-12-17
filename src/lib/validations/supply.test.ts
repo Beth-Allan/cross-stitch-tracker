@@ -366,3 +366,121 @@ describe("beadSchema's discontinued mark", () => {
     expect(beadSchema.safeParse({ ...bead, discontinued: "yes" }).success).toBe(false);
   });
 });
+
+describe("a brand's thread lines", () => {
+  const line = (overrides: Record<string, unknown> = {}) => ({
+    name: "Ribbon",
+    skeinLength: "",
+    skeinLengthUnit: "m",
+    strandStructure: "",
+    cutLengthInches: "",
+    ...overrides,
+  });
+  const brand = (lines: unknown[], supplyType = "THREAD") => ({
+    name: "Kreinik",
+    supplyType,
+    lines,
+  });
+  const firstMessage = (input: unknown) => {
+    const result = supplyBrandSchema.safeParse(input);
+    return result.success ? null : result.error.issues[0].message;
+  };
+
+  it("leaves a brand's lines alone when the form sends none", () => {
+    expect(supplyBrandSchema.parse({ name: "DMC", supplyType: "THREAD" }).lines).toBeUndefined();
+  });
+
+  it("saves a line left wholly blank as unknown in every field", () => {
+    expect(supplyBrandSchema.parse(brand([line()])).lines).toEqual([
+      { name: "Ribbon", skeinLengthMm: null, strandStructure: null, cutLengthInches: null },
+    ]);
+  });
+
+  it("turns a length in metres into whole millimetres", () => {
+    const [saved] = supplyBrandSchema.parse(
+      brand([line({ skeinLength: "11", strandStructure: "USED_WHOLE", cutLengthInches: "15" })]),
+    ).lines!;
+    expect(saved).toEqual({
+      name: "Ribbon",
+      skeinLengthMm: 11000,
+      strandStructure: "USED_WHOLE",
+      cutLengthInches: 15,
+    });
+  });
+
+  it("turns a length in yards into whole millimetres", () => {
+    const [saved] = supplyBrandSchema.parse(
+      brand([line({ skeinLength: " 5 ", skeinLengthUnit: "yd", strandStructure: "SIX_STRAND" })]),
+    ).lines!;
+    expect(saved.skeinLengthMm).toBe(4572);
+    expect(saved.strandStructure).toBe("SIX_STRAND");
+  });
+
+  it("keeps a saved line's id so the action edits that line", () => {
+    const [saved] = supplyBrandSchema.parse(brand([line({ id: "line-1" })])).lines!;
+    expect(saved.id).toBe("line-1");
+  });
+
+  it("trims a line's name, and a blank name stays blank", () => {
+    const lines = supplyBrandSchema.parse(
+      brand([line({ name: "  " }), line({ name: " Ribbon " })]),
+    ).lines!;
+    expect(lines.map((l) => l.name)).toEqual(["", "Ribbon"]);
+  });
+
+  it("refuses a length that is not a number above zero", () => {
+    expect(firstMessage(brand([line({ skeinLength: "ten" })]))).toBe(
+      "Enter the length as a number above zero, or leave it blank.",
+    );
+    expect(firstMessage(brand([line({ skeinLength: "0" })]))).toBe(
+      "Enter the length as a number above zero, or leave it blank.",
+    );
+  });
+
+  it("refuses a cut that is not a whole number of inches", () => {
+    expect(firstMessage(brand([line({ cutLengthInches: "15.5" })]))).toBe(
+      "Enter the cut in whole inches, or leave it blank.",
+    );
+    expect(firstMessage(brand([line({ cutLengthInches: "-2" })]))).toBe(
+      "Enter the cut in whole inches, or leave it blank.",
+    );
+  });
+
+  it("refuses a cut so short that nothing is left once the ends are lost", () => {
+    // THR-016: about 3 inches of every cut is lost
+    expect(firstMessage(brand([line({ cutLengthInches: "3" })]))).toBe(
+      "A cut that short leaves nothing to stitch with once the ends are lost.",
+    );
+    expect(firstMessage(brand([line({ cutLengthInches: "4" })]))).toBeNull();
+  });
+
+  it("refuses a length shorter than one of the line's own cuts", () => {
+    // 24 in = 609.6 mm, so 0.6 m gives no whole 24-inch cut, and 0.61 m gives one
+    expect(firstMessage(brand([line({ skeinLength: "0.6", cutLengthInches: "24" })]))).toBe(
+      "That length is shorter than one cut, so it would give no skeins. Check the length and the cut.",
+    );
+    expect(firstMessage(brand([line({ skeinLength: "0.61", cutLengthInches: "24" })]))).toBeNull();
+    // with no cut recorded there is nothing to measure the length against
+    expect(firstMessage(brand([line({ skeinLength: "0.1" })]))).toBeNull();
+  });
+
+  it("refuses two lines with the same name, case aside", () => {
+    expect(firstMessage(brand([line({ name: "Ribbon" }), line({ name: "ribbon " })]))).toBe(
+      'Two lines can\'t both be called "ribbon".',
+    );
+  });
+
+  it("refuses two lines left without a name", () => {
+    expect(firstMessage(brand([line({ name: "" }), line({ name: " " })]))).toBe(
+      "Only one line can be left without a name.",
+    );
+  });
+
+  it("refuses lines on a bead or specialty brand", () => {
+    expect(firstMessage(brand([line()], "BEAD"))).toBe("Only a thread brand has lines.");
+  });
+
+  it("refuses a strand structure off the list", () => {
+    expect(firstMessage(brand([line({ strandStructure: "FOUR_STRAND" })]))).not.toBeNull();
+  });
+});
