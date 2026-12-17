@@ -48,7 +48,7 @@ The queue is **Beth's to reorder anytime** — say the word in any session, or a
 `/progress` reads this queue and never changes it. Model lanes are not a column: **Opus is the
 default**, and a row says otherwise only when it is otherwise (protocol §1).
 
-1. `/work-item F-16b` — **The brand form** (D-40, D-42) — lines, their lengths and strands; picking a line when adding a thread. Preview before merge
+1. `/work-item F-16c` — **Choosing a line when a thread is added** (split from F-16b, D-112) — the line picker on all three add paths, quick-add's brand picker, and the unknown-need ledger row. Preview before merge
 2. `/work-item F-20` — **The project's own count** (D-79) — the COUNT box saves to the project, used until a fabric is linked; opens by asking how the two interact. Gated
 3. `/review F-20` — the fresh review that merges F-20 — **Lane: Fable**
 4. `/work-item F-17` — **The stitching calendar, the progress total and the daily average** (SES-001–006, D-82, D-83) — weeks start Monday; the total worked out when read; one daily average; this month against the same days of last month. Gated — preview, then stops at `built, awaiting review`
@@ -109,7 +109,8 @@ Briefs live in `docs/process/build-plan.md`. Finished lines leave after 30 days 
   - **F-13** storage family in its own folder · queued
   - **F-14** three small visible fixes · queued
   - **F-15** calendar-date test fixtures · queued
-  - **F-16b** the brand form (lines, lengths, strands) · queued
+  - **F-16b** the brand form: a thread brand's lines (F-16c split off; D-112) · built · 2026-12-16 · Opus 5.5 · PR #251
+  - **F-16c** choosing a line when a thread is added (split from F-16b) · queued
   - **F-17** stitching calendar and the progress total · queued
   - **F-18** kitting counts each line once · queued
   - **F-21** the edit-screen upload box · built · 2026-12-06 · Opus 5.5 · PR #213

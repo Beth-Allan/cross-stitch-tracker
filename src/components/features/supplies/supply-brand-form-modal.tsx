@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useTransition } from "react";
+import { useState, useEffect, useRef, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
@@ -17,6 +17,13 @@ import { createSupplyBrand, updateSupplyBrand } from "@/lib/actions/supply-actio
 import { optionFrom } from "@/lib/utils/select-option";
 import { SUPPLY_TYPES } from "@/types/supply";
 import type { SupplyBrandWithCounts, SupplyType } from "@/types/supply";
+import {
+  ThreadLineFields,
+  blankDraft,
+  draftFromLine,
+  lineForServer,
+  type ThreadLineDraft,
+} from "./thread-line-fields";
 
 /* ─── Types ─────────────────────────────────────────────────────────────────── */
 
@@ -50,7 +57,15 @@ export function SupplyBrandFormModal({
   const [name, setName] = useState("");
   const [website, setWebsite] = useState("");
   const [supplyType, setSupplyType] = useState<SupplyType>("THREAD");
+  const [lines, setLines] = useState<ThreadLineDraft[]>([]);
   const [nameError, setNameError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+  const newLineCount = useRef(0);
+
+  function nextNewLineKey() {
+    newLineCount.current += 1;
+    return `new-${newLineCount.current}`;
+  }
 
   // Reset form when dialog opens or brand changes
   useEffect(() => {
@@ -59,14 +74,22 @@ export function SupplyBrandFormModal({
         setName(brand.name);
         setWebsite(brand.website ?? "");
         setSupplyType(brand.supplyType);
+        setLines(brand.threadLines.map(draftFromLine));
       } else {
         setName("");
         setWebsite("");
         setSupplyType("THREAD");
+        // A new thread brand's first line, as the server would make it, ready to fill in
+        setLines([blankDraft(nextNewLineKey(), "")]);
       }
       setNameError(null);
+      setFormError(null);
     }
   }, [open, brand]);
+
+  function changeLine(key: string, patch: Partial<ThreadLineDraft>) {
+    setLines((current) => current.map((line) => (line.key === key ? { ...line, ...patch } : line)));
+  }
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -77,11 +100,13 @@ export function SupplyBrandFormModal({
       return;
     }
     setNameError(null);
+    setFormError(null);
 
     const formData = {
       name: trimmedName,
       website,
       supplyType,
+      ...(supplyType === "THREAD" ? { lines: lines.map(lineForServer) } : {}),
     };
 
     startTransition(async () => {
@@ -99,7 +124,7 @@ export function SupplyBrandFormModal({
           if (result.error?.includes("already exists")) {
             setNameError(result.error);
           } else {
-            toast.error(result.error ?? "Something went wrong. Please try again.");
+            setFormError(result.error ?? "Something went wrong. Please try again.");
           }
         }
       } catch (error) {
@@ -111,7 +136,7 @@ export function SupplyBrandFormModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="font-heading text-lg font-semibold">
             {isEditing ? "Edit Brand" : "Add Brand"}
@@ -155,6 +180,20 @@ export function SupplyBrandFormModal({
               ))}
             </select>
           </FormField>
+
+          {supplyType === "THREAD" && (
+            <ThreadLineFields
+              lines={lines}
+              onChange={changeLine}
+              onAdd={() => setLines((current) => [...current, blankDraft(nextNewLineKey(), name)])}
+            />
+          )}
+
+          {formError && (
+            <p role="alert" className="text-destructive text-sm">
+              {formError}
+            </p>
+          )}
 
           <DialogFooter>
             <Button

@@ -8,9 +8,6 @@ import { projectCalcParams, threadNeed } from "@/components/features/supply-tabl
  *
  * A line marked as typed keeps its figure. So does one the calculator cannot read: a fabric says
  * nothing about a length nobody knows, so a change here never turns a figure into Unknown.
- *
- * Lines reaching the same figure share one write, which keeps a project with a hundred colours
- * well inside the transaction's time limit.
  */
 export async function reworkCalculatedNeeds(
   tx: Prisma.TransactionClient,
@@ -43,14 +40,74 @@ export async function reworkCalculatedNeeds(
   if (!project) return;
 
   const calcParams = projectCalcParams({ ...project, fabricCount: project.fabric?.count });
-  const lineIdsByNeed = new Map<number, string[]>();
+  const rowIdsByNeed = new Map<number | null, string[]>();
   for (const line of project.projectThreads) {
     const need = threadNeed(line.stitchCount, calcParams, line.thread.line);
     if (need === null || need === line.quantityRequired) continue;
-    lineIdsByNeed.set(need, [...(lineIdsByNeed.get(need) ?? []), line.id]);
+    rowIdsByNeed.set(need, [...(rowIdsByNeed.get(need) ?? []), line.id]);
   }
+  await writeNeeds(tx, rowIdsByNeed);
+}
 
-  for (const [need, ids] of lineIdsByNeed) {
+/**
+ * Works every calculated need on the given thread lines out again, across every project, after a
+ * line's length, strand structure or cut was saved. Each row is worked out
+ * at its own project's fabric and settings. A line the calculator can no longer read turns its
+ * figures back to Unknown: unlike a fabric, the line is what the figure was worked out from.
+ * A need marked as typed keeps its figure.
+ */
+export async function reworkLineNeeds(
+  tx: Prisma.TransactionClient,
+  lineIds: string[],
+): Promise<void> {
+  if (lineIds.length === 0) return;
+  const rows = await tx.projectThread.findMany({
+    where: {
+      isNeedOverridden: false,
+      stitchCount: { gt: 0 },
+      thread: { lineId: { in: lineIds } },
+    },
+    select: {
+      id: true,
+      stitchCount: true,
+      quantityRequired: true,
+      project: {
+        select: {
+          strandCount: true,
+          overCount: true,
+          wastePercent: true,
+          fabric: { select: { count: true } },
+        },
+      },
+      thread: {
+        select: {
+          line: {
+            select: { skeinLengthMm: true, strandStructure: true, cutLengthInches: true },
+          },
+        },
+      },
+    },
+  });
+
+  const rowIdsByNeed = new Map<number | null, string[]>();
+  for (const row of rows) {
+    const calcParams = projectCalcParams({
+      ...row.project,
+      fabricCount: row.project.fabric?.count,
+    });
+    const need = threadNeed(row.stitchCount, calcParams, row.thread.line);
+    if (need === row.quantityRequired) continue;
+    rowIdsByNeed.set(need, [...(rowIdsByNeed.get(need) ?? []), row.id]);
+  }
+  await writeNeeds(tx, rowIdsByNeed);
+}
+
+/** Rows reaching the same figure share one write, which keeps a large rework inside the time limit. */
+async function writeNeeds(
+  tx: Prisma.TransactionClient,
+  rowIdsByNeed: Map<number | null, string[]>,
+): Promise<void> {
+  for (const [need, ids] of rowIdsByNeed) {
     await tx.projectThread.updateMany({
       where: { id: { in: ids } },
       data: { quantityRequired: need },

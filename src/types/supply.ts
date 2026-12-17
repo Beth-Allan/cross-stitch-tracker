@@ -36,8 +36,16 @@ export type ThreadWithBrand = Thread & { brand: SupplyBrand; line: ThreadLine };
 export type BeadWithBrand = Bead & { brand: SupplyBrand };
 export type SpecialtyItemWithBrand = SpecialtyItem & { brand: SupplyBrand };
 
+/** A thread line as the brand form shows and edits it. */
+export type BrandFormLine = Pick<
+  ThreadLine,
+  "id" | "name" | "skeinLengthMm" | "strandStructure" | "cutLengthInches"
+>;
+
 export type SupplyBrandWithCounts = SupplyBrand & {
   _count: { threads: number; beads: number; specialtyItems: number };
+  /** Oldest first; empty for a bead or specialty brand. */
+  threadLines: BrandFormLine[];
 };
 
 export type ProjectThreadWithThread = ProjectThread & { thread: ThreadWithBrand };

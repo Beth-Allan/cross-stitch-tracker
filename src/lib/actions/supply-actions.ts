@@ -19,6 +19,7 @@ import {
   createAndAddThreadSchema,
   createAndAddBeadSchema,
   createAndAddSpecialtySchema,
+  duplicateLineNameMessage,
 } from "@/lib/validations/supply";
 import type {
   BeadInput,
@@ -31,6 +32,7 @@ import type {
   SpecialtyItemInput,
   SupplyBrandInput,
   ThreadInput,
+  ThreadLineValidated,
   UpdateQuantityInput,
 } from "@/lib/validations/supply";
 import {
@@ -40,6 +42,7 @@ import {
   isDuplicateKeyError,
 } from "@/lib/utils/action-errors";
 import type { SkeinLine } from "@/types/supply";
+import { reworkLineNeeds } from "./thread-need-rework";
 
 /**
  * Resolve a brandId for inline supply creation. When the client sends
@@ -93,7 +96,7 @@ async function resolveThreadLine(
   });
   if (lines.length > 1) {
     return {
-      refusal: `${lines[0].brand.name} has several thread lines, and picking one arrives with the brand form — this thread can't be added yet.`,
+      refusal: `${lines[0].brand.name} has several thread lines, and choosing one when you add a thread isn't ready yet, so this thread can't be added.`,
     };
   }
   if (lines.length === 1) {
@@ -531,20 +534,92 @@ export async function getSpecialtyItems(search?: string) {
   });
 }
 
+/**
+ * Why the brand form's lines cannot be saved, or the writes they make. Every line the brand has
+ * is checked against every line sent, so a name the form left out still counts.
+ */
+type LinePlan =
+  | { refusal: string }
+  | {
+      updates: { id: string; data: Omit<ThreadLineValidated, "id"> }[];
+      creates: Omit<ThreadLineValidated, "id">[];
+      reworkLineIds: string[];
+    };
+
+function planLineWrites(
+  saved: (SkeinLine & { id: string; name: string })[],
+  sent: ThreadLineValidated[],
+): LinePlan {
+  const savedById = new Map(saved.map((line) => [line.id, line]));
+  if (sent.some((line) => line.id !== undefined && !savedById.has(line.id))) {
+    return {
+      refusal:
+        "One of these lines isn't this brand's any more. Close the form, reopen it and try again.",
+    };
+  }
+  const sentById = new Map(sent.flatMap((line) => (line.id ? [[line.id, line] as const] : [])));
+  const names = [
+    ...saved.map((line) => sentById.get(line.id)?.name ?? line.name),
+    ...sent.filter((line) => line.id === undefined).map((line) => line.name),
+  ];
+  const duplicate = duplicateLineNameMessage(names);
+  if (duplicate) return { refusal: duplicate };
+
+  const updates: { id: string; data: Omit<ThreadLineValidated, "id"> }[] = [];
+  const creates: Omit<ThreadLineValidated, "id">[] = [];
+  const reworkLineIds: string[] = [];
+  for (const { id, ...data } of sent) {
+    const current = id === undefined ? undefined : savedById.get(id);
+    // Every sent id is one of the brand's, checked above, so a line with no saved match is new
+    if (!current) {
+      creates.push(data);
+      continue;
+    }
+    const skeinChanged = !sameSkeinLine(current, data);
+    if (skeinChanged) reworkLineIds.push(current.id);
+    if (skeinChanged || current.name !== data.name) updates.push({ id: current.id, data });
+  }
+  return { updates, creates, reworkLineIds };
+}
+
+/**
+ * The brand form's first refused box, naming the line it belongs to: one alert sits under every
+ * line, and Kreinik alone has several.
+ */
+function brandFormMessage(error: z.ZodError, formData: SupplyBrandInput): string {
+  const [issue] = error.issues;
+  const [field, index] = issue.path;
+  if (field !== "lines" || typeof index !== "number" || issue.path.length < 3) {
+    return issue.message;
+  }
+  const name = formData.lines?.[index]?.name.trim();
+  return `On the ${name ? `"${name}" line` : "line with no name"}: ${issue.message}`;
+}
+
+/**
+ * Two of a brand's lines trading names fail on the database's unique name, since each rename is
+ * written while the other still holds its old name. Rare enough to refuse with a way through.
+ */
+const LINE_NAME_TRADE =
+  "Two lines can't trade names in one save. Give one a new name first, save, then finish.";
+
+/** A save that reworks DMC's floss line reads every calculated DMC need in every project. */
+const LINE_REWORK_TIMEOUT_MS = 30_000;
+
 export async function createSupplyBrand(formData: SupplyBrandInput) {
   await requireAuth();
 
   try {
-    const validated = supplyBrandSchema.parse(formData);
+    const { lines, ...validated } = supplyBrandSchema.parse(formData);
+    // A thread brand always has a line to file threads on: the form's, or one blank and unknown
+    const threadLines =
+      lines && lines.length > 0
+        ? lines.map(({ id: _id, ...line }) => line)
+        : { skeinLengthMm: null, strandStructure: null, cutLengthInches: null };
     const brand = await prisma.supplyBrand.create({
       data:
         validated.supplyType === "THREAD"
-          ? {
-              ...validated,
-              threadLines: {
-                create: { skeinLengthMm: null, strandStructure: null, cutLengthInches: null },
-              },
-            }
+          ? { ...validated, threadLines: { create: threadLines } }
           : validated,
     });
     revalidatePath("/supplies");
@@ -553,7 +628,7 @@ export async function createSupplyBrand(formData: SupplyBrandInput) {
     return { success: true as const, brand };
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return { success: false as const, error: firstValidationMessage(error) };
+      return { success: false as const, error: brandFormMessage(error, formData) };
     }
     if (isDuplicateKeyError(error)) {
       return {
@@ -566,27 +641,61 @@ export async function createSupplyBrand(formData: SupplyBrandInput) {
   }
 }
 
+/**
+ * Saves a brand and, when the brand form sends them, its thread lines. A line whose length,
+ * strand structure or cut changed has every calculated need on it worked out again, in the same
+ * transaction; a rename alone moves no figure.
+ */
 export async function updateSupplyBrand(id: string, formData: SupplyBrandInput) {
   await requireAuth();
 
+  let writingLines = false;
   try {
-    const validated = supplyBrandSchema.parse(formData);
-    const brand = await prisma.supplyBrand.update({
-      where: { id },
-      data: validated,
-    });
+    const { lines, ...validated } = supplyBrandSchema.parse(formData);
+    const saved = await prisma.$transaction(
+      async (tx) => {
+        // Every check is made before the first write, so a refusal leaves the brand as it was
+        let plan: LinePlan | null = null;
+        if (lines) {
+          const savedLines = await tx.threadLine.findMany({
+            where: { brandId: id },
+            select: THREAD_LINE_FIELDS,
+          });
+          plan = planLineWrites(savedLines, lines);
+          if ("refusal" in plan) return plan;
+        }
+        const brand = await tx.supplyBrand.update({ where: { id }, data: validated });
+        if (!plan) return { brand, linesWritten: false };
+        writingLines = true;
+        for (const { id: lineId, data } of plan.updates) {
+          await tx.threadLine.update({ where: { id: lineId }, data });
+        }
+        for (const data of plan.creates) {
+          await tx.threadLine.create({ data: { brandId: id, ...data } });
+        }
+        await reworkLineNeeds(tx, plan.reworkLineIds);
+        return { brand, linesWritten: plan.updates.length + plan.creates.length > 0 };
+      },
+      { timeout: LINE_REWORK_TIMEOUT_MS },
+    );
+    if ("refusal" in saved) return { success: false as const, error: saved.refusal };
     revalidatePath("/supplies");
     revalidatePath("/supplies/brands");
+    if (saved.linesWritten) {
+      // A line's name shows in thread labels, and its length in every need worked out from it
+      revalidatePath("/charts");
+      revalidatePath("/shopping");
+    }
     revalidateTag("stats", { expire: 0 });
-    return { success: true as const, brand };
+    return { success: true as const, brand: saved.brand };
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return { success: false as const, error: firstValidationMessage(error) };
+      return { success: false as const, error: brandFormMessage(error, formData) };
     }
     if (isDuplicateKeyError(error)) {
       return {
         success: false as const,
-        error: "A brand with that name already exists",
+        error: writingLines ? LINE_NAME_TRADE : "A brand with that name already exists",
       };
     }
     console.error("updateSupplyBrand error:", error);
@@ -627,6 +736,7 @@ export async function getSupplyBrands() {
   return prisma.supplyBrand.findMany({
     include: {
       _count: { select: { threads: true, beads: true, specialtyItems: true } },
+      threadLines: { select: THREAD_LINE_FIELDS, orderBy: [{ createdAt: "asc" }, { name: "asc" }] },
     },
     orderBy: { name: "asc" },
   });

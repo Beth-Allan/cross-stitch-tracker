@@ -5,7 +5,7 @@ import {
   createMockThreadLine,
 } from "@/__tests__/mocks";
 import type { Prisma } from "@/generated/prisma/client";
-import { reworkCalculatedNeeds } from "./thread-need-rework";
+import { reworkCalculatedNeeds, reworkLineNeeds } from "./thread-need-rework";
 
 const mockPrisma = createMockPrisma();
 const tx = mockPrisma as unknown as Prisma.TransactionClient;
@@ -133,5 +133,96 @@ describe("reworkCalculatedNeeds", () => {
     await reworkCalculatedNeeds(tx, "gone");
 
     expect(mockPrisma.projectThread.updateMany).not.toHaveBeenCalled();
+  });
+});
+
+describe("reworkLineNeeds", () => {
+  /** Kreinik ribbon as Beth might set it up: 10 m, used whole, 15-inch cuts = 26 × 12 = 312 usable inches. */
+  const RIBBON = createMockThreadLine({
+    id: "line-ribbon",
+    name: "Ribbon",
+    skeinLengthMm: 10000,
+    strandStructure: "USED_WHOLE",
+    cutLengthInches: 15,
+  });
+  const DEFAULT_PROJECT = { strandCount: 2, overCount: 1, wastePercent: 20, fabric: null };
+  const row = (overrides: Record<string, unknown> = {}) => ({
+    id: "pt-1",
+    stitchCount: 5000,
+    quantityRequired: null as number | null,
+    project: DEFAULT_PROJECT,
+    thread: { line: RIBBON },
+    ...overrides,
+  });
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("reads only the changed lines' rows with a stitch count that are not marked as typed", async () => {
+    mockPrisma.projectThread.findMany.mockResolvedValueOnce([]);
+
+    await reworkLineNeeds(tx, ["line-ribbon", "line-4"]);
+
+    const query = mockPrisma.projectThread.findMany.mock.calls[0][0];
+    expect(query.where).toEqual({
+      isNeedOverridden: false,
+      stitchCount: { gt: 0 },
+      thread: { lineId: { in: ["line-ribbon", "line-4"] } },
+    });
+  });
+
+  it("works each row out at its own project's fabric and settings", async () => {
+    // 5,000 × 6 (used whole) × 1.2 / (14 × 312) = 8.24… → 9; at 18-count, / (18 × 312) = 6.41… → 7
+    mockPrisma.projectThread.findMany.mockResolvedValueOnce([
+      row(),
+      row({ id: "pt-2", project: { ...DEFAULT_PROJECT, fabric: { count: 18 } } }),
+    ]);
+
+    await reworkLineNeeds(tx, ["line-ribbon"]);
+
+    expect(mockPrisma.projectThread.updateMany).toHaveBeenCalledWith({
+      where: { id: { in: ["pt-1"] } },
+      data: { quantityRequired: 9 },
+    });
+    expect(mockPrisma.projectThread.updateMany).toHaveBeenCalledWith({
+      where: { id: { in: ["pt-2"] } },
+      data: { quantityRequired: 7 },
+    });
+  });
+
+  it("turns a figure back to Unknown when the line no longer has a length", async () => {
+    mockPrisma.projectThread.findMany.mockResolvedValueOnce([
+      row({ quantityRequired: 9, thread: { line: { ...RIBBON, skeinLengthMm: null } } }),
+    ]);
+
+    await reworkLineNeeds(tx, ["line-ribbon"]);
+
+    expect(mockPrisma.projectThread.updateMany).toHaveBeenCalledWith({
+      where: { id: { in: ["pt-1"] } },
+      data: { quantityRequired: null },
+    });
+  });
+
+  it("lets rows reaching the same figure share one write, and skips one already on it", async () => {
+    mockPrisma.projectThread.findMany.mockResolvedValueOnce([
+      row(),
+      row({ id: "pt-2" }),
+      row({ id: "pt-3", quantityRequired: 9 }),
+    ]);
+
+    await reworkLineNeeds(tx, ["line-ribbon"]);
+
+    expect(mockPrisma.projectThread.updateMany).toHaveBeenCalledTimes(1);
+    expect(mockPrisma.projectThread.updateMany).toHaveBeenCalledWith({
+      where: { id: { in: ["pt-1", "pt-2"] } },
+      data: { quantityRequired: 9 },
+    });
+  });
+
+  it("reads nothing when no line changed", async () => {
+    await reworkLineNeeds(tx, []);
+
+    expect(mockPrisma.projectThread.findMany).not.toHaveBeenCalled();
   });
 });

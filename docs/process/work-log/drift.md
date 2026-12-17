@@ -41,6 +41,28 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-16 · D-112 · The brand form's three opening questions: a quick-add picker, needs reworked when a line changes, a cut box — ruled at `/work-item F-16b`
+
+**What needed a ruling.** F-16b's brief opened with three questions: ① whether quick-add on a
+project's Supplies tab gets a brand-and-line picker, since a quick-added thread lands in "Custom
+(Thread)" and reads unknown (F-16a); ② whether saving a line's length, strands or cut reworks the
+needs already worked out on that line (trap ④, the `/work-item F-16` session's reading of D-40 ③,
+not yet her word); ③ whether the form shows the line's cut (`cutLengthInches`, F-19), without which
+a line with a length and strands still reads unknown.
+
+**Surfaced to Beth** in three questions. ① "Add the picker (Recommended)", starting on "Custom
+(Thread)" so nothing changes unless she picks · "Leave quick-add as it is". ② "Rework them
+(Recommended)": every worked-out need on that line recalculated at once, clearing a length turning
+them back to Unknown, as a fabric change behaves; typed needs untouched · "Leave saved needs alone".
+③ "Show a cut box (Recommended)", blank until she fills it · "Don't show it".
+
+**Her rulings:** ① **"Add the picker"**. ② **"Rework them"**. ③ **"Show a cut box"**.
+
+**What it changed.** The session split the item (protocol §2 step 3): **F-16b** builds the lines on
+the brand form with ② and ③; **F-16c**, queued after it, builds choosing a line when a thread is
+added, with ①'s picker, and carries the brief's D-89 ledger row. ② is built from `threadNeed`,
+never a second copy of the sum, and never moves a need marked as typed (F-16a's rule).
+
 ### 2026-12-15 · D-111 · A bead's mark takes a note, as a thread's does; `preview` is not reset for C-2b's migration — ruled at `/work-item C-2b`
 
 **What needed a ruling.** ① C-2b's brief opened with a question: does a bead take a free-text note
