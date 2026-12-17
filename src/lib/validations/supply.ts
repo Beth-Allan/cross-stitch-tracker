@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { DEFAULT_SUPPLY_HEX } from "@/lib/constants";
 import {
+  optionalChoiceKeptWhenLeftOut,
   optionalTextKeptWhenLeftOut,
   optionalUrl,
   wholeNumber,
@@ -189,6 +190,11 @@ export type SupplyBrandInput = z.input<typeof supplyBrandSchema>;
 
 export const threadSchema = z.object({
   brandId: z.string().min(1, "Brand is required"),
+  /**
+   * The brand's line the thread is filed on, needed only when the brand has several. Left out or
+   * blank, a new thread takes the brand's only line and an edit keeps the thread's own.
+   */
+  lineId: optionalChoiceKeptWhenLeftOut(),
   colorCode: z.string().trim().min(1, "Color code is required").max(50, ZOD3_WORDING.tooLong(50)),
   colorName: z.string().trim().min(1, "Color name is required").max(200, ZOD3_WORDING.tooLong(200)),
   hexColor: publishedColor,
@@ -298,6 +304,8 @@ export const createAndAddThreadSchema = z.object({
     .optional()
     .default(DEFAULT_SUPPLY_HEX),
   brandId: z.string().min(1, "Brand is required"),
+  /** As on `threadSchema`: needed only when the brand has several lines. */
+  lineId: optionalChoiceKeptWhenLeftOut(),
   colorFamily: requiredColorFamily,
 });
 

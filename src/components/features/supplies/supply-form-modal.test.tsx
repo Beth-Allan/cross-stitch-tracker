@@ -2,8 +2,8 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@/__tests__/test-utils";
 import userEvent from "@testing-library/user-event";
 import { SupplyFormModal, type InitialData } from "./supply-form-modal";
-import { createMockSupplyBrand, createMockThread } from "@/__tests__/mocks";
-import type { SupplyBrand } from "@/generated/prisma/client";
+import { createMockSupplyBrandWithLines, createMockThread } from "@/__tests__/mocks";
+import type { SupplyBrandWithLines } from "@/types/supply";
 import { beadSchema, threadSchema } from "@/lib/validations/supply";
 
 const mockCreateThread = vi.fn();
@@ -31,14 +31,14 @@ vi.mock("sonner", () => ({
   toast: { success: vi.fn(), error: vi.fn() },
 }));
 
-const dmcBrand = createMockSupplyBrand({
+const dmcBrand = createMockSupplyBrandWithLines({
   id: "brand-dmc",
   name: "DMC",
   website: "https://www.dmc.com",
   supplyType: "THREAD",
 });
 
-const brands: SupplyBrand[] = [dmcBrand];
+const brands = [dmcBrand];
 
 describe("SupplyFormModal", () => {
   beforeEach(() => {
@@ -210,7 +210,7 @@ describe("SupplyFormModal", () => {
 
   it("refuses a specialty item with no colour before it reaches the server", async () => {
     const user = userEvent.setup();
-    const specialtyBrand = createMockSupplyBrand({
+    const specialtyBrand = createMockSupplyBrandWithLines({
       id: "brand-kreinik",
       name: "Kreinik",
       supplyType: "SPECIALTY",
@@ -274,7 +274,7 @@ describe("SupplyFormModal", () => {
   });
 
   describe("the line in the summary", () => {
-    const kreinik = createMockSupplyBrand({
+    const kreinik = createMockSupplyBrandWithLines({
       id: "brand-kt",
       name: "Kreinik",
       supplyType: "THREAD",
@@ -316,12 +316,12 @@ describe("SupplyFormModal", () => {
   describe("a bead's line in the summary", () => {
     it("names the bead's own line, and keeps it when the bead moves brand", async () => {
       const user = userEvent.setup();
-      const millHill = createMockSupplyBrand({
+      const millHill = createMockSupplyBrandWithLines({
         id: "brand-mh",
         name: "Mill Hill",
         supplyType: "BEAD",
       });
-      const other = createMockSupplyBrand({
+      const other = createMockSupplyBrandWithLines({
         id: "brand-o",
         name: "Other Beads",
         supplyType: "BEAD",
@@ -367,7 +367,7 @@ describe("SupplyFormModal", () => {
       discontinued: false,
       substituteNote: null as string | null,
     };
-    const millHill = createMockSupplyBrand({
+    const millHill = createMockSupplyBrandWithLines({
       id: "brand-mh",
       name: "Mill Hill",
       supplyType: "BEAD",
@@ -390,7 +390,7 @@ describe("SupplyFormModal", () => {
     function renderEdit(
       supplyType: "thread" | "bead",
       initialData: InitialData,
-      brandList: SupplyBrand[],
+      brandList: SupplyBrandWithLines[],
     ) {
       render(
         <SupplyFormModal
@@ -595,7 +595,7 @@ describe("SupplyFormModal", () => {
   });
 
   describe("a bead's discontinued mark", () => {
-    const millHill = createMockSupplyBrand({
+    const millHill = createMockSupplyBrandWithLines({
       id: "brand-mh",
       name: "Mill Hill",
       supplyType: "BEAD",
@@ -722,6 +722,208 @@ describe("SupplyFormModal", () => {
     });
   });
 
+  describe("choosing a line", () => {
+    const line = (id: string, name: string, skeinLengthMm: number) => ({
+      id,
+      name,
+      skeinLengthMm,
+      strandStructure: "USED_WHOLE" as const,
+      cutLengthInches: 15,
+    });
+    const dmcWithLines = {
+      ...dmcBrand,
+      threadLines: [
+        { ...line("line-dmc", "", 8000), strandStructure: "SIX_STRAND" as const },
+        line("line-le", "Light Effects", 8000),
+      ],
+    };
+    const kreinik = {
+      ...createMockSupplyBrandWithLines({ id: "brand-kt", name: "Kreinik", supplyType: "THREAD" }),
+      threadLines: [
+        line("line-bf", "Blending Filament", 50000),
+        line("line-4", "Very Fine #4 Braid", 11000),
+        line("line-8", "Fine #8 Braid", 10000),
+      ],
+    };
+    const pearl = {
+      ...createMockSupplyBrandWithLines({ id: "brand-pc", name: "Pearl Co", supplyType: "THREAD" }),
+      threadLines: [line("line-pc", "Pearl Cotton #5", 4572)],
+    };
+    const lineBrands = [dmcWithLines, kreinik, pearl];
+
+    function renderCreate() {
+      render(
+        <SupplyFormModal
+          open={true}
+          onOpenChange={vi.fn()}
+          mode="create"
+          supplyType="thread"
+          brands={lineBrands}
+        />,
+      );
+    }
+
+    /** The brand picker's trigger: the line picker names the brand too, as "DMC". */
+    const brandTrigger = (brandName: string) =>
+      screen.getAllByText(brandName).find((el) => el.closest('[role="combobox"]'))!;
+
+    async function pickBrand(user: ReturnType<typeof userEvent.setup>, from: string, to: string) {
+      await user.click(brandTrigger(from));
+      await user.click(await screen.findByRole("option", { name: to }));
+    }
+
+    async function fillColour(user: ReturnType<typeof userEvent.setup>) {
+      await user.type(screen.getByLabelText(/Color Code/i), "002");
+      await user.type(screen.getByLabelText(/Color Name/i), "Gold");
+    }
+
+    it("asks for the line when the brand has several, naming each as a label does", async () => {
+      const user = userEvent.setup();
+      renderCreate();
+
+      await pickBrand(user, "DMC", "Kreinik");
+
+      const picker = screen.getByLabelText("Line");
+      expect(Array.from(picker.querySelectorAll("option")).map((o) => o.textContent)).toEqual([
+        "Choose a line...",
+        "Kreinik · Blending Filament",
+        "Kreinik · Very Fine #4 Braid",
+        "Kreinik · Fine #8 Braid",
+      ]);
+      expect(picker).toHaveValue("");
+    });
+
+    it("names a brand's unnamed line by the brand alone", () => {
+      renderCreate();
+
+      const picker = screen.getByLabelText("Line");
+      expect(Array.from(picker.querySelectorAll("option")).map((o) => o.textContent)).toEqual([
+        "Choose a line...",
+        "DMC",
+        "DMC · Light Effects",
+      ]);
+    });
+
+    it("asks for no line when the brand has one, even a named one", async () => {
+      const user = userEvent.setup();
+      mockCreateThread.mockResolvedValue({ success: true, thread: createMockThread() });
+      renderCreate();
+
+      await pickBrand(user, "DMC", "Pearl Co");
+      expect(screen.queryByLabelText("Line")).not.toBeInTheDocument();
+      await fillColour(user);
+      await user.click(screen.getByRole("button", { name: /Add Thread/i }));
+
+      await waitFor(() => expect(mockCreateThread).toHaveBeenCalledTimes(1));
+      expect(mockCreateThread.mock.calls[0][0]).toMatchObject({ brandId: "brand-pc" });
+      expect(mockCreateThread.mock.calls[0][0].lineId).toBeUndefined();
+    });
+
+    it("holds a thread back until its line is chosen", async () => {
+      const user = userEvent.setup();
+      renderCreate();
+
+      await pickBrand(user, "DMC", "Kreinik");
+      await fillColour(user);
+      await user.click(screen.getByRole("button", { name: /Add Thread/i }));
+
+      expect(screen.getByText("Choose the line this thread belongs to")).toBeInTheDocument();
+      expect(mockCreateThread).not.toHaveBeenCalled();
+    });
+
+    it("sends the line chosen, and names it in the summary", async () => {
+      const user = userEvent.setup();
+      mockCreateThread.mockResolvedValue({ success: true, thread: createMockThread() });
+      renderCreate();
+
+      await pickBrand(user, "DMC", "Kreinik");
+      await user.selectOptions(screen.getByLabelText("Line"), "line-4");
+      expect(
+        screen.getByText(/^Kreinik · Very Fine #4 Braid/, { selector: "p" }),
+      ).toBeInTheDocument();
+      await fillColour(user);
+      await user.click(screen.getByRole("button", { name: /Add Thread/i }));
+
+      await waitFor(() => expect(mockCreateThread).toHaveBeenCalledTimes(1));
+      expect(mockCreateThread.mock.calls[0][0]).toMatchObject({
+        brandId: "brand-kt",
+        lineId: "line-4",
+      });
+    });
+
+    it("forgets a line chosen when the brand changes", async () => {
+      const user = userEvent.setup();
+      renderCreate();
+
+      await pickBrand(user, "DMC", "Kreinik");
+      await user.selectOptions(screen.getByLabelText("Line"), "line-4");
+      await pickBrand(user, "Kreinik", "DMC");
+
+      expect(screen.getByLabelText("Line")).toHaveValue("");
+    });
+
+    describe("editing a thread", () => {
+      const braid = {
+        id: "thread-k002",
+        brandId: "brand-kt",
+        lineId: "line-4",
+        colorCode: "002",
+        colorName: "Gold",
+        hexColor: "#C9A43A",
+        colorFamily: "YELLOW" as const,
+        lineName: "Very Fine #4 Braid",
+        discontinued: false,
+        substituteNote: null,
+      };
+
+      function renderEdit(initialData: InitialData) {
+        render(
+          <SupplyFormModal
+            open={true}
+            onOpenChange={vi.fn()}
+            mode="edit"
+            supplyType="thread"
+            brands={lineBrands}
+            initialData={initialData}
+          />,
+        );
+      }
+
+      it("opens on the thread's own line and sends a move to another", async () => {
+        const user = userEvent.setup();
+        mockUpdateThread.mockResolvedValue({ success: true });
+        renderEdit(braid);
+
+        expect(screen.getByLabelText("Line")).toHaveValue("line-4");
+        await user.selectOptions(screen.getByLabelText("Line"), "line-8");
+        await user.click(screen.getByRole("button", { name: /Save Changes/i }));
+
+        await waitFor(() => expect(mockUpdateThread).toHaveBeenCalledTimes(1));
+        expect(mockUpdateThread.mock.calls[0][1]).toMatchObject({
+          brandId: "brand-kt",
+          lineId: "line-8",
+        });
+      });
+
+      it("returns to the thread's own line when its brand is changed and changed back", async () => {
+        const user = userEvent.setup();
+        renderEdit(braid);
+
+        await pickBrand(user, "Kreinik", "DMC");
+        await pickBrand(user, "DMC", "Kreinik");
+
+        expect(screen.getByLabelText("Line")).toHaveValue("line-4");
+      });
+
+      it("locks the line of a colour from its maker's list", () => {
+        renderEdit({ ...braid, fromCatalogue: true });
+
+        expect(screen.getByLabelText("Line")).toBeDisabled();
+        expect(screen.getByText("Kreinik's list sets this colour's line")).toBeInTheDocument();
+      });
+    });
+  });
+
   describe("brand selection via SearchableSelect", () => {
     it("renders a searchable brand selector with brand options", () => {
       render(
@@ -780,7 +982,7 @@ describe("SupplyFormModal", () => {
 
     it("submitting brand dialog calls createSupplyBrand with correct supplyType", async () => {
       const user = userEvent.setup();
-      const newBrand = createMockSupplyBrand({
+      const newBrand = createMockSupplyBrandWithLines({
         id: "brand-new",
         name: "Anchor",
         supplyType: "THREAD",

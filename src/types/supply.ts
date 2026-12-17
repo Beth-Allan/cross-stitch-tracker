@@ -42,10 +42,14 @@ export type BrandFormLine = Pick<
   "id" | "name" | "skeinLengthMm" | "strandStructure" | "cutLengthInches"
 >;
 
-export type SupplyBrandWithCounts = SupplyBrand & {
-  _count: { threads: number; beads: number; specialtyItems: number };
+/** A brand with its thread lines, as the supply forms read them. */
+export type SupplyBrandWithLines = SupplyBrand & {
   /** Oldest first; empty for a bead or specialty brand. */
   threadLines: BrandFormLine[];
+};
+
+export type SupplyBrandWithCounts = SupplyBrandWithLines & {
+  _count: { threads: number; beads: number; specialtyItems: number };
 };
 
 export type ProjectThreadWithThread = ProjectThread & { thread: ThreadWithBrand };

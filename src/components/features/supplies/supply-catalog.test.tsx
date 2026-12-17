@@ -3,14 +3,13 @@ import { render, screen, waitFor, within } from "@/__tests__/test-utils";
 import userEvent from "@testing-library/user-event";
 import { SupplyCatalog } from "./supply-catalog";
 import {
-  createMockSupplyBrand,
+  createMockSupplyBrandWithLines,
   createMockThread,
   createMockThreadLine,
   createMockBead,
   createMockSpecialtyItem,
 } from "@/__tests__/mocks";
 import type { ThreadWithBrand, BeadWithBrand, SpecialtyItemWithBrand } from "@/types/supply";
-import type { SupplyBrand } from "@/generated/prisma/client";
 
 const mockCreateThread = vi.fn();
 const mockUpdateThread = vi.fn();
@@ -43,21 +42,21 @@ vi.mock("sonner", () => ({
   toast: { success: vi.fn(), error: vi.fn() },
 }));
 
-const dmcBrand = createMockSupplyBrand({
+const dmcBrand = createMockSupplyBrandWithLines({
   id: "brand-dmc",
   name: "DMC",
   website: "https://www.dmc.com",
   supplyType: "THREAD",
 });
 
-const millHillBrand = createMockSupplyBrand({
+const millHillBrand = createMockSupplyBrandWithLines({
   id: "brand-mh",
   name: "Mill Hill",
   website: null,
   supplyType: "BEAD",
 });
 
-const kreinikBrand = createMockSupplyBrand({
+const kreinikBrand = createMockSupplyBrandWithLines({
   id: "brand-kr",
   name: "Kreinik",
   website: null,
@@ -130,7 +129,7 @@ const mockSpecialty: SpecialtyItemWithBrand[] = [
   },
 ];
 
-const brands: SupplyBrand[] = [dmcBrand, millHillBrand, kreinikBrand];
+const brands = [dmcBrand, millHillBrand, kreinikBrand];
 
 describe("SupplyCatalog", () => {
   beforeEach(() => {
@@ -291,7 +290,7 @@ describe("SupplyCatalog", () => {
   });
 
   describe("the line in the label", () => {
-    const kreinikThreadBrand = createMockSupplyBrand({
+    const kreinikThreadBrand = createMockSupplyBrandWithLines({
       id: "brand-kt",
       name: "Kreinik",
       website: null,

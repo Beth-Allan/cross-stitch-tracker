@@ -25,6 +25,7 @@ import type { StorageLocationWithStats, StitchingAppWithStats } from "@/types/st
 import type { SeriesWithStats, SeriesChart } from "@/types/series";
 import type { GalleryCardData } from "@/components/features/gallery/gallery-types";
 import type { ProjectSupplies, SupplyRollup } from "@/types/supplies";
+import type { SupplyBrandWithLines } from "@/types/supply";
 import type { OptionalFocalPoint } from "@/types/focal-point";
 import { vi } from "vitest";
 
@@ -261,6 +262,13 @@ export function createMockSupplyBrand(overrides?: Partial<SupplyBrand>): SupplyB
     updatedAt: new Date(),
     ...overrides,
   };
+}
+
+/** A brand as the supply forms read it, with its thread lines: none unless given. */
+export function createMockSupplyBrandWithLines(
+  overrides?: Partial<SupplyBrandWithLines>,
+): SupplyBrandWithLines {
+  return { ...createMockSupplyBrand(overrides), threadLines: overrides?.threadLines ?? [] };
 }
 
 /** DMC's unnamed line by default: 8 m of six-strand floss cut at 24 inches (THR-008, THR-016), its name blank. */
@@ -734,6 +742,7 @@ export function createMockPrisma() {
     },
     threadLine: {
       create: vi.fn(),
+      findFirst: vi.fn(),
       findMany: vi.fn(),
       update: vi.fn(),
       upsert: vi.fn(),

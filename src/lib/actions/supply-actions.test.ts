@@ -59,7 +59,17 @@ const KREINIK_LINES = [
   },
 ].map((line) => ({ ...line, brand: { name: "Kreinik" } }));
 const SEVERAL_LINES_REFUSAL =
-  "Kreinik has several thread lines, and choosing one when you add a thread isn't ready yet, so this thread can't be added.";
+  "Kreinik has several thread lines. Choose the line this thread belongs to.";
+const OTHER_BRANDS_LINE_REFUSAL =
+  "The line chosen isn't one of this brand's lines. Choose one of its own.";
+/** Kreinik's Very Fine #4 Braid as the chosen-line lookup selects it. */
+const KREINIK_BRAID_4 = {
+  id: "line-4",
+  name: "Very Fine #4 Braid",
+  skeinLengthMm: 11000,
+  strandStructure: "USED_WHOLE" as const,
+  cutLengthInches: 15,
+};
 
 describe("supply-actions", () => {
   beforeEach(() => {
@@ -2642,6 +2652,55 @@ describe("supply-actions", () => {
         expect(mockPrisma.threadLine.upsert).not.toHaveBeenCalled();
         expect(vi.mocked(revalidateTag)).not.toHaveBeenCalled();
       });
+
+      it("files the thread on the line chosen, in a brand with several", async () => {
+        mockPrisma.threadLine.findFirst.mockResolvedValueOnce(KREINIK_BRAID_4);
+        mockPrisma.thread.create.mockResolvedValueOnce(createMockThread({ lineId: "line-4" }));
+        const { createThread } = await import("./supply-actions");
+
+        const result = await createThread({
+          ...threadInput,
+          brandId: "brand-kreinik",
+          lineId: "line-4",
+        });
+
+        assertSuccess(result);
+        expect(mockPrisma.threadLine.findFirst).toHaveBeenCalledWith(
+          expect.objectContaining({ where: { id: "line-4", brandId: "brand-kreinik" } }),
+        );
+        expect(mockPrisma.thread.create).toHaveBeenCalledWith({
+          data: expect.objectContaining({ brandId: "brand-kreinik", lineId: "line-4" }),
+        });
+        expect(result.thread.line).toEqual(KREINIK_BRAID_4);
+      });
+
+      it("refuses a line that is not one of the brand's own, and creates nothing", async () => {
+        mockPrisma.threadLine.findFirst.mockResolvedValueOnce(null);
+        const { createThread } = await import("./supply-actions");
+        const { revalidateTag } = await import("next/cache");
+
+        const result = await createThread({
+          ...threadInput,
+          brandId: "brand-kreinik",
+          lineId: "line-of-dmc",
+        });
+
+        expect(result).toEqual({ success: false, error: OTHER_BRANDS_LINE_REFUSAL });
+        expect(mockPrisma.thread.create).not.toHaveBeenCalled();
+        expect(mockPrisma.threadLine.upsert).not.toHaveBeenCalled();
+        expect(vi.mocked(revalidateTag)).not.toHaveBeenCalled();
+      });
+
+      it("treats a blank line as none chosen, so a brand with several still refuses", async () => {
+        mockPrisma.threadLine.findMany.mockResolvedValueOnce(KREINIK_LINES);
+        const { createThread } = await import("./supply-actions");
+
+        const result = await createThread({ ...threadInput, brandId: "brand-kreinik", lineId: "" });
+
+        expect(result).toEqual({ success: false, error: SEVERAL_LINES_REFUSAL });
+        expect(mockPrisma.threadLine.findFirst).not.toHaveBeenCalled();
+        expect(mockPrisma.thread.create).not.toHaveBeenCalled();
+      });
     });
 
     describe("createAndAddThread", () => {
@@ -2708,6 +2767,57 @@ describe("supply-actions", () => {
         expect(mockPrisma.projectThread.create).not.toHaveBeenCalled();
         expect(vi.mocked(revalidateTag)).not.toHaveBeenCalled();
       });
+
+      it("files a quick-added thread on the brand and line chosen, and links it to the project", async () => {
+        mockPrisma.project.findUnique.mockResolvedValueOnce({ userId: "user-1" });
+        mockPrisma.threadLine.findFirst.mockResolvedValueOnce(KREINIK_BRAID_4);
+        mockPrisma.thread.create.mockResolvedValueOnce(
+          createMockThread({ id: "t-new", brandId: "brand-kreinik", lineId: "line-4" }),
+        );
+        mockPrisma.projectThread.create.mockResolvedValueOnce(createMockProjectThread());
+        const { createAndAddThread } = await import("./supply-actions");
+
+        const result = await createAndAddThread({
+          projectId: "p1",
+          name: "Gold",
+          brandId: "brand-kreinik",
+          lineId: "line-4",
+          colorFamily: "YELLOW",
+        });
+
+        assertSuccess(result);
+        expect(mockPrisma.supplyBrand.upsert).not.toHaveBeenCalled();
+        expect(mockPrisma.threadLine.findFirst).toHaveBeenCalledWith(
+          expect.objectContaining({ where: { id: "line-4", brandId: "brand-kreinik" } }),
+        );
+        expect(mockPrisma.thread.create).toHaveBeenCalledWith(
+          expect.objectContaining({
+            data: expect.objectContaining({ brandId: "brand-kreinik", lineId: "line-4" }),
+          }),
+        );
+        expect(mockPrisma.projectThread.create).toHaveBeenCalledWith({
+          data: expect.objectContaining({ projectId: "p1", threadId: "t-new" }),
+        });
+        expect(result.record.thread.line).toEqual(KREINIK_BRAID_4);
+      });
+
+      it("refuses a quick-added thread on another brand's line and links nothing", async () => {
+        mockPrisma.project.findUnique.mockResolvedValueOnce({ userId: "user-1" });
+        mockPrisma.threadLine.findFirst.mockResolvedValueOnce(null);
+        const { createAndAddThread } = await import("./supply-actions");
+
+        const result = await createAndAddThread({
+          projectId: "p1",
+          name: "Gold",
+          brandId: "brand-kreinik",
+          lineId: "line-of-dmc",
+          colorFamily: "YELLOW",
+        });
+
+        expect(result).toEqual({ success: false, error: OTHER_BRANDS_LINE_REFUSAL });
+        expect(mockPrisma.thread.create).not.toHaveBeenCalled();
+        expect(mockPrisma.projectThread.create).not.toHaveBeenCalled();
+      });
     });
 
     describe("updateThread", () => {
@@ -2760,6 +2870,116 @@ describe("supply-actions", () => {
         expect(result).toEqual({ success: false, error: SEVERAL_LINES_REFUSAL });
         expect(mockPrisma.thread.update).not.toHaveBeenCalled();
         expect(vi.mocked(revalidateTag)).not.toHaveBeenCalled();
+      });
+
+      it("moves a thread to the line chosen when its new brand has several", async () => {
+        mockPrisma.thread.findUnique.mockResolvedValueOnce({
+          brandId: "brand-1",
+          line: { id: "line-1", ...DMC_LINE },
+        });
+        mockPrisma.threadLine.findFirst.mockResolvedValueOnce(KREINIK_BRAID_4);
+        mockPrisma.thread.update.mockResolvedValueOnce(createMockThread({ id: "t1" }));
+        const { updateThread } = await import("./supply-actions");
+
+        const result = await updateThread("t1", {
+          ...threadInput,
+          brandId: "brand-kreinik",
+          lineId: "line-4",
+        });
+
+        assertSuccess(result);
+        expect(mockPrisma.thread.update).toHaveBeenCalledWith({
+          where: { id: "t1" },
+          data: expect.objectContaining({ brandId: "brand-kreinik", lineId: "line-4" }),
+        });
+      });
+
+      it("moves a thread between two lines of its own brand", async () => {
+        mockPrisma.thread.findUnique.mockResolvedValueOnce({
+          brandId: "brand-kreinik",
+          line: KREINIK_LINES[0],
+        });
+        mockPrisma.threadLine.findFirst.mockResolvedValueOnce(KREINIK_BRAID_4);
+        mockPrisma.thread.update.mockResolvedValueOnce(createMockThread({ id: "t1" }));
+        const { updateThread } = await import("./supply-actions");
+
+        const result = await updateThread("t1", {
+          ...threadInput,
+          brandId: "brand-kreinik",
+          lineId: "line-4",
+        });
+
+        assertSuccess(result);
+        expect(mockPrisma.threadLine.findFirst).toHaveBeenCalledWith(
+          expect.objectContaining({ where: { id: "line-4", brandId: "brand-kreinik" } }),
+        );
+        expect(mockPrisma.thread.update).toHaveBeenCalledWith({
+          where: { id: "t1" },
+          data: expect.objectContaining({ lineId: "line-4" }),
+        });
+      });
+
+      it("keeps the thread's line, looking nothing up, when the line sent is the one it is on", async () => {
+        mockPrisma.thread.findUnique.mockResolvedValueOnce({
+          brandId: "brand-kreinik",
+          line: KREINIK_LINES[1],
+        });
+        mockPrisma.thread.update.mockResolvedValueOnce(createMockThread({ id: "t1" }));
+        const { updateThread } = await import("./supply-actions");
+
+        const result = await updateThread("t1", {
+          ...threadInput,
+          brandId: "brand-kreinik",
+          lineId: "line-4",
+        });
+
+        assertSuccess(result);
+        expect(mockPrisma.threadLine.findFirst).not.toHaveBeenCalled();
+        expect(mockPrisma.thread.update).toHaveBeenCalledWith({
+          where: { id: "t1" },
+          data: expect.not.objectContaining({ lineId: expect.anything() }),
+        });
+        expect(mockPrisma.projectThread.updateMany).not.toHaveBeenCalled();
+      });
+
+      it("refuses a move to another brand's line and leaves the thread as it was", async () => {
+        mockPrisma.thread.findUnique.mockResolvedValueOnce({
+          brandId: "brand-kreinik",
+          line: KREINIK_LINES[0],
+        });
+        mockPrisma.threadLine.findFirst.mockResolvedValueOnce(null);
+        const { updateThread } = await import("./supply-actions");
+
+        const result = await updateThread("t1", {
+          ...threadInput,
+          brandId: "brand-kreinik",
+          lineId: "line-of-dmc",
+        });
+
+        expect(result).toEqual({ success: false, error: OTHER_BRANDS_LINE_REFUSAL });
+        expect(mockPrisma.thread.update).not.toHaveBeenCalled();
+      });
+
+      it("refuses a move to another line for a colour from its maker's list", async () => {
+        mockPrisma.thread.findUnique.mockResolvedValueOnce({
+          brandId: "brand-kreinik",
+          colorCode: "002",
+          fromCatalogue: true,
+          line: KREINIK_LINES[0],
+        });
+        const { updateThread } = await import("./supply-actions");
+
+        const result = await updateThread("t1", {
+          ...threadInput,
+          brandId: "brand-kreinik",
+          lineId: "line-4",
+        });
+
+        expect(result).toEqual({
+          success: false,
+          error: "This colour's line comes from its maker's list, so it can't be changed here",
+        });
+        expect(mockPrisma.thread.update).not.toHaveBeenCalled();
       });
 
       describe("the needs saved against the thread", () => {
@@ -2844,6 +3064,68 @@ describe("supply-actions", () => {
           expect(vi.mocked(revalidatePath)).toHaveBeenCalledWith("/supplies");
           expect(vi.mocked(revalidatePath)).not.toHaveBeenCalledWith("/charts");
           expect(vi.mocked(revalidatePath)).not.toHaveBeenCalledWith("/shopping");
+        });
+
+        it("makes only its calculated needs unknown when it moves to another line of its own brand", async () => {
+          mockPrisma.thread.findUnique.mockResolvedValueOnce({
+            brandId: "brand-kreinik",
+            line: KREINIK_LINES[0],
+          });
+          mockPrisma.threadLine.findFirst.mockResolvedValueOnce(KREINIK_BRAID_4);
+          mockPrisma.thread.update.mockResolvedValueOnce(createMockThread({ id: "t1" }));
+          const { updateThread } = await import("./supply-actions");
+          const { revalidatePath } = await import("next/cache");
+
+          const result = await updateThread("t1", {
+            ...threadInput,
+            brandId: "brand-kreinik",
+            lineId: "line-4",
+          });
+
+          assertSuccess(result);
+          expect(mockPrisma.projectThread.updateMany).toHaveBeenCalledWith({
+            where: { threadId: "t1", stitchCount: { gt: 0 }, isNeedOverridden: false },
+            data: { quantityRequired: null },
+          });
+          expect(vi.mocked(revalidatePath)).toHaveBeenCalledWith("/charts");
+        });
+
+        it("refreshes the project pages when it moves to another line of its brand with the same figures", async () => {
+          const twin = { ...KREINIK_BRAID_4, id: "line-4b", name: "Very Fine #4 Braid (spool)" };
+          mockPrisma.thread.findUnique.mockResolvedValueOnce({
+            brandId: "brand-kreinik",
+            line: KREINIK_LINES[1],
+          });
+          mockPrisma.threadLine.findFirst.mockResolvedValueOnce(twin);
+          mockPrisma.thread.update.mockResolvedValueOnce(createMockThread({ id: "t1" }));
+          const { updateThread } = await import("./supply-actions");
+          const { revalidatePath } = await import("next/cache");
+
+          const result = await updateThread("t1", {
+            ...threadInput,
+            brandId: "brand-kreinik",
+            lineId: "line-4b",
+          });
+
+          assertSuccess(result);
+          expect(mockPrisma.projectThread.updateMany).not.toHaveBeenCalled();
+          expect(vi.mocked(revalidatePath)).toHaveBeenCalledWith("/charts");
+          expect(vi.mocked(revalidatePath)).toHaveBeenCalledWith("/shopping");
+        });
+
+        it("leaves its needs alone when its line is left out and its brand is unchanged", async () => {
+          mockPrisma.thread.findUnique.mockResolvedValueOnce({
+            brandId: "brand-kreinik",
+            line: KREINIK_LINES[0],
+          });
+          mockPrisma.thread.update.mockResolvedValueOnce(createMockThread({ id: "t1" }));
+          const { updateThread } = await import("./supply-actions");
+
+          const result = await updateThread("t1", { ...threadInput, brandId: "brand-kreinik" });
+
+          assertSuccess(result);
+          expect(mockPrisma.threadLine.findFirst).not.toHaveBeenCalled();
+          expect(mockPrisma.projectThread.updateMany).not.toHaveBeenCalled();
         });
 
         it("leaves its needs alone when its brand is unchanged", async () => {
@@ -3056,6 +3338,9 @@ describe("supply-actions", () => {
       it("updateProjectSupplyQuantity accepts an unknown need for a thread", async () => {
         mockPrisma.projectThread.findUnique.mockResolvedValueOnce({
           project: { userId: "user-1" },
+          thread: {
+            line: { skeinLengthMm: null, strandStructure: null, cutLengthInches: null },
+          },
         });
         mockPrisma.projectThread.update.mockResolvedValueOnce(createMockProjectThread());
         const { updateProjectSupplyQuantity } = await import("./supply-actions");
@@ -3069,6 +3354,82 @@ describe("supply-actions", () => {
         expect(mockPrisma.projectThread.update).toHaveBeenCalledWith({
           where: { id: "pt1" },
           data: { stitchCount: 5000, quantityRequired: null },
+        });
+      });
+
+      it.each([
+        ["no length", { skeinLengthMm: null, strandStructure: "SIX_STRAND", cutLengthInches: 24 }],
+        [
+          "no strand structure",
+          { skeinLengthMm: 8000, strandStructure: null, cutLengthInches: 24 },
+        ],
+        ["no cut", { skeinLengthMm: 8000, strandStructure: "SIX_STRAND", cutLengthInches: null }],
+      ])(
+        "updateProjectSupplyQuantity accepts an unknown need for a thread whose line has %s",
+        async (_label, line) => {
+          mockPrisma.projectThread.findUnique.mockResolvedValueOnce({
+            project: { userId: "user-1" },
+            thread: { line },
+          });
+          mockPrisma.projectThread.update.mockResolvedValueOnce(createMockProjectThread());
+          const { updateProjectSupplyQuantity } = await import("./supply-actions");
+
+          const result = await updateProjectSupplyQuantity("pt1", "thread", {
+            stitchCount: 5000,
+            quantityRequired: null,
+          });
+
+          assertSuccess(result);
+          expect(mockPrisma.projectThread.update).toHaveBeenCalled();
+        },
+      );
+
+      it("updateProjectSupplyQuantity refuses an unknown need for a thread whose line has a length, strands and a cut", async () => {
+        mockPrisma.projectThread.findUnique.mockResolvedValueOnce({
+          project: { userId: "user-1" },
+          thread: { line: DMC_LINE },
+        });
+        const { updateProjectSupplyQuantity } = await import("./supply-actions");
+        const { revalidateTag } = await import("next/cache");
+
+        const result = await updateProjectSupplyQuantity("pt1", "thread", {
+          stitchCount: 5000,
+          quantityRequired: null,
+        });
+
+        expect(result).toEqual({
+          success: false,
+          error:
+            "This thread's line now has a length, strands and a cut, so its need can be worked out. Reload the page, then enter the stitch count again.",
+        });
+        expect(mockPrisma.projectThread.update).not.toHaveBeenCalled();
+        expect(vi.mocked(revalidateTag)).not.toHaveBeenCalled();
+      });
+
+      it("updateProjectSupplyQuantity reads the thread's line in the same lookup as the ownership check", async () => {
+        mockPrisma.projectThread.findUnique.mockResolvedValueOnce({
+          project: { userId: "user-1" },
+          thread: { line: DMC_LINE },
+        });
+        mockPrisma.projectThread.update.mockResolvedValueOnce(createMockProjectThread());
+        const { updateProjectSupplyQuantity } = await import("./supply-actions");
+
+        const result = await updateProjectSupplyQuantity("pt1", "thread", { quantityRequired: 4 });
+
+        assertSuccess(result);
+        expect(mockPrisma.projectThread.findUnique).toHaveBeenCalledTimes(1);
+        expect(mockPrisma.projectThread.findUnique).toHaveBeenCalledWith({
+          where: { id: "pt1" },
+          select: {
+            project: { select: { userId: true } },
+            thread: {
+              select: {
+                line: {
+                  select: { skeinLengthMm: true, strandStructure: true, cutLengthInches: true },
+                },
+              },
+            },
+          },
         });
       });
 
