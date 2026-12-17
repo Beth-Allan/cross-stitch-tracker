@@ -28,10 +28,10 @@ import {
   createSupplyBrand,
 } from "@/lib/actions/supply-actions";
 import { ColorSwatch } from "./color-swatch";
-import type { SupplyBrand, ColorFamily } from "@/generated/prisma/client";
+import type { ColorFamily } from "@/generated/prisma/client";
 import { COLOR_FAMILIES, COLOR_FAMILY_LABELS, UNCLASSIFIED_LABEL } from "@/types/supply";
 import { optionFrom } from "@/lib/utils/select-option";
-import type { SupplyType } from "@/types/supply";
+import type { SupplyBrandWithLines, SupplyType } from "@/types/supply";
 
 /* ─── Types ─────────────────────────────────────────────────────────────────── */
 
@@ -45,6 +45,8 @@ const SUPPLY_TYPE_BY_MODE: Record<"thread" | "bead" | "specialty", SupplyType> =
 interface ThreadInitialData {
   id: string;
   brandId: string;
+  /** The thread's own line, which the line picker opens on when its brand has several. */
+  lineId?: string;
   colorCode: string;
   colorName: string;
   hexColor: string | null;
@@ -90,7 +92,7 @@ interface SupplyFormModalProps {
   onOpenChange: (open: boolean) => void;
   mode: "create" | "edit";
   supplyType: "thread" | "bead" | "specialty";
-  brands: SupplyBrand[];
+  brands: SupplyBrandWithLines[];
   initialData?: InitialData;
   onSuccess?: () => void;
 }
@@ -132,6 +134,8 @@ export function SupplyFormModal({
         : ""
     : "";
   const [brandId, setBrandId] = useState(initialData?.brandId ?? brands[0]?.id ?? "");
+  const savedLineId = initialData && "lineId" in initialData ? (initialData.lineId ?? "") : "";
+  const [lineId, setLineId] = useState(savedLineId);
   const [code, setCode] = useState(initCode);
   const [colorName, setColorName] = useState(initialData?.colorName ?? "");
   // A new supply starts from a grey to adjust. A saved one with no published colour starts blank
@@ -161,6 +165,11 @@ export function SupplyFormModal({
 
   const supplyTypeValue = SUPPLY_TYPE_BY_MODE[supplyType];
 
+  const chosenBrand = localBrands.find((b) => b.id === brandId);
+  const brandLines = supplyType === "thread" ? (chosenBrand?.threadLines ?? []) : [];
+  // Which line a thread is on changes its skein count, so a brand with several asks
+  const asksForLine = brandLines.length > 1;
+
   const filteredBrandOptions = localBrands
     .filter((b) => b.supplyType === supplyTypeValue)
     .map((b) => ({ value: b.id, label: b.name }));
@@ -172,18 +181,27 @@ export function SupplyFormModal({
       website: website ?? null,
     });
     if (result.success && result.brand) {
-      setLocalBrands((prev) => [...prev, result.brand!]);
-      setBrandId(result.brand.id);
+      // A brand made here has no line yet: its first thread gets one
+      setLocalBrands((prev) => [...prev, { ...result.brand!, threadLines: [] }]);
+      chooseBrand(result.brand.id);
       toast.success(`Brand "${result.brand.name}" created`);
     } else {
       throw new Error(result.error ?? "Failed to create brand");
     }
   }
 
+  // A line chosen belongs to its brand, so another brand starts unchosen; back on the saved
+  // brand, the thread's own line returns
+  function chooseBrand(next: string) {
+    setBrandId(next);
+    setLineId(next === initialData?.brandId ? savedLineId : "");
+  }
+
   function validate(): boolean {
     const newErrors: Record<string, string> = {};
 
     if (!brandId) newErrors.brandId = "Brand is required";
+    if (asksForLine && !lineId) newErrors.lineId = "Choose the line this thread belongs to";
     if (!code.trim())
       newErrors.code =
         supplyType === "thread" ? "Color code is required" : "Product code is required";
@@ -209,6 +227,9 @@ export function SupplyFormModal({
         if (supplyType === "thread") {
           const formData = {
             brandId,
+            // Sent only when asked for: a one-line brand's thread takes that line, and an edit
+            // that sends none keeps the thread's own
+            lineId: asksForLine ? lineId : undefined,
             colorCode: code.trim(),
             colorName: colorName.trim(),
             hexColor,
@@ -270,13 +291,20 @@ export function SupplyFormModal({
     });
   }
 
-  // A thread moved to another brand takes that brand's line when saved, so its old line's name
-  // stops applying. The form holds no other brand's lines, so it names none; today that is right,
-  // because a one-line brand's line is unnamed (F-16b may change that). A bead's line is its own
-  // text and moves with it
+  // A thread's line is the one chosen, or its brand's only line, which may be named. A brand
+  // with no line yet names none, and on the saved brand the saved name stands. A bead's line is
+  // its own text and moves with it
   const savedLineName = initialData && "lineName" in initialData ? initialData.lineName : null;
+  const threadLine =
+    brandLines.length === 1 ? brandLines[0] : brandLines.find((l) => l.id === lineId);
   const summaryLineName =
-    supplyType === "thread" && brandId !== initialData?.brandId ? null : savedLineName;
+    supplyType !== "thread"
+      ? savedLineName
+      : threadLine
+        ? threadLine.name
+        : brandId === initialData?.brandId && !asksForLine
+          ? savedLineName
+          : null;
   const submitLabel = SUBMIT_LABELS[mode][supplyType];
   const titleLabel = TITLE_LABELS[mode][supplyType];
   const codeLabel = supplyType === "thread" ? "Color Code" : "Product Code";
@@ -314,7 +342,7 @@ export function SupplyFormModal({
             <SearchableSelect
               options={filteredBrandOptions}
               value={brandId || null}
-              onChange={(val) => setBrandId(val ?? "")}
+              onChange={(val) => chooseBrand(val ?? "")}
               placeholder="Select brand..."
               disabled={codeLocked}
               onAddNew={(searchTerm) => {
@@ -329,6 +357,28 @@ export function SupplyFormModal({
               onSubmit={handleAddBrand}
             />
           </FormField>
+
+          {asksForLine && (
+            <FormField label="Line" htmlFor="supply-line" required error={errors.lineId}>
+              <select
+                id="supply-line"
+                aria-label="Line"
+                aria-describedby={errors.lineId ? "supply-line-error" : undefined}
+                value={lineId}
+                onChange={(e) => setLineId(e.target.value)}
+                disabled={codeLocked}
+                aria-invalid={!!errors.lineId}
+                className="border-input bg-background ring-offset-background focus-visible:ring-ring w-full rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <option value="">Choose a line...</option>
+                {brandLines.map((l) => (
+                  <option key={l.id} value={l.id}>
+                    {brandWithLine(chosenBrand?.name ?? "", l.name)}
+                  </option>
+                ))}
+              </select>
+            </FormField>
+          )}
 
           <FormField
             label={codeLabel}

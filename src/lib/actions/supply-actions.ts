@@ -37,6 +37,7 @@ import type {
 } from "@/lib/validations/supply";
 import {
   CATALOGUE_CODE_LOCKED,
+  CATALOGUE_LINE_LOCKED,
   brandStillHoldsSupplies,
   firstValidationMessage,
   isDuplicateKeyError,
@@ -80,15 +81,25 @@ type ResolvedThreadLine =
   | { refusal: string };
 
 /**
- * The line a new or re-branded thread is filed on. A brand's only line is the answer; a brand
- * with none gets its one blank line, length, strand structure and cut unknown. A brand with several
- * (Kreinik, DMC) is refused, never guessed: which line a thread belongs to changes its skein count,
- * and no form can ask yet.
+ * The line a new, re-branded or re-lined thread is filed on. A line chosen must be one of the
+ * brand's own. With none chosen, a brand's only line is the answer, and a brand with none gets its
+ * one blank line, length, strand structure and cut unknown. A brand with several (Kreinik, DMC) is
+ * refused, never guessed: which line a thread belongs to changes its skein count.
  */
 async function resolveThreadLine(
   tx: Prisma.TransactionClient,
   brandId: string,
+  chosenLineId: string | null | undefined,
 ): Promise<ResolvedThreadLine> {
+  if (chosenLineId) {
+    const line = await tx.threadLine.findFirst({
+      where: { id: chosenLineId, brandId },
+      select: THREAD_LINE_FIELDS,
+    });
+    return line
+      ? { line }
+      : { refusal: "The line chosen isn't one of this brand's lines. Choose one of its own." };
+  }
   const lines = await tx.threadLine.findMany({
     where: { brandId },
     select: { ...THREAD_LINE_FIELDS, brand: { select: { name: true } } },
@@ -96,7 +107,7 @@ async function resolveThreadLine(
   });
   if (lines.length > 1) {
     return {
-      refusal: `${lines[0].brand.name} has several thread lines, and choosing one when you add a thread isn't ready yet, so this thread can't be added.`,
+      refusal: `${lines[0].brand.name} has several thread lines. Choose the line this thread belongs to.`,
     };
   }
   if (lines.length === 1) {
@@ -164,6 +175,9 @@ function markChanged(
   );
 }
 
+const isKnownSkeinLine = (line: SkeinLine) =>
+  line.skeinLengthMm !== null && line.strandStructure !== null && line.cutLengthInches !== null;
+
 const sameSkeinLine = (a: SkeinLine, b: SkeinLine) =>
   a.skeinLengthMm === b.skeinLengthMm &&
   a.strandStructure === b.strandStructure &&
@@ -175,12 +189,12 @@ export async function createThread(formData: ThreadInput) {
   let brandId = "";
 
   try {
-    const validated = threadSchema.parse(formData);
+    const { lineId: chosenLineId, ...validated } = threadSchema.parse(formData);
     colorCode = validated.colorCode;
     brandId = validated.brandId;
     const created = await prisma.$transaction(async (tx) => {
       brandId = await resolveDefaultBrandId(validated.brandId, "THREAD", tx);
-      const resolved = await resolveThreadLine(tx, brandId);
+      const resolved = await resolveThreadLine(tx, brandId, chosenLineId);
       if ("refusal" in resolved) return resolved;
       const thread = await tx.thread.create({
         data: { ...validated, brandId, lineId: resolved.line.id },
@@ -210,7 +224,7 @@ export async function updateThread(id: string, formData: ThreadInput) {
   await requireAuth();
 
   try {
-    const validated = threadSchema.parse(formData);
+    const { lineId: chosenLineId, ...validated } = threadSchema.parse(formData);
     const updated = await prisma.$transaction(async (tx) => {
       const current = await tx.thread.findUnique({
         where: { id },
@@ -232,10 +246,17 @@ export async function updateThread(id: string, formData: ThreadInput) {
       ) {
         return { refusal: CATALOGUE_CODE_LOCKED };
       }
+      const brandChanged = current != null && current.brandId !== validated.brandId;
+      // A line sent is a move only when it is not the thread's own; left out, the line is kept
+      const lineChosen = current != null && !!chosenLineId && chosenLineId !== current.line.id;
+      // The list files a marked colour on its own line, as it does its code and brand
+      if (current?.fromCatalogue && lineChosen) {
+        return { refusal: CATALOGUE_LINE_LOCKED };
+      }
       const projectMarkChanged = markChanged(current, validated);
       // A line belongs to one brand, so a thread changing brand must change line with it
-      if (current && current.brandId !== validated.brandId) {
-        const resolved = await resolveThreadLine(tx, validated.brandId);
+      if (current && (brandChanged || lineChosen)) {
+        const resolved = await resolveThreadLine(tx, validated.brandId, chosenLineId);
         if ("refusal" in resolved) return resolved;
         const thread = await tx.thread.update({
           where: { id },
@@ -872,10 +893,28 @@ export async function updateProjectSupplyQuantity(
     if (type === "thread") {
       const record = await prisma.projectThread.findUnique({
         where: { id },
-        select: { project: { select: { userId: true } } },
+        select: {
+          project: { select: { userId: true } },
+          thread: {
+            select: {
+              line: {
+                select: { skeinLengthMm: true, strandStructure: true, cutLengthInches: true },
+              },
+            },
+          },
+        },
       });
       if (!record || record.project.userId !== user.id) {
         return { success: false as const, error: "Supply not found" };
+      }
+      // Unknown is the calculator's answer for a line missing a length, strands or a cut, never
+      // the client's to give for a line that has all three
+      if (quantityRequired === null && isKnownSkeinLine(record.thread.line)) {
+        return {
+          success: false as const,
+          error:
+            "This thread's line has a length, strands and a cut, so its need can be worked out — enter the stitch count again.",
+        };
       }
       await prisma.projectThread.update({
         where: { id },
@@ -1070,7 +1109,7 @@ export async function createAndAddThread(formData: CreateAndAddThreadInput) {
     brandId = validated.brandId;
     const result = await prisma.$transaction(async (tx) => {
       brandId = await resolveDefaultBrandId(validated.brandId, "THREAD", tx);
-      const resolved = await resolveThreadLine(tx, brandId);
+      const resolved = await resolveThreadLine(tx, brandId, validated.lineId);
       if ("refusal" in resolved) return resolved;
       const thread = await tx.thread.create({
         data: {
