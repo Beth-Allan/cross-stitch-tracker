@@ -15,7 +15,7 @@ interface CalculatorCardProps {
   onFabricChange: (fabricId: string | null, fabricCount?: number) => void;
   /** null when the fabric query failed -- [] means there is genuinely no unassigned fabric */
   fabricOptions: FabricOption[] | null;
-  /** The project's own count, which the figures go back to when the fabric is cleared (D-113). */
+  /** The project's own count, which the figures go back to when the fabric is cleared. */
   plannedFabricCount: number | null;
 }
 

@@ -133,9 +133,11 @@ export function SuppliesTab({ project, supplies, calculator }: SuppliesTabProps)
   const [localFabricId, setLocalFabricId] = useState<string | null>(serverFabricId);
 
   const localFabricIdRef = useRef(localFabricId);
+  const shownCountRef = useRef(calcParams.fabricCount);
   useEffect(() => {
     localFabricIdRef.current = localFabricId;
-  }, [localFabricId]);
+    shownCountRef.current = calcParams.fabricCount;
+  }, [localFabricId, calcParams.fabricCount]);
 
   const serverParamsRef = useRef(serverCalcParams);
   const serverFabricIdRef = useRef(serverFabricId);
@@ -156,16 +158,15 @@ export function SuppliesTab({ project, supplies, calculator }: SuppliesTabProps)
   const handleCalcParamsChange = useCallback(
     (newParams: CalcParams) => {
       if (!chartId) return;
+      const shownCount = shownCountRef.current;
       setCalcParams(newParams);
 
       const persistFields: UpdateProjectSettingsInput = {};
       // The COUNT box takes a choice only while no fabric is linked, and saves it as the
-      // project's own count (D-79), which the server reworks the saved needs at. A fabric picked
-      // but not yet saved shows its own count, which is not hers to keep.
-      if (
-        localFabricIdRef.current === null &&
-        newParams.fabricCount !== serverParamsRef.current.fabricCount
-      ) {
+      // project's own count, which the server reworks the saved needs at. Compared with the count
+      // on screen, not the saved one: while a fabric is still being linked or unlinked the two
+      // differ, and only a count she picked is hers to keep.
+      if (localFabricIdRef.current === null && newParams.fabricCount !== shownCount) {
         persistFields.plannedFabricCount = newParams.fabricCount;
       }
       if (newParams.strandCount !== serverParamsRef.current.strandCount) {

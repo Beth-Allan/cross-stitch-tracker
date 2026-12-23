@@ -40,7 +40,7 @@ export interface ChartFormValues {
   storageLocationId: string | null;
   stitchingAppId: string | null;
   fabricId: string | null;
-  /** The count chosen in the supply calculator, kept as the new project's own (D-79). */
+  /** The count chosen in the supply calculator, kept as the new project's own. */
   plannedFabricCount: number | null;
   needsOnionSkinning: boolean;
   startDate: string;

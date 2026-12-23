@@ -73,18 +73,14 @@ describe("updateProjectSettings", () => {
   });
 
   it("rejects a count that is not one of the ten the app offers (FAB-008)", async () => {
-    mockPrisma.project.findUnique.mockResolvedValueOnce(
-      createMockProject({ userId: "user-1", chartId: "chart-1" }),
-    );
     const { updateProjectSettings } = await import("./chart-actions");
     const result = await updateProjectSettings(
       "chart-1",
       unvalidatedPayload({ plannedFabricCount: 15 }),
     );
-    expect(result.success).toBe(false);
+    assertFailure(result);
+    expect(result.error).toBe("Choose one of the fabric counts listed.");
     expect(mockPrisma.project.update).not.toHaveBeenCalled();
-    // The refused count never reaches the read, so its queued answer would reach the next test.
-    mockPrisma.project.findUnique.mockReset();
   });
 
   it("checks project ownership before updating", async () => {

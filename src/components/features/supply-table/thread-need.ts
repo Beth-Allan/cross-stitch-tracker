@@ -13,7 +13,7 @@ export function skeinLineOf(line: SkeinLine): SkeinLine {
 
 /**
  * The count a project's thread needs are worked out at: a linked fabric's, else the project's own,
- * else the default (D-113). The server's rework, the Supplies tab and the creation flow all read
+ * else the default. The server's rework, the Supplies tab and the creation flow all read
  * this, so the figures on screen and the saved ones cannot part. A project's own count waits while
  * a fabric is linked and comes back when it goes.
  */

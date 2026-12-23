@@ -262,6 +262,36 @@ describe("SuppliesTab — the project's own count (D-79, D-113)", () => {
     expect(countChoice()).toHaveValue("18");
   });
 
+  it("a count picked while the fabric is still coming off is saved, even the fabric's own", async () => {
+    const user = userEvent.setup();
+    const { unassignFabricFromProject } = await import("@/lib/actions/pattern-dive-actions");
+    const { updateProjectSettings } = await import("@/lib/actions/chart-actions");
+    const save = heldSave();
+    vi.mocked(unassignFabricFromProject).mockReturnValueOnce(save.promise);
+    renderTab({ ...linenOnProject, plannedFabricCount: 18 });
+
+    await user.selectOptions(screen.getByTestId("fabric-select"), "");
+    await user.selectOptions(countChoice(), "28");
+
+    expect(vi.mocked(updateProjectSettings)).toHaveBeenCalledWith("chart-1", {
+      plannedFabricCount: 28,
+    });
+  });
+
+  it("a setting changed while the fabric is still coming off saves no count she did not choose", async () => {
+    const user = userEvent.setup();
+    const { unassignFabricFromProject } = await import("@/lib/actions/pattern-dive-actions");
+    const { updateProjectSettings } = await import("@/lib/actions/chart-actions");
+    const save = heldSave();
+    vi.mocked(unassignFabricFromProject).mockReturnValueOnce(save.promise);
+    renderTab(linenOnProject);
+
+    await user.selectOptions(screen.getByTestId("fabric-select"), "");
+    await user.click(screen.getByRole("button", { name: "Stitch over 1 thread" }));
+
+    expect(vi.mocked(updateProjectSettings)).toHaveBeenCalledWith("chart-1", { overCount: 1 });
+  });
+
   it("a refused count save says so and goes back to the saved count", async () => {
     const user = userEvent.setup();
     const { updateProjectSettings } = await import("@/lib/actions/chart-actions");

@@ -7,7 +7,7 @@ import {
   FABRIC_TYPES,
 } from "@/types/fabric";
 
-/** A project's own count (D-79): only the ten counts the app offers anywhere (FAB-008). */
+/** A project's own count: only the ten counts the app offers anywhere (FAB-008). */
 export const plannedFabricCount = () =>
   z.number().refine((count) => (FABRIC_COUNTS as readonly number[]).includes(count), {
     message: "Choose one of the fabric counts listed.",

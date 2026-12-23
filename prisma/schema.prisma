@@ -117,8 +117,8 @@ model Project {
   strandCount          Int                @default(2) // 1-6, default 2
   overCount            Int                @default(1) // 1 or 2, default 1 (Aida is most common)
   wastePercent         Int                @default(20) // 0-50, default 20%
-  // The count Beth settled before picking the fabric (D-79): one of FAB-008's ten. A linked
-  // fabric's count is used over it, and it comes back when the fabric is unlinked (D-113).
+  // The count Beth settled before picking the fabric: one of FAB-008's ten. A linked fabric's
+  // count is used over it, and it comes back when the fabric is unlinked.
   plannedFabricCount   Int?
   projectThreads       ProjectThread[]
   projectBeads         ProjectBead[]

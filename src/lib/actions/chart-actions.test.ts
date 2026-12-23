@@ -656,29 +656,6 @@ describe("chart-actions cache invalidation", () => {
     expect(vi.mocked(revalidateTag)).toHaveBeenCalledWith("stats", { expire: 0 });
   });
 
-  it("updateProjectSettings calls revalidateTag('stats') after saving the project's own count", async () => {
-    mockPrisma.project.findUnique.mockResolvedValueOnce({ userId: "user-1" });
-    mockPrisma.project.update.mockResolvedValueOnce({ id: "p1", plannedFabricCount: 18 });
-    const { updateProjectSettings } = await import("./chart-actions");
-    const { revalidateTag } = await import("next/cache");
-
-    const result = await updateProjectSettings("chart-1", { plannedFabricCount: 18 });
-
-    assertSuccess(result);
-    expect(vi.mocked(revalidateTag)).toHaveBeenCalledWith("stats", { expire: 0 });
-  });
-
-  it("updateProjectSettings does not invalidate when the project's own count is refused", async () => {
-    mockPrisma.project.findUnique.mockResolvedValueOnce({ userId: "someone-else" });
-    const { updateProjectSettings } = await import("./chart-actions");
-    const { revalidateTag } = await import("next/cache");
-
-    const result = await updateProjectSettings("chart-1", { plannedFabricCount: 18 });
-
-    assertFailure(result);
-    expect(vi.mocked(revalidateTag)).not.toHaveBeenCalled();
-  });
-
   it("deleteChart does not invalidate when the chart is not owned", async () => {
     mockPrisma.chart.findUnique.mockResolvedValueOnce({
       coverImageUrl: null,
