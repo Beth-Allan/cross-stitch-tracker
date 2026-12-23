@@ -6,7 +6,7 @@
  * creation-flow adapters).
  */
 
-import type { ColorFamily, SkeinLine, StrandCount } from "@/types/supply";
+import type { ColorFamily, SkeinLine, StrandCount, SupplyBrandWithLines } from "@/types/supply";
 
 export type SupplyType = "THREAD" | "BEAD" | "SPECIALTY";
 
@@ -99,7 +99,18 @@ export interface SupplySearchResult {
 export interface CreateSupplyData {
   name: string;
   code?: string;
+  /** The brand chosen, or `"default"` for its type's "Custom" brand, which the server makes. */
   brandId: string;
+  /**
+   * The chosen brand's name, which the chart form's new row shows until the chart is saved
+   * ("Custom (Thread)" for `"default"`).
+   */
+  brandName: string;
+  /**
+   * The line a thread is filed on, sent only when its brand has several; left out, a one-line
+   * brand's thread takes that line.
+   */
+  lineId?: string;
   hexColor?: string;
   /**
    * Chosen in the create dialog for threads and beads — quick-add must ask rather than
@@ -139,6 +150,8 @@ export interface SupplyTableAdapter {
   remove(type: SupplyType, junctionId: string): Promise<Result>;
   searchSupplies(type: SupplyType, query: string): Promise<SupplySearchResult[]>;
   createSupply(type: SupplyType, data: CreateSupplyData): Promise<SupplySearchResult>;
+  /** The thread brands, with their lines, that quick-add can file a new colour under. */
+  loadThreadBrands(): Promise<SupplyBrandWithLines[]>;
 }
 
 export interface SupplyTableProps {

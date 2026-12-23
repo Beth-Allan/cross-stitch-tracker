@@ -8,6 +8,7 @@ import type {
   Result,
 } from "./types";
 import { threadNeed } from "./thread-need";
+import type { SupplyBrandWithLines } from "@/types/supply";
 
 /**
  * Adapter for the chart creation flow that buffers supply rows in memory.
@@ -15,7 +16,7 @@ import { threadNeed } from "./thread-need";
  * Nothing is persisted until the final Create action calls createChartWithSupplies,
  * which wraps chart + supply creation in a single $transaction.
  *
- * Search and create operations delegate to injected functions (typically wrappers
+ * Search, create and brand-listing operations delegate to injected functions (typically wrappers
  * around existing server actions) so the adapter stays testable without mocking
  * server modules directly.
  */
@@ -28,7 +29,12 @@ export class CreationFlowAdapter implements SupplyTableAdapter {
     private onRowsChange: (rows: SupplyRow[]) => void,
     private searchFn: (type: SupplyType, query: string) => Promise<SupplySearchResult[]>,
     private createFn: (type: SupplyType, data: CreateSupplyData) => Promise<SupplySearchResult>,
+    private brandsFn: () => Promise<SupplyBrandWithLines[]>,
   ) {}
+
+  loadThreadBrands(): Promise<SupplyBrandWithLines[]> {
+    return this.brandsFn();
+  }
 
   /**
    * Set calculation parameters for skein recalculation.

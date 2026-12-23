@@ -3,6 +3,7 @@ import { calculateSkeins } from "@/lib/utils/skein-calculator";
 import { CreationFlowAdapter } from "./creation-flow-adapter";
 import type { SupplyRow, SupplySearchResult, CreateSupplyData } from "./types";
 import type { SkeinLine } from "@/types/supply";
+import { createMockSupplyBrandWithLines } from "@/__tests__/mocks";
 
 const DMC_LINE: SkeinLine = {
   skeinLengthMm: 8000,
@@ -40,13 +41,25 @@ describe("CreationFlowAdapter", () => {
   let onRowsChange: ReturnType<typeof vi.fn>;
   let searchFn: ReturnType<typeof vi.fn>;
   let createFn: ReturnType<typeof vi.fn>;
+  let brandsFn: ReturnType<typeof vi.fn>;
   let adapter: CreationFlowAdapter;
 
   beforeEach(() => {
     onRowsChange = vi.fn();
     searchFn = vi.fn();
     createFn = vi.fn();
-    adapter = new CreationFlowAdapter(onRowsChange, searchFn, createFn);
+    brandsFn = vi.fn();
+    adapter = new CreationFlowAdapter(onRowsChange, searchFn, createFn, brandsFn);
+  });
+
+  describe("loadThreadBrands", () => {
+    it("hands back the thread brands its brands function finds, for quick-add's picker", async () => {
+      const kreinik = createMockSupplyBrandWithLines({ id: "brand-kt", name: "Kreinik" });
+      brandsFn.mockResolvedValueOnce([kreinik]);
+
+      expect(await adapter.loadThreadBrands()).toEqual([kreinik]);
+      expect(brandsFn).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe("a need typed into the add row", () => {
@@ -371,7 +384,12 @@ describe("CreationFlowAdapter", () => {
       const created = makeSearchResult({ id: "new-1", code: "CT1", name: "Custom Thread" });
       createFn.mockResolvedValueOnce(created);
 
-      const data: CreateSupplyData = { name: "Custom Thread", code: "CT1", brandId: "brand-1" };
+      const data: CreateSupplyData = {
+        name: "Custom Thread",
+        code: "CT1",
+        brandId: "brand-1",
+        brandName: "DMC",
+      };
       const result = await adapter.createSupply("THREAD", data);
 
       expect(createFn).toHaveBeenCalledWith("THREAD", data);
@@ -391,6 +409,7 @@ describe("CreationFlowAdapter", () => {
         name: "Custom Thread",
         code: "CT1",
         brandId: "brand-1",
+        brandName: "DMC",
       });
       const addResult = await adapter.addThread("new-1", 100, 1);
 
@@ -718,7 +737,12 @@ describe("CreationFlowAdapter", () => {
     it("reaches the row as null, never a stand-in black", async () => {
       createFn.mockResolvedValueOnce(makeSearchResult({ id: "k-002", hexColor: null }));
 
-      await adapter.createSupply("THREAD", { name: "Gold", code: "002", brandId: "brand-1" });
+      await adapter.createSupply("THREAD", {
+        name: "Gold",
+        code: "002",
+        brandId: "brand-1",
+        brandName: "DMC",
+      });
       await adapter.addThread("k-002", 100, 1);
 
       expect(adapter.getRows()[0].hexColor).toBeNull();

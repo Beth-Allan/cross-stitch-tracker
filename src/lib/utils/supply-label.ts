@@ -13,3 +13,11 @@ export function lineNameOf(name: string | null | undefined): string | null {
 export function brandWithLine(brandName: string, lineName: string | null | undefined): string {
   return [brandName, lineNameOf(lineName)].filter(Boolean).join(" · ");
 }
+
+/**
+ * The brand a supply made with no brand chosen is filed under, one per supply type: "Custom
+ * (Thread)". The server makes it on first use; quick-add's brand picker names it before then.
+ */
+export function customBrandName(supplyType: "THREAD" | "BEAD" | "SPECIALTY"): string {
+  return `Custom (${supplyType.charAt(0) + supplyType.slice(1).toLowerCase()})`;
+}

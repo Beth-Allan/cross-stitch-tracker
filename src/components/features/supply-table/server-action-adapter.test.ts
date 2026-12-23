@@ -4,7 +4,11 @@ import { ServerActionAdapter } from "./server-action-adapter";
 import { threadNeed } from "./thread-need";
 import type { SupplySearchResult } from "./types";
 import type { SkeinLine } from "@/types/supply";
-import { createMockBead, createMockThreadLine } from "@/__tests__/mocks";
+import {
+  createMockBead,
+  createMockSupplyBrandWithLines,
+  createMockThreadLine,
+} from "@/__tests__/mocks";
 import { renderHook, act } from "@/__tests__/test-utils";
 import { useSupplyTable } from "./use-supply-table";
 import { DEFAULT_CALC_PARAMS } from "./types";
@@ -26,6 +30,7 @@ vi.mock("@/lib/actions/supply-actions", () => ({
   createAndAddThread: vi.fn(),
   createAndAddBead: vi.fn(),
   createAndAddSpecialty: vi.fn(),
+  getSupplyBrands: vi.fn(),
 }));
 
 import {
@@ -42,6 +47,7 @@ import {
   createAndAddThread,
   createAndAddBead,
   createAndAddSpecialty,
+  getSupplyBrands,
 } from "@/lib/actions/supply-actions";
 
 const mockAddThread = vi.mocked(addThreadToProject);
@@ -57,6 +63,7 @@ const mockGetSpecialtyItems = vi.mocked(getSpecialtyItems);
 const mockCreateAndAddThread = vi.mocked(createAndAddThread);
 const mockCreateAndAddBead = vi.mocked(createAndAddBead);
 const mockCreateAndAddSpecialty = vi.mocked(createAndAddSpecialty);
+const mockGetSupplyBrands = vi.mocked(getSupplyBrands);
 
 const DMC_LINE: SkeinLine = {
   skeinLengthMm: 8000,
@@ -837,6 +844,7 @@ describe("ServerActionAdapter", () => {
         name: "Custom Thread",
         code: "CT1",
         brandId: "brand-1",
+        brandName: "DMC",
         hexColor: "#FF00FF",
         colorFamily: "PURPLE",
       });
@@ -849,6 +857,39 @@ describe("ServerActionAdapter", () => {
         brandId: "brand-1",
         colorFamily: "PURPLE",
       });
+    });
+
+    it("sends the line chosen in a several-line brand to createAndAddThread", async () => {
+      mockCreateAndAddThread.mockResolvedValue({
+        success: true,
+        record: {
+          thread: {
+            id: "new-t-2",
+            colorCode: "091",
+            colorName: "Star Yellow",
+            hexColor: DEFAULT_SUPPLY_HEX,
+            brandId: "brand-kt",
+            brand: { id: "brand-kt", name: "Kreinik" },
+            line: createMockThreadLine({ id: "line-r", name: '1/16" Ribbon' }),
+          },
+          link: { id: "pt-new-2" },
+        },
+      } as never);
+
+      const created = await adapter.createSupply("THREAD", {
+        name: "Star Yellow",
+        code: "091",
+        brandId: "brand-kt",
+        brandName: "Kreinik",
+        lineId: "line-r",
+        hexColor: DEFAULT_SUPPLY_HEX,
+        colorFamily: "YELLOW",
+      });
+
+      expect(mockCreateAndAddThread).toHaveBeenCalledWith(
+        expect.objectContaining({ brandId: "brand-kt", lineId: "line-r" }),
+      );
+      expect(created).toMatchObject({ brandName: "Kreinik", lineName: '1/16" Ribbon' });
     });
 
     it("calls createAndAddBead for BEAD type with correct arguments", async () => {
@@ -871,6 +912,7 @@ describe("ServerActionAdapter", () => {
         name: "Custom Bead",
         code: "B01",
         brandId: "brand-2",
+        brandName: "DMC",
         colorFamily: "BLUE",
       });
 
@@ -903,6 +945,7 @@ describe("ServerActionAdapter", () => {
         name: "Custom Specialty",
         code: "S01",
         brandId: "brand-3",
+        brandName: "DMC",
       });
 
       expect(mockCreateAndAddSpecialty).toHaveBeenCalledWith({
@@ -938,6 +981,7 @@ describe("ServerActionAdapter", () => {
         name: "Custom Thread",
         code: "CT1",
         brandId: "brand-1",
+        brandName: "DMC",
         hexColor: "#FF00FF",
         colorFamily: "PURPLE",
       });
@@ -976,6 +1020,7 @@ describe("ServerActionAdapter", () => {
         name: "Custom Thread",
         code: "CT1",
         brandId: "brand-1",
+        brandName: "DMC",
         hexColor: "#FF00FF",
         colorFamily: "PURPLE",
       });
@@ -985,10 +1030,20 @@ describe("ServerActionAdapter", () => {
 
     it("refuses a thread or bead with no colour family, without calling the action", async () => {
       await expect(
-        adapter.createSupply("THREAD", { name: "No Family", code: "X", brandId: "brand-1" }),
+        adapter.createSupply("THREAD", {
+          name: "No Family",
+          code: "X",
+          brandId: "brand-1",
+          brandName: "DMC",
+        }),
       ).rejects.toThrow("Color family is required");
       await expect(
-        adapter.createSupply("BEAD", { name: "No Family", code: "X", brandId: "brand-1" }),
+        adapter.createSupply("BEAD", {
+          name: "No Family",
+          code: "X",
+          brandId: "brand-1",
+          brandName: "DMC",
+        }),
       ).rejects.toThrow("Color family is required");
 
       expect(mockCreateAndAddThread).not.toHaveBeenCalled();
@@ -1006,6 +1061,7 @@ describe("ServerActionAdapter", () => {
           name: "Fail Thread",
           code: "X",
           brandId: "brand-1",
+          brandName: "DMC",
           colorFamily: "PURPLE",
         }),
       ).rejects.toThrow("Failed to create");
@@ -1019,7 +1075,13 @@ describe("ServerActionAdapter", () => {
 
       for (const type of ["THREAD", "BEAD", "SPECIALTY"] as const) {
         const error = await adapter
-          .createSupply(type, { name: "X", code: "", brandId: "b", colorFamily: "RED" })
+          .createSupply(type, {
+            name: "X",
+            code: "",
+            brandId: "b",
+            brandName: "DMC",
+            colorFamily: "RED",
+          })
           .catch((e: unknown) => e);
         expect(error).toBeInstanceOf(SupplyCreateRefused);
         expect((error as Error).message).toBe(refusal);
@@ -1048,6 +1110,7 @@ describe("ServerActionAdapter", () => {
         name: "Soft Moss",
         code: "",
         brandId: "brand-1",
+        brandName: "DMC",
         colorFamily: "GREEN",
       });
     }
@@ -1102,6 +1165,7 @@ describe("ServerActionAdapter", () => {
         name: "Seed Bead",
         code: "",
         brandId: "brand-2",
+        brandName: "DMC",
         colorFamily: "BLUE",
       });
 
@@ -1127,7 +1191,12 @@ describe("ServerActionAdapter", () => {
           link: { id: "ps-new" },
         },
       } as never);
-      await adapter.createSupply("SPECIALTY", { name: "Ribbon", code: "", brandId: "brand-3" });
+      await adapter.createSupply("SPECIALTY", {
+        name: "Ribbon",
+        code: "",
+        brandId: "brand-3",
+        brandName: "DMC",
+      });
 
       const result = await adapter.addSpecialty("new-s-1", 2);
 
@@ -1216,6 +1285,7 @@ describe("ServerActionAdapter", () => {
           name: "Soft Moss",
           code: "",
           brandId: "brand-1",
+          brandName: "DMC",
           colorFamily: "GREEN",
         });
       });
@@ -1236,6 +1306,30 @@ describe("ServerActionAdapter", () => {
         quantityRequired: null,
         isNeedOverridden: false,
       });
+    });
+  });
+
+  describe("loadThreadBrands", () => {
+    it("lists the thread brands with their lines, leaving out bead and specialty brands", async () => {
+      const kreinik = createMockSupplyBrandWithLines({
+        id: "brand-kt",
+        name: "Kreinik",
+        threadLines: [createMockThreadLine({ id: "line-4", name: "Very Fine #4 Braid" })],
+      });
+      const millHill = createMockSupplyBrandWithLines({
+        id: "brand-mh",
+        name: "Mill Hill",
+        supplyType: "BEAD",
+      });
+      mockGetSupplyBrands.mockResolvedValue([
+        { ...kreinik, _count: { threads: 3, beads: 0, specialtyItems: 0 } },
+        { ...millHill, _count: { threads: 0, beads: 22, specialtyItems: 0 } },
+      ] as never);
+
+      const brands = await adapter.loadThreadBrands();
+
+      expect(brands.map((b) => b.name)).toEqual(["Kreinik"]);
+      expect(brands[0].threadLines.map((l) => l.id)).toEqual(["line-4"]);
     });
   });
 });

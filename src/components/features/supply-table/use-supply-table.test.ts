@@ -52,6 +52,7 @@ function createMockAdapter(): SupplyTableAdapter {
     remove: vi.fn().mockResolvedValue({ success: true }),
     searchSupplies: vi.fn().mockResolvedValue([]),
     createSupply: vi.fn().mockResolvedValue(makeSearchResult()),
+    loadThreadBrands: vi.fn().mockResolvedValue([]),
   };
 }
 
@@ -463,6 +464,7 @@ describe("useSupplyTable", () => {
       name: "Custom Thread",
       code: "999",
       brandId: "brand-1",
+      brandName: "DMC",
     };
 
     await act(async () => {
@@ -485,7 +487,12 @@ describe("useSupplyTable", () => {
     });
 
     await act(async () => {
-      await result.current.handleCreateSupply({ name: "Black", code: "310", brandId: "brand-1" });
+      await result.current.handleCreateSupply({
+        name: "Black",
+        code: "310",
+        brandId: "brand-1",
+        brandName: "DMC",
+      });
     });
 
     expect(toast.error).toHaveBeenCalledWith(
@@ -502,7 +509,12 @@ describe("useSupplyTable", () => {
     const { result } = renderSupplyTableHook();
 
     await act(async () => {
-      await result.current.handleCreateSupply({ name: "Black", code: "310", brandId: "brand-1" });
+      await result.current.handleCreateSupply({
+        name: "Black",
+        code: "310",
+        brandId: "brand-1",
+        brandName: "DMC",
+      });
     });
 
     expect(toast.error).toHaveBeenCalledWith("Couldn't create supply. Try again.");

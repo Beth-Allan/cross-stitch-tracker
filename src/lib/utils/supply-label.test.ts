@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { brandWithLine, lineNameOf } from "./supply-label";
+import { brandWithLine, customBrandName, lineNameOf } from "./supply-label";
 
 describe("lineNameOf", () => {
   it("keeps a named line", () => {
@@ -37,5 +37,13 @@ describe("brandWithLine", () => {
 
   it("shows the line alone when the brand's name is not known", () => {
     expect(brandWithLine("", "Fine #8 Braid")).toBe("Fine #8 Braid");
+  });
+});
+
+describe("customBrandName", () => {
+  it("names the brand a quick-added supply with no brand chosen is filed under", () => {
+    expect(customBrandName("THREAD")).toBe("Custom (Thread)");
+    expect(customBrandName("BEAD")).toBe("Custom (Bead)");
+    expect(customBrandName("SPECIALTY")).toBe("Custom (Specialty)");
   });
 });

@@ -263,6 +263,7 @@ describe("LocalStateAdapter", () => {
         name: "Custom Thread",
         code: "CT1",
         brandId: "brand-1",
+        brandName: "DMC",
         hexColor: "#FF00FF",
       });
 
@@ -278,6 +279,7 @@ describe("LocalStateAdapter", () => {
         name: "Custom Thread",
         code: "CT1",
         brandId: "brand-1",
+        brandName: "DMC",
         hexColor: "#FF00FF",
       });
 

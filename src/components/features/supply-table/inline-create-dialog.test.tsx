@@ -1,6 +1,9 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@/__tests__/test-utils";
+import { render, screen, fireEvent, waitFor, within } from "@/__tests__/test-utils";
+import userEvent from "@testing-library/user-event";
 import { DEFAULT_SUPPLY_HEX } from "@/lib/constants";
+import { createMockSupplyBrandWithLines } from "@/__tests__/mocks";
+import type { SupplyBrandWithLines } from "@/types/supply";
 import { InlineCreateDialog } from "./inline-create-dialog";
 
 // Mock the Dialog components to render inline for testing
@@ -30,6 +33,7 @@ describe("InlineCreateDialog", () => {
     onClose: vi.fn(),
     onSubmit: vi.fn(),
     supplyType: "THREAD" as const,
+    loadThreadBrands: vi.fn(async (): Promise<SupplyBrandWithLines[]> => []),
   };
 
   beforeEach(() => {
@@ -86,6 +90,7 @@ describe("InlineCreateDialog", () => {
         name: "Custom Thread",
         code: "CT-001",
         brandId: "default",
+        brandName: "Custom (Thread)",
         hexColor: DEFAULT_SUPPLY_HEX,
         colorFamily: "RED",
       });
@@ -260,6 +265,230 @@ describe("InlineCreateDialog", () => {
       rerender(<InlineCreateDialog {...defaultProps} open={true} />);
 
       expect(screen.getByLabelText("Color Family")).toHaveValue("");
+    });
+  });
+
+  describe("brand and line", () => {
+    const line = (id: string, name: string, skeinLengthMm: number) => ({
+      id,
+      name,
+      skeinLengthMm,
+      strandStructure: "USED_WHOLE" as const,
+      cutLengthInches: 15,
+    });
+    const dmc = {
+      ...createMockSupplyBrandWithLines({ id: "brand-dmc", name: "DMC", supplyType: "THREAD" }),
+      threadLines: [{ ...line("line-dmc", "", 8000), strandStructure: "SIX_STRAND" as const }],
+    };
+    const kreinik = {
+      ...createMockSupplyBrandWithLines({ id: "brand-kt", name: "Kreinik", supplyType: "THREAD" }),
+      threadLines: [
+        line("line-bf", "Blending Filament", 50000),
+        line("line-4", "Very Fine #4 Braid", 11000),
+        line("line-r", '1/16" Ribbon', 10000),
+      ],
+    };
+    const loadThreadBrands = vi.fn(async (): Promise<SupplyBrandWithLines[]> => [dmc, kreinik]);
+
+    function renderThread(load = loadThreadBrands) {
+      return render(<InlineCreateDialog {...defaultProps} loadThreadBrands={load} />);
+    }
+
+    const brandTrigger = (brandName: string) =>
+      screen.getAllByText(brandName).find((el) => el.closest('[role="combobox"]'))!;
+
+    async function pickBrand(user: ReturnType<typeof userEvent.setup>, from: string, to: string) {
+      await user.click(brandTrigger(from));
+      await user.click(await screen.findByRole("option", { name: to }));
+    }
+
+    async function fillColour(user: ReturnType<typeof userEvent.setup>) {
+      await user.type(screen.getByLabelText("Color Name"), "Star Yellow");
+      await user.type(screen.getByLabelText("Color Code"), "091");
+      await user.selectOptions(screen.getByLabelText("Color Family"), "YELLOW");
+    }
+
+    it("starts a thread on Custom (Thread), and sends it as before when she picks nothing", async () => {
+      const user = userEvent.setup();
+      renderThread();
+      await waitFor(() => expect(loadThreadBrands).toHaveBeenCalled());
+
+      expect(screen.getByRole("group", { name: "Brand" })).toHaveTextContent("Custom (Thread)");
+      expect(screen.queryByLabelText("Line")).not.toBeInTheDocument();
+      await fillColour(user);
+      await user.click(screen.getByRole("button", { name: "Create & Add" }));
+
+      expect(defaultProps.onSubmit).toHaveBeenCalledWith({
+        name: "Star Yellow",
+        code: "091",
+        brandId: "default",
+        brandName: "Custom (Thread)",
+        hexColor: DEFAULT_SUPPLY_HEX,
+        colorFamily: "YELLOW",
+      });
+    });
+
+    it("offers her thread brands after Custom (Thread)", async () => {
+      const user = userEvent.setup();
+      renderThread();
+
+      await user.click(brandTrigger("Custom (Thread)"));
+
+      const list = await screen.findByRole("listbox");
+      expect(
+        within(list)
+          .getAllByRole("option")
+          .map((o) => o.textContent),
+      ).toEqual(["Custom (Thread)", "DMC", "Kreinik"]);
+    });
+
+    it("lists Custom (Thread) once when that brand already exists", async () => {
+      const user = userEvent.setup();
+      const custom = createMockSupplyBrandWithLines({ id: "brand-ct", name: "Custom (Thread)" });
+      renderThread(vi.fn(async () => [custom, dmc]));
+
+      await user.click(brandTrigger("Custom (Thread)"));
+
+      const list = await screen.findByRole("listbox");
+      expect(
+        within(list)
+          .getAllByRole("option")
+          .map((o) => o.textContent),
+      ).toEqual(["Custom (Thread)", "DMC"]);
+    });
+
+    it("files a colour under a one-line brand without asking for its line", async () => {
+      const user = userEvent.setup();
+      renderThread();
+
+      await pickBrand(user, "Custom (Thread)", "DMC");
+      expect(screen.queryByLabelText("Line")).not.toBeInTheDocument();
+      await fillColour(user);
+      await user.click(screen.getByRole("button", { name: "Create & Add" }));
+
+      expect(defaultProps.onSubmit).toHaveBeenCalledTimes(1);
+      const sent = vi.mocked(defaultProps.onSubmit).mock.calls[0][0];
+      expect(sent).toMatchObject({ brandId: "brand-dmc", brandName: "DMC" });
+      expect(sent.lineId).toBeUndefined();
+    });
+
+    it("asks for the line when the brand has several, naming each as a label does", async () => {
+      const user = userEvent.setup();
+      renderThread();
+
+      await pickBrand(user, "Custom (Thread)", "Kreinik");
+
+      const picker = screen.getByLabelText("Line");
+      expect(Array.from(picker.querySelectorAll("option")).map((o) => o.textContent)).toEqual([
+        "Choose a line...",
+        "Kreinik · Blending Filament",
+        "Kreinik · Very Fine #4 Braid",
+        'Kreinik · 1/16" Ribbon',
+      ]);
+      expect(picker).toHaveValue("");
+    });
+
+    it("refuses to send a colour in a several-line brand without its line", async () => {
+      const user = userEvent.setup();
+      renderThread();
+
+      await pickBrand(user, "Custom (Thread)", "Kreinik");
+      await fillColour(user);
+      await user.click(screen.getByRole("button", { name: "Create & Add" }));
+
+      expect(screen.getByText("Choose the line this thread belongs to")).toBeInTheDocument();
+      expect(screen.getByLabelText("Line")).toHaveAttribute("aria-invalid", "true");
+      expect(defaultProps.onSubmit).not.toHaveBeenCalled();
+    });
+
+    it("files a colour under the brand and line she chose", async () => {
+      const user = userEvent.setup();
+      renderThread();
+
+      await pickBrand(user, "Custom (Thread)", "Kreinik");
+      await user.selectOptions(screen.getByLabelText("Line"), "line-r");
+      await fillColour(user);
+      await user.click(screen.getByRole("button", { name: "Create & Add" }));
+
+      expect(defaultProps.onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ brandId: "brand-kt", brandName: "Kreinik", lineId: "line-r" }),
+      );
+    });
+
+    it("forgets the line when the brand changes", async () => {
+      const user = userEvent.setup();
+      renderThread();
+
+      await pickBrand(user, "Custom (Thread)", "Kreinik");
+      await user.selectOptions(screen.getByLabelText("Line"), "line-4");
+      await pickBrand(user, "Kreinik", "DMC");
+      await pickBrand(user, "DMC", "Kreinik");
+
+      expect(screen.getByLabelText("Line")).toHaveValue("");
+    });
+
+    it("goes back to Custom (Thread) when the brand is cleared", async () => {
+      const user = userEvent.setup();
+      renderThread();
+
+      await pickBrand(user, "Custom (Thread)", "Kreinik");
+      await user.click(screen.getByRole("button", { name: "Clear selection" }));
+
+      expect(screen.getByRole("group", { name: "Brand" })).toHaveTextContent("Custom (Thread)");
+      expect(screen.queryByLabelText("Line")).not.toBeInTheDocument();
+    });
+
+    it("starts on Custom (Thread) again when the dialog reopens", async () => {
+      const user = userEvent.setup();
+      const { rerender } = renderThread();
+
+      await pickBrand(user, "Custom (Thread)", "Kreinik");
+      rerender(
+        <InlineCreateDialog {...defaultProps} open={false} loadThreadBrands={loadThreadBrands} />,
+      );
+      rerender(<InlineCreateDialog {...defaultProps} loadThreadBrands={loadThreadBrands} />);
+
+      expect(screen.getByRole("group", { name: "Brand" })).toHaveTextContent("Custom (Thread)");
+      expect(screen.queryByLabelText("Line")).not.toBeInTheDocument();
+    });
+
+    it("still files under Custom (Thread) when her brands could not be loaded", async () => {
+      const user = userEvent.setup();
+      const failing = vi.fn(async (): Promise<SupplyBrandWithLines[]> => {
+        throw new Error("offline");
+      });
+      const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+      renderThread(failing);
+      await waitFor(() => expect(consoleError).toHaveBeenCalled());
+
+      await fillColour(user);
+      await user.click(screen.getByRole("button", { name: "Create & Add" }));
+
+      expect(defaultProps.onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ brandId: "default", brandName: "Custom (Thread)" }),
+      );
+      consoleError.mockRestore();
+    });
+
+    it("offers no brand for a bead, which is filed under Custom (Bead)", async () => {
+      const user = userEvent.setup();
+      render(
+        <InlineCreateDialog
+          {...defaultProps}
+          supplyType="BEAD"
+          loadThreadBrands={loadThreadBrands}
+        />,
+      );
+
+      expect(screen.queryByRole("group", { name: "Brand" })).not.toBeInTheDocument();
+      expect(loadThreadBrands).not.toHaveBeenCalled();
+      await user.type(screen.getByLabelText("Bead Name"), "Gold");
+      await user.selectOptions(screen.getByLabelText("Color Family"), "YELLOW");
+      await user.click(screen.getByRole("button", { name: "Create & Add" }));
+
+      expect(defaultProps.onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ brandId: "default", brandName: "Custom (Bead)" }),
+      );
     });
   });
 });

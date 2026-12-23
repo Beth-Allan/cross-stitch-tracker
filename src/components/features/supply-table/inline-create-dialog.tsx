@@ -11,9 +11,20 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { SearchableSelect } from "@/components/features/charts/form-primitives/searchable-select";
 import { DEFAULT_SUPPLY_HEX } from "@/lib/constants";
-import { COLOR_FAMILIES, COLOR_FAMILY_LABELS, type ColorFamily } from "@/types/supply";
+import { brandWithLine, customBrandName } from "@/lib/utils/supply-label";
+import { optionFrom } from "@/lib/utils/select-option";
+import {
+  COLOR_FAMILIES,
+  COLOR_FAMILY_LABELS,
+  type ColorFamily,
+  type SupplyBrandWithLines,
+} from "@/types/supply";
 import type { SupplyType, CreateSupplyData } from "./types";
+
+/** The brand picker's value for its type's "Custom" brand, which the server makes on first use. */
+const CUSTOM_BRAND_ID = "default";
 
 const LABEL_MAP: Record<
   SupplyType,
@@ -48,7 +59,7 @@ const LABEL_MAP: Record<
 };
 
 interface FieldError {
-  field: "name" | "colorFamily";
+  field: "name" | "colorFamily" | "lineId";
   message: string;
 }
 
@@ -58,8 +69,8 @@ interface InlineCreateDialogProps {
   onSubmit: (data: CreateSupplyData) => void;
   supplyType: SupplyType;
   defaultCode?: string;
-  /** Brand ID used when creating the supply. Falls back to "default" if not provided. */
-  defaultBrandId?: string;
+  /** The thread brands a new thread can be filed under, fetched each time the dialog opens. */
+  loadThreadBrands: () => Promise<SupplyBrandWithLines[]>;
 }
 
 export function InlineCreateDialog({
@@ -68,15 +79,23 @@ export function InlineCreateDialog({
   onSubmit,
   supplyType,
   defaultCode,
-  defaultBrandId = "default",
+  loadThreadBrands,
 }: InlineCreateDialogProps) {
   const [name, setName] = useState("");
   const [code, setCode] = useState(defaultCode ?? "");
   const [colorFamily, setColorFamily] = useState<ColorFamily | "">("");
+  const [brandId, setBrandId] = useState(CUSTOM_BRAND_ID);
+  const [lineId, setLineId] = useState("");
+  const [threadBrands, setThreadBrands] = useState<SupplyBrandWithLines[]>([]);
+  const [brandsFailed, setBrandsFailed] = useState(false);
   const [error, setError] = useState<FieldError | null>(null);
 
   // Specialty items carry no colour family, so there is nothing to ask them for
   const needsColorFamily = supplyType !== "SPECIALTY";
+  // Only a thread's brand changes its figure (its line's length, strands and cut), so only a
+  // thread is offered one; a bead or specialty item is filed under its type's Custom brand
+  const offersBrand = supplyType === "THREAD";
+  const customName = customBrandName(supplyType);
 
   // Reset form fields when dialog opens
   useEffect(() => {
@@ -84,9 +103,52 @@ export function InlineCreateDialog({
       setName("");
       setCode(defaultCode ?? "");
       setColorFamily("");
+      setBrandId(CUSTOM_BRAND_ID);
+      setLineId("");
       setError(null);
     }
   }, [open, defaultCode]);
+
+  useEffect(() => {
+    if (!open || !offersBrand) return;
+    let current = true;
+    loadThreadBrands().then(
+      (brands) => {
+        if (!current) return;
+        setThreadBrands(brands);
+        setBrandsFailed(false);
+      },
+      (loadError: unknown) => {
+        console.error("Loading thread brands failed:", loadError);
+        if (current) setBrandsFailed(true);
+      },
+    );
+    return () => {
+      current = false;
+    };
+  }, [open, offersBrand, loadThreadBrands]);
+
+  // Custom (Thread) leads the list under its "default" id, so a real brand of that name is not
+  // listed twice: the server files "default" under that same brand
+  const brandOptions = [
+    { value: CUSTOM_BRAND_ID, label: customName },
+    ...threadBrands
+      .filter((b) => b.name !== customName)
+      .map((b) => ({ value: b.id, label: b.name })),
+  ];
+  const chosenBrand = threadBrands.find((b) => b.id === brandId);
+  const brandLines = chosenBrand?.threadLines ?? [];
+  // Which line a thread is on changes its skein count, so a brand with several asks
+  const asksForLine = brandLines.length > 1;
+  const lineIds = brandLines.map((l) => l.id);
+
+  // A line chosen belongs to its brand, so another brand starts unchosen; a cleared brand is
+  // Custom (Thread) again
+  function chooseBrand(next: string | null) {
+    setBrandId(next ?? CUSTOM_BRAND_ID);
+    setLineId("");
+    if (error?.field === "lineId") setError(null);
+  }
 
   function handleSubmit() {
     const trimmedName = name.trim();
@@ -100,12 +162,19 @@ export function InlineCreateDialog({
       setError({ field: "colorFamily", message: "Choose a color family" });
       return;
     }
+    if (asksForLine && !lineId) {
+      setError({ field: "lineId", message: "Choose the line this thread belongs to" });
+      return;
+    }
 
     setError(null);
     onSubmit({
       name: trimmedName,
       code: code.trim() || undefined,
-      brandId: defaultBrandId,
+      brandId,
+      brandName: chosenBrand?.name ?? customName,
+      // Sent only when asked for: a one-line brand's thread takes that line
+      ...(asksForLine ? { lineId } : {}),
       hexColor: DEFAULT_SUPPLY_HEX,
       ...(colorFamily ? { colorFamily } : {}),
     });
@@ -124,6 +193,55 @@ export function InlineCreateDialog({
         </DialogHeader>
 
         <div className="flex flex-col gap-3">
+          {offersBrand && (
+            <div role="group" aria-labelledby="inline-create-brand-label">
+              <span
+                id="inline-create-brand-label"
+                className="text-foreground mb-1 block text-sm font-medium"
+              >
+                Brand
+              </span>
+              <SearchableSelect
+                options={brandOptions}
+                value={brandId}
+                onChange={chooseBrand}
+                placeholder={customName}
+                emptyMessage={brandsFailed ? "Couldn't load your brands." : undefined}
+              />
+            </div>
+          )}
+
+          {asksForLine && (
+            <div>
+              <label
+                htmlFor="inline-create-line"
+                className="text-foreground mb-1 block text-sm font-medium"
+              >
+                Line
+              </label>
+              <select
+                id="inline-create-line"
+                value={lineId}
+                onChange={(e) => {
+                  setLineId(optionFrom(lineIds, e.target.value) ?? "");
+                  if (error?.field === "lineId") setError(null);
+                }}
+                aria-invalid={error?.field === "lineId"}
+                className="border-input bg-background ring-offset-background focus-visible:ring-ring w-full rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+              >
+                <option value="">Choose a line...</option>
+                {brandLines.map((l) => (
+                  <option key={l.id} value={l.id}>
+                    {brandWithLine(chosenBrand?.name ?? "", l.name)}
+                  </option>
+                ))}
+              </select>
+              {error?.field === "lineId" && (
+                <p className="text-destructive mt-1 text-xs">{error.message}</p>
+              )}
+            </div>
+          )}
+
           <div>
             <label
               htmlFor="inline-create-name"

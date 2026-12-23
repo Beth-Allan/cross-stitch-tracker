@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useEffect, useMemo } from "react";
+import { useRef, useEffect, useMemo, useCallback } from "react";
 import { toast } from "sonner";
 import { ArrowRight, Check, X } from "lucide-react";
 import { SegmentedTypeToggle } from "./segmented-type-toggle";
@@ -59,6 +59,9 @@ export function SupplyTableAddRow({
     moveHighlight,
     hasUsedArrowKeys,
   } = useSupplyTable(adapter, calcParams, existingSupplyIds);
+
+  // A stable function, so the dialog fetches the brands once per opening, not once per render
+  const loadThreadBrands = useCallback(() => adapter.loadThreadBrands(), [adapter]);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
   const stitchesRef = useRef<HTMLInputElement>(null);
@@ -309,6 +312,7 @@ export function SupplyTableAddRow({
         onSubmit={handleCreateSupply}
         supplyType={supplyType}
         defaultCode={createSearchText}
+        loadThreadBrands={loadThreadBrands}
       />
     </>
   );

@@ -13,6 +13,8 @@ import { skeinLineOf, threadNeed } from "./thread-need";
 import { beadSearchResult, specialtySearchResult, threadSearchResult } from "./search-results";
 import { lineNameOf } from "@/lib/utils/supply-label";
 import { SupplyCreateRefused } from "./supply-create-refused";
+import { loadThreadBrands } from "./thread-brands";
+import type { SupplyBrandWithLines } from "@/types/supply";
 import type { UpdateQuantityInput } from "@/lib/validations/supply";
 import {
   addThreadToProject,
@@ -252,6 +254,10 @@ export class ServerActionAdapter implements SupplyTableAdapter {
     }
   }
 
+  loadThreadBrands(): Promise<SupplyBrandWithLines[]> {
+    return loadThreadBrands();
+  }
+
   async createSupply(type: SupplyType, data: CreateSupplyData): Promise<SupplySearchResult> {
     switch (type) {
       case "THREAD": {
@@ -262,6 +268,7 @@ export class ServerActionAdapter implements SupplyTableAdapter {
           colorCode: data.code,
           hexColor: data.hexColor,
           brandId: data.brandId,
+          ...(data.lineId ? { lineId: data.lineId } : {}),
           colorFamily: data.colorFamily,
         });
         if (!result.success) {

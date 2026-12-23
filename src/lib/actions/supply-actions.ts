@@ -44,10 +44,11 @@ import {
 } from "@/lib/utils/action-errors";
 import type { SkeinLine } from "@/types/supply";
 import { reworkLineNeeds } from "./thread-need-rework";
+import { customBrandName } from "@/lib/utils/supply-label";
 
 /**
  * Resolve a brandId for inline supply creation. When the client sends
- * "default" (no brand picker in the dialog), upsert a "Custom" brand
+ * "default" (no brand chosen in quick-add), upsert a "Custom" brand
  * of the appropriate supply type so there is always a valid FK target.
  */
 async function resolveDefaultBrandId(
@@ -59,7 +60,7 @@ async function resolveDefaultBrandId(
 
   // Use distinct brand names per supply type so each type gets its own
   // "Custom" brand record with the correct supplyType field.
-  const brandName = `Custom (${supplyType.charAt(0) + supplyType.slice(1).toLowerCase()})`;
+  const brandName = customBrandName(supplyType);
   const brand = await db.supplyBrand.upsert({
     where: { name: brandName },
     create: { name: brandName, supplyType },
