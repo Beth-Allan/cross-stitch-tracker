@@ -5,17 +5,19 @@ import { FABRIC_COLOR_FAMILIES, FABRIC_COLOR_TYPES, FABRIC_TYPES } from "./fabri
 
 const MIGRATIONS = join(process.cwd(), "prisma/migrations");
 
-/** The values the newest migration naming this check lets the database hold. */
+/** The values the database holds this column to, once every migration has run; none if unchecked. */
 function valuesTheDatabaseAccepts(constraint: string): string[] {
-  const added = new RegExp(`ADD CONSTRAINT "${constraint}" CHECK \\("\\w+" IN \\(([^)]*)\\)\\)`);
+  const addedOrDropped = new RegExp(
+    `ADD CONSTRAINT "${constraint}" CHECK \\("\\w+" IN \\(([^)]*)\\)\\)` +
+      `|DROP CONSTRAINT (?:IF EXISTS )?"${constraint}"`,
+    "g",
+  );
   const lists = readdirSync(MIGRATIONS, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
     .sort()
-    .flatMap((name) => {
-      const sql = readFileSync(join(MIGRATIONS, name, "migration.sql"), "utf8");
-      return added.exec(sql)?.[1] ?? [];
-    });
+    .map((name) => readFileSync(join(MIGRATIONS, name, "migration.sql"), "utf8"))
+    .flatMap((sql) => [...sql.matchAll(addedOrDropped)].map((match) => match[1] ?? ""));
   return [...(lists.at(-1) ?? "").matchAll(/'([^']*)'/g)].map((match) => match[1]);
 }
 
