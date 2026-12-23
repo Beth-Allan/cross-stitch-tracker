@@ -114,14 +114,15 @@ Key files:
 
 ### Layer 6: Stats Query Layer (`src/lib/queries/stats/`)
 
-Nineteen query files plus a barrel and a shared helper module. Pure async functions querying Prisma — not server actions, called from pages and actions. Most export a single function; `completion-estimates.ts` exports two and `timezone.ts` four.
+Twenty-one query files plus a barrel, the shared `utils.ts` and `daily-average.ts`. Pure async functions querying Prisma — not server actions, called from pages and actions. Most export a single function; `completion-estimates.ts` exports two and `timezone.ts` four.
 
 Caching: `unstable_cache` keyed per user, tagged `"stats"`, invalidated by `revalidateTag("stats", { expire: 0 })` from any mutation that moves a statistic. TTL varies by volatility and is named, never numeric — `STATS_CACHE_VOLATILE` (300s) for activity-derived queries, `STATS_CACHE_STABLE` (3600s) for the four collection-shape breakdowns (`collection`, `size`, `designer`, `genre`); the six period-scoped queries pick between them per call (`isCurrentPeriod ? VOLATILE : STABLE`). Both constants and the rule for choosing live in `stats/utils.ts`. `timezone.ts` and `record-detection.ts` are uncached.
 
-- `index.ts` — Barrel re-exporting 20 functions. Not exhaustive by design: `record-detection.ts` stays off it entirely and `completion-estimates.ts` puts only one of its two exports on it; both are imported by path instead — from `session-actions.ts` and `charts/[id]/page.tsx` respectively.
+- `index.ts` — Barrel re-exporting 23 functions. Not exhaustive by design: `record-detection.ts` stays off it entirely and `completion-estimates.ts` puts only one of its two exports on it; both are imported by path instead — from `session-actions.ts` and `charts/[id]/page.tsx` respectively.
 - `hero-stats.ts` — Today/week/month/year/lifetime aggregates
 - `timezone.ts` — IANA timezone resolution, today's calendar date, the current year/month period, and day boundaries (see "Calendar dates")
-- Plus: `completion-estimates.ts`, `pace-metrics.ts`, `personal-bests.ts`, `record-detection.ts`, `calendar-days.ts`, `session-history.ts`, `monthly-totals.ts`, `daily-breakdown.ts`, `day-of-week.ts`, `fastest-completions.ts`, `thread-insights.ts`, `designer-insights.ts`, `genre-insights.ts`, `collection-breakdown.ts`, `size-breakdown.ts`, `designer-breakdown.ts`, `genre-breakdown.ts`, `available-years.ts`
+- Plus: `completion-estimates.ts`, `pace-metrics.ts`, `personal-bests.ts`, `record-detection.ts`, `calendar-days.ts`, `session-history.ts`, `monthly-totals.ts`, `daily-breakdown.ts`, `day-of-week.ts`, `fastest-completions.ts`, `thread-insights.ts`, `designer-insights.ts`, `genre-insights.ts`, `collection-breakdown.ts`, `size-breakdown.ts`, `designer-breakdown.ts`, `genre-breakdown.ts`, `available-years.ts`, `first-session-year.ts` (where the stats buttons stop going back)
+- `daily-average.ts` — `dailyAverage()`, the one definition of a daily average (SES-004), used by the pace figures, the finish-date estimates and the finished projects' averages
 - `utils.ts` — Shared `buildDateFilter()`, `monthBounds()` and the `Scope` type
 
 ### Layer 7: Database
@@ -157,7 +158,7 @@ TypeScript interface/type files; no runtime code. Composed from Prisma-generated
 
 ### Layer 12: Utilities (`src/lib/utils/`)
 
-Pure functions, no side effects: `calendar-date.ts`, `skein-calculator.ts`, `fabric-calculator.ts`, `size-category.ts`, `status.ts`, `status-groups.ts`, `series-progress.ts`, `progress.ts`, `settled.ts`, `focal-point.ts`, `format-file-size.ts`, `format-time.ts`, `natural-sort.ts`, `action-errors.ts` (the two error arms every write action returns), `select-option.ts` (narrowing a native `<select>`'s value back to its own options).
+Pure functions, no side effects: `calendar-date.ts`, `skein-calculator.ts`, `fabric-calculator.ts`, `size-category.ts`, `status.ts`, `status-groups.ts`, `series-progress.ts`, `progress.ts`, `settled.ts`, `focal-point.ts`, `format-file-size.ts`, `format-time.ts`, `natural-sort.ts`, `action-errors.ts` (the two error arms every write action returns), `stats-years.ts` (the years the stats actions accept), `select-option.ts` (narrowing a native `<select>`'s value back to its own options).
 
 `src/lib/constants.ts` holds literals shared across modules that belong to no single utility.
 

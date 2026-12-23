@@ -3,9 +3,11 @@ import { prisma } from "@/lib/db";
 import {
   parseCalendarDate,
   addCalendarDays,
+  daysBetweenCalendarDates,
   startOfCalendarMonth,
 } from "@/lib/utils/calendar-date";
 import { getUserTimezone, getTodayCalendarDate } from "./timezone";
+import { dailyAverage } from "./daily-average";
 import { STATS_CACHE_VOLATILE } from "./utils";
 import type { PaceMetricsData } from "@/types/stats";
 
@@ -16,14 +18,22 @@ async function computePaceMetrics(userId: string): Promise<PaceMetricsData> {
 
     // An N-day window is the N calendar days ending today, because the data it
     // aggregates is calendar-dated (docs/ARCHITECTURE.md, "Calendar dates")
-    const windowStart = (days: number) => parseCalendarDate(addCalendarDays(today, -(days - 1)));
+    const windowFirstDay = (days: number) => addCalendarDays(today, -(days - 1));
+    const windowStart = (days: number) => parseCalendarDate(windowFirstDay(days));
+    const windowAverage = (stitches: number | null, days: number) =>
+      Math.round(dailyAverage(stitches ?? 0, windowFirstDay(days), today) ?? 0);
 
     const recentRateStart = windowStart(30);
     const priorRateStart = windowStart(60);
-    const thisMonthStart = parseCalendarDate(startOfCalendarMonth(today));
-    const lastMonthStart = parseCalendarDate(
-      startOfCalendarMonth(addCalendarDays(startOfCalendarMonth(today), -1)),
-    );
+    const thisMonthFirstDay = startOfCalendarMonth(today);
+    const lastMonthFirstDay = startOfCalendarMonth(addCalendarDays(thisMonthFirstDay, -1));
+    const thisMonthStart = parseCalendarDate(thisMonthFirstDay);
+
+    // This month so far is set against the same days of last month, or against all of it once
+    // this month has run past last month's end (SES-005, SES-009)
+    const daysSoFar = daysBetweenCalendarDates(today, thisMonthFirstDay) + 1;
+    const sameDaysEnd = parseCalendarDate(addCalendarDays(lastMonthFirstDay, daysSoFar));
+    const lastMonthEnd = sameDaysEnd < thisMonthStart ? sameDaysEnd : thisMonthStart;
 
     const [sum7Day, sum30Day, sum90Day, thisMonth, lastMonth, rateRecent, ratePrior] =
       await Promise.all([
@@ -46,7 +56,7 @@ async function computePaceMetrics(userId: string): Promise<PaceMetricsData> {
         prisma.stitchSession.aggregate({
           where: {
             project: { userId },
-            date: { gte: lastMonthStart, lt: thisMonthStart },
+            date: { gte: parseCalendarDate(lastMonthFirstDay), lt: lastMonthEnd },
           },
           _sum: { stitchCount: true },
         }),
@@ -81,9 +91,9 @@ async function computePaceMetrics(userId: string): Promise<PaceMetricsData> {
       priorMinutes > 0 ? Math.round((priorStitches / priorMinutes) * 60) : null;
 
     return {
-      avg7Day: Math.round((sum7Day._sum.stitchCount ?? 0) / 7),
-      avg30Day: Math.round((sum30Day._sum.stitchCount ?? 0) / 30),
-      avg90Day: Math.round((sum90Day._sum.stitchCount ?? 0) / 90),
+      avg7Day: windowAverage(sum7Day._sum.stitchCount, 7),
+      avg30Day: windowAverage(sum30Day._sum.stitchCount, 30),
+      avg90Day: windowAverage(sum90Day._sum.stitchCount, 90),
       thisMonthStitches: thisMonth._sum.stitchCount ?? 0,
       lastMonthStitches: lastMonth._sum.stitchCount ?? 0,
       stitchRate,

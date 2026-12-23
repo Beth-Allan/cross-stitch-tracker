@@ -113,7 +113,14 @@ const { MonthlyStitchChart } = await import("./monthly-stitch-chart");
 
 describe("MonthlyStitchChart", () => {
   it("renders 12 bars (one per month) via Recharts BarChart", () => {
-    render(<MonthlyStitchChart data={mockMonthlyData} initialYear={2026} />);
+    render(
+      <MonthlyStitchChart
+        data={mockMonthlyData}
+        initialYear={2026}
+        firstYear={2024}
+        lastYear={2027}
+      />,
+    );
 
     expect(screen.getByTestId("bar-chart")).toBeInTheDocument();
     const cells = screen.getAllByTestId("cell");
@@ -121,7 +128,14 @@ describe("MonthlyStitchChart", () => {
   });
 
   it('shows "Monthly Stitches — {year}" heading with year value', () => {
-    render(<MonthlyStitchChart data={mockMonthlyData} initialYear={2026} />);
+    render(
+      <MonthlyStitchChart
+        data={mockMonthlyData}
+        initialYear={2026}
+        firstYear={2024}
+        lastYear={2027}
+      />,
+    );
 
     expect(screen.getByText(/Monthly Stitches/)).toBeInTheDocument();
     expect(screen.getByText(/2026/)).toBeInTheDocument();
@@ -135,7 +149,14 @@ describe("MonthlyStitchChart", () => {
     }));
     mockFetchMonthlyTotals.mockResolvedValue({ success: true, data: newYearData });
 
-    render(<MonthlyStitchChart data={mockMonthlyData} initialYear={2026} />);
+    render(
+      <MonthlyStitchChart
+        data={mockMonthlyData}
+        initialYear={2026}
+        firstYear={2024}
+        lastYear={2027}
+      />,
+    );
 
     const prevButton = screen.getByLabelText("Previous year");
     fireEvent.click(prevButton);
@@ -153,7 +174,14 @@ describe("MonthlyStitchChart", () => {
     }));
     mockFetchMonthlyTotals.mockResolvedValue({ success: true, data: newYearData });
 
-    render(<MonthlyStitchChart data={mockMonthlyData} initialYear={2026} />);
+    render(
+      <MonthlyStitchChart
+        data={mockMonthlyData}
+        initialYear={2026}
+        firstYear={2024}
+        lastYear={2027}
+      />,
+    );
 
     const nextButton = screen.getByLabelText("Next year");
     fireEvent.click(nextButton);
@@ -177,7 +205,14 @@ describe("MonthlyStitchChart", () => {
       ],
     });
 
-    render(<MonthlyStitchChart data={mockMonthlyData} initialYear={2026} />);
+    render(
+      <MonthlyStitchChart
+        data={mockMonthlyData}
+        initialYear={2026}
+        firstYear={2024}
+        lastYear={2027}
+      />,
+    );
 
     // Click the bar (mocked to fire at index 0 which is January with 5000 stitches)
     const bar = screen.getByTestId("bar");
@@ -206,7 +241,14 @@ describe("MonthlyStitchChart", () => {
       ],
     });
 
-    render(<MonthlyStitchChart data={mockMonthlyData} initialYear={2026} />);
+    render(
+      <MonthlyStitchChart
+        data={mockMonthlyData}
+        initialYear={2026}
+        firstYear={2024}
+        lastYear={2027}
+      />,
+    );
 
     const bar = screen.getByTestId("bar");
 
@@ -224,14 +266,70 @@ describe("MonthlyStitchChart", () => {
   });
 
   it('empty year shows "No stitching data for {year}" state', () => {
-    render(<MonthlyStitchChart data={emptyMonthlyData} initialYear={2026} />);
+    render(
+      <MonthlyStitchChart
+        data={emptyMonthlyData}
+        initialYear={2026}
+        firstYear={2024}
+        lastYear={2027}
+      />,
+    );
 
     expect(screen.getByText("No stitching data for 2026")).toBeInTheDocument();
     expect(screen.queryByTestId("chart-container")).not.toBeInTheDocument();
   });
 
+  it("stops at the first and last years it is given", () => {
+    const { rerender } = render(
+      <MonthlyStitchChart
+        data={mockMonthlyData}
+        initialYear={2026}
+        firstYear={2025}
+        lastYear={2026}
+      />,
+    );
+    expect(screen.getByLabelText("Previous year")).toBeEnabled();
+    expect(screen.getByLabelText("Next year")).toBeDisabled();
+
+    rerender(
+      <MonthlyStitchChart
+        data={mockMonthlyData}
+        initialYear={2026}
+        firstYear={2026}
+        lastYear={2027}
+      />,
+    );
+    expect(screen.getByLabelText("Previous year")).toBeDisabled();
+    expect(screen.getByLabelText("Next year")).toBeEnabled();
+  });
+
+  it("stops going back once the first year is on screen", async () => {
+    mockFetchMonthlyTotals.mockResolvedValue({ success: true, data: emptyMonthlyData });
+    render(
+      <MonthlyStitchChart
+        data={mockMonthlyData}
+        initialYear={2026}
+        firstYear={2025}
+        lastYear={2026}
+      />,
+    );
+
+    fireEvent.click(screen.getByLabelText("Previous year"));
+
+    await screen.findByText("No stitching data for 2025");
+    await waitFor(() => expect(screen.getByLabelText("Next year")).toBeEnabled());
+    expect(screen.getByLabelText("Previous year")).toBeDisabled();
+  });
+
   it('year nav buttons have aria-label "Previous year" and "Next year"', () => {
-    render(<MonthlyStitchChart data={mockMonthlyData} initialYear={2026} />);
+    render(
+      <MonthlyStitchChart
+        data={mockMonthlyData}
+        initialYear={2026}
+        firstYear={2024}
+        lastYear={2027}
+      />,
+    );
 
     expect(screen.getByLabelText("Previous year")).toBeInTheDocument();
     expect(screen.getByLabelText("Next year")).toBeInTheDocument();

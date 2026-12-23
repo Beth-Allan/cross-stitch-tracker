@@ -109,6 +109,11 @@ function mockProjects(projects: MockProject[]) {
       [...new Set(p.sessions.map((s) => s.date.getTime()))].map((time) => ({
         projectId: p.id,
         date: new Date(time),
+        _sum: {
+          stitchCount: p.sessions
+            .filter((s) => s.date.getTime() === time)
+            .reduce((sum, s) => sum + s.stitchCount, 0),
+        },
       })),
     ),
   );
@@ -508,17 +513,19 @@ describe("project-dashboard-actions", () => {
         expect(result.finishedProjects[0].specialtyCount).toBe(2);
       });
 
-      it("computes avgDailyStitches = totalStitches / stitchingDays (0 when no stitching days)", async () => {
+      it("averages a finished project's logged stitches over every day from first session to finish", async () => {
         mockProjects([
           mockProject({
             id: "p1",
             status: "FINISHED",
-            stitchesCompleted: 9000,
-            stitchCount: 9000,
+            // 9,000 of these were stitched before the project was added to the app
+            stitchesCompleted: 12000,
+            stitchCount: 12000,
+            finishDate: new Date("2026-01-30"),
             sessions: [
-              { date: new Date("2026-01-01"), stitchCount: 3000 },
-              { date: new Date("2026-01-02"), stitchCount: 3000 },
-              { date: new Date("2026-01-03"), stitchCount: 3000 },
+              { date: new Date("2026-01-01"), stitchCount: 1000 },
+              { date: new Date("2026-01-02"), stitchCount: 1000 },
+              { date: new Date("2026-01-20"), stitchCount: 1000 },
             ],
           }),
         ]);
@@ -526,8 +533,47 @@ describe("project-dashboard-actions", () => {
         const { getProjectDashboardData } = await import("./project-dashboard-actions");
         const result: ProjectDashboardData = await getProjectDashboardData();
 
-        // 9000 / 3 = 3000
-        expect(result.finishedProjects[0].avgDailyStitches).toBe(3000);
+        // 3000 logged stitches over 1-30 January
+        expect(result.finishedProjects[0].avgDailyStitches).toBe(100);
+      });
+
+      it.each([
+        ["has no finish date", null],
+        ["was finished before its last session", new Date("2026-01-05")],
+        ["has a finish year typed with an extra digit", new Date("20266-01-15")],
+      ])(
+        "ends the daily average at the last session when the project %s",
+        async (_case, finish) => {
+          mockProjects([
+            mockProject({
+              id: "p1",
+              status: "FINISHED",
+              stitchesCompleted: 3000,
+              finishDate: finish,
+              sessions: [
+                { date: new Date("2026-01-01"), stitchCount: 1000 },
+                { date: new Date("2026-01-10"), stitchCount: 2000 },
+              ],
+            }),
+          ]);
+
+          const { getProjectDashboardData } = await import("./project-dashboard-actions");
+          const result: ProjectDashboardData = await getProjectDashboardData();
+
+          // 3000 stitches over 1-10 January
+          expect(result.finishedProjects[0].avgDailyStitches).toBe(300);
+        },
+      );
+
+      it("asks the database for each day's stitches", async () => {
+        mockProjects([]);
+
+        const { getProjectDashboardData } = await import("./project-dashboard-actions");
+        await getProjectDashboardData();
+
+        expect(mockPrisma.stitchSession.groupBy).toHaveBeenCalledWith(
+          expect.objectContaining({ _sum: { stitchCount: true } }),
+        );
       });
 
       it("avgDailyStitches is 0 when no sessions (zero stitching days)", async () => {

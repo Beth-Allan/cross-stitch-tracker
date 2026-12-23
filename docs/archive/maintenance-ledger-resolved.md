@@ -6,6 +6,13 @@
 
 Rows that have been closed. Kept verbatim; never deleted.
 
+**Closed 2026-12-23 by item F-17b** (SES-005, SES-006, D-116): the month compares the same days and shows
+no percentage after an empty one; the buttons stop at the first year with a session and at the current
+year and month.
+
+- 2026-12-06 · `src/components/features/stats/pace-cards.tsx:8-12` · **The month-on-month pace figure compares part of this month with all of last month**, so it reads negative early in every month, and a last month of zero shows as "100%". Not re-read · A-2a sweep (domain)
+- 2026-10-25 · `src/components/features/stats/monthly-stitch-chart.tsx` (Previous / Next year) + `stitching-calendar.tsx` (Previous / Next month) · **The stats year and month buttons have no floor or ceiling.** The actions accept 2020–2100, but nothing stops the buttons: seven clicks of Previous year from 2026 ask for 2019, and the screen answers with an error toast ("Number must be greater than or equal to 2020") instead of the button simply stopping. The bound belongs on the buttons — disabled at the edge of the range, or at the first year with data (Beth's call). · M-2 message trace (Opus 5.5)
+
 **Closed 2026-12-23 by item F-17 (SES-001, SES-002, SES-003; `item/F-17-one-total`).** ① The server refuses only a date no place on Earth has reached (`latestCalendarDateAnywhere`), and the logging box refuses one past the device's own today, except an edit that leaves the date alone. ② `startOfCalendarWeek` starts on Monday. ③ Every total goes through `chartTotalStitches`, the over-log checks on both sides included, and width × height is no longer stored (D-82, D-114).
 
 - 2026-08-17 · `log-session-modal.tsx` vs `session-actions.ts` — two definitions of "today" · The modal's default date and `max` come from the **browser's** timezone; the server's future-date check uses **`STATS_TIMEZONE`** (Edmonton). Identical for Beth at home, and P4 did not make it worse — the old instant comparison rejected the same device-ahead-of-app cases — but the two can disagree if she ever logs from a timezone ahead of Edmonton, and the modal would then offer a date the server refuses. Fixing it means passing the server's today into the modal (three call sites plus their server parents), **and it carries a product question for Beth: which calendar does a session belong to when she is travelling — hers, or the app's?** The `/sessions` calendar grid's today-highlight (`stitching-calendar.tsx`, date-fns `isToday`) is a third member of the same family — browser-local, cosmetic only (added by the P4 `/review`). · P4 layer-1 review (2026-08-17)

@@ -62,6 +62,35 @@ describe("PaceCards", () => {
     expect(screen.getByText("0%")).toBeInTheDocument();
   });
 
+  it("shows this month's total and no percentage when last month had nothing to compare", () => {
+    render(<PaceCards paceMetrics={{ ...basePaceMetrics, lastMonthStitches: 0 }} />);
+
+    const cell = screen.getByText("THIS MONTH").closest("div")!.parentElement!;
+    expect(cell).toHaveTextContent("3,600");
+    expect(cell.querySelector("svg")).toBeNull();
+    expect(screen.queryByText("VS LAST MONTH")).not.toBeInTheDocument();
+    expect(screen.queryByText(/%/)).not.toBeInTheDocument();
+  });
+
+  it("shows a total of 0, not 0%, when neither month has any stitching", () => {
+    render(
+      <PaceCards
+        paceMetrics={{ ...basePaceMetrics, thisMonthStitches: 0, lastMonthStitches: 0 }}
+      />,
+    );
+
+    const cell = screen.getByText("THIS MONTH").closest("div")!.parentElement!;
+    expect(cell).toHaveTextContent(/^THIS MONTH0stitches$/);
+  });
+
+  it("shows no stitch-rate arrow when the earlier rate is zero", () => {
+    render(<PaceCards paceMetrics={{ ...basePaceMetrics, stitchRatePrior: 0 }} />);
+
+    const cell = screen.getByText("STITCH RATE").closest("div")!.parentElement!;
+    expect(cell).toHaveTextContent("45");
+    expect(cell.querySelector("svg")).toBeNull();
+  });
+
   it('stitch rate shows "N stitches/hr" when stitchRate is not null', () => {
     render(<PaceCards paceMetrics={basePaceMetrics} />);
 

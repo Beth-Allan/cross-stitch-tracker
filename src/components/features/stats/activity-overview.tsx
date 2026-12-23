@@ -21,6 +21,8 @@ interface ActivityOverviewProps {
   sessionHistory: SessionHistoryData | null;
   /** null when the project list failed to load */
   projects: { id: string; name: string }[] | null;
+  /** The first year the chart's and the calendar's buttons go back to. */
+  firstYear: number;
   currentYear: number;
   currentMonth: number;
   hasNoSessions: boolean;
@@ -33,6 +35,7 @@ export function ActivityOverview({
   calendarData,
   sessionHistory,
   projects,
+  firstYear,
   currentYear,
   currentMonth,
   hasNoSessions,
@@ -60,7 +63,12 @@ export function ActivityOverview({
       {monthlyTotals !== null ? (
         <Card>
           <CardContent className="pt-6">
-            <MonthlyStitchChart data={monthlyTotals} initialYear={currentYear} />
+            <MonthlyStitchChart
+              data={monthlyTotals}
+              initialYear={currentYear}
+              firstYear={firstYear}
+              lastYear={currentYear}
+            />
           </CardContent>
         </Card>
       ) : (
@@ -87,6 +95,8 @@ export function ActivityOverview({
               data={calendarData}
               initialMonth={currentMonth}
               initialYear={currentYear}
+              firstYear={firstYear}
+              lastMonth={{ year: currentYear, month: currentMonth }}
             />
           </CardContent>
         </Card>

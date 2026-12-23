@@ -35,12 +35,17 @@ export function parseCalendarDate(value: string): Date {
   return instant;
 }
 
+/** Whether a stored instant has a four-digit year, which is all a calendar date can hold. */
+export function isInCalendarDateRange(value: Date): boolean {
+  // Past year 9999 toISOString() switches to expanded years ("+015400-05-07T…"), which would
+  // slice into a malformed date rather than failing
+  return value.toISOString().length === 24;
+}
+
 /** Reads the calendar date a stored instant represents, in UTC. */
 export function toCalendarDate(value: Date): string {
   const iso = value.toISOString();
-  // Past year 9999 toISOString() switches to expanded years ("+015400-05-07T…"), which would
-  // slice into a malformed date rather than failing
-  if (iso.length !== 24) {
+  if (!isInCalendarDateRange(value)) {
     throw new Error(`Date outside the calendar-date range: ${iso}`);
   }
   return iso.slice(0, 10);

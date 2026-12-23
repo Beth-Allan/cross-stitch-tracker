@@ -5,13 +5,14 @@ import { requireAuth } from "@/lib/auth-guard";
 import { getCalendarDays, getDailyBreakdown, getMonthlyTotals } from "@/lib/queries/stats";
 import type { CalendarDayData, DailyBreakdownEntry, MonthlyTotal } from "@/types/stats";
 import { firstValidationMessage } from "@/lib/utils/action-errors";
+import { MAX_STATS_YEAR, MIN_STATS_YEAR } from "@/lib/utils/stats-years";
 import { ZOD3_WORDING } from "@/lib/validations/fields";
 
 const yearField = z
   .number()
   .int()
-  .min(2020, ZOD3_WORDING.atLeast(2020))
-  .max(2100, ZOD3_WORDING.atMost(2100));
+  .min(MIN_STATS_YEAR, ZOD3_WORDING.atLeast(MIN_STATS_YEAR))
+  .max(MAX_STATS_YEAR, ZOD3_WORDING.atMost(MAX_STATS_YEAR));
 
 const monthYearSchema = z.object({
   month: z.number().int().min(1).max(12),

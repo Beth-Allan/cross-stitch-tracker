@@ -49,13 +49,16 @@ function createMockData(): CalendarDayData[] {
   ];
 }
 
+// Wide enough that no button in a test about something else is stopped
+const OPEN_RANGE = { firstYear: 2020, lastMonth: { year: 2100, month: 12 } };
+
 describe("StitchingCalendar", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
   it("renders 7 column headers (Mon through Sun)", () => {
-    render(<StitchingCalendar data={[]} initialMonth={5} initialYear={2026} />);
+    render(<StitchingCalendar data={[]} initialMonth={5} initialYear={2026} {...OPEN_RANGE} />);
 
     expect(screen.getByText("Mon")).toBeInTheDocument();
     expect(screen.getByText("Tue")).toBeInTheDocument();
@@ -67,7 +70,7 @@ describe("StitchingCalendar", () => {
   });
 
   it("renders correct number of day cells for May 2026 (31 days + padding)", () => {
-    render(<StitchingCalendar data={[]} initialMonth={5} initialYear={2026} />);
+    render(<StitchingCalendar data={[]} initialMonth={5} initialYear={2026} {...OPEN_RANGE} />);
 
     // May 2026 starts on Friday (index 4 in Mon-start grid) => 4 padding cells + 31 day cells
     // Total cells should be 35 (5 rows × 7)
@@ -91,7 +94,9 @@ describe("StitchingCalendar", () => {
       },
     ];
 
-    render(<StitchingCalendar data={data} initialMonth={month} initialYear={year} />);
+    render(
+      <StitchingCalendar data={data} initialMonth={month} initialYear={year} {...OPEN_RANGE} />,
+    );
 
     const todayIndicator = screen.getByTestId("today-indicator");
     expect(todayIndicator).toBeInTheDocument();
@@ -101,7 +106,7 @@ describe("StitchingCalendar", () => {
   it("renders session pills with project names as links to /charts/{chartId}", () => {
     const data = createMockData();
 
-    render(<StitchingCalendar data={data} initialMonth={5} initialYear={2026} />);
+    render(<StitchingCalendar data={data} initialMonth={5} initialYear={2026} {...OPEN_RANGE} />);
 
     // Check for links to charts (using chartId, not projectId)
     const dragonLinks = screen.getAllByRole("link", {
@@ -118,7 +123,7 @@ describe("StitchingCalendar", () => {
   });
 
   it('month navigation prev/next buttons have aria-label "Previous month" / "Next month"', () => {
-    render(<StitchingCalendar data={[]} initialMonth={5} initialYear={2026} />);
+    render(<StitchingCalendar data={[]} initialMonth={5} initialYear={2026} {...OPEN_RANGE} />);
 
     expect(screen.getByRole("button", { name: "Previous month" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Next month" })).toBeInTheDocument();
@@ -129,7 +134,7 @@ describe("StitchingCalendar", () => {
     const mockFetch = vi.mocked(fetchCalendarMonth);
     mockFetch.mockResolvedValue({ success: true, data: [] });
 
-    render(<StitchingCalendar data={[]} initialMonth={5} initialYear={2026} />);
+    render(<StitchingCalendar data={[]} initialMonth={5} initialYear={2026} {...OPEN_RANGE} />);
 
     const nextBtn = screen.getByRole("button", { name: "Next month" });
     fireEvent.click(nextBtn);
@@ -140,7 +145,7 @@ describe("StitchingCalendar", () => {
   });
 
   it('empty month shows "No sessions this month" text', () => {
-    render(<StitchingCalendar data={[]} initialMonth={5} initialYear={2026} />);
+    render(<StitchingCalendar data={[]} initialMonth={5} initialYear={2026} {...OPEN_RANGE} />);
 
     expect(screen.getByText("No sessions this month")).toBeInTheDocument();
   });
@@ -148,7 +153,7 @@ describe("StitchingCalendar", () => {
   it("calendar legend renders project color swatches below the grid", () => {
     const data = createMockData();
 
-    render(<StitchingCalendar data={data} initialMonth={5} initialYear={2026} />);
+    render(<StitchingCalendar data={data} initialMonth={5} initialYear={2026} {...OPEN_RANGE} />);
 
     // Legend should show project names
     const legendContainer = screen.getByTestId("calendar-legend");
@@ -163,7 +168,7 @@ describe("StitchingCalendar", () => {
   });
 
   it("padding cells for days before month start use bg-muted styling", () => {
-    render(<StitchingCalendar data={[]} initialMonth={5} initialYear={2026} />);
+    render(<StitchingCalendar data={[]} initialMonth={5} initialYear={2026} {...OPEN_RANGE} />);
 
     // May 2026 starts on Friday, so Mon-Thu should be padding cells (4 cells)
     const paddingCells = screen.getAllByTestId("padding-cell");
@@ -176,7 +181,7 @@ describe("StitchingCalendar", () => {
     const mockFetch = vi.mocked(fetchCalendarMonth);
     mockFetch.mockResolvedValue({ success: true, data: [] });
 
-    render(<StitchingCalendar data={[]} initialMonth={1} initialYear={2026} />);
+    render(<StitchingCalendar data={[]} initialMonth={1} initialYear={2026} {...OPEN_RANGE} />);
 
     const prevBtn = screen.getByRole("button", { name: "Previous month" });
     fireEvent.click(prevBtn);
@@ -191,7 +196,7 @@ describe("StitchingCalendar", () => {
     const mockFetch = vi.mocked(fetchCalendarMonth);
     mockFetch.mockResolvedValue({ success: true, data: [] });
 
-    render(<StitchingCalendar data={[]} initialMonth={12} initialYear={2026} />);
+    render(<StitchingCalendar data={[]} initialMonth={12} initialYear={2026} {...OPEN_RANGE} />);
 
     const nextBtn = screen.getByRole("button", { name: "Next month" });
     fireEvent.click(nextBtn);
@@ -199,5 +204,35 @@ describe("StitchingCalendar", () => {
     await waitFor(() => {
       expect(mockFetch).toHaveBeenCalledWith(1, 2027);
     });
+  });
+
+  it("goes back no further than January of the first year", () => {
+    const range = { firstYear: 2025, lastMonth: { year: 2026, month: 5 } };
+    const { rerender } = render(
+      <StitchingCalendar data={[]} initialMonth={1} initialYear={2026} {...range} />,
+    );
+    expect(screen.getByRole("button", { name: "Previous month" })).toBeEnabled();
+
+    rerender(<StitchingCalendar data={[]} initialMonth={2} initialYear={2025} {...range} />);
+    expect(screen.getByRole("button", { name: "Previous month" })).toBeEnabled();
+
+    rerender(<StitchingCalendar data={[]} initialMonth={1} initialYear={2025} {...range} />);
+    expect(screen.getByRole("button", { name: "Previous month" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Next month" })).toBeEnabled();
+  });
+
+  it("goes forward no further than the last month", () => {
+    const range = { firstYear: 2025, lastMonth: { year: 2026, month: 5 } };
+    const { rerender } = render(
+      <StitchingCalendar data={[]} initialMonth={12} initialYear={2025} {...range} />,
+    );
+    expect(screen.getByRole("button", { name: "Next month" })).toBeEnabled();
+
+    rerender(<StitchingCalendar data={[]} initialMonth={4} initialYear={2026} {...range} />);
+    expect(screen.getByRole("button", { name: "Next month" })).toBeEnabled();
+
+    rerender(<StitchingCalendar data={[]} initialMonth={5} initialYear={2026} {...range} />);
+    expect(screen.getByRole("button", { name: "Next month" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Previous month" })).toBeEnabled();
   });
 });

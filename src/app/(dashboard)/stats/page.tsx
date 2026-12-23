@@ -17,10 +17,12 @@ import {
   getDesignerInsights,
   getGenreInsights,
   getCompletionEstimates,
+  getFirstSessionYear,
   getUserTimezone,
   getCurrentPeriod,
 } from "@/lib/queries/stats";
 import { settled } from "@/lib/utils/settled";
+import { firstStatsYear } from "@/lib/utils/stats-years";
 import { StatsPageShell } from "@/components/features/stats/stats-page-shell";
 import { StatsOverview } from "@/components/features/stats/stats-overview";
 import { ActivityOverview } from "@/components/features/stats/activity-overview";
@@ -75,6 +77,7 @@ export default async function StatsPage({
     getDesignerInsights(user.id, status),
     getGenreInsights(user.id, status),
     getCompletionEstimates(user.id, "all"),
+    getFirstSessionYear(user.id),
   ]);
 
   const heroStats = settled<StatsHeroData>(results[0], "heroStats");
@@ -93,6 +96,7 @@ export default async function StatsPage({
   const designerInsights = settled<DesignerInsight[]>(results[13], "designerInsights");
   const genreInsights = settled<GenreInsight[]>(results[14], "genreInsights");
   const completionEstimates = settled<CompletionEstimate[]>(results[15], "completionEstimates");
+  const firstSessionYear = settled<number | null>(results[16], "firstSessionYear");
 
   // null, not [], when the query fails: the filter says so instead of looking like "no projects"
   let projectList: { id: string; name: string }[] | null = null;
@@ -142,6 +146,7 @@ export default async function StatsPage({
           calendarData={calendarData}
           sessionHistory={sessionHistory}
           projects={projectList}
+          firstYear={firstStatsYear(firstSessionYear, currentYear)}
           currentYear={currentYear}
           currentMonth={currentMonth}
           hasNoSessions={hasNoSessions}

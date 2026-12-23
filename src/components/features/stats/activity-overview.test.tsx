@@ -20,6 +20,7 @@ vi.mock("./monthly-stitch-chart", () => ({
     <div
       data-testid="monthly-stitch-chart"
       data-initial-year={props.initialYear}
+      data-range={JSON.stringify([props.firstYear, props.lastYear ?? props.lastMonth])}
       data-data={JSON.stringify(props.data)}
     />
   ),
@@ -37,6 +38,7 @@ vi.mock("./stitching-calendar", () => ({
       data-testid="stitching-calendar"
       data-initial-month={props.initialMonth}
       data-initial-year={props.initialYear}
+      data-range={JSON.stringify([props.firstYear, props.lastYear ?? props.lastMonth])}
       data-data={JSON.stringify(props.data)}
     />
   ),
@@ -115,6 +117,7 @@ const defaultProps = {
   calendarData: mockCalendarData,
   sessionHistory: mockSessionHistory,
   projects: mockProjects,
+  firstYear: 2024,
   currentYear: 2026,
   currentMonth: 5,
   hasNoSessions: false,
@@ -189,6 +192,15 @@ describe("ActivityOverview", () => {
     for (let i = 0; i < positions.length - 1; i++) {
       expect(positions[i]).toBeLessThan(positions[i + 1]);
     }
+  });
+
+  it("runs both sets of buttons from the first year to the current year and month", () => {
+    render(<ActivityOverview {...defaultProps} />);
+
+    expect(screen.getByTestId("monthly-stitch-chart").dataset.range).toBe("[2024,2026]");
+    expect(screen.getByTestId("stitching-calendar").dataset.range).toBe(
+      '[2024,{"year":2026,"month":5}]',
+    );
   });
 
   it("shows empty state when hasNoSessions is true", () => {

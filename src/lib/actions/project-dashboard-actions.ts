@@ -2,7 +2,9 @@
 
 import { requireAuth } from "@/lib/auth-guard";
 import { prisma } from "@/lib/db";
-import { summariseSessionDays } from "@/lib/utils/session-days";
+import { summariseSessionDays, type SessionDayTotals } from "@/lib/utils/session-days";
+import { isInCalendarDateRange, toCalendarDate } from "@/lib/utils/calendar-date";
+import { dailyAverage } from "@/lib/queries/stats/daily-average";
 import { getUserTimezone, getCurrentPeriod } from "@/lib/queries/stats/timezone";
 import { calculateProgressPercent } from "@/lib/utils/progress";
 import { chartTotalStitches } from "@/lib/utils/size-category";
@@ -42,6 +44,21 @@ function assignBucketId(status: string, progressPercent: number): ProgressBucket
   if (progressPercent <= 50) return "25-50";
   if (progressPercent <= 75) return "50-75";
   return "75-100";
+}
+
+/**
+ * Logged stitches over every day from the first session to the finish (SES-007, SES-008). A project
+ * with no usable finish date, or with a session after it, runs to its last session instead. Stitches
+ * done before the project was added are left out: nothing says which days they took.
+ */
+function finishedDailyAverage(days: SessionDayTotals | undefined, finishDate: Date | null): number {
+  if (!days) return 0;
+  // The form accepts a five-digit year, and one mistyped date must not take the dashboard down
+  const usableFinish = finishDate && isInCalendarDateRange(finishDate) ? finishDate : null;
+  const end = usableFinish && usableFinish > days.lastDate ? usableFinish : days.lastDate;
+  return Math.round(
+    dailyAverage(days.stitches, toCalendarDate(days.firstDate), toCalendarDate(end)) ?? 0,
+  );
 }
 
 /**
@@ -90,6 +107,7 @@ export async function getProjectDashboardData(): Promise<ProjectDashboardData> {
     prisma.stitchSession.groupBy({
       by: ["projectId", "date"],
       where: { project: { userId: user.id } },
+      _sum: { stitchCount: true },
     }),
   ]);
 
@@ -184,7 +202,7 @@ export async function getProjectDashboardData(): Promise<ProjectDashboardData> {
 
   const finishedProjectData: FinishedProjectData[] = finishedProjects
     .map((p) => {
-      const stitchingDays = sessionDays.get(p.id)?.days ?? 0;
+      const days = sessionDays.get(p.id);
 
       const startToFinishDays =
         p.startDate && p.finishDate
@@ -201,12 +219,12 @@ export async function getProjectDashboardData(): Promise<ProjectDashboardData> {
         startDate: p.startDate,
         finishDate: p.finishDate,
         startToFinishDays,
-        stitchingDays,
+        stitchingDays: days?.days ?? 0,
         totalStitches: chartTotalStitches(p.chart),
         threadCount: p._count.projectThreads,
         beadCount: p._count.projectBeads,
         specialtyCount: p._count.projectSpecialty,
-        avgDailyStitches: stitchingDays > 0 ? Math.round(p.stitchesCompleted / stitchingDays) : 0,
+        avgDailyStitches: finishedDailyAverage(days, p.finishDate),
         genres: p.chart.genres.map((g) => g.name),
       };
     })

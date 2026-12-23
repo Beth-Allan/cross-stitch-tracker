@@ -1,12 +1,8 @@
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/db";
-import {
-  toCalendarDate,
-  addCalendarDays,
-  daysBetweenCalendarDates,
-  formatCalendarDate,
-} from "@/lib/utils/calendar-date";
+import { toCalendarDate, addCalendarDays, formatCalendarDate } from "@/lib/utils/calendar-date";
 import { getUserTimezone, getTodayCalendarDate, getCurrentPeriod } from "./timezone";
+import { dailyAverage } from "./daily-average";
 import { buildDateFilter, type Scope, STATS_CACHE_VOLATILE, STATS_CACHE_STABLE } from "./utils";
 import { calculateProgressPercent } from "@/lib/utils/progress";
 import { chartTotalStitches } from "@/lib/utils/size-category";
@@ -18,6 +14,56 @@ const MIN_SESSIONS = 3;
 // Anything beyond this horizon already reads as "never", and clamping the *label* keeps one
 // glacial project from throwing the whole estimates panel away.
 const MAX_PROJECTION_DAYS = 365_000;
+
+interface EstimableProject {
+  id: string;
+  stitchesCompleted: number;
+  chart: {
+    id: string;
+    name: string;
+    stitchCount: number;
+    stitchesWide: number;
+    stitchesHigh: number;
+  };
+  /** Oldest first. */
+  sessions: { date: Date; stitchCount: number }[];
+}
+
+/** Null when the project has too little to go on: sessions, a total, or stitches left to do. */
+function estimateCompletion(
+  project: EstimableProject,
+  today: string,
+): { estimate: CompletionEstimate; daysRemaining: number } | null {
+  if (project.sessions.length < MIN_SESSIONS) return null;
+
+  const totalStitches = chartTotalStitches(project.chart);
+  if (totalStitches <= 0) return null;
+
+  const totalSessionStitches = project.sessions.reduce((sum, s) => sum + s.stitchCount, 0);
+  const firstDay = toCalendarDate(project.sessions[0].date);
+  const avgPerDay = dailyAverage(totalSessionStitches, firstDay, today);
+  if (avgPerDay === null || avgPerDay <= 0) return null;
+
+  const remaining = totalStitches - project.stitchesCompleted;
+  if (remaining <= 0) return null;
+
+  const daysRemaining = Math.ceil(remaining / avgPerDay);
+  const estimatedDate = addCalendarDays(today, Math.min(daysRemaining, MAX_PROJECTION_DAYS));
+
+  return {
+    daysRemaining,
+    estimate: {
+      projectId: project.id,
+      chartId: project.chart.id,
+      projectName: project.chart.name,
+      stitchesCompleted: project.stitchesCompleted,
+      totalStitches,
+      percentComplete: calculateProgressPercent(project.stitchesCompleted, totalStitches),
+      estimatedDate: formatCalendarDate(estimatedDate, { month: "short", year: "numeric" }),
+      avgPerDay: Math.round(avgPerDay * 10) / 10,
+    },
+  };
+}
 
 async function computeCompletionEstimates(
   userId: string,
@@ -51,45 +97,12 @@ async function computeCompletionEstimates(
     });
 
     const today = getTodayCalendarDate(tz);
-    const estimates: (CompletionEstimate & { _daysRemaining: number })[] = [];
 
-    for (const project of projects) {
-      if (project.sessions.length < MIN_SESSIONS) continue;
-
-      const totalStitches = chartTotalStitches(project.chart);
-      if (totalStitches <= 0) continue;
-
-      const firstSession = project.sessions[0];
-      const daysSinceFirst = daysBetweenCalendarDates(today, toCalendarDate(firstSession.date));
-      if (daysSinceFirst <= 0) continue;
-
-      const totalSessionStitches = project.sessions.reduce((sum, s) => sum + s.stitchCount, 0);
-      const avgPerDay = totalSessionStitches / daysSinceFirst;
-      if (avgPerDay <= 0) continue;
-
-      const remaining = totalStitches - project.stitchesCompleted;
-      if (remaining <= 0) continue;
-
-      const daysRemaining = Math.ceil(remaining / avgPerDay);
-      const estimatedDate = addCalendarDays(today, Math.min(daysRemaining, MAX_PROJECTION_DAYS));
-      const percentComplete = calculateProgressPercent(project.stitchesCompleted, totalStitches);
-
-      estimates.push({
-        projectId: project.id,
-        chartId: project.chart.id,
-        projectName: project.chart.name,
-        stitchesCompleted: project.stitchesCompleted,
-        totalStitches,
-        percentComplete,
-        estimatedDate: formatCalendarDate(estimatedDate, { month: "short", year: "numeric" }),
-        avgPerDay: Math.round(avgPerDay * 10) / 10,
-        _daysRemaining: daysRemaining,
-      });
-    }
-
-    return estimates
-      .sort((a, b) => a._daysRemaining - b._daysRemaining)
-      .map(({ _daysRemaining, ...rest }) => rest);
+    return projects
+      .map((project) => estimateCompletion(project, today))
+      .filter((result) => result !== null)
+      .sort((a, b) => a.daysRemaining - b.daysRemaining)
+      .map(({ estimate }) => estimate);
   } catch (error) {
     console.error("[stats] computeCompletionEstimates failed:", { userId, scope, error });
     throw error;
@@ -136,36 +149,7 @@ export async function getProjectCompletionEstimate(
 
     if (!project) return null;
 
-    const totalStitches = chartTotalStitches(project.chart);
-    if (totalStitches <= 0) return null;
-    if (project.sessions.length < MIN_SESSIONS) return null;
-
-    const today = getTodayCalendarDate(tz);
-    const firstSession = project.sessions[0];
-    const daysSinceFirst = daysBetweenCalendarDates(today, toCalendarDate(firstSession.date));
-    if (daysSinceFirst <= 0) return null;
-
-    const totalSessionStitches = project.sessions.reduce((sum, s) => sum + s.stitchCount, 0);
-    const avgPerDay = totalSessionStitches / daysSinceFirst;
-    if (avgPerDay <= 0) return null;
-
-    const remaining = totalStitches - project.stitchesCompleted;
-    if (remaining <= 0) return null;
-
-    const daysRemaining = Math.ceil(remaining / avgPerDay);
-    const estimatedDate = addCalendarDays(today, Math.min(daysRemaining, MAX_PROJECTION_DAYS));
-    const percentComplete = calculateProgressPercent(project.stitchesCompleted, totalStitches);
-
-    return {
-      projectId: project.id,
-      chartId: project.chart.id,
-      projectName: project.chart.name,
-      stitchesCompleted: project.stitchesCompleted,
-      totalStitches,
-      percentComplete,
-      estimatedDate: formatCalendarDate(estimatedDate, { month: "short", year: "numeric" }),
-      avgPerDay: Math.round(avgPerDay * 10) / 10,
-    };
+    return estimateCompletion(project, getTodayCalendarDate(tz))?.estimate ?? null;
   } catch (error) {
     console.error("[stats] getProjectCompletionEstimate failed:", { userId, projectId, error });
     throw error;
