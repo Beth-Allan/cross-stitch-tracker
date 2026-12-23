@@ -41,6 +41,21 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-23 · D-115 · A worked-out total reads "(approx.)" everywhere; a session dated ahead of Edmonton counts in "stitches today" when Edmonton reaches the date — ruled at F-17's preview
+
+**What needed a ruling.** ① On the preview Beth saw one total labelled two ways: "(approx.)" on the
+gallery, "~" and "(est.)" on the project's page. ② SES-002 lets a session logged ahead of Edmonton
+carry tomorrow's date there, while the stats clock stays on Edmonton's.
+
+**Surfaced to Beth** at `/work-item F-17`, 2026-12-23. ① was hers. ② Leave it: the dashboard reads
+that session as "Today", and "stitches today" counts it once Edmonton reaches the date (recommended) ·
+count it straight away, as its own small change.
+
+**Her rulings.** ① **"I prefer approx. be everywhere?"** ② **"Yes, that's fine (Recommended)".**
+
+**What it changed.** ① F-17 labels the project page's two counts "(approx.)" as the gallery does, and
+drops the "~" beside them. ② Nothing: it stays as built.
+
 ### 2026-12-23 · D-114 · F-17 is split in two, and the 88 stored width × height counts are blanked — ruled at `/work-item F-17`
 
 **What needed a ruling.** ① F-17's size check found two separable jobs, but both touch the gated stats

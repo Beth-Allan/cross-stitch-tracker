@@ -151,6 +151,13 @@ describe("OverviewTab", () => {
       expect(screen.getByText("Pattern Details")).toBeInTheDocument();
     });
 
+    it("labels a worked-out stitch count '(approx.)', as the gallery does", () => {
+      const chart = makeChart({ chart: { stitchCount: 0, stitchesWide: 255, stitchesHigh: 284 } });
+      render(<OverviewTab chart={chart} supplies={makeSupplies()} sessionCount={0} />);
+
+      expect(screen.getByText("72,420 (approx.)")).toBeInTheDocument();
+    });
+
     it("shows stitch count formatted with commas", () => {
       const chart = makeChart({ chart: { stitchCount: 45000 } });
       render(<OverviewTab chart={chart} supplies={makeSupplies()} sessionCount={0} />);

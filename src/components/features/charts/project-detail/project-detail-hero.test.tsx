@@ -111,6 +111,17 @@ describe("ProjectDetailHero", () => {
     expect(screen.queryByText("137%")).toBeNull();
   });
 
+  it("labels a worked-out stitch count '(approx.)', as the gallery does", () => {
+    const uncounted = createMockChartWithRelations({
+      stitchCount: 0,
+      stitchesWide: 255,
+      stitchesHigh: 284,
+      project: { status: "UNSTARTED" },
+    });
+    render(<ProjectDetailHero chart={uncounted} imageUrls={{}} />);
+    expect(screen.getByText("Stitch Count: 72,420 (approx.)")).toBeInTheDocument();
+  });
+
   it("does not render progress for UNSTARTED status", () => {
     const unstartedChart = createMockChartWithRelations({
       name: "Unstarted",
