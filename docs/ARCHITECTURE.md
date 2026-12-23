@@ -114,9 +114,9 @@ Key files:
 
 ### Layer 6: Stats Query Layer (`src/lib/queries/stats/`)
 
-Twenty-one query files plus a barrel, the shared `utils.ts` and `daily-average.ts`. Pure async functions querying Prisma — not server actions, called from pages and actions. Most export a single function; `completion-estimates.ts` exports two and `timezone.ts` four.
+Twenty-one query files plus a barrel, the shared `utils.ts` and `daily-average.ts`. Pure async functions querying Prisma — not server actions, called from pages and actions. Most export a single function; `completion-estimates.ts` exports two, `stitching-days.ts` three and `timezone.ts` four.
 
-Caching: `unstable_cache` keyed per user, tagged `"stats"`, invalidated by `revalidateTag("stats", { expire: 0 })` from any mutation that moves a statistic. TTL varies by volatility and is named, never numeric — `STATS_CACHE_VOLATILE` (300s) for activity-derived queries, `STATS_CACHE_STABLE` (3600s) for the four collection-shape breakdowns (`collection`, `size`, `designer`, `genre`); the six period-scoped queries pick between them per call (`isCurrentPeriod ? VOLATILE : STABLE`). Both constants and the rule for choosing live in `stats/utils.ts`. `timezone.ts` and `record-detection.ts` are uncached.
+Caching: `unstable_cache` keyed per user, tagged `"stats"`, invalidated by `revalidateTag("stats", { expire: 0 })` from any mutation that moves a statistic. TTL varies by volatility and is named, never numeric — `STATS_CACHE_VOLATILE` (300s) for activity-derived queries, `STATS_CACHE_STABLE` (3600s) for the four collection-shape breakdowns (`collection`, `size`, `designer`, `genre`); the six period-scoped queries pick between them per call (`isCurrentPeriod ? VOLATILE : STABLE`). Both constants and the rule for choosing live in `stats/utils.ts`. `timezone.ts`, `record-detection.ts` and `stitching-days.ts` are uncached (the last is cached by the queries that call it).
 
 - `index.ts` — Barrel re-exporting 22 functions. Not exhaustive by design: `record-detection.ts` stays off it entirely and `completion-estimates.ts` puts only one of its two exports on it; both are imported by path instead — from `session-actions.ts` and `charts/[id]/page.tsx` respectively.
 - `hero-stats.ts` — Today/week/month/year/lifetime aggregates

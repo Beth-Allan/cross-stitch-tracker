@@ -132,7 +132,7 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
 
 - **Objective:** one migration, on the pipeline R-2 built (D-24), carrying: the missing indexes,
   `ProjectThread.threadId` and `Thread.lineId` among them (ledger row 2026-12-06) · `@@unique([userId, name])`
-  on `StorageLocation` and `StitchingApp` · a check that `Project.overCount` is 1 or 2, so the three
+  on `StorageLocation` and `StitchingApp` (ledger row 2026-08-16) · a check that `Project.overCount` is 1 or 2, so the three
   unchecked `as 1 | 2` narrowings become true by construction (ledger row 08-18) · constraints for
   `Fabric.type`, `colorFamily` and `colorType` (row 08-19).
 - **With it, in the code:** the unscoped `project.updateMany` on both delete paths
@@ -148,8 +148,9 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   the embedded Postgres, refusing a bad row. ④ whether "Bin 1" and "bin 1" are the same name is
   Beth's to say. ⑤ list the indexes from the queries that run, not by guess.
 - **Done-when:** indexes, uniqueness and checks real in Neon, not merely committed; both deletes
-  scoped to the user and both duplicates answered kindly, test-first; the three ledger rows
-  Resolved; fresh `/review`.
+  scoped to the user and both duplicates answered kindly, test-first; the ledger rows of
+  2026-12-06 (indexes), 08-16 (the two models), 08-18 and 08-19 Resolved, and the schema comment sliver
+  of the other 08-16 row closed; fresh `/review`.
 
 ### P10 Dependency patch session
 

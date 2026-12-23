@@ -2,8 +2,8 @@ import { prisma } from "@/lib/db";
 import { Prisma } from "@/generated/prisma/client";
 import { toCalendarDate } from "@/lib/utils/calendar-date";
 
-/**
- * Figures over every day Beth has stitched, worked out in the database: a session table that grows
+/*
+ * Figures over every day a user has stitched, worked out in the database: a session table that grows
  * for years must not be read into the app to answer one number. Prisma's own API cannot group by
  * calendar day or find runs of days, hence the raw SQL.
  *
