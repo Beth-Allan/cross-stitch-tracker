@@ -94,7 +94,7 @@ Briefs live in `docs/process/build-plan.md`. Finished lines leave after 30 days 
 - **Stage P — the A-1 burn-down** · 19 items finished 2026-08-17 to 2026-08-20; their lines have left. Live:
   - **P9b** the two paginated lists · queued
   - **P9c** the stats scans (P9d split off; D-118) · reviewed · 2026-12-23 · Fable 5.2 · PR #259
-  - **P9d** the indexes, unique names and value checks (split from P9c) · queued
+  - **P9d** the indexes, unique names and value checks (split from P9c) · in progress · branch `item/P9d-database-half`: code, tests and rulings (D-119) done; the migration waits on Beth's Neon reset of `preview`, then a read of it
 - **Stage F — post-audit fixes** · F-1, F-2, F-4, F-5, F-6, F-7, F-16a and F-19 finished, F-3 rerouted to DS-2; their lines have left. Live:
   - **F-8** housekeeping batch (18 ledger rows) · queued
   - **F-9** auth slivers · queued
