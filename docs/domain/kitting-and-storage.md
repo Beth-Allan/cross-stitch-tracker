@@ -54,6 +54,15 @@ project kittable.
 
 [stated by Beth 2026-10-25]
 
+### KIT-007 — A line whose need is unknown counts for nothing until the need is known
+
+A supply line whose need the app cannot work out (THR-011) is still **one of the items** the kitting
+percentage counts (KIT-005), and it adds **nothing** to what is in hand, even when some has been
+bought. A project with its fabric, three threads fully bought and one unknown thread reads **80%**:
+four of five. So a project cannot read 100% while one is there.
+
+[stated by Beth 2026-12-23]
+
 ### KIT-006 — "Kitted" is a status Beth sets; the kitting percentage is a guide
 
 Moving a project to **Kitted** is her call, made by hand. The kitting percentage (KIT-005) informs it

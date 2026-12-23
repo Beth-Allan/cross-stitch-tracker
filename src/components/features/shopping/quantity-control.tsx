@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Loader2, Minus, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { isStillToBuy } from "@/lib/utils/kitting";
 
 interface QuantityControlProps {
   acquired: number;
@@ -24,9 +25,9 @@ export function QuantityControl({
   onChange,
 }: QuantityControlProps) {
   // An unknown need is still to buy and has no ceiling, so it is never fulfilled and never
-  // clamped. The null check comes first because JS calls `acquired >= null` true.
+  // clamped.
   const ceiling = required === null || plusUnknown ? null : required;
-  const isFulfilled = ceiling !== null && acquired >= ceiling;
+  const isFulfilled = !isStillToBuy({ quantityRequired: ceiling, quantityAcquired: acquired });
   const needLabel =
     required === null ? "unknown" : plusUnknown ? `${required} + unknown` : String(required);
   const [isEditing, setIsEditing] = useState(false);

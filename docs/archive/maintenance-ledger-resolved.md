@@ -6,6 +6,11 @@
 
 Rows that have been closed. Kept verbatim; never deleted.
 
+**Closed 2026-12-23 by item F-18** (KIT-005, D-89): 100% is shown only when nothing is left, for a kit and
+for stitches alike, through `calculateProgressPercent`; anything that only rounds up stops at 99.
+
+- 2026-12-06 · `src/lib/actions/pattern-dive-actions.ts:63`, `src/components/features/charts/whats-next-tab.tsx:95-97`, `src/lib/utils/progress.ts:24` · **"Fully kitted" and "100%" are reached by rounding.** 199 of 200 items rounds to 100, and the tab then says "Fully kitted" with one thing still missing; 995 of 1,000 stitches reads 100%. The code already holds the kitting figure at 99 while a need is unknown, and not for this. **A trap for F-18**, which rewrites the kitting formula and whose brief does not mention the rounding · A-2a sweep (domain); read by the main session
+
 **Closed 2026-12-23 by item F-17b** (SES-005, SES-006, D-116): the month compares the same days and shows
 no percentage after an empty one; the buttons stop at the first year with a session and at the current
 year and month.

@@ -275,7 +275,7 @@ describe("pattern-dive-actions", () => {
       expect(result[1].chartName).toBe("Newer Chart");
     });
 
-    it("calculates kitting % correctly: (sum of min(acquired, required) + fabricAcquired) / (sum of required + 1) * 100", async () => {
+    it("KIT-005: counts each supply line and the fabric once, a part-bought line in proportion", async () => {
       mockWhatsNextCharts([
         {
           id: "c1",
@@ -290,12 +290,10 @@ describe("pattern-dive-actions", () => {
             wantToStartNext: false,
             fabric: { id: "f1" }, // fabric acquired = 1
             projectThreads: [
-              { quantityRequired: 3, quantityAcquired: 2 }, // min(2,3)=2
-              { quantityRequired: 2, quantityAcquired: 5 }, // min(5,2)=2 (capped)
+              { quantityRequired: 4, quantityAcquired: 3 }, // three quarters of a line
+              { quantityRequired: 2, quantityAcquired: 5 }, // over-bought: one line, no more
             ],
-            projectBeads: [
-              { quantityRequired: 1, quantityAcquired: 0 }, // min(0,1)=0
-            ],
+            projectBeads: [{ quantityRequired: 1, quantityAcquired: 0 }],
             projectSpecialty: [],
           },
         },
@@ -304,10 +302,66 @@ describe("pattern-dive-actions", () => {
       const { getWhatsNextProjects } = await import("./pattern-dive-actions");
       const result = await getWhatsNextProjects();
 
-      // totalRequired = (3+2+1) + 1(fabric) = 7
-      // totalAcquired = (2+2+0) + 1(fabric) = 5
-      // kitting % = round(5/7 * 100) = 71
-      expect(result[0].kittingPercent).toBe(71);
+      // Four items: 0.75 + 1 + 0 + the fabric = 2.75, and 2.75 / 4 = 68.75%.
+      expect(result[0].kittingPercent).toBe(69);
+    });
+
+    it("KIT-005: a 30-skein colour weighs the same as the fabric", async () => {
+      mockWhatsNextCharts([
+        {
+          id: "c1",
+          name: "Fabric In Hand",
+          coverThumbnailUrl: null,
+          stitchCount: 10000,
+          dateAdded: new Date("2026-01-01"),
+          designer: null,
+          project: {
+            id: "p1",
+            status: "UNSTARTED",
+            wantToStartNext: false,
+            fabric: { id: "f1" },
+            projectThreads: [{ quantityRequired: 30, quantityAcquired: 0 }],
+            projectBeads: [],
+            projectSpecialty: [],
+          },
+        },
+      ]);
+
+      const { getWhatsNextProjects } = await import("./pattern-dive-actions");
+      const result = await getWhatsNextProjects();
+
+      expect(result[0].kittingPercent).toBe(50);
+    });
+
+    it("never rounds up to 100% with one line of 200 still to buy", async () => {
+      mockWhatsNextCharts([
+        {
+          id: "c1",
+          name: "One Short",
+          coverThumbnailUrl: null,
+          stitchCount: 10000,
+          dateAdded: new Date("2026-01-01"),
+          designer: null,
+          project: {
+            id: "p1",
+            status: "UNSTARTED",
+            wantToStartNext: false,
+            fabric: { id: "f1" },
+            projectThreads: [
+              ...Array.from({ length: 198 }, () => ({ quantityRequired: 1, quantityAcquired: 1 })),
+              { quantityRequired: 1, quantityAcquired: 0 },
+            ],
+            projectBeads: [],
+            projectSpecialty: [],
+          },
+        },
+      ]);
+
+      const { getWhatsNextProjects } = await import("./pattern-dive-actions");
+      const result = await getWhatsNextProjects();
+
+      // 199 of 200 items is 99.5%.
+      expect(result[0].kittingPercent).toBe(99);
     });
 
     it("counts fabric as 1 required item (1 acquired if linked, 0 if not)", async () => {
@@ -351,16 +405,15 @@ describe("pattern-dive-actions", () => {
       const { getWhatsNextProjects } = await import("./pattern-dive-actions");
       const result = await getWhatsNextProjects();
 
-      // No fabric: required=2+1=3, acquired=2+0=2, % = round(2/3*100) = 67
+      // One thread line and the fabric are two items; the thread alone is half.
       const noFabric = result.find((r) => r.chartName === "No Fabric")!;
-      expect(noFabric.kittingPercent).toBe(67);
+      expect(noFabric.kittingPercent).toBe(50);
 
-      // With fabric: required=2+1=3, acquired=2+1=3, % = 100
       const withFabric = result.find((r) => r.chartName === "With Fabric")!;
       expect(withFabric.kittingPercent).toBe(100);
     });
 
-    it("caps at 99%, never 100%, while a thread line's need is unknown — it is still to buy", async () => {
+    it("KIT-007: a line whose need is unknown is one of the items and adds nothing", async () => {
       mockWhatsNextCharts([
         {
           id: "c1",
@@ -376,7 +429,8 @@ describe("pattern-dive-actions", () => {
             fabric: { id: "f1" },
             projectThreads: [
               { quantityRequired: 2, quantityAcquired: 2 },
-              { quantityRequired: null, quantityAcquired: 0 },
+              { quantityRequired: 6, quantityAcquired: 6 },
+              { quantityRequired: null, quantityAcquired: 2 },
             ],
             projectBeads: [{ quantityRequired: 1, quantityAcquired: 1 }],
             projectSpecialty: [],
@@ -387,11 +441,11 @@ describe("pattern-dive-actions", () => {
       const { getWhatsNextProjects } = await import("./pattern-dive-actions");
       const result = await getWhatsNextProjects();
 
-      // Every known figure is in hand (2 + 1 + fabric), which alone would read 100%.
-      expect(result[0].kittingPercent).toBe(99);
+      // Four of five items: the skeins bought against the unknown line are not counted.
+      expect(result[0].kittingPercent).toBe(80);
     });
 
-    it("caps at 99% even when skeins were bought against the only, unknown, line", async () => {
+    it("KIT-007: skeins bought against the only, unknown, line leave the fabric as half the kit", async () => {
       mockWhatsNextCharts([
         {
           id: "c1",
@@ -415,10 +469,10 @@ describe("pattern-dive-actions", () => {
       const { getWhatsNextProjects } = await import("./pattern-dive-actions");
       const result = await getWhatsNextProjects();
 
-      expect(result[0].kittingPercent).toBe(99);
+      expect(result[0].kittingPercent).toBe(50);
     });
 
-    it("leaves a percentage below the cap untouched when a line's need is unknown", async () => {
+    it("KIT-007: an unknown line lowers a part-gathered kit's percentage", async () => {
       mockWhatsNextCharts([
         {
           id: "c1",
@@ -445,8 +499,8 @@ describe("pattern-dive-actions", () => {
       const { getWhatsNextProjects } = await import("./pattern-dive-actions");
       const result = await getWhatsNextProjects();
 
-      // The unknown line adds nothing to either side: round(1 / (3 + 1 fabric) * 100) = 25.
-      expect(result[0].kittingPercent).toBe(25);
+      // Three items (two threads and the fabric) with a third of one in hand: 1/9.
+      expect(result[0].kittingPercent).toBe(11);
     });
 
     it("KIT-004: a project with no supplies recorded reads 0% kitted, not 100%", async () => {

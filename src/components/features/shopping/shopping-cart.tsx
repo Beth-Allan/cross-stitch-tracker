@@ -17,6 +17,7 @@ import { SupplyOverview } from "./supply-overview";
 import { ShoppingListTab } from "./shopping-list-tab";
 import { SearchInput } from "./search-input";
 import { updateSupplyAcquired } from "@/lib/actions/shopping-cart-actions";
+import { isStillToBuy } from "@/lib/utils/kitting";
 import type { ShoppingCartData } from "@/types/dashboard";
 import type { ProjectStatus } from "@/generated/prisma/client";
 import { cn } from "@/lib/utils";
@@ -283,19 +284,11 @@ export function ShoppingCart({ data, imageUrls }: ShoppingCartProps) {
     [filteredProjects, selectedIds],
   );
   const listBadge = useMemo(() => {
-    // A need of `null` (THR-011) is still to buy, and `acquired < null` is false in JS — so the
-    // null check has to be said out loud, or an unknown line silently drops off the count.
-    const threadNeeds = filteredThreads.filter(
-      (t) => t.quantityRequired === null || t.quantityAcquired < t.quantityRequired,
-    ).length;
-    const beadNeeds = filteredBeads.filter(
-      (b) => b.quantityRequired === null || b.quantityAcquired < b.quantityRequired,
-    ).length;
-    const specialtyNeeds = filteredSpecialty.filter(
-      (s) => s.quantityRequired === null || s.quantityAcquired < s.quantityRequired,
+    const supplyNeeds = [...filteredThreads, ...filteredBeads, ...filteredSpecialty].filter(
+      isStillToBuy,
     ).length;
     const fabricNeeds = filteredFabrics.filter((f) => !f.hasFabric).length;
-    return threadNeeds + beadNeeds + specialtyNeeds + fabricNeeds;
+    return supplyNeeds + fabricNeeds;
   }, [filteredThreads, filteredBeads, filteredSpecialty, filteredFabrics]);
   return (
     <div>

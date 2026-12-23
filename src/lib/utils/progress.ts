@@ -1,5 +1,6 @@
 /**
- * Stitching progress as a whole-number percentage for display.
+ * Progress towards a total as a whole-number percentage for display: stitches here, and the items
+ * of a kit through `calculateKittingPercent`.
  *
  * Clamped to 0–100 on purpose: logging past a project's total stitch count is
  * allowed (Beth's ruling, 2026-08-17 — a chart's own total is often the figure
@@ -7,15 +8,17 @@
  * information. Every surface that shows "% complete" goes through here so the
  * same project cannot read 100% on one screen and 137% on another.
  *
- * **The denominator is `chartTotalStitches(chart)`, on every screen** (SES-003): the stitch
+ * 100 means finished: a figure that only rounds up to it stops at 99 while anything is left.
+ *
+ * **For stitches, the denominator is `chartTotalStitches(chart)`, on every screen** (SES-003): the stitch
  * count, or width × height when none was entered. This helper guarantees the arithmetic; passing
  * the raw `chart.stitchCount` instead would read 0% for a chart with only its dimensions.
  *
- * @param stitchesCompleted stitches logged against the project
- * @param totalStitches the chart's total; 0 or less means
- *   "unknown", which shows 0%
+ * @param completed how much is done — the stitches logged against the project
+ * @param total the whole — the chart's total; 0 or less means "unknown", which shows 0%
  */
-export function calculateProgressPercent(stitchesCompleted: number, totalStitches: number): number {
-  if (totalStitches <= 0) return 0;
-  return Math.min(100, Math.max(0, Math.round((stitchesCompleted / totalStitches) * 100)));
+export function calculateProgressPercent(completed: number, total: number): number {
+  if (total <= 0) return 0;
+  if (completed >= total) return 100;
+  return Math.min(99, Math.max(0, Math.round((completed / total) * 100)));
 }

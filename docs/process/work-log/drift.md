@@ -41,6 +41,24 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-23 · D-117 · A thread whose need is unknown counts for nothing in the kitting percentage until the need is known — ruled at `/work-item F-18`
+
+**What needed a ruling.** KIT-005 counts a part-bought line in proportion, and a line whose need is
+unknown (THR-011) has no proportion. D-40 ④ had ruled it not in hand, so never 100%, and left how much
+it counts for to F-18 (trap ③c). Until now it was left out of the sum and the figure was held at 99.
+
+**Surfaced to Beth** at `/work-item F-18`, 2026-12-23, with one example (the fabric, three threads fully
+bought, one unknown thread with 2 skeins bought): nothing until it's known, 80% (recommended) · half
+once some is bought, 90% · leave it out and stop at 99%.
+
+**Her ruling: "Nothing until it's known (Recommended)".**
+
+**What it changed.** Recorded as **KIT-007** and built in F-18; the 99% hold for an unknown need is gone.
+**Four tests pinned the old formula by title and were replaced:** the quantity sum (KIT-005, D-36), the
+two "caps at 99%" cases and the "percentage below the cap" case (this ruling). One figure in a kept test
+moved on D-89's word, "Fully kitted" and 100% only when nothing is missing: 19,999 of 20,000 stitches now
+reads 99%.
+
 ### 2026-12-23 · D-116 · The edges of the daily average and the month comparison, and where the stats buttons stop — ruled at `/work-item F-17b`
 
 **What needed a ruling.** Q-010's three edges and the buttons' stop, all left open by F-17b's brief,
