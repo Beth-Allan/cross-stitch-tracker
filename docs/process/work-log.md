@@ -110,7 +110,7 @@ Briefs live in `docs/process/build-plan.md`. Finished lines leave after 30 days 
   - **F-15** calendar-date test fixtures · queued
   - **F-16b** the brand form: a thread brand's lines (F-16c split off; D-112) · built · 2026-12-16 · Opus 5.5 · PR #251
   - **F-16c** choosing a line when a thread is added: the server and the Supplies page (split from F-16b; F-16d split off) · built · 2026-12-16 · Opus 5.5 · PR #252
-  - **F-16d** quick-add's brand and line pickers (split from F-16c) · built · 2026-12-22 · Opus 5.5 · PR #TBD
+  - **F-16d** quick-add's brand and line pickers (split from F-16c) · built · 2026-12-22 · Opus 5.5 · PR #253
   - **F-17** stitching calendar and the progress total · queued
   - **F-18** kitting counts each line once · queued
   - **F-21** the edit-screen upload box · built · 2026-12-06 · Opus 5.5 · PR #213

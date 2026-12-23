@@ -136,7 +136,10 @@ export function InlineCreateDialog({
       .filter((b) => b.name !== customName)
       .map((b) => ({ value: b.id, label: b.name })),
   ];
-  const chosenBrand = threadBrands.find((b) => b.id === brandId);
+  // "default" files under her own Custom (Thread) brand once it exists, so its lines are its own
+  const chosenBrand = threadBrands.find((b) =>
+    brandId === CUSTOM_BRAND_ID ? b.name === customName : b.id === brandId,
+  );
   const brandLines = chosenBrand?.threadLines ?? [];
   // Which line a thread is on changes its skein count, so a brand with several asks
   const asksForLine = brandLines.length > 1;
@@ -206,8 +209,12 @@ export function InlineCreateDialog({
                 value={brandId}
                 onChange={chooseBrand}
                 placeholder={customName}
-                emptyMessage={brandsFailed ? "Couldn't load your brands." : undefined}
               />
+              {brandsFailed && (
+                <p className="text-destructive mt-1 text-xs">
+                  Couldn&apos;t load your brands, so only {customName} is offered.
+                </p>
+              )}
             </div>
           )}
 
@@ -227,6 +234,9 @@ export function InlineCreateDialog({
                   if (error?.field === "lineId") setError(null);
                 }}
                 aria-invalid={error?.field === "lineId"}
+                aria-describedby={
+                  error?.field === "lineId" ? "inline-create-line-error" : undefined
+                }
                 className="border-input bg-background ring-offset-background focus-visible:ring-ring w-full rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
               >
                 <option value="">Choose a line...</option>
@@ -237,7 +247,9 @@ export function InlineCreateDialog({
                 ))}
               </select>
               {error?.field === "lineId" && (
-                <p className="text-destructive mt-1 text-xs">{error.message}</p>
+                <p id="inline-create-line-error" className="text-destructive mt-1 text-xs">
+                  {error.message}
+                </p>
               )}
             </div>
           )}

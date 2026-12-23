@@ -357,6 +357,28 @@ describe("InlineCreateDialog", () => {
       ).toEqual(["Custom (Thread)", "DMC"]);
     });
 
+    it("asks for the line when her own Custom (Thread) brand has several", async () => {
+      const user = userEvent.setup();
+      const custom = {
+        ...createMockSupplyBrandWithLines({ id: "brand-ct", name: "Custom (Thread)" }),
+        threadLines: [line("line-ct", "", 8000), line("line-ct-silk", "Silk", 5000)],
+      };
+      renderThread(vi.fn(async () => [custom, dmc]));
+      await waitFor(() => expect(screen.getByLabelText("Line")).toBeInTheDocument());
+
+      await user.selectOptions(screen.getByLabelText("Line"), "line-ct-silk");
+      await fillColour(user);
+      await user.click(screen.getByRole("button", { name: "Create & Add" }));
+
+      expect(defaultProps.onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          brandId: "default",
+          brandName: "Custom (Thread)",
+          lineId: "line-ct-silk",
+        }),
+      );
+    });
+
     it("files a colour under a one-line brand without asking for its line", async () => {
       const user = userEvent.setup();
       renderThread();
@@ -398,6 +420,9 @@ describe("InlineCreateDialog", () => {
 
       expect(screen.getByText("Choose the line this thread belongs to")).toBeInTheDocument();
       expect(screen.getByLabelText("Line")).toHaveAttribute("aria-invalid", "true");
+      expect(screen.getByLabelText("Line")).toHaveAccessibleDescription(
+        "Choose the line this thread belongs to",
+      );
       expect(defaultProps.onSubmit).not.toHaveBeenCalled();
     });
 
@@ -460,6 +485,10 @@ describe("InlineCreateDialog", () => {
       const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
       renderThread(failing);
       await waitFor(() => expect(consoleError).toHaveBeenCalled());
+
+      expect(
+        screen.getByText("Couldn't load your brands, so only Custom (Thread) is offered."),
+      ).toBeInTheDocument();
 
       await fillColour(user);
       await user.click(screen.getByRole("button", { name: "Create & Add" }));
