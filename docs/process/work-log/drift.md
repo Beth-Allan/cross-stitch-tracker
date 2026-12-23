@@ -41,6 +41,27 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-23 · D-114 · F-17 is split in two, and the 88 stored width × height counts are blanked — ruled at `/work-item F-17`
+
+**What needed a ruling.** ① F-17's size check found two separable jobs, but both touch the gated stats
+queries, so splitting adds a `/review` (protocol §2 step 3 stops for that). ② D-82 left the stored
+width × height copies as a data question that opens with a count. Read with Beth's leave from the
+`preview` copy, 2026-12-23: of 247 charts, 88 hold width × height as their count and are marked
+approximate; 3 equal width × height unmarked (Blue Violet Geometric Bookmark, Galactic Cat, Geometric
+Ornament); 14 are marked approximate with a count of their own; none is blank.
+
+**Surfaced to Beth** at `/work-item F-17`, 2026-12-23. ① Split, at the cost of one more review
+(recommended) · keep it as one. ② Blank the 88, so every total reads the same, labelled approximate,
+and follows a corrected width or height (recommended) · leave them. She was told the limit: a true
+full-coverage count among the 88 cannot be told apart, and would need retyping to read as exact.
+
+**Her rulings.** ① **"Split it (Recommended)".** ② **"Blank them (Recommended)".**
+
+**What it changed.** F-17 is the calendar, the session date and the one total; **F-17b** is the daily
+average, the month comparison and the stats buttons, queued after `/review F-17`. F-17's migration
+(`20261223180000_blank_worked_out_stitch_counts`) blanks a count only where it is marked approximate
+and equals width × height; the 3 and the 14 are untouched.
+
 ### 2026-12-22 · D-113 · A project's own count: a linked fabric wins and the saved count waits; Pattern Dive lists its count first — ruled at `/work-item F-20`
 
 **What needed a ruling.** F-20's brief opened with the question D-79 left for it: when a project

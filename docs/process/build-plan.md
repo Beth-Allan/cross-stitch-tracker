@@ -617,92 +617,79 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   changes nothing; gate green; Beth has seen the preview (add a Kreinik ribbon colour to a project
   by quick-add); merges on her word.
 
-### F-17 The stitching calendar and the progress total — **created by Beth's answers at the 2026-10-25 `/stitch-fact` (SES-001–SES-003, D-36); gated (stats queries) — `/review` follows; preview before merge**
+### F-17 The stitching calendar and the progress total — **created by Beth's answers at the 2026-10-25 `/stitch-fact` (SES-001–SES-003, D-36); gated (stats queries, a migration) — `/review` follows; preview before merge. Split 2026-12-23 at the size check (D-114): the daily average, the month comparison and the stats buttons are F-17b**
 
-- **Objective:** three open ledger rows, each now answered.
+- **Objective:** three open ledger rows, each now answered, and the stored total.
   - **① Weeks start Monday** (SES-001). `startOfCalendarWeek` (`src/lib/utils/calendar-date.ts`)
-    counts from Sunday and feeds the stats page's "this week" (`metrics-bar.tsx`) through gated
+    counted from Sunday and feeds the stats page's "this week" (`metrics-bar.tsx`) through gated
     `src/lib/queries/stats/timezone.ts` and `hero-stats.ts`, while the calendar and the day-of-week
-    chart are Monday-first. Make it one week (ledger row 2026-08-17,
-    two week conventions).
+    chart are Monday-first. Make it one week (ledger row 2026-08-17, two week conventions).
   - **② A session can carry the date where Beth is** (SES-002). The log-session modal offers the
-    device's date; `createSession` and `updateSession` refuse anything later than Edmonton's today
+    device's date; `createSession` and `updateSession` refused anything later than Edmonton's today
     (ledger row 2026-08-17, two definitions of "today"). The server must accept every date the box
     can offer. The calendar grid's today-highlight is already device-local, which is what SES-002
     asks for — leave it.
   - **③ One total** (SES-003). Every place that treats `chart.stitchCount` as a project's total
-    moves to `getEffectiveStitchCount`, as the gallery already does (ledger row 2026-08-19). **Grep
-    for them; this list is where to start, not the whole of it:** `dashboard-actions.ts`,
-    `project-dashboard-actions.ts`, the session picker, `project-detail-page.tsx` (whose comment
-    says it must match the picker and the server, so all three move together), the server's
-    over-log checks in `session-actions.ts` (create and update), and in gated stats
-    `completion-estimates.ts` (its `stitchCount: { gt: 0 }` filter drops these charts before any
-    divisor is reached) and `hero-stats.ts`'s collection total. Moving only some of them splits the
-    over-log warning between the client and the server.
-- **Cited specs:** `docs/domain/sessions-and-progress.md` SES-001–SES-006 · the three ledger rows ·
-  `.claude/rules/testing-requirements.md` (stats invalidation) · `src/lib/utils/progress.ts`'s JSDoc,
-  which names the split until this closes.
+    moves to the effective count, as the gallery already does (ledger row 2026-08-19): the
+    dashboards, Pattern Dive, the session picker, `project-detail-page.tsx`, the server's over-log
+    checks in `session-actions.ts` (create and update), and in gated stats `completion-estimates.ts`
+    and `hero-stats.ts`'s collection total. Moving only some of them splits the over-log warning
+    between the client and the server.
+  - **④ The total is worked out when read, not stored** (D-82, Beth: "Settle it inside F-17
+    (Recommended)"). No new stored copy; a chart whose exact count equals width × height keeps it
+    exact through an edit. The 88 copies already stored are blanked by a migration (D-114, Beth:
+    "Blank them (Recommended)").
+  - **⑤ The stats queries' missing filter tests** (D-87; A-2a's A2-8 (a), the gated part): the status
+    filter, the owner check and the year filter of `completion-estimates.ts` and
+    `fastest-completions.ts` could each be dropped with every test green.
+- **Cited specs:** `docs/domain/sessions-and-progress.md` SES-001–SES-003 · D-82, D-87, D-114 · the
+  three ledger rows · `.claude/rules/testing-requirements.md` (stats invalidation).
 - **Traps:** ① **The server cannot know where Beth is.** Whatever replaces the Edmonton check must
   accept any date her device can offer and still refuse a date that is genuinely in the future.
   SES-002 is about a session's own date, not the stats clock: the stats layer's "today"
-  (`STATS_TIMEZONE`) does not move. If the two collide, stop and ask. ② A test that asserts a
-  Sunday week is rewritten to SES-001, citing it. That follows a ruling and is not a weakening; say
-  so in the PR. ③ Check whether any cached stats figure holds a week boundary past a deploy.
-  ④ `timezone.ts` and `completion-estimates.ts` sit in gated `src/lib/queries/stats/`, so this item
-  stops at `built, awaiting review`.
-- **Also inherits — the 2026-12-06 `/cleanup`:**
-  - **④ The total is worked out when read, not stored** (D-82, Beth: "Settle it inside F-17
-    (Recommended)"). With no count entered, `createChartAndProject` and `updateChart` store
-    `stitchesWide * stitchesHigh` as `stitchCount`, marked approximate (`chart-actions.ts:33-38`,
-    `:345-349`), and the edit form blanks a stored count equal to width × height on load
-    (`use-chart-form.ts:129-133`), so a full-coverage chart's exact count is saved back as
-    approximate. No new stored copy; the total is worked out when shown; a chart whose exact count
-    equals width × height keeps it exact.
-  - **⑤ One daily average** (D-83, Beth: "Ask me, then one way (Recommended)").
-    `completion-estimates.ts:57-61` and `:133-137` divide by the days since the first session, not
-    counting today; `pace-metrics.ts:19` by calendar days, today included;
-    `project-dashboard-actions.ts:203` by days actually stitched. Every place that works out a daily
-    average uses **SES-004** (Beth, 2026-12-10: "Per calendar day: 60"): every calendar day in the
-    stretch, today counted, from one function.
-  - **⑥ The stats queries' missing filter tests** (D-87; A-2a's A2-8 (a), the gated part):
-    `completion-estimates.test.ts` and `fastest-completions.test.ts` assert no query arguments and
-    call only the all-years scope, so the status filter, the owner check
-    (`completion-estimates.ts:113`) and the year filter could each be dropped with every test green.
-  - **⑦ Two stats-screen rows** (D-89): ledger row 2026-12-06 (`pace-cards.tsx:8-12`): the
+  (`STATS_TIMEZONE`) does not move. ② A test that asserts a Sunday week is rewritten to SES-001,
+  citing it. That follows a ruling and is not a weakening; say so in the PR. ③ Check whether any
+  cached stats figure holds a week boundary past a deploy. ④ The filter tests (⑤) must fail with each
+  filter removed by hand. ⑤ The daily average's divisor is F-17b's: leave it.
+- **Done-when:** test-first, per clause; the three ledger rows Resolved; `progress.ts`'s JSDoc
+  updated; the stored-copy count and Beth's word on them recorded; a chart saved with no count stores
+  none and shows width × height as approximate; a full-coverage chart's exact count survives an edit;
+  the migration rehearsed; each stats filter's removal fails a test; gate green; Beth has seen the
+  preview; fresh `/review`.
+
+### F-17b The daily average, the month comparison and the stats buttons — **split from F-17 on 2026-12-23 (D-114); gated (stats queries) — `/review` follows; preview before merge**
+
+- **Objective:**
+  - **① One daily average** (D-83, Beth: "Ask me, then one way (Recommended)"). `completion-estimates.ts`
+    (both the list and the single project) divides by the days since the first session, not counting
+    today; `pace-metrics.ts` by calendar days, today included; `project-dashboard-actions.ts`'s
+    `avgDailyStitches` by days actually stitched. Every place that works out a daily average uses
+    **SES-004** (Beth, 2026-12-10: "Per calendar day: 60"): every calendar day in the stretch, today
+    counted, from one function.
+  - **② Two stats-screen rows** (D-89): ledger row 2026-12-06 (`pace-cards.tsx:8-12`): the
     month-on-month pace compares part of this month with all of last month, so it reads negative early
     in every month, and a last month of zero shows "100%" (Beth's answers: the same days of last month,
     **SES-005**; no percentage after a zero month, **SES-006**) · ledger row 2026-10-25
     (`monthly-stitch-chart.tsx`, `stitching-calendar.tsx`): the year and month buttons have no floor
     or ceiling, so seven clicks back answer with an error toast.
-- **More traps:** ⑤ **The stored copies are a data question, opened with a count** (D-82): how many
-  charts hold a width × height copy, read-only from the `preview` copy (never production), by whatever route W-9 leaves for
-  reading it; auto mode refused the open-it-yourself `.env` recipe at W-6b, so ask Beth before any
-  script opens a key file, and what to do with them is Beth's word, not a
-  guess. A data change is a migration, which this gated item already allows. ⑥ **The daily average
-  is answered** (SES-004, 2026-12-10). The completion-estimate tests pin "days since the first
-  session", so they change; one whose title changes is a removal to the check, and SES-004 is the
-  ruling its `Test-Removal-Approved:` trailer cites (`testing-requirements.md`). Today counted means
-  a project whose first session is today has a one-day stretch, so the estimate's `<= 0` skip stops
-  meaning "started today"; a project started today gets an estimate. **Where a finished project's
-  stretch ends was not asked:** the project dashboard's `avgDailyStitches` is worked out only for
-  finished projects, and "first session to today" would make it fall every day after the finish.
-  Ask Beth (her finish date, or today); never pick. ⑦ **The
-  month-on-month comparison is answered** (SES-005, SES-006). Two edges were not asked: what "the
-  same days" means when last month is shorter (31 March against February), and whether the stitch-rate
-  trend, which shares the "+100%" function, follows SES-006 too. Each is Beth's word, not a guess;
-  all three unasked edges, the finished project's included, are `open-questions.md` Q-010. ⑧ Where the
-  stats buttons stop (the edge of the 2020–2100 range the actions accept, or the first year with
-  data) is Beth's call (the row says so). ⑨ The filter tests (⑥) come first and must fail with each
-  filter removed by hand. ⑩ **F-17 has grown:** at the size check (D-64), ④ with ③, and ⑤ with ⑦,
-  are the natural pieces.
-- **Done-when (added):** the stored-copy count and Beth's word on them recorded · test-first: a chart
-  saved with no count stores none and shows width × height as approximate; a full-coverage chart's
-  exact count survives an edit · one daily-average function, used everywhere, from the recorded
-  answer · each stats filter's removal fails a test · the pace card and the buttons behave as Beth
-  ruled · the two D-89 rows Resolved.
-- **Done-when:** test-first, per clause; the three ledger rows Resolved; `progress.ts`'s JSDoc
-  updated; gate green; Beth has seen the preview (a Sunday's "this week", and a chart with no stitch
-  count on the dashboard); fresh `/review`.
+- **Cited specs:** `docs/domain/sessions-and-progress.md` SES-004–SES-006 (which name F-17, the item
+  this was split from) · `open-questions.md` Q-010 · D-83, D-89, D-114 · the two ledger rows.
+- **Opens by asking Beth four things, never picking:** the three edges of Q-010 — where a **finished**
+  project's stretch ends (its finish date, or today: "to today" would make its average fall every day
+  after the finish), what "the same days" means when last month is shorter (31 March against
+  February), and whether the stitch-rate trend, which shares the "+100%" function, follows SES-006 too
+  — and where the stats buttons stop (the edge of the 2020–2100 range the actions accept, or the first
+  year with data). The Q-010 answers go in through `/stitch-fact`'s write path.
+- **Traps:** ① The completion-estimate tests pin "days since the first session", so they change; one
+  whose title changes is a removal to the check, and SES-004 is the ruling its
+  `Test-Removal-Approved:` trailer cites (`testing-requirements.md`). ② Today counted means a project
+  whose first session is today has a one-day stretch, so the estimate's `<= 0` skip stops meaning
+  "started today"; a project started today gets an estimate. ③ **A first session can be dated
+  tomorrow** (SES-002, since F-17: one logged ahead of Edmonton), which makes the stretch zero days:
+  the function must not divide by it.
+- **Done-when:** test-first, per clause · one daily-average function, used everywhere, from the
+  recorded answer · the pace card and the buttons behave as Beth ruled · the two D-89 rows Resolved ·
+  gate green; Beth has seen the preview; fresh `/review`.
 
 ### F-18 Kitting counts each line once — **created by Beth's answer at the 2026-10-25 `/stitch-fact` (KIT-005, D-36); ungated; preview before merge**
 
