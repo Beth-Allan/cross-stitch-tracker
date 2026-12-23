@@ -55,6 +55,7 @@ import {
   specialtySearchResult,
   threadSearchResult,
 } from "@/components/features/supply-table/search-results";
+import { loadThreadBrands } from "@/components/features/supply-table/thread-brands";
 import {
   getThreads,
   getBeads,
@@ -79,6 +80,7 @@ export function buildCreateFn() {
         colorName: data.name,
         colorCode: data.code || "CUSTOM",
         brandId: data.brandId,
+        ...(data.lineId ? { lineId: data.lineId } : {}),
         hexColor: data.hexColor ?? DEFAULT_SUPPLY_HEX,
         colorFamily: data.colorFamily,
       });
@@ -88,7 +90,7 @@ export function buildCreateFn() {
         type: "THREAD",
         code: result.thread.colorCode,
         name: result.thread.colorName,
-        brandName: "",
+        brandName: data.brandName,
         lineName: lineNameOf(result.thread.line.name),
         brandId: data.brandId,
         hexColor: result.thread.hexColor,
@@ -110,7 +112,7 @@ export function buildCreateFn() {
         type: "BEAD",
         code: result.bead.productCode,
         name: result.bead.colorName,
-        brandName: "",
+        brandName: data.brandName,
         lineName: lineNameOf(result.bead.line),
         brandId: data.brandId,
         hexColor: result.bead.hexColor,
@@ -129,7 +131,7 @@ export function buildCreateFn() {
       type: "SPECIALTY",
       code: result.specialtyItem.productCode,
       name: result.specialtyItem.colorName,
-      brandName: "",
+      brandName: data.brandName,
       lineName: null,
       brandId: data.brandId,
       hexColor: result.specialtyItem.hexColor,
@@ -204,7 +206,12 @@ export function ChartMergedForm({
       const items = await getSpecialtyItems(query);
       return items.map(specialtySearchResult);
     };
-    adapterRef.current = new CreationFlowAdapter(setSupplyRows, searchFn, buildCreateFn());
+    adapterRef.current = new CreationFlowAdapter(
+      setSupplyRows,
+      searchFn,
+      buildCreateFn(),
+      loadThreadBrands,
+    );
   }
 
   const onSuccess = useCallback(

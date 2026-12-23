@@ -8,6 +8,8 @@ import {
   createMockDesigner,
   createMockGenre,
   createMockChartWithRelations,
+  createMockBead,
+  createMockSpecialtyItem,
   createMockThread,
   createMockThreadLine,
   createMockFabric,
@@ -35,6 +37,7 @@ vi.mock("@/lib/actions/supply-actions", () => ({
   getThreads: vi.fn().mockResolvedValue([]),
   getBeads: vi.fn().mockResolvedValue([]),
   getSpecialtyItems: vi.fn().mockResolvedValue([]),
+  getSupplyBrands: vi.fn().mockResolvedValue([]),
   createThread: vi.fn(),
   createBead: vi.fn(),
   createSpecialtyItem: vi.fn(),
@@ -1277,6 +1280,7 @@ describe("ChartMergedForm", () => {
         name: "Black",
         code: "310",
         brandId: "brand-1",
+        brandName: "DMC",
         colorFamily: "BLACK" as const,
       };
 
@@ -1311,6 +1315,7 @@ describe("ChartMergedForm", () => {
         name: "Gold",
         code: "002",
         brandId: "brand-1",
+        brandName: "DMC",
         colorFamily: "YELLOW",
       });
 
@@ -1352,6 +1357,7 @@ describe("ChartMergedForm", () => {
         name: "Dark Purple",
         code: "999",
         brandId: "brand-1",
+        brandName: "DMC",
         hexColor: "#800080",
         colorFamily: "PURPLE",
       });
@@ -1401,6 +1407,7 @@ describe("ChartMergedForm", () => {
       const created = await buildCreateFn()("THREAD", {
         name: "Very Dark Lavender",
         brandId: "default",
+        brandName: "Custom (Thread)",
         colorFamily: "PURPLE",
       });
 
@@ -1409,6 +1416,61 @@ describe("ChartMergedForm", () => {
         strandStructure: null,
         cutLengthInches: null,
       });
+    });
+
+    it("createFn for THREAD files the colour on the line chosen, and its row names the brand", async () => {
+      const { createThread: mockCreateThreadFn } = await import("@/lib/actions/supply-actions");
+      const mockCreateThread = vi.mocked(mockCreateThreadFn);
+      mockCreateThread.mockResolvedValue({
+        success: true as const,
+        thread: {
+          ...createMockThread({ id: "new-k", brandId: "brand-kt", lineId: "line-r" }),
+          line: createMockThreadLine({ id: "line-r", name: '1/16" Ribbon' }),
+        },
+      });
+      const { buildCreateFn } = await import("./chart-merged-form");
+
+      const created = await buildCreateFn()("THREAD", {
+        name: "Star Yellow",
+        code: "091",
+        brandId: "brand-kt",
+        brandName: "Kreinik",
+        lineId: "line-r",
+        colorFamily: "YELLOW",
+      });
+
+      expect(mockCreateThread).toHaveBeenCalledWith(
+        expect.objectContaining({ brandId: "brand-kt", lineId: "line-r" }),
+      );
+      expect(created).toMatchObject({ brandName: "Kreinik", lineName: '1/16" Ribbon' });
+    });
+
+    it("createFn names the brand on a quick-added bead's and specialty item's row", async () => {
+      const actions = await import("@/lib/actions/supply-actions");
+      vi.mocked(actions.createBead).mockResolvedValue({
+        success: true as const,
+        bead: { ...createMockBead({ id: "new-b" }), line: null },
+      });
+      vi.mocked(actions.createSpecialtyItem).mockResolvedValue({
+        success: true as const,
+        specialtyItem: createMockSpecialtyItem({ id: "new-s" }),
+      });
+      const { buildCreateFn } = await import("./chart-merged-form");
+
+      const bead = await buildCreateFn()("BEAD", {
+        name: "Gold",
+        brandId: "default",
+        brandName: "Custom (Bead)",
+        colorFamily: "YELLOW",
+      });
+      const item = await buildCreateFn()("SPECIALTY", {
+        name: "Charm",
+        brandId: "default",
+        brandName: "Custom (Specialty)",
+      });
+
+      expect(bead.brandName).toBe("Custom (Bead)");
+      expect(item.brandName).toBe("Custom (Specialty)");
     });
 
     it("createFn for BEAD passes colorName, productCode, hexColor, colorFamily, and brandId to createBead", async () => {
@@ -1439,6 +1501,7 @@ describe("ChartMergedForm", () => {
         name: "Red Glass",
         code: "00001",
         brandId: "brand-2",
+        brandName: "DMC",
         colorFamily: "RED",
       });
 
@@ -1480,6 +1543,7 @@ describe("ChartMergedForm", () => {
         name: "Gold Braid",
         code: "KR-001",
         brandId: "brand-3",
+        brandName: "DMC",
       });
 
       expect(mockCreateSpecialty).toHaveBeenCalledWith(

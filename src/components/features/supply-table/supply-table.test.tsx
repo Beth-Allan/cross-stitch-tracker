@@ -202,6 +202,7 @@ function createMockAdapter(): SupplyTableAdapter {
       hexColor: DEFAULT_SUPPLY_HEX,
       line: { skeinLengthMm: null, strandStructure: null, cutLengthInches: null },
     }),
+    loadThreadBrands: vi.fn().mockResolvedValue([]),
   };
 }
 

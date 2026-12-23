@@ -58,13 +58,18 @@ vi.mock("./inline-create-dialog", () => ({
     open,
     onClose,
     onSubmit,
+    loadThreadBrands,
   }: {
     open: boolean;
     onClose: () => void;
     onSubmit: (data: { name: string; brandId: string }) => void;
+    loadThreadBrands: () => Promise<unknown>;
   }) =>
     open ? (
       <div data-testid="inline-create-dialog">
+        <button data-testid="create-load-brands" onClick={() => void loadThreadBrands()}>
+          Load brands
+        </button>
         <button
           data-testid="create-submit"
           onClick={() => onSubmit({ name: "New Supply", brandId: "b1" })}
@@ -103,6 +108,7 @@ function createMockAdapter(): SupplyTableAdapter {
     remove: vi.fn().mockResolvedValue({ success: true }),
     searchSupplies: vi.fn().mockResolvedValue([]),
     createSupply: vi.fn().mockResolvedValue(makeSearchResult({ id: "new-1", code: "999" })),
+    loadThreadBrands: vi.fn().mockResolvedValue([]),
   };
 }
 
@@ -544,6 +550,28 @@ describe("SupplyTableAddRow", () => {
     });
 
     expect(screen.getByTestId("inline-create-dialog")).toBeInTheDocument();
+  });
+
+  it("hands the create dialog the adapter's thread brands", async () => {
+    vi.mocked(adapter.searchSupplies).mockResolvedValue([]);
+    renderAddRow();
+
+    await act(async () => {
+      fireEvent.change(screen.getByPlaceholderText("Search by code or name..."), {
+        target: { value: "091" },
+      });
+    });
+    await act(async () => {
+      vi.advanceTimersByTime(150);
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("create-request"));
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("create-load-brands"));
+    });
+
+    expect(adapter.loadThreadBrands).toHaveBeenCalledTimes(1);
   });
 
   it("add row has green tint background", () => {

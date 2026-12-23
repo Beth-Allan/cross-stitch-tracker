@@ -7,6 +7,7 @@ import type {
   CreateSupplyData,
   Result,
 } from "./types";
+import type { SupplyBrandWithLines } from "@/types/supply";
 
 const MAX_SEARCH_RESULTS = 8;
 
@@ -181,6 +182,11 @@ export class LocalStateAdapter implements SupplyTableAdapter {
     };
     this.getPool(type).push(result);
     return result;
+  }
+
+  /** Holds no brands: quick-add here files every colour under its type's "Custom" brand. */
+  async loadThreadBrands(): Promise<SupplyBrandWithLines[]> {
+    return [];
   }
 
   /**

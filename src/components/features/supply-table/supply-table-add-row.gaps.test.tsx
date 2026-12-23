@@ -107,6 +107,7 @@ function createMockAdapter(): SupplyTableAdapter {
     remove: vi.fn().mockResolvedValue({ success: true }),
     searchSupplies: vi.fn().mockResolvedValue([]),
     createSupply: vi.fn().mockResolvedValue(makeSearchResult({ id: "new-1", code: "999" })),
+    loadThreadBrands: vi.fn().mockResolvedValue([]),
   };
 }
 
