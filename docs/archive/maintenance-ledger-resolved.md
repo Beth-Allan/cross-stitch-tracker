@@ -6,6 +6,14 @@
 
 Rows that have been closed. Kept verbatim; never deleted.
 
+**Closed 2026-12-23 by `/broken`** (a session repeated or skipped between pages): the session history and the
+Sessions list share one order, `sessionOrderBy` in `src/lib/utils/session-order.ts`, settled down to the id,
+with a session with no time as the shortest; a page past the end is answered from the count, with no read and
+no cache entry.
+
+- 2026-12-23 · `src/lib/queries/stats/session-history.ts` (`orderBy`) · **The stats page's session history sorts by one column with nothing to settle a tie, so a session can show on two pages or on none.** Two sessions on one day (or with equal stitches or time) have no fixed order, and each page is its own query. Highest time first also puts sessions with no time at the top, since Postgres sorts nulls first there. Hidden while the pages did not turn. The Sessions list has the answer: `sessionOrderBy` in `session-actions.ts`; share it, do not copy it. The same visit can hold the page within the last one, as `getAllSessions` does, and close the cache-key row below. Read from the code, not watched. Gated. Owner: the `/broken` row in the queue. · `/broken` session history (Opus 5.6)
+- 2026-12-23 · `src/lib/queries/stats/session-history.ts` · **The session-history cache key still takes the address's `page` number unchecked**, one entry per number asked for, past the last page included. The `project` half was closed by P9c. Signed-in only, and each entry lasts five minutes. Gated. · P9c (Opus 5.6)
+
 **Closed 2026-12-23 by `/broken`** (the Stats page's session history): the controls ask the server for the
 rows, through the shared `PageControls`, and the calendar and monthly chart beside them keep their place
 when a page turns.
