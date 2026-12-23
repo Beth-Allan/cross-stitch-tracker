@@ -1,13 +1,12 @@
 "use client";
 
-import { useState, useEffect, useTransition, useMemo } from "react";
+import { useState, useEffect, useEffectEvent, useRef, useTransition, useMemo } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { toast } from "sonner";
 import { getDaysInMonth, getDay, startOfMonth, format, isToday } from "date-fns";
 import { fetchCalendarMonth } from "@/lib/actions/stats-actions";
-import { useSameUntilChanged } from "@/components/hooks/use-same-until-changed";
 import type { CalendarDayData } from "@/types/stats";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
@@ -53,24 +52,16 @@ interface StitchingCalendarProps {
 }
 
 export function StitchingCalendar({
-  data: sentData,
+  data,
   initialMonth,
   initialYear,
   firstYear,
   lastMonth,
 }: StitchingCalendarProps) {
-  // Turning a session-history page re-sends this too; the same data must not undo her navigation
-  const data = useSameUntilChanged(sentData);
   const [month, setMonth] = useState(initialMonth);
   const [year, setYear] = useState(initialYear);
   const [calendarData, setCalendarData] = useState<CalendarDayData[]>(data);
   const [isPending, startTransition] = useTransition();
-
-  useEffect(() => {
-    setMonth(initialMonth);
-    setYear(initialYear);
-    setCalendarData(data);
-  }, [data, initialMonth, initialYear]);
 
   const projectColorMap = useMemo(() => getProjectColorMap(calendarData), [calendarData]);
   const projectNameMap = useMemo(() => getProjectNameMap(calendarData), [calendarData]);
@@ -109,6 +100,10 @@ export function StitchingCalendar({
       newMonth = 1;
       newYear++;
     }
+    loadMonth(newMonth, newYear);
+  }
+
+  function loadMonth(newMonth: number, newYear: number) {
     startTransition(async () => {
       try {
         const result = await fetchCalendarMonth(newMonth, newYear);
@@ -125,6 +120,25 @@ export function StitchingCalendar({
       }
     });
   }
+
+  // Every refresh of the page re-sends the opening month, turning a session-history page included.
+  // Only a change to it goes back there; otherwise the month on screen stays, and is asked for again
+  // because a session may have been logged to it.
+  const openingKey = JSON.stringify([data, initialMonth, initialYear]);
+  const lastOpeningKey = useRef(openingKey);
+  const handlePageSent = useEffectEvent(() => {
+    if (openingKey !== lastOpeningKey.current) {
+      lastOpeningKey.current = openingKey;
+      setMonth(initialMonth);
+      setYear(initialYear);
+      setCalendarData(data);
+    } else if (!isPending && (month !== initialMonth || year !== initialYear)) {
+      loadMonth(month, year);
+    }
+  });
+  useEffect(() => {
+    handlePageSent();
+  }, [data, initialMonth, initialYear]);
 
   const monthLabel = format(new Date(year, month - 1), "MMMM yyyy");
   const isEmpty = calendarData.length === 0;

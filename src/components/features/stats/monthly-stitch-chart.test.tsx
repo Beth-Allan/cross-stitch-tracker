@@ -353,4 +353,26 @@ describe("MonthlyStitchChart", () => {
 
     expect(screen.getByText("No stitching data for 2025")).toBeInTheDocument();
   });
+
+  it("adds a session logged to the year on screen when the page is sent again", async () => {
+    mockFetchMonthlyTotals.mockResolvedValue({ success: true, data: emptyMonthlyData });
+    const chart = () => (
+      <MonthlyStitchChart
+        data={mockMonthlyData.map((month) => ({ ...month }))}
+        initialYear={2026}
+        firstYear={2024}
+        lastYear={2026}
+      />
+    );
+    const { rerender } = render(chart());
+    fireEvent.click(screen.getByLabelText("Previous year"));
+    expect(await screen.findByText("No stitching data for 2025")).toBeInTheDocument();
+
+    mockFetchMonthlyTotals.mockResolvedValue({ success: true, data: mockMonthlyData });
+    rerender(chart());
+
+    expect(await screen.findByTestId("bar-chart")).toBeInTheDocument();
+    expect(mockFetchMonthlyTotals).toHaveBeenLastCalledWith(2025);
+    expect(screen.getByRole("heading", { name: /2025/ })).toBeInTheDocument();
+  });
 });

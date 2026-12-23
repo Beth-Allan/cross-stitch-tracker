@@ -8,7 +8,7 @@ Rows that have been closed. Kept verbatim; never deleted.
 
 **Closed 2026-12-23 by `/broken`** (the Stats page's session history): the controls ask the server for the
 rows, through the shared `PageControls`, and the calendar and monthly chart beside them keep their place
-when a page turns (`use-same-until-changed.ts`).
+when a page turns.
 
 - 2026-12-23 · `src/components/features/stats/session-history-table.tsx` (`useQueryStates`) · **On the stats page's session history, Previous, Next, the column sorts and the project filter change the address and never the rows.** The hook does not pass `shallow: false`, and nuqs's default (`shallow: true`, read in `node_modules/nuqs/dist/index.js` and `impl.app-*.js`) rewrites the address without asking the server, so new rows show only after a reload. `status-filter-pills.tsx` passes it; the table's tests cannot see it because they never check the update's options. Read from the code, not watched on the live site. **Fix:** `shallow: false`, test-first (`sessions-page-client.test.tsx` has the assertion), and `PageControls` in place of its own Prev/Next block; fold `stats/search-params.ts`'s `SORT_FIELDS`/`SORT_DIRS` into `SESSION_SORT_FIELDS`/`SESSION_SORT_DIRS` (`validations/session.ts`), the same lists twice since P9b. Owner: the `/broken` row in the queue. · `/work-item P9b` (Opus 5.6)
 

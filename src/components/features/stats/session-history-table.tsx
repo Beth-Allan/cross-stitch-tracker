@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useTransition } from "react";
+import { useEffect, useEffectEvent, useRef, useTransition } from "react";
 import { useQueryStates } from "nuqs";
 import Link from "next/link";
 import { ArrowUpDown, Camera } from "lucide-react";
@@ -45,6 +45,13 @@ export function SessionHistoryTable({ data, projects }: SessionHistoryTableProps
   });
   // The page asked for, not the one delivered, so a quick second click on Next is not lost
   const requestedPage = Math.max(1, Math.min(params.page, data.totalPages));
+
+  // A page can stop existing, when its last session is deleted say; its rows would be none at all
+  const goToLastPage = useEffectEvent(() => void setParams({ page: data.totalPages }));
+  const isPastEnd = data.totalPages > 0 && data.page > data.totalPages;
+  useEffect(() => {
+    if (isPastEnd) goToLastPage();
+  }, [isPastEnd]);
 
   function handleSort(field: SortField) {
     if (params.sort === field) {

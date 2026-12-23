@@ -1,4 +1,4 @@
-import { render, screen } from "@/__tests__/test-utils";
+import { render, screen, waitFor } from "@/__tests__/test-utils";
 import userEvent from "@testing-library/user-event";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { NuqsTestingAdapter, type UrlUpdateEvent } from "nuqs/adapters/testing";
@@ -294,6 +294,33 @@ describe("SessionHistoryTable", () => {
       await user.click(screen.getByRole("button", { name: "Previous" }));
 
       expect(lastUrlUpdate().searchParams.get("page")).toBe("4");
+    });
+
+    it("goes to the last page when the one delivered is past the end", async () => {
+      renderWithNuqs(
+        <SessionHistoryTable
+          data={createMockData({ sessions: [], total: 25, page: 2, totalPages: 1 })}
+          projects={mockProjects}
+        />,
+        "?tab=activity&page=2",
+      );
+
+      await waitFor(() => expect(onUrlUpdate).toHaveBeenCalled());
+      expect(lastUrlUpdate().searchParams.get("page")).toBeNull();
+      expect(lastUrlUpdate().searchParams.get("tab")).toBe("activity");
+      expect(lastUrlUpdate().options.shallow).toBe(false);
+    });
+
+    it("leaves the address alone when nothing matches the filter", () => {
+      renderWithNuqs(
+        <SessionHistoryTable
+          data={createMockData({ sessions: [], total: 0, page: 1, totalPages: 0 })}
+          projects={mockProjects}
+        />,
+        "?project=p2",
+      );
+
+      expect(onUrlUpdate).not.toHaveBeenCalled();
     });
 
     it("a column heading asks for that order, from the first page", async () => {

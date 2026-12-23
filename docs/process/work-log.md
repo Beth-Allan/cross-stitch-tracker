@@ -113,7 +113,7 @@ Briefs live in `docs/process/build-plan.md`. Finished lines leave after 30 days 
   - **F-21** the edit-screen upload box · built · 2026-12-06 · Opus 5.5 · PR #213
   - **F-22** the supply quick-add (D-96) · built · 2026-12-10 · Opus 5.5 · PR #215
   - **F-23** sessions read right (D-87, D-89) · built · 2026-12-10 · Opus 5.5 · PR #216
-  - **`/broken`: the Stats page's session history turns its page** · built · 2026-12-23 · Opus 5.6 · PR #NNN
+  - **`/broken`: the Stats page's session history turns its page** · built · 2026-12-23 · Opus 5.6 · PR #263
   - **F-20** the project's own count (D-79, D-113; F-20b split off) · reviewed · 2026-12-22 · Opus 5.5 · PR #254
   - **F-20b** Pattern Dive lists a project's own count first (split from F-20) · built · 2026-12-22 · Opus 5.5 · PR #255
   - **F-24** to **F-29**, adopted at the 2026-12-06 `/cleanup` (D-87, D-89): test honesty, round two · small visible fixes, second batch · cover storage faults · inputs and the server's rules · the lint hold-back · housekeeping batch two · all queued
