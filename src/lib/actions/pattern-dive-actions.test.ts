@@ -1124,6 +1124,29 @@ describe("pattern-dive-actions", () => {
         expect(result[0].fabricCount).toBe(28);
         expect(result[0].matchingFabrics.map((f) => f.id)).toEqual(["f-28ct"]);
       });
+
+      it("lets no count lead when the linked fabric has no usable count", async () => {
+        mockPrisma.chart.findMany.mockResolvedValue([
+          ownCountChart(1, 18, {
+            id: "f-linked",
+            name: "Uncounted Linen",
+            count: 0,
+            shortestEdgeInches: 20,
+            longestEdgeInches: 20,
+            brand: { name: "Zweigart" },
+          }),
+        ]);
+        mockPrisma.fabric.findMany.mockResolvedValue([
+          piece("f-14ct", 14, 20),
+          piece("f-18ct", 18, 20),
+        ]);
+
+        const { getFabricRequirements } = await import("./pattern-dive-actions");
+        const result = await getFabricRequirements();
+
+        // The whole stash is offered, but the saved 18 waits while a fabric is linked.
+        expect(result[0].matchingFabrics.map((f) => f.id)).toEqual(["f-14ct", "f-18ct"]);
+      });
     });
 
     it("preserves existing behavior: assigned-fabric projects still match by same count", async () => {
