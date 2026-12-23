@@ -23,3 +23,16 @@ export const sessionFormSchema = z.object({
 });
 
 export type SessionFormInput = z.input<typeof sessionFormSchema>;
+
+export const SESSION_SORT_FIELDS = ["date", "stitches", "time"] as const;
+export const SESSION_SORT_DIRS = ["asc", "desc"] as const;
+
+/** Which page of the session log, in what order. It comes from an address, so nonsense means the default. */
+export const sessionListSchema = z.object({
+  page: z.number().int().min(1).catch(1),
+  sort: z.enum(SESSION_SORT_FIELDS).catch("date"),
+  dir: z.enum(SESSION_SORT_DIRS).catch("desc"),
+});
+
+export type SessionListInput = z.input<typeof sessionListSchema>;
+export type SessionListParams = z.output<typeof sessionListSchema>;

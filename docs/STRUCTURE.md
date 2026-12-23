@@ -123,7 +123,8 @@ src/
 │   │   ├── designers/, genres/, fabric/, storage/, apps/
 │   │   │                      #   each: page.tsx, [id]/page.tsx, loading.tsx
 │   │   ├── supplies/          # page.tsx, brands/page.tsx, loading.tsx
-│   │   ├── sessions/, shopping/   # page.tsx, loading.tsx
+│   │   ├── sessions/              # page.tsx, search-params.ts, loading.tsx
+│   │   ├── shopping/              # page.tsx, loading.tsx
 │   │   ├── settings/          # page.tsx — the cover-shrinking card (no loading.tsx yet)
 │   │   ├── stats/             # page.tsx, search-params.ts, loading.tsx
 │   │   ├── layout.tsx         # Session redirect + AppShell (proxy.ts gates first)

@@ -161,6 +161,43 @@ describe("SessionTable", () => {
   });
 });
 
+describe("SessionTable — sorted by the server", () => {
+  it("keeps the order it was given, since it holds one page of a longer list", () => {
+    render(
+      <SessionTable
+        sessions={baseSessions}
+        serverSort={{ sort: { field: "stitches", dir: "asc" }, onSortChange: vi.fn() }}
+      />,
+    );
+
+    const dates = screen
+      .getAllByRole("row")
+      .slice(1)
+      .map((row) => row.querySelector("td")?.textContent);
+    expect(dates).toEqual(["Mar 19, 2026", "Mar 18, 2026", "Mar 16, 2026"]);
+    expect(screen.getByRole("columnheader", { name: /stitches/i })).toHaveAttribute(
+      "aria-sort",
+      "ascending",
+    );
+  });
+
+  it("asks for a new order instead of sorting: a new column starts highest first, the same one flips", () => {
+    const onSortChange = vi.fn();
+    render(
+      <SessionTable
+        sessions={baseSessions}
+        serverSort={{ sort: { field: "date", dir: "desc" }, onSortChange }}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("columnheader", { name: /time/i }));
+    expect(onSortChange).toHaveBeenLastCalledWith({ field: "time", dir: "desc" });
+
+    fireEvent.click(screen.getByRole("columnheader", { name: /date/i }));
+    expect(onSortChange).toHaveBeenLastCalledWith({ field: "date", dir: "asc" });
+  });
+});
+
 describe("SessionTable — calendar-date convention", () => {
   it("shows the stored calendar date, not the browser's local shift of it", () => {
     render(

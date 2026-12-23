@@ -3,15 +3,20 @@
 import { useState, useMemo } from "react";
 import { Camera, ChevronUp, ChevronDown, Pencil } from "lucide-react";
 import { formatCalendarDate } from "@/lib/utils/calendar-date";
-import type { StitchSessionRow } from "@/types/session";
+import type { SessionSort, StitchSessionRow } from "@/types/session";
 
-type SortField = "date" | "stitches" | "time";
-type SortDir = "asc" | "desc";
+type SortField = SessionSort["field"];
+type SortDir = SessionSort["dir"];
 
 interface SessionTableProps {
   sessions: StitchSessionRow[];
   showProjectName?: boolean;
   onEditSession?: (session: StitchSessionRow) => void;
+  /**
+   * For a list that arrives one page at a time, already in order: sorting here would only
+   * reorder the page, so a header asks for a new order instead. Left out, the table sorts itself.
+   */
+  serverSort?: { sort: SessionSort; onSortChange: (sort: SessionSort) => void };
 }
 
 function formatTime(minutes: number): string {
@@ -68,21 +73,19 @@ export function SessionTable({
   sessions,
   showProjectName = false,
   onEditSession,
+  serverSort,
 }: SessionTableProps) {
-  const [sort, setSort] = useState<{ field: SortField; dir: SortDir }>({
-    field: "date",
-    dir: "desc",
-  });
+  const [localSort, setLocalSort] = useState<SessionSort>({ field: "date", dir: "desc" });
+  const sort = serverSort?.sort ?? localSort;
+  const changeSort = serverSort?.onSortChange ?? setLocalSort;
+  const isSortedByServer = serverSort !== undefined;
 
   const handleSort = (field: SortField) => {
-    if (sort.field === field) {
-      setSort({ field, dir: sort.dir === "asc" ? "desc" : "asc" });
-    } else {
-      setSort({ field, dir: "desc" });
-    }
+    changeSort({ field, dir: sort.field === field && sort.dir === "desc" ? "asc" : "desc" });
   };
 
   const sortedSessions = useMemo(() => {
+    if (isSortedByServer) return sessions;
     return [...sessions].sort((a, b) => {
       let cmp = 0;
       switch (sort.field) {
@@ -98,7 +101,7 @@ export function SessionTable({
       }
       return sort.dir === "desc" ? -cmp : cmp;
     });
-  }, [sessions, sort]);
+  }, [sessions, sort, isSortedByServer]);
 
   if (sessions.length === 0) {
     return (

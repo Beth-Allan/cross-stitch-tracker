@@ -11,14 +11,20 @@ import { processAndStoreImage, deleteFile } from "@/lib/actions/upload-actions";
 import { detectBrokenRecords } from "@/lib/queries/stats/record-detection";
 import { latestCalendarDateAnywhere, parseCalendarDate } from "@/lib/utils/calendar-date";
 import { chartTotalStitches, type ChartSize } from "@/lib/utils/size-category";
-import { sessionFormSchema } from "@/lib/validations/session";
-import type { SessionFormInput } from "@/lib/validations/session";
+import { sessionFormSchema, sessionListSchema } from "@/lib/validations/session";
+import type {
+  SessionFormInput,
+  SessionListInput,
+  SessionListParams,
+} from "@/lib/validations/session";
 import type {
   StitchSessionRow,
   ActiveProjectForPicker,
   ProjectSessionStats,
 } from "@/types/session";
 import type { BrokenRecord } from "@/types/stats";
+
+const SESSIONS_PAGE_SIZE = 25;
 
 // startingStitches fetched inside transaction to stay atomic with the sum
 async function recalculateProgress(tx: Prisma.TransactionClient, projectId: string): Promise<void> {
@@ -342,22 +348,49 @@ export async function getSessionsForProject(projectId: string) {
   }
 }
 
-export async function getAllSessions() {
+/** Ties are settled down to the id: without that, a tied session can repeat or vanish between pages. */
+function sessionOrderBy({
+  sort,
+  dir,
+}: SessionListParams): Prisma.StitchSessionOrderByWithRelationInput[] {
+  const primary: Record<SessionListParams["sort"], Prisma.StitchSessionOrderByWithRelationInput> = {
+    date: { date: dir },
+    stitches: { stitchCount: dir },
+    // A session with no time sorts as the shortest; Postgres on its own would put it above the longest
+    time: { timeSpentMinutes: { sort: dir, nulls: dir === "asc" ? "first" : "last" } },
+  };
+  return [primary[sort], { date: "desc" }, { createdAt: "desc" }, { id: "desc" }];
+}
+
+/** The session log across all of the user's projects, one page at a time. */
+export async function getAllSessions(params: SessionListInput) {
   const user = await requireAuth();
 
   try {
+    const list = sessionListSchema.parse(params);
+    const where: Prisma.StitchSessionWhereInput = { project: { userId: user.id } };
+
+    // Counted first, so an address past the end (the last page's only session was deleted) gets the
+    // last page and not an empty one
+    const total = await prisma.stitchSession.count({ where });
+    const totalPages = Math.ceil(total / SESSIONS_PAGE_SIZE);
+    const page = Math.min(list.page, Math.max(1, totalPages));
+
     const sessions = await prisma.stitchSession.findMany({
-      where: {
-        project: { userId: user.id },
+      where,
+      select: {
+        id: true,
+        projectId: true,
+        date: true,
+        stitchCount: true,
+        timeSpentMinutes: true,
+        photoKey: true,
+        createdAt: true,
+        project: { select: { chart: { select: { name: true } } } },
       },
-      include: {
-        project: {
-          include: {
-            chart: { select: { id: true, name: true } },
-          },
-        },
-      },
-      orderBy: { date: "desc" },
+      orderBy: sessionOrderBy(list),
+      skip: (page - 1) * SESSIONS_PAGE_SIZE,
+      take: SESSIONS_PAGE_SIZE,
     });
 
     const mapped: StitchSessionRow[] = sessions.map((s) => ({
@@ -371,7 +404,7 @@ export async function getAllSessions() {
       createdAt: s.createdAt,
     }));
 
-    return { success: true as const, sessions: mapped };
+    return { success: true as const, sessions: mapped, total, page, totalPages };
   } catch (error) {
     console.error("getAllSessions error:", error);
     return { success: false as const, error: "Failed to load sessions" };
