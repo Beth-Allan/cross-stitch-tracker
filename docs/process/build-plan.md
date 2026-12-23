@@ -131,8 +131,10 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
 #### P9d The database half — **split from P9c 2026-12-23 (D-118)**
 
 - **Objective:** one migration, on the pipeline R-2 built (D-24), carrying: the missing indexes,
-  `ProjectThread.threadId` and `Thread.lineId` among them (ledger row 2026-12-06) · `@@unique([userId, name])`
-  on `StorageLocation` and `StitchingApp` (ledger row 2026-08-16) · a check that `Project.overCount` is 1 or 2, so the three
+  `ProjectThread.threadId` and `Thread.lineId` among them (ledger row 2026-12-06; **as built, `Thread.brandId`**: the ledger row names a
+  brand's threads, and `(lineId, colorCode)` already serves `lineId`) · `@@unique([userId, name])`
+  on `StorageLocation` and `StitchingApp` (ledger row 2026-08-16; **as built, on the name in lower
+  case**, D-119) · a check that `Project.overCount` is 1 or 2, so the three
   unchecked `as 1 | 2` narrowings become true by construction (ledger row 08-18) · constraints for
   `Fabric.type`, `colorFamily` and `colorType` (row 08-19).
 - **With it, in the code:** the unscoped `project.updateMany` on both delete paths

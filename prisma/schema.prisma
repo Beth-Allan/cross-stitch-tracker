@@ -77,6 +77,9 @@ model Chart {
   seriesId               String?
   createdAt              DateTime    @default(now())
   updatedAt              DateTime    @updatedAt
+
+  @@index([designerId])
+  @@index([seriesId])
 }
 
 model ChartFile {
@@ -113,9 +116,9 @@ model Project {
   needsOnionSkinning   Boolean            @default(false)
   wantToStartNext      Boolean            @default(false)
   preferredStartSeason String?
-  // Calculator settings (Phase 7)
+  // What the skein and fabric calculators work from.
   strandCount          Int                @default(2) // 1-6, default 2
-  overCount            Int                @default(1) // 1 or 2, default 1 (Aida is most common)
+  overCount            Int                @default(1) // 1 or 2 (a check in the database), default 1 (Aida is most common)
   wastePercent         Int                @default(20) // 0-50, default 20%
   // The count Beth settled before picking the fabric: one of FAB-008's ten. A linked fabric's
   // count is used over it, and it comes back when the fabric is unlinked.
@@ -127,6 +130,9 @@ model Project {
   fabric               Fabric?
   createdAt            DateTime           @default(now())
   updatedAt            DateTime           @updatedAt
+
+  @@index([storageLocationId])
+  @@index([stitchingAppId])
 }
 
 // ─── Session Models ─────────────────────────────────────────────────────────
@@ -238,6 +244,7 @@ model Thread {
   updatedAt      DateTime        @updatedAt
 
   @@unique([lineId, colorCode])
+  @@index([brandId])
 }
 
 model Bead {
@@ -298,6 +305,7 @@ model ProjectThread {
   updatedAt        DateTime @updatedAt
 
   @@unique([projectId, threadId])
+  @@index([threadId])
 }
 
 model ProjectBead {
@@ -312,6 +320,7 @@ model ProjectBead {
   updatedAt        DateTime @updatedAt
 
   @@unique([projectId, beadId])
+  @@index([beadId])
 }
 
 model ProjectSpecialty {
@@ -326,6 +335,7 @@ model ProjectSpecialty {
   updatedAt        DateTime      @updatedAt
 
   @@unique([projectId, specialtyItemId])
+  @@index([specialtyItemId])
 }
 
 // ─── Fabric Models ──────────────────────────────────────────────────────────
@@ -346,6 +356,8 @@ model Fabric {
   brandId            String
   photoUrl           String?
   count              Int
+  /// `type`, `colorFamily` and `colorType` each hold a value from the lists in `src/types/fabric.ts`.
+  /// The database checks them, so a new value there needs a migration that replaces its check.
   type               String
   colorFamily        String
   colorType          String
@@ -356,10 +368,14 @@ model Fabric {
   linkedProjectId    String?     @unique
   createdAt          DateTime    @default(now())
   updatedAt          DateTime    @updatedAt
+
+  @@index([brandId])
 }
 
 // ─── Storage & App Models ───────────────────────────────────────────────────
 
+/// One name per user, capitals ignored: a unique index on `lower("name")`, which Prisma's schema
+/// cannot express, so it lives only in the migration.
 model StorageLocation {
   id          String    @id @default(cuid())
   name        String
@@ -370,6 +386,8 @@ model StorageLocation {
   updatedAt   DateTime  @updatedAt
 }
 
+/// One name per user, capitals ignored: a unique index on `lower("name")`, which Prisma's schema
+/// cannot express, so it lives only in the migration.
 model StitchingApp {
   id          String    @id @default(cuid())
   name        String

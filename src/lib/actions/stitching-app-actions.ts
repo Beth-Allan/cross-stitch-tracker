@@ -7,7 +7,7 @@ import { prisma } from "@/lib/db";
 import { stitchingAppSchema } from "@/lib/validations/storage";
 import type { StitchingAppInput } from "@/lib/validations/storage";
 import type { StitchingAppWithStats, StitchingAppDetail } from "@/types/storage";
-import { firstValidationMessage } from "@/lib/utils/action-errors";
+import { firstValidationMessage, isDuplicateKeyError } from "@/lib/utils/action-errors";
 
 export async function createStitchingApp(formData: StitchingAppInput) {
   const user = await requireAuth();
@@ -22,6 +22,12 @@ export async function createStitchingApp(formData: StitchingAppInput) {
   } catch (error) {
     if (error instanceof z.ZodError) {
       return { success: false as const, error: firstValidationMessage(error) };
+    }
+    if (isDuplicateKeyError(error)) {
+      return {
+        success: false as const,
+        error: "A stitching app with that name already exists",
+      };
     }
     console.error("createStitchingApp error:", error);
     return { success: false as const, error: "Failed to create stitching app" };
@@ -44,6 +50,12 @@ export async function updateStitchingApp(id: string, formData: StitchingAppInput
     if (error instanceof z.ZodError) {
       return { success: false as const, error: firstValidationMessage(error) };
     }
+    if (isDuplicateKeyError(error)) {
+      return {
+        success: false as const,
+        error: "A stitching app with that name already exists",
+      };
+    }
     console.error("updateStitchingApp error:", error);
     return { success: false as const, error: "Failed to update stitching app" };
   }
@@ -63,10 +75,10 @@ export async function deleteStitchingApp(id: string) {
 
     await prisma.$transaction([
       prisma.project.updateMany({
-        where: { stitchingAppId: id },
+        where: { stitchingAppId: id, userId: user.id },
         data: { stitchingAppId: null },
       }),
-      prisma.stitchingApp.delete({ where: { id } }),
+      prisma.stitchingApp.delete({ where: { id, userId: user.id } }),
     ]);
 
     revalidatePath("/apps");
