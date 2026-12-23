@@ -520,6 +520,31 @@ describe("calculator settings", () => {
     expect(written.plannedFabricCount).toBeUndefined();
   });
 
+  it("updateChart never writes the starting count, which the progress total is worked out from", async () => {
+    mockUpdateTransaction();
+    const { updateChart } = await import("./chart-actions");
+
+    const result = await updateChart("chart-1", {
+      ...validChartInput,
+      project: { ...validChartInput.project, startingStitches: 500 },
+    });
+
+    assertSuccess(result);
+    const written = projectWrite(mockPrisma.chart.update.mock.calls[0][0], "update");
+    expect(written).not.toHaveProperty("startingStitches");
+  });
+
+  it("updateChart asks for nothing back but the id", async () => {
+    mockUpdateTransaction();
+    const { updateChart } = await import("./chart-actions");
+
+    await updateChart("chart-1", validChartInput);
+
+    const call = mockPrisma.chart.update.mock.calls[0][0];
+    expect(call).not.toHaveProperty("include");
+    expect(call.select).toEqual({ id: true });
+  });
+
   it("createChart refuses an over-count that is not 1 or 2", async () => {
     const { createChart } = await import("./chart-actions");
 

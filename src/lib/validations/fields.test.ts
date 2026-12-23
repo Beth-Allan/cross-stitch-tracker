@@ -58,6 +58,17 @@ describe("optionalUrl", () => {
     expect(() => schema.parse({ website: "not a url" })).toThrow("Must be a valid URL");
   });
 
+  it.each(["javascript:alert(1)", "JavaScript:alert(1)", "data:text/html,hi", "ftp://example.com"])(
+    "refuses %s, which is not a web address",
+    (website) => {
+      expect(() => schema.parse({ website })).toThrow("Must be a valid URL");
+    },
+  );
+
+  it("accepts an http address as well as an https one", () => {
+    expect(schema.parse({ website: "http://example.com" }).website).toBe("http://example.com");
+  });
+
   it("uses a caller-supplied message", () => {
     const custom = z.object({ website: optionalUrl("Website must be a link") });
     expect(() => custom.parse({ website: "nope" })).toThrow("Website must be a link");

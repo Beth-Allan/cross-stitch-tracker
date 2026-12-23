@@ -41,6 +41,19 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-23 · D-120 · `LocalStateAdapter` goes, and its test file with it — ruled at `/work-item F-29`
+
+**What needed a ruling.** D-89 put the unused in-memory supply-table adapter in F-29's batch and left
+the deletion of its tests to Beth's own word (hard rule 2). Nothing but its own test file used it; the
+two adapters the app runs on keep theirs.
+
+**Surfaced to Beth** at `/work-item F-29`, 2026-12-23: delete both (recommended) · keep both.
+
+**Her ruling: "Yes, delete both (Recommended)".**
+
+**What it changed.** `local-state-adapter.ts` and `local-state-adapter.test.ts` are deleted, and the
+commit carries the `Test-Removal-Approved:` trailer.
+
 ### 2026-12-23 · D-119 · Names differing only in capitals are the same name; the fabric lists are right as they stand — ruled at `/work-item P9d`
 
 **What needed a ruling.** P9d makes the database refuse a second storage location or stitching app

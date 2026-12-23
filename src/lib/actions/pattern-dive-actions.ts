@@ -18,6 +18,8 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import type { WhatsNextProject, FabricRequirementRow, StorageGroup } from "@/types/session";
 
+const idSchema = z.string().min(1);
+
 /** The pieces of `count` first, each group in the order it came; `null` leaves the list as it is. */
 function leadWith<T extends { count: number }>(count: number | null, pieces: T[]): T[] {
   if (count === null) return pieces;
@@ -124,53 +126,52 @@ export async function getWhatsNextProjects(): Promise<WhatsNextProject[]> {
 export async function getFabricRequirements(): Promise<FabricRequirementRow[]> {
   const user = await requireAuth();
 
-  // Get all projects with stitch dimensions
-  const charts = await prisma.chart.findMany({
-    where: {
-      project: { userId: user.id },
-      stitchesWide: { gt: 0 },
-      stitchesHigh: { gt: 0 },
-    },
-    select: {
-      id: true,
-      name: true,
-      coverThumbnailUrl: true,
-      stitchCount: true,
-      stitchesWide: true,
-      stitchesHigh: true,
-      designer: { select: { name: true } },
-      project: {
-        select: {
-          id: true,
-          overCount: true,
-          plannedFabricCount: true,
-          fabric: {
-            select: {
-              id: true,
-              name: true,
-              count: true,
-              shortestEdgeInches: true,
-              longestEdgeInches: true,
-              brand: { select: { name: true } },
+  const [charts, unassignedFabrics] = await Promise.all([
+    prisma.chart.findMany({
+      where: {
+        project: { userId: user.id },
+        stitchesWide: { gt: 0 },
+        stitchesHigh: { gt: 0 },
+      },
+      select: {
+        id: true,
+        name: true,
+        coverThumbnailUrl: true,
+        stitchCount: true,
+        stitchesWide: true,
+        stitchesHigh: true,
+        designer: { select: { name: true } },
+        project: {
+          select: {
+            id: true,
+            overCount: true,
+            plannedFabricCount: true,
+            fabric: {
+              select: {
+                id: true,
+                name: true,
+                count: true,
+                shortestEdgeInches: true,
+                longestEdgeInches: true,
+                brand: { select: { name: true } },
+              },
             },
           },
         },
       },
-    },
-  });
-
-  // Get all unassigned fabrics for matching
-  const unassignedFabrics = await prisma.fabric.findMany({
-    where: { linkedProjectId: null },
-    select: {
-      id: true,
-      name: true,
-      count: true,
-      shortestEdgeInches: true,
-      longestEdgeInches: true,
-      brand: { select: { name: true } },
-    },
-  });
+    }),
+    prisma.fabric.findMany({
+      where: { linkedProjectId: null },
+      select: {
+        id: true,
+        name: true,
+        count: true,
+        shortestEdgeInches: true,
+        longestEdgeInches: true,
+        brand: { select: { name: true } },
+      },
+    }),
+  ]);
 
   type StashPiece = (typeof unassignedFabrics)[number];
   type CandidatePool = { measurable: StashPiece[]; unmeasuredCount: number };
@@ -291,33 +292,33 @@ export async function getFabricRequirements(): Promise<FabricRequirementRow[]> {
 export async function getStorageGroups(): Promise<StorageGroup[]> {
   const user = await requireAuth();
 
-  // Projects with storage locations
-  const projects = await prisma.project.findMany({
-    where: { userId: user.id },
-    select: {
-      id: true,
-      status: true,
-      storageLocationId: true,
-      storageLocation: { select: { id: true, name: true } },
-      chart: { select: { id: true, name: true, coverThumbnailUrl: true } },
-    },
-  });
-
-  // Fabrics (no storageLocationId -- go into "No Location")
-  const fabrics = await prisma.fabric.findMany({
-    where: {
-      OR: [
-        { linkedProject: { userId: user.id } },
-        { linkedProjectId: null }, // Unassigned fabrics
-      ],
-    },
-    select: {
-      id: true,
-      name: true,
-      count: true,
-      brand: { select: { name: true } },
-    },
-  });
+  const [projects, fabrics] = await Promise.all([
+    prisma.project.findMany({
+      where: { userId: user.id },
+      select: {
+        id: true,
+        status: true,
+        storageLocationId: true,
+        storageLocation: { select: { id: true, name: true } },
+        chart: { select: { id: true, name: true, coverThumbnailUrl: true } },
+      },
+    }),
+    // Fabrics (no storageLocationId -- go into "No Location")
+    prisma.fabric.findMany({
+      where: {
+        OR: [
+          { linkedProject: { userId: user.id } },
+          { linkedProjectId: null }, // Unassigned fabrics
+        ],
+      },
+      select: {
+        id: true,
+        name: true,
+        count: true,
+        brand: { select: { name: true } },
+      },
+    }),
+  ]);
 
   // Group by storage location
   const groups = new Map<string | null, StorageGroup>();
@@ -375,49 +376,60 @@ export async function getStorageGroups(): Promise<StorageGroup[]> {
 export async function assignFabricToProject(fabricId: string, projectId: string) {
   const user = await requireAuth();
 
-  // Verify project ownership
-  const project = await prisma.project.findUnique({
-    where: { id: projectId },
-    select: {
-      userId: true,
-      chartId: true,
-      fabric: { select: { id: true } },
-    },
-  });
-  if (!project || project.userId !== user.id) {
+  const parsedProject = idSchema.safeParse(projectId);
+  if (!parsedProject.success) {
     return { success: false as const, error: "Project not found" };
   }
+  const parsedFabric = idSchema.safeParse(fabricId);
+  if (!parsedFabric.success) {
+    return { success: false as const, error: "Fabric not found" };
+  }
+  const ids = { project: parsedProject.data, fabric: parsedFabric.data };
 
-  // Atomic unlink + availability check + link (WR-01, WR-03)
   try {
+    const project = await prisma.project.findUnique({
+      where: { id: ids.project },
+      select: {
+        userId: true,
+        chartId: true,
+        fabric: { select: { id: true } },
+      },
+    });
+    if (!project || project.userId !== user.id) {
+      return { success: false as const, error: "Project not found" };
+    }
+
     await prisma.$transaction(async (tx) => {
-      // Check fabric is not already linked to another project (WR-03)
       const fabric = await tx.fabric.findUnique({
-        where: { id: fabricId },
+        where: { id: ids.fabric },
         select: { linkedProjectId: true },
       });
-      if (fabric?.linkedProjectId && fabric.linkedProjectId !== projectId) {
+      if (fabric?.linkedProjectId && fabric.linkedProjectId !== ids.project) {
         throw new Error("FABRIC_ALREADY_LINKED");
       }
 
-      // Unlink previous fabric if any
-      if (project.fabric && project.fabric.id !== fabricId) {
+      if (project.fabric && project.fabric.id !== ids.fabric) {
         await tx.fabric.update({
           where: { id: project.fabric.id },
           data: { linkedProjectId: null },
         });
       }
 
-      // Link new fabric
       await tx.fabric.update({
-        where: { id: fabricId },
-        data: { linkedProjectId: projectId },
+        where: { id: ids.fabric },
+        data: { linkedProjectId: ids.project },
       });
 
-      if (project.fabric?.id !== fabricId) {
-        await reworkCalculatedNeeds(tx, projectId);
+      if (project.fabric?.id !== ids.fabric) {
+        await reworkCalculatedNeeds(tx, ids.project);
       }
     });
+
+    revalidatePath(`/charts/${project.chartId}`);
+    revalidatePath("/charts");
+    revalidatePath("/shopping");
+    revalidateTag("stats", { expire: 0 });
+    return { success: true as const };
   } catch (error) {
     if (error instanceof Error && error.message === "FABRIC_ALREADY_LINKED") {
       return { success: false as const, error: FABRIC_ALREADY_LINKED };
@@ -425,12 +437,6 @@ export async function assignFabricToProject(fabricId: string, projectId: string)
     console.error("assignFabricToProject error:", error);
     return { success: false as const, error: "Failed to assign fabric" };
   }
-
-  revalidatePath(`/charts/${project.chartId}`);
-  revalidatePath("/charts");
-  revalidatePath("/shopping");
-  revalidateTag("stats", { expire: 0 });
-  return { success: true as const };
 }
 
 /**
@@ -440,7 +446,7 @@ export async function assignFabricToProject(fabricId: string, projectId: string)
 export async function unassignFabricFromProject(projectId: string) {
   const user = await requireAuth();
 
-  const parsed = z.string().min(1).safeParse(projectId);
+  const parsed = idSchema.safeParse(projectId);
   if (!parsed.success) {
     return { success: false as const, error: "Project not found" };
   }

@@ -5,16 +5,10 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, act } from "@/__tests__/test-utils";
+import { DMC_LINE } from "@/__tests__/mocks";
 import { SupplyTableAddRow } from "./supply-table-add-row";
 import type { SupplyTableAdapter, CalcParams, SupplySearchResult } from "./types";
 import { DEFAULT_CALC_PARAMS } from "./types";
-import type { SkeinLine } from "@/types/supply";
-
-const DMC_LINE: SkeinLine = {
-  skeinLengthMm: 8000,
-  strandStructure: "SIX_STRAND",
-  cutLengthInches: 24,
-};
 
 // Mirror the mocks from the main test file so these tests run in isolation
 vi.mock("./segmented-type-toggle", () => ({

@@ -1,10 +1,12 @@
 import type { ChartFormValues } from "./use-chart-form";
 import type { SupplyRow, CalcParams } from "@/components/features/supply-table/types";
 import { DEFAULT_CALC_PARAMS } from "@/components/features/supply-table/types";
-import type { SkeinLine, StrandStructure } from "@/types/supply";
+import { isStrandCount, type SkeinLine, type StrandStructure } from "@/types/supply";
 import { lineNameOf } from "@/lib/utils/supply-label";
 import { countFor, threadNeed } from "@/components/features/supply-table/thread-need";
 import { FABRIC_COUNTS } from "@/types/fabric";
+import { fabricSchema } from "@/lib/validations/fabric";
+import { updateProjectSettingsSchema } from "@/lib/validations/supply";
 
 export const DRAFT_KEY = "chart-draft";
 
@@ -226,27 +228,55 @@ export function loadDraftV2(
     if (merged.stitchingAppId && !validAppIds.includes(merged.stitchingAppId)) {
       merged.stitchingAppId = null;
     }
-    const fabricGone = merged.fabricId !== null && !validFabricIds.includes(merged.fabricId);
-    if (fabricGone) merged.fabricId = null;
-
-    const validSupplies = (draft.supplies ?? []).filter(isValidSupplyRow).map(restoreSupplyRow);
-    const savedParams = draft.calcParams ?? DEFAULT_CALC_PARAMS;
-    if (merged.fabricId !== null) {
-      return { form: merged, supplies: validSupplies, calcParams: savedParams };
+    if (merged.plannedFabricCount !== null && !isOfferedCount(merged.plannedFabricCount)) {
+      merged.plannedFabricCount = null;
     }
 
-    const calcParams = {
-      ...savedParams,
-      fabricCount: restoredCount(merged, savedParams, fabricGone),
+    const savedParams: Partial<Record<keyof CalcParams, unknown>> = draft.calcParams ?? {};
+    const savedCount = fabricSchema.shape.count.safeParse(savedParams.fabricCount).data;
+    // Only the count was saved, not the fabric's own, so a fabric whose count cannot be read is
+    // let go like one that has gone: she picks it again, and the figures are its own
+    const fabricGone =
+      merged.fabricId !== null &&
+      (savedCount === undefined || !validFabricIds.includes(merged.fabricId));
+    if (fabricGone) merged.fabricId = null;
+
+    const calcParams: CalcParams = {
+      ...restoredSettings(savedParams),
+      fabricCount:
+        merged.fabricId !== null && savedCount !== undefined
+          ? savedCount
+          : restoredCount(merged, savedCount, fabricGone),
     };
-    const supplies =
-      calcParams.fabricCount === savedParams.fabricCount
-        ? validSupplies
-        : validSupplies.map((row) => reworkedRow(row, calcParams));
+    const validSupplies = (draft.supplies ?? []).filter(isValidSupplyRow).map(restoreSupplyRow);
+    const asSaved = CALC_PARAM_KEYS.every((key) => calcParams[key] === savedParams[key]);
+    const supplies = asSaved
+      ? validSupplies
+      : validSupplies.map((row) => reworkedRow(row, calcParams));
     return { form: merged, supplies, calcParams };
   } catch {
     return null;
   }
+}
+
+const CALC_PARAM_KEYS = ["fabricCount", "strandCount", "overCount", "wastePercent"] as const;
+
+/** The settings Create sends, by the rule it is held to there, except that none may be missing. */
+const RESTORABLE_SETTINGS = updateProjectSettingsSchema
+  .pick({ strandCount: true, overCount: true, wastePercent: true })
+  .required();
+
+/**
+ * A draft's strands, over-count and waste, or all three defaults when Create would refuse any of
+ * them. Never clamped to the nearest allowed value, which would read as a setting she chose.
+ */
+function restoredSettings(saved: unknown): Omit<CalcParams, "fabricCount"> {
+  const settings = RESTORABLE_SETTINGS.safeParse(saved).data;
+  const { strandCount, overCount, wastePercent } =
+    settings && isStrandCount(settings.strandCount)
+      ? { ...settings, strandCount: settings.strandCount }
+      : DEFAULT_CALC_PARAMS;
+  return { strandCount, overCount, wastePercent };
 }
 
 const isOfferedCount = (count: number) => (FABRIC_COUNTS as readonly number[]).includes(count);
@@ -258,12 +288,15 @@ const isOfferedCount = (count: number) => (FABRIC_COUNTS as readonly number[]).i
  * the count was kept on its own holds the count Beth chose in `calcParams`, which becomes her
  * count when the box offers it; one it does not offer goes back to the default.
  */
-function restoredCount(form: ChartFormValues, saved: CalcParams, fabricGone: boolean): number {
-  if (!fabricGone && form.plannedFabricCount === null && isOfferedCount(saved.fabricCount)) {
-    if (saved.fabricCount !== DEFAULT_CALC_PARAMS.fabricCount) {
-      form.plannedFabricCount = saved.fabricCount;
-    }
-    return saved.fabricCount;
+function restoredCount(
+  form: ChartFormValues,
+  savedCount: number | undefined,
+  fabricGone: boolean,
+): number {
+  const isHerChoice = !fabricGone && form.plannedFabricCount === null;
+  if (isHerChoice && savedCount !== undefined && isOfferedCount(savedCount)) {
+    if (savedCount !== DEFAULT_CALC_PARAMS.fabricCount) form.plannedFabricCount = savedCount;
+    return savedCount;
   }
   return countFor({ fabricCount: undefined, plannedFabricCount: form.plannedFabricCount });
 }

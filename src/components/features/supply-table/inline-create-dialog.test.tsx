@@ -220,6 +220,19 @@ describe("InlineCreateDialog", () => {
       expect(screen.getByRole("button", { name: "Create & Add" })).toBeEnabled();
     });
 
+    it("takes a family the list does not offer as no choice", () => {
+      render(<InlineCreateDialog {...defaultProps} />);
+      fireEvent.change(screen.getByLabelText("Color Name"), { target: { value: "Gold" } });
+      const family = screen.getByLabelText("Color Family");
+      const stray = document.createElement("option");
+      stray.value = "PLAID";
+      family.append(stray);
+
+      fireEvent.change(family, { target: { value: "PLAID" } });
+
+      expect(screen.getByRole("button", { name: "Create & Add" })).toBeDisabled();
+    });
+
     it("submits a bead under the chosen family rather than NEUTRAL", async () => {
       render(<InlineCreateDialog {...defaultProps} supplyType="BEAD" />);
 

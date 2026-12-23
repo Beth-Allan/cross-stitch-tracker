@@ -51,11 +51,24 @@ describe("EditableNumber", () => {
     const user = userEvent.setup();
     render(<EditableNumber value={2} onSave={vi.fn()} ariaLabel="Quantity needed for DMC 310" />);
 
-    await user.click(screen.getByRole("button", { name: "2" }));
+    await user.click(screen.getByRole("button", { name: "Quantity needed for DMC 310: 2" }));
     expect(screen.getByRole("spinbutton")).toHaveAttribute(
       "aria-label",
       "Quantity needed for DMC 310",
     );
+  });
+
+  it("names the number on its button, with the figure as it is shown", () => {
+    render(
+      <EditableNumber
+        value={20}
+        onSave={vi.fn()}
+        ariaLabel="Waste percentage"
+        formatDisplay={(value) => `${value}%`}
+      />,
+    );
+
+    expect(screen.getByRole("button")).toHaveAccessibleName("Waste percentage: 20%");
   });
 
   describe("rejection feedback (UX-03)", () => {

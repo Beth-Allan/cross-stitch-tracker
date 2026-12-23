@@ -207,8 +207,8 @@ Loaded at build time and self-hosted by Next.js; configured in `src/app/layout.t
   item R-2); CI and the pre-push hook run `npm run build`, which never touches a database, and
   `check:migrations`, which only touches its own embedded one.
   `docs/INTEGRATIONS.md` (Deployment → Migrations) has the route
-- The CLI datasource URL comes from `DIRECT_URL` (bypasses the connection pooler); the app
-  connects through `DATABASE_URL` (pooled) via the Neon adapter in `src/lib/db.ts`
+- The CLI datasource URL and the seed's come from `DIRECT_URL` (bypasses the connection pooler);
+  the app connects through `DATABASE_URL` (pooled) via the Neon adapter in `src/lib/db.ts`
 - `schema.prisma` declares `provider = "prisma-client"` with `output = "../src/generated/prisma"`
 - **`src/generated/` is gitignored**, so the client is not committed. `prisma generate` is
   mandatory after a fresh clone and after any schema change — otherwise `tsc` type-checks against

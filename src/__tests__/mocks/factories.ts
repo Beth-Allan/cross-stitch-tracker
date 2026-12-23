@@ -21,11 +21,10 @@ import type {
 import type { DesignerWithStats, DesignerChart } from "@/types/designer";
 import type { GenreWithStats, GenreChart } from "@/types/genre";
 import type { ChartWithProject, ProjectWithRelations } from "@/types/chart";
-import type { StorageLocationWithStats, StitchingAppWithStats } from "@/types/storage";
 import type { SeriesWithStats, SeriesChart } from "@/types/series";
 import type { GalleryCardData } from "@/components/features/gallery/gallery-types";
 import type { ProjectSupplies, SupplyRollup } from "@/types/supplies";
-import type { SupplyBrandWithLines } from "@/types/supply";
+import type { SkeinLine, SupplyBrandWithLines } from "@/types/supply";
 import type { OptionalFocalPoint } from "@/types/focal-point";
 import { vi } from "vitest";
 
@@ -272,15 +271,34 @@ export function createMockSupplyBrandWithLines(
   return { ...createMockSupplyBrand(overrides), threadLines: overrides?.threadLines ?? [] };
 }
 
+/** What the calculator reads of a line: DMC's, 8 m of six-strand floss cut at 24 inches (THR-008, THR-016). */
+export const DMC_LINE: SkeinLine = {
+  skeinLengthMm: 8000,
+  strandStructure: "SIX_STRAND",
+  cutLengthInches: 24,
+};
+
+/** A line with nothing recorded, so its need is unknown (THR-011). */
+export const UNKNOWN_LINE: SkeinLine = {
+  skeinLengthMm: null,
+  strandStructure: null,
+  cutLengthInches: null,
+};
+
+/** A 10 m line used whole and cut at 15 inches: made-up figures no other fixture shares. */
+export const USED_WHOLE_10M_LINE: SkeinLine = {
+  skeinLengthMm: 10000,
+  strandStructure: "USED_WHOLE",
+  cutLengthInches: 15,
+};
+
 /** DMC's unnamed line by default: 8 m of six-strand floss cut at 24 inches (THR-008, THR-016), its name blank. */
 export function createMockThreadLine(overrides?: Partial<ThreadLine>): ThreadLine {
   return {
     id: "line-1",
     brandId: "brand-1",
     name: "",
-    skeinLengthMm: 8000,
-    strandStructure: "SIX_STRAND",
-    cutLengthInches: 24,
+    ...DMC_LINE,
     createdAt: new Date(),
     updatedAt: new Date(),
     ...overrides,
@@ -483,18 +501,6 @@ export function createMockStorageLocation(overrides?: Partial<StorageLocation>):
   };
 }
 
-export function createMockStorageLocationWithStats(
-  overrides?: Partial<StorageLocationWithStats>,
-): StorageLocationWithStats {
-  return {
-    id: "sl-1",
-    name: "Project Bin A",
-    description: null,
-    projectCount: 0,
-    ...overrides,
-  };
-}
-
 export function createMockStitchingApp(overrides?: Partial<StitchingApp>): StitchingApp {
   return {
     id: "sa-1",
@@ -503,18 +509,6 @@ export function createMockStitchingApp(overrides?: Partial<StitchingApp>): Stitc
     userId: "user-1",
     createdAt: new Date(),
     updatedAt: new Date(),
-    ...overrides,
-  };
-}
-
-export function createMockStitchingAppWithStats(
-  overrides?: Partial<StitchingAppWithStats>,
-): StitchingAppWithStats {
-  return {
-    id: "sa-1",
-    name: "Markup R-XP",
-    description: null,
-    projectCount: 0,
     ...overrides,
   };
 }
@@ -906,20 +900,6 @@ export function mockTransaction(
   mockPrisma.$transaction.mockImplementationOnce(async (cb: (tx: unknown) => unknown) =>
     cb(overrides),
   );
-}
-
-/**
- * Creates a mock Next.js router object for use inside vi.mock("next/navigation") factories.
- */
-export function createMockRouter() {
-  return {
-    push: vi.fn(),
-    replace: vi.fn(),
-    prefetch: vi.fn(),
-    back: vi.fn(),
-    forward: vi.fn(),
-    refresh: vi.fn(),
-  };
 }
 
 /**

@@ -1,20 +1,9 @@
 import { describe, it, expect } from "vitest";
+import { DMC_LINE, UNKNOWN_LINE } from "@/__tests__/mocks";
 import { calculateSkeins } from "@/lib/utils/skein-calculator";
 import { calculatedNeedFor, countFor, projectCalcParams } from "./thread-need";
 import { DEFAULT_CALC_PARAMS } from "./types";
 import type { CalcParams, SupplyRow } from "./types";
-import type { SkeinLine } from "@/types/supply";
-
-const DMC_LINE: SkeinLine = {
-  skeinLengthMm: 8000,
-  strandStructure: "SIX_STRAND",
-  cutLengthInches: 24,
-};
-const UNKNOWN_LINE: SkeinLine = {
-  skeinLengthMm: null,
-  strandStructure: null,
-  cutLengthInches: null,
-};
 
 function makeRow(overrides: Partial<SupplyRow> = {}): SupplyRow {
   return {

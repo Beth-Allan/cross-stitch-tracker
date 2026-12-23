@@ -16,7 +16,8 @@ import { isCalendarDate } from "@/lib/utils/calendar-date";
  * convenience for the app's own code, never a guarantee about the payload.
  */
 
-const URL_RULE = z.url();
+/** Web addresses only: these values are rendered as links, where `javascript:` would run. */
+const URL_RULE = z.url({ protocol: /^https?$/ });
 
 /**
  * Zod 3's built-in wording, for checks that never had a message of their own.

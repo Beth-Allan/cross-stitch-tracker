@@ -2049,6 +2049,32 @@ describe("pattern-dive-actions", () => {
     });
   });
 
+  describe("independent reads", () => {
+    it.each([
+      ["getFabricRequirements", "chart"],
+      ["getStorageGroups", "project"],
+    ] as const)(
+      "%s asks for the fabric without waiting for the first read",
+      async (name, first) => {
+        let finishFirst: (rows: never[]) => void = () => {};
+        mockPrisma[first].findMany.mockReturnValueOnce(
+          new Promise<never[]>((resolve) => {
+            finishFirst = resolve;
+          }),
+        );
+        mockPrisma.fabric.findMany.mockResolvedValueOnce([]);
+
+        const actions = await import("./pattern-dive-actions");
+        const pending = actions[name]();
+        await vi.waitFor(() => expect(mockPrisma[first].findMany).toHaveBeenCalled());
+        expect(mockPrisma.fabric.findMany).toHaveBeenCalledTimes(1);
+
+        finishFirst([]);
+        expect(await pending).toEqual([]);
+      },
+    );
+  });
+
   describe("getStorageGroups", () => {
     it("rejects unauthenticated calls", async () => {
       mockAuth.mockResolvedValueOnce(null);
@@ -2211,6 +2237,30 @@ describe("pattern-dive-actions", () => {
       const result = await assignFabricToProject("fabric-1", "nonexistent");
 
       expect(result).toEqual({ success: false, error: "Project not found" });
+    });
+
+    it.each([
+      ["fabric id", { nested: true }, "project-1", "Fabric not found"],
+      ["fabric id", "", "project-1", "Fabric not found"],
+      ["project id", "fabric-1", 7, "Project not found"],
+      ["project id", "fabric-1", "", "Project not found"],
+    ])("refuses a malformed %s (%j, %j)", async (_which, fabricId, projectId, error) => {
+      const { assignFabricToProject } = await import("./pattern-dive-actions");
+      const result = await assignFabricToProject(fabricId as string, projectId as string);
+
+      expect(result).toEqual({ success: false, error });
+      expect(mockPrisma.project.findUnique).not.toHaveBeenCalled();
+      expect(mockPrisma.$transaction).not.toHaveBeenCalled();
+    });
+
+    it("returns an error instead of throwing when the project lookup fails", async () => {
+      mockPrisma.project.findUnique.mockRejectedValue(new Error("DB down"));
+      vi.spyOn(console, "error").mockImplementation(() => {});
+
+      const { assignFabricToProject } = await import("./pattern-dive-actions");
+      const result = await assignFabricToProject("fabric-1", "project-1");
+
+      expect(result).toEqual({ success: false, error: "Failed to assign fabric" });
     });
 
     it("links fabric to project", async () => {

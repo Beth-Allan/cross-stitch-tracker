@@ -1084,12 +1084,11 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   `eslint-config-next` matching `next` and no `overrides` entry · the Dependabot ignore gone · the row
   Resolved · gate green; merges on green.
 
-### F-29 Housekeeping batch two — **created by Beth's ruling D-89 (2026-12-06 `/cleanup`); its header row is review-gated since W-10a put `next.config.ts` and `security-headers.ts` on the list (D-97 ①), so trap ④ applies; one rare visible swatch and a header that could block uploads, so UI-touching: Beth sees the preview (photo and cover uploads) and gives her word before merge**
+### F-29 Housekeeping batch two — **created by Beth's ruling D-89 (2026-12-06 `/cleanup`); its header row split off 2026-12-23 as F-29b, because that row alone is review-gated (trap ④); one rare visible swatch, so UI-touching: Beth gives her word before merge**
 
-- **Objective (D-89, Beth, 2026-12-06: "Yes, as recommended"):** seventeen small ledger rows, and the
-  ungated half of an eighteenth, in one `fix/` branch. Each row's own text is the spec.
-  - **Behaviour (test-first):** 12-06 `next.config.ts:28-37`: a `Permissions-Policy` header and
-    `poweredByHeader: false` · 10-25 `fields.ts` `optionalUrl`: http and https only, so a
+- **Objective (D-89, Beth, 2026-12-06: "Yes, as recommended"):** sixteen small ledger rows, and the
+  ungated half of a seventeenth, in one `fix/` branch. Each row's own text is the spec.
+  - **Behaviour (test-first):** 10-25 `fields.ts` `optionalUrl`: http and https only, so a
     `javascript:` website is refused · 10-24 `assignFabricToProject`: both ids Zod-parsed, the lookup
     inside its `try` · 10-24 `use-draft-persistence.ts` `loadDraftV2`: restored `calcParams` checked
     by the same rule, never clamped · 12-03 `creation-flow-adapter.ts`, `local-state-adapter.ts`:
@@ -1112,21 +1111,34 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
     do (its frontmatter carried over).
 - **Traps:** ① **Deleting `LocalStateAdapter`'s test needs Beth's word** in drift and the
   `Test-Removal-Approved:` trailer (D-89 names it; hard rule 2). ② `optionalUrl` is test-first; check
-  Zod 4's URL protocol option in `node_modules/` (hard rule 8). ③ **The `Permissions-Policy` must not
-  break an upload:** the PR lists what it denies, and a session photo and a cover upload are checked on
-  the preview before merge; F-24's headers test, if landed, gains the new header. ④ **Ordering with
-  W-10:** if W-10 has put `next.config.ts` or `src/lib/security-headers.ts` on the list, that row
-  leaves the batch for a gated follow-up, or the batch goes to `/review`; the PR says which. ⑤ **The
+  Zod 4's URL protocol option in `node_modules/` (hard rule 8). ③ Went to F-29b with the header row. ④ **Ordering with W-10:** W-10a put
+  `next.config.ts` and `src/lib/security-headers.ts` on the list, so that row left the batch for a gated
+  follow-up, F-29b. ⑤ **The
   `startingStitches` write is a progress figure:** if dropping or recomputing it needs a rule for how
   starting stitches feed `stitchesCompleted`, stop and ask; `docs/domain/sessions-and-progress.md`
   first. ⑥ The swatch row is the one visible change, seen only where a supply's details are missing;
   if it shows on an ordinary screen, it moves to F-25. ⑦ The gated parts of the inefficiencies row
   (`genre-insights`, `session-history`) are P9c's. ⑧ If F-23 has already stubbed `createObjectURL`,
   that row is closed. ⑨ Each row moves to Resolved in the PR.
-- **Gate changes:** none. Review-gated paths touched: `next.config.ts` and `src/lib/security-headers.ts`, by the header row, since W-10a gated them (D-97 ①; trap ④).
+- **Gate changes:** none. Review-gated paths touched: none.
 - **Done-when:** every listed row Resolved (the inefficiencies row on its ungated half), the test
-  removal approved on the record, the preview's photo and cover uploads checked, gate green, layer-1
-  review passed; merges on Beth's word after the preview.
+  removal approved on the record (D-120), gate green, layer-1 review passed; merges on Beth's word.
+
+### F-29b The security headers — **split from F-29 2026-12-23; review-gated (`next.config.ts`, `src/lib/security-headers.ts`, D-97 ①), so a fresh `/review` merges it; a header can block uploads, so Beth sees the preview first**
+
+- **Objective (D-89):** the 12-06 ledger row on `next.config.ts:28-37`: send a `Permissions-Policy`
+  header, and stop sending `X-Powered-By: Next.js` (`poweredByHeader: false`). The row's text is the spec.
+- **Cited specs:** the row · `src/lib/security-headers.ts` and its test ·
+  `docs/process/security-checklist.md` · Next's docs for both settings, in `node_modules/` (hard rule 8).
+- **Traps:** ① **The header must not break an upload:** the PR lists what it denies, and a session photo
+  and a cover upload are checked on the preview before merge. On a phone the photo box may offer the
+  camera; the app itself asks the browser for no camera, microphone or location (check with a search).
+  ② F-24's headers test, if landed, gains the new header. ③ Test-first: the header's presence and its
+  exact value.
+- **Gate changes:** none. Review-gated paths touched: `next.config.ts`, `src/lib/security-headers.ts`.
+- **Done-when:** both headers right on the preview's own responses, a session photo and a cover uploaded
+  there, the ledger row Resolved, gate green, layer-1 review passed, Beth's word given; then
+  `built, awaiting review` for `/review F-29b`.
 
 ## Stage R — process-enabling fixes
 

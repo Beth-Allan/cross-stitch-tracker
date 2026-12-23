@@ -1,5 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import {
+  DMC_LINE,
   createMockPrisma,
   createMockThread,
   createMockBead,
@@ -37,12 +38,6 @@ const ONE_LINE = {
   strandStructure: "SIX_STRAND" as const,
   cutLengthInches: 24,
   brand: { name: "DMC" },
-};
-/** The length, structure and cut a thread's current line carries, as `updateThread` reads them. */
-const DMC_LINE = {
-  skeinLengthMm: 8000,
-  strandStructure: "SIX_STRAND" as const,
-  cutLengthInches: 24,
 };
 const KREINIK_LINES = [
   {
@@ -1830,7 +1825,10 @@ describe("supply-actions", () => {
 
   describe("getProjectSupplies", () => {
     it("returns threads, beads, specialty grouped with brand details", async () => {
-      mockPrisma.project.findUnique.mockResolvedValueOnce({ userId: "user-1" });
+      mockPrisma.project.findUnique.mockResolvedValueOnce({
+        userId: "user-1",
+        chart: { name: "My Pattern" },
+      });
       const brand = createMockSupplyBrand();
       mockPrisma.projectThread.findMany.mockResolvedValueOnce([
         {
@@ -1861,7 +1859,10 @@ describe("supply-actions", () => {
     });
 
     it("returns threads ordered by createdAt ascending (insertion order)", async () => {
-      mockPrisma.project.findUnique.mockResolvedValueOnce({ userId: "user-1" });
+      mockPrisma.project.findUnique.mockResolvedValueOnce({
+        userId: "user-1",
+        chart: { name: "My Pattern" },
+      });
       const brand = createMockSupplyBrand();
       // Threads returned in insertion order (createdAt ascending) from DB
       const thread1 = {

@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
 import { renderHook, act } from "@/__tests__/test-utils";
+import { DMC_LINE, UNKNOWN_LINE, USED_WHOLE_10M_LINE } from "@/__tests__/mocks";
 import { useSupplyTable } from "./use-supply-table";
 import type { SupplyTableAdapter, SupplySearchResult, CalcParams, CreateSupplyData } from "./types";
 import { DEFAULT_CALC_PARAMS } from "./types";
@@ -9,22 +10,6 @@ import { toast } from "sonner";
 import { SupplyCreateRefused } from "./supply-create-refused";
 
 vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
-
-const DMC_LINE: SkeinLine = {
-  skeinLengthMm: 8000,
-  strandStructure: "SIX_STRAND",
-  cutLengthInches: 24,
-};
-const UNKNOWN_LINE: SkeinLine = {
-  skeinLengthMm: null,
-  strandStructure: null,
-  cutLengthInches: null,
-};
-const USED_WHOLE_10M_LINE: SkeinLine = {
-  skeinLengthMm: 10000,
-  strandStructure: "USED_WHOLE",
-  cutLengthInches: 15,
-};
 
 function makeSearchResult(overrides: Partial<SupplySearchResult> = {}): SupplySearchResult {
   const type = overrides.type ?? "THREAD";

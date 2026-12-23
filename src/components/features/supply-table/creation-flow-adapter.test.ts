@@ -3,23 +3,12 @@ import { calculateSkeins } from "@/lib/utils/skein-calculator";
 import { CreationFlowAdapter } from "./creation-flow-adapter";
 import type { SupplyRow, SupplySearchResult, CreateSupplyData } from "./types";
 import type { SkeinLine } from "@/types/supply";
-import { createMockSupplyBrandWithLines } from "@/__tests__/mocks";
-
-const DMC_LINE: SkeinLine = {
-  skeinLengthMm: 8000,
-  strandStructure: "SIX_STRAND",
-  cutLengthInches: 24,
-};
-const UNKNOWN_LINE: SkeinLine = {
-  skeinLengthMm: null,
-  strandStructure: null,
-  cutLengthInches: null,
-};
-const USED_WHOLE_10M_LINE: SkeinLine = {
-  skeinLengthMm: 10000,
-  strandStructure: "USED_WHOLE",
-  cutLengthInches: 15,
-};
+import {
+  DMC_LINE,
+  UNKNOWN_LINE,
+  USED_WHOLE_10M_LINE,
+  createMockSupplyBrandWithLines,
+} from "@/__tests__/mocks";
 
 function makeSearchResult(overrides: Partial<SupplySearchResult> = {}): SupplySearchResult {
   const type = overrides.type ?? "THREAD";
@@ -758,7 +747,14 @@ describe("CreationFlowAdapter", () => {
       const rows = adapter.getRows();
       expect(rows[0].code).toBe("");
       expect(rows[0].name).toBe("Unknown");
-      expect(rows[0].hexColor).toBe("#000000");
+      expect(rows[0].hexColor).toBeNull();
+    });
+
+    it("gives a bead and a specialty item no colour either, never a black swatch", async () => {
+      await adapter.addBead("unknown-bead", 1);
+      await adapter.addSpecialty("unknown-item", 1);
+
+      expect(adapter.getRows().map((row) => row.hexColor)).toEqual([null, null]);
     });
   });
 });

@@ -28,6 +28,5 @@ export { countFor, projectCalcParams, skeinLineOf } from "./thread-need";
 export { SupplyCreateRefused } from "./supply-create-refused";
 
 // Adapters
-export { LocalStateAdapter } from "./local-state-adapter";
 export { ServerActionAdapter } from "./server-action-adapter";
 export { CreationFlowAdapter } from "./creation-flow-adapter";
