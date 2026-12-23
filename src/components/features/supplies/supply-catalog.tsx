@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { debounce, useQueryStates } from "nuqs";
+import { debounce, throttle, useQueryStates } from "nuqs";
 import { Search, Grid3X3, List, Plus, CircleDot, Gem, Sparkles, Tags } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -222,7 +222,10 @@ export function SupplyCatalog({ list, counts, brands, initialView }: SupplyCatal
   }
 
   function handleSearch(q: string) {
-    void setParams({ q, page: null }, { limitUrlUpdates: debounce(SEARCH_DELAY_MS) });
+    // nuqs times each value's debounce separately, so sent together the word could reach the server
+    // before the page number left. Held at Infinity, the page goes out in the word's own update.
+    void setParams({ page: null }, { limitUrlUpdates: throttle(Infinity) });
+    void setParams({ q }, { limitUrlUpdates: debounce(SEARCH_DELAY_MS) });
   }
 
   function handleSort(key: string) {
