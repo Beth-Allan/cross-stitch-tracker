@@ -352,8 +352,7 @@ A delegated read found 76 Open rows with no owner (A-2a's and A-2b's rows, rows 
   server refuses · 12-06 · whole-number fields have no ceiling.
 - **F-28** the lint hold-back — 10-24 · the `eslint-config-next` override held for six React
   Compiler findings (its old owner M-1 has finished); the draft auto-save fix needs a pinning test.
-- **F-29** (built 2026-12-23; its header row is F-29b's) housekeeping batch two (no visible change; merges on green) — 12-06 · `next.config.ts`
-  `Permissions-Policy` and `poweredByHeader: false` (check a photo upload on a preview) · 12-06 ·
+- **F-29** (built 2026-12-23; its header row is F-29b's) housekeeping batch two (merges on Beth's word) — 12-06 ·
   `prisma/seed.ts` `DATABASE_URL` vs `DIRECT_URL` · 12-06 · `inline-create-dialog.tsx:306` cast,
   not narrowed · 12-06 · `section-heading.tsx` nothing imports · 12-06 · three unused factories ·
   12-06 · three unused fabric type names (`LoginInput` goes to F-9) · 12-06 · part ① of the three
@@ -364,6 +363,8 @@ A delegated read found 76 Open rows with no owner (A-2a's and A-2b's rows, rows 
   `javascript:` (test-first) · 10-24 · the calculator's numbers have no screen-reader name ·
   10-24 · `assignFabricToProject` ids not Zod-parsed · 10-24 · `loadDraftV2` trusts restored
   `calcParams` · the ungated parts of the 12-06 six small query inefficiencies.
+- **F-29b** the security headers (split from F-29, 2026-12-23; gated) — 12-06 · `next.config.ts`
+  `Permissions-Policy` and `poweredByHeader: false` (check a photo upload on a preview).
 - **Accepted** — eight rows, see Accepted: 12-06 the backfill's re-renders · 12-06 session-photo
   orphans · 12-05 Chart Name in WebKit · 12-04 lint-staged's "[FAILED]" · 12-04 the git index
   error · 11-01 the recalculation race · 10-24 the supplies-tab rollback race · 08-17 the orphan

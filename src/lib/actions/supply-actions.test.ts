@@ -1,5 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import {
+  DMC_LINE,
   createMockPrisma,
   createMockThread,
   createMockBead,
@@ -37,12 +38,6 @@ const ONE_LINE = {
   strandStructure: "SIX_STRAND" as const,
   cutLengthInches: 24,
   brand: { name: "DMC" },
-};
-/** The length, structure and cut a thread's current line carries, as `updateThread` reads them. */
-const DMC_LINE = {
-  skeinLengthMm: 8000,
-  strandStructure: "SIX_STRAND" as const,
-  cutLengthInches: 24,
 };
 const KREINIK_LINES = [
   {

@@ -1124,8 +1124,6 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
 - **Done-when:** every listed row Resolved (the inefficiencies row on its ungated half), the test
   removal approved on the record (D-120), gate green, layer-1 review passed; merges on Beth's word.
 
-## Stage R — process-enabling fixes
-
 ### F-29b The security headers — **split from F-29 2026-12-23; review-gated (`next.config.ts`, `src/lib/security-headers.ts`, D-97 ①), so a fresh `/review` merges it; a header can block uploads, so Beth sees the preview first**
 
 - **Objective (D-89):** the 12-06 ledger row on `next.config.ts:28-37`: send a `Permissions-Policy`
@@ -1141,6 +1139,8 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
 - **Done-when:** both headers right on the preview's own responses, a session photo and a cover uploaded
   there, the ledger row Resolved, gate green, layer-1 review passed, Beth's word given; then
   `built, awaiting review` for `/review F-29b`.
+
+## Stage R — process-enabling fixes
 
 ### R-1 R2 on preview deployments
 

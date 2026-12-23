@@ -49,9 +49,8 @@ adds:
   (D-62), and asserts every refused form, a `+ref` force-push and a `git -C <dir> push` to main among them. Branch protection on main requires a PR as well as the green
   check, for admins too. **The same hook carries the review fence**, whose rules are §5. D-03 ("no `guard-merge`", August) is
   **superseded by D-55 ③ and D-57**.
-- **A PR's title** is the future squash commit: a plain imperative summary, prefixed with the
-  item id when the work is a build-plan item. The before-merge order is listed in
-  `git-workflow.md`; its policy is §5.
+- **A PR's title** is the future squash commit, and its shape is in `git-workflow.md`, "Merging". The
+  before-merge order is listed there too; its policy is §5.
 - **Switches that shape a session, and where each lives** (W-1). The committed ones every session
   needs are in CLAUDE.md, "Stack facts" and "Conventions": the starting model, the refusal to
   read `.env` files, and rules loading by `paths:`. The rest have their home here, so a session
