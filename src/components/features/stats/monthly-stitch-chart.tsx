@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { monthlyBarConfig } from "@/lib/chart-configs";
 import { fetchDailyBreakdown, fetchMonthlyTotals } from "@/lib/actions/stats-actions";
 import { MonthlyDrillDown } from "./monthly-drill-down";
+import { useSameUntilChanged } from "@/components/hooks/use-same-until-changed";
 import type { MonthlyTotal, DailyBreakdownEntry } from "@/types/stats";
 
 interface MonthlyStitchChartProps {
@@ -35,11 +36,13 @@ const MONTH_LABELS = [
 ];
 
 export function MonthlyStitchChart({
-  data,
+  data: sentData,
   initialYear,
   firstYear,
   lastYear,
 }: MonthlyStitchChartProps) {
+  // Turning a session-history page re-sends this too; the same data must not undo her navigation
+  const data = useSameUntilChanged(sentData);
   const [year, setYear] = useState(initialYear);
   const [chartData, setChartData] = useState<MonthlyTotal[]>(data);
   const [activeMonth, setActiveMonth] = useState<number | null>(null);

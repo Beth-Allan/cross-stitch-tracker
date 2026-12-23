@@ -7,6 +7,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { toast } from "sonner";
 import { getDaysInMonth, getDay, startOfMonth, format, isToday } from "date-fns";
 import { fetchCalendarMonth } from "@/lib/actions/stats-actions";
+import { useSameUntilChanged } from "@/components/hooks/use-same-until-changed";
 import type { CalendarDayData } from "@/types/stats";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
@@ -52,12 +53,14 @@ interface StitchingCalendarProps {
 }
 
 export function StitchingCalendar({
-  data,
+  data: sentData,
   initialMonth,
   initialYear,
   firstYear,
   lastMonth,
 }: StitchingCalendarProps) {
+  // Turning a session-history page re-sends this too; the same data must not undo her navigation
+  const data = useSameUntilChanged(sentData);
   const [month, setMonth] = useState(initialMonth);
   const [year, setYear] = useState(initialYear);
   const [calendarData, setCalendarData] = useState<CalendarDayData[]>(data);

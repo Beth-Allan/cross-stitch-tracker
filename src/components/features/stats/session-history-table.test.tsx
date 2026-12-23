@@ -1,6 +1,7 @@
 import { render, screen } from "@/__tests__/test-utils";
+import userEvent from "@testing-library/user-event";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { NuqsTestingAdapter } from "nuqs/adapters/testing";
+import { NuqsTestingAdapter, type UrlUpdateEvent } from "nuqs/adapters/testing";
 import { SessionHistoryTable } from "./session-history-table";
 import type { SessionHistoryData } from "@/types/stats";
 
@@ -68,10 +69,22 @@ const mockProjects = [
   { id: "p2", name: "Winter Village" },
 ];
 
-function renderWithNuqs(ui: React.ReactElement) {
+const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>();
+
+function renderWithNuqs(ui: React.ReactElement, searchParams = "") {
   return render(ui, {
-    wrapper: ({ children }) => <NuqsTestingAdapter>{children}</NuqsTestingAdapter>,
+    wrapper: ({ children }) => (
+      <NuqsTestingAdapter searchParams={searchParams} onUrlUpdate={onUrlUpdate} hasMemory>
+        {children}
+      </NuqsTestingAdapter>
+    ),
   });
+}
+
+function lastUrlUpdate() {
+  const event = onUrlUpdate.mock.lastCall?.[0];
+  if (!event) throw new Error("The address was not updated");
+  return event;
 }
 
 describe("SessionHistoryTable", () => {
@@ -152,6 +165,7 @@ describe("SessionHistoryTable", () => {
         data={createMockData({ page: 2, totalPages: 5 })}
         projects={mockProjects}
       />,
+      "?page=2",
     );
 
     expect(screen.getByText("Page 2 of 5")).toBeInTheDocument();
@@ -163,6 +177,7 @@ describe("SessionHistoryTable", () => {
         data={createMockData({ page: 2, totalPages: 5 })}
         projects={mockProjects}
       />,
+      "?page=2",
     );
 
     expect(screen.getByRole("button", { name: "Previous" })).toBeInTheDocument();
@@ -227,5 +242,81 @@ describe("SessionHistoryTable", () => {
     renderWithNuqs(<SessionHistoryTable data={createMockData()} projects={mockProjects} />);
 
     expect(screen.queryByText(/couldn't load your projects/i)).not.toBeInTheDocument();
+  });
+
+  describe("asking the server for new rows", () => {
+    function renderPage(page: number, searchParams: string) {
+      renderWithNuqs(
+        <SessionHistoryTable
+          data={createMockData({ total: 110, page, totalPages: 5 })}
+          projects={mockProjects}
+        />,
+        searchParams,
+      );
+    }
+
+    // nuqs only refetches the page's data when an update is not shallow
+    it("Next asks for the next page", async () => {
+      const user = userEvent.setup();
+      renderPage(2, "?tab=activity&page=2");
+
+      await user.click(screen.getByRole("button", { name: "Next" }));
+
+      expect(lastUrlUpdate().searchParams.get("page")).toBe("3");
+      expect(lastUrlUpdate().searchParams.get("tab")).toBe("activity");
+      expect(lastUrlUpdate().options.shallow).toBe(false);
+    });
+
+    it("Previous asks for the page before", async () => {
+      const user = userEvent.setup();
+      renderPage(3, "?page=3");
+
+      await user.click(screen.getByRole("button", { name: "Previous" }));
+
+      expect(lastUrlUpdate().searchParams.get("page")).toBe("2");
+      expect(lastUrlUpdate().options.shallow).toBe(false);
+    });
+
+    it("a second click on Next before the rows arrive moves on another page", async () => {
+      const user = userEvent.setup();
+      renderPage(1, "");
+
+      await user.click(screen.getByRole("button", { name: "Next" }));
+      await user.click(screen.getByRole("button", { name: "Next" }));
+
+      expect(lastUrlUpdate().searchParams.get("page")).toBe("3");
+    });
+
+    it("Previous counts from the last page when the address is past the end", async () => {
+      const user = userEvent.setup();
+      renderPage(99, "?page=99");
+
+      await user.click(screen.getByRole("button", { name: "Previous" }));
+
+      expect(lastUrlUpdate().searchParams.get("page")).toBe("4");
+    });
+
+    it("a column heading asks for that order, from the first page", async () => {
+      const user = userEvent.setup();
+      renderPage(2, "?page=2");
+
+      await user.click(screen.getByRole("button", { name: "Stitches" }));
+
+      expect(lastUrlUpdate().searchParams.get("sort")).toBe("stitches");
+      expect(lastUrlUpdate().searchParams.get("page")).toBeNull();
+      expect(lastUrlUpdate().options.shallow).toBe(false);
+    });
+
+    it("the project filter asks for that project's sessions, from the first page", async () => {
+      const user = userEvent.setup();
+      renderPage(2, "?page=2");
+
+      await user.click(screen.getByRole("combobox"));
+      await user.click(await screen.findByRole("option", { name: "Winter Village" }));
+
+      expect(lastUrlUpdate().searchParams.get("project")).toBe("p2");
+      expect(lastUrlUpdate().searchParams.get("page")).toBeNull();
+      expect(lastUrlUpdate().options.shallow).toBe(false);
+    });
   });
 });
