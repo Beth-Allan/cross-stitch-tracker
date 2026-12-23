@@ -27,6 +27,8 @@ function mockProject(overrides: {
   finishDate?: Date | null;
   chartName?: string;
   stitchCount?: number;
+  stitchesWide?: number;
+  stitchesHigh?: number;
   coverThumbnailUrl?: string | null;
   designerName?: string | null;
   sessions?: Array<{ date: Date; stitchCount: number }>;
@@ -45,6 +47,8 @@ function mockProject(overrides: {
     finishDate = null,
     chartName = "Test Chart",
     stitchCount = 10000,
+    stitchesWide = 0,
+    stitchesHigh = 0,
     coverThumbnailUrl = null,
     designerName = null,
     sessions = [],
@@ -67,6 +71,8 @@ function mockProject(overrides: {
       id: `chart-${id}`,
       name: chartName,
       stitchCount,
+      stitchesWide,
+      stitchesHigh,
       coverThumbnailUrl,
       designer: designerName ? { name: designerName } : null,
       genres,
@@ -267,6 +273,41 @@ describe("project-dashboard-actions", () => {
         const result: ProjectDashboardData = await getProjectDashboardData();
 
         expect(result.heroStats.totalStitchesAllProjects).toBe(4000);
+      });
+    });
+
+    describe("a chart with no stitch count (SES-003)", () => {
+      // 100 wide by 100 high, so 10,000 stitches in all
+      const uncounted = { stitchCount: 0, stitchesWide: 100, stitchesHigh: 100 };
+
+      it("measures every progress figure against width × height", async () => {
+        mockProjects([
+          mockProject({ id: "wip", stitchesCompleted: 6000, chartName: "Wip", ...uncounted }),
+          mockProject({
+            id: "done",
+            status: "FINISHED",
+            stitchesCompleted: 10000,
+            finishDate: new Date("2026-04-01"),
+            ...uncounted,
+          }),
+        ]);
+
+        const { getProjectDashboardData } = await import("./project-dashboard-actions");
+        const result = await getProjectDashboardData();
+
+        expect(result.heroStats.averageProgress).toBe(60);
+        expect(result.heroStats.closestToCompletion).toEqual({
+          projectId: "wip",
+          name: "Wip",
+          percent: 60,
+        });
+        const bucket = result.progressBuckets.find((b) => b.id === "50-75")!;
+        expect(bucket.projects[0]).toMatchObject({ progressPercent: 60, totalStitches: 10000 });
+        expect(result.finishedProjects[0].totalStitches).toBe(10000);
+        expect(mockPrisma.project.findMany.mock.calls[0][0].include.chart.select).toMatchObject({
+          stitchesWide: true,
+          stitchesHigh: true,
+        });
       });
     });
 

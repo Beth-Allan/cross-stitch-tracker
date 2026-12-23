@@ -594,3 +594,38 @@ describe("useChartForm calculator settings", () => {
     expect(project).not.toHaveProperty("plannedFabricCount");
   });
 });
+
+describe("useChartForm stitch count when editing (D-82)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  async function savedCount(chart: { stitchCount: number; stitchCountApproximate: boolean }) {
+    (updateChart as Mock).mockResolvedValueOnce({ success: true });
+    const initialData = createMockChartWithRelations({
+      ...chart,
+      stitchesWide: 100,
+      stitchesHigh: 50,
+    });
+    const { result } = renderHook(() =>
+      useChartForm({ ...defaultProps, mode: "edit", initialData }),
+    );
+    await act(async () => {
+      await result.current.submitForm();
+    });
+    return (updateChart as Mock).mock.calls[0][1].chart;
+  }
+
+  it("carries a full-coverage chart's exact count through an edit", async () => {
+    expect(await savedCount({ stitchCount: 5000, stitchCountApproximate: false })).toMatchObject({
+      stitchCount: 5000,
+      stitchCountApproximate: false,
+    });
+  });
+
+  it("leaves a chart with no count without one", async () => {
+    expect(await savedCount({ stitchCount: 0, stitchCountApproximate: false })).toMatchObject({
+      stitchCount: 0,
+    });
+  });
+});

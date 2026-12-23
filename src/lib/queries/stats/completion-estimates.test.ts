@@ -372,3 +372,111 @@ describe("getCompletionEstimates — absurdly slow projects", () => {
     );
   });
 });
+
+describe("completion estimates — which projects are read", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.resetModules();
+    mockPrisma.project.findMany.mockResolvedValue([]);
+    mockPrisma.project.findUnique.mockResolvedValue(null);
+  });
+
+  it("reads only the user's own projects that are in progress or on hold", async () => {
+    const { getCompletionEstimates } = await import("./completion-estimates");
+    await getCompletionEstimates("user-1", "all");
+
+    expect(mockPrisma.project.findMany.mock.calls[0][0].where).toEqual({
+      userId: "user-1",
+      status: { in: ["IN_PROGRESS", "ON_HOLD"] },
+    });
+  });
+
+  it("limits a year's estimates to projects stitched on in that year", async () => {
+    const { getCompletionEstimates } = await import("./completion-estimates");
+    await getCompletionEstimates("user-1", "2025");
+
+    expect(mockPrisma.project.findMany.mock.calls[0][0].where).toEqual({
+      userId: "user-1",
+      status: { in: ["IN_PROGRESS", "ON_HOLD"] },
+      sessions: {
+        some: {
+          date: {
+            gte: new Date("2025-01-01T00:00:00.000Z"),
+            lt: new Date("2026-01-01T00:00:00.000Z"),
+          },
+        },
+      },
+    });
+  });
+
+  it("looks a single project up by its owner as well as its id", async () => {
+    const { getProjectCompletionEstimate } = await import("./completion-estimates");
+    await getProjectCompletionEstimate("user-1", "p1");
+
+    expect(mockPrisma.project.findUnique.mock.calls[0][0].where).toEqual({
+      id: "p1",
+      userId: "user-1",
+    });
+  });
+});
+
+describe("completion estimates — a chart with no stitch count", () => {
+  // 100 wide by 100 high, so 10,000 stitches in all
+  const uncounted = {
+    id: "p1",
+    chartId: "c1",
+    status: "IN_PROGRESS",
+    stitchesCompleted: 3000,
+    chart: { id: "c1", name: "Uncounted", stitchCount: 0, stitchesWide: 100, stitchesHigh: 100 },
+    sessions: [
+      { date: daysBeforeToday(30), stitchCount: 1000 },
+      { date: daysBeforeToday(20), stitchCount: 1000 },
+      { date: daysBeforeToday(10), stitchCount: 1000 },
+    ],
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.resetModules();
+  });
+
+  it("is estimated in the list from its width and height", async () => {
+    mockPrisma.project.findMany.mockResolvedValue([uncounted]);
+
+    const { getCompletionEstimates } = await import("./completion-estimates");
+    const [estimate] = await getCompletionEstimates("user-1", "all");
+
+    expect(estimate).toMatchObject({
+      totalStitches: 10000,
+      percentComplete: 30,
+      estimatedDate: "Jul 2026",
+    });
+  });
+
+  it("is estimated on its own page from its width and height", async () => {
+    mockPrisma.project.findUnique.mockResolvedValue(uncounted);
+
+    const { getProjectCompletionEstimate } = await import("./completion-estimates");
+    const estimate = await getProjectCompletionEstimate("user-1", "p1");
+
+    expect(estimate).toMatchObject({
+      totalStitches: 10000,
+      percentComplete: 30,
+      estimatedDate: "Jul 2026",
+    });
+  });
+
+  it("asks the database for the width and height on both paths", async () => {
+    mockPrisma.project.findMany.mockResolvedValue([]);
+    mockPrisma.project.findUnique.mockResolvedValue(null);
+
+    const { getCompletionEstimates, getProjectCompletionEstimate } =
+      await import("./completion-estimates");
+    await getCompletionEstimates("user-1", "all");
+    await getProjectCompletionEstimate("user-1", "p1");
+
+    const size = { stitchCount: true, stitchesWide: true, stitchesHigh: true };
+    expect(mockPrisma.project.findMany.mock.calls[0][0].include.chart.select).toMatchObject(size);
+    expect(mockPrisma.project.findUnique.mock.calls[0][0].include.chart.select).toMatchObject(size);
+  });
+});

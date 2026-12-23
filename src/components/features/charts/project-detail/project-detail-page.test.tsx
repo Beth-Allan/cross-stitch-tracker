@@ -7,6 +7,7 @@ import type { ProjectDetailProps } from "./types";
 // Import mocked modules for spy assertions
 import { ProjectDetailHero } from "./project-detail-hero";
 import { OverviewTab } from "./overview-tab";
+import { ProjectSessionsTab } from "@/components/features/sessions/project-sessions-tab";
 
 // Mock child components as stubs to isolate composition logic
 vi.mock("./project-detail-hero", () => ({
@@ -97,6 +98,31 @@ describe("ProjectDetailPage", () => {
     expect(ProjectDetailHero).toHaveBeenCalledWith(
       expect.objectContaining({
         chart: expect.objectContaining({ name: "Autumn Meadow" }),
+      }),
+      undefined,
+    );
+  });
+
+  it("gives the session box width × height as the total of a chart with no stitch count", () => {
+    const chart = createMockChartWithRelations({
+      stitchCount: 0,
+      stitchesWide: 100,
+      stitchesHigh: 80,
+      project: { status: "IN_PROGRESS" },
+    });
+
+    render(
+      <ProjectDetailPage
+        chart={chart}
+        imageUrls={{}}
+        supplies={makeSupplies()}
+        {...defaultSessionProps}
+      />,
+    );
+
+    expect(ProjectSessionsTab).toHaveBeenCalledWith(
+      expect.objectContaining({
+        projectTotals: expect.objectContaining({ totalStitches: 8000 }),
       }),
       undefined,
     );

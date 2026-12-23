@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, beforeEach } from "vitest";
+import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import {
   createMockPrisma,
   createMockStitchSession,
@@ -258,6 +258,7 @@ describe("session-actions", () => {
         userId: "user-1",
         chartId: "chart-1",
         startingStitches: 500,
+        chart: { stitchCount: 10000, stitchesWide: 0, stitchesHigh: 0 },
       });
 
       const mockSession = createMockStitchSession({ id: "new-session", stitchCount: 100 });
@@ -300,6 +301,7 @@ describe("session-actions", () => {
         userId: "user-1",
         chartId: "chart-1",
         startingStitches: 0,
+        chart: { stitchCount: 10000, stitchesWide: 0, stitchesHigh: 0 },
       });
 
       const mockSession = createMockStitchSession();
@@ -336,6 +338,7 @@ describe("session-actions", () => {
         userId: "user-1",
         chartId: "chart-1",
         startingStitches: 0,
+        chart: { stitchCount: 10000, stitchesWide: 0, stitchesHigh: 0 },
       });
 
       const mockSession = createMockStitchSession({
@@ -387,6 +390,7 @@ describe("session-actions", () => {
         userId: "user-1",
         chartId: "chart-1",
         startingStitches: 0,
+        chart: { stitchCount: 10000, stitchesWide: 0, stitchesHigh: 0 },
       });
 
       const mockSession = createMockStitchSession({
@@ -426,6 +430,7 @@ describe("session-actions", () => {
         userId: "user-1",
         chartId: "chart-1",
         startingStitches: 0,
+        chart: { stitchCount: 10000, stitchesWide: 0, stitchesHigh: 0 },
       });
 
       const mockSession = createMockStitchSession({ id: "session-1", photoKey: null });
@@ -460,6 +465,7 @@ describe("session-actions", () => {
         userId: "user-1",
         chartId: "chart-1",
         startingStitches: 0,
+        chart: { stitchCount: 10000, stitchesWide: 0, stitchesHigh: 0 },
       });
 
       const mockSession = createMockStitchSession({ id: "new-session", stitchCount: 500 });
@@ -511,6 +517,7 @@ describe("session-actions", () => {
         userId: "user-1",
         chartId: "chart-1",
         startingStitches: 0,
+        chart: { stitchCount: 10000, stitchesWide: 0, stitchesHigh: 0 },
       });
 
       const mockSession = createMockStitchSession({ id: "new-session", stitchCount: 50 });
@@ -548,6 +555,7 @@ describe("session-actions", () => {
         userId: "user-1",
         chartId: "chart-1",
         startingStitches: 0,
+        chart: { stitchCount: 10000, stitchesWide: 0, stitchesHigh: 0 },
       });
 
       const mockSession = createMockStitchSession({ id: "new-session", stitchCount: 100 });
@@ -587,6 +595,7 @@ describe("session-actions", () => {
         userId: "user-1",
         chartId: "chart-1",
         startingStitches: 0,
+        chart: { stitchCount: 10000, stitchesWide: 0, stitchesHigh: 0 },
       });
 
       const mockSession = createMockStitchSession({
@@ -783,7 +792,13 @@ describe("session-actions", () => {
       // Existing session with its project
       mockPrisma.stitchSession.findUnique.mockResolvedValueOnce({
         ...createMockStitchSession({ id: "session-1" }),
-        project: { id: "proj-1", userId: "user-1", chartId: "chart-1", startingStitches: 100 },
+        project: {
+          id: "proj-1",
+          userId: "user-1",
+          chartId: "chart-1",
+          startingStitches: 100,
+          chart: { stitchCount: 10000, stitchesWide: 0, stitchesHigh: 0 },
+        },
       });
 
       const updatedSession = createMockStitchSession({ id: "session-1", stitchCount: 300 });
@@ -839,7 +854,13 @@ describe("session-actions", () => {
     it("updateSession calls revalidatePath and revalidateTag('stats') after successful update", async () => {
       mockPrisma.stitchSession.findUnique.mockResolvedValueOnce({
         ...createMockStitchSession(),
-        project: { id: "proj-1", userId: "user-1", chartId: "chart-1", startingStitches: 0 },
+        project: {
+          id: "proj-1",
+          userId: "user-1",
+          chartId: "chart-1",
+          startingStitches: 0,
+          chart: { stitchCount: 10000, stitchesWide: 0, stitchesHigh: 0 },
+        },
       });
 
       const updatedSession = createMockStitchSession();
@@ -953,7 +974,13 @@ describe("session-actions", () => {
     it("optimizes new photo on update when photoKey is present", async () => {
       mockPrisma.stitchSession.findUnique.mockResolvedValueOnce({
         ...createMockStitchSession({ id: "session-1" }),
-        project: { id: "proj-1", userId: "user-1", chartId: "chart-1", startingStitches: 0 },
+        project: {
+          id: "proj-1",
+          userId: "user-1",
+          chartId: "chart-1",
+          startingStitches: 0,
+          chart: { stitchCount: 10000, stitchesWide: 0, stitchesHigh: 0 },
+        },
       });
 
       const updatedSession = createMockStitchSession({
@@ -1002,7 +1029,13 @@ describe("session-actions", () => {
 
       mockPrisma.stitchSession.findUnique.mockResolvedValueOnce({
         ...createMockStitchSession({ id: "session-1" }),
-        project: { id: "proj-1", userId: "user-1", chartId: "chart-1", startingStitches: 0 },
+        project: {
+          id: "proj-1",
+          userId: "user-1",
+          chartId: "chart-1",
+          startingStitches: 0,
+          chart: { stitchCount: 10000, stitchesWide: 0, stitchesHigh: 0 },
+        },
       });
 
       const updatedSession = createMockStitchSession({
@@ -1039,7 +1072,13 @@ describe("session-actions", () => {
     it("does not optimize when photoKey is unchanged on update", async () => {
       mockPrisma.stitchSession.findUnique.mockResolvedValueOnce({
         ...createMockStitchSession({ id: "session-1", photoKey: "sessions/p1/existing.webp" }),
-        project: { id: "proj-1", userId: "user-1", chartId: "chart-1", startingStitches: 0 },
+        project: {
+          id: "proj-1",
+          userId: "user-1",
+          chartId: "chart-1",
+          startingStitches: 0,
+          chart: { stitchCount: 10000, stitchesWide: 0, stitchesHigh: 0 },
+        },
       });
 
       const updatedSession = createMockStitchSession({
@@ -1075,7 +1114,13 @@ describe("session-actions", () => {
     it("does not optimize when photoKey is null on update", async () => {
       mockPrisma.stitchSession.findUnique.mockResolvedValueOnce({
         ...createMockStitchSession({ id: "session-1" }),
-        project: { id: "proj-1", userId: "user-1", chartId: "chart-1", startingStitches: 0 },
+        project: {
+          id: "proj-1",
+          userId: "user-1",
+          chartId: "chart-1",
+          startingStitches: 0,
+          chart: { stitchCount: 10000, stitchesWide: 0, stitchesHigh: 0 },
+        },
       });
 
       const updatedSession = createMockStitchSession({ id: "session-1", photoKey: null });
@@ -1109,7 +1154,13 @@ describe("session-actions", () => {
 
       mockPrisma.stitchSession.findUnique.mockResolvedValueOnce({
         ...createMockStitchSession({ id: "session-1" }),
-        project: { id: "proj-1", userId: "user-1", chartId: "chart-1", startingStitches: 0 },
+        project: {
+          id: "proj-1",
+          userId: "user-1",
+          chartId: "chart-1",
+          startingStitches: 0,
+          chart: { stitchCount: 10000, stitchesWide: 0, stitchesHigh: 0 },
+        },
       });
 
       const updatedSession = createMockStitchSession({
@@ -1444,6 +1495,34 @@ describe("session-actions", () => {
       expect(result.projects[1].chartName).toBe("Kitted Pattern");
     });
 
+    it("gives a chart with no stitch count its width × height as the total (SES-003)", async () => {
+      mockPrisma.project.findMany.mockResolvedValueOnce([
+        {
+          id: "proj-1",
+          status: "IN_PROGRESS",
+          stitchesCompleted: 500,
+          chart: {
+            id: "chart-1",
+            name: "Uncounted",
+            coverThumbnailUrl: null,
+            stitchCount: 0,
+            stitchesWide: 100,
+            stitchesHigh: 50,
+          },
+        },
+      ]);
+
+      const { getActiveProjectsForPicker } = await import("./session-actions");
+      const result = await getActiveProjectsForPicker();
+
+      assertSuccess(result);
+      expect(result.projects[0].totalStitches).toBe(5000);
+      expect(mockPrisma.project.findMany.mock.calls[0][0].include.chart.select).toMatchObject({
+        stitchesWide: true,
+        stitchesHigh: true,
+      });
+    });
+
     it("filters by active statuses: IN_PROGRESS, ON_HOLD, KITTING, KITTED", async () => {
       mockPrisma.project.findMany.mockResolvedValueOnce([]);
 
@@ -1615,28 +1694,127 @@ describe("session-actions — calendar-date convention", () => {
     expect(result.error).toBe("Date cannot be in the future");
   });
 
-  it("rejects tomorrow during the evening hours, when UTC has already rolled over", async () => {
-    const captured: { date?: Date } = {};
-    stubTransaction(captured);
-    // 2026-08-18T01:00Z is 19:00 on 2026-08-17 in Edmonton -- tomorrow is 2026-08-18
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date("2026-08-18T01:00:00.000Z"));
+  describe("a session logged ahead of Edmonton (SES-002)", () => {
+    const formOn = (date: string) => ({
+      projectId: "proj-1",
+      date,
+      stitchCount: 100,
+      timeSpentMinutes: null,
+      photoKey: null,
+    });
 
-    try {
+    beforeEach(() => {
+      // 19:00 on 2026-08-17 in Edmonton, 10:00 on 2026-08-18 in Tokyo, 15:00 in Kiritimati
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date("2026-08-18T01:00:00.000Z"));
+      mockPrisma.stitchSession.findUnique.mockResolvedValue({
+        ...createMockStitchSession({ id: "session-1", stitchCount: 100 }),
+        project: {
+          id: "proj-1",
+          userId: "user-1",
+          chartId: "chart-1",
+          startingStitches: 0,
+          stitchesCompleted: 100,
+          chart: { stitchCount: 10000, stitchesWide: 0, stitchesHigh: 0 },
+        },
+      });
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("createSession accepts the date it already is there", async () => {
+      const captured: { date?: Date } = {};
+      stubTransaction(captured);
+
       const { createSession } = await import("./session-actions");
-      const result = await createSession({
-        projectId: "proj-1",
-        date: "2026-08-18",
-        stitchCount: 100,
-        timeSpentMinutes: null,
-        photoKey: null,
+      assertSuccess(await createSession(formOn("2026-08-18")));
+      expect(captured.date!.toISOString()).toBe("2026-08-18T00:00:00.000Z");
+    });
+
+    it("updateSession accepts the date it already is there", async () => {
+      const captured: { date?: Date } = {};
+      stubTransaction(captured);
+
+      const { updateSession } = await import("./session-actions");
+      assertSuccess(await updateSession("session-1", formOn("2026-08-18")));
+      expect(captured.date!.toISOString()).toBe("2026-08-18T00:00:00.000Z");
+    });
+
+    it("both refuse a date no place on Earth has reached", async () => {
+      stubTransaction({});
+
+      const { createSession, updateSession } = await import("./session-actions");
+      const created = await createSession(formOn("2026-08-19"));
+      const updated = await updateSession("session-1", formOn("2026-08-19"));
+
+      assertFailure(created);
+      assertFailure(updated);
+      expect(created.error).toBe("Date cannot be in the future");
+      expect(updated.error).toBe("Date cannot be in the future");
+      expect(mockPrisma.$transaction).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("the over-total warning on a chart with no stitch count (SES-003)", () => {
+    // 100 wide by 50 high, so 5,000 stitches in all
+    const uncounted = { stitchCount: 0, stitchesWide: 100, stitchesHigh: 50 };
+    const form = {
+      projectId: "proj-1",
+      date: "2026-04-10",
+      stitchCount: 200,
+      timeSpentMinutes: null,
+      photoKey: null,
+    };
+
+    it("createSession measures against width × height", async () => {
+      stubTransaction({});
+      mockPrisma.project.findUnique.mockResolvedValue({
+        id: "proj-1",
+        userId: "user-1",
+        chartId: "chart-1",
+        startingStitches: 0,
+        stitchesCompleted: 4900,
+        chart: uncounted,
       });
 
-      assertFailure(result);
-      expect(result.error).toBe("Date cannot be in the future");
-    } finally {
-      vi.useRealTimers();
-    }
+      const { createSession } = await import("./session-actions");
+      const result = await createSession(form);
+
+      assertSuccess(result);
+      expect(result.warning).toBe("overTotal");
+      expect(mockPrisma.project.findUnique.mock.calls[0][0].select.chart.select).toEqual({
+        stitchCount: true,
+        stitchesWide: true,
+        stitchesHigh: true,
+      });
+    });
+
+    it("updateSession measures against width × height", async () => {
+      stubTransaction({});
+      mockPrisma.stitchSession.findUnique.mockResolvedValue({
+        ...createMockStitchSession({ id: "session-1", stitchCount: 50 }),
+        project: {
+          id: "proj-1",
+          userId: "user-1",
+          chartId: "chart-1",
+          startingStitches: 0,
+          stitchesCompleted: 4900,
+          chart: uncounted,
+        },
+      });
+
+      const { updateSession } = await import("./session-actions");
+      const result = await updateSession("session-1", form);
+
+      // 4,900 less the old 50 plus the new 200 is 5,050
+      assertSuccess(result);
+      expect(result.warning).toBe("overTotal");
+      expect(
+        mockPrisma.stitchSession.findUnique.mock.calls[0][0].include.project.select.chart.select,
+      ).toEqual({ stitchCount: true, stitchesWide: true, stitchesHigh: true });
+    });
   });
 
   it("accepts the user's own today during those same evening hours", async () => {

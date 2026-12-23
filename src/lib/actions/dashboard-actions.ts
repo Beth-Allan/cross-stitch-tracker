@@ -6,6 +6,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { summariseSessionDays } from "@/lib/utils/session-days";
 import { mapFocalPoint } from "@/types/focal-point";
 import { calculateProgressPercent } from "@/lib/utils/progress";
+import { chartTotalStitches, SIZED_BUT_UNCOUNTED } from "@/lib/utils/size-category";
 import { getTodayCalendarDate, getUserTimezone } from "@/lib/queries/stats/timezone";
 import type {
   CurrentlyStitchingProject,
@@ -36,6 +37,8 @@ async function getCurrentlyStitchingProjects(userId: string): Promise<CurrentlyS
             id: true,
             name: true,
             stitchCount: true,
+            stitchesWide: true,
+            stitchesHigh: true,
             coverThumbnailUrl: true,
             focalPointX: true,
             focalPointY: true,
@@ -59,7 +62,7 @@ async function getCurrentlyStitchingProjects(userId: string): Promise<CurrentlyS
       const lastSessionDate = totals?.lastDate ?? null;
       const totalTimeMinutes = totals?.minutes ?? 0;
       const stitchingDays = totals?.days ?? 0;
-      const progressPercent = calculateProgressPercent(p.stitchesCompleted, p.chart.stitchCount);
+      const totalStitches = chartTotalStitches(p.chart);
 
       return {
         projectId: p.id,
@@ -70,8 +73,8 @@ async function getCurrentlyStitchingProjects(userId: string): Promise<CurrentlyS
         ...mapFocalPoint(p.chart.focalPointX, p.chart.focalPointY),
         status: p.status,
         stitchesCompleted: p.stitchesCompleted,
-        totalStitches: p.chart.stitchCount,
-        progressPercent,
+        totalStitches,
+        progressPercent: calculateProgressPercent(p.stitchesCompleted, totalStitches),
         lastSessionDate,
         totalTimeMinutes,
         stitchingDays,
@@ -118,7 +121,7 @@ async function getStartNextProjects(userId: string): Promise<StartNextProject[]>
       coverImageUrl: c.coverImageUrl,
       ...mapFocalPoint(c.focalPointX, c.focalPointY),
       status: c.project!.status,
-      totalStitches: c.stitchCount,
+      totalStitches: chartTotalStitches(c),
       genres: c.genres.map((g) => g.name),
     }));
 }
@@ -175,9 +178,12 @@ async function getBuriedTreasures(userId: string): Promise<BuriedTreasure[]> {
  * Collection Stats: Aggregated counts across all user projects.
  */
 async function getCollectionStats(userId: string): Promise<CollectionStats> {
-  // Eight scalars, none of which needs a project row: the status breakdown carries six of them,
-  // and the remaining two are the first row of an ordered query.
-  const [statusTotals, recentFinish, largest] = await Promise.all([
+  const sizedChart = { name: true, stitchCount: true, stitchesWide: true, stitchesHigh: true };
+
+  // Eight scalars: the status breakdown carries six of them, and the most recent finish is the
+  // first row of an ordered query. The largest project is that too, against the charts with no
+  // stitch count, whose width × height the database cannot order by.
+  const [statusTotals, recentFinish, largestCounted, uncounted] = await Promise.all([
     prisma.project.groupBy({
       by: ["status"],
       where: { userId },
@@ -193,7 +199,12 @@ async function getCollectionStats(userId: string): Promise<CollectionStats> {
     prisma.project.findFirst({
       where: { userId },
       orderBy: [{ chart: { stitchCount: "desc" } }, { id: "asc" }],
-      select: { id: true, chart: { select: { name: true, stitchCount: true } } },
+      select: { id: true, chart: { select: sizedChart } },
+    }),
+    prisma.project.findMany({
+      where: { userId, chart: SIZED_BUT_UNCOUNTED },
+      orderBy: { id: "asc" },
+      select: { id: true, chart: { select: sizedChart } },
     }),
   ]);
 
@@ -220,14 +231,13 @@ async function getCollectionStats(userId: string): Promise<CollectionStats> {
       }
     : null;
 
-  const largestProject: CollectionStats["largestProject"] =
-    largest && largest.chart.stitchCount > 0
-      ? {
-          projectId: largest.id,
-          name: largest.chart.name,
-          stitchCount: largest.chart.stitchCount,
-        }
-      : null;
+  let largestProject: CollectionStats["largestProject"] = null;
+  for (const { id, chart } of largestCounted ? [largestCounted, ...uncounted] : uncounted) {
+    const stitchCount = chartTotalStitches(chart);
+    if (stitchCount > (largestProject?.stitchCount ?? 0)) {
+      largestProject = { projectId: id, name: chart.name, stitchCount };
+    }
+  }
 
   return {
     totalProjects,
@@ -259,6 +269,8 @@ async function getRandomSpotlightProject(userId: string): Promise<SpotlightProje
           id: true,
           name: true,
           stitchCount: true,
+          stitchesWide: true,
+          stitchesHigh: true,
           coverThumbnailUrl: true,
           coverImageUrl: true,
           focalPointX: true,
@@ -272,10 +284,7 @@ async function getRandomSpotlightProject(userId: string): Promise<SpotlightProje
 
   if (!project) return null;
 
-  const progressPercent = calculateProgressPercent(
-    project.stitchesCompleted,
-    project.chart.stitchCount,
-  );
+  const totalStitches = chartTotalStitches(project.chart);
 
   return {
     projectId: project.id,
@@ -287,8 +296,8 @@ async function getRandomSpotlightProject(userId: string): Promise<SpotlightProje
     ...mapFocalPoint(project.chart.focalPointX, project.chart.focalPointY),
     status: project.status,
     genres: project.chart.genres.map((g) => g.name),
-    totalStitches: project.chart.stitchCount,
-    progressPercent,
+    totalStitches,
+    progressPercent: calculateProgressPercent(project.stitchesCompleted, totalStitches),
   };
 }
 

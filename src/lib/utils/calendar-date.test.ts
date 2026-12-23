@@ -5,6 +5,7 @@ import {
   currentCalendarDate,
   addCalendarDays,
   daysBetweenCalendarDates,
+  latestCalendarDateAnywhere,
   startOfCalendarWeek,
   startOfCalendarMonth,
   startOfCalendarYear,
@@ -94,19 +95,34 @@ describe("daysBetweenCalendarDates", () => {
   });
 });
 
-describe("startOfCalendarWeek", () => {
-  it("returns the Sunday that starts the week", () => {
-    // 2026-08-17 is a Monday; the week starts Sunday 2026-08-16
-    expect(startOfCalendarWeek("2026-08-17")).toBe("2026-08-16");
+describe("latestCalendarDateAnywhere", () => {
+  it("is already tomorrow's UTC date once the furthest-ahead clocks pass midnight", () => {
+    // 10:00 UTC is midnight in Kiritimati, the first place on Earth to reach a date (UTC+14)
+    expect(latestCalendarDateAnywhere(new Date("2026-08-17T10:00:00.000Z"))).toBe("2026-08-18");
   });
 
-  it("returns the date itself when it is a Sunday", () => {
-    expect(startOfCalendarWeek("2026-08-16")).toBe("2026-08-16");
+  it("is still the UTC date a moment before that", () => {
+    expect(latestCalendarDateAnywhere(new Date("2026-08-17T09:59:59.999Z"))).toBe("2026-08-17");
+  });
+});
+
+describe("startOfCalendarWeek", () => {
+  it("returns the Monday that starts the week (SES-001)", () => {
+    // 2026-08-19 is a Wednesday; its week starts Monday 2026-08-17
+    expect(startOfCalendarWeek("2026-08-19")).toBe("2026-08-17");
+  });
+
+  it("returns the date itself when it is a Monday", () => {
+    expect(startOfCalendarWeek("2026-08-17")).toBe("2026-08-17");
+  });
+
+  it("puts a Sunday at the end of the week that began six days before", () => {
+    expect(startOfCalendarWeek("2026-08-16")).toBe("2026-08-10");
   });
 
   it("crosses a month boundary backwards", () => {
-    // 2026-08-01 is a Saturday; the week starts Sunday 2026-07-26
-    expect(startOfCalendarWeek("2026-08-01")).toBe("2026-07-26");
+    // 2026-08-01 is a Saturday; the week starts Monday 2026-07-27
+    expect(startOfCalendarWeek("2026-08-01")).toBe("2026-07-27");
   });
 });
 

@@ -26,3 +26,28 @@ export function getEffectiveStitchCount(
     return { count: stitchesWide * stitchesHigh, approximate: true };
   return { count: 0, approximate: false };
 }
+
+/** The columns a chart's total is worked out from: select all three wherever a total is shown. */
+export interface ChartSize {
+  stitchCount: number;
+  stitchesWide: number;
+  stitchesHigh: number;
+}
+
+/**
+ * A chart's total stitches, the one figure progress is measured against: its stitch count, or
+ * width × height when none was entered (SES-003). 0 means neither is known.
+ */
+export function chartTotalStitches(chart: ChartSize): number {
+  return getEffectiveStitchCount(chart.stitchCount, chart.stitchesWide, chart.stitchesHigh).count;
+}
+
+/**
+ * Matches the charts whose total comes from width × height, for a query that sums or orders the
+ * stored count and so has to work these ones out itself.
+ */
+export const SIZED_BUT_UNCOUNTED = {
+  stitchCount: { lte: 0 },
+  stitchesWide: { gt: 0 },
+  stitchesHigh: { gt: 0 },
+};

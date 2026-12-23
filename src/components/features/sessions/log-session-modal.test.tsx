@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, waitFor } from "@/__tests__/test-utils";
+import { fireEvent, render, screen, waitFor } from "@/__tests__/test-utils";
 import userEvent from "@testing-library/user-event";
 import { LogSessionModal } from "./log-session-modal";
 import type { ActiveProjectForPicker } from "@/types/session";
@@ -827,6 +827,47 @@ describe("LogSessionModal", () => {
       });
       expect(onOpenChange).not.toHaveBeenCalledWith(false);
       expect(screen.getByLabelText(/stitch count/i)).toHaveValue(275);
+    });
+  });
+
+  describe("a date later than today where Beth is (SES-002)", () => {
+    // Far enough ahead that no clock running this test has reached it
+    const FUTURE = "2999-01-02";
+
+    it("refuses a new session typed for a later date, without asking the server", async () => {
+      vi.useRealTimers();
+      const user = userEvent.setup();
+      renderModal();
+
+      await user.click(screen.getByText("Select a project..."));
+      await user.click(screen.getByText("Autumn Sampler"));
+      await user.type(screen.getByLabelText(/stitch count/i), "200");
+      fireEvent.change(screen.getByLabelText("Date"), { target: { value: FUTURE } });
+      await user.click(getSaveButton());
+
+      const { toast } = await import("sonner");
+      expect(toast.error).toHaveBeenCalledWith("Date cannot be in the future");
+      expect(mockCreateSession).not.toHaveBeenCalled();
+    });
+
+    it("still saves an edit that leaves a date logged ahead of here as it was", async () => {
+      vi.useRealTimers();
+      const user = userEvent.setup();
+      mockUpdateSession.mockResolvedValue({ success: true, session: { id: "session-1" } });
+      renderModal({ editSession: { ...editSession, date: FUTURE } });
+      await waitForDialogFocus();
+
+      const stitchInput = screen.getByLabelText(/stitch count/i);
+      await user.clear(stitchInput);
+      await user.type(stitchInput, "300");
+      await user.click(screen.getByRole("button", { name: /save changes/i }));
+
+      await waitFor(() => {
+        expect(mockUpdateSession).toHaveBeenCalledWith(
+          "session-1",
+          expect.objectContaining({ date: FUTURE, stitchCount: 300 }),
+        );
+      });
     });
   });
 

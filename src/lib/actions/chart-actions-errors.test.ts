@@ -200,7 +200,7 @@ describe("createChart happy path", () => {
     );
   });
 
-  it("auto-calculates stitch count when stitchCount is 0 with dimensions", async () => {
+  it("createChart stores no stitch count when only the dimensions are given (D-82)", async () => {
     const { createChart } = await import("./chart-actions");
     mockPrisma.chart.create.mockResolvedValueOnce({ id: "new-chart-2", project: { id: "proj-2" } });
 
@@ -214,8 +214,10 @@ describe("createChart happy path", () => {
     expect(mockPrisma.chart.create).toHaveBeenCalledWith(
       expect.objectContaining({
         data: expect.objectContaining({
-          stitchCount: 15000,
-          stitchCountApproximate: true,
+          stitchCount: 0,
+          stitchCountApproximate: false,
+          stitchesWide: 100,
+          stitchesHigh: 150,
         }),
       }),
     );
@@ -286,6 +288,63 @@ describe("createChart fabric ownership", () => {
     });
     expect(mockPrisma.fabric.update).not.toHaveBeenCalled();
     expect(vi.mocked(revalidateTag)).not.toHaveBeenCalled();
+  });
+});
+
+describe("updateChart stitch count (D-82)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockPrisma.$transaction.mockImplementation(async (fn: unknown) =>
+      (fn as (tx: typeof mockPrisma) => unknown)(mockPrisma),
+    );
+    mockPrisma.chart.findUnique.mockResolvedValueOnce({
+      coverImageUrl: null,
+      project: { id: "proj-1", userId: "user-1" },
+    });
+    mockPrisma.fabric.findUnique.mockResolvedValueOnce(null);
+    mockPrisma.chart.update.mockResolvedValueOnce({ id: "chart-1" });
+  });
+
+  it("stores no stitch count when only the dimensions are given", async () => {
+    const { updateChart } = await import("./chart-actions");
+    const result = await updateChart("chart-1", {
+      ...validFormData,
+      chart: {
+        ...validFormData.chart,
+        stitchCount: 0,
+        stitchCountApproximate: true,
+        stitchesWide: 100,
+        stitchesHigh: 150,
+      },
+    });
+
+    expect(result.success).toBe(true);
+    expect(mockPrisma.chart.update.mock.calls[0][0].data).toMatchObject({
+      stitchCount: 0,
+      stitchCountApproximate: false,
+      stitchesWide: 100,
+      stitchesHigh: 150,
+    });
+  });
+
+  it("keeps an exact count that equals width × height exact", async () => {
+    const { updateChart } = await import("./chart-actions");
+    const result = await updateChart("chart-1", {
+      ...validFormData,
+      chart: {
+        ...validFormData.chart,
+        stitchCount: 15000,
+        stitchCountApproximate: false,
+        stitchesWide: 100,
+        stitchesHigh: 150,
+      },
+    });
+
+    expect(result.success).toBe(true);
+    expect(mockPrisma.chart.update.mock.calls[0][0].data).toMatchObject({
+      stitchCount: 15000,
+      stitchCountApproximate: false,
+    });
   });
 });
 

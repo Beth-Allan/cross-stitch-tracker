@@ -25,10 +25,11 @@ function formatTime(minutes: number): string {
 /**
  * A session date is a calendar date, so "how long ago" is counted in calendar days from today's
  * date, never in hours from now: an Edmonton evening is already tomorrow in UTC.
+ * A session logged ahead of Edmonton can carry tomorrow's date, and reads as today.
  */
 function formatDaysAgo(date: Date, today: string): string {
   const days = daysBetweenCalendarDates(today, toCalendarDate(date));
-  if (days === 0) return "Today";
+  if (days <= 0) return "Today";
   if (days === 1) return "Yesterday";
   if (days < 7) return `${days} days ago`;
   if (days < 30) return `${Math.floor(days / 7)}w ago`;

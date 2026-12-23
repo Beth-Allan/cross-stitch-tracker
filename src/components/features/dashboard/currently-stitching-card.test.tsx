@@ -109,6 +109,14 @@ describe("CurrentlyStitchingCard", () => {
       expect(screen.getByText("Today")).toBeInTheDocument();
     });
 
+    it("reads a session logged ahead of Edmonton, on tomorrow's date, as 'Today'", () => {
+      const project = createMockProject({ lastSessionDate: new Date("2026-12-11T00:00:00.000Z") });
+
+      render(<CurrentlyStitchingCard project={project} imageUrl={null} today="2026-12-10" />);
+
+      expect(screen.getByText("Today")).toBeInTheDocument();
+    });
+
     it("reads a session dated yesterday as 'Yesterday' on an Edmonton evening", () => {
       vi.useFakeTimers({ toFake: ["Date"] });
       vi.setSystemTime(new Date("2026-12-11T02:00:00.000Z"));
