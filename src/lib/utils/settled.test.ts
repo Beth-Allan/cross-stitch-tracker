@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
+import { notFound, redirect } from "next/navigation";
 import { settled } from "./settled";
 
 describe("settled", () => {
@@ -102,6 +103,25 @@ describe("settled", () => {
 
     settled(result, "heroStats");
 
+    expect(spy).not.toHaveBeenCalled();
+    spy.mockRestore();
+  });
+
+  it.each([
+    ["redirect()", () => redirect("/login")],
+    ["notFound()", () => notFound()],
+  ])("rethrows Next's own %s signal instead of logging it as a page failure", (_name, signal) => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    let reason: unknown;
+    try {
+      signal();
+    } catch (thrown) {
+      reason = thrown;
+    }
+    const result: PromiseSettledResult<number> = { status: "rejected", reason };
+
+    expect(reason).toBeInstanceOf(Error);
+    expect(() => settled(result, "heroStats")).toThrow(reason as Error);
     expect(spy).not.toHaveBeenCalled();
     spy.mockRestore();
   });

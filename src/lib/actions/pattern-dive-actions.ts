@@ -41,7 +41,14 @@ export async function getWhatsNextProjects(): Promise<WhatsNextProject[]> {
   const [charts, supplies] = await Promise.all([
     prisma.chart.findMany({
       where: { project },
-      include: {
+      select: {
+        id: true,
+        name: true,
+        coverThumbnailUrl: true,
+        stitchCount: true,
+        stitchesWide: true,
+        stitchesHigh: true,
+        dateAdded: true,
         designer: { select: { name: true } },
         project: {
           select: {
@@ -124,7 +131,13 @@ export async function getFabricRequirements(): Promise<FabricRequirementRow[]> {
       stitchesWide: { gt: 0 },
       stitchesHigh: { gt: 0 },
     },
-    include: {
+    select: {
+      id: true,
+      name: true,
+      coverThumbnailUrl: true,
+      stitchCount: true,
+      stitchesWide: true,
+      stitchesHigh: true,
       designer: { select: { name: true } },
       project: {
         select: {
@@ -149,7 +162,14 @@ export async function getFabricRequirements(): Promise<FabricRequirementRow[]> {
   // Get all unassigned fabrics for matching
   const unassignedFabrics = await prisma.fabric.findMany({
     where: { linkedProjectId: null },
-    include: { brand: { select: { name: true } } },
+    select: {
+      id: true,
+      name: true,
+      count: true,
+      shortestEdgeInches: true,
+      longestEdgeInches: true,
+      brand: { select: { name: true } },
+    },
   });
 
   type StashPiece = (typeof unassignedFabrics)[number];

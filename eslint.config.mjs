@@ -19,6 +19,8 @@ const eslintConfig = defineConfig([
     "product-plan/**",
     // Build scripts
     "scripts/**",
+    // The Prisma client: generated, so a warning in it could not be fixed in place
+    "src/generated/**",
   ]),
   // Project-specific decisions — each one debugged or ruled on, not a default
   {

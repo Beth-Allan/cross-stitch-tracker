@@ -1,6 +1,5 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
-import userEvent from "@testing-library/user-event";
-import { render, screen, fireEvent, act } from "@/__tests__/test-utils";
+import { render, screen, fireEvent, act, userEvent } from "@/__tests__/test-utils";
 import { EditableNumber } from "./editable-number";
 
 describe("EditableNumber", () => {

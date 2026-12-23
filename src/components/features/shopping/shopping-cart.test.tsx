@@ -1,6 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, waitFor, within } from "@/__tests__/test-utils";
-import userEvent from "@testing-library/user-event";
+import { render, screen, waitFor, within, userEvent } from "@/__tests__/test-utils";
 import { ShoppingCart } from "./shopping-cart";
 import { updateSupplyAcquired } from "@/lib/actions/shopping-cart-actions";
 import { toast } from "sonner";

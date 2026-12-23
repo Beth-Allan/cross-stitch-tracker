@@ -1,6 +1,5 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, waitFor } from "@/__tests__/test-utils";
-import userEvent from "@testing-library/user-event";
+import { render, screen, waitFor, userEvent } from "@/__tests__/test-utils";
 import { DEFAULT_SUPPLY_HEX } from "@/lib/constants";
 import { calculateSkeins } from "@/lib/utils/skein-calculator";
 import { ChartMergedForm } from "./chart-merged-form";
@@ -79,7 +78,7 @@ vi.mock("./inline-designer-dialog", () => ({
     open: boolean;
     onOpenChange: (open: boolean) => void;
     initialName?: string;
-    onSubmit: (name: string, website?: string) => Promise<void>;
+    onSubmit: (name: string, website: string) => Promise<void>;
   }) =>
     open ? (
       <div data-testid="designer-dialog">
@@ -91,7 +90,7 @@ vi.mock("./inline-designer-dialog", () => ({
             const input = document.querySelector(
               '[data-testid="designer-dialog-name"]',
             ) as HTMLInputElement;
-            await onSubmit(input?.value ?? initialName ?? "");
+            await onSubmit(input?.value ?? initialName ?? "", "");
             onOpenChange?.(false);
           }}
         >
@@ -204,8 +203,6 @@ describe("ChartMergedForm", () => {
     localStorage.clear();
   });
 
-  // --- Layout tests ---
-
   it("renders page title and subtitle", () => {
     render(<ChartMergedForm {...defaultFormProps} />);
 
@@ -274,8 +271,6 @@ describe("ChartMergedForm", () => {
 
     expect(screen.getByText("Enter a chart name to enable saving")).toBeInTheDocument();
   });
-
-  // --- Form behavior tests ---
 
   it("shows validation error when submitting with empty name", async () => {
     const user = userEvent.setup();
@@ -466,8 +461,6 @@ describe("ChartMergedForm", () => {
     expect(screen.getByLabelText(/chart name/i)).toHaveValue("Test");
   });
 
-  // --- Draft persistence tests ---
-
   it("clicking Save Draft calls saveDraft and shows Saved! feedback", async () => {
     const user = userEvent.setup();
     render(<ChartMergedForm {...defaultFormProps} />);
@@ -497,7 +490,6 @@ describe("ChartMergedForm", () => {
       designerId: null,
       coverImageUrl: null,
       coverThumbnailUrl: null,
-      digitalFileUrl: null,
       stitchesWide: 100,
       stitchesHigh: 150,
       stitchCount: 15000,
@@ -579,8 +571,6 @@ describe("ChartMergedForm", () => {
       expect(screen.getByText("Failed to create chart")).toBeInTheDocument();
     });
   });
-
-  // --- Supply takeover mode tests ---
 
   it("renders in form mode by default (form visible, no summary bar)", () => {
     render(<ChartMergedForm {...defaultFormProps} />);
@@ -699,7 +689,6 @@ describe("ChartMergedForm", () => {
         designerId: null,
         coverImageUrl: null,
         coverThumbnailUrl: null,
-        digitalFileUrl: null,
         stitchesWide: 0,
         stitchesHigh: 0,
         stitchCount: 10000,
@@ -775,7 +764,6 @@ describe("ChartMergedForm", () => {
         designerId: null,
         coverImageUrl: null,
         coverThumbnailUrl: null,
-        digitalFileUrl: null,
         stitchesWide: 0,
         stitchesHigh: 0,
         stitchCount: 10000,
@@ -853,7 +841,6 @@ describe("ChartMergedForm", () => {
         designerId: null,
         coverImageUrl: null,
         coverThumbnailUrl: null,
-        digitalFileUrl: null,
         stitchesWide: 0,
         stitchesHigh: 0,
         stitchCount: 33678,
@@ -932,7 +919,6 @@ describe("ChartMergedForm", () => {
         designerId: null,
         coverImageUrl: null,
         coverThumbnailUrl: null,
-        digitalFileUrl: null,
         stitchesWide: 0,
         stitchesHigh: 0,
         stitchCount: 8000,
@@ -1093,7 +1079,6 @@ describe("ChartMergedForm", () => {
         designerId: null,
         coverImageUrl: null,
         coverThumbnailUrl: null,
-        digitalFileUrl: null,
         stitchesWide: 0,
         stitchesHigh: 0,
         stitchCount: 5000,
@@ -1164,7 +1149,6 @@ describe("ChartMergedForm", () => {
         designerId: null,
         coverImageUrl: null,
         coverThumbnailUrl: null,
-        digitalFileUrl: null,
         stitchesWide: 0,
         stitchesHigh: 0,
         stitchCount: 8000,
@@ -1247,7 +1231,6 @@ describe("ChartMergedForm", () => {
         designerId: null,
         coverImageUrl: null,
         coverThumbnailUrl: null,
-        digitalFileUrl: null,
         stitchesWide: 0,
         stitchesHigh: 0,
         stitchCount: 5000,
@@ -1290,8 +1273,6 @@ describe("ChartMergedForm", () => {
 
     warningSpy.mockRestore();
   });
-
-  // --- createFn field name tests (GAP 7) ---
 
   describe("createFn field mapping", () => {
     it("createFn hands back a refused create as a SupplyCreateRefused carrying the server's reason", async () => {
@@ -1594,8 +1575,6 @@ describe("ChartMergedForm", () => {
     });
   });
 
-  // --- Draft auto-save on unmount tests (GAP 10) ---
-
   describe("draft auto-save on unmount", () => {
     it("saves draft to localStorage when component unmounts with form content", async () => {
       const user = userEvent.setup();
@@ -1653,8 +1632,6 @@ describe("ChartMergedForm", () => {
       expect(localStorage.getItem(DRAFT_KEY)).toBeNull();
     });
   });
-
-  // --- Edit mode tests ---
 
   describe("edit mode", () => {
     const mockChart = createMockChartWithRelations({
@@ -1800,8 +1777,6 @@ describe("ChartMergedForm", () => {
     });
   });
 
-  // --- Designer inline creation dialog tests (BUG-01) ---
-
   describe("designer inline creation dialog", () => {
     it("opens InlineDesignerDialog when Add New clicked in designer field", async () => {
       const user = userEvent.setup();
@@ -1876,6 +1851,7 @@ describe("ChartMergedForm", () => {
       await waitFor(() => {
         expect(mockCreateDesigner).toHaveBeenCalledTimes(1);
       });
+      expect(mockCreateDesigner).toHaveBeenCalledWith({ name: "Jane Doe", website: "" });
 
       // The designer should now be selected in the SearchableSelect
       // (appears as both the trigger label and an option, so use getAllByText)
@@ -1885,8 +1861,6 @@ describe("ChartMergedForm", () => {
       });
     });
   });
-
-  // --- Supply mode conditional rendering test (GAP 5) ---
 
   it("supply mode uses conditional rendering (no Activity wrapper for supply content)", async () => {
     const user = userEvent.setup();

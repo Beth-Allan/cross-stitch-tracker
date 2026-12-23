@@ -667,8 +667,6 @@ describe("SupplyTableAddRow", () => {
     );
   });
 
-  // --- ARIA combobox tests ---
-
   it("search input has role='combobox' attribute", () => {
     renderAddRow();
     const searchInput = screen.getByPlaceholderText("Search by code or name...");
@@ -708,8 +706,6 @@ describe("SupplyTableAddRow", () => {
     const searchInput = screen.getByPlaceholderText("Search by code or name...");
     expect(searchInput).toHaveAttribute("aria-autocomplete", "list");
   });
-
-  // --- Keyboard navigation from search input ---
 
   it("ArrowDown on search input triggers highlight navigation", async () => {
     const results = [makeSearchResult({ id: "t1", code: "310", name: "Black" })];

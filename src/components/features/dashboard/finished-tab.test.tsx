@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { render, screen, within } from "@/__tests__/test-utils";
-import userEvent from "@testing-library/user-event";
+import { render, screen, within, userEvent } from "@/__tests__/test-utils";
 import { FinishedTab } from "./finished-tab";
 import type { FinishedProjectData } from "@/types/dashboard";
 

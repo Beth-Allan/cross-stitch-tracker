@@ -134,8 +134,6 @@ export function StitchingAppList({ apps }: StitchingAppListProps) {
   );
 }
 
-/* ---- Inline Add Row ---- */
-
 function InlineAddRow({
   onAdd,
   onCancel,
@@ -196,8 +194,6 @@ function InlineAddRow({
     </div>
   );
 }
-
-/* ---- App Row ---- */
 
 function AppRow({
   app,

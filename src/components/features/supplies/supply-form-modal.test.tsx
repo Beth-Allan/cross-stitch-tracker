@@ -1,6 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { render, screen, waitFor } from "@/__tests__/test-utils";
-import userEvent from "@testing-library/user-event";
+import { render, screen, waitFor, userEvent } from "@/__tests__/test-utils";
 import { SupplyFormModal, type InitialData } from "./supply-form-modal";
 import { createMockSupplyBrandWithLines, createMockThread } from "@/__tests__/mocks";
 import type { SupplyBrandWithLines } from "@/types/supply";
@@ -1016,6 +1015,7 @@ describe("SupplyFormModal", () => {
           expect.objectContaining({
             name: "Anchor",
             supplyType: "THREAD",
+            website: "",
           }),
         );
       });

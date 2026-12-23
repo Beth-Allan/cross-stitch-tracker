@@ -21,11 +21,10 @@ import { DesignerFormModal } from "./designer-form-modal";
 import { DeleteConfirmationDialog } from "./delete-confirmation-dialog";
 import { deleteDesigner } from "@/lib/actions/designer-actions";
 import { getEffectiveStitchCount } from "@/lib/utils/size-category";
+import { formatNumber } from "@/lib/utils/format-number";
 import { calculateProgressPercent } from "@/lib/utils/progress";
 import { getObjectPositionStyle } from "@/lib/utils/focal-point";
 import type { DesignerDetail as DesignerDetailType, DesignerChart } from "@/types/designer";
-
-/* ---- Types ---- */
 
 type ChartSortKey = "name" | "stitchCount" | "status";
 type SortDir = "asc" | "desc";
@@ -39,14 +38,6 @@ const STATUS_ORDER: Record<string, number> = {
   FINISHED: 5,
   FFO: 6,
 };
-
-/* ---- Helper ---- */
-
-function formatNumber(n: number): string {
-  return new Intl.NumberFormat().format(n);
-}
-
-/* ---- Main Component ---- */
 
 interface DesignerDetailProps {
   designer: DesignerDetailType;
@@ -256,8 +247,6 @@ export function DesignerDetail({ designer }: DesignerDetailProps) {
   );
 }
 
-/* ---- Stat Item ---- */
-
 function StatItem({ label, value, accent }: { label: string; value: number; accent?: boolean }) {
   return (
     <div>
@@ -268,8 +257,6 @@ function StatItem({ label, value, accent }: { label: string; value: number; acce
     </div>
   );
 }
-
-/* ---- Chart Row ---- */
 
 function ChartRow({ chart }: { chart: DesignerChart }) {
   const { count: effectiveCount } = getEffectiveStitchCount(

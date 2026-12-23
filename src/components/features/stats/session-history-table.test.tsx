@@ -1,5 +1,4 @@
-import { render, screen, waitFor } from "@/__tests__/test-utils";
-import userEvent from "@testing-library/user-event";
+import { render, screen, waitFor, userEvent } from "@/__tests__/test-utils";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { NuqsTestingAdapter, type UrlUpdateEvent } from "nuqs/adapters/testing";
 import { SessionHistoryTable } from "./session-history-table";

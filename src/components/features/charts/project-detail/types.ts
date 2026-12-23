@@ -5,17 +5,11 @@ import type {
   ProjectSpecialtyWithItem,
 } from "@/types/supply";
 
-// ─── Tab Navigation ────────────────────────────────────────────────────────
-
 export const TAB_VALUES = ["overview", "supplies", "sessions"] as const;
 export type TabValue = (typeof TAB_VALUES)[number];
 
-// ─── Supply Sorting ────────────────────────────────────────────────────────
-
 export const SUPPLY_SORT_OPTIONS = ["added", "alpha"] as const;
 export type SupplySortOption = (typeof SUPPLY_SORT_OPTIONS)[number];
-
-// ─── Project Detail Props ──────────────────────────────────────────────────
 
 export interface ProjectDetailProps {
   chart: {
@@ -64,8 +58,6 @@ export interface ProjectDetailProps {
     specialty: ProjectSpecialtyWithItem[];
   } | null;
 }
-
-// ─── Overview Tab Section Ordering ──────────────────────────────────────────
 
 export type OverviewSection =
   "kitting" | "progress" | "completion" | "patternDetails" | "dates" | "projectSetup";

@@ -6,20 +6,12 @@ import type { OptionalFocalPoint } from "@/types/focal-point";
 export type { ProjectStatus } from "@/generated/prisma/client";
 export type { SizeCategory } from "@/lib/utils/size-category";
 
-// ─── Status Groups ─────────────────────────────────────────────────────────
-
 export type StatusGroup = "wip" | "unstarted" | "finished";
-
-// ─── Kitting ────────────────────────────────────────────────────────────────
 
 export type KittingItemStatus = "fulfilled" | "partial" | "needed" | "not-applicable";
 
-// ─── View Modes ─────────────────────────────────────────────────────────────
-
 export const VIEW_MODES = ["gallery", "list", "table"] as const;
 export type ViewMode = (typeof VIEW_MODES)[number];
-
-// ─── Sort ───────────────────────────────────────────────────────────────────
 
 export const SORT_FIELDS = [
   "dateAdded",
@@ -35,11 +27,7 @@ export type SortField = (typeof SORT_FIELDS)[number];
 export const SORT_DIRS = ["asc", "desc"] as const;
 export type SortDir = (typeof SORT_DIRS)[number];
 
-// ─── Filter Sentinels ───────────────────────────────────────────────────────
-
 export const UNASSIGNED_FILTER = "__unassigned__" as const;
-
-// ─── Gallery Card Data ──────────────────────────────────────────────────────
 
 export type GalleryCardData = OptionalFocalPoint & {
   chartId: string;

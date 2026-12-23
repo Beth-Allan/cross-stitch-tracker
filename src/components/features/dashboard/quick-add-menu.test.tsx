@@ -1,6 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent } from "@/__tests__/test-utils";
-import userEvent from "@testing-library/user-event";
+import { render, screen, fireEvent, userEvent } from "@/__tests__/test-utils";
 import { QuickAddMenu } from "./quick-add-menu";
 
 // Mock next/navigation

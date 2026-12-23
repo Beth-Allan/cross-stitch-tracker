@@ -48,7 +48,7 @@ The queue is **Beth's to reorder anytime** — say the word in any session, or a
 `/progress` reads this queue and never changes it. Model lanes are not a column: **Opus is the
 default**, and a row says otherwise only when it is otherwise (protocol §1).
 
-1. `/work-item F-8` — **housekeeping batch** — eighteen small behind-the-scenes fixes; merges on green
+1. `/broken` — **a Supplies search from page two can ask the server twice** — its test fails now and then, which can hold up any merge (ledger row of 2026-12-23, `supply-catalog.tsx`)
 2. `/work-item F-29` — **housekeeping batch two** (D-89) — seventeen more, no visible change; its header row is gated since W-10a (D-97 ①): split it out or send the batch to `/review` (its trap ④)
 3. `/work-item M-3` — **Vitest 3 → 4** — same test count before and after, none loosened; merges on green
 4. `/work-item F-24` — **Test-honesty repairs, round two** (A2-8, D-87) — tests that would pass with their code deleted; test-only, merges on green
@@ -94,7 +94,7 @@ Briefs live in `docs/process/build-plan.md`. Finished lines leave after 30 days 
   - **P9c** the stats scans (P9d split off; D-118) · reviewed · 2026-12-23 · Fable 5.2 · PR #259
   - **P9d** the indexes, unique names and value checks (split from P9c; D-119) · reviewed · 2026-12-23 · Fable 5.2 · PR #260
 - **Stage F — post-audit fixes** · F-1, F-2, F-4, F-5, F-6, F-7, F-16a and F-19 finished, F-3 rerouted to DS-2; their lines have left. Live:
-  - **F-8** housekeeping batch (18 ledger rows) · queued
+  - **F-8** housekeeping batch (18 ledger rows) · built · 2026-12-23 · Opus 5.6 · PR #265
   - **F-9** auth slivers · queued
   - **F-10** calculator hygiene · queued
   - **F-11** chart-form file verification · queued

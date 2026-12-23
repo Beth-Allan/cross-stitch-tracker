@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import { requireAuth } from "@/lib/auth-guard";
 import { prisma } from "@/lib/db";
@@ -209,6 +209,7 @@ export async function updateSupplyAcquired(
     }
 
     revalidatePath("/shopping");
+    revalidateTag("stats", { expire: 0 });
     return { success: true };
   } catch (error) {
     console.error("updateSupplyAcquired error:", error);

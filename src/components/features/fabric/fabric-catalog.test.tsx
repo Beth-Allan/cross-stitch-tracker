@@ -1,6 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { render, screen } from "@/__tests__/test-utils";
-import userEvent from "@testing-library/user-event";
+import { render, screen, userEvent } from "@/__tests__/test-utils";
 import { FabricCatalog } from "./fabric-catalog";
 import { createMockFabric, createMockFabricBrand } from "@/__tests__/mocks";
 import type { FabricWithBrand, FabricBrandWithCounts } from "@/types/fabric";

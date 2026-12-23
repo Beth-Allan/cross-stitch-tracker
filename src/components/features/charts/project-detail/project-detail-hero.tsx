@@ -9,11 +9,10 @@ import { LinkButton } from "@/components/ui/link-button";
 import { Pencil } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getEffectiveStitchCount } from "@/lib/utils/size-category";
+import { formatNumber } from "@/lib/utils/format-number";
 import { calculateProgressPercent } from "@/lib/utils/progress";
 import type { ProjectStatus } from "@/generated/prisma/client";
 import type { ChartWithProject } from "@/types/chart";
-
-const numberFormatter = new Intl.NumberFormat();
 
 /** Statuses that show a progress percentage in the hero metadata */
 const PROGRESS_STATUSES = new Set<ProjectStatus>(["IN_PROGRESS", "ON_HOLD", "FINISHED", "FFO"]);
@@ -98,7 +97,7 @@ export function ProjectDetailHero({ chart, imageUrls, onStatusChange }: ProjectD
 
         {effectiveStitchCount > 0 && (
           <span className="text-muted-foreground text-sm">
-            Stitch Count: {numberFormatter.format(effectiveStitchCount)}
+            Stitch Count: {formatNumber(effectiveStitchCount)}
             {approximate && " (approx.)"}
           </span>
         )}

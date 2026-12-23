@@ -33,8 +33,6 @@ import { COLOR_FAMILIES, COLOR_FAMILY_LABELS, UNCLASSIFIED_LABEL } from "@/types
 import { optionFrom } from "@/lib/utils/select-option";
 import type { SupplyBrandWithLines, SupplyType } from "@/types/supply";
 
-/* ─── Types ─────────────────────────────────────────────────────────────────── */
-
 /** The lowercase prop the modal is opened with, as the enum the database stores. */
 const SUPPLY_TYPE_BY_MODE: Record<"thread" | "bead" | "specialty", SupplyType> = {
   thread: "THREAD",
@@ -97,8 +95,6 @@ interface SupplyFormModalProps {
   onSuccess?: () => void;
 }
 
-/* ─── Labels ────────────────────────────────────────────────────────────────── */
-
 const SUBMIT_LABELS: Record<string, Record<string, string>> = {
   create: { thread: "Add Thread", bead: "Add Bead", specialty: "Add Item" },
   edit: { thread: "Save Changes", bead: "Save Changes", specialty: "Save Changes" },
@@ -108,10 +104,6 @@ const TITLE_LABELS: Record<string, Record<string, string>> = {
   create: { thread: "Add Thread", bead: "Add Bead", specialty: "Add Specialty Item" },
   edit: { thread: "Edit Thread", bead: "Edit Bead", specialty: "Edit Specialty Item" },
 };
-
-/* ─── Color Family Display ──────────────────────────────────────────────────── */
-
-/* ─── Component ─────────────────────────────────────────────────────────────── */
 
 export function SupplyFormModal({
   open,
@@ -174,11 +166,11 @@ export function SupplyFormModal({
     .filter((b) => b.supplyType === supplyTypeValue)
     .map((b) => ({ value: b.id, label: b.name }));
 
-  async function handleAddBrand(name: string, website?: string) {
+  async function handleAddBrand(name: string, website: string) {
     const result = await createSupplyBrand({
       name,
       supplyType: supplyTypeValue,
-      website: website ?? null,
+      website,
     });
     if (result.success && result.brand) {
       // A brand made here has no line yet: its first thread gets one

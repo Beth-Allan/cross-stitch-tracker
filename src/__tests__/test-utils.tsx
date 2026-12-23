@@ -20,3 +20,4 @@ function customRender(
 // Re-export everything from RTL, override render with our wrapper
 export * from "@testing-library/react";
 export { customRender as render };
+export { default as userEvent } from "@testing-library/user-event";

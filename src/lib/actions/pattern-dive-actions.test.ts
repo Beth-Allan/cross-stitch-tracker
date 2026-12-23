@@ -137,6 +137,27 @@ describe("pattern-dive-actions", () => {
       );
     });
 
+    it("reads only the chart columns the list shows", async () => {
+      mockWhatsNextCharts([]);
+
+      const { getWhatsNextProjects } = await import("./pattern-dive-actions");
+      await getWhatsNextProjects();
+
+      const query = mockPrisma.chart.findMany.mock.calls[0][0];
+      expect(query).not.toHaveProperty("include");
+      expect(Object.keys(query.select).sort()).toEqual([
+        "coverThumbnailUrl",
+        "dateAdded",
+        "designer",
+        "id",
+        "name",
+        "project",
+        "stitchCount",
+        "stitchesHigh",
+        "stitchesWide",
+      ]);
+    });
+
     it("sorts wantToStartNext=true projects before others", async () => {
       mockWhatsNextCharts([
         {
@@ -1608,13 +1629,44 @@ describe("pattern-dive-actions", () => {
 
       expect(mockPrisma.chart.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
-          include: expect.objectContaining({
+          select: expect.objectContaining({
             project: expect.objectContaining({
               select: expect.objectContaining({ overCount: true }),
             }),
           }),
         }),
       );
+    });
+
+    it("reads only the chart and fabric columns the matching uses", async () => {
+      mockPrisma.chart.findMany.mockResolvedValue([]);
+      mockPrisma.fabric.findMany.mockResolvedValue([]);
+
+      const { getFabricRequirements } = await import("./pattern-dive-actions");
+      await getFabricRequirements();
+
+      const chartQuery = mockPrisma.chart.findMany.mock.calls[0][0];
+      expect(chartQuery).not.toHaveProperty("include");
+      expect(Object.keys(chartQuery.select).sort()).toEqual([
+        "coverThumbnailUrl",
+        "designer",
+        "id",
+        "name",
+        "project",
+        "stitchCount",
+        "stitchesHigh",
+        "stitchesWide",
+      ]);
+      const fabricQuery = mockPrisma.fabric.findMany.mock.calls[0][0];
+      expect(fabricQuery).not.toHaveProperty("include");
+      expect(Object.keys(fabricQuery.select).sort()).toEqual([
+        "brand",
+        "count",
+        "id",
+        "longestEdgeInches",
+        "name",
+        "shortestEdgeInches",
+      ]);
     });
 
     it("reports the project's over-count on the row", async () => {

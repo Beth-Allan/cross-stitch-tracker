@@ -1,6 +1,5 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@/__tests__/test-utils";
-import userEvent from "@testing-library/user-event";
+import { fireEvent, render, screen, waitFor, userEvent } from "@/__tests__/test-utils";
 import { LogSessionModal } from "./log-session-modal";
 import type { ActiveProjectForPicker } from "@/types/session";
 

@@ -164,8 +164,6 @@ export function FabricDetail({ fabric, fabricBrands, projects }: FabricDetailPro
   );
 }
 
-/* ─── Metadata Field ─── */
-
 function MetadataField({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
@@ -176,8 +174,6 @@ function MetadataField({ label, children }: { label: string; children: React.Rea
     </div>
   );
 }
-
-/* ─── Delete Dialog ─── */
 
 function FabricDeleteDialog({
   open,

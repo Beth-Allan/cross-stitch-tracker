@@ -21,10 +21,9 @@ import { DeleteConfirmationDialog } from "@/components/features/designers/delete
 import { deleteGenre } from "@/lib/actions/genre-actions";
 import { getObjectPositionStyle } from "@/lib/utils/focal-point";
 import { getEffectiveStitchCount } from "@/lib/utils/size-category";
+import { formatNumber } from "@/lib/utils/format-number";
 import { calculateProgressPercent } from "@/lib/utils/progress";
 import type { GenreDetail as GenreDetailType, GenreChart } from "@/types/genre";
-
-/* ---- Types ---- */
 
 type ChartSortKey = "name" | "stitchCount" | "status";
 type SortDir = "asc" | "desc";
@@ -38,14 +37,6 @@ const STATUS_ORDER: Record<string, number> = {
   FINISHED: 5,
   FFO: 6,
 };
-
-/* ---- Helper ---- */
-
-function formatNumber(n: number): string {
-  return new Intl.NumberFormat().format(n);
-}
-
-/* ---- Main Component ---- */
 
 interface GenreDetailProps {
   genre: GenreDetailType;
@@ -223,8 +214,6 @@ export function GenreDetail({ genre }: GenreDetailProps) {
     </div>
   );
 }
-
-/* ---- Chart Row ---- */
 
 function ChartRow({ chart }: { chart: GenreChart }) {
   const { count: effectiveCount } = getEffectiveStitchCount(

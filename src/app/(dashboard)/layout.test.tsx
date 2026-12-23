@@ -9,7 +9,8 @@ const mockGetPresignedImageUrls = vi.fn();
 vi.mock("@/lib/auth", () => ({
   auth: (...args: unknown[]) => mockAuth(...args),
 }));
-vi.mock("next/navigation", () => ({
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/navigation")>()),
   redirect: (...args: unknown[]) => mockRedirect(...args),
 }));
 vi.mock("@/lib/actions/session-actions", () => ({

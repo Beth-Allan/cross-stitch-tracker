@@ -14,14 +14,12 @@ function isR2Key(url: string): boolean {
 }
 
 interface CoverImageUploadProps {
-  chartId?: string;
   currentImageUrl?: string | null;
   onUploadComplete: (key: string) => void;
   onRemove: () => void;
 }
 
 export function CoverImageUpload({
-  chartId,
   currentImageUrl,
   onUploadComplete,
   onRemove,
@@ -97,7 +95,7 @@ export function CoverImageUpload({
           contentType: file.type,
           fileSize: file.size,
           category: "covers",
-          projectId: chartId || "unsaved",
+          projectId: "unsaved",
         });
 
         if ("success" in result && !result.success) {
@@ -134,7 +132,7 @@ export function CoverImageUpload({
         setState("error");
       }
     },
-    [chartId, onUploadComplete, validateFile],
+    [onUploadComplete, validateFile],
   );
 
   const handleDrop = useCallback(

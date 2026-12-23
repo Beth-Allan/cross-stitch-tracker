@@ -25,8 +25,6 @@ import {
   type ThreadLineDraft,
 } from "./thread-line-fields";
 
-/* ─── Types ─────────────────────────────────────────────────────────────────── */
-
 interface SupplyBrandFormModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -34,15 +32,11 @@ interface SupplyBrandFormModalProps {
   onSuccess?: () => void;
 }
 
-/* ─── Display Labels ────────────────────────────────────────────────────────── */
-
 const SUPPLY_TYPE_DISPLAY: Record<string, string> = {
   THREAD: "Thread",
   BEAD: "Bead",
   SPECIALTY: "Specialty",
 };
-
-/* ─── Component ─────────────────────────────────────────────────────────────── */
 
 export function SupplyBrandFormModal({
   open,

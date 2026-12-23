@@ -12,12 +12,8 @@ import { deleteGenre } from "@/lib/actions/genre-actions";
 import { toast } from "sonner";
 import type { GenreWithStats } from "@/types/genre";
 
-/* ---- Types ---- */
-
 type SortKey = "name" | "chartCount";
 type SortDir = "asc" | "desc";
-
-/* ---- SortableHeader ---- */
 
 function SortableHeader({
   label,
@@ -61,8 +57,6 @@ function SortableHeader({
     </th>
   );
 }
-
-/* ---- Genre Row (Desktop) ---- */
 
 function GenreRow({
   genre,
@@ -113,8 +107,6 @@ function GenreRow({
     </tr>
   );
 }
-
-/* ---- Genre Card (Mobile) ---- */
 
 function GenreCard({
   genre,
@@ -167,8 +159,6 @@ function GenreCard({
   );
 }
 
-/* ---- Empty State ---- */
-
 function EmptyState({
   hasSearch,
   onClear,
@@ -204,8 +194,6 @@ function EmptyState({
     </div>
   );
 }
-
-/* ---- Main Component ---- */
 
 interface GenreListProps {
   genres: GenreWithStats[];

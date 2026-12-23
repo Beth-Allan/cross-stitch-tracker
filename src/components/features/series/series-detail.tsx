@@ -20,6 +20,7 @@ import { SizeBadge } from "@/components/features/charts/size-badge";
 import { DeleteConfirmationDialog } from "../designers/delete-confirmation-dialog";
 import { updateSeries, deleteSeries } from "@/lib/actions/series-actions";
 import { getEffectiveStitchCount } from "@/lib/utils/size-category";
+import { formatNumber } from "@/lib/utils/format-number";
 import { calculateProgressPercent } from "@/lib/utils/progress";
 import { getObjectPositionStyle } from "@/lib/utils/focal-point";
 import type { SeriesDetail as SeriesDetailType, SeriesChart } from "@/types/series";
@@ -36,10 +37,6 @@ const STATUS_ORDER: Record<string, number> = {
   FINISHED: 5,
   FFO: 6,
 };
-
-function formatNumber(n: number): string {
-  return new Intl.NumberFormat().format(n);
-}
 
 interface SeriesDetailProps {
   series: SeriesDetailType;

@@ -32,14 +32,13 @@ const validProject = {
 };
 
 describe("chartFormSchema", () => {
-  describe("R2 storage key fields (coverImageUrl, coverThumbnailUrl, digitalFileUrl)", () => {
+  describe("R2 storage key fields (coverImageUrl, coverThumbnailUrl)", () => {
     it("accepts R2 storage keys (not URLs) for image/file fields", () => {
       const result = chartFormSchema.safeParse({
         chart: {
           ...validChartBase,
           coverImageUrl: "covers/abc/xyz-photo.jpg",
           coverThumbnailUrl: "covers/abc/thumb-xyz.webp",
-          digitalFileUrl: "files/abc/pattern.pdf",
         },
         project: validProject,
       });
@@ -53,7 +52,6 @@ describe("chartFormSchema", () => {
           ...validChartBase,
           coverImageUrl: null,
           coverThumbnailUrl: null,
-          digitalFileUrl: null,
         },
         project: validProject,
       });
@@ -67,7 +65,6 @@ describe("chartFormSchema", () => {
           ...validChartBase,
           coverImageUrl: "",
           coverThumbnailUrl: "",
-          digitalFileUrl: "",
         },
         project: validProject,
       });

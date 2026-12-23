@@ -35,6 +35,16 @@ export function parseCalendarDate(value: string): Date {
   return instant;
 }
 
+/** Whether a string is a calendar date: `YYYY-MM-DD`, naming a day that exists. */
+export function isCalendarDate(value: string): boolean {
+  try {
+    parseCalendarDate(value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Whether a stored instant has a four-digit year, which is all a calendar date can hold. */
 export function isInCalendarDateRange(value: Date): boolean {
   // Past year 9999 toISOString() switches to expanded years ("+015400-05-07T…"), which would

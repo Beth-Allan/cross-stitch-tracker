@@ -1,5 +1,4 @@
-import { render, screen, act } from "@/__tests__/test-utils";
-import userEvent from "@testing-library/user-event";
+import { render, screen, act, userEvent } from "@/__tests__/test-utils";
 import { describe, it, expect, vi } from "vitest";
 import { InlineNameDialog } from "./inline-name-dialog";
 

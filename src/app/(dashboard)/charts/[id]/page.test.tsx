@@ -19,7 +19,8 @@ const mockNotFound = vi.fn(() => {
 vi.mock("@/lib/auth-guard", () => ({
   requireAuth: (...args: unknown[]) => mockRequireAuth(...args),
 }));
-vi.mock("next/navigation", () => ({
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/navigation")>()),
   notFound: () => mockNotFound(),
 }));
 vi.mock("@/lib/actions/chart-actions", () => ({

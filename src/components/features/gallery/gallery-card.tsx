@@ -13,7 +13,7 @@ import { getObjectPositionStyle } from "@/lib/utils/focal-point";
 import { getCelebrationClasses } from "./gallery-utils";
 import { SIZE_COLORS } from "@/lib/utils/size-category";
 import { SIZE_TOOLTIP_TEXT } from "./gallery-format";
-import { formatNumber } from "./gallery-format";
+import { formatNumber } from "@/lib/utils/format-number";
 import { formatCalendarDate } from "@/lib/utils/calendar-date";
 import type { GalleryCardData } from "./gallery-types";
 
@@ -25,8 +25,6 @@ function buildSupplySummary(card: GalleryCardData): string {
   if (card.specialtyItemCount > 0) parts.push(`${card.specialtyItemCount} specialty`);
   return parts.join(" \u00B7 ");
 }
-
-// ---- Sub-components ---------------------------------------------------------
 
 function GenreTags({ genres }: { genres: string[] }) {
   const visible = genres.slice(0, 3);
@@ -135,8 +133,6 @@ function FinishedFooter({ card }: { card: GalleryCardData }) {
     </div>
   );
 }
-
-// ---- Main GalleryCard -------------------------------------------------------
 
 interface GalleryCardProps {
   card: GalleryCardData;

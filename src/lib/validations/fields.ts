@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isCalendarDate } from "@/lib/utils/calendar-date";
 
 /**
  * The shared field rules every boundary schema builds from.
@@ -102,16 +103,14 @@ export function optionalChoiceKeptWhenLeftOut() {
 }
 
 /**
- * An optional date the client sends as a string. Deliberately still the
- * permissive `Date.parse` check the three project date fields have always used:
- * tightening it to a calendar-date parse is a separate change, because the
- * write path stores these with `new Date(value)` and both halves have to move
- * together.
+ * An optional calendar date, `YYYY-MM-DD` (docs/ARCHITECTURE.md, "Calendar dates"). A value
+ * carrying a time is refused rather than cut down to a day, because which day it means depends on
+ * a zone it does not say. The action stores it through `parseCalendarDate`.
  */
 export function optionalDateString(message = "Invalid date") {
   return z
     .string()
     .nullable()
     .default(null)
-    .refine((value) => value === null || !Number.isNaN(Date.parse(value)), message);
+    .refine((value) => value === null || isCalendarDate(value), message);
 }

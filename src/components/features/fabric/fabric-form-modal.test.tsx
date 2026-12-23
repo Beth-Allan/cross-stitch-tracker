@@ -1,6 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { render, screen, waitFor } from "@/__tests__/test-utils";
-import userEvent from "@testing-library/user-event";
+import { render, screen, waitFor, userEvent } from "@/__tests__/test-utils";
 import { FabricFormModal } from "./fabric-form-modal";
 import { createMockFabricBrand } from "@/__tests__/mocks";
 import type { FabricBrandWithCounts } from "@/types/fabric";
@@ -309,7 +308,7 @@ describe("FabricFormModal", () => {
 
       await waitFor(() => {
         expect(mockCreateFabricBrand).toHaveBeenCalledWith(
-          expect.objectContaining({ name: "Wichelt" }),
+          expect.objectContaining({ name: "Wichelt", website: "" }),
         );
       });
     });

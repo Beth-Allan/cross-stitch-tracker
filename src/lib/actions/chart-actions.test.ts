@@ -535,6 +535,75 @@ describe("calculator settings", () => {
   });
 });
 
+describe("project dates", () => {
+  const inputWithDates: ChartFormInput = {
+    ...validChartInput,
+    project: {
+      ...validChartInput.project,
+      startDate: "2026-01-15",
+      finishDate: "2026-03-08",
+      ffoDate: "2026-11-01",
+    },
+  };
+  const savedDates = {
+    startDate: new Date("2026-01-15T00:00:00.000Z"),
+    finishDate: new Date("2026-03-08T00:00:00.000Z"),
+    ffoDate: new Date("2026-11-01T00:00:00.000Z"),
+  };
+
+  beforeEach(async () => {
+    vi.resetAllMocks();
+    const auth = await import("@/lib/auth");
+    (auth.auth as ReturnType<typeof vi.fn>).mockResolvedValue({
+      user: { id: "user-1", email: "test@test.com" },
+    });
+    mockPrisma.$transaction.mockImplementation(async (fn: (tx: unknown) => Promise<unknown>) =>
+      fn(mockPrisma),
+    );
+  });
+
+  it("createChart stores each project date as UTC midnight of that day", async () => {
+    mockPrisma.chart.create.mockResolvedValueOnce({ id: "chart-new", project: { id: "proj-new" } });
+    const { createChart } = await import("./chart-actions");
+
+    const result = await createChart(inputWithDates);
+
+    assertSuccess(result);
+    expect(mockPrisma.chart.create.mock.calls[0][0].data.project.create).toMatchObject(savedDates);
+  });
+
+  it("updateChart stores each project date as UTC midnight of that day", async () => {
+    mockPrisma.chart.findUnique.mockResolvedValueOnce({
+      coverImageUrl: null,
+      coverThumbnailUrl: null,
+      project: { id: "proj-1", userId: "user-1" },
+    });
+    mockPrisma.chart.update.mockResolvedValueOnce({ id: "chart-1", project: { id: "proj-1" } });
+    const { updateChart } = await import("./chart-actions");
+
+    const result = await updateChart("chart-1", inputWithDates);
+
+    assertSuccess(result);
+    expect(mockPrisma.chart.update.mock.calls[0][0].data.project.update).toMatchObject(savedDates);
+  });
+
+  it.each(["startDate", "finishDate", "ffoDate"] as const)(
+    "createChart refuses a %s that carries a time, which would store the wrong day",
+    async (field) => {
+      const { createChart } = await import("./chart-actions");
+
+      const result = await createChart({
+        ...validChartInput,
+        project: { ...validChartInput.project, [field]: "2026-08-19T23:30:00-06:00" },
+      });
+
+      assertFailure(result);
+      expect(result.error).toBe("Invalid date");
+      expect(mockPrisma.chart.create).not.toHaveBeenCalled();
+    },
+  );
+});
+
 describe("chart-actions cache invalidation", () => {
   beforeEach(async () => {
     vi.resetAllMocks();

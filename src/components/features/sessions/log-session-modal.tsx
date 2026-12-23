@@ -15,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import { createSession, updateSession, deleteSession } from "@/lib/actions/session-actions";
 import { getPresignedUploadUrl } from "@/lib/actions/upload-actions";
 import { fireCelebration } from "@/components/features/stats/record-celebration";
-import { formatNumber } from "@/components/features/gallery/gallery-format";
+import { formatNumber } from "@/lib/utils/format-number";
 import { calculateProgressPercent } from "@/lib/utils/progress";
 import type { ActiveProjectForPicker } from "@/types/session";
 

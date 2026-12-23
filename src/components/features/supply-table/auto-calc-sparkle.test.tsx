@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
-import userEvent from "@testing-library/user-event";
-import { render, screen } from "@/__tests__/test-utils";
+import { render, screen, userEvent } from "@/__tests__/test-utils";
 import { AutoCalcSparkle } from "./auto-calc-sparkle";
 
 describe("AutoCalcSparkle", () => {
