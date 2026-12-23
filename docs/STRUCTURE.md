@@ -106,7 +106,7 @@ src/
 │   ├── fixtures/
 │   │   └── dmc-threads.test.ts
 │   ├── setup.ts               # jsdom polyfills (ResizeObserver, scrollIntoView)
-│   ├── test-utils.tsx         # Custom render with AllProviders wrapper
+│   ├── test-utils.tsx         # Custom render with AllProviders wrapper; userEvent
 │   └── proxy-location.test.ts # Fails if proxy.ts leaves src/, where Next reads it (D-109)
 ├── proxy.ts                   # Auth.js session gate (Next.js 16's middleware rename); beside app/ or Next skips it
 │
@@ -156,7 +156,6 @@ src/
 │   ├── shell/                 # App shell (sidebar, topbar, nav, user menu, theme toggle)
 │   ├── ui/                    # Shadcn/Base UI primitives (no business logic)
 │   ├── theme-provider.tsx
-│   └── placeholder-page.tsx   # Stub for routes not yet built; no route uses it since Settings got content (ledger: its removal is Beth's call)
 │
 ├── generated/
 │   └── prisma/                # Auto-generated Prisma client (never edit)

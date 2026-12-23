@@ -12,7 +12,8 @@ import { SIZE_COLORS } from "@/lib/utils/size-category";
 import { STATUS_GRADIENT_CLASSES } from "./gallery-utils";
 import { KittingDotIcon, getKittingTooltipText } from "./kitting-dots";
 import { GalleryCard } from "./gallery-card";
-import { formatNumber, SIZE_TOOLTIP_TEXT } from "./gallery-format";
+import { formatNumber } from "@/lib/utils/format-number";
+import { SIZE_TOOLTIP_TEXT } from "./gallery-format";
 import { formatCalendarDate } from "@/lib/utils/calendar-date";
 import type {
   GalleryCardData,

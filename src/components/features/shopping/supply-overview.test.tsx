@@ -1,5 +1,4 @@
-import { render, screen } from "@/__tests__/test-utils";
-import userEvent from "@testing-library/user-event";
+import { render, screen, userEvent } from "@/__tests__/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { SupplyOverview } from "./supply-overview";
 import type { ShoppingSupplyNeed } from "@/types/dashboard";

@@ -1,6 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { render, screen } from "@/__tests__/test-utils";
-import userEvent from "@testing-library/user-event";
+import { render, screen, userEvent } from "@/__tests__/test-utils";
 import { StitchingAppList } from "./stitching-app-list";
 import type { StitchingAppWithStats } from "@/types/storage";
 

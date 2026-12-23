@@ -5,8 +5,6 @@ import { brandWithLine } from "@/lib/utils/supply-label";
 import { ColorSwatch } from "./color-swatch";
 import { DiscontinuedMark } from "./discontinued-mark";
 
-/* ─── Types ─────────────────────────────────────────────────────────────────── */
-
 interface GridItem {
   id: string;
   colorCode?: string;
@@ -25,8 +23,6 @@ interface SupplyGridViewProps {
   onEdit: (id: string) => void;
   onDelete: (id: string) => void;
 }
-
-/* ─── Component ─────────────────────────────────────────────────────────────── */
 
 export function SupplyGridView({ items, onEdit, onDelete }: SupplyGridViewProps) {
   return (

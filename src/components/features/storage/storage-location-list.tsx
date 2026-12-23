@@ -134,8 +134,6 @@ export function StorageLocationList({ locations }: StorageLocationListProps) {
   );
 }
 
-/* ---- Inline Add Row ---- */
-
 function InlineAddRow({
   onAdd,
   onCancel,
@@ -196,8 +194,6 @@ function InlineAddRow({
     </div>
   );
 }
-
-/* ---- Location Row ---- */
 
 function LocationRow({
   location,

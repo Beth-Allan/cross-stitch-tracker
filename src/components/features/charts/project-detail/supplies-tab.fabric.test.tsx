@@ -5,8 +5,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { act, render, screen } from "@/__tests__/test-utils";
-import userEvent from "@testing-library/user-event";
+import { act, render, screen, userEvent } from "@/__tests__/test-utils";
 import { SuppliesTab } from "./supplies-tab";
 import type { ProjectDetailProps } from "./types";
 import type { ProjectThreadWithThread } from "@/types/supply";

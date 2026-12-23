@@ -1,6 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { render, screen, waitFor } from "@/__tests__/test-utils";
-import userEvent from "@testing-library/user-event";
+import { render, screen, waitFor, userEvent } from "@/__tests__/test-utils";
 import { DesignerFormModal } from "./designer-form-modal";
 import { createMockDesignerWithStats } from "@/__tests__/mocks";
 

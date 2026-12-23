@@ -383,12 +383,12 @@ export function useChartForm({
   );
 
   const handleAddDesigner = useCallback(
-    async (name: string, website?: string) => {
+    async (name: string, website: string) => {
       suppressUnloadRef.current = true;
       try {
         const result = await createDesigner({
           name,
-          website: website ?? null,
+          website,
         });
         if (!result.success) {
           throw new Error(result.error);

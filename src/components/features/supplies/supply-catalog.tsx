@@ -33,8 +33,6 @@ import type {
 import { brandWithLine, lineNameOf } from "@/lib/utils/supply-label";
 import type { ColorFamily } from "@/generated/prisma/client";
 
-/* ─── Types ─────────────────────────────────────────────────────────────────── */
-
 type ViewMode = (typeof SUPPLY_VIEWS)[number];
 
 interface SupplyCatalogProps {
@@ -49,10 +47,6 @@ interface SupplyCatalogProps {
 /** Long enough to type a code without asking the server for each character. */
 const SEARCH_DELAY_MS = 300;
 
-/* ─── Color Family Display ──────────────────────────────────────────────────── */
-
-/* ─── Default Views ─────────────────────────────────────────────────────────── */
-
 const DEFAULT_VIEWS: Record<SupplyTab, ViewMode> = {
   threads: "grid",
   beads: "table",
@@ -64,8 +58,6 @@ const STORAGE_KEYS: Record<SupplyTab, string> = {
   beads: "supply-view-beads",
   specialty: "supply-view-specialty",
 };
-
-/* ─── Tab Config ────────────────────────────────────────────────────────────── */
 
 const TAB_CONFIG: {
   key: SupplyTab;
@@ -90,8 +82,6 @@ const TAB_CONFIG: {
     supplyType: "specialty",
   },
 ];
-
-/* ─── Thread Table Columns ──────────────────────────────────────────────────── */
 
 const THREAD_COLUMNS = [
   {
@@ -180,8 +170,6 @@ const SPECIALTY_COLUMNS = [
     accessor: (item: { description?: string }) => item.description ?? "",
   },
 ];
-
-/* ─── Component ─────────────────────────────────────────────────────────────── */
 
 export function SupplyCatalog({ list, counts, brands, initialView }: SupplyCatalogProps) {
   const router = useRouter();

@@ -1,6 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { act, render, screen, waitFor } from "@/__tests__/test-utils";
-import userEvent from "@testing-library/user-event";
+import { act, render, screen, waitFor, userEvent } from "@/__tests__/test-utils";
 import { calculateSkeins } from "@/lib/utils/skein-calculator";
 import { DEFAULT_CALC_PARAMS } from "@/components/features/supply-table/types";
 import { SuppliesTab } from "./supplies-tab";

@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+  isCalendarDate,
   parseCalendarDate,
   toCalendarDate,
   currentCalendarDate,
@@ -11,6 +12,20 @@ import {
   startOfCalendarYear,
   formatCalendarDate,
 } from "./calendar-date";
+
+describe("isCalendarDate", () => {
+  it("accepts a day that exists, leap days included", () => {
+    expect(isCalendarDate("2026-08-17")).toBe(true);
+    expect(isCalendarDate("2028-02-29")).toBe(true);
+  });
+
+  it("refuses a date with a time, another format, or a day that does not exist", () => {
+    expect(isCalendarDate("2026-08-17T00:00:00.000Z")).toBe(false);
+    expect(isCalendarDate("8/17/2026")).toBe(false);
+    expect(isCalendarDate("2026-02-29")).toBe(false);
+    expect(isCalendarDate("")).toBe(false);
+  });
+});
 
 describe("parseCalendarDate", () => {
   it("stores a calendar date as the UTC-midnight instant of that date", () => {

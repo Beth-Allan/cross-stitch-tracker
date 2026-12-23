@@ -34,7 +34,7 @@ export function HeroCoverBanner({
   if (!imageUrl || imgError) return null;
 
   return (
-    <div className="bg-muted group w-full rounded-lg">
+    <div className="bg-muted w-full rounded-lg">
       <FocalPointEditor
         chartId={chartId}
         initialFocalPoint={

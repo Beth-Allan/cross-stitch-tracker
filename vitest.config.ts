@@ -2,6 +2,10 @@ import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import { resolve } from "path";
 
+// A calendar date read in the viewer's own zone instead of UTC lands on the day before, but only
+// west of UTC. CI runs in UTC, where that mistake is invisible, so every run is pinned to Beth's zone.
+process.env.TZ = "America/Edmonton";
+
 export default defineConfig({
   plugins: [react()],
   test: {

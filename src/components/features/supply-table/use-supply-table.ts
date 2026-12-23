@@ -26,7 +26,6 @@ export function useSupplyTable(
   calcParams: CalcParams,
   existingSupplyIds: Set<string>,
 ) {
-  // --- State ---
   const [supplyType, setSupplyType] = useState<SupplyType>("THREAD");
   const [searchText, setSearchTextRaw] = useState("");
   const [searchResults, setSearchResults] = useState<SupplySearchResult[]>([]);
@@ -48,7 +47,6 @@ export function useSupplyTable(
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cancelledRef = useRef(false);
 
-  // --- Debounced search ---
   // Using useEffect with searchText + supplyType as dependencies.
   // The 150ms debounce prevents excessive adapter.searchSupplies calls.
   useEffect(() => {
@@ -125,7 +123,6 @@ export function useSupplyTable(
     [],
   );
 
-  // --- Search text setter (public API) ---
   const setSearchText = useCallback((text: string) => {
     setSearchTextRaw(text);
     if (!text.trim()) {
@@ -133,7 +130,6 @@ export function useSupplyTable(
     }
   }, []);
 
-  // --- Auto-calc stitch count ---
   const setStitchCount = useCallback(
     (value: number) => {
       const safeValue = Math.max(0, value);
@@ -151,13 +147,11 @@ export function useSupplyTable(
     [supplyType, isAutoCalc, calcParams, selectedItem],
   );
 
-  // --- Manual need override ---
   const setNeedManual = useCallback((value: number) => {
     setNeed(Math.max(1, value));
     setIsAutoCalc(false);
   }, []);
 
-  // --- Select item from autocomplete ---
   const selectItem = useCallback((item: SupplySearchResult) => {
     setSelectedItem(item);
     setSearchTextRaw("");
@@ -168,7 +162,6 @@ export function useSupplyTable(
     setIsAutoCalc(true);
   }, []);
 
-  // --- Commit add row ---
   const commitRow = useCallback(async (): Promise<{
     success: boolean;
     focusTarget: "search";
@@ -216,7 +209,6 @@ export function useSupplyTable(
     return { success: false, focusTarget: "search", error: result.error };
   }, [selectedItem, stitchCount, need, isAutoCalc, supplyType, adapter]);
 
-  // --- Reset all add-row state ---
   const resetAddRow = useCallback(() => {
     setSelectedItem(null);
     setSearchTextRaw("");
@@ -244,7 +236,6 @@ export function useSupplyTable(
     [adapter, supplyType, selectItem],
   );
 
-  // --- Focus target hint for the add-row component ---
   const getFocusTarget = useCallback((): "search" | "stitches" | "need" => {
     if (!selectedItem) return "search";
     return supplyType === "THREAD" ? "stitches" : "need";

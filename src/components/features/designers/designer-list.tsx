@@ -22,12 +22,8 @@ import { DeleteConfirmationDialog } from "./delete-confirmation-dialog";
 import { deleteDesigner } from "@/lib/actions/designer-actions";
 import type { DesignerWithStats } from "@/types/designer";
 
-/* ─── Types ─── */
-
 type SortKey = "name" | "chartCount" | "projectsFinished";
 type SortDir = "asc" | "desc";
-
-/* ─── Sortable Header ─── */
 
 function SortableHeader({
   label,
@@ -71,8 +67,6 @@ function SortableHeader({
     </th>
   );
 }
-
-/* ─── Main Component ─── */
 
 export function DesignerList({ designers }: { designers: DesignerWithStats[] }) {
   const router = useRouter();
@@ -304,8 +298,6 @@ export function DesignerList({ designers }: { designers: DesignerWithStats[] }) 
   );
 }
 
-/* ─── Designer Row ─── */
-
 function DesignerRow({
   designer,
   onEdit,
@@ -379,8 +371,6 @@ function DesignerRow({
     </tr>
   );
 }
-
-/* ─── Mobile Card ─── */
 
 function DesignerCard({
   designer,

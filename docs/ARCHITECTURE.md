@@ -81,7 +81,7 @@ Sixteen domain-scoped directories. Most are `"use client"` for interactivity.
 - `settings/` — The cover-shrinking card, the Settings page's only content today
 - `designers/`, `fabric/`, `genres/`, `sessions/`, `storage/`, `apps/`
 
-Also directly under `src/components/`: `hooks/` (component-level hooks owned by no single feature), `theme-provider.tsx`, `placeholder-page.tsx`.
+Also directly under `src/components/`: `hooks/` (component-level hooks owned by no single feature), `theme-provider.tsx`.
 
 ### Layer 4: UI Primitives (`src/components/ui/`)
 
@@ -160,16 +160,15 @@ TypeScript interface/type files; no runtime code. Composed from Prisma-generated
 
 ### Layer 12: Utilities (`src/lib/utils/`)
 
-Pure functions, no side effects: `calendar-date.ts`, `skein-calculator.ts`, `fabric-calculator.ts`, `size-category.ts`, `status.ts`, `status-groups.ts`, `series-progress.ts`, `progress.ts`, `kitting.ts` (the kitting percentage and the one "still to buy" check), `settled.ts`, `focal-point.ts`, `format-file-size.ts`, `format-time.ts`, `natural-sort.ts`, `action-errors.ts` (the two error arms every write action returns), `stats-years.ts` (the years the stats actions accept), `select-option.ts` (narrowing a native `<select>`'s value back to its own options).
+Pure functions, no side effects: `calendar-date.ts`, `skein-calculator.ts`, `fabric-calculator.ts`, `size-category.ts`, `status.ts`, `status-groups.ts`, `series-progress.ts`, `progress.ts`, `kitting.ts` (the kitting percentage and the one "still to buy" check), `settled.ts`, `focal-point.ts`, `format-file-size.ts`, `format-number.ts`, `format-time.ts`, `natural-sort.ts`, `action-errors.ts` (the two error arms every write action returns), `stats-years.ts` (the years the stats actions accept), `select-option.ts` (narrowing a native `<select>`'s value back to its own options).
 
 `src/lib/constants.ts` holds literals shared across modules that belong to no single utility.
 
 ## Calendar dates
 
 Some dates in this app are **calendar dates**, not moments: `StitchSession.date` and a project's
-`startDate` / `finishDate` / `ffoDate`. Both are read and displayed under this convention;
-`StitchSession.date` is also _written_ under it, while the project dates are still stored through a
-looser `Date.parse` path (maintenance-ledger row, 2026-08-17). Beth picks them from a `type="date"` input; they carry no
+`startDate` / `finishDate` / `ffoDate`. Both are written, read and displayed under this convention,
+and a value carrying a time is refused at the boundary (`isCalendarDate`). Beth picks them from a `type="date"` input; they carry no
 time and belong to no timezone. Everything else that is a `DateTime` (`createdAt`, `updatedAt`,
 `dateAdded`) is a real instant and is _not_ covered by this convention.
 
@@ -235,7 +234,7 @@ R2 key pattern: `{category}/{entityId}/{nanoid()}-{filename}` (categories: `cove
 - Each query accepts `userId`, uses `unstable_cache()` with a user-scoped key and the `"stats"` tag
 - Invalidated by `revalidateTag("stats", { expire: 0 })` from any mutation that moves a statistic
 - The stats page calls sixteen of them in one `Promise.allSettled()` for graceful degradation, then fetches its project picker list separately in its own try/catch
-- `settled<T>()` unwraps each result to `T | null`, logging under a caller-supplied scope (`"stats"` by default; `/charts`, `/sessions`, the chart detail page and the dashboard shell pass their own)
+- `settled<T>()` unwraps each result to `T | null`, logging under a caller-supplied scope (`"stats"` by default; `/charts`, `/sessions`, the chart detail page and the dashboard shell pass their own). Next's control-flow signals (a redirect, a not-found, a prerender's bailout) are rethrown through `unstable_rethrow`, never logged as a failure
 
 ## Key Abstractions
 

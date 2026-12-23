@@ -14,6 +14,7 @@ vi.mock("@/lib/db", () => ({
 
 vi.mock("next/cache", () => ({
   revalidatePath: vi.fn(),
+  revalidateTag: vi.fn(),
 }));
 
 describe("shopping-cart-actions", () => {
@@ -770,6 +771,46 @@ describe("shopping-cart-actions", () => {
         where: { id: "junction-3" },
         data: { quantityAcquired: 1 },
       });
+    });
+  });
+
+  describe("cache invalidation", () => {
+    it.each([
+      ["thread", mockPrisma.projectThread],
+      ["bead", mockPrisma.projectBead],
+      ["specialty", mockPrisma.projectSpecialty],
+    ] as const)(
+      "updateSupplyAcquired calls revalidateTag('stats') after saving a %s",
+      async (type, table) => {
+        table.findUnique.mockResolvedValueOnce({
+          id: "junction-1",
+          quantityRequired: 3,
+          project: { userId: "user-1" },
+        });
+        table.update.mockResolvedValueOnce({});
+        const { updateSupplyAcquired } = await import("./shopping-cart-actions");
+        const { revalidateTag } = await import("next/cache");
+
+        const result = await updateSupplyAcquired(type, "junction-1", 2);
+
+        expect(result).toEqual({ success: true });
+        expect(vi.mocked(revalidateTag)).toHaveBeenCalledWith("stats", { expire: 0 });
+      },
+    );
+
+    it("updateSupplyAcquired does not invalidate when the project is not owned", async () => {
+      mockPrisma.projectThread.findUnique.mockResolvedValueOnce({
+        id: "junction-1",
+        quantityRequired: 3,
+        project: { userId: "other-user" },
+      });
+      const { updateSupplyAcquired } = await import("./shopping-cart-actions");
+      const { revalidateTag } = await import("next/cache");
+
+      const result = await updateSupplyAcquired("thread", "junction-1", 2);
+
+      assertFailure(result);
+      expect(vi.mocked(revalidateTag)).not.toHaveBeenCalled();
     });
   });
 });

@@ -1,6 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { render, screen } from "@/__tests__/test-utils";
-import userEvent from "@testing-library/user-event";
+import { render, screen, userEvent } from "@/__tests__/test-utils";
 import { SupplyBrandList } from "./supply-brand-list";
 import { createMockSupplyBrand } from "@/__tests__/mocks";
 import type { SupplyBrandWithCounts } from "@/types/supply";

@@ -1,6 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import userEvent from "@testing-library/user-event";
-import { render, screen, fireEvent, waitFor } from "@/__tests__/test-utils";
+import { render, screen, fireEvent, waitFor, userEvent } from "@/__tests__/test-utils";
 import { GenrePicker } from "./genre-picker";
 
 /**

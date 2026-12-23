@@ -1,19 +1,12 @@
 import { z } from "zod";
-import { parseCalendarDate } from "@/lib/utils/calendar-date";
+import { isCalendarDate } from "@/lib/utils/calendar-date";
 
 export const sessionFormSchema = z.object({
   projectId: z.string().trim().min(1, "Project is required"),
   // A session date is a calendar date, never an instant (docs/ARCHITECTURE.md).
   // "Not in the future" depends on the clock, so it lives in the action and the
   // logging box rather than in this shape check.
-  date: z.string().refine((val) => {
-    try {
-      parseCalendarDate(val);
-      return true;
-    } catch {
-      return false;
-    }
-  }, "Invalid date"),
+  date: z.string().refine(isCalendarDate, "Invalid date"),
   stitchCount: z
     .number()
     .int("Stitch count must be a whole number")

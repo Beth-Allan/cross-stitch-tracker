@@ -22,12 +22,8 @@ import { deleteFabric } from "@/lib/actions/fabric-actions";
 import type { FabricWithBrand, FabricBrandWithCounts } from "@/types/fabric";
 import { useTransition } from "react";
 
-/* ─── Types ─── */
-
 type SortKey = "name" | "brand" | "count" | "type" | "colorFamily" | "dimensions";
 type SortDir = "asc" | "desc";
-
-/* ─── Sortable Header ─── */
 
 function SortableHeader({
   label,
@@ -71,8 +67,6 @@ function SortableHeader({
     </th>
   );
 }
-
-/* ─── Delete Dialog ─── */
 
 function FabricDeleteDialog({
   open,
@@ -125,8 +119,6 @@ function FabricDeleteDialog({
     </Dialog>
   );
 }
-
-/* ─── Main Component ─── */
 
 export function FabricCatalog({
   fabrics,
@@ -440,8 +432,6 @@ export function FabricCatalog({
   );
 }
 
-/* ─── Fabric Row ─── */
-
 function FabricRow({
   fabric,
   onEdit,
@@ -518,8 +508,6 @@ function FabricRow({
     </tr>
   );
 }
-
-/* ─── Mobile Card ─── */
 
 function FabricCard({
   fabric,

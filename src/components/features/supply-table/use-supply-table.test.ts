@@ -659,8 +659,6 @@ describe("useSupplyTable", () => {
     expect(result.current.createSearchText).toBe("custom thread");
   });
 
-  // --- New tests for highlightIndex and useTransition ---
-
   it("includes highlightIndex in return value, defaults to -1", () => {
     const { result } = renderSupplyTableHook();
     expect(result.current.highlightIndex).toBe(-1);

@@ -10,6 +10,8 @@ exists, where, and how to write a test that matches the ones already here.
 
 **Vitest 3.2.7** with `@vitejs/plugin-react`. `vitest.config.ts`:
 
+- Timezone pinned to `America/Edmonton` (D-25), so a date read in the local zone fails on CI,
+  which runs in UTC, as it does here
 - Environment `jsdom`; `globals: true` (so `describe`/`it`/`expect` need no import)
 - Setup file `./src/__tests__/setup.ts`
 - Include `src/**/*.test.ts`, `src/**/*.test.tsx`; alias `@` → `./src`
@@ -96,7 +98,7 @@ infix in item P11; the old name came from a development process this repo no lon
 
 ```
 setup.ts              global setup
-test-utils.tsx        customRender + RTL re-export
+test-utils.tsx        customRender + RTL and userEvent re-export
 mocks/factories.ts    every mock object creator
 mocks/module-mocks.ts MOCK_PATTERNS — documentation, not runtime
 mocks/index.ts        re-exports both

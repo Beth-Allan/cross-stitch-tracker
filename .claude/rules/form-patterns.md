@@ -8,7 +8,7 @@ paths:
 # Form & Validation Patterns
 
 > Zod validation, form architecture, and common pitfalls.
-> Last updated: 2026-10-25
+> Last updated: 2026-12-23
 
 ## One boundary, one rule — build schemas from `validations/fields.ts`
 
@@ -26,7 +26,7 @@ The shared field builders live in `src/lib/validations/fields.ts` and are the co
 | `optionalChoice()`                  | nullable picker values (ids, seasons)  | trim; blank → `null` — `""` is not a choice      |
 | `optionalChoiceKeptWhenLeftOut()`   | a picker one form shows and another omits (the chart's `fabricId`) | as above, but left out stays `undefined`: the action keeps what is saved |
 | `optionalTextKeptWhenLeftOut(max, tooLongMessage)` | free text one caller sends and another omits (a thread's `substituteNote`) | `optionalText`'s rule, but left out stays `undefined`: the action keeps what is saved |
-| `optionalDateString(message?)`      | nullable date strings                  | `null` or something `Date.parse` accepts         |
+| `optionalDateString(message?)`      | nullable date strings                  | `null` or a calendar date, `YYYY-MM-DD`; a time is refused |
 | `wholeNumber()`                     | a whole number from a box that can send a fraction | `.int()`; a fraction reads Zod 3's "Expected integer, received float" |
 
 Required names keep their inline rule (`z.string().trim().min(1, …).max(200, …)`) — it is already

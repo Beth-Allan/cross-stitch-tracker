@@ -6,8 +6,6 @@ import type { ColorFamily } from "@/generated/prisma/client";
 import { ColorSwatch } from "./color-swatch";
 import { DiscontinuedMark } from "./discontinued-mark";
 
-/* ─── Types ─────────────────────────────────────────────────────────────────── */
-
 interface TableItem {
   id: string;
   colorCode?: string;
@@ -45,8 +43,6 @@ interface SupplyTableViewProps {
   onEdit: (id: string) => void;
   onDelete: (id: string) => void;
 }
-
-/* ─── Sortable Header ───────────────────────────────────────────────────────── */
 
 function SortableHeader({
   label,
@@ -103,8 +99,6 @@ function SortableHeader({
     </th>
   );
 }
-
-/* ─── Component ─────────────────────────────────────────────────────────────── */
 
 export function SupplyTableView({
   items,

@@ -15,6 +15,7 @@ import { parseStorageKey } from "@/lib/validations/upload";
 import type { BatchSupplyInput, ChartFormInput, ChartFormValidated } from "@/lib/validations/chart";
 import type { UpdateProjectSettingsInput } from "@/lib/validations/supply";
 import { updateProjectSettingsSchema } from "@/lib/validations/supply";
+import { parseCalendarDate } from "@/lib/utils/calendar-date";
 import { PROJECT_STATUSES } from "@/lib/utils/status";
 
 /** Thrown inside a transaction so it rolls back, then returned as its own message. */
@@ -94,9 +95,9 @@ async function createChartAndProject(
           storageLocationId: project.storageLocationId,
           stitchingAppId: project.stitchingAppId,
           needsOnionSkinning: project.needsOnionSkinning,
-          startDate: project.startDate ? new Date(project.startDate) : null,
-          finishDate: project.finishDate ? new Date(project.finishDate) : null,
-          ffoDate: project.ffoDate ? new Date(project.ffoDate) : null,
+          startDate: project.startDate ? parseCalendarDate(project.startDate) : null,
+          finishDate: project.finishDate ? parseCalendarDate(project.finishDate) : null,
+          ffoDate: project.ffoDate ? parseCalendarDate(project.ffoDate) : null,
           wantToStartNext: project.wantToStartNext,
           preferredStartSeason: project.preferredStartSeason,
           startingStitches: project.startingStitches,
@@ -399,9 +400,9 @@ export async function updateChart(chartId: string, formData: ChartFormInput) {
               storageLocationId: project.storageLocationId,
               stitchingAppId: project.stitchingAppId,
               needsOnionSkinning: project.needsOnionSkinning,
-              startDate: project.startDate ? new Date(project.startDate) : null,
-              finishDate: project.finishDate ? new Date(project.finishDate) : null,
-              ffoDate: project.ffoDate ? new Date(project.ffoDate) : null,
+              startDate: project.startDate ? parseCalendarDate(project.startDate) : null,
+              finishDate: project.finishDate ? parseCalendarDate(project.finishDate) : null,
+              ffoDate: project.ffoDate ? parseCalendarDate(project.ffoDate) : null,
               wantToStartNext: project.wantToStartNext,
               preferredStartSeason: project.preferredStartSeason,
               startingStitches: project.startingStitches,

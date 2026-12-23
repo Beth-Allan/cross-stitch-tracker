@@ -1,6 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent, waitFor, within } from "@/__tests__/test-utils";
-import userEvent from "@testing-library/user-event";
+import { render, screen, fireEvent, waitFor, within, userEvent } from "@/__tests__/test-utils";
 import { DEFAULT_SUPPLY_HEX } from "@/lib/constants";
 import { createMockSupplyBrandWithLines } from "@/__tests__/mocks";
 import type { SupplyBrandWithLines } from "@/types/supply";

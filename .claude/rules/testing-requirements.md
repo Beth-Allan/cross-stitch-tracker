@@ -30,10 +30,11 @@ skip fails** unless a commit carries her approval as a trailer (D-71; mechanics 
 
 ## Test infrastructure
 
-- Import `render`, `screen` (and the rest of the library) from `@/__tests__/test-utils` —
-  **never** `@testing-library/react` directly. `test-utils` re-exports the library plus this
-  project's `customRender` as `render`. It does **not** re-export `userEvent`: that comes from
-  `@testing-library/user-event`, as every interaction test here imports it.
+- Import `render`, `screen`, `userEvent` (and the rest of the library) from
+  `@/__tests__/test-utils` — **never** `@testing-library/react` or `@testing-library/user-event`
+  directly. `test-utils` re-exports both, with this project's `customRender` as `render`.
+- The suite runs in `America/Edmonton` wherever it runs (`vitest.config.ts`, D-25), so a calendar
+  date read in the local zone fails on CI too.
 - Import shared mocks and factories from `@/__tests__/mocks/` (`factories.ts`,
   `module-mocks.ts`, both re-exported from the index). Do not duplicate mock setup per file.
 - Prefer a factory over a hand-built object.

@@ -81,8 +81,8 @@ export function FabricFormModal({
     setLocalBrands(fabricBrands);
   }, [fabricBrands]);
 
-  async function handleAddBrand(name: string, website?: string) {
-    const result = await createFabricBrand({ name, website: website ?? null });
+  async function handleAddBrand(name: string, website: string) {
+    const result = await createFabricBrand({ name, website });
     if (result.success && result.brand) {
       const newBrand: FabricBrandWithCounts = {
         ...result.brand,

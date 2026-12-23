@@ -1,6 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import userEvent from "@testing-library/user-event";
-import { render, screen } from "@/__tests__/test-utils";
+import { render, screen, userEvent } from "@/__tests__/test-utils";
 import { CoverOptimizationCard } from "./cover-optimization-card";
 
 const mockRefresh = vi.fn();

@@ -96,6 +96,13 @@ describe("optionalDateString", () => {
   it("rejects an unparseable date", () => {
     expect(() => schema.parse({ startDate: "not-a-date" })).toThrow("Invalid date");
   });
+
+  it.each(["2026-08-19T23:30:00-06:00", "2026-08-19T00:00:00.000Z", "8/19/2026", "2026-02-31"])(
+    "rejects %s, which is not a calendar date",
+    (value) => {
+      expect(() => schema.parse({ startDate: value })).toThrow("Invalid date");
+    },
+  );
 });
 
 describe("wholeNumber", () => {

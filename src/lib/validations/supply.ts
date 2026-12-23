@@ -11,21 +11,7 @@ import { usableInchesPerSkein } from "@/lib/utils/skein-calculator";
 import { SKEIN_LENGTH_UNITS, skeinLengthToMm } from "@/lib/utils/skein-length";
 import { StrandStructure } from "@/generated/prisma/enums";
 import { plannedFabricCount } from "@/lib/validations/fabric";
-
-const SUPPLY_TYPES = ["THREAD", "BEAD", "SPECIALTY"] as const;
-const COLOR_FAMILIES = [
-  "BLACK",
-  "WHITE",
-  "RED",
-  "ORANGE",
-  "YELLOW",
-  "GREEN",
-  "BLUE",
-  "PURPLE",
-  "BROWN",
-  "GRAY",
-  "NEUTRAL",
-] as const;
+import { COLOR_FAMILIES, SUPPLY_TYPES } from "@/types/supply";
 
 /**
  * Required, not defaulted: quick-add asks rather than filing silently under NEUTRAL

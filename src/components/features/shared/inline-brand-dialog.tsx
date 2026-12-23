@@ -16,7 +16,7 @@ interface InlineBrandDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   initialName?: string;
-  onSubmit: (name: string, website?: string) => Promise<void>;
+  onSubmit: (name: string, website: string) => Promise<void>;
 }
 
 export function InlineBrandDialog({
@@ -55,7 +55,7 @@ export function InlineBrandDialog({
     setIsPending(true);
     setError(null);
     try {
-      await onSubmit(trimmedName, website.trim() || undefined);
+      await onSubmit(trimmedName, website);
       reset();
       onOpenChange(false);
     } catch (err) {

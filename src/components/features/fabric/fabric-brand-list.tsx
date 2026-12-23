@@ -31,12 +31,8 @@ import {
 } from "@/lib/actions/fabric-actions";
 import type { FabricBrandWithCounts } from "@/types/fabric";
 
-/* ─── Types ─── */
-
 type SortKey = "name" | "fabricCount";
 type SortDir = "asc" | "desc";
-
-/* ─── Sortable Header ─── */
 
 function SortableHeader({
   label,
@@ -80,8 +76,6 @@ function SortableHeader({
     </th>
   );
 }
-
-/* ─── Brand Form Modal ─── */
 
 function FabricBrandFormModal({
   open,
@@ -204,8 +198,6 @@ function FabricBrandFormModal({
   );
 }
 
-/* ─── Delete Dialog ─── */
-
 function FabricBrandDeleteDialog({
   open,
   onOpenChange,
@@ -257,8 +249,6 @@ function FabricBrandDeleteDialog({
     </Dialog>
   );
 }
-
-/* ─── Main Component ─── */
 
 export function FabricBrandList({
   brands,

@@ -16,7 +16,7 @@ interface InlineDesignerDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   initialName?: string;
-  onSubmit: (name: string, website?: string) => Promise<void>;
+  onSubmit: (name: string, website: string) => Promise<void>;
 }
 
 export function InlineDesignerDialog({
@@ -56,7 +56,7 @@ export function InlineDesignerDialog({
     setIsPending(true);
     setError(null);
     try {
-      await onSubmit(trimmedName, website.trim() || undefined);
+      await onSubmit(trimmedName, website);
       reset();
       onOpenChange(false);
     } catch (err) {

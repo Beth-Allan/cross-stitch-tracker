@@ -33,9 +33,8 @@ project-specific decisions:
   neither (all four existing `<Image>` elements pass `unoptimized`). Images are shrunk at upload,
   not at render. Off repo-wide, so a future _static_ asset in an `<img>` is not flagged either.
 
-`globalIgnores` keeps `.next/`, `out/`, `build/`, `product-plan/`, `scripts/` and the tooling
-directories out of scope — but **not** `src/generated/`, so the Prisma client is linted (clean
-today; maintenance-ledger row). **Warnings fail the gate:** `npm run lint` is
+`globalIgnores` keeps `.next/`, `out/`, `build/`, `product-plan/`, `scripts/`, the generated
+Prisma client (`src/generated/`, D-25) and the tooling directories out of scope. **Warnings fail the gate:** `npm run lint` is
 `eslint --max-warnings 0` since P14 (2026-08-20), so there is no passing tier below "error" — the
 count was burned to zero first, and the flip is what keeps it there. `lint-staged` is the one
 place that still runs a bare `eslint --fix`, so a commit does not block on a warning; pre-push
@@ -180,7 +179,7 @@ Three tiers, no global store:
   it is a preference, not a rule: ~230 relative imports survive across ~94 files, including
   cross-directory ones, and nothing enforces either form. `import type` for type-only imports.
   **There is no enforced import order** — do not invent one in review.
-- Tests import from `@/__tests__/test-utils`, never `@testing-library/react`
+- Tests import from `@/__tests__/test-utils` (`userEvent` included), never `@testing-library/*`
   (`.claude/rules/testing-requirements.md`).
 - **Named exports** for server actions, queries, types, and components. **Default exports only
   where Next.js requires them** — pages, layouts, `loading.tsx`, `error.tsx`. There are no default

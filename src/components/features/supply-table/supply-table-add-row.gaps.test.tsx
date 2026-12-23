@@ -154,8 +154,6 @@ describe("SupplyTableAddRow — keyboard navigation gaps", () => {
   // ArrowUp on the search input moves the highlight to the previous non-disabled item. The main
   // test file covers ArrowDown and ArrowDown+Enter, so the ArrowUp path from handleSearchKeyDown
   // to moveHighlight(-1, ...) is verified only here.
-  // ──────────────────────────────────────────────────────────────────────────────
-
   describe("GAP-1: ArrowUp keyboard navigation", () => {
     it("ArrowUp after ArrowDown returns highlight to first item", async () => {
       // Two addable results; ArrowDown twice reaches index 1, ArrowUp returns to index 0.
@@ -236,17 +234,12 @@ describe("SupplyTableAddRow — keyboard navigation gaps", () => {
     });
   });
 
-  // ──────────────────────────────────────────────────────────────────────────────
-  // GAP-3: aria-activedescendant reflects current highlightIndex
-  //
   // Requirement: search input has aria-activedescendant=
   //   "portal-autocomplete-item-{id}" when a result is highlighted.
   //
   // Existing tests verify aria-controls and aria-autocomplete but NOT that
   // aria-activedescendant actually updates when highlightIndex changes. This is
   // the ARIA attribute that screen readers use to announce the active result.
-  // ──────────────────────────────────────────────────────────────────────────────
-
   describe("GAP-3: aria-activedescendant reflects highlighted item", () => {
     it("aria-activedescendant is absent when no item is highlighted (highlightIndex=-1)", async () => {
       const results = [makeSearchResult({ id: "t1", code: "310", name: "Black" })];

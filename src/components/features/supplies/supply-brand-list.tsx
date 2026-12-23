@@ -20,20 +20,14 @@ import { DeleteConfirmationDialog } from "@/components/features/designers/delete
 import { deleteSupplyBrand } from "@/lib/actions/supply-actions";
 import type { SupplyBrandWithCounts } from "@/types/supply";
 
-/* ─── Types ─────────────────────────────────────────────────────────────────── */
-
 type SortKey = "name" | "supplyType";
 type SortDir = "asc" | "desc";
-
-/* ─── Display Labels ────────────────────────────────────────────────────────── */
 
 const SUPPLY_TYPE_DISPLAY: Record<string, string> = {
   THREAD: "Thread",
   BEAD: "Bead",
   SPECIALTY: "Specialty",
 };
-
-/* ─── Sortable Header ───────────────────────────────────────────────────────── */
 
 function SortableHeader({
   label,
@@ -77,8 +71,6 @@ function SortableHeader({
     </th>
   );
 }
-
-/* ─── Main Component ────────────────────────────────────────────────────────── */
 
 export function SupplyBrandList({ brands }: { brands: SupplyBrandWithCounts[] }) {
   const router = useRouter();
@@ -288,8 +280,6 @@ export function SupplyBrandList({ brands }: { brands: SupplyBrandWithCounts[] })
   );
 }
 
-/* ─── Brand Row ─────────────────────────────────────────────────────────────── */
-
 function BrandRow({
   brand,
   onEdit,
@@ -349,8 +339,6 @@ function BrandRow({
     </tr>
   );
 }
-
-/* ─── Mobile Card ───────────────────────────────────────────────────────────── */
 
 function BrandCard({
   brand,
