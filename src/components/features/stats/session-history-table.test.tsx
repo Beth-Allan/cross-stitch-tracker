@@ -311,7 +311,7 @@ describe("SessionHistoryTable", () => {
       expect(lastUrlUpdate().options.shallow).toBe(false);
     });
 
-    it("leaves the address alone when nothing matches the filter", () => {
+    it("leaves the address alone when nothing matches the filter", async () => {
       renderWithNuqs(
         <SessionHistoryTable
           data={createMockData({ sessions: [], total: 0, page: 1, totalPages: 0 })}
@@ -320,6 +320,8 @@ describe("SessionHistoryTable", () => {
         "?project=p2",
       );
 
+      // nuqs writes the address on a later tick, so checking at once would always pass
+      await new Promise((resolve) => setTimeout(resolve, 50));
       expect(onUrlUpdate).not.toHaveBeenCalled();
     });
 

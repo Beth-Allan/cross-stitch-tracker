@@ -375,4 +375,26 @@ describe("MonthlyStitchChart", () => {
     expect(mockFetchMonthlyTotals).toHaveBeenLastCalledWith(2025);
     expect(screen.getByRole("heading", { name: /2025/ })).toBeInTheDocument();
   });
+
+  it("leaves an open month open when the page is sent again with the same totals", async () => {
+    const totals = () => mockMonthlyData.map((month) => ({ ...month }));
+    mockFetchMonthlyTotals.mockReset();
+    mockFetchMonthlyTotals.mockImplementation(async () => ({ success: true, data: totals() }));
+    mockFetchDailyBreakdown.mockResolvedValue({ success: true, data: [] });
+    const chart = () => (
+      <MonthlyStitchChart data={totals()} initialYear={2026} firstYear={2024} lastYear={2026} />
+    );
+    const { rerender } = render(chart());
+    fireEvent.click(screen.getByLabelText("Previous year"));
+    await screen.findByRole("heading", { name: /2025/ });
+    fireEvent.click(screen.getAllByTestId("bar")[0]);
+    expect(await screen.findByTestId("drill-down")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByLabelText("Previous year")).toBeEnabled());
+
+    rerender(chart());
+    await waitFor(() => expect(mockFetchMonthlyTotals).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(screen.getByLabelText("Previous year")).toBeEnabled());
+
+    expect(screen.getByTestId("drill-down")).toBeInTheDocument();
+  });
 });
