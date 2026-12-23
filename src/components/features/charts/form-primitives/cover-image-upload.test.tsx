@@ -1,5 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent } from "@/__tests__/test-utils";
+import { render, screen, fireEvent, waitFor } from "@/__tests__/test-utils";
+import { getPresignedUploadUrl } from "@/lib/actions/upload-actions";
 import { CoverImageUpload } from "./cover-image-upload";
 
 vi.mock("@/lib/actions/upload-actions", () => ({
@@ -128,5 +129,21 @@ describe("CoverImageUpload - cover image display fixes", () => {
       const container = img.closest("div");
       expect(container!.className).not.toContain("h-48");
     });
+  });
+
+  it("uploads every cover under 'unsaved', which is how the backfill knows it is not optimized yet", async () => {
+    vi.mocked(getPresignedUploadUrl).mockResolvedValueOnce({ success: false, error: "stop here" });
+    const { container } = render(<CoverImageUpload {...defaultProps} />);
+
+    fireEvent.change(container.querySelector('input[type="file"]')!, {
+      target: { files: [new File(["pixels"], "cover.png", { type: "image/png" })] },
+    });
+
+    await waitFor(() =>
+      expect(getPresignedUploadUrl).toHaveBeenCalledWith(
+        expect.objectContaining({ category: "covers", projectId: "unsaved" }),
+      ),
+    );
+    expect(await screen.findByText("stop here")).toBeInTheDocument();
   });
 });

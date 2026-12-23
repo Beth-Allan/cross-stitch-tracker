@@ -17,6 +17,7 @@ import { createSeries } from "@/lib/actions/series-actions";
 import type { StorageLocationWithStats, StitchingAppWithStats } from "@/types/storage";
 import type { SeriesWithStats } from "@/types/series";
 import { z } from "zod";
+import { isInCalendarDateRange, toCalendarDate } from "@/lib/utils/calendar-date";
 import { brandWithLine } from "@/lib/utils/supply-label";
 
 export interface ChartFormValues {
@@ -90,6 +91,16 @@ function formatErrors(zodError: z.ZodError): Record<string, string> {
   return errors;
 }
 
+/**
+ * A stored date as its box shows it. A date box shows a year past 9999 as blank, so the form holds
+ * blank too: keeping the unreadable date would refuse every save over a box that looks empty.
+ */
+function dateBoxValue(stored: Date | null | undefined): string {
+  if (!stored) return "";
+  const date = new Date(stored);
+  return isInCalendarDateRange(date) ? toCalendarDate(date) : "";
+}
+
 function buildInitialValues(data?: ChartWithProject): ChartFormValues {
   if (!data) {
     return {
@@ -148,9 +159,9 @@ function buildInitialValues(data?: ChartWithProject): ChartFormValues {
     fabricId: project?.fabric?.id ?? null,
     plannedFabricCount: project?.plannedFabricCount ?? null,
     needsOnionSkinning: project?.needsOnionSkinning ?? false,
-    startDate: project?.startDate ? new Date(project.startDate).toISOString().split("T")[0] : "",
-    finishDate: project?.finishDate ? new Date(project.finishDate).toISOString().split("T")[0] : "",
-    ffoDate: project?.ffoDate ? new Date(project.ffoDate).toISOString().split("T")[0] : "",
+    startDate: dateBoxValue(project?.startDate),
+    finishDate: dateBoxValue(project?.finishDate),
+    ffoDate: dateBoxValue(project?.ffoDate),
     wantToStartNext: project?.wantToStartNext ?? false,
     preferredStartSeason: project?.preferredStartSeason ?? null,
     startingStitches: project?.startingStitches ?? 0,

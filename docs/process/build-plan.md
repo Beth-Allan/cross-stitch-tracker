@@ -1039,12 +1039,13 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   `validations/fields.ts`) · 2026-12-06 (`validations/chart.ts:52-55,60,81`, `session.ts:17-21`,
   `supply.ts:104-106,135-137`, `fabric.ts:15`): whole-number fields have a floor and no ceiling, so a
   number above 2,147,483,647 passes validation, fails in the database, and comes back as "Failed to
-  create chart" with no field named.
+  create chart" with no field named. · 2026-12-23 (`chart-merged-form.tsx`, the three project date
+  boxes): a mistyped year is refused without saying which date is wrong (from F-8's review).
 - **Opens with two questions for Beth:** the words for each message a screen can now show (offered as
   drafts, hers to change), and whether any field should stop lower than the database's own limit. A
   largest stitch count, quantity or fabric count is a fact about her charts, never a guess; with no
   answer, the ceiling is the column's limit and nothing lower.
-- **Cited specs:** the two rows · `.claude/rules/form-patterns.md` (builders in `fields.ts`;
+- **Cited specs:** the three rows · `.claude/rules/form-patterns.md` (builders in `fields.ts`;
   hand-written messages on any check a screen can show) · `prisma/schema.prisma` (each field's column
   type).
 - **Traps:** ① **Fix at the input first** (a whole-number step, a `maxLength` read from the schema, a
@@ -1056,7 +1057,7 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
 - **Gate changes:** none. Review-gated paths touched: none.
 - **Done-when:** Beth's words and her answer on caps recorded · test-first: a fraction, an over-long
   text, a 0-byte file and a number past the ceiling are each stopped at the input or answered in her
-  words with the field named · the two rows Resolved · gate green; Beth has seen the preview; merges
+  words with the field named · the three rows Resolved · gate green; Beth has seen the preview; merges
   on her word.
 
 ### F-28 The lint hold-back — **created by Beth's ruling D-89 (2026-12-06 `/cleanup`); ungated (two screens, `package.json`, the lockfile, `.github/dependabot.yml`); no visible change; merges on green after the layer-1 review**

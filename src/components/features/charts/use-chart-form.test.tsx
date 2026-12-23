@@ -595,6 +595,36 @@ describe("useChartForm calculator settings", () => {
   });
 });
 
+describe("useChartForm project dates when editing", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("saves a chart whose stored finish date is past year 9999, which its date box shows as blank", async () => {
+    (updateChart as Mock).mockResolvedValueOnce({ success: true });
+    const initialData = createMockChartWithRelations({
+      stitchCount: 5000,
+      project: {
+        startDate: new Date("2026-01-15T00:00:00.000Z"),
+        finishDate: new Date(Date.UTC(15400, 4, 7)),
+      },
+    });
+    const { result } = renderHook(() =>
+      useChartForm({ ...defaultProps, mode: "edit", initialData }),
+    );
+
+    expect(result.current.values.finishDate).toBe("");
+    await act(async () => {
+      await result.current.submitForm();
+    });
+
+    expect((updateChart as Mock).mock.calls[0]?.[1].project).toMatchObject({
+      startDate: "2026-01-15",
+      finishDate: null,
+    });
+  });
+});
+
 describe("useChartForm stitch count when editing (D-82)", () => {
   beforeEach(() => {
     vi.clearAllMocks();

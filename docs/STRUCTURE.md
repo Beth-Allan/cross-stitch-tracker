@@ -107,6 +107,7 @@ src/
 │   │   └── dmc-threads.test.ts
 │   ├── setup.ts               # jsdom polyfills (ResizeObserver, scrollIntoView)
 │   ├── test-utils.tsx         # Custom render with AllProviders wrapper; userEvent
+│   ├── timezone.test.ts        # Holds the suite to America/Edmonton
 │   └── proxy-location.test.ts # Fails if proxy.ts leaves src/, where Next reads it (D-109)
 ├── proxy.ts                   # Auth.js session gate (Next.js 16's middleware rename); beside app/ or Next skips it
 │
