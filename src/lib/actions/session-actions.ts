@@ -12,7 +12,11 @@ import { detectBrokenRecords } from "@/lib/queries/stats/record-detection";
 import { latestCalendarDateAnywhere, parseCalendarDate } from "@/lib/utils/calendar-date";
 import { chartTotalStitches, type ChartSize } from "@/lib/utils/size-category";
 import { sessionFormSchema, sessionListSchema } from "@/lib/validations/session";
-import type { SessionFormInput, SessionListParams } from "@/lib/validations/session";
+import type {
+  SessionFormInput,
+  SessionListInput,
+  SessionListParams,
+} from "@/lib/validations/session";
 import type {
   StitchSessionRow,
   ActiveProjectForPicker,
@@ -359,7 +363,7 @@ function sessionOrderBy({
 }
 
 /** The session log across all of the user's projects, one page at a time. */
-export async function getAllSessions(params: SessionListParams) {
+export async function getAllSessions(params: SessionListInput) {
   const user = await requireAuth();
 
   try {

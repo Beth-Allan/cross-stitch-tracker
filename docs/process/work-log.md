@@ -91,7 +91,7 @@ Briefs live in `docs/process/build-plan.md`. Finished lines leave after 30 days 
 - **Stage O — the workflow overhaul** · sealed 2026-08-16 · PR #72.
 - **Stage A — the audit** · A-1 built 2026-08-17 (PR #75); its line has left. A-2 (split into A-2a and A-2b, D-77) is under Stage W.
 - **Stage P — the A-1 burn-down** · 19 items finished 2026-08-17 to 2026-08-20; their lines have left. Live:
-  - **P9b** the paginated Sessions list (P9e split off) · built · 2026-12-23 · Opus 5.6 · PR #PRNUM
+  - **P9b** the paginated Sessions list (P9e split off) · built · 2026-12-23 · Opus 5.6 · PR #261
   - **P9e** the paginated Supplies list (split from P9b) · queued
   - **P9c** the stats scans (P9d split off; D-118) · reviewed · 2026-12-23 · Fable 5.2 · PR #259
   - **P9d** the indexes, unique names and value checks (split from P9c; D-119) · reviewed · 2026-12-23 · Fable 5.2 · PR #260

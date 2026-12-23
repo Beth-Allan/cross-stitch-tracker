@@ -34,4 +34,5 @@ export const sessionListSchema = z.object({
   dir: z.enum(SESSION_SORT_DIRS).catch("desc"),
 });
 
+export type SessionListInput = z.input<typeof sessionListSchema>;
 export type SessionListParams = z.output<typeof sessionListSchema>;

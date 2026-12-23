@@ -1292,10 +1292,10 @@ about 3 lost from each (THR-016) — which contradicts the 255, so F-19 follows 
 
 **Order (D-42 ②, D-43, D-44, D-51, D-104):** `/stitch-fact` → F-16a → `/review F-16a` → F-19 → `/review F-19`
 → R-3 → `/plan-feature discontinued colours` → **C-1** → `/review C-1` → **C-1a** (D-53) → **C-1e** → **C-1m** → **C-1n** → **C-1b** →
-**C-1d** → **C-1g** → `/plan-feature DMC's other threads` (ran 2026-12-13, D-104) → **C-1h** → **C-1i** → `/review C-1i` → **C-1j** → **C-2** → **C-2b** (D-107) → `/review C-2b` → **C-2c** → **C-2d** → F-16b; **C-3** moved to the bottom of the queue by Beth, 2026-12-15. Kreinik colours are usable after C-1b merges. **P9b**
+**C-1d** → **C-1g** → `/plan-feature DMC's other threads` (ran 2026-12-13, D-104) → **C-1h** → **C-1i** → `/review C-1i` → **C-1j** → **C-2** → **C-2b** (D-107) → `/review C-2b` → **C-2c** → **C-2d** → F-16b; **C-3** moved to the bottom of the queue by Beth, 2026-12-15. Kreinik colours are usable after C-1b merges. **P9e** (P9b until its 2026-12-23 split)
 (`/supplies` and the pickers load the whole catalogue — `getThreads()` unbounded, sorted and
 filtered in the browser) is not moved by this plan; each catalogue item checks the preview's load
-and says so, and Beth can move P9b up (the session recommended it be before C-2, when the catalogue
+and says so, and Beth can move P9e up (the session recommended it be before C-2, when the catalogue
 passes ~2,000 rows).
 
 ### C-1 The catalogue loader — **gated (schema + migration, the deploy step); UI-touching; preview, then `/review`**
@@ -2332,7 +2332,7 @@ present`; **Beth searched three on the preview (an E-number such as E3821, an ol
   stranded cotton; load what its header calls the stranded-cotton catalogue and note any range
   left out. ② Anchor codes are numeric strings ("1", "9576") and sort like DMC's. ③ The brand and
   its line are F-16a's rows, matched by name and type — never created here; a mismatch is a logged
-  skip on the preview, and a stop before merge. ④ P9b, as in C-2.
+  skip on the preview, and a stop before merge. ④ P9e (P9b in C-2's brief), as in C-2.
 - **Done-when:** Beth's licence answer recorded; then test-first: the fixture passes its tests; the
   loader adds every colour in the fixture (its count, pinned by the test's floor) under Anchor on
   the throwaway Postgres and a second run adds none; the preview build loaded them; **Beth named
