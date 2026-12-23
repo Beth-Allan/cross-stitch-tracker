@@ -38,6 +38,18 @@ describe("calculateKittingPercent", () => {
     expect(calculateKittingPercent(createSupplyRollup([]), false)).toBe(0);
   });
 
+  it("never rounds a started kit down to 0%", () => {
+    const untouched = Array.from({ length: 6 }, () => ({
+      quantityRequired: 1,
+      quantityAcquired: 0,
+    }));
+    const oneSkeinOfThirty = [{ quantityRequired: 30, quantityAcquired: 1 }, ...untouched];
+
+    // A thirtieth of one item out of eight is 0.4%.
+    expect(calculateKittingPercent(createSupplyRollup(oneSkeinOfThirty), false)).toBe(1);
+    expect(calculateKittingPercent(createSupplyRollup(untouched), false)).toBe(0);
+  });
+
   it("reads 100% only when every line and the fabric are in hand", () => {
     const full = Array.from({ length: 199 }, () => ({ quantityRequired: 3, quantityAcquired: 3 }));
     const oneSkeinShort = [...full.slice(1), { quantityRequired: 3, quantityAcquired: 2 }];

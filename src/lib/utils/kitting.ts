@@ -25,11 +25,14 @@ export function isStillToBuy(line: SupplyLine): boolean {
  *
  * With no supplies recorded it is 0%, fabric or not (KIT-004). A line whose need is unknown is one
  * of the items and adds nothing until its need is known (KIT-007). It reads 100% only when nothing
- * is missing, which `calculateProgressPercent` guarantees.
+ * is missing, which `calculateProgressPercent` guarantees, and 0% only when nothing counts as in
+ * hand: a kit that has been started never rounds down to "Not kitted".
  *
  * It informs the Kitted status and never sets it (KIT-006).
  */
 export function calculateKittingPercent(supplies: SupplyRollup, hasFabric: boolean): number {
   if (supplies.count === 0) return 0;
-  return calculateProgressPercent(supplies.inHand + (hasFabric ? 1 : 0), supplies.count + 1);
+  const itemsInHand = supplies.inHand + (hasFabric ? 1 : 0);
+  if (itemsInHand === 0) return 0;
+  return Math.max(1, calculateProgressPercent(itemsInHand, supplies.count + 1));
 }

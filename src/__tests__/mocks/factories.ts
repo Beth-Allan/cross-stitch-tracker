@@ -624,7 +624,7 @@ type SupplyGroupRow =
  *
  * A null need is answered the way Postgres answers it: no comparison with it is true, so it is
  * never in a shortfall group; and `COUNT(quantityRequired)` skips it, which is how the totals read
- * finds the unknown lines.
+ * finds the unknown lines. The mock does not read `by`: a test asserts that on the call itself.
  */
 export function mockProjectSupplyGroups(
   mockPrisma: MockPrisma,
