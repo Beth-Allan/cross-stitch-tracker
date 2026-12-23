@@ -10,13 +10,10 @@ import type { Prisma } from "@/generated/prisma/client";
 import { processAndStoreImage, deleteFile } from "@/lib/actions/upload-actions";
 import { detectBrokenRecords } from "@/lib/queries/stats/record-detection";
 import { latestCalendarDateAnywhere, parseCalendarDate } from "@/lib/utils/calendar-date";
+import { sessionOrderBy } from "@/lib/utils/session-order";
 import { chartTotalStitches, type ChartSize } from "@/lib/utils/size-category";
 import { sessionFormSchema, sessionListSchema } from "@/lib/validations/session";
-import type {
-  SessionFormInput,
-  SessionListInput,
-  SessionListParams,
-} from "@/lib/validations/session";
+import type { SessionFormInput, SessionListInput } from "@/lib/validations/session";
 import type {
   StitchSessionRow,
   ActiveProjectForPicker,
@@ -346,20 +343,6 @@ export async function getSessionsForProject(projectId: string) {
     console.error("getSessionsForProject error:", error);
     return { success: false as const, error: "Failed to load sessions" };
   }
-}
-
-/** Ties are settled down to the id: without that, a tied session can repeat or vanish between pages. */
-function sessionOrderBy({
-  sort,
-  dir,
-}: SessionListParams): Prisma.StitchSessionOrderByWithRelationInput[] {
-  const primary: Record<SessionListParams["sort"], Prisma.StitchSessionOrderByWithRelationInput> = {
-    date: { date: dir },
-    stitches: { stitchCount: dir },
-    // A session with no time sorts as the shortest; Postgres on its own would put it above the longest
-    time: { timeSpentMinutes: { sort: dir, nulls: dir === "asc" ? "first" : "last" } },
-  };
-  return [primary[sort], { date: "desc" }, { createdAt: "desc" }, { id: "desc" }];
 }
 
 /** The session log across all of the user's projects, one page at a time. */

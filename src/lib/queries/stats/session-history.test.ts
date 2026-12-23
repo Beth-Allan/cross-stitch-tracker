@@ -26,7 +26,7 @@ describe("getSessionHistory", () => {
 
   it("returns paginated results with correct skip/take based on page and pageSize", async () => {
     mockPrisma.stitchSession.findMany.mockResolvedValue([]);
-    mockPrisma.stitchSession.count.mockResolvedValue(0);
+    mockPrisma.stitchSession.count.mockResolvedValue(60);
 
     const { getSessionHistory } = await import("./session-history");
     await getSessionHistory("user-1", 3, "date", "desc", null);
@@ -46,11 +46,66 @@ describe("getSessionHistory", () => {
     const { getSessionHistory } = await import("./session-history");
     await getSessionHistory("user-1", 1, "date", "desc", null);
 
-    expect(mockPrisma.stitchSession.findMany).toHaveBeenCalledWith(
-      expect.objectContaining({
-        orderBy: { date: "desc" },
-      }),
-    );
+    const query = mockPrisma.stitchSession.findMany.mock.calls[0][0];
+    expect(query.orderBy[0]).toEqual({ date: "desc" });
+  });
+
+  it.each(["date", "stitches", "time"] as const)(
+    "ends the %s order on the id, so tied sessions never repeat or vanish between pages",
+    async (sort) => {
+      mockPrisma.stitchSession.findMany.mockResolvedValue([]);
+      mockPrisma.stitchSession.count.mockResolvedValue(60);
+
+      const { getSessionHistory } = await import("./session-history");
+      await getSessionHistory("user-1", 1, sort, "desc", null);
+
+      const query = mockPrisma.stitchSession.findMany.mock.calls[0][0];
+      expect(query.orderBy.at(-1)).toEqual({ id: "desc" });
+    },
+  );
+
+  it.each([
+    { dir: "desc", nulls: "last" },
+    { dir: "asc", nulls: "first" },
+  ] as const)(
+    "treats a session with no time as the shortest when sorting $dir",
+    async ({ dir, nulls }) => {
+      mockPrisma.stitchSession.findMany.mockResolvedValue([]);
+      mockPrisma.stitchSession.count.mockResolvedValue(60);
+
+      const { getSessionHistory } = await import("./session-history");
+      await getSessionHistory("user-1", 1, "time", dir, null);
+
+      const query = mockPrisma.stitchSession.findMany.mock.calls[0][0];
+      expect(query.orderBy[0]).toEqual({ timeSpentMinutes: { sort: dir, nulls } });
+    },
+  );
+
+  it("says how many pages there are when asked for one past the end, and caches nothing", async () => {
+    mockPrisma.stitchSession.count.mockResolvedValue(51);
+
+    const { getSessionHistory } = await import("./session-history");
+    const result = await getSessionHistory("user-1", 4, "date", "desc", null);
+
+    expect(result).toEqual({ sessions: [], total: 51, page: 4, pageSize: 25, totalPages: 3 });
+    expect(cacheKeys).toEqual([]);
+    expect(mockPrisma.stitchSession.findMany).not.toHaveBeenCalled();
+  });
+
+  it("reads the last page, and keeps one cache entry for every number below 1", async () => {
+    mockPrisma.stitchSession.findMany.mockResolvedValue([]);
+    mockPrisma.stitchSession.count.mockResolvedValue(51);
+
+    const { getSessionHistory } = await import("./session-history");
+    await getSessionHistory("user-1", 3, "date", "desc", null);
+    await getSessionHistory("user-1", 0, "date", "desc", null);
+    await getSessionHistory("user-1", -7, "date", "desc", null);
+
+    expect(cacheKeys).toEqual([
+      ["stats-sessions-user-1-3-date-desc-all"],
+      ["stats-sessions-user-1-1-date-desc-all"],
+      ["stats-sessions-user-1-1-date-desc-all"],
+    ]);
   });
 
   it("filters by projectId when provided (and not 'all')", async () => {
@@ -130,7 +185,7 @@ describe("getSessionHistory", () => {
 
   it("cache key includes userId, page, sort, dir, and projectId", async () => {
     mockPrisma.stitchSession.findMany.mockResolvedValue([]);
-    mockPrisma.stitchSession.count.mockResolvedValue(0);
+    mockPrisma.stitchSession.count.mockResolvedValue(60);
 
     const { getSessionHistory } = await import("./session-history");
 
