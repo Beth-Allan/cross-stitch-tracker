@@ -730,5 +730,90 @@ describe("use-draft-persistence", () => {
 
       expect(result.supplies[0].need).toBe(4);
     });
+
+    describe("with calculator settings Create would refuse", () => {
+      const DEFAULTS = { fabricCount: 14, strandCount: 2, overCount: 1, wastePercent: 20 };
+
+      async function restoreParams(
+        calcParams: unknown,
+        form: Partial<ChartFormValues> = {},
+        validFabricIds: string[] = [],
+      ) {
+        localStorage.setItem(
+          DRAFT_KEY,
+          JSON.stringify({
+            version: 2,
+            form: { ...createDefaultValues(), ...form },
+            supplies: [thread(99)],
+            calcParams,
+          }),
+        );
+        const { loadDraftV2 } = await import("./use-draft-persistence");
+        return loadDraftV2(createDefaultValues(), [], [], [], validFabricIds)!;
+      }
+
+      it.each([
+        ["a waste past 50", { ...DEFAULTS, wastePercent: 80 }],
+        ["seven strands", { ...DEFAULTS, strandCount: 7 }],
+        ["over 3", { ...DEFAULTS, overCount: 3 }],
+        ["a setting that is not a number", { ...DEFAULTS, wastePercent: "20" }],
+        ["a setting missing", { fabricCount: 14, strandCount: 2, overCount: 1 }],
+        ["no settings at all", null],
+      ])(
+        "goes back to the defaults for %s, and works the lines out at them",
+        async (_what, bad) => {
+          const result = await restoreParams(bad);
+
+          expect(result.calcParams).toEqual(DEFAULTS);
+          expect(result.supplies[0].need).toBe(13);
+        },
+      );
+
+      it("never clamps: a waste of 80 becomes the default 20, not 50", async () => {
+        const result = await restoreParams({ ...DEFAULTS, wastePercent: 80 });
+
+        expect(result.calcParams.wastePercent).toBe(20);
+      });
+
+      it("keeps a good fabric count when another setting is refused", async () => {
+        const result = await restoreParams(
+          { ...DEFAULTS, fabricCount: 18, strandCount: 7 },
+          { plannedFabricCount: 18 },
+        );
+
+        expect(result.calcParams).toEqual({ ...DEFAULTS, fabricCount: 18 });
+        expect(result.supplies[0].need).toBe(10);
+      });
+
+      it("works a linked fabric's lines out again when a setting is refused", async () => {
+        const result = await restoreParams(
+          { ...DEFAULTS, fabricCount: 30, overCount: 3 },
+          { fabricId: "fab-30" },
+          ["fab-30"],
+        );
+
+        expect(result.form.fabricId).toBe("fab-30");
+        expect(result.calcParams).toEqual({ ...DEFAULTS, fabricCount: 30 });
+        expect(result.supplies[0].need).toBe(6);
+      });
+
+      it("lets go of a fabric whose saved count cannot be read, rather than guess it", async () => {
+        const result = await restoreParams(
+          { ...DEFAULTS, fabricCount: "thirty" },
+          { fabricId: "fab-30" },
+          ["fab-30"],
+        );
+
+        expect(result.form.fabricId).toBeNull();
+        expect(result.calcParams).toEqual(DEFAULTS);
+      });
+
+      it("drops a project count the box does not offer, which Create would refuse", async () => {
+        const result = await restoreParams(DEFAULTS, { plannedFabricCount: 15 });
+
+        expect(result.form.plannedFabricCount).toBeNull();
+        expect(result.calcParams.fabricCount).toBe(14);
+      });
+    });
   });
 });

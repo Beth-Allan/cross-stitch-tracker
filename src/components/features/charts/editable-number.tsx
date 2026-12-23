@@ -72,6 +72,8 @@ export function EditableNumber({
     );
   }
 
+  const shown = formatDisplay ? formatDisplay(value) : String(value);
+
   return (
     <>
       <button
@@ -85,8 +87,9 @@ export function EditableNumber({
           className,
         )}
         title="Click to edit"
+        aria-label={ariaLabel && `${ariaLabel}: ${shown}`}
       >
-        {formatDisplay ? formatDisplay(value) : value}
+        {shown}
       </button>
       <span role="status" aria-live="polite" className="sr-only">
         {showRejection ? "Value not saved" : ""}

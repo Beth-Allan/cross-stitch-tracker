@@ -1830,7 +1830,10 @@ describe("supply-actions", () => {
 
   describe("getProjectSupplies", () => {
     it("returns threads, beads, specialty grouped with brand details", async () => {
-      mockPrisma.project.findUnique.mockResolvedValueOnce({ userId: "user-1" });
+      mockPrisma.project.findUnique.mockResolvedValueOnce({
+        userId: "user-1",
+        chart: { name: "My Pattern" },
+      });
       const brand = createMockSupplyBrand();
       mockPrisma.projectThread.findMany.mockResolvedValueOnce([
         {
@@ -1861,7 +1864,10 @@ describe("supply-actions", () => {
     });
 
     it("returns threads ordered by createdAt ascending (insertion order)", async () => {
-      mockPrisma.project.findUnique.mockResolvedValueOnce({ userId: "user-1" });
+      mockPrisma.project.findUnique.mockResolvedValueOnce({
+        userId: "user-1",
+        chart: { name: "My Pattern" },
+      });
       const brand = createMockSupplyBrand();
       // Threads returned in insertion order (createdAt ascending) from DB
       const thread1 = {

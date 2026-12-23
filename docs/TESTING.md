@@ -138,17 +138,17 @@ object; every one takes `Partial<T>` overrides and returns a fully typed `T`.
 - **Entities** — `createMockDesigner`, `createMockSeries`, `createMockGenre`, `createMockChart`,
   `createMockProject`, `createMockStitchSession`
 - **With-stats and chart-list views** — `createMockDesignerWithStats`, `createMockSeriesWithStats`,
-  `createMockGenreWithStats`, `createMockStorageLocationWithStats`,
-  `createMockStitchingAppWithStats`, `createMockDesignerChart`, `createMockSeriesChart`,
+  `createMockGenreWithStats`, `createMockDesignerChart`, `createMockSeriesChart`,
   `createMockGenreChart`, `createMockGalleryCard`
 - **Relation-loaded** — `createMockProjectWithRelations`, `createMockChartWithRelations`
 - **Supplies and fabric** — `createMockSupplyBrand`, `createMockThreadLine`, `createMockThread`,
   `createMockBead`, `createMockSpecialtyItem`, `createMockProjectThread`, `createMockProjectBead`,
-  `createMockProjectSpecialty`, `createMockFabricBrand`, `createMockFabric`
+  `createMockProjectSpecialty`, `createMockFabricBrand`, `createMockFabric`; and the lines as the
+  skein calculator reads them, `DMC_LINE`, `UNKNOWN_LINE` and `USED_WHOLE_10M_LINE`
 - **Storage and apps** — `createMockStorageLocation`, `createMockStitchingApp`
 - **Harness** — `createMockPrisma()` (every method a `vi.fn()`, with a `$transaction` default
   handling both callback and array forms) and its `MockPrisma` type; `mockTransaction()` for a
-  one-shot `$transaction` override; `createMockRouter()`
+  one-shot `$transaction` override
 - **Assertions** — `assertSuccess(result)` / `assertFailure(result)` narrow the action return
   union and **throw on the wrong branch**, which is what stops a test from asserting nothing at
   all. Use them instead of `if (result.success)`.
@@ -191,7 +191,7 @@ only thing that catches it.
 ```ts
 vi.mock("@/lib/actions/designer-actions", () => ({ createDesigner: vi.fn() }));
 
-const mockRouter = createMockRouter();
+const mockRouter = { push: vi.fn(), refresh: vi.fn() };
 vi.mock("next/navigation", () => ({ useRouter: () => mockRouter }));
 
 vi.mock("next/link", () => ({

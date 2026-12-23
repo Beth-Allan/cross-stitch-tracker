@@ -8,9 +8,9 @@
  * Usage in test files:
  *
  * ```ts
- * import { createMockPrisma, createMockRouter } from "@/__tests__/mocks";
+ * import { createMockPrisma } from "@/__tests__/mocks";
  *
- * const mockRouter = createMockRouter();
+ * const mockRouter = { push: vi.fn(), refresh: vi.fn() };
  * vi.mock("next/navigation", () => ({
  *   useRouter: () => mockRouter,
  * }));

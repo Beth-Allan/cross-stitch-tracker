@@ -394,6 +394,8 @@ export async function updateChart(chartId: string, formData: ChartFormInput) {
           isSAL: chart.isSAL,
           kitColorCount: chart.kitColorCount,
           notes: chart.notes,
+          // `startingStitches` is not written: `stitchesCompleted` is worked out from it, and only a
+          // session's save does that, so a new value here would leave the total wrong until then.
           project: {
             update: {
               status: project.status,
@@ -405,7 +407,6 @@ export async function updateChart(chartId: string, formData: ChartFormInput) {
               ffoDate: project.ffoDate ? parseCalendarDate(project.ffoDate) : null,
               wantToStartNext: project.wantToStartNext,
               preferredStartSeason: project.preferredStartSeason,
-              startingStitches: project.startingStitches,
               strandCount: project.strandCount,
               overCount: project.overCount,
               wastePercent: project.wastePercent,
@@ -413,7 +414,7 @@ export async function updateChart(chartId: string, formData: ChartFormInput) {
             },
           },
         },
-        include: { project: true, designer: true, genres: true },
+        select: { id: true },
       });
 
       // Left out (the edit screen has no fabric picker), the project keeps its fabric.

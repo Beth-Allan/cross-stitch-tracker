@@ -2,7 +2,7 @@
  * Type contracts for the Unified Supply Table component system.
  *
  * This file defines the adapter interface, data types, and component props
- * used across all supply table implementations (local-state, server-action,
+ * used across both supply table implementations (the server-action and
  * creation-flow adapters).
  */
 
@@ -125,7 +125,6 @@ export type Result = { success: true; id?: string } | { success: false; error: s
 /**
  * Adapter interface abstracting data operations for the supply table.
  *
- * LocalStateAdapter (in-memory, for tests/isolation)
  * ServerActionAdapter (wired to supply-actions.ts)
  * CreationFlowAdapter (buffers until two-phase save)
  */

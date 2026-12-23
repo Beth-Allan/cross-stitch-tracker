@@ -22,7 +22,7 @@ The shared field builders live in `src/lib/validations/fields.ts` and are the co
 | helper                              | for                                    | rule                                             |
 | ----------------------------------- | -------------------------------------- | ------------------------------------------------ |
 | `optionalText(max, tooLongMessage)` | nullable free text (notes, description)| trim; blank → `null`; limit measured after trim  |
-| `optionalUrl(message?)`             | nullable links (website)               | trim; blank → `null`; **then** the URL check     |
+| `optionalUrl(message?)`             | nullable links (website)               | trim; blank → `null`; **then** http(s) only      |
 | `optionalChoice()`                  | nullable picker values (ids, seasons)  | trim; blank → `null` — `""` is not a choice      |
 | `optionalChoiceKeptWhenLeftOut()`   | a picker one form shows and another omits (the chart's `fabricId`) | as above, but left out stays `undefined`: the action keeps what is saved |
 | `optionalTextKeptWhenLeftOut(max, tooLongMessage)` | free text one caller sends and another omits (a thread's `substituteNote`) | `optionalText`'s rule, but left out stays `undefined`: the action keeps what is saved |

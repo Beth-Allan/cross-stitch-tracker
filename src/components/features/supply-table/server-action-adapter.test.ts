@@ -5,6 +5,9 @@ import { threadNeed } from "./thread-need";
 import type { SupplySearchResult } from "./types";
 import type { SkeinLine } from "@/types/supply";
 import {
+  DMC_LINE,
+  UNKNOWN_LINE,
+  USED_WHOLE_10M_LINE,
   createMockBead,
   createMockSupplyBrandWithLines,
   createMockThreadLine,
@@ -64,22 +67,6 @@ const mockCreateAndAddThread = vi.mocked(createAndAddThread);
 const mockCreateAndAddBead = vi.mocked(createAndAddBead);
 const mockCreateAndAddSpecialty = vi.mocked(createAndAddSpecialty);
 const mockGetSupplyBrands = vi.mocked(getSupplyBrands);
-
-const DMC_LINE: SkeinLine = {
-  skeinLengthMm: 8000,
-  strandStructure: "SIX_STRAND",
-  cutLengthInches: 24,
-};
-const UNKNOWN_LINE: SkeinLine = {
-  skeinLengthMm: null,
-  strandStructure: null,
-  cutLengthInches: null,
-};
-const USED_WHOLE_10M_LINE: SkeinLine = {
-  skeinLengthMm: 10000,
-  strandStructure: "USED_WHOLE",
-  cutLengthInches: 15,
-};
 
 describe("ServerActionAdapter", () => {
   const projectId = "proj-1";

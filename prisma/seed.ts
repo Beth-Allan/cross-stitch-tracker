@@ -13,7 +13,10 @@ import { neonClient } from "./catalogues/neon";
 import { seedBrands } from "./catalogues/seed-brands";
 
 async function main() {
-  const prisma = neonClient(process.env.DATABASE_URL!);
+  // The variable `prisma.config.ts` names, so the seed fills the database the migrations ran on
+  const directUrl = process.env.DIRECT_URL;
+  if (!directUrl) throw new Error("DIRECT_URL is not set. Check your .env.local file.");
+  const prisma = neonClient(directUrl);
   try {
     await seedBrands(prisma);
     await applyCatalogues(prisma, join(process.cwd(), "prisma/fixtures"), console.log);

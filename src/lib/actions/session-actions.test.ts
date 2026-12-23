@@ -382,6 +382,7 @@ describe("session-actions", () => {
     });
 
     it("returns success even when photo optimization fails on create", async () => {
+      const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
       mockProcessAndStoreImage.mockResolvedValueOnce({
         success: false,
         error: "Sharp failed",
@@ -424,6 +425,11 @@ describe("session-actions", () => {
       expect(result.success).toBe(true);
       // photoKey update should NOT have been called since optimization failed
       expect(mockPrisma.stitchSession.update).not.toHaveBeenCalled();
+      expect(warnSpy).toHaveBeenCalledWith(
+        "Image optimization skipped for session photo — using raw image:",
+        "Sharp failed",
+      );
+      warnSpy.mockRestore();
     });
 
     it("does not optimize when photoKey is null on create", async () => {
@@ -1024,6 +1030,7 @@ describe("session-actions", () => {
     });
 
     it("returns success even when photo optimization fails on update", async () => {
+      const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
       mockProcessAndStoreImage.mockResolvedValueOnce({
         success: false,
         error: "Sharp failed",
@@ -1069,6 +1076,11 @@ describe("session-actions", () => {
       expect(result.success).toBe(true);
       // photoKey update should NOT have been called since optimization failed
       expect(mockPrisma.stitchSession.update).not.toHaveBeenCalled();
+      expect(warnSpy).toHaveBeenCalledWith(
+        "Image optimization skipped for session photo — using raw image:",
+        "Sharp failed",
+      );
+      warnSpy.mockRestore();
     });
 
     it("does not optimize when photoKey is unchanged on update", async () => {
@@ -1413,19 +1425,13 @@ describe("session-actions", () => {
   describe("getSessionsForProject", () => {
     it("returns sessions for owned project ordered by date desc", async () => {
       mockPrisma.project.findUnique.mockResolvedValueOnce({
-        id: "proj-1",
         userId: "user-1",
+        chart: { name: "My Pattern" },
       });
 
       const sessions = [
-        {
-          ...createMockStitchSession({ id: "s1", date: new Date("2026-04-12") }),
-          project: { chart: { name: "My Pattern" } },
-        },
-        {
-          ...createMockStitchSession({ id: "s2", date: new Date("2026-04-10") }),
-          project: { chart: { name: "My Pattern" } },
-        },
+        createMockStitchSession({ id: "s1", date: new Date("2026-04-12") }),
+        createMockStitchSession({ id: "s2", date: new Date("2026-04-10") }),
       ];
       mockPrisma.stitchSession.findMany.mockResolvedValueOnce(sessions);
 
@@ -1435,6 +1441,25 @@ describe("session-actions", () => {
       assertSuccess(result);
       expect(result.sessions).toHaveLength(2);
       expect(result.sessions[0].projectName).toBe("My Pattern");
+    });
+
+    it("reads the chart's name once, with the owner check, and only each session's own columns", async () => {
+      mockPrisma.project.findUnique.mockResolvedValueOnce({
+        userId: "user-1",
+        chart: { name: "My Pattern" },
+      });
+      mockPrisma.stitchSession.findMany.mockResolvedValueOnce([
+        createMockStitchSession({ id: "s1", date: new Date("2026-04-12") }),
+      ]);
+
+      const { getSessionsForProject } = await import("./session-actions");
+      const result = await getSessionsForProject("proj-1");
+
+      assertSuccess(result);
+      expect(result.sessions[0].projectName).toBe("My Pattern");
+      const query = mockPrisma.stitchSession.findMany.mock.calls[0][0];
+      expect(query).not.toHaveProperty("include");
+      expect(query.select).not.toHaveProperty("project");
     });
   });
 
@@ -1637,8 +1662,8 @@ describe("session-actions", () => {
   describe("getProjectSessionStats", () => {
     it("returns computed stats for a project with sessions", async () => {
       mockPrisma.project.findUnique.mockResolvedValueOnce({
-        id: "proj-1",
         userId: "user-1",
+        chart: { name: "My Pattern" },
       });
 
       mockPrisma.stitchSession.aggregate.mockResolvedValueOnce({
@@ -1659,8 +1684,8 @@ describe("session-actions", () => {
 
     it("returns zero stats for a project with no sessions", async () => {
       mockPrisma.project.findUnique.mockResolvedValueOnce({
-        id: "proj-1",
         userId: "user-1",
+        chart: { name: "My Pattern" },
       });
 
       mockPrisma.stitchSession.aggregate.mockResolvedValueOnce({

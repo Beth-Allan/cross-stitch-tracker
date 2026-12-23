@@ -315,7 +315,7 @@ export function InlineCreateDialog({
                 id="inline-create-color-family"
                 value={colorFamily}
                 onChange={(e) => {
-                  setColorFamily(e.target.value as ColorFamily);
+                  setColorFamily(optionFrom(COLOR_FAMILIES, e.target.value) ?? "");
                   if (error?.field === "colorFamily") setError(null);
                 }}
                 aria-invalid={error?.field === "colorFamily"}

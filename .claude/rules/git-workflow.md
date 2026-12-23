@@ -35,10 +35,10 @@ Git push and pull need no prefix — they go through **`origin`**. `github-betha
 
 ## Commits
 
-Message style, as used in this repo: `type(scope): imperative summary` — `feat`, `fix`,
-`docs`, `chore`, `test`, `refactor`. The scope is the build-plan item id when there is one
-(`feat(F-1): …`); omit it otherwise (`docs: …`). What runs on commit and on push is in
-`quality-gates.md`.
+A branch commit's message is `type(scope): imperative summary` — `feat`, `fix`, `docs`, `chore`,
+`test`, `refactor`. The scope is the build-plan item id when there is one (`feat(F-1): …`); omit
+it otherwise (`docs: …`). A PR's title has a shape of its own ("Merging", below). What runs on
+commit and on push is in `quality-gates.md`.
 
 ## Merging
 
@@ -47,8 +47,9 @@ GH_TOKEN=$(gh auth token --user adolwyn) gh pr merge <n> --squash --delete-branc
 ```
 
 A review-gated PR's merge adds `--match-head-commit <the hash its layer-3 record names>` (D-98),
-so GitHub refuses it if the head has moved. The PR title becomes the squash commit — write it as
-the commit you want.
+so GitHub refuses it if the head has moved. The PR title becomes the squash commit on main: the
+item id, a colon and a plain summary (`F-18: kitting counts each supply line once`), or the type
+in the id's place when there is no item (`fix: …`, `docs: …`).
 
 **Before any merge, in order** (protocol §5 — this list is its one always-loaded home):
 

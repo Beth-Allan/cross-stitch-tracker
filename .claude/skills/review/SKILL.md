@@ -7,8 +7,8 @@ description: The review gate for a built item that touched a sensitive core — 
 
 A build door, **Fable lane**. The spec is `docs/process/session-protocol.md` §5 (review policy +
 sensitive cores) — follow its flow and its seven-point checklist verbatim. The cores are the
-paths in **`.claude/hooks/review-gated-paths.txt`, the one list**; changing it is a gate-config
-change — drift, and Beth's ruling on the record.
+paths in **`.claude/hooks/review-gated-paths.txt`, the one list**; what changing it takes is in §5,
+Layer 3.
 
 **The one absolute: this session must be fresh, and the builder never reviews or merges its own
 gated work** (hard rule 3). Since W-3 the review fence holds it mechanically (protocol §5; Beth's

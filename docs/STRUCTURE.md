@@ -163,7 +163,7 @@ src/
 │
 ├── lib/
 │   ├── actions/               # Server actions — 20 files, one per domain (cover-optimization.ts and thread-need-rework.ts are the two without "use server")
-│   ├── queries/
+│   ├── queries/               # Reads shared by several actions: project-owner.ts, project-supplies.ts, supply-catalog.ts
 │   │   └── stats/             # 21 query files + index.ts barrel + utils.ts helpers
 │   ├── utils/                 # Pure utility functions
 │   ├── validations/           # Zod schemas (one file per domain)

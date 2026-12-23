@@ -6,6 +6,7 @@ import { requireAuth } from "@/lib/auth-guard";
 import { prisma } from "@/lib/db";
 import type { Prisma } from "@/generated/prisma/client";
 import { DEFAULT_SUPPLY_HEX } from "@/lib/constants";
+import { findOwnedProject } from "@/lib/queries/project-owner";
 import { naturalSortByCode } from "@/lib/utils/natural-sort";
 import {
   threadSchema,
@@ -1066,12 +1067,7 @@ export async function removeProjectSpecialty(id: string) {
 export async function getProjectSupplies(projectId: string) {
   const user = await requireAuth();
 
-  // Verify project ownership
-  const project = await prisma.project.findUnique({
-    where: { id: projectId },
-    select: { userId: true },
-  });
-  if (!project || project.userId !== user.id) {
+  if (!(await findOwnedProject(projectId, user.id))) {
     return { threads: [], beads: [], specialty: [] };
   }
 

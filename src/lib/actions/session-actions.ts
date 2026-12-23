@@ -8,6 +8,7 @@ import { prisma } from "@/lib/db";
 import { firstValidationMessage } from "@/lib/utils/action-errors";
 import type { Prisma } from "@/generated/prisma/client";
 import { processAndStoreImage, deleteFile } from "@/lib/actions/upload-actions";
+import { findOwnedProject } from "@/lib/queries/project-owner";
 import { detectBrokenRecords } from "@/lib/queries/stats/record-detection";
 import { latestCalendarDateAnywhere, parseCalendarDate } from "@/lib/utils/calendar-date";
 import { sessionOrderBy } from "@/lib/utils/session-order";
@@ -128,7 +129,10 @@ export async function createSession(formData: SessionFormInput) {
           returnSession = { ...session, photoKey: result.optimizedKey };
           await discardSessionPhoto(session.photoKey, "raw file");
         } else {
-          console.warn("Image optimization skipped for session photo — using raw image");
+          console.warn(
+            "Image optimization skipped for session photo — using raw image:",
+            result.error,
+          );
         }
       } catch (err) {
         console.warn("Session photo optimization failed:", err);
@@ -235,7 +239,10 @@ export async function updateSession(sessionId: string, formData: SessionFormInpu
             await discardSessionPhoto(existing.photoKey, "old photo");
           }
         } else {
-          console.warn("Image optimization skipped for session photo — using raw image");
+          console.warn(
+            "Image optimization skipped for session photo — using raw image:",
+            result.error,
+          );
         }
       } catch (err) {
         console.warn("Session photo optimization failed:", err);
@@ -306,23 +313,21 @@ export async function getSessionsForProject(projectId: string) {
   const user = await requireAuth();
 
   try {
-    // Verify project ownership
-    const project = await prisma.project.findUnique({
-      where: { id: projectId },
-      select: { id: true, userId: true },
-    });
-    if (!project || project.userId !== user.id) {
+    const project = await findOwnedProject(projectId, user.id);
+    if (!project) {
       return { success: false as const, error: "Project not found" };
     }
 
     const sessions = await prisma.stitchSession.findMany({
       where: { projectId },
-      include: {
-        project: {
-          include: {
-            chart: { select: { name: true } },
-          },
-        },
+      select: {
+        id: true,
+        projectId: true,
+        date: true,
+        stitchCount: true,
+        timeSpentMinutes: true,
+        photoKey: true,
+        createdAt: true,
       },
       orderBy: { date: "desc" },
     });
@@ -330,7 +335,7 @@ export async function getSessionsForProject(projectId: string) {
     const mapped: StitchSessionRow[] = sessions.map((s) => ({
       id: s.id,
       projectId: s.projectId,
-      projectName: s.project.chart.name,
+      projectName: project.chartName,
       date: s.date,
       stitchCount: s.stitchCount,
       timeSpentMinutes: s.timeSpentMinutes,
@@ -442,12 +447,8 @@ export async function getProjectSessionStats(projectId: string) {
   const user = await requireAuth();
 
   try {
-    // Verify project ownership
-    const project = await prisma.project.findUnique({
-      where: { id: projectId },
-      select: { id: true, userId: true },
-    });
-    if (!project || project.userId !== user.id) {
+    const project = await findOwnedProject(projectId, user.id);
+    if (!project) {
       return { success: false as const, error: "Project not found" };
     }
 
