@@ -36,6 +36,18 @@ export type ThreadWithBrand = Thread & { brand: SupplyBrand; line: ThreadLine };
 export type BeadWithBrand = Bead & { brand: SupplyBrand };
 export type SpecialtyItemWithBrand = SpecialtyItem & { brand: SupplyBrand };
 
+export type SupplyTab = "threads" | "beads" | "specialty";
+
+/** One page of one tab of the Supplies catalogue. `totalPages` is 0 when nothing matches. */
+export type SupplyCatalogList = { page: number; totalPages: number } & (
+  | { tab: "threads"; items: ThreadWithBrand[] }
+  | { tab: "beads"; items: BeadWithBrand[] }
+  | { tab: "specialty"; items: SpecialtyItemWithBrand[] }
+);
+
+/** How many supplies each tab holds, whatever the search and filters leave showing. */
+export type SupplyCatalogCounts = Record<SupplyTab, number>;
+
 /** A thread line as the brand form shows and edits it. */
 export type BrandFormLine = Pick<
   ThreadLine,

@@ -752,6 +752,7 @@ export function createMockPrisma() {
       upsert: vi.fn(),
     },
     thread: {
+      count: vi.fn(),
       create: vi.fn(),
       createMany: vi.fn(),
       findMany: vi.fn(),
@@ -762,6 +763,7 @@ export function createMockPrisma() {
       upsert: vi.fn(),
     },
     bead: {
+      count: vi.fn(),
       create: vi.fn(),
       createMany: vi.fn(),
       findMany: vi.fn(),
@@ -772,6 +774,7 @@ export function createMockPrisma() {
       upsert: vi.fn(),
     },
     specialtyItem: {
+      count: vi.fn(),
       create: vi.fn(),
       findMany: vi.fn(),
       findUnique: vi.fn(),

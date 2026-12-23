@@ -1,25 +1,18 @@
-import {
-  getThreads,
-  getBeads,
-  getSpecialtyItems,
-  getSupplyBrands,
-} from "@/lib/actions/supply-actions";
+import { getSupplyBrands } from "@/lib/actions/supply-actions";
+import { getSupplyCatalogPage } from "@/lib/queries/supply-catalog";
 import { SupplyCatalog } from "@/components/features/supplies/supply-catalog";
+import { suppliesSearchParamsCache } from "./search-params";
 
 export default async function SuppliesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ view?: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const [threads, beads, specialtyItems, brands, params] = await Promise.all([
-    getThreads(),
-    getBeads(),
-    getSpecialtyItems(),
+  const { view, ...query } = await suppliesSearchParamsCache.parse(searchParams);
+  const [{ list, counts }, brands] = await Promise.all([
+    getSupplyCatalogPage(query),
     getSupplyBrands(),
-    searchParams,
   ]);
-
-  const initialView = params.view === "table" || params.view === "grid" ? params.view : undefined;
 
   return (
     <div className="space-y-6">
@@ -30,13 +23,7 @@ export default async function SuppliesPage({
         </p>
       </div>
 
-      <SupplyCatalog
-        threads={threads}
-        beads={beads}
-        specialtyItems={specialtyItems}
-        brands={brands}
-        initialView={initialView}
-      />
+      <SupplyCatalog list={list} counts={counts} brands={brands} initialView={view ?? undefined} />
     </div>
   );
 }

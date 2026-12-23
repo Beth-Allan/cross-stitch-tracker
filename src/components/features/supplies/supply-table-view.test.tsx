@@ -1,5 +1,7 @@
+import { useState, type ComponentProps } from "react";
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent, within } from "@/__tests__/test-utils";
+import { supplyCatalogPage } from "@/lib/utils/supply-catalog-page";
 import { SupplyTableView } from "./supply-table-view";
 
 const COLUMNS = [
@@ -48,12 +50,51 @@ const ITEMS = [
   },
 ];
 
+type TableProps = ComponentProps<typeof SupplyTableView>;
+
+/** Stands in for the page, which hands the table its rows already in the order the header asks for. */
+function ServedTable({ items, ...props }: Omit<TableProps, "sort" | "onSort">) {
+  const [sort, setSort] = useState<TableProps["sort"]>({ key: "code", dir: "asc" });
+  const { ids } = supplyCatalogPage(
+    items.map((item) => ({
+      id: item.id,
+      code: item.colorCode ?? item.productCode ?? "",
+      name: item.colorName,
+      brandId: item.brand.name,
+      brandName: item.brand.name,
+      lineName: null,
+      colorFamily: null,
+    })),
+    {
+      tab: "threads",
+      brand: "",
+      family: null,
+      q: "",
+      sort: sort.key === "name" ? "name" : "code",
+      dir: sort.dir,
+      page: 1,
+    },
+  );
+  return (
+    <SupplyTableView
+      {...props}
+      items={ids.map((id) => items.find((item) => item.id === id)!)}
+      sort={sort}
+      onSort={(key) =>
+        setSort((prev) => ({ key, dir: prev.key === key && prev.dir === "asc" ? "desc" : "asc" }))
+      }
+    />
+  );
+}
+
 describe("SupplyTableView", () => {
   const defaultProps = {
     items: ITEMS,
     columns: COLUMNS,
     onEdit: vi.fn(),
     onDelete: vi.fn(),
+    sort: { key: "code", dir: "asc" as const },
+    onSort: vi.fn(),
   };
 
   it("renders desktop table hidden on mobile and mobile cards hidden on desktop", () => {
@@ -122,13 +163,13 @@ describe("SupplyTableView", () => {
   });
 
   it("renders empty state in both views when no items", () => {
-    render(<SupplyTableView items={[]} columns={COLUMNS} onEdit={vi.fn()} onDelete={vi.fn()} />);
+    render(<SupplyTableView {...defaultProps} items={[]} />);
 
     expect(screen.getAllByText("No items to display")).toHaveLength(2);
   });
 
   it("sorts items and reflects in both desktop and mobile views", () => {
-    render(<SupplyTableView {...defaultProps} />);
+    render(<ServedTable {...defaultProps} />);
 
     // Click NAME header to sort by name ascending
     const nameHeader = screen.getByRole("columnheader", { name: /name/i });
@@ -138,6 +179,9 @@ describe("SupplyTableView", () => {
     const rows = screen.getAllByRole("row");
     // header + 3 data rows
     expect(rows).toHaveLength(4);
+    expect(
+      screen.getAllByText(/^(Black|Silver Metallic|White)$/).map((n) => n.textContent),
+    ).toEqual(["Black", "Silver Metallic", "White", "Black", "Silver Metallic", "White"]);
   });
 
   describe("the CODE column's order", () => {
@@ -156,14 +200,20 @@ describe("SupplyTableView", () => {
         .map((row) => row.querySelectorAll("td")[1]?.textContent);
     }
 
-    it("sorts suffixed codes among the numbers, text codes last", () => {
+    it("leaves the rows in the order it is given, since they are one page of many", () => {
       render(<SupplyTableView {...defaultProps} items={kreinikItems} />);
+
+      expect(codesInTableOrder()).toEqual(["100", "002V", "Blanc", "002", "5505", "002HL"]);
+    });
+
+    it("sorts suffixed codes among the numbers, text codes last", () => {
+      render(<ServedTable {...defaultProps} items={kreinikItems} />);
 
       expect(codesInTableOrder()).toEqual(["002", "002HL", "002V", "100", "5505", "Blanc"]);
     });
 
     it("reverses that order exactly when the CODE header is clicked", () => {
-      render(<SupplyTableView {...defaultProps} items={kreinikItems} />);
+      render(<ServedTable {...defaultProps} items={kreinikItems} />);
 
       fireEvent.click(screen.getByRole("columnheader", { name: /code/i }));
 
