@@ -1,6 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/db";
 import { resolveStatusFilter, type StatusGroup } from "@/lib/utils/status-groups";
+import { chartTotalStitches } from "@/lib/utils/size-category";
 import { STATS_CACHE_VOLATILE } from "./utils";
 import type { GenreInsight } from "@/types/stats";
 
@@ -35,7 +36,7 @@ async function computeGenreInsights(
       const genres = project.chart.genres;
       if (genres.length === 0) continue;
 
-      const chartStitches = project.chart.stitchCount ?? 0;
+      const chartStitches = chartTotalStitches(project.chart);
 
       for (const genre of genres) {
         const existing = genreMap.get(genre.id);

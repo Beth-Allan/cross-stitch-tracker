@@ -67,6 +67,25 @@ describe("getGenreInsights", () => {
     expect(result[1].totalStitches).toBe(4500);
   });
 
+  it("counts a chart with no stitch count as width × height (SES-003)", async () => {
+    mockPrisma.project.findMany.mockResolvedValue([
+      {
+        id: "p1",
+        chart: {
+          stitchCount: 0,
+          stitchesWide: 200,
+          stitchesHigh: 150,
+          genres: [{ id: "g1", name: "Animals" }],
+        },
+      },
+    ]);
+
+    const { getGenreInsights } = await import("./genre-insights");
+    const result = await getGenreInsights("user-1", []);
+
+    expect(result[0].totalStitches).toBe(30000);
+  });
+
   it("distributes chart stitchCount to all genres on that project's chart", async () => {
     mockPrisma.project.findMany.mockResolvedValue([
       {

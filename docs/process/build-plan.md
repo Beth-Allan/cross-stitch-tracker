@@ -630,8 +630,9 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
     can offer. The calendar grid's today-highlight is already device-local, which is what SES-002
     asks for — leave it.
   - **③ One total** (SES-003). Every place that treats `chart.stitchCount` as a project's total
-    moves to the effective count, as the gallery already does (ledger row 2026-08-19): the
-    dashboards, Pattern Dive, the session picker, `project-detail-page.tsx`, the server's over-log
+    moves to the effective count, as the gallery already does (ledger row 2026-08-19). **Grep for
+    them; this list is where to start, not the whole of it** (the stats page's genre list was
+    missing from it, and layer 1 caught it): the dashboards, Pattern Dive, the session picker, `project-detail-page.tsx`, the server's over-log
     checks in `session-actions.ts` (create and update), and in gated stats `completion-estimates.ts`
     and `hero-stats.ts`'s collection total. Moving only some of them splits the over-log warning
     between the client and the server.
@@ -647,7 +648,7 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
 - **Traps:** ① **The server cannot know where Beth is.** Whatever replaces the Edmonton check must
   accept any date her device can offer and still refuse a date that is genuinely in the future.
   SES-002 is about a session's own date, not the stats clock: the stats layer's "today"
-  (`STATS_TIMEZONE`) does not move. ② A test that asserts a Sunday week is rewritten to SES-001,
+  (`STATS_TIMEZONE`) does not move. If the two collide, stop and ask. ② A test that asserts a Sunday week is rewritten to SES-001,
   citing it. That follows a ruling and is not a weakening; say so in the PR. ③ Check whether any
   cached stats figure holds a week boundary past a deploy. ④ The filter tests (⑤) must fail with each
   filter removed by hand. ⑤ The daily average's divisor is F-17b's: leave it.
@@ -655,7 +656,7 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   updated; the stored-copy count and Beth's word on them recorded; a chart saved with no count stores
   none and shows width × height as approximate; a full-coverage chart's exact count survives an edit;
   the migration rehearsed; each stats filter's removal fails a test; gate green; Beth has seen the
-  preview; fresh `/review`.
+  preview (a Sunday's "this week", and a chart with no stitch count on the dashboard); fresh `/review`.
 
 ### F-17b The daily average, the month comparison and the stats buttons — **split from F-17 on 2026-12-23 (D-114); gated (stats queries) — `/review` follows; preview before merge**
 
