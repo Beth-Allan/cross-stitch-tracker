@@ -4,6 +4,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { requireAuth } from "@/lib/auth-guard";
 import { FABRIC_ALREADY_LINKED } from "@/lib/utils/action-errors";
 import { reworkCalculatedNeeds } from "@/lib/actions/thread-need-rework";
+import { countFor } from "@/components/features/supply-table/thread-need";
 import { prisma } from "@/lib/db";
 import {
   EMPTY_PROJECT_SUPPLIES,
@@ -14,6 +15,12 @@ import { calculateRequiredFabricSize, classifyFabricFit } from "@/lib/utils/fabr
 import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import type { WhatsNextProject, FabricRequirementRow, StorageGroup } from "@/types/session";
+
+/** The pieces of `count` first, each group in the order it came; `null` leaves the list as it is. */
+function leadWith<T extends { count: number }>(count: number | null, pieces: T[]): T[] {
+  if (count === null) return pieces;
+  return [...pieces.filter((f) => f.count === count), ...pieces.filter((f) => f.count !== count)];
+}
 
 /**
  * Only UNSTARTED and KITTED projects.
@@ -113,6 +120,11 @@ export async function getWhatsNextProjects(): Promise<WhatsNextProject[]> {
  * qualifier, never a match — `matchingFabrics` stays keyed to the project's own over-count.
  * Both branches get it, assigned fabric or not: over-count is the project's setting either way,
  * and FAB-006 states its fit rule for both halves alike.
+ *
+ * A project with no fabric linked but a count of its own saved lists the pieces of that count
+ * first, in both lists, and every other piece that fits after them: the saved count is the one
+ * Beth means to stitch at, but a piece of another count that fits is still hers to choose. With
+ * no saved count nothing leads, since the calculator's default is not a count she picked.
  */
 export async function getFabricRequirements(): Promise<FabricRequirementRow[]> {
   const user = await requireAuth();
@@ -130,6 +142,7 @@ export async function getFabricRequirements(): Promise<FabricRequirementRow[]> {
         select: {
           id: true,
           overCount: true,
+          plannedFabricCount: true,
           fabric: {
             select: {
               id: true,
@@ -234,6 +247,12 @@ export async function getFabricRequirements(): Promise<FabricRequirementRow[]> {
         else if (state === "fits-over-one-only") overOneOnlyFabrics.push(toCandidate(piece));
       }
 
+      const plannedFabricCount = p.plannedFabricCount ?? null;
+      const leadCount =
+        p.fabric === null && plannedFabricCount !== null
+          ? countFor({ fabricCount: undefined, plannedFabricCount })
+          : null;
+
       return {
         chartId: c.id,
         projectId: p.id,
@@ -250,8 +269,8 @@ export async function getFabricRequirements(): Promise<FabricRequirementRow[]> {
         requiredWidth,
         requiredHeight,
         assignedFabric,
-        matchingFabrics,
-        overOneOnlyFabrics,
+        matchingFabrics: leadWith(leadCount, matchingFabrics),
+        overOneOnlyFabrics: leadWith(leadCount, overOneOnlyFabrics),
         unmeasuredCandidateCount: candidates.unmeasuredCount,
       };
     });
