@@ -48,7 +48,7 @@ Key routes:
 - `/series`, `/series/[id]` — Series list + detail
 - `/designers`, `/genres`, `/fabric`, `/storage`, `/apps` — Reference data CRUD
 - `/supplies`, `/supplies/brands` — Supply catalog
-- `/sessions` — Session log
+- `/sessions` — Session log, 25 at a time; page and sort live in the address and are applied by the database
 - `/stats` — Statistics (overview + activity + records)
 - `/shopping` — Shopping list
 - `/settings` — Settings; today one card, the one-off run that shrinks the covers saved before cover optimization existed (`CoverOptimizationCard`; placed here by Beth's ruling D-21)
@@ -92,6 +92,7 @@ Shadcn/Base UI component wrappers. No business logic. Key files:
 - `dialog.tsx`, `sheet.tsx`, `popover.tsx`, `dropdown-menu.tsx`, `command.tsx`, `tooltip.tsx`, `table.tsx`, `tabs.tsx`, `select.tsx`, `badge.tsx`, `card.tsx`
 - `chart.tsx` — Recharts wrapper
 - `empty-state.tsx`, `error-card.tsx`, `data-unavailable.tsx` — Shared zero/failure states; `DataUnavailable` is the per-panel "couldn't load" card
+- `page-controls.tsx` — Previous/Next under a list the server sends one page at a time
 
 ### Layer 5: Server Actions (`src/lib/actions/`)
 
@@ -247,7 +248,7 @@ R2 key pattern: `{category}/{entityId}/{nanoid()}-{filename}` (categories: `cove
 | Gallery Transform           | `gallery-utils.ts`               | Pure DB→UI type transformation with computed fields, including series identity      |
 | Status Config               | `utils/status.ts`                | `Record<ProjectStatus, {...}>` — single source for labels/colors                    |
 | Factory Pattern             | `__tests__/mocks/factories.ts`   | Typed factories for 17 of the 18 Prisma models (`ChartFile` has none) + mock client |
-| nuqs URL State              | Gallery, stats                   | URL-persisted search/filter/sort state, series filter included                      |
+| nuqs URL State              | Gallery, stats, sessions         | URL-persisted search/filter/sort state, series filter included                      |
 | Stats Barrel                | `queries/stats/index.ts`         | Aggregated import path for the stats page's query set                               |
 | Component Public API        | `features/supply-table/index.ts` | Exports the table, adapters and types; sub-components stay internal                 |
 

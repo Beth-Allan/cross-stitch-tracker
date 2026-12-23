@@ -1,4 +1,5 @@
 import type { ProjectStatus } from "@/generated/prisma/client";
+import type { SessionListParams } from "@/lib/validations/session";
 
 // ─── Session Row (for table display) ────────────────────────────────────────
 
@@ -11,6 +12,20 @@ export interface StitchSessionRow {
   timeSpentMinutes: number | null;
   photoKey: string | null;
   createdAt: Date;
+}
+
+// ─── One Page of the Session Log ────────────────────────────────────────────
+
+export interface SessionSort {
+  field: SessionListParams["sort"];
+  dir: SessionListParams["dir"];
+}
+
+export interface SessionListPage {
+  sessions: StitchSessionRow[]; // This page's only
+  total: number; // Every session logged, across all pages
+  page: number; // The page shown, which is the last one when the address asks past the end
+  totalPages: number; // 0 when nothing is logged
 }
 
 // ─── Active Project for Picker ──────────────────────────────────────────────

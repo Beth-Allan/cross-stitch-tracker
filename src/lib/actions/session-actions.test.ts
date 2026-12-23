@@ -93,7 +93,9 @@ describe("session-actions", () => {
     it("getAllSessions rejects unauthenticated calls", async () => {
       mockAuth.mockResolvedValueOnce(null);
       const { getAllSessions } = await import("./session-actions");
-      await expect(getAllSessions()).rejects.toThrow("Unauthorized");
+      await expect(getAllSessions({ page: 1, sort: "date", dir: "desc" })).rejects.toThrow(
+        "Unauthorized",
+      );
     });
 
     it("getActiveProjectsForPicker rejects unauthenticated calls", async () => {
@@ -1448,15 +1450,107 @@ describe("session-actions", () => {
           project: { id: "proj-2", chart: { id: "chart-2", name: "Pattern B" } },
         },
       ];
+      mockPrisma.stitchSession.count.mockResolvedValueOnce(2);
       mockPrisma.stitchSession.findMany.mockResolvedValueOnce(sessions);
 
       const { getAllSessions } = await import("./session-actions");
-      const result = await getAllSessions();
+      const result = await getAllSessions({ page: 1, sort: "date", dir: "desc" });
 
       assertSuccess(result);
       expect(result.sessions).toHaveLength(2);
       expect(result.sessions[0].projectName).toBe("Pattern A");
       expect(result.sessions[1].projectName).toBe("Pattern B");
+    });
+
+    async function loadPage(total: number, params: Record<string, unknown>) {
+      mockPrisma.stitchSession.count.mockResolvedValueOnce(total);
+      mockPrisma.stitchSession.findMany.mockResolvedValueOnce([]);
+      const { getAllSessions } = await import("./session-actions");
+      const result = await getAllSessions(params as Parameters<typeof getAllSessions>[0]);
+      assertSuccess(result);
+      return { result, query: mockPrisma.stitchSession.findMany.mock.calls[0][0] };
+    }
+
+    it("reads only the 25 sessions of the page asked for, and counts them all", async () => {
+      const { result, query } = await loadPage(60, { page: 2, sort: "date", dir: "desc" });
+
+      expect(query).toMatchObject({
+        where: { project: { userId: "user-1" } },
+        skip: 25,
+        take: 25,
+      });
+      expect(mockPrisma.stitchSession.count).toHaveBeenCalledWith({
+        where: { project: { userId: "user-1" } },
+      });
+      expect(result).toMatchObject({ total: 60, page: 2, totalPages: 3 });
+    });
+
+    it("shows the last page when the page asked for is past the end", async () => {
+      const { result, query } = await loadPage(50, { page: 3, sort: "date", dir: "desc" });
+
+      expect(query.skip).toBe(25);
+      expect(result).toMatchObject({ page: 2, totalPages: 2 });
+    });
+
+    it("answers page 1 of an empty log", async () => {
+      const { result, query } = await loadPage(0, { page: 4, sort: "date", dir: "desc" });
+
+      expect(query.skip).toBe(0);
+      expect(result).toMatchObject({ sessions: [], total: 0, page: 1, totalPages: 0 });
+    });
+
+    it.each([{ page: -2 }, { page: 0 }, { page: 1.5 }, { page: "2; drop" }, { page: NaN }])(
+      "reads page 1 when the page is not a page number: $page",
+      async ({ page }) => {
+        const { query } = await loadPage(60, { page, sort: "date", dir: "desc" });
+
+        expect(query.skip).toBe(0);
+      },
+    );
+
+    it("falls back to newest first when the sort is not one the list offers", async () => {
+      const { query } = await loadPage(60, { page: 1, sort: "photoKey", dir: "sideways" });
+
+      expect(query.orderBy[0]).toEqual({ date: "desc" });
+    });
+
+    it("sorts by stitches in the database", async () => {
+      const { query } = await loadPage(60, { page: 1, sort: "stitches", dir: "asc" });
+
+      expect(query.orderBy[0]).toEqual({ stitchCount: "asc" });
+    });
+
+    it.each([
+      { dir: "desc", nulls: "last" },
+      { dir: "asc", nulls: "first" },
+    ])(
+      "treats a session with no time as the shortest when sorting $dir",
+      async ({ dir, nulls }) => {
+        const { query } = await loadPage(60, { page: 1, sort: "time", dir });
+
+        expect(query.orderBy[0]).toEqual({ timeSpentMinutes: { sort: dir, nulls } });
+      },
+    );
+
+    it.each(["date", "stitches", "time"])(
+      "ends the %s order on the id, so tied sessions never repeat or vanish between pages",
+      async (sort) => {
+        const { query } = await loadPage(60, { page: 1, sort, dir: "desc" });
+
+        expect(query.orderBy.at(-1)).toEqual({ id: "desc" });
+      },
+    );
+
+    it("reports a failure instead of an empty log when the read fails", async () => {
+      const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+      mockPrisma.stitchSession.count.mockRejectedValueOnce(new Error("db down"));
+
+      const { getAllSessions } = await import("./session-actions");
+      const result = await getAllSessions({ page: 1, sort: "date", dir: "desc" });
+
+      assertFailure(result);
+      expect(result.error).toBe("Failed to load sessions");
+      consoleError.mockRestore();
     });
   });
 
