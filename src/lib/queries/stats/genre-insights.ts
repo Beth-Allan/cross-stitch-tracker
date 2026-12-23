@@ -19,9 +19,12 @@ async function computeGenreInsights(
         chart: { genres: { some: {} } },
         ...(statusFilter.length > 0 ? { status: { in: statusFilter } } : {}),
       },
-      include: {
+      select: {
         chart: {
-          include: {
+          select: {
+            stitchCount: true,
+            stitchesWide: true,
+            stitchesHigh: true,
             genres: { select: { id: true, name: true } },
           },
         },

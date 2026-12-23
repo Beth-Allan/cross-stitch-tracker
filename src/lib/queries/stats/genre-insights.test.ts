@@ -140,7 +140,27 @@ describe("getGenreInsights", () => {
 
     const call = mockPrisma.project.findMany.mock.calls[0][0];
     expect(call.where).not.toHaveProperty("status");
-    expect(call.include).not.toHaveProperty("sessions");
+    expect(call.select).not.toHaveProperty("sessions");
+  });
+
+  it("asks for only the chart's size and genres, never whole rows", async () => {
+    mockPrisma.project.findMany.mockResolvedValue([]);
+
+    const { getGenreInsights } = await import("./genre-insights");
+    await getGenreInsights("user-1", []);
+
+    const call = mockPrisma.project.findMany.mock.calls[0][0];
+    expect(call).not.toHaveProperty("include");
+    expect(call.select).toEqual({
+      chart: {
+        select: {
+          stitchCount: true,
+          stitchesWide: true,
+          stitchesHigh: true,
+          genres: { select: { id: true, name: true } },
+        },
+      },
+    });
   });
 
   it("filters by resolved statuses when statusGroups is provided", async () => {

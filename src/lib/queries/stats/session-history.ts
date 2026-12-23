@@ -18,7 +18,7 @@ async function computeSessionHistory(
     const page = Math.max(1, rawPage);
     const where: Prisma.StitchSessionWhereInput = {
       project: { userId },
-      ...(projectId && projectId !== "all" ? { projectId } : {}),
+      ...(projectId ? { projectId } : {}),
     };
 
     const validDirs = ["asc", "desc"] as const;
@@ -78,13 +78,35 @@ async function computeSessionHistory(
   }
 }
 
-export function getSessionHistory(
+/**
+ * `project` comes from the page's address, so it can be any text. It joins the cache key only once
+ * it is known to be one of the user's projects; otherwise every made-up value would leave an entry.
+ */
+export async function getSessionHistory(
   userId: string,
   page: number,
   sortField: string,
   sortDir: string,
-  projectId: string | null,
-) {
+  project: string | null,
+): Promise<SessionHistoryData> {
+  const projectId = project === "all" ? null : project;
+
+  if (projectId) {
+    const owned = await prisma.project.findUnique({
+      where: { id: projectId, userId },
+      select: { id: true },
+    });
+    if (!owned) {
+      return {
+        sessions: [],
+        total: 0,
+        page: Math.max(1, page),
+        pageSize: PAGE_SIZE,
+        totalPages: 0,
+      };
+    }
+  }
+
   return unstable_cache(
     () => computeSessionHistory(userId, page, sortField, sortDir, projectId),
     [`stats-sessions-${userId}-${page}-${sortField}-${sortDir}-${projectId ?? "all"}`],

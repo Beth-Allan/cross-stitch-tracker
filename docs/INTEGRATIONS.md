@@ -152,7 +152,7 @@ deliberately absent.
     collection). Several modules take their `revalidate` as a computed value
   - Cache keys: `stats-hero-<userId>`, `stats-pace-<userId>`, `stats-dayofweek-<userId>`, etc.
   - Location: `src/lib/queries/stats/`. Most modules wrap their compute function with
-    `unstable_cache`; `record-detection.ts`, `timezone.ts`, `utils.ts`, and `index.ts` do not —
+    `unstable_cache`; `record-detection.ts`, `stitching-days.ts`, `timezone.ts`, `utils.ts`, and `index.ts` do not —
     they are helpers and re-exports, not cached queries
 
 ## Authentication & Identity

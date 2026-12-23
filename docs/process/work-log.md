@@ -48,8 +48,8 @@ The queue is **Beth's to reorder anytime** — say the word in any session, or a
 `/progress` reads this queue and never changes it. Model lanes are not a column: **Opus is the
 default**, and a row says otherwise only when it is otherwise (protocol §1).
 
-1. `/work-item P9c` — **the gated half of P9** — four stats scans, the indexes, no-duplicate names for storage locations and stitching apps. Gated
-2. `/review P9c` — the fresh review that merges P9c — **Lane: Fable**
+1. `/work-item P9d` — **the database half of P9c** (D-118) — faster lookups, no two storage locations or stitching apps with one name, the database refuses bad over-count and fabric values. Opens by asking Beth to reset the preview copy in Neon. Gated
+2. `/review P9d` — the fresh review that merges P9d — **Lane: Fable**
 3. `/work-item P9b` — **page-by-page Sessions and Supplies lists** — preview before merge
 4. `/work-item F-8` — **housekeeping batch** — eighteen small behind-the-scenes fixes; merges on green
 5. `/work-item F-29` — **housekeeping batch two** (D-89) — seventeen more, no visible change; its header row is gated since W-10a (D-97 ①): split it out or send the batch to `/review` (its trap ④)
@@ -93,7 +93,8 @@ Briefs live in `docs/process/build-plan.md`. Finished lines leave after 30 days 
 - **Stage A — the audit** · A-1 built 2026-08-17 (PR #75); its line has left. A-2 (split into A-2a and A-2b, D-77) is under Stage W.
 - **Stage P — the A-1 burn-down** · 19 items finished 2026-08-17 to 2026-08-20; their lines have left. Live:
   - **P9b** the two paginated lists · queued
-  - **P9c** schema/index half + stats scans · queued (R-2, which it waited on, is reviewed)
+  - **P9c** the stats scans (P9d split off; D-118) · reviewed · 2026-12-23 · Fable 5.2 · PR #259
+  - **P9d** the indexes, unique names and value checks (split from P9c) · queued
 - **Stage F — post-audit fixes** · F-1, F-2, F-4, F-5, F-6, F-7, F-16a and F-19 finished, F-3 rerouted to DS-2; their lines have left. Live:
   - **F-8** housekeeping batch (18 ledger rows) · queued
   - **F-9** auth slivers · queued
