@@ -390,7 +390,7 @@ describe("SupplyCatalog", () => {
       renderMany("?page=2");
       const realSetTimeout = globalThis.setTimeout;
       let lag = 0;
-      // Each timer runs 20ms later than the one set before it, as when the machine is busy
+      // Each search-delay timer runs 20ms later than the last, as when the machine is busy
       const busyClock = vi
         .spyOn(globalThis, "setTimeout")
         .mockImplementation(((run: () => void, ms = 0) =>
