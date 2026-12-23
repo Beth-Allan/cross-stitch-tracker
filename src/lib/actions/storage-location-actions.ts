@@ -7,7 +7,7 @@ import { prisma } from "@/lib/db";
 import { storageLocationSchema } from "@/lib/validations/storage";
 import type { StorageLocationInput } from "@/lib/validations/storage";
 import type { StorageLocationWithStats, StorageLocationDetail } from "@/types/storage";
-import { firstValidationMessage } from "@/lib/utils/action-errors";
+import { firstValidationMessage, isDuplicateKeyError } from "@/lib/utils/action-errors";
 
 export async function createStorageLocation(formData: StorageLocationInput) {
   const user = await requireAuth();
@@ -22,6 +22,12 @@ export async function createStorageLocation(formData: StorageLocationInput) {
   } catch (error) {
     if (error instanceof z.ZodError) {
       return { success: false as const, error: firstValidationMessage(error) };
+    }
+    if (isDuplicateKeyError(error)) {
+      return {
+        success: false as const,
+        error: "A storage location with that name already exists",
+      };
     }
     console.error("createStorageLocation error:", error);
     return { success: false as const, error: "Failed to create storage location" };
@@ -44,6 +50,12 @@ export async function updateStorageLocation(id: string, formData: StorageLocatio
     if (error instanceof z.ZodError) {
       return { success: false as const, error: firstValidationMessage(error) };
     }
+    if (isDuplicateKeyError(error)) {
+      return {
+        success: false as const,
+        error: "A storage location with that name already exists",
+      };
+    }
     console.error("updateStorageLocation error:", error);
     return { success: false as const, error: "Failed to update storage location" };
   }
@@ -63,10 +75,10 @@ export async function deleteStorageLocation(id: string) {
 
     await prisma.$transaction([
       prisma.project.updateMany({
-        where: { storageLocationId: id },
+        where: { storageLocationId: id, userId: user.id },
         data: { storageLocationId: null },
       }),
-      prisma.storageLocation.delete({ where: { id } }),
+      prisma.storageLocation.delete({ where: { id, userId: user.id } }),
     ]);
 
     revalidatePath("/storage");

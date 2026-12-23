@@ -142,3 +142,20 @@ _True of the app already_ (`doesFabricFit`, `src/lib/utils/fabric-calculator.ts`
 when turned its expected value (maintenance-ledger row 2026-12-06, part ②, owned by F-24).
 
 [stated by Beth 2026-12-10]
+
+### FAB-010 — The fabric types, colour families and colour types the app offers
+
+A fabric record's type, colour family and colour type each come from one list, and nothing off the
+list is stored:
+
+- **Type:** Aida · Linen · Lugana · Jobelan · Evenweave · Hardanger · Congress Cloth · Other
+- **Colour family:** White · Cream · Blue · Green · Pink · Purple · Red · Yellow · Brown · Gray ·
+  Black · Multi
+- **Colour type:** White · Cream · Natural · Neutrals · Brights · Pastels · Dark · Hand-dyed ·
+  Overdyed
+
+The lists were a developer's (`src/types/fabric.ts`), put to Beth whole before the database was made
+to hold them. The question pointed out that the plan (§4.4) names "black" as a colour type where the
+app has "Dark". Her answer: _"Yes, all three are right"._
+
+[stated by Beth 2026-12-23]

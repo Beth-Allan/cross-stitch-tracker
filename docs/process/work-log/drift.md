@@ -41,6 +41,24 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-23 · D-119 · Names differing only in capitals are the same name; the fabric lists are right as they stand — ruled at `/work-item P9d`
+
+**What needed a ruling.** P9d makes the database refuse a second storage location or stitching app
+with a name already used, and any fabric value off the app's lists. ① Whether "Bin 1" and "bin 1" are
+one name was hers to say (trap ④). ② The three lists in `src/types/fabric.ts` had no source: the plan
+(§4.4) names some of the types and ends in "etc.", and names "black" as a colour type where the app
+has "Dark" (trap ②).
+
+**Surfaced to Beth** at `/work-item P9d`, 2026-12-23, the lists in full: same name, capitals ignored
+(recommended) · different names. And: all three are right · something should change · don't lock the
+lists yet.
+
+**Her rulings: ① "Yes, same name (Recommended)" · ② "Yes, all three are right".**
+
+**What it changed.** The uniqueness is an index on the name in lower case, not the `@@unique` the
+brief named, which would have let both through. The lists are recorded as **FAB-010** and held by
+checks in the database; a new value needs a migration, and a test fails until it has one.
+
 ### 2026-12-23 · D-118 · P9c is split in two, and the unused years query goes with its five tests — ruled at `/work-item P9c`
 
 **What needed a ruling.** ① P9c's brief held two jobs that do not depend on each other: the Stats

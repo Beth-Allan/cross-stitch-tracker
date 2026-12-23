@@ -1,4 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
+import { revalidatePath } from "next/cache";
 import {
   createMockPrisma,
   createMockStorageLocation,
@@ -87,6 +88,19 @@ describe("storage-location-actions", () => {
       assertFailure(result);
       expect(result.error).toBe("Name is required");
     });
+
+    it("returns a friendly error for a duplicate name (P2002)", async () => {
+      mockPrisma.storageLocation.create.mockRejectedValueOnce(
+        Object.assign(new Error("Unique constraint"), { code: "P2002" }),
+      );
+      const { createStorageLocation } = await import("./storage-location-actions");
+
+      const result = await createStorageLocation({ name: "bin 1" });
+
+      assertFailure(result);
+      expect(result.error).toBe("A storage location with that name already exists");
+      expect(vi.mocked(revalidatePath)).not.toHaveBeenCalled();
+    });
   });
 
   describe("updateStorageLocation", () => {
@@ -112,6 +126,19 @@ describe("storage-location-actions", () => {
       assertFailure(result);
       expect(result.error).toBe("Name is required");
     });
+
+    it("returns a friendly error for a duplicate name (P2002)", async () => {
+      mockPrisma.storageLocation.update.mockRejectedValueOnce(
+        Object.assign(new Error("Unique constraint"), { code: "P2002" }),
+      );
+      const { updateStorageLocation } = await import("./storage-location-actions");
+
+      const result = await updateStorageLocation("sl-1", { name: "bin 1" });
+
+      assertFailure(result);
+      expect(result.error).toBe("A storage location with that name already exists");
+      expect(vi.mocked(revalidatePath)).not.toHaveBeenCalled();
+    });
   });
 
   describe("deleteStorageLocation", () => {
@@ -127,13 +154,14 @@ describe("storage-location-actions", () => {
         where: { id: "sl-1" },
         select: { userId: true },
       });
-      expect(mockPrisma.$transaction).toHaveBeenCalledWith([
-        mockPrisma.project.updateMany({
-          where: { storageLocationId: "sl-1" },
-          data: { storageLocationId: null },
-        }),
-        mockPrisma.storageLocation.delete({ where: { id: "sl-1" } }),
-      ]);
+      expect(mockPrisma.$transaction).toHaveBeenCalledTimes(1);
+      expect(mockPrisma.project.updateMany).toHaveBeenCalledWith({
+        where: { storageLocationId: "sl-1", userId: "user-1" },
+        data: { storageLocationId: null },
+      });
+      expect(mockPrisma.storageLocation.delete).toHaveBeenCalledWith({
+        where: { id: "sl-1", userId: "user-1" },
+      });
     });
 
     it("returns error when location belongs to another user", async () => {

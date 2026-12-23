@@ -1,4 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
+import { revalidatePath } from "next/cache";
 import {
   createMockPrisma,
   createMockStitchingApp,
@@ -87,6 +88,19 @@ describe("stitching-app-actions", () => {
       assertFailure(result);
       expect(result.error).toBe("Name is required");
     });
+
+    it("returns a friendly error for a duplicate name (P2002)", async () => {
+      mockPrisma.stitchingApp.create.mockRejectedValueOnce(
+        Object.assign(new Error("Unique constraint"), { code: "P2002" }),
+      );
+      const { createStitchingApp } = await import("./stitching-app-actions");
+
+      const result = await createStitchingApp({ name: "bin 1" });
+
+      assertFailure(result);
+      expect(result.error).toBe("A stitching app with that name already exists");
+      expect(vi.mocked(revalidatePath)).not.toHaveBeenCalled();
+    });
   });
 
   describe("updateStitchingApp", () => {
@@ -103,6 +117,19 @@ describe("stitching-app-actions", () => {
         data: { name: "Saga", description: null },
       });
     });
+
+    it("returns a friendly error for a duplicate name (P2002)", async () => {
+      mockPrisma.stitchingApp.update.mockRejectedValueOnce(
+        Object.assign(new Error("Unique constraint"), { code: "P2002" }),
+      );
+      const { updateStitchingApp } = await import("./stitching-app-actions");
+
+      const result = await updateStitchingApp("sa-1", { name: "bin 1" });
+
+      assertFailure(result);
+      expect(result.error).toBe("A stitching app with that name already exists");
+      expect(vi.mocked(revalidatePath)).not.toHaveBeenCalled();
+    });
   });
 
   describe("deleteStitchingApp", () => {
@@ -118,13 +145,14 @@ describe("stitching-app-actions", () => {
         where: { id: "sa-1" },
         select: { userId: true },
       });
-      expect(mockPrisma.$transaction).toHaveBeenCalledWith([
-        mockPrisma.project.updateMany({
-          where: { stitchingAppId: "sa-1" },
-          data: { stitchingAppId: null },
-        }),
-        mockPrisma.stitchingApp.delete({ where: { id: "sa-1" } }),
-      ]);
+      expect(mockPrisma.$transaction).toHaveBeenCalledTimes(1);
+      expect(mockPrisma.project.updateMany).toHaveBeenCalledWith({
+        where: { stitchingAppId: "sa-1", userId: "user-1" },
+        data: { stitchingAppId: null },
+      });
+      expect(mockPrisma.stitchingApp.delete).toHaveBeenCalledWith({
+        where: { id: "sa-1", userId: "user-1" },
+      });
     });
 
     it("returns error when app belongs to another user", async () => {
