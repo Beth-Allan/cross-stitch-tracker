@@ -932,7 +932,9 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   · two create tests that accept any failure · the oversized-email test (`auth.test.ts:120-127`) · a
   skein test that compares the calculator to itself (`skein-calculator.test.ts:317-323`) · five reads
   that never assert their owner filter · no test of the server's "stitch count or dimensions" rule
-  (`validations/chart.ts:64`) · nothing testing that `next.config.ts` applies the security headers ·
+  (`validations/chart.ts:64`) · nothing testing that `next.config.ts` applies the security headers
+  (F-29b tests two there, `Permissions-Policy` and no `X-Powered-By`, in
+  `src/lib/security-headers.test.ts`; the other four are this item's) ·
   four titles that describe a path their test does not take · the mock leak at
   `chart-file-actions.test.ts:124`. From A2-8 (b): the cover upload flow's screen tests.
 - **Also carries (D-89), ledger rows of 2026-12-06:** `src/proxy.test.ts` (moved from `src/__tests__/` by D-109): the matcher is tested

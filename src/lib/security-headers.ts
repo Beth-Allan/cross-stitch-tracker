@@ -25,3 +25,28 @@ export function contentSecurityPolicy({ isDev }: { isDev: boolean }): string {
     "object-src 'none'",
   ].join("; ");
 }
+
+/**
+ * The device features no page here may use, each denied to the app itself and to anything it
+ * embeds. The app asks the browser for none of them. A photo box is not one of them: a phone
+ * offering its camera there is the system's own picker, which this header does not govern.
+ *
+ * Only names Chrome recognises are listed, because it logs a console warning for any other.
+ */
+export const PERMISSIONS_POLICY = [
+  "accelerometer",
+  "bluetooth",
+  "camera",
+  "display-capture",
+  "geolocation",
+  "gyroscope",
+  "hid",
+  "magnetometer",
+  "microphone",
+  "midi",
+  "payment",
+  "serial",
+  "usb",
+]
+  .map((feature) => `${feature}=()`)
+  .join(", ");
