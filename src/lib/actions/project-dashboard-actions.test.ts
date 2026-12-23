@@ -540,6 +540,7 @@ describe("project-dashboard-actions", () => {
       it.each([
         ["has no finish date", null],
         ["was finished before its last session", new Date("2026-01-05")],
+        ["has a finish year typed with an extra digit", new Date("20266-01-15")],
       ])(
         "ends the daily average at the last session when the project %s",
         async (_case, finish) => {

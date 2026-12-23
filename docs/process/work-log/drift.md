@@ -50,7 +50,9 @@ wrong: the stitch-rate card shows an arrow, never "+100%", and already shows non
 30 days have no timed session.
 
 **Surfaced to Beth** at `/work-item F-17b`, 2026-12-23, five questions, each with the recommended
-option named first below. ① A finished project's stretch ends at its finish date · today. ② Against a
+option named first below. ① A finished project's stretch ends at its finish
+date ("If there is no finish date, or you logged a session after it, the last session's day is used
+instead", in the option's own words) · today. ② Against a
 shorter last month: all of it · stop both at the 28th. ③ The buttons stop where her stitching is
 (back at the first year with a session, forward at the current year and month) · at 2020 and 2100.
 ④ A starting count is left out of the average · included. ⑤ No arrow with no earlier rate · an up
