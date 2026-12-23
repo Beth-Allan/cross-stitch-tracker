@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { render, screen, waitFor, within, userEvent } from "@/__tests__/test-utils";
+import { act, render, screen, waitFor, within, userEvent } from "@/__tests__/test-utils";
 import { useQueryStates } from "nuqs";
 import { NuqsTestingAdapter, type UrlUpdateEvent } from "nuqs/adapters/testing";
 import { suppliesSearchParams } from "@/app/(dashboard)/supplies/search-params";
@@ -383,6 +383,29 @@ describe("SupplyCatalog", () => {
       expect(lastUrlUpdate().searchParams.has("page")).toBe(false);
       expect(lastUrlUpdate().options.shallow).toBe(false);
       expect(screen.getByRole("tab", { name: "Threads (130)" })).toBeInTheDocument();
+    });
+
+    it("asks the server once for a search from page two, even when a busy machine runs its timers late", async () => {
+      const user = userEvent.setup();
+      renderMany("?page=2");
+      const realSetTimeout = globalThis.setTimeout;
+      let lag = 0;
+      // Each search-delay timer runs 20ms later than the last, as when the machine is busy
+      const busyClock = vi
+        .spyOn(globalThis, "setTimeout")
+        .mockImplementation(((run: () => void, ms = 0) =>
+          realSetTimeout(run, ms >= 300 ? ms + (lag += 20) : ms)) as typeof setTimeout);
+
+      try {
+        await user.type(screen.getByPlaceholderText("Search by code or name..."), "l");
+        await waitFor(() => expect(lastUrlUpdate().searchParams.get("q")).toBe("l"));
+        // Long enough for a straggling second question to arrive
+        await act(() => new Promise<void>((resolve) => realSetTimeout(resolve, 100)));
+      } finally {
+        busyClock.mockRestore();
+      }
+
+      expect(onUrlUpdate.mock.calls.map(([event]) => event.queryString)).toEqual(["?q=l"]);
     });
 
     it("filters the whole catalogue by colour family, and starts at page one", async () => {

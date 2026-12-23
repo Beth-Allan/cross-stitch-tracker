@@ -6,6 +6,12 @@
 
 Rows that have been closed. Kept verbatim; never deleted.
 
+**Closed 2026-12-23 by `/broken`** (PR #266): a Supplies search holds its page number and sends it out in
+the word's own update, so the server is asked once. A test runs each search-delay timer a little
+later than the last, which brought the fault out on the old code.
+
+- 2026-12-23 · `src/components/features/supplies/supply-catalog.tsx` (`handleSearch`), `supply-catalog.test.tsx` ("searches the whole catalogue from page two, and starts the results at page one") · **A search typed on page two or later can ask the server twice, the first time with the old page number, and its test fails now and then.** `setParams({ q, page: null }, { limitUrlUpdates: debounce(…) })` changes two values, and nuqs keeps a separate debounce for each (`DebounceController.queues` in `node_modules/nuqs/dist/debounce-*.js`, keyed by name), so on a busy machine the word can reach the address before the page number leaves it. The test waits for one update and can read that first one: it failed twice in F-8's six full runs, once here and once in CI, each time with the old page number still in the address, and passed six times alone. The page settles right either way; at worst one wasted read. **It can turn any PR's required check red, so it is queued first, as a `/broken`.** **Fix:** send the page number out with the word in one update, and keep the test's "one question" claim. · F-8 (Opus 5.6)
+
 **Closed 2026-12-23 by item F-8** (eighteen rows; D-25 for four of them). What is not plain from the row:
 project dates are refused unless they are calendar dates, at the schema and again at the write; `settled()`
 and the sign-out action both use Next's `unstable_rethrow`; the project hero held a fifth number formatter,
