@@ -3,6 +3,7 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { requireAuth } from "@/lib/auth-guard";
 import { FABRIC_ALREADY_LINKED } from "@/lib/utils/action-errors";
+import { calculateKittingPercent } from "@/lib/utils/kitting";
 import { chartTotalStitches } from "@/lib/utils/size-category";
 import { reworkCalculatedNeeds } from "@/lib/actions/thread-need-rework";
 import { countFor } from "@/components/features/supply-table/thread-need";
@@ -35,8 +36,8 @@ export async function getWhatsNextProjects(): Promise<WhatsNextProject[]> {
     status: { in: ["UNSTARTED", "KITTED"] },
   } satisfies Prisma.ProjectWhereInput;
 
-  // The kitting figure needs three sums per project, not the rows behind them, so the junction
-  // tables are read as one group row per project rather than dragged across whole.
+  // The kitting figure needs a few totals per project, not the rows behind them, so the junction
+  // tables are read as group rows rather than dragged across whole.
   const [charts, supplies] = await Promise.all([
     prisma.chart.findMany({
       where: { project },
@@ -61,20 +62,6 @@ export async function getWhatsNextProjects(): Promise<WhatsNextProject[]> {
       const p = c.project!;
       const supplyTotals = totalSupplyRollup(supplies.get(p.id) ?? EMPTY_PROJECT_SUPPLIES);
 
-      // Fabric counts as 1 supply item
-      const fabricRequired = 1;
-      const fabricAcquired = p.fabric ? 1 : 0;
-
-      const totalRequired = supplyTotals.required + fabricRequired;
-      const totalAcquired = supplyTotals.acquired + fabricAcquired;
-
-      const hasSupplyItems = supplyTotals.count > 0;
-      const knownPercent = !hasSupplyItems ? 0 : Math.round((totalAcquired / totalRequired) * 100);
-      // A line whose need is unknown is still to buy, so the kit can never read complete while
-      // one exists. Those lines add nothing to either sum — how much of the percentage they
-      // should weigh is not yet decided — so for now the figure stops at 99.
-      const kittingPercent = supplyTotals.unknown > 0 ? Math.min(knownPercent, 99) : knownPercent;
-
       return {
         chartId: c.id,
         chartName: c.name,
@@ -82,7 +69,7 @@ export async function getWhatsNextProjects(): Promise<WhatsNextProject[]> {
         designerName: c.designer?.name ?? null,
         status: p.status,
         wantToStartNext: p.wantToStartNext,
-        kittingPercent,
+        kittingPercent: calculateKittingPercent(supplyTotals, p.fabric !== null),
         dateAdded: c.dateAdded,
         totalStitches: chartTotalStitches(c),
       };

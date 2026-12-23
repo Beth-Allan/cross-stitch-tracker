@@ -5,6 +5,7 @@ import { Check, CheckSquare, ShoppingBag, Square, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ColorSwatch } from "@/components/features/supplies/color-swatch";
 import type { ShoppingSupplyNeed, ShoppingFabricNeed } from "@/types/dashboard";
+import { isStillToBuy } from "@/lib/utils/kitting";
 import { brandWithLine } from "@/lib/utils/supply-label";
 import { DiscontinuedLine } from "@/components/features/supplies/discontinued-mark";
 
@@ -26,66 +27,33 @@ interface ListItem {
   substituteNote?: string | null;
 }
 
-/**
- * A need of `null` (THR-011) is still to buy and has no figure, so it is listed as "Unknown" —
- * the null check comes first in every loop because JS calls `acquired >= null` true.
- */
+function toListItem(type: "thread" | "bead" | "specialty", supply: ShoppingSupplyNeed): ListItem {
+  return {
+    key: `${type}-${supply.junctionId}`,
+    type,
+    label: `${brandWithLine(supply.brandName, supply.lineName)} ${supply.code} ${supply.colorName}`,
+    detail: supply.projectName,
+    quantity:
+      supply.quantityRequired === null
+        ? "Unknown"
+        : `${supply.quantityRequired - supply.quantityAcquired} ${supply.unit}`,
+    hexColor: supply.hexColor,
+    discontinued: supply.discontinued,
+    substituteNote: supply.substituteNote,
+  };
+}
+
 function buildListItems(
   threads: ShoppingSupplyNeed[],
   beads: ShoppingSupplyNeed[],
   specialty: ShoppingSupplyNeed[],
   fabrics: ShoppingFabricNeed[],
 ): ListItem[] {
-  const items: ListItem[] = [];
-
-  for (const t of threads) {
-    if (t.quantityRequired !== null && t.quantityAcquired >= t.quantityRequired) continue;
-    items.push({
-      key: `thread-${t.junctionId}`,
-      type: "thread",
-      label: `${brandWithLine(t.brandName, t.lineName)} ${t.code} ${t.colorName}`,
-      detail: t.projectName,
-      quantity:
-        t.quantityRequired === null
-          ? "Unknown"
-          : `${t.quantityRequired - t.quantityAcquired} ${t.unit}`,
-      hexColor: t.hexColor,
-      discontinued: t.discontinued,
-      substituteNote: t.substituteNote,
-    });
-  }
-
-  for (const b of beads) {
-    if (b.quantityRequired !== null && b.quantityAcquired >= b.quantityRequired) continue;
-    items.push({
-      key: `bead-${b.junctionId}`,
-      type: "bead",
-      label: `${brandWithLine(b.brandName, b.lineName)} ${b.code} ${b.colorName}`,
-      detail: b.projectName,
-      quantity:
-        b.quantityRequired === null
-          ? "Unknown"
-          : `${b.quantityRequired - b.quantityAcquired} ${b.unit}`,
-      hexColor: b.hexColor,
-      discontinued: b.discontinued,
-      substituteNote: b.substituteNote,
-    });
-  }
-
-  for (const s of specialty) {
-    if (s.quantityRequired !== null && s.quantityAcquired >= s.quantityRequired) continue;
-    items.push({
-      key: `specialty-${s.junctionId}`,
-      type: "specialty",
-      label: `${s.brandName} ${s.code} ${s.colorName}`,
-      detail: s.projectName,
-      quantity:
-        s.quantityRequired === null
-          ? "Unknown"
-          : `${s.quantityRequired - s.quantityAcquired} ${s.unit}`,
-      hexColor: s.hexColor,
-    });
-  }
+  const items: ListItem[] = [
+    ...threads.filter(isStillToBuy).map((t) => toListItem("thread", t)),
+    ...beads.filter(isStillToBuy).map((b) => toListItem("bead", b)),
+    ...specialty.filter(isStillToBuy).map((s) => toListItem("specialty", s)),
+  ];
 
   for (const f of fabrics) {
     if (f.hasFabric) continue;

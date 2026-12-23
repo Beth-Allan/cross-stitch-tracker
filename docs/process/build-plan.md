@@ -709,7 +709,8 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   a line whose need is unknown has no proportion: how it counts is a question for Beth, not a
   default. _D-40 ④ bears on it: Beth ruled such a line **not yet in hand**, so a project cannot
   read fully kitted while one is there. Whether it counts for nothing or for what has been bought is
-  still F-18's to put to her._ ④ The rollup's grouped reads are
+  still F-18's to put to her._ _**Answered 2026-12-23 (D-117, KIT-007): nothing until its need is
+  known.**_ ④ The rollup's grouped reads are
   deliberate for scale: a per-line fraction is not a plain `groupBy` sum, so find a bounded way to
   compute it rather than fetching every junction row. ⑤ The `CalcParams`/`CalculatorSettings` arm of
   the same ledger row is not this item. ⑥ Confirm every file touched stays off

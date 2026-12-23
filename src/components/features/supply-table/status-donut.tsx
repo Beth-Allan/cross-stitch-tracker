@@ -1,3 +1,5 @@
+import { isStillToBuy } from "@/lib/utils/kitting";
+
 const CIRCUMFERENCE = 2 * Math.PI * 6; // 37.699...
 
 /**
@@ -14,7 +16,8 @@ const CIRCUMFERENCE = 2 * Math.PI * 6; // 37.699...
  */
 export function StatusDonut({ have, need }: { have: number; need: number | null }) {
   const ratio = need !== null && need > 0 ? Math.min(have / need, 1) : 0;
-  const isComplete = need !== null && have >= need && need > 0;
+  const isComplete =
+    need !== 0 && !isStillToBuy({ quantityRequired: need, quantityAcquired: have });
   const isEmpty = have === 0;
 
   return (

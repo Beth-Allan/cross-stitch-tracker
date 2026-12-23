@@ -9,6 +9,7 @@ import { SearchInput } from "./search-input";
 import { QuantityControl } from "./quantity-control";
 import type { ShoppingSupplyNeed, ShoppingFabricNeed } from "@/types/dashboard";
 import type { OnUpdateAcquired } from "@/types/shopping";
+import { isStillToBuy } from "@/lib/utils/kitting";
 import { brandWithLine } from "@/lib/utils/supply-label";
 import { DiscontinuedLine } from "@/components/features/supplies/discontinued-mark";
 
@@ -264,7 +265,10 @@ function AggregatedSupplyRow({
   pendingIds: Set<string>;
   failedIds: Set<string>;
 }) {
-  const isFulfilled = supply.unknownCount === 0 && supply.totalAcquired >= supply.totalRequired;
+  const isFulfilled = !isStillToBuy({
+    quantityRequired: supply.unknownCount > 0 ? null : supply.totalRequired,
+    quantityAcquired: supply.totalAcquired,
+  });
   const allUnknown = supply.unknownCount === supply.items.length;
   const projectNames = supply.items.map((i) => i.projectName).join(", ");
 

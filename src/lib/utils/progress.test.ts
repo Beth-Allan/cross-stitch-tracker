@@ -28,7 +28,12 @@ describe("calculateProgressPercent", () => {
   });
 
   it("rounds to the nearest whole percent", () => {
-    expect(calculateProgressPercent(19999, 20000)).toBe(100);
     expect(calculateProgressPercent(19000, 20000)).toBe(95);
+    expect(calculateProgressPercent(19750, 20000)).toBe(99);
+  });
+
+  it("stops at 99 while anything is left, however close it rounds", () => {
+    expect(calculateProgressPercent(995, 1000)).toBe(99);
+    expect(calculateProgressPercent(19999, 20000)).toBe(99);
   });
 });

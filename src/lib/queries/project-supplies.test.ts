@@ -52,15 +52,32 @@ describe("summariseProjectSupplies", () => {
   });
 
   it("caps an over-acquired row at what it required, as Math.min did", async () => {
-    // A bare _sum of quantityAcquired would say 7 here; the kitting figure counts 2.
+    // A bare ratio would say 3.5 here; one line is never more than one line.
     const threads: Row[] = [{ projectId: "p1", quantityRequired: 2, quantityAcquired: 7 }];
     mockJunctions({ threads });
 
     const { summariseProjectSupplies } = await import("./project-supplies");
     const result = await summariseProjectSupplies({ userId: "user-1" });
 
-    expect(result.get("p1")?.threads.acquired).toBe(2);
+    expect(result.get("p1")?.threads.inHand).toBe(1);
     expect(result.get("p1")?.threads).toEqual(referenceRollup(threads));
+  });
+
+  it("counts a part-bought line in proportion, whatever other lines share its need", async () => {
+    // Two lines needing 4 come back as one group: 1/4 + 3/4 = 1. With 1/3 and the full line: 2 1/3.
+    const threads: Row[] = [
+      { projectId: "p1", quantityRequired: 4, quantityAcquired: 1 },
+      { projectId: "p1", quantityRequired: 4, quantityAcquired: 3 },
+      { projectId: "p1", quantityRequired: 3, quantityAcquired: 1 },
+      { projectId: "p1", quantityRequired: 30, quantityAcquired: 30 },
+    ];
+    mockJunctions({ threads });
+
+    const { summariseProjectSupplies } = await import("./project-supplies");
+    const result = await summariseProjectSupplies({ userId: "user-1" });
+
+    expect(result.get("p1")?.threads.count).toBe(4);
+    expect(result.get("p1")?.threads.inHand).toBeCloseTo(7 / 3, 10);
   });
 
   it("caps per row, not against the project total", async () => {
@@ -75,7 +92,7 @@ describe("summariseProjectSupplies", () => {
     const result = await summariseProjectSupplies({ userId: "user-1" });
 
     expect(result.get("p1")?.threads).toEqual(referenceRollup(threads));
-    expect(result.get("p1")?.threads.acquired).toBe(2);
+    expect(result.get("p1")?.threads.inHand).toBe(1);
     expect(result.get("p1")?.threads.allFulfilled).toBe(false);
   });
 
@@ -158,8 +175,7 @@ describe("summariseProjectSupplies", () => {
 
       expect(result.get("p1")?.threads).toEqual({
         count: 2,
-        required: 3,
-        acquired: 3,
+        inHand: 1,
         unknown: 1,
         allFulfilled: false,
         anyAcquired: true,
@@ -177,8 +193,7 @@ describe("summariseProjectSupplies", () => {
 
       expect(result.get("p1")?.threads).toEqual({
         count: 1,
-        required: 0,
-        acquired: 0,
+        inHand: 0,
         unknown: 1,
         allFulfilled: false,
         anyAcquired: true,
@@ -281,6 +296,8 @@ describe("summariseProjectSupplies", () => {
         expect(shortfallCall[0].where.quantityAcquired).toEqual({
           lt: junction.fields.quantityRequired,
         });
+        // A line's share is acquired ÷ its own need, so lines may only be summed with equal needs.
+        expect(shortfallCall[0].by).toEqual(["projectId", "quantityRequired"]);
       }
     });
   });

@@ -93,8 +93,8 @@ describe("getChartsForGallery", () => {
 
     await getChartsForGallery();
 
-    // The figures the dots need are still fetched — from the junction tables directly, one group
-    // per project, rather than by pulling every quantity row through the chart row.
+    // The figures the dots need are still fetched — from the junction tables directly, as groups,
+    // rather than by pulling every quantity row through the chart row.
     for (const junction of [
       mockPrisma.projectThread.groupBy,
       mockPrisma.projectBead.groupBy,
@@ -103,7 +103,13 @@ describe("getChartsForGallery", () => {
       expect(junction).toHaveBeenCalledWith(
         expect.objectContaining({
           by: ["projectId"],
-          _sum: expect.objectContaining({ quantityRequired: true }),
+          _count: { _all: true, quantityRequired: true },
+        }),
+      );
+      expect(junction).toHaveBeenCalledWith(
+        expect.objectContaining({
+          by: ["projectId", "quantityRequired"],
+          _sum: { quantityAcquired: true },
         }),
       );
     }

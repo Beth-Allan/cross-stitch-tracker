@@ -567,16 +567,15 @@ const hasKnownNeed = (r: SupplyRow): r is KnownSupplyRow => r.quantityRequired !
  * arithmetic moved into SQL. Tests name the rows they mean and this names what the kitting rule
  * said about them — independently of the query that now produces the same figures.
  *
- * An unknown need has no figure to add to `required` or `acquired`, so it shows only in
- * `unknown` — and, being still to buy, it is never fulfilled.
+ * Each row is one line whatever it needs, and a part-bought one counts in proportion (KIT-005). An
+ * unknown need adds nothing to `inHand` (KIT-007) and, being still to buy, is never fulfilled.
  */
 export function createSupplyRollup(rows: SupplyRow[]): SupplyRollup {
   const known = rows.filter(hasKnownNeed);
 
   return {
     count: rows.length,
-    required: known.reduce((sum, r) => sum + r.quantityRequired, 0),
-    acquired: known.reduce((sum, r) => sum + Math.min(r.quantityAcquired, r.quantityRequired), 0),
+    inHand: known.reduce((sum, r) => sum + Math.min(r.quantityAcquired / r.quantityRequired, 1), 0),
     unknown: rows.length - known.length,
     allFulfilled: rows.every((r) => hasKnownNeed(r) && r.quantityAcquired >= r.quantityRequired),
     anyAcquired: rows.some((r) => r.quantityAcquired > 0),
@@ -604,10 +603,14 @@ type SupplyGroupRow =
   | {
       projectId: string;
       _count: { _all: number; quantityRequired?: number };
-      _sum: { quantityRequired: number | null };
       _max: { quantityAcquired: number };
     }
-  | { projectId: string; _sum: { quantityRequired: number | null; quantityAcquired: number } };
+  | {
+      projectId: string;
+      quantityRequired: number;
+      _count: { _all: number };
+      _sum: { quantityAcquired: number };
+    };
 
 /**
  * Answers the group reads `summariseProjectSupplies` makes, from plain junction rows: a test
@@ -615,13 +618,13 @@ type SupplyGroupRow =
  * they are meant to check.
  *
  * Each read is answered with the aggregate shape that read actually asks for — the shortfall read
- * gets its two sums and nothing else, and a column count only when it is asked for — so
+ * gets one group per need and nothing else, and a column count only when it is asked for — so
  * production code that reads a field it never selected fails here instead of passing on a
  * too-generous mock.
  *
  * A null need is answered the way Postgres answers it: no comparison with it is true, so it is
- * never in the shortfall group; a sum skips it (a sum of nothing but nulls is null); and
- * `COUNT(quantityRequired)` skips it, which is how the totals read finds the unknown lines.
+ * never in a shortfall group; and `COUNT(quantityRequired)` skips it, which is how the totals read
+ * finds the unknown lines. The mock does not read `by`: a test asserts that on the call itself.
  */
 export function mockProjectSupplyGroups(
   mockPrisma: MockPrisma,
@@ -636,34 +639,32 @@ export function mockProjectSupplyGroups(
       return Promise.resolve(
         projects.flatMap((project): SupplyGroupRow[] => {
           const all = pick(project) ?? [];
-          const group = shortfallRead
-            ? all.filter((r) => hasKnownNeed(r) && r.quantityAcquired < r.quantityRequired)
-            : all;
-          if (group.length === 0) return [];
+          if (all.length === 0) return [];
+          const known = all.filter(hasKnownNeed);
 
-          const known = group.filter(hasKnownNeed);
-          const requiredSum =
-            known.length === 0 ? null : known.reduce((total, r) => total + r.quantityRequired, 0);
-          const acquiredSum = group.reduce((total, r) => total + r.quantityAcquired, 0);
+          if (shortfallRead) {
+            const short = known.filter((r) => r.quantityAcquired < r.quantityRequired);
+            return [...new Set(short.map((r) => r.quantityRequired))].map((need) => {
+              const group = short.filter((r) => r.quantityRequired === need);
+              return {
+                projectId: project.projectId,
+                quantityRequired: need,
+                _count: { _all: group.length },
+                _sum: { quantityAcquired: group.reduce((sum, r) => sum + r.quantityAcquired, 0) },
+              };
+            });
+          }
 
-          return shortfallRead
-            ? [
-                {
-                  projectId: project.projectId,
-                  _sum: { quantityRequired: requiredSum, quantityAcquired: acquiredSum },
-                },
-              ]
-            : [
-                {
-                  projectId: project.projectId,
-                  _count: {
-                    _all: group.length,
-                    ...(countsNeedColumn ? { quantityRequired: known.length } : {}),
-                  },
-                  _sum: { quantityRequired: requiredSum },
-                  _max: { quantityAcquired: Math.max(...group.map((r) => r.quantityAcquired)) },
-                },
-              ];
+          return [
+            {
+              projectId: project.projectId,
+              _count: {
+                _all: all.length,
+                ...(countsNeedColumn ? { quantityRequired: known.length } : {}),
+              },
+              _max: { quantityAcquired: Math.max(...all.map((r) => r.quantityAcquired)) },
+            },
+          ];
         }),
       );
     };

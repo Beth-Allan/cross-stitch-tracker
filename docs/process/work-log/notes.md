@@ -268,7 +268,7 @@ without re-deriving it:
   convert to whole millimetres.
 - **`ProjectThread.quantityRequired` is `Int?`**; null is "unknown" — shown as "Unknown", still
   to buy, never in hand. Beads and specialty needs stay non-null.
-- **The kitting percentage is capped at 99 while a project has an unknown line** — F-16a's
+- _(Replaced by F-18, 2026-12-23: an unknown line is one of the items and adds nothing, KIT-007.)_ **The kitting percentage is capped at 99 while a project has an unknown line** — F-16a's
   stand-in so it can never read 100% (D-40 ④). How much an unknown line weighs is F-18's question
   for Beth; F-18 replaces the cap. **One visible effect while the cap stands** (found at
   `/review F-16a`): a project whose every thread is on an unknown line, with its fabric in hand,
@@ -286,7 +286,7 @@ without re-deriving it:
   by strand structure was this note's first guess; it would hand 24 inches to a six-strand line she
   has not described. The 3 inches lost stays a constant, `INCHES_LOST_PER_CUT`.
 
-Consumed when F-16c, C-1 and F-18 have all landed. **F-16b (2026-12-16) built the form:** both refusals above, and the cut box (D-112 ③).
+Consumed when F-16c, C-1 and F-18 have all landed: **they have (2026-12-23); `/cleanup` retires this note.** **F-16b (2026-12-16) built the form:** both refusals above, and the cut box (D-112 ③).
 
 ---
 

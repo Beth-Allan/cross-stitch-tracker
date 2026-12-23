@@ -45,7 +45,7 @@ alternatives (100%, or a "no kit list" label instead of a percentage) at the 202
 
 Every **thread colour, bead, specialty item, and the fabric** is one item of equal weight, and a
 part-bought line counts part. Chosen over counting quantities — each skein or pack as one and the
-fabric as one — which is what the app does today: a project needing 30 skeins weighs its fabric at
+fabric as one — which is what the app did until F-18 (2026-12-23): a project needing 30 skeins weighs its fabric at
 one thirty-first, the same as a single skein. (The reasoning offered with the recommendation is in
 drift D-36, not here: it was the session's, not hers.)
 
@@ -53,6 +53,15 @@ KIT-004 still governs the empty case: no supplies recorded is 0%, and fabric alo
 project kittable.
 
 [stated by Beth 2026-10-25]
+
+### KIT-007 — A line whose need is unknown counts for nothing until the need is known
+
+A supply line whose need the app cannot work out (THR-011) is still **one of the items** the kitting
+percentage counts (KIT-005), and it adds **nothing** to what is in hand, even when some has been
+bought. A project with its fabric, three threads fully bought and one unknown thread reads **80%**:
+four of five. So a project cannot read 100% while one is there.
+
+[stated by Beth 2026-12-23]
 
 ### KIT-006 — "Kitted" is a status Beth sets; the kitting percentage is a guide
 
