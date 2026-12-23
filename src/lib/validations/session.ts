@@ -4,8 +4,8 @@ import { parseCalendarDate } from "@/lib/utils/calendar-date";
 export const sessionFormSchema = z.object({
   projectId: z.string().trim().min(1, "Project is required"),
   // A session date is a calendar date, never an instant (docs/ARCHITECTURE.md).
-  // "Not in the future" is a per-user judgement and lives in the action, which
-  // knows whose timezone decides what "today" means.
+  // "Not in the future" depends on the clock, so it lives in the action and the
+  // logging box rather than in this shape check.
   date: z.string().refine((val) => {
     try {
       parseCalendarDate(val);

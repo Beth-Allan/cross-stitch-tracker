@@ -7,16 +7,12 @@
  * information. Every surface that shows "% complete" goes through here so the
  * same project cannot read 100% on one screen and 137% on another.
  *
- * **The denominator is the caller's, and callers do not all agree today.** The gallery
- * card, the chart hero and the designer/genre/series rows pass `getEffectiveStitchCount`
- * (which derives `wide × high` when `stitchCount` is 0); the dashboards, the session
- * picker and the completion estimates pass the raw `chart.stitchCount`. For a chart with
- * no stitch count but known dimensions those two disagree — a maintenance-ledger row
- * (2026-08-19) tracks picking one. This helper guarantees the arithmetic, not that two
- * screens were handed the same total.
+ * **The denominator is `chartTotalStitches(chart)`, on every screen** (SES-003): the stitch
+ * count, or width × height when none was entered. This helper guarantees the arithmetic; passing
+ * the raw `chart.stitchCount` instead would read 0% for a chart with only its dimensions.
  *
  * @param stitchesCompleted stitches logged against the project
- * @param totalStitches the total this caller measures against; 0 or less means
+ * @param totalStitches the chart's total; 0 or less means
  *   "unknown", which shows 0%
  */
 export function calculateProgressPercent(stitchesCompleted: number, totalStitches: number): number {

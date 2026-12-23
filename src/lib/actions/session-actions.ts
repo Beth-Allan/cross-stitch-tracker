@@ -9,8 +9,8 @@ import { firstValidationMessage } from "@/lib/utils/action-errors";
 import type { Prisma } from "@/generated/prisma/client";
 import { processAndStoreImage, deleteFile } from "@/lib/actions/upload-actions";
 import { detectBrokenRecords } from "@/lib/queries/stats/record-detection";
-import { getUserTimezone, getTodayCalendarDate } from "@/lib/queries/stats/timezone";
-import { parseCalendarDate } from "@/lib/utils/calendar-date";
+import { latestCalendarDateAnywhere, parseCalendarDate } from "@/lib/utils/calendar-date";
+import { chartTotalStitches, type ChartSize } from "@/lib/utils/size-category";
 import { sessionFormSchema } from "@/lib/validations/session";
 import type { SessionFormInput } from "@/lib/validations/session";
 import type {
@@ -44,10 +44,16 @@ async function recalculateProgress(tx: Prisma.TransactionClient, projectId: stri
 
 const ACTIVE_STATUSES = ["IN_PROGRESS", "ON_HOLD", "KITTING", "KITTED"] as const;
 
-// "Today" is whatever day it is where the user is -- comparing calendar dates rather
-// than instants is what stops the last hours of an evening accepting tomorrow
-function isFutureDate(date: string, userId: string): boolean {
-  return date > getTodayCalendarDate(getUserTimezone(userId));
+// A session belongs to the date where Beth is (SES-002), which the server cannot know, so it
+// refuses only a date no place on Earth has reached. The logging box, which runs on her device,
+// refuses anything past her own today.
+function isFutureDate(date: string): boolean {
+  return date > latestCalendarDateAnywhere();
+}
+
+function exceedsTotal(stitches: number, chart: ChartSize): boolean {
+  const total = chartTotalStitches(chart);
+  return total > 0 && stitches > total;
 }
 
 /**
@@ -71,7 +77,7 @@ export async function createSession(formData: SessionFormInput) {
   try {
     const validated = sessionFormSchema.parse(formData);
 
-    if (isFutureDate(validated.date, user.id)) {
+    if (isFutureDate(validated.date)) {
       return { success: false as const, error: "Date cannot be in the future" };
     }
 
@@ -84,7 +90,7 @@ export async function createSession(formData: SessionFormInput) {
         chartId: true,
         startingStitches: true,
         stitchesCompleted: true,
-        chart: { select: { stitchCount: true } },
+        chart: { select: { stitchCount: true, stitchesWide: true, stitchesHigh: true } },
       },
     });
     if (!project || project.userId !== user.id) {
@@ -138,10 +144,7 @@ export async function createSession(formData: SessionFormInput) {
     }
 
     let warning: "overTotal" | undefined;
-    if (
-      project.chart?.stitchCount &&
-      project.stitchesCompleted + validated.stitchCount > project.chart.stitchCount
-    ) {
+    if (exceedsTotal(project.stitchesCompleted + validated.stitchCount, project.chart)) {
       warning = "overTotal";
     }
 
@@ -164,7 +167,7 @@ export async function updateSession(sessionId: string, formData: SessionFormInpu
   try {
     const validated = sessionFormSchema.parse(formData);
 
-    if (isFutureDate(validated.date, user.id)) {
+    if (isFutureDate(validated.date)) {
       return { success: false as const, error: "Date cannot be in the future" };
     }
 
@@ -178,7 +181,7 @@ export async function updateSession(sessionId: string, formData: SessionFormInpu
             chartId: true,
             startingStitches: true,
             stitchesCompleted: true,
-            chart: { select: { stitchCount: true } },
+            chart: { select: { stitchCount: true, stitchesWide: true, stitchesHigh: true } },
           },
         },
       },
@@ -238,10 +241,7 @@ export async function updateSession(sessionId: string, formData: SessionFormInpu
 
     let warning: "overTotal" | undefined;
     const stitchDelta = validated.stitchCount - existing.stitchCount;
-    if (
-      existing.project.chart?.stitchCount &&
-      existing.project.stitchesCompleted + stitchDelta > existing.project.chart.stitchCount
-    ) {
+    if (exceedsTotal(existing.project.stitchesCompleted + stitchDelta, existing.project.chart)) {
       warning = "overTotal";
     }
 
@@ -392,7 +392,14 @@ export const getActiveProjectsForPicker = cache(async function getActiveProjects
       },
       include: {
         chart: {
-          select: { id: true, name: true, coverThumbnailUrl: true, stitchCount: true },
+          select: {
+            id: true,
+            name: true,
+            coverThumbnailUrl: true,
+            stitchCount: true,
+            stitchesWide: true,
+            stitchesHigh: true,
+          },
         },
       },
       orderBy: { chart: { name: "asc" } },
@@ -405,7 +412,7 @@ export const getActiveProjectsForPicker = cache(async function getActiveProjects
       coverThumbnailUrl: p.chart.coverThumbnailUrl,
       status: p.status,
       stitchesCompleted: p.stitchesCompleted,
-      totalStitches: p.chart.stitchCount,
+      totalStitches: chartTotalStitches(p.chart),
     }));
 
     return { success: true as const, projects: mapped };

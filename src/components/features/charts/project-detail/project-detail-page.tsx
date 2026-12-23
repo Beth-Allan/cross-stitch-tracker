@@ -7,6 +7,7 @@ import { ProjectTabs } from "./project-tabs";
 import { OverviewTab } from "./overview-tab";
 import { SuppliesTab } from "./supplies-tab";
 import { ProjectSessionsTab } from "@/components/features/sessions/project-sessions-tab";
+import { chartTotalStitches } from "@/lib/utils/size-category";
 import type { ProjectDetailProps } from "./types";
 import type { ChartWithProject } from "@/types/chart";
 import type { ProjectStatus } from "@/generated/prisma/client";
@@ -107,10 +108,9 @@ export function ProjectDetailPage({
               projectTotals={{
                 chartName: chart.name,
                 stitchesCompleted: project.stitchesCompleted,
-                // The raw count, matching both the picker's own `totalStitches` and the
-                // server's over-total check -- an effective count here would make the
-                // modal ask about projects the server never warns about
-                totalStitches: chart.stitchCount,
+                // The same total the picker and the server's over-total check use, so the
+                // session box asks exactly when the server would warn
+                totalStitches: chartTotalStitches(chart),
               }}
               completionEstimate={completionEstimate}
             />

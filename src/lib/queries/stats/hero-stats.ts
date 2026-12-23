@@ -2,6 +2,7 @@ import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/db";
 import { getUserTimezone, getLocalDayBoundaries } from "./timezone";
 import { STATS_CACHE_VOLATILE } from "./utils";
+import { chartTotalStitches, SIZED_BUT_UNCOUNTED } from "@/lib/utils/size-category";
 import type { StatsHeroData } from "@/types/stats";
 
 async function computeHeroStats(userId: string): Promise<StatsHeroData> {
@@ -9,8 +10,8 @@ async function computeHeroStats(userId: string): Promise<StatsHeroData> {
     const tz = getUserTimezone(userId);
     const { todayStart, todayEnd, weekStart, monthStart, yearStart } = getLocalDayBoundaries(tz);
 
-    const [today, week, month, year, lifetime, completedCount, collectionTotal] = await Promise.all(
-      [
+    const [today, week, month, year, lifetime, completedCount, countedTotal, uncountedCharts] =
+      await Promise.all([
         prisma.stitchSession.aggregate({
           where: { project: { userId }, date: { gte: todayStart, lte: todayEnd } },
           _sum: { stitchCount: true },
@@ -39,8 +40,13 @@ async function computeHeroStats(userId: string): Promise<StatsHeroData> {
           where: { project: { userId } },
           _sum: { stitchCount: true },
         }),
-      ],
-    );
+        prisma.chart.findMany({
+          where: { project: { userId }, ...SIZED_BUT_UNCOUNTED },
+          select: { stitchCount: true, stitchesWide: true, stitchesHigh: true },
+        }),
+      ]);
+
+    const uncountedTotal = uncountedCharts.reduce((sum, c) => sum + chartTotalStitches(c), 0);
 
     return {
       stitchesToday: today._sum.stitchCount ?? 0,
@@ -51,7 +57,7 @@ async function computeHeroStats(userId: string): Promise<StatsHeroData> {
       totalSessions: lifetime._count.id,
       totalTimeMinutes: lifetime._sum.timeSpentMinutes ?? 0,
       projectsCompleted: completedCount,
-      collectionTotalStitches: collectionTotal._sum?.stitchCount ?? 0,
+      collectionTotalStitches: (countedTotal._sum?.stitchCount ?? 0) + uncountedTotal,
     };
   } catch (error) {
     console.error("[stats] computeHeroStats failed:", {

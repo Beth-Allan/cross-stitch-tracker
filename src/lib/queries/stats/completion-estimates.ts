@@ -9,6 +9,7 @@ import {
 import { getUserTimezone, getTodayCalendarDate, getCurrentPeriod } from "./timezone";
 import { buildDateFilter, type Scope, STATS_CACHE_VOLATILE, STATS_CACHE_STABLE } from "./utils";
 import { calculateProgressPercent } from "@/lib/utils/progress";
+import { chartTotalStitches } from "@/lib/utils/size-category";
 import type { CompletionEstimate } from "@/types/stats";
 
 const MIN_SESSIONS = 3;
@@ -30,12 +31,17 @@ async function computeCompletionEstimates(
       where: {
         userId,
         status: { in: ["IN_PROGRESS", "ON_HOLD"] },
-        chart: { stitchCount: { gt: 0 } },
         ...(dateFilter ? { sessions: { some: { date: dateFilter } } } : {}),
       },
       include: {
         chart: {
-          select: { id: true, name: true, stitchCount: true },
+          select: {
+            id: true,
+            name: true,
+            stitchCount: true,
+            stitchesWide: true,
+            stitchesHigh: true,
+          },
         },
         sessions: {
           select: { date: true, stitchCount: true },
@@ -50,7 +56,7 @@ async function computeCompletionEstimates(
     for (const project of projects) {
       if (project.sessions.length < MIN_SESSIONS) continue;
 
-      const totalStitches = project.chart.stitchCount;
+      const totalStitches = chartTotalStitches(project.chart);
       if (totalStitches <= 0) continue;
 
       const firstSession = project.sessions[0];
@@ -113,7 +119,13 @@ export async function getProjectCompletionEstimate(
       where: { id: projectId, userId },
       include: {
         chart: {
-          select: { id: true, name: true, stitchCount: true },
+          select: {
+            id: true,
+            name: true,
+            stitchCount: true,
+            stitchesWide: true,
+            stitchesHigh: true,
+          },
         },
         sessions: {
           select: { date: true, stitchCount: true },
@@ -124,7 +136,7 @@ export async function getProjectCompletionEstimate(
 
     if (!project) return null;
 
-    const totalStitches = project.chart.stitchCount;
+    const totalStitches = chartTotalStitches(project.chart);
     if (totalStitches <= 0) return null;
     if (project.sessions.length < MIN_SESSIONS) return null;
 

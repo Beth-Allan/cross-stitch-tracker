@@ -98,9 +98,8 @@ export function ProjectDetailHero({ chart, imageUrls, onStatusChange }: ProjectD
 
         {effectiveStitchCount > 0 && (
           <span className="text-muted-foreground text-sm">
-            Stitch Count: {approximate && "~"}
-            {numberFormatter.format(effectiveStitchCount)}
-            {approximate && " (est.)"}
+            Stitch Count: {numberFormatter.format(effectiveStitchCount)}
+            {approximate && " (approx.)"}
           </span>
         )}
 

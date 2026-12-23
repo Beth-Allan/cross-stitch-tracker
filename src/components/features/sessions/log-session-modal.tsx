@@ -248,6 +248,13 @@ export function LogSessionModal({
   function handleSave(confirmedOverTotal = false) {
     if (!isValid || isUploading) return;
 
+    // The date box's max stops the picker but not a typed date. An edit that leaves the date alone
+    // passes: a session logged further east can still be dated tomorrow back home.
+    if (date > todayString() && date !== editSession?.date) {
+      toast.error("Date cannot be in the future");
+      return;
+    }
+
     if (!confirmedOverTotal) {
       const pending = checkOverTotal();
       if (pending) {

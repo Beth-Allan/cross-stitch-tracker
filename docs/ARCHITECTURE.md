@@ -182,7 +182,10 @@ to reach it.
 resolves it into the user's calendar date and `getCurrentPeriod(tz)` into their year and month
 (`src/lib/queries/stats/timezone.ts`, timezone from `STATS_TIMEZONE`, default `America/Edmonton`).
 Every "today", "this month", "current year" — including the cache-TTL predicates that decide
-whether a period is still live — starts there, never from the server clock.
+whether a period is still live — starts there, never from the server clock. **A session's own date is
+the exception** (SES-002): it is the date where Beth is, which the server cannot know. The logging box
+holds it to her device's today, and `createSession` / `updateSession` refuse only a date later than
+`latestCalendarDateAnywhere()`, the furthest-ahead date on Earth.
 
 Two rules follow, and breaking either reintroduces the off-by-one this convention was written to
 kill (a session logged the 1st counting in the previous month, streaks shifting, the browser

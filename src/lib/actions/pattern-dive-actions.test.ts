@@ -545,6 +545,58 @@ describe("pattern-dive-actions", () => {
     });
   });
 
+  describe("a chart with no stitch count (SES-003)", () => {
+    it("getWhatsNextProjects totals it as width × height", async () => {
+      mockWhatsNextCharts([
+        {
+          id: "c1",
+          name: "Uncounted",
+          coverThumbnailUrl: null,
+          stitchCount: 0,
+          stitchesWide: 100,
+          stitchesHigh: 80,
+          dateAdded: new Date("2026-01-15"),
+          designer: null,
+          project: {
+            id: "p1",
+            status: "UNSTARTED",
+            wantToStartNext: false,
+            fabric: null,
+            projectThreads: [],
+            projectBeads: [],
+            projectSpecialty: [],
+          },
+        },
+      ]);
+
+      const { getWhatsNextProjects } = await import("./pattern-dive-actions");
+      const result = await getWhatsNextProjects();
+
+      expect(result[0].totalStitches).toBe(8000);
+    });
+
+    it("getFabricRequirements totals it as width × height", async () => {
+      mockPrisma.chart.findMany.mockResolvedValue([
+        {
+          id: "c1",
+          name: "Uncounted",
+          coverThumbnailUrl: null,
+          stitchCount: 0,
+          stitchesWide: 100,
+          stitchesHigh: 80,
+          designer: null,
+          project: { id: "p1", overCount: 1, fabric: null },
+        },
+      ]);
+      mockPrisma.fabric.findMany.mockResolvedValue([]);
+
+      const { getFabricRequirements } = await import("./pattern-dive-actions");
+      const result = await getFabricRequirements();
+
+      expect(result[0].totalStitches).toBe(8000);
+    });
+  });
+
   describe("getFabricRequirements", () => {
     it("rejects unauthenticated calls", async () => {
       mockAuth.mockResolvedValueOnce(null);

@@ -214,3 +214,36 @@ describe("getFastestCompletions — calendar-date convention", () => {
     expect(result[0].daysToComplete).toBe(2);
   });
 });
+
+describe("getFastestCompletions — which projects are read", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.resetModules();
+    mockPrisma.project.findMany.mockResolvedValue([]);
+  });
+
+  it("reads only the user's own finished projects that have a finish date", async () => {
+    const { getFastestCompletions } = await import("./fastest-completions");
+    await getFastestCompletions("user-1", "all");
+
+    expect(mockPrisma.project.findMany.mock.calls[0][0].where).toEqual({
+      userId: "user-1",
+      status: { in: ["FINISHED", "FFO"] },
+      finishDate: { not: null },
+    });
+  });
+
+  it("limits a year's completions to projects finished in that year", async () => {
+    const { getFastestCompletions } = await import("./fastest-completions");
+    await getFastestCompletions("user-1", "2025");
+
+    expect(mockPrisma.project.findMany.mock.calls[0][0].where).toEqual({
+      userId: "user-1",
+      status: { in: ["FINISHED", "FFO"] },
+      finishDate: {
+        gte: new Date("2025-01-01T00:00:00.000Z"),
+        lt: new Date("2026-01-01T00:00:00.000Z"),
+      },
+    });
+  });
+});

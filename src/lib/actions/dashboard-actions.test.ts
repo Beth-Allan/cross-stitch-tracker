@@ -860,6 +860,130 @@ describe("dashboard-actions", () => {
     });
   });
 
+  describe("a chart with no stitch count (SES-003)", () => {
+    // 100 wide by 80 high, so 8,000 stitches in all
+    const uncounted = { stitchCount: 0, stitchesWide: 100, stitchesHigh: 80 };
+    const sizeColumns = { stitchCount: true, stitchesWide: true, stitchesHigh: true };
+
+    /** Answers the largest-project reads; every other project list is empty. */
+    function mockLargest(counted: { id: string; name: string; stitchCount: number } | null) {
+      mockPrisma.chart.findMany.mockResolvedValue([]);
+      mockPrisma.project.findFirst.mockImplementation(async (args: unknown) =>
+        counted && orderedBy(args, "chart")
+          ? {
+              id: counted.id,
+              chart: {
+                name: counted.name,
+                stitchCount: counted.stitchCount,
+                stitchesWide: 0,
+                stitchesHigh: 0,
+              },
+            }
+          : null,
+      );
+      mockPrisma.project.findMany.mockImplementation(
+        async (args: { where?: { chart?: unknown } }) =>
+          args.where?.chart
+            ? [
+                { id: "small", chart: { name: "Small", ...uncounted, stitchesWide: 10 } },
+                { id: "big", chart: { name: "Big", ...uncounted } },
+              ]
+            : [],
+      );
+    }
+
+    it("currentlyStitching measures progress against width × height", async () => {
+      mockPrisma.chart.findMany.mockResolvedValue([]);
+      mockPrisma.project.findMany.mockResolvedValue([
+        {
+          id: "p1",
+          status: "IN_PROGRESS",
+          stitchesCompleted: 2000,
+          chart: { id: "c1", name: "Uncounted", coverThumbnailUrl: null, ...uncounted },
+        },
+      ]);
+
+      const { getMainDashboardData } = await import("./dashboard-actions");
+      const { currentlyStitching } = await getMainDashboardData();
+
+      expect(currentlyStitching[0]).toMatchObject({ totalStitches: 8000, progressPercent: 25 });
+      expect(mockPrisma.project.findMany.mock.calls[0][0].include.chart.select).toMatchObject(
+        sizeColumns,
+      );
+    });
+
+    it("startNextProjects shows width × height as the total", async () => {
+      mockPrisma.project.findMany.mockResolvedValue([]);
+      mockPrisma.chart.findMany.mockResolvedValue([
+        {
+          id: "c1",
+          name: "Uncounted",
+          ...uncounted,
+          coverThumbnailUrl: null,
+          coverImageUrl: null,
+          dateAdded: new Date("2026-01-01"),
+          designer: null,
+          genres: [],
+          project: { id: "p1", status: "KITTED" },
+        },
+      ]);
+
+      const { getMainDashboardData } = await import("./dashboard-actions");
+      const { startNextProjects } = await getMainDashboardData();
+
+      expect(startNextProjects[0].totalStitches).toBe(8000);
+    });
+
+    it("largestProject is the uncounted chart when its width × height is bigger", async () => {
+      mockLargest({ id: "p1", name: "Counted", stitchCount: 7999 });
+
+      const { getMainDashboardData } = await import("./dashboard-actions");
+      const { collectionStats } = await getMainDashboardData();
+
+      expect(collectionStats.largestProject).toEqual({
+        projectId: "big",
+        name: "Big",
+        stitchCount: 8000,
+      });
+      const blankCall = mockPrisma.project.findMany.mock.calls.find(([args]) => args.where?.chart);
+      expect(blankCall![0].where).toEqual({
+        userId: "user-1",
+        chart: { stitchCount: { lte: 0 }, stitchesWide: { gt: 0 }, stitchesHigh: { gt: 0 } },
+      });
+    });
+
+    it("largestProject stays the counted chart when it is bigger", async () => {
+      mockLargest({ id: "p1", name: "Counted", stitchCount: 8001 });
+
+      const { getMainDashboardData } = await import("./dashboard-actions");
+      const { collectionStats } = await getMainDashboardData();
+
+      expect(collectionStats.largestProject).toEqual({
+        projectId: "p1",
+        name: "Counted",
+        stitchCount: 8001,
+      });
+    });
+
+    it("getSpotlightProject measures progress against width × height", async () => {
+      mockPrisma.project.count.mockResolvedValue(1);
+      mockPrisma.project.findFirst.mockResolvedValue({
+        id: "p1",
+        status: "IN_PROGRESS",
+        stitchesCompleted: 4000,
+        chart: { id: "c1", name: "Uncounted", designer: null, genres: [], ...uncounted },
+      });
+
+      const { getSpotlightProject } = await import("./dashboard-actions");
+      const result = await getSpotlightProject();
+
+      expect(result).toMatchObject({ totalStitches: 8000, progressPercent: 50 });
+      expect(mockPrisma.project.findFirst.mock.calls[0][0].include.chart.select).toMatchObject(
+        sizeColumns,
+      );
+    });
+  });
+
   describe("getSpotlightProject", () => {
     // Test 11: Auth guard
     it("rejects unauthenticated calls", async () => {

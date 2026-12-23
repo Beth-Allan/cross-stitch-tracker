@@ -3,6 +3,7 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { requireAuth } from "@/lib/auth-guard";
 import { FABRIC_ALREADY_LINKED } from "@/lib/utils/action-errors";
+import { chartTotalStitches } from "@/lib/utils/size-category";
 import { reworkCalculatedNeeds } from "@/lib/actions/thread-need-rework";
 import { countFor } from "@/components/features/supply-table/thread-need";
 import { prisma } from "@/lib/db";
@@ -83,7 +84,7 @@ export async function getWhatsNextProjects(): Promise<WhatsNextProject[]> {
         wantToStartNext: p.wantToStartNext,
         kittingPercent,
         dateAdded: c.dateAdded,
-        totalStitches: c.stitchCount,
+        totalStitches: chartTotalStitches(c),
       };
     });
 
@@ -261,7 +262,7 @@ export async function getFabricRequirements(): Promise<FabricRequirementRow[]> {
         designerName: c.designer?.name ?? null,
         stitchesWide: c.stitchesWide,
         stitchesHigh: c.stitchesHigh,
-        totalStitches: c.stitchCount,
+        totalStitches: chartTotalStitches(c),
         fabricCount,
         overCount,
         fabricName: p.fabric?.name ?? null,

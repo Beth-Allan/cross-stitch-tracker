@@ -48,8 +48,8 @@ The queue is **Beth's to reorder anytime** — say the word in any session, or a
 `/progress` reads this queue and never changes it. Model lanes are not a column: **Opus is the
 default**, and a row says otherwise only when it is otherwise (protocol §1).
 
-1. `/work-item F-17` — **The stitching calendar, the progress total and the daily average** (SES-001–006, D-82, D-83) — weeks start Monday; the total worked out when read; one daily average; this month against the same days of last month. Gated — preview, then stops at `built, awaiting review`
-2. `/review F-17` — the fresh review that merges F-17 — **Lane: Fable**
+1. `/work-item F-17b` — **The daily average, the month comparison and the stats buttons** (SES-004–006, D-83, D-114) — opens with four short questions. Gated — preview, then stops at `built, awaiting review`
+2. `/review F-17b` — the fresh review that merges F-17b — **Lane: Fable**
 3. `/work-item F-18` — **Kitting counts each line once** (KIT-005). Preview before merge
 4. `/work-item P9c` — **the gated half of P9** — four stats scans, the indexes, no-duplicate names for storage locations and stitching apps. Gated
 5. `/review P9c` — the fresh review that merges P9c — **Lane: Fable**
@@ -109,7 +109,8 @@ Briefs live in `docs/process/build-plan.md`. Finished lines leave after 30 days 
   - **F-16b** the brand form: a thread brand's lines (F-16c split off; D-112) · built · 2026-12-16 · Opus 5.5 · PR #251
   - **F-16c** choosing a line when a thread is added: the server and the Supplies page (split from F-16b; F-16d split off) · built · 2026-12-16 · Opus 5.5 · PR #252
   - **F-16d** quick-add's brand and line pickers (split from F-16c) · built · 2026-12-22 · Opus 5.5 · PR #253
-  - **F-17** stitching calendar and the progress total · queued
+  - **F-17** stitching calendar and the progress total (F-17b split off; D-114) · reviewed · 2026-12-23 · Fable 5.2 · PR #256
+  - **F-17b** the daily average, the month comparison, the stats buttons (split from F-17) · queued
   - **F-18** kitting counts each line once · queued
   - **F-21** the edit-screen upload box · built · 2026-12-06 · Opus 5.5 · PR #213
   - **F-22** the supply quick-add (D-96) · built · 2026-12-10 · Opus 5.5 · PR #215

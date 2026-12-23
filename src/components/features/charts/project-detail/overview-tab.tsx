@@ -152,7 +152,7 @@ export function OverviewTab({ chart, supplies, sessionCount }: OverviewTabProps)
           {effectiveStitchCount > 0 && (
             <DetailRow
               label="Stitch Count"
-              value={`${approximate ? "~" : ""}${formatNumber(effectiveStitchCount)}${approximate ? " (est.)" : ""}`}
+              value={`${formatNumber(effectiveStitchCount)}${approximate ? " (approx.)" : ""}`}
             />
           )}
           {chart.stitchesWide && chart.stitchesHigh && (

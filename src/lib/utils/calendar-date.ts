@@ -14,6 +14,7 @@
 
 const CALENDAR_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const MS_PER_DAY = 86_400_000;
+const FURTHEST_AHEAD_OF_UTC_MS = 14 * 60 * 60 * 1000;
 
 const DEFAULT_FORMAT_OPTIONS: Intl.DateTimeFormatOptions = {
   month: "short",
@@ -58,6 +59,14 @@ export function currentCalendarDate(timeZone: string, now: Date = new Date()): s
   return `${part("year")}-${part("month")}-${part("day")}`;
 }
 
+/**
+ * The latest calendar date it is right now anywhere on Earth: the furthest-ahead clocks run at
+ * UTC+14. Any later date is in the future wherever the user happens to be.
+ */
+export function latestCalendarDateAnywhere(now: Date = new Date()): string {
+  return toCalendarDate(new Date(now.getTime() + FURTHEST_AHEAD_OF_UTC_MS));
+}
+
 /** Moves a calendar date by whole days. Immune to daylight saving by construction. */
 export function addCalendarDays(value: string, days: number): string {
   return toCalendarDate(new Date(parseCalendarDate(value).getTime() + days * MS_PER_DAY));
@@ -70,9 +79,10 @@ export function daysBetweenCalendarDates(later: string, earlier: string): number
   );
 }
 
-/** The Sunday that starts the week containing this date (date-fns' default week start). */
+/** The Monday that starts the stitching week containing this date (SES-001). */
 export function startOfCalendarWeek(value: string): string {
-  return addCalendarDays(value, -parseCalendarDate(value).getUTCDay());
+  const daysSinceMonday = (parseCalendarDate(value).getUTCDay() + 6) % 7;
+  return addCalendarDays(value, -daysSinceMonday);
 }
 
 /** The first day of the month containing this date. */

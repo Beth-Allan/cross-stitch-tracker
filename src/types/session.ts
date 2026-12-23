@@ -22,7 +22,7 @@ export interface ActiveProjectForPicker {
   coverThumbnailUrl: string | null;
   status: ProjectStatus;
   stitchesCompleted: number;
-  totalStitches: number; // From chart.stitchCount
+  totalStitches: number; // chartTotalStitches(chart)
 }
 
 // ─── Project Session Stats (mini-stat cards) ────────────────────────────────

@@ -57,12 +57,12 @@ describe("timezone utilities", () => {
       expect(toUTC(boundaries.todayEnd)).toBe("2026-05-17T23:59:59.999Z");
     });
 
-    it("returns weekStart on the Sunday that starts the local week", async () => {
+    it("returns weekStart on the Monday that starts the local week (SES-001)", async () => {
       const { getLocalDayBoundaries } = await import("./timezone");
       const boundaries = getLocalDayBoundaries(TIMEZONE, NOW_MDT);
 
-      // 2026-05-17 is a Sunday, so weekStart is that same day
-      expect(toUTC(boundaries.weekStart)).toBe("2026-05-17T00:00:00.000Z");
+      // 2026-05-17 is a Sunday, the last day of the week that began Monday 2026-05-11
+      expect(toUTC(boundaries.weekStart)).toBe("2026-05-11T00:00:00.000Z");
     });
 
     it("returns monthStart on the 1st of the local current month", async () => {

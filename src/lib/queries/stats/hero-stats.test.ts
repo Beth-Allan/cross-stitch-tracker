@@ -24,6 +24,7 @@ vi.mock("./timezone", () => ({
 describe("getHeroStats", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockPrisma.chart.findMany.mockResolvedValue([]);
   });
 
   it("returns zero counts when no sessions exist", async () => {
@@ -157,6 +158,31 @@ describe("getHeroStats", () => {
     expect(mockPrisma.chart.aggregate).toHaveBeenCalledWith({
       where: { project: { userId: "user-1" } },
       _sum: { stitchCount: true },
+    });
+  });
+
+  it("adds width × height to collectionTotalStitches for a chart with no stitch count", async () => {
+    mockPrisma.stitchSession.aggregate.mockResolvedValue({
+      _sum: { stitchCount: null, timeSpentMinutes: null },
+      _count: { id: 0 },
+    });
+    mockPrisma.project.count.mockResolvedValue(0);
+    mockPrisma.chart.aggregate.mockResolvedValue({ _sum: { stitchCount: 5000 } });
+    mockPrisma.chart.findMany.mockResolvedValue([
+      { stitchCount: 0, stitchesWide: 100, stitchesHigh: 80 },
+      { stitchCount: 0, stitchesWide: 10, stitchesHigh: 20 },
+    ]);
+
+    const { getHeroStats } = await import("./hero-stats");
+    const result = await getHeroStats("user-1");
+
+    // 5,000 counted + 8,000 + 200
+    expect(result.collectionTotalStitches).toBe(13200);
+    expect(mockPrisma.chart.findMany.mock.calls[0][0].where).toEqual({
+      project: { userId: "user-1" },
+      stitchCount: { lte: 0 },
+      stitchesWide: { gt: 0 },
+      stitchesHigh: { gt: 0 },
     });
   });
 

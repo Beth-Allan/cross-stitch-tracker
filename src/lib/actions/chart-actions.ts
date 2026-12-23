@@ -49,6 +49,14 @@ async function assertFabricCanLink(
 }
 
 /**
+ * Whether the count typed for a chart is an approximate one. A chart with no count stores none and
+ * no mark: its total is worked out from width × height wherever it is shown.
+ */
+function isApproximateCount(chart: ChartFormValidated["chart"]): boolean {
+  return chart.stitchCount > 0 && chart.stitchCountApproximate;
+}
+
+/**
  * Create a chart + project inside an existing transaction, then link fabric
  * if provided. Shared by createChart and createChartWithSupplies to avoid
  * duplicating ~60 lines of creation + ownership logic.
@@ -60,14 +68,6 @@ async function createChartAndProject(
 ) {
   const { chart, project } = validated;
 
-  // Auto-calculate stitch count from dimensions when not provided directly
-  let effectiveStitchCount = chart.stitchCount;
-  let effectiveApproximate = chart.stitchCountApproximate;
-  if (effectiveStitchCount === 0 && chart.stitchesWide > 0 && chart.stitchesHigh > 0) {
-    effectiveStitchCount = chart.stitchesWide * chart.stitchesHigh;
-    effectiveApproximate = true;
-  }
-
   const result = await tx.chart.create({
     data: {
       name: chart.name,
@@ -75,8 +75,8 @@ async function createChartAndProject(
       seriesId: chart.seriesId,
       coverImageUrl: chart.coverImageUrl,
       coverThumbnailUrl: chart.coverThumbnailUrl,
-      stitchCount: effectiveStitchCount,
-      stitchCountApproximate: effectiveApproximate,
+      stitchCount: chart.stitchCount,
+      stitchCountApproximate: isApproximateCount(chart),
       stitchesWide: chart.stitchesWide,
       stitchesHigh: chart.stitchesHigh,
       genres: {
@@ -370,13 +370,6 @@ export async function updateChart(chartId: string, formData: ChartFormInput) {
       return { success: false as const, error: FOREIGN_COVER_ERROR };
     }
 
-    let effectiveStitchCount = chart.stitchCount;
-    let effectiveApproximate = chart.stitchCountApproximate;
-    if (effectiveStitchCount === 0 && chart.stitchesWide > 0 && chart.stitchesHigh > 0) {
-      effectiveStitchCount = chart.stitchesWide * chart.stitchesHigh;
-      effectiveApproximate = true;
-    }
-
     const existingProjectId = existing.project.id;
 
     await prisma.$transaction(async (tx) => {
@@ -388,8 +381,8 @@ export async function updateChart(chartId: string, formData: ChartFormInput) {
           seriesId: chart.seriesId,
           coverImageUrl: chart.coverImageUrl,
           coverThumbnailUrl: chart.coverThumbnailUrl,
-          stitchCount: effectiveStitchCount,
-          stitchCountApproximate: effectiveApproximate,
+          stitchCount: chart.stitchCount,
+          stitchCountApproximate: isApproximateCount(chart),
           stitchesWide: chart.stitchesWide,
           stitchesHigh: chart.stitchesHigh,
           genres: {
