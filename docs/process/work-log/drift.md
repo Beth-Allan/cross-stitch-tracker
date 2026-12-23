@@ -66,6 +66,10 @@ arrow.
 struck. All five are built in F-17b. Two tests pinned the old rules by title and were replaced: the
 average by days stitched (SES-004), and last month's window on month boundaries (SES-005).
 
+_At the preview, the same day: the buttons cannot go back past 2020, the first year the stats accept,
+even if a session is older. Asked whether she has any: **"No, 2020 is fine (Recommended)"**. The preview:
+**"Looks right"**._
+
 ### 2026-12-23 · D-115 · A worked-out total reads "(approx.)" everywhere; a session dated ahead of Edmonton counts in "stitches today" when Edmonton reaches the date — ruled at F-17's preview
 
 **What needed a ruling.** ① On the preview Beth saw one total labelled two ways: "(approx.)" on the
