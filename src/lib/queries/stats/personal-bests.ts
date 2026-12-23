@@ -1,165 +1,113 @@
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/db";
-import { toCalendarDate, daysBetweenCalendarDates } from "@/lib/utils/calendar-date";
+import {
+  addCalendarDays,
+  daysBetweenCalendarDates,
+  parseCalendarDate,
+  toCalendarDate,
+} from "@/lib/utils/calendar-date";
+import { getBestStitchingDay, getStreakLengths, type StreakLengths } from "./stitching-days";
 import { getUserTimezone, getTodayCalendarDate, getCurrentPeriod } from "./timezone";
 import { buildDateFilter, type Scope, STATS_CACHE_VOLATILE, STATS_CACHE_STABLE } from "./utils";
 import type { PersonalBestRecord, ProjectLinkedRecord, AggregateRecord } from "@/types/stats";
 
-interface SessionRow {
-  id: string;
+const PROJECT_LINK = {
+  projectId: true,
+  project: { select: { chart: { select: { id: true, name: true } } } },
+} as const;
+
+interface LinkedSession {
   projectId: string;
-  date: Date;
-  stitchCount: number;
-  project: {
-    chart: { id: string; name: string };
+  project: { chart: { id: string; name: string } };
+}
+
+function projectLink({ projectId, project: { chart } }: LinkedSession) {
+  return { projectId, chartId: chart.id, projectName: chart.name };
+}
+
+async function findBestDay(
+  userId: string,
+  range: { gte: Date; lt: Date } | null,
+): Promise<ProjectLinkedRecord> {
+  const empty = { type: "bestDay", label: "Best Day", value: 0, unit: "stitches" } as const;
+
+  const best = await getBestStitchingDay(userId, { range });
+  if (!best || best.total <= 0) return empty;
+
+  // The record links to one project: the one with that day's biggest session
+  const topSession = await prisma.stitchSession.findFirst({
+    where: {
+      project: { userId },
+      date: {
+        gte: parseCalendarDate(best.day),
+        lt: parseCalendarDate(addCalendarDays(best.day, 1)),
+      },
+    },
+    orderBy: [{ stitchCount: "desc" }, { createdAt: "desc" }],
+    select: PROJECT_LINK,
+  });
+
+  return {
+    ...empty,
+    value: best.total,
+    date: best.day,
+    ...(topSession ? projectLink(topSession) : {}),
   };
+}
+
+async function findBestSession(
+  userId: string,
+  range: { gte: Date; lt: Date } | null,
+): Promise<ProjectLinkedRecord> {
+  const empty = { type: "bestSession", label: "Best Session", value: 0, unit: "stitches" } as const;
+
+  const best = await prisma.stitchSession.findFirst({
+    where: { project: { userId }, ...(range ? { date: range } : {}) },
+    orderBy: [{ stitchCount: "desc" }, { date: "desc" }, { createdAt: "desc" }],
+    select: { date: true, stitchCount: true, ...PROJECT_LINK },
+  });
+  if (!best || best.stitchCount <= 0) return empty;
+
+  return {
+    ...empty,
+    value: best.stitchCount,
+    date: toCalendarDate(best.date),
+    ...projectLink(best),
+  };
+}
+
+/** The most recent run, while it can still be going: its last day is today or yesterday. */
+function currentStreakLength(userId: string, streaks: StreakLengths | null): number {
+  if (!streaks) return 0;
+  const today = getTodayCalendarDate(getUserTimezone(userId));
+  return daysBetweenCalendarDates(today, streaks.lastDay) <= 1 ? streaks.latest : 0;
 }
 
 async function computePersonalBests(userId: string, scope: Scope): Promise<PersonalBestRecord[]> {
   try {
-    const dateFilter = buildDateFilter(scope);
+    const range = buildDateFilter(scope);
 
-    const sessions: SessionRow[] = await prisma.stitchSession.findMany({
-      where: {
-        project: { userId },
-        ...(dateFilter ? { date: dateFilter } : {}),
-      },
-      select: {
-        id: true,
-        projectId: true,
-        date: true,
-        stitchCount: true,
-        project: {
-          select: { chart: { select: { id: true, name: true } } },
-        },
-      },
-      orderBy: { date: "desc" },
-    });
+    const [bestDay, bestSession, streaks] = await Promise.all([
+      findBestDay(userId, range),
+      findBestSession(userId, range),
+      getStreakLengths(userId, { range }),
+    ]);
 
-    const emptyProjectLinked = (
-      type: "bestDay" | "bestSession",
-      label: string,
-    ): ProjectLinkedRecord => ({ type, label, value: 0, unit: "stitches" });
-
-    const emptyAggregate = (
-      type: "longestStreak" | "currentStreak",
-      label: string,
-    ): AggregateRecord => ({ type, label, value: 0, unit: "days" });
-
-    if (sessions.length === 0) {
-      return [
-        emptyProjectLinked("bestDay", "Best Day"),
-        emptyProjectLinked("bestSession", "Best Session"),
-        emptyAggregate("longestStreak", "Longest Streak"),
-        emptyAggregate("currentStreak", "Current Streak"),
-      ];
-    }
-
-    const dayMap = new Map<string, { total: number; topSession: SessionRow }>();
-    for (const s of sessions) {
-      const localDate = toCalendarDate(s.date);
-      const existing = dayMap.get(localDate);
-      if (existing) {
-        existing.total += s.stitchCount;
-        if (s.stitchCount > existing.topSession.stitchCount) {
-          existing.topSession = s;
-        }
-      } else {
-        dayMap.set(localDate, { total: s.stitchCount, topSession: s });
-      }
-    }
-
-    let bestDayRecord: ProjectLinkedRecord = emptyProjectLinked("bestDay", "Best Day");
-    let bestDayTotal = 0;
-    for (const [dateStr, { total, topSession }] of dayMap) {
-      if (total > bestDayTotal) {
-        bestDayTotal = total;
-        bestDayRecord = {
-          type: "bestDay",
-          label: "Best Day",
-          value: total,
-          unit: "stitches",
-          date: dateStr,
-          projectId: topSession.projectId,
-          chartId: topSession.project.chart.id,
-          projectName: topSession.project.chart.name,
-        };
-      }
-    }
-
-    let bestSessionRecord: ProjectLinkedRecord = emptyProjectLinked("bestSession", "Best Session");
-    let bestSessionStitches = 0;
-    for (const s of sessions) {
-      if (s.stitchCount > bestSessionStitches) {
-        bestSessionStitches = s.stitchCount;
-        bestSessionRecord = {
-          type: "bestSession",
-          label: "Best Session",
-          value: s.stitchCount,
-          unit: "stitches",
-          date: toCalendarDate(s.date),
-          projectId: s.projectId,
-          chartId: s.project.chart.id,
-          projectName: s.project.chart.name,
-        };
-      }
-    }
-
-    const uniqueDates = [...new Set(sessions.map((s) => toCalendarDate(s.date)))].sort();
-
-    let longestStreak = 1;
-    let currentRun = 1;
-    for (let i = 1; i < uniqueDates.length; i++) {
-      const diff = daysBetweenCalendarDates(uniqueDates[i], uniqueDates[i - 1]);
-      if (diff === 1) {
-        currentRun++;
-        if (currentRun > longestStreak) {
-          longestStreak = currentRun;
-        }
-      } else {
-        currentRun = 1;
-      }
-    }
-
-    if (uniqueDates.length === 0) {
-      longestStreak = 0;
-    }
-
-    const longestStreakRecord: AggregateRecord = {
+    const longestStreak: AggregateRecord = {
       type: "longestStreak",
       label: "Longest Streak",
-      value: longestStreak,
+      value: streaks?.longest ?? 0,
       unit: "days",
     };
 
-    let currentStreakValue = 0;
-    if (scope === "all" && uniqueDates.length > 0) {
-      const today = getTodayCalendarDate(getUserTimezone(userId));
-      const sortedDesc = [...uniqueDates].sort().reverse();
-      const mostRecent = sortedDesc[0];
-      const daysSinceLast = daysBetweenCalendarDates(today, mostRecent);
-
-      if (daysSinceLast <= 1) {
-        currentStreakValue = 1;
-        for (let i = 1; i < sortedDesc.length; i++) {
-          const diff = daysBetweenCalendarDates(sortedDesc[i - 1], sortedDesc[i]);
-          if (diff === 1) {
-            currentStreakValue++;
-          } else {
-            break;
-          }
-        }
-      }
-    }
-
-    const currentStreakRecord: AggregateRecord = {
+    const currentStreak: AggregateRecord = {
       type: "currentStreak",
       label: "Current Streak",
-      value: currentStreakValue,
+      value: scope === "all" ? currentStreakLength(userId, streaks) : 0,
       unit: "days",
     };
 
-    return [bestDayRecord, bestSessionRecord, longestStreakRecord, currentStreakRecord];
+    return [bestDay, bestSession, longestStreak, currentStreak];
   } catch (error) {
     console.error("[stats] computePersonalBests failed:", { userId, scope, error });
     throw error;

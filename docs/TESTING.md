@@ -120,6 +120,14 @@ type, lines), known codes, and, for the threads, its discontinued marks and note
 Every catalogue fixture added to `prisma/fixtures/` gets a test here, not in a feature directory. **`catalogues/`** tests the loader itself with the repo's Prisma mock: it lives in
 `prisma/catalogues/`, outside Vitest's `src/` include, so its tests sit here.
 
+### A real database, for queries that do their sums in SQL
+
+`src/__tests__/stats-database.ts` starts `@prisma/dev`'s embedded Postgres inside the test file,
+builds it from the real migrations and seeds sessions (about two seconds a file, no Docker).
+Use it where the arithmetic happens in the database: a mocked `$queryRaw` hands back whatever the
+test wrote, so it could never disagree with the SQL. `largestRead()` is the most rows any one query
+returned, which is how a test holds a query to a bounded read. Everything else keeps the mock.
+
 ### Factories
 
 `mocks/factories.ts` is the only place mock objects are built. Prefer a factory over a hand-built

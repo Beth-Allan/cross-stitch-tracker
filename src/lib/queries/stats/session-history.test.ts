@@ -4,8 +4,13 @@ import { createMockPrisma } from "@/__tests__/mocks";
 const mockPrisma = createMockPrisma();
 vi.mock("@/lib/db", () => ({ prisma: mockPrisma }));
 
+const { cacheKeys } = vi.hoisted(() => ({ cacheKeys: [] as string[][] }));
+
 vi.mock("next/cache", () => ({
-  unstable_cache: (fn: (...args: unknown[]) => unknown) => fn,
+  unstable_cache: (fn: (...args: unknown[]) => unknown, keys: string[]) => {
+    cacheKeys.push(keys);
+    return fn;
+  },
 }));
 
 vi.mock("./timezone", () => ({
@@ -15,6 +20,8 @@ vi.mock("./timezone", () => ({
 describe("getSessionHistory", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    cacheKeys.length = 0;
+    mockPrisma.project.findUnique.mockResolvedValue({ id: "real" });
   });
 
   it("returns paginated results with correct skip/take based on page and pageSize", async () => {
@@ -138,6 +145,37 @@ describe("getSessionHistory", () => {
         }),
       }),
     );
+    expect(cacheKeys).toEqual([["stats-sessions-user-1-2-stitches-asc-proj-5"]]);
+  });
+
+  it("answers an address naming no project of hers with an empty page, and caches nothing", async () => {
+    mockPrisma.project.findUnique.mockResolvedValue(null);
+
+    const { getSessionHistory } = await import("./session-history");
+    const result = await getSessionHistory("user-1", 1, "date", "desc", "made-up");
+
+    expect(result).toEqual({ sessions: [], total: 0, page: 1, pageSize: 25, totalPages: 0 });
+    expect(mockPrisma.project.findUnique).toHaveBeenCalledWith({
+      where: { id: "made-up", userId: "user-1" },
+      select: { id: true },
+    });
+    expect(cacheKeys).toEqual([]);
+    expect(mockPrisma.stitchSession.findMany).not.toHaveBeenCalled();
+  });
+
+  it("looks no project up when none is chosen, and keeps one cache entry for it", async () => {
+    mockPrisma.stitchSession.findMany.mockResolvedValue([]);
+    mockPrisma.stitchSession.count.mockResolvedValue(0);
+
+    const { getSessionHistory } = await import("./session-history");
+    await getSessionHistory("user-1", 1, "date", "desc", null);
+    await getSessionHistory("user-1", 1, "date", "desc", "all");
+
+    expect(mockPrisma.project.findUnique).not.toHaveBeenCalled();
+    expect(cacheKeys).toEqual([
+      ["stats-sessions-user-1-1-date-desc-all"],
+      ["stats-sessions-user-1-1-date-desc-all"],
+    ]);
   });
 });
 

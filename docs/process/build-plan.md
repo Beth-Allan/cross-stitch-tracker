@@ -116,41 +116,40 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
 - **Done-when:** both lists paginated test-first, presign bounded to the visible page, Beth has
   seen the preview; gate green.
 
-#### P9c The gated half — **ruled 2026-10-24 (D-24); waits on R-2, the migration pipeline**
+#### P9c The stats scans — **the gated half of P9, cut to its stats queries 2026-12-23 (D-118); the database half is P9d**
 
-- **Objective:** the four whole-table session scans in `src/lib/queries/stats/`
-  (`available-years.ts`, `day-of-week.ts`, `personal-bests.ts`, `record-detection.ts` — the last
-  runs on **every session write**), the missing indexes as one migration, and the
-  StorageLocation/StitchingApp ledger row (`@@unique([userId, name])`, the unscoped
-  `project.updateMany` on both delete paths, the friendly-duplicate P2002 arms).
-- **Also inherits — routed at the 2026-10-24 `/cleanup`:** a database check that
-  `Project.overCount` is 1 or 2, so the three unchecked `as 1 | 2` narrowings become true by
-  construction (ledger row 08-18), and constraints for `Fabric.type`/`colorFamily`/`colorType`
-  (row 08-19). Both ride R-2's pipeline.
-- **Also inherits — rerouted from P11, 2026-08-19:** `prisma/schema.prisma`'s
-  `// Calculator settings (Phase 7)` comment, a planning-doc reference the conventions ban.
-- **Blocked, not queued.** The index and uniqueness work cannot honestly complete until the
-  2026-08-20 drift row is ruled: _how does a schema change reach the live database?_ **Ruled
-  2026-10-24 (D-24): automatic on deploy** — built as **R-2**, and P9c follows it. The stats-scan
-  half is gated but not blocked, and could be lifted out if she wants it sooner.
-- **Also inherits — filed at the 2026-12-06 `/cleanup` (D-89, Beth: "Yes, as recommended"):**
-  ① the two indexes the catalogues will make busy (ledger row 2026-12-06, `schema.prisma` `Thread`
-  and `ProjectThread`): `ProjectThread.threadId` and `Thread.lineId`, in the same migration as the
-  others · ② `getAvailableYears` has no caller in the app (ledger row 2026-12-06,
-  `stats/available-years.ts`): **deleted rather than tuned** (recommended; the ledger row
-  leaves the choice to P9c, so the session decides and says why), with its export in `stats/index.ts`,
-  so three scans are bounded, not four. Its own test goes with it, which the test-removal check
-  counts: Beth's word in drift and the `Test-Removal-Approved:` trailer (D-71), since the filing
-  ruled the deletion, not the test · ③ the gated parts of the 2026-12-06 row "six small
-  inefficiencies": `genre-insights.ts` includes whole chart rows where a `select` would do, and the
-  session-history cache key takes the URL's `project` value unvalidated (one cache entry per value).
-  Its ungated parts are F-29's.
-- **Done-when:** the four scans bounded test-first; the migration question answered and its answer
-  carried out; indexes + uniqueness real in Neon, not merely committed; fresh `/review`.
-  **Amended by D-89:** `getAvailableYears` deleted and the other three bounded; the two 2026-12-06
-  indexes in the migration; `genre-insights` selects only what it reads, and the session-history
-  key accepts only a real project id or none, each test-first; the three 2026-12-06 rows Resolved
-  (the inefficiencies row on its gated half).
+- **Objective:** the whole-table session scans in `src/lib/queries/stats/` (`day-of-week.ts`,
+  `personal-bests.ts`, `record-detection.ts` — the last runs on **every session write**) read a
+  bounded number of rows, whatever the size of the table. No figure changes.
+- **Filed at the 2026-12-06 `/cleanup` (D-89):** `getAvailableYears` has no caller, so it is deleted
+  with its export and its own test (Beth's word on the test: D-118) · `genre-insights.ts` selects only
+  what it reads · the session-history cache key accepts only a real project id or none.
+- **Done-when:** the three scans bounded test-first; `getAvailableYears` deleted; the genre and
+  session-history changes each test-first; the ledger's `getAvailableYears` row Resolved and the
+  2026-12-06 inefficiencies row closed on its gated half; fresh `/review`.
+
+#### P9d The database half — **split from P9c 2026-12-23 (D-118)**
+
+- **Objective:** one migration, on the pipeline R-2 built (D-24), carrying: the missing indexes,
+  `ProjectThread.threadId` and `Thread.lineId` among them (ledger row 2026-12-06) · `@@unique([userId, name])`
+  on `StorageLocation` and `StitchingApp` · a check that `Project.overCount` is 1 or 2, so the three
+  unchecked `as 1 | 2` narrowings become true by construction (ledger row 08-18) · constraints for
+  `Fabric.type`, `colorFamily` and `colorType` (row 08-19).
+- **With it, in the code:** the unscoped `project.updateMany` on both delete paths
+  (`storage-location-actions.ts`, `stitching-app-actions.ts`) · a friendly "that name is taken" for a
+  duplicate (P2002) on create and update in both · `schema.prisma`'s `// Calculator settings (Phase 7)`
+  comment, a planning-doc reference the conventions ban (rerouted from P11).
+- **Traps:** ① **it can fail on data.** Beth resets Neon's `preview` from production before the PR's
+  preview runs (`docs/INTEGRATIONS.md`, Migrations), and the session then reads `preview` for duplicate
+  names, over-counts other than 1 or 2, and fabric values off the lists; any found are Beth's to
+  settle before the migration is written. ② the allowed fabric values are the app's lists in
+  `src/types/fabric.ts`: check each against `docs/domain/` or the spec before a constraint makes it
+  permanent. ③ `check:migrations` cannot see a check constraint, so each needs its own rehearsal on
+  the embedded Postgres, refusing a bad row. ④ whether "Bin 1" and "bin 1" are the same name is
+  Beth's to say. ⑤ list the indexes from the queries that run, not by guess.
+- **Done-when:** indexes, uniqueness and checks real in Neon, not merely committed; both deletes
+  scoped to the user and both duplicates answered kindly, test-first; the three ledger rows
+  Resolved; fresh `/review`.
 
 ### P10 Dependency patch session
 

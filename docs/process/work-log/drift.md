@@ -41,6 +41,23 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-23 · D-118 · P9c is split in two, and the unused years query goes with its five tests — ruled at `/work-item P9c`
+
+**What needed a ruling.** ① P9c's brief held two jobs that do not depend on each other: the Stats
+page's queries, and a database migration that can fail on real data. Splitting adds a `/review` the
+item as briefed would not have needed, so it was Beth's to say (protocol §2, size check). ② D-89 ruled
+`getAvailableYears` deleted; it did not rule on its test (hard rule 2). Its five tests check nothing
+else, and `getFirstSessionYear`, which the page uses, has its own.
+
+**Surfaced to Beth** at `/work-item P9c`, 2026-12-23: split it, this session the Stats calculations
+only (recommended) · keep it as one, with a Neon reset partway. And: delete the five tests with the
+unused code (recommended) · keep both.
+
+**Her rulings: ① "Yes, split it (Recommended)" · ② "Yes, delete them (Recommended)".**
+
+**What it changed.** P9c's brief is cut to the stats queries; **P9d** is briefed and queued after
+`/review P9c`. The five titles of `available-years.test.ts` are gone with the file.
+
 ### 2026-12-23 · D-117 · A thread whose need is unknown counts for nothing in the kitting percentage until the need is known — ruled at `/work-item F-18`
 
 **What needed a ruling.** KIT-005 counts a part-bought line in proportion, and a line whose need is

@@ -6,6 +6,11 @@
 
 Rows that have been closed. Kept verbatim; never deleted.
 
+**Closed 2026-12-23 by item P9c** (D-89, D-118): the unused query, its export and its five tests are deleted;
+`getFirstSessionYear` is what the stats page reads.
+
+- 2026-12-06 · `src/lib/queries/stats/available-years.ts`, its export in `stats/index.ts:20` · **`getAvailableYears` has no caller in the app**: only the stats `index.ts` re-exports it and only its own test calls it. **It is one of the four whole-table scans P9c is queued to tune** (`build-plan.md`, P9c's brief), so P9c should decide between deleting it and tuning a query no screen runs. Gated (the stats folder). Found by knip's second pass and A-2a's sweep, confirmed by search (`docs/process/state-of-the-code-2026-12-06.md` §8.1). · A-2b (Fable 5.2)
+
 **Closed 2026-12-23 by item F-18** (KIT-005, D-89): 100% is shown only when nothing is left, for a kit and
 for stitches alike, through `calculateProgressPercent`; anything that only rounds up stops at 99.
 
