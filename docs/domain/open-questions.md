@@ -65,17 +65,12 @@ ordinary floss (**THR-020**), Light Effects six strands, split, cut to about 15 
 (**THR-021**). DMC's remaining lines (Coloris, Étoile, Satin, Diamant, pearl cotton and any other;
 THR-019) and the other brands remain open._
 
-### Q-010 — Three edges of the daily average and the month comparison
+### ~~Q-010 — Three edges of the daily average and the month comparison~~
 
-Left over from SES-004–SES-006 (2026-12-10), none asked:
-
-- **A finished project's stretch** (SES-004) — does its daily average run to its finish date, or to
-  today? "To today" would make it fall every day after the finish.
-- **A shorter last month** (SES-005) — on 31 March, what are "the same days" of a February of 28?
-- **The stitch-rate trend** (SES-006) — it shows "+100%" after a zero month exactly as the
-  month comparison does. Does it also show no percentage?
-
-**Blocks:** F-17, which stops and asks each one rather than pick (its traps ⑥ and ⑦).
+**Answered 2026-12-23** at item F-17b: a finished project's stretch ends at its finish date
+(**SES-007**); past the end of a shorter last month, all of it is compared (**SES-009**); the
+stitch-rate arrow, which this question wrongly said was a "+100%", shows nothing when there is no
+earlier rate (**SES-010**). Asked beside them: the average counts logged sessions only (**SES-008**).
 
 ## Tier 3 — confirmations of migrated material
 

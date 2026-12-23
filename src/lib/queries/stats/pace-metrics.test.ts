@@ -10,8 +10,10 @@ vi.mock("next/cache", () => ({
 
 vi.mock("./timezone", () => ({
   getUserTimezone: () => "America/Denver",
-  getTodayCalendarDate: () => "2026-05-17",
+  getTodayCalendarDate: () => mockToday,
 }));
+
+let mockToday = "2026-05-17";
 
 type DateWindow = { gte: Date; lt?: Date };
 
@@ -129,6 +131,7 @@ describe("getPaceMetrics", () => {
 describe("getPaceMetrics — window boundaries", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockToday = "2026-05-17";
   });
 
   it("windows the rolling averages over exactly 7, 30 and 90 calendar days ending today", async () => {
@@ -144,7 +147,7 @@ describe("getPaceMetrics — window boundaries", () => {
     expect(windows[2]).toEqual({ gte: new Date("2026-02-17T00:00:00.000Z") });
   });
 
-  it("windows this month and last month on calendar month boundaries", async () => {
+  it("sets this month so far against the same days of last month", async () => {
     stubSevenAggregates();
 
     const { getPaceMetrics } = await import("./pace-metrics");
@@ -154,7 +157,27 @@ describe("getPaceMetrics — window boundaries", () => {
     expect(windows[3]).toEqual({ gte: new Date("2026-05-01T00:00:00.000Z") });
     expect(windows[4]).toEqual({
       gte: new Date("2026-04-01T00:00:00.000Z"),
-      lt: new Date("2026-05-01T00:00:00.000Z"),
+      // 1-17 May against 1-17 April
+      lt: new Date("2026-04-18T00:00:00.000Z"),
+    });
+  });
+
+  it.each([
+    ["the first of a month", "2026-05-01", "2026-04-01", "2026-04-02"],
+    ["a day last month did not have", "2026-03-31", "2026-02-01", "2026-03-01"],
+    ["the last day last month did have", "2026-03-28", "2026-02-01", "2026-03-01"],
+    ["the end of a month shorter than the last", "2026-02-28", "2026-01-01", "2026-01-29"],
+    ["January", "2026-01-10", "2025-12-01", "2025-12-11"],
+  ])("compares the same days of last month on %s", async (_case, today, from, before) => {
+    mockToday = today;
+    stubSevenAggregates();
+
+    const { getPaceMetrics } = await import("./pace-metrics");
+    await getPaceMetrics("user-1");
+
+    expect(aggregateWindows()[4]).toEqual({
+      gte: new Date(`${from}T00:00:00.000Z`),
+      lt: new Date(`${before}T00:00:00.000Z`),
     });
   });
 

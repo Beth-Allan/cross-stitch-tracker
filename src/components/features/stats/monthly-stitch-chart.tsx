@@ -14,6 +14,9 @@ import type { MonthlyTotal, DailyBreakdownEntry } from "@/types/stats";
 interface MonthlyStitchChartProps {
   data: MonthlyTotal[];
   initialYear: number;
+  /** The buttons stop at these years. */
+  firstYear: number;
+  lastYear: number;
 }
 
 const MONTH_LABELS = [
@@ -31,7 +34,12 @@ const MONTH_LABELS = [
   "December",
 ];
 
-export function MonthlyStitchChart({ data, initialYear }: MonthlyStitchChartProps) {
+export function MonthlyStitchChart({
+  data,
+  initialYear,
+  firstYear,
+  lastYear,
+}: MonthlyStitchChartProps) {
   const [year, setYear] = useState(initialYear);
   const [chartData, setChartData] = useState<MonthlyTotal[]>(data);
   const [activeMonth, setActiveMonth] = useState<number | null>(null);
@@ -126,7 +134,7 @@ export function MonthlyStitchChart({ data, initialYear }: MonthlyStitchChartProp
           size="icon"
           aria-label="Previous year"
           onClick={handlePrevYear}
-          disabled={isPending}
+          disabled={isPending || year <= firstYear}
         >
           <ChevronLeft className="h-4 w-4" />
         </Button>
@@ -136,7 +144,7 @@ export function MonthlyStitchChart({ data, initialYear }: MonthlyStitchChartProp
           size="icon"
           aria-label="Next year"
           onClick={handleNextYear}
-          disabled={isPending}
+          disabled={isPending || year >= lastYear}
         >
           <ChevronRight className="h-4 w-4" />
         </Button>

@@ -41,6 +41,29 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-23 · D-116 · The edges of the daily average and the month comparison, and where the stats buttons stop — ruled at `/work-item F-17b`
+
+**What needed a ruling.** Q-010's three edges and the buttons' stop, all left open by F-17b's brief,
+and one found on reading the code: the finished project's average divided every stitch, the starting
+count included, while the finish-date estimate divides logged sessions only. Q-010 also had a fact
+wrong: the stitch-rate card shows an arrow, never "+100%", and already shows none when the earlier
+30 days have no timed session.
+
+**Surfaced to Beth** at `/work-item F-17b`, 2026-12-23, five questions, each with the recommended
+option named first below. ① A finished project's stretch ends at its finish date · today. ② Against a
+shorter last month: all of it · stop both at the 28th. ③ The buttons stop where her stitching is
+(back at the first year with a session, forward at the current year and month) · at 2020 and 2100.
+④ A starting count is left out of the average · included. ⑤ No arrow with no earlier rate · an up
+arrow.
+
+**Her rulings.** ① **"Its finish date (Recommended)".** ② **"All of last month (Recommended)".**
+③ **"Where your stitching is (Recommended)".** ④ **"Logged sessions only (Recommended)".**
+⑤ **"No arrow (Recommended)".**
+
+**What it changed.** ① ② ④ ⑤ are **SES-007**, **SES-009**, **SES-008** and **SES-010**, and Q-010 is
+struck. All five are built in F-17b. Two tests pinned the old rules by title and were replaced: the
+average by days stitched (SES-004), and last month's window on month boundaries (SES-005).
+
 ### 2026-12-23 · D-115 · A worked-out total reads "(approx.)" everywhere; a session dated ahead of Edmonton counts in "stitches today" when Edmonton reaches the date — ruled at F-17's preview
 
 **What needed a ruling.** ① On the preview Beth saw one total labelled two ways: "(approx.)" on the

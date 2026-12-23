@@ -46,9 +46,18 @@ interface StitchingCalendarProps {
   data: CalendarDayData[];
   initialMonth: number; // 1-based
   initialYear: number;
+  /** The buttons stop at January of this year, and at this month (1-based). */
+  firstYear: number;
+  lastMonth: { year: number; month: number };
 }
 
-export function StitchingCalendar({ data, initialMonth, initialYear }: StitchingCalendarProps) {
+export function StitchingCalendar({
+  data,
+  initialMonth,
+  initialYear,
+  firstYear,
+  lastMonth,
+}: StitchingCalendarProps) {
   const [month, setMonth] = useState(initialMonth);
   const [year, setYear] = useState(initialYear);
   const [calendarData, setCalendarData] = useState<CalendarDayData[]>(data);
@@ -116,6 +125,9 @@ export function StitchingCalendar({ data, initialMonth, initialYear }: Stitching
 
   const monthLabel = format(new Date(year, month - 1), "MMMM yyyy");
   const isEmpty = calendarData.length === 0;
+  const atFirstMonth = year < firstYear || (year === firstYear && month === 1);
+  const atLastMonth =
+    year > lastMonth.year || (year === lastMonth.year && month >= lastMonth.month);
 
   return (
     <div className="border-border bg-card overflow-hidden rounded-xl border">
@@ -125,7 +137,7 @@ export function StitchingCalendar({ data, initialMonth, initialYear }: Stitching
           size="icon"
           aria-label="Previous month"
           onClick={() => navigateMonth(-1)}
-          disabled={isPending}
+          disabled={isPending || atFirstMonth}
         >
           <ChevronLeft className="h-4 w-4" />
         </Button>
@@ -135,7 +147,7 @@ export function StitchingCalendar({ data, initialMonth, initialYear }: Stitching
           size="icon"
           aria-label="Next month"
           onClick={() => navigateMonth(1)}
-          disabled={isPending}
+          disabled={isPending || atLastMonth}
         >
           <ChevronRight className="h-4 w-4" />
         </Button>

@@ -52,9 +52,9 @@ describe("getCompletionEstimates", () => {
     expect(result[0].stitchesCompleted).toBe(3000);
     expect(result[0].totalStitches).toBe(10000);
     expect(result[0].percentComplete).toBe(30);
-    // 3000 stitches over the 30 calendar days since the first session
-    expect(result[0].avgPerDay).toBe(100);
-    // 7000 remaining / 100 per day = 70 days; 2026-05-17 + 70 days = 2026-07-26
+    // 3000 stitches over 2026-04-17 to 2026-05-17, 31 calendar days with today counted
+    expect(result[0].avgPerDay).toBe(96.8);
+    // 7000 remaining / 96.8 per day = 73 days; 2026-05-17 + 73 days = 2026-07-29
     expect(result[0].estimatedDate).toBe("Jul 2026");
   });
 
@@ -243,7 +243,7 @@ describe("getProjectCompletionEstimate", () => {
     expect(result!.chartId).toBe("c1");
     expect(result!.projectName).toBe("Big Project");
     expect(result!.percentComplete).toBe(30);
-    expect(result!.avgPerDay).toBe(100);
+    expect(result!.avgPerDay).toBe(96.8);
     expect(result!.estimatedDate).toBe("Jul 2026");
   });
 
@@ -321,8 +321,8 @@ describe("getCompletionEstimates — calendar-date convention", () => {
     const { getCompletionEstimates } = await import("./completion-estimates");
     const result = await getCompletionEstimates("user-1", "all");
 
-    // 2026-03-08 to 2026-05-17 is 70 calendar days; 300 stitches / 70 days
-    expect(result[0].avgPerDay).toBe(4.3);
+    // 2026-03-08 to 2026-05-17 is 71 calendar days, today counted; 300 stitches / 71 days
+    expect(result[0].avgPerDay).toBe(4.2);
   });
 });
 
@@ -478,5 +478,50 @@ describe("completion estimates — a chart with no stitch count", () => {
     const size = { stitchCount: true, stitchesWide: true, stitchesHigh: true };
     expect(mockPrisma.project.findMany.mock.calls[0][0].include.chart.select).toMatchObject(size);
     expect(mockPrisma.project.findUnique.mock.calls[0][0].include.chart.select).toMatchObject(size);
+  });
+});
+
+describe("completion estimates — where the daily average starts and ends", () => {
+  const startedOn = (first: string) => ({
+    id: "p1",
+    chartId: "c1",
+    status: "IN_PROGRESS",
+    stitchesCompleted: 300,
+    chart: { id: "c1", name: "New Start", stitchCount: 1500 },
+    sessions: [
+      { date: new Date(`${first}T00:00:00.000Z`), stitchCount: 100 },
+      { date: new Date("2026-05-18T00:00:00.000Z"), stitchCount: 100 },
+      { date: new Date("2026-05-18T00:00:00.000Z"), stitchCount: 100 },
+    ],
+  });
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.resetModules();
+  });
+
+  it("gives a project first stitched today a one-day stretch, in the list and on its own page", async () => {
+    mockPrisma.project.findMany.mockResolvedValue([startedOn("2026-05-17")]);
+    mockPrisma.project.findUnique.mockResolvedValue(startedOn("2026-05-17"));
+
+    const { getCompletionEstimates, getProjectCompletionEstimate } =
+      await import("./completion-estimates");
+    const [listed] = await getCompletionEstimates("user-1", "all");
+    const single = await getProjectCompletionEstimate("user-1", "p1");
+
+    // 300 stitches in one day; 1200 left is 4 more days
+    expect(listed).toMatchObject({ avgPerDay: 300, estimatedDate: "May 2026" });
+    expect(single).toEqual(listed);
+  });
+
+  it("gives no estimate while the first session is dated tomorrow", async () => {
+    mockPrisma.project.findMany.mockResolvedValue([startedOn("2026-05-18")]);
+    mockPrisma.project.findUnique.mockResolvedValue(startedOn("2026-05-18"));
+
+    const { getCompletionEstimates, getProjectCompletionEstimate } =
+      await import("./completion-estimates");
+
+    expect(await getCompletionEstimates("user-1", "all")).toEqual([]);
+    expect(await getProjectCompletionEstimate("user-1", "p1")).toBeNull();
   });
 });

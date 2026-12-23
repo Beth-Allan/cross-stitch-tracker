@@ -673,14 +673,11 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
     **SES-005**; no percentage after a zero month, **SES-006**) · ledger row 2026-10-25
     (`monthly-stitch-chart.tsx`, `stitching-calendar.tsx`): the year and month buttons have no floor
     or ceiling, so seven clicks back answer with an error toast.
-- **Cited specs:** `docs/domain/sessions-and-progress.md` SES-004–SES-006 (which name F-17, the item
-  this was split from) · `open-questions.md` Q-010 · D-83, D-89, D-114 · the two ledger rows.
-- **Opens by asking Beth four things, never picking:** the three edges of Q-010 — where a **finished**
-  project's stretch ends (its finish date, or today: "to today" would make its average fall every day
-  after the finish), what "the same days" means when last month is shorter (31 March against
-  February), and whether the stitch-rate trend, which shares the "+100%" function, follows SES-006 too
-  — and where the stats buttons stop (the edge of the 2020–2100 range the actions accept, or the first
-  year with data). The Q-010 answers go in through `/stitch-fact`'s write path.
+- **Cited specs:** `docs/domain/sessions-and-progress.md` SES-004–SES-010 · D-83, D-89, D-114, D-116 · the two ledger rows.
+- **Asked and answered 2026-12-23** (D-116; SES-007–SES-010): a finished project's stretch ends at its
+  finish date, or its last session · past a shorter last month, all of it is compared · no stitch-rate
+  arrow with no earlier rate · logged sessions only, a starting count left out · the buttons stop at
+  the first year with a session and at the current year and month.
 - **Traps:** ① The completion-estimate tests pin "days since the first session", so they change; one
   whose title changes is a removal to the check, and SES-004 is the ruling its
   `Test-Removal-Approved:` trailer cites (`testing-requirements.md`). ② Today counted means a project

@@ -35,6 +35,7 @@ const mockGetThreadInsights = vi.fn();
 const mockGetDesignerInsights = vi.fn();
 const mockGetGenreInsights = vi.fn();
 const mockGetCompletionEstimates = vi.fn();
+const mockGetFirstSessionYear = vi.fn();
 vi.mock("@/lib/queries/stats", () => ({
   getHeroStats: (...args: unknown[]) => mockGetHeroStats(...args),
   getCollectionBreakdown: (...args: unknown[]) => mockGetCollectionBreakdown(...args),
@@ -52,6 +53,7 @@ vi.mock("@/lib/queries/stats", () => ({
   getDesignerInsights: (...args: unknown[]) => mockGetDesignerInsights(...args),
   getGenreInsights: (...args: unknown[]) => mockGetGenreInsights(...args),
   getCompletionEstimates: (...args: unknown[]) => mockGetCompletionEstimates(...args),
+  getFirstSessionYear: (...args: unknown[]) => mockGetFirstSessionYear(...args),
   getUserTimezone: () => "America/Edmonton",
   getCurrentPeriod: () => ({ year: 2026, month: 5 }),
 }));
@@ -178,6 +180,7 @@ describe("StatsPage server component", () => {
     mockGetDesignerInsights.mockResolvedValue([]);
     mockGetGenreInsights.mockResolvedValue([]);
     mockGetCompletionEstimates.mockResolvedValue([]);
+    mockGetFirstSessionYear.mockResolvedValue(2024);
     mockParse.mockResolvedValue({
       page: 1,
       sort: "date",
@@ -354,6 +357,25 @@ describe("StatsPage server component", () => {
     ]);
   });
 
+  it("starts the activity tab's year range at the user's first year with a session", async () => {
+    const { default: StatsPage } = await import("./page");
+    const page = await StatsPage({ searchParams: Promise.resolve({}) });
+
+    expect(mockGetFirstSessionYear).toHaveBeenCalledWith("user-123");
+    expect(page.props.activityContent.props.firstYear).toBe(2024);
+  });
+
+  it("leaves every accepted year reachable when the first year cannot be read", async () => {
+    mockGetFirstSessionYear.mockRejectedValue(new Error("DB timeout"));
+
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { default: StatsPage } = await import("./page");
+    const page = await StatsPage({ searchParams: Promise.resolve({}) });
+    spy.mockRestore();
+
+    expect(page.props.activityContent.props.firstYear).toBe(2020);
+  });
+
   it("does not throw when project list query fails", async () => {
     mockFindMany.mockRejectedValue(new Error("project query failed"));
 
@@ -407,6 +429,7 @@ describe("StatsPage — honest failure states", () => {
     mockGetDesignerInsights.mockResolvedValue([]);
     mockGetGenreInsights.mockResolvedValue([]);
     mockGetCompletionEstimates.mockResolvedValue([]);
+    mockGetFirstSessionYear.mockResolvedValue(2024);
     mockParse.mockResolvedValue({ page: 1, sort: "date", dir: "desc", project: "all", status: [] });
     mockFindMany.mockResolvedValue([]);
   });

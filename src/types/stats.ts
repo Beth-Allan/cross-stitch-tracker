@@ -115,7 +115,7 @@ export interface PaceMetricsData {
   avg30Day: number;
   avg90Day: number;
   thisMonthStitches: number;
-  lastMonthStitches: number;
+  lastMonthStitches: number; // the same days of last month, not all of it (SES-005)
   stitchRate: number | null; // stitches/hr, null when no time data
   stitchRatePrior: number | null; // prior 30-day rate for trend comparison
 }

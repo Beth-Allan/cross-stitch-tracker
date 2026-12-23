@@ -5,10 +5,10 @@ interface PaceCardsProps {
   paceMetrics: PaceMetricsData;
 }
 
-function getMoMPercentage(thisMonth: number, lastMonth: number): number {
-  if (lastMonth === 0 && thisMonth === 0) return 0;
-  if (lastMonth === 0 && thisMonth > 0) return 100;
-  return Math.round(((thisMonth - lastMonth) / lastMonth) * 100);
+/** Null when there is nothing to compare against (SES-006). */
+function getPercentageChange(current: number, prior: number): number | null {
+  if (prior === 0) return null;
+  return Math.round(((current - prior) / prior) * 100);
 }
 
 function getTrendColor(value: number): string {
@@ -28,11 +28,11 @@ export function PaceCards({ paceMetrics }: PaceCardsProps) {
     stitchRatePrior,
   } = paceMetrics;
 
-  const momPercentage = getMoMPercentage(thisMonthStitches, lastMonthStitches);
+  const momPercentage = getPercentageChange(thisMonthStitches, lastMonthStitches);
 
   const stitchRateTrend =
     stitchRate !== null && stitchRatePrior !== null
-      ? getMoMPercentage(stitchRate, stitchRatePrior)
+      ? getPercentageChange(stitchRate, stitchRatePrior)
       : null;
 
   return (
@@ -88,17 +88,30 @@ export function PaceCards({ paceMetrics }: PaceCardsProps) {
       <div className="flex items-center lg:flex-1">
         <div className="flex w-full flex-col items-center gap-1 px-4 py-3 sm:px-6 sm:py-4">
           <div className="flex items-center gap-1.5">
-            {momPercentage > 0 && <TrendingUp className="text-success h-4 w-4" />}
-            {momPercentage < 0 && <TrendingDown className="text-warning h-4 w-4" />}
+            {momPercentage !== null && momPercentage > 0 && (
+              <TrendingUp className="text-success h-4 w-4" />
+            )}
+            {momPercentage !== null && momPercentage < 0 && (
+              <TrendingDown className="text-warning h-4 w-4" />
+            )}
             <span className="text-success-muted-foreground text-xs font-semibold tracking-wider uppercase">
-              VS LAST MONTH
+              {momPercentage !== null ? "VS LAST MONTH" : "THIS MONTH"}
             </span>
           </div>
-          <span
-            className={`font-mono text-3xl font-semibold tabular-nums ${getTrendColor(momPercentage)}`}
-          >
-            {momPercentage > 0 ? `+${momPercentage}%` : `${momPercentage}%`}
-          </span>
+          {momPercentage !== null ? (
+            <span
+              className={`font-mono text-3xl font-semibold tabular-nums ${getTrendColor(momPercentage)}`}
+            >
+              {momPercentage > 0 ? `+${momPercentage}%` : `${momPercentage}%`}
+            </span>
+          ) : (
+            <>
+              <span className="text-foreground font-mono text-3xl font-semibold tabular-nums">
+                {thisMonthStitches.toLocaleString()}
+              </span>
+              <span className="text-muted-foreground text-xs">stitches</span>
+            </>
+          )}
         </div>
         <div className="bg-success-border my-2 hidden w-px self-stretch lg:block" />
       </div>
