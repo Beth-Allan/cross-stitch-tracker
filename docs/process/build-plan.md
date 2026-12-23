@@ -529,7 +529,7 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
 - **Objective:** Beth sets up a brand's lines and each line's length, strand structure and cut
   herself (D-34, D-40 ①, D-112 ③), so no new brand ever needs a developer.
 - **Opened with three questions for Beth, answered 2026-12-16 (D-112):** ① quick-add gets a brand
-  and line picker (built in F-16c); ② saving a line's length, structure or cut reworks every
+  and line picker (built in F-16d, split from F-16c); ② saving a line's length, structure or cut reworks every
   calculated need on that line; ③ the form shows the cut.
 - **Scope:** on a thread brand's form, add and rename lines (Kreinik ribbon is the first she expects
   to add — D-40, D-43); on each line a length typed in metres or yards (THR-008–THR-010, THR-012),
@@ -562,38 +562,60 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   with the `revalidateTag` test; gate green; Beth has seen the preview (set up Kreinik ribbon with a
   length); merges on her word.
 
-#### F-16c Choosing a line when a thread is added (split from F-16b, 2026-12-16) — **ungated if it stays off the gated paths; UI-touching; preview before merge**
+#### F-16c Choosing a line when a thread is added: the server and the Supplies page (split from F-16b, 2026-12-16; F-16d split off 2026-12-16) — **ungated; UI-touching; preview before merge. Split at `/work-item F-16c` (protocol §2 step 3): quick-add's brand and line pickers went to F-16d**
 
 - **Objective:** a thread in a brand with several lines (Kreinik, and DMC since C-1i) can be added
-  again, on the line Beth picks, from the Supplies page, the chart form's quick add and a project's
-  quick-add; and quick-add can file a new colour under its own brand and line (D-112 ①) instead of
-  "Custom (Thread)", so it gets a real figure rather than Unknown.
+  again, on the line Beth picks, from the Supplies page; the server takes a chosen line on all three
+  add paths, so F-16d's quick-add picker needs no server change.
 - **Scope:** `resolveThreadLine` in `supply-actions.ts` takes a chosen line: a brand with one line
   still needs none; a brand with several refuses a thread sent without a line, and a line of another
-  brand is refused. The Supplies page's thread form (`supply-form-modal.tsx`), the chart form's
-  `createThread` call (`chart-merged-form.tsx`) and `createAndAddThread` (via
-  `inline-create-dialog.tsx` and `server-action-adapter.ts`) pick the line when the chosen brand has
-  more than one. Quick-add's brand picker starts on "Custom (Thread)", so nothing changes unless she
-  picks. `updateThread` moving a thread between lines of one brand follows the existing rule for a
-  brand change: a calculated need on a line that differs becomes unknown.
+  brand is refused. `createThread`, `updateThread` and `createAndAddThread` all take it. The
+  Supplies page's thread form (`supply-form-modal.tsx`) picks the line when the chosen brand has
+  more than one. `updateThread` moving a thread between lines of one brand follows the existing rule
+  for a brand change: a calculated need on a line that differs becomes unknown; a colour from its
+  maker's list keeps its line, as it keeps its code and brand (C-1f's reason: the loader files it).
   **Also carries — the 2026-12-06 `/cleanup` (D-89, Beth: "Yes, as recommended"):** ledger row
   2026-10-31 (`supply-actions.ts`, `updateProjectSupplyQuantity`, thread arm): the server takes the
   client's word that a thread's need may be unknown. Refuse `quantityRequired: null` when the row's
   thread has a line with a length, a structure and a cut (a lookup the ownership check already
   visits), test-first; the row Resolved.
-- **Traps:** ① **Hard rule 4:** the pickers extend the brand `<select>` each form already has;
-  quick-add's dialog has none yet, so its brand picker copies the Supplies form's. A shape beyond
-  that is a stop-and-ask. ② The several-lines refusal's wording ("choosing one when you add a thread
-  isn't ready yet", reworded at F-16b's review once the brand form it named had arrived) is pinned
-  by tests and goes stale with this item; replace it, and the tests' copy, with a
-  line-picking message. ③ A one-line brand whose only line is named (trap ⑥ of F-16b) still needs no
-  picker; the comment in `supply-form-modal.tsx` saying "F-16b may change that" is answered (it
-  did), so it changes here. ④ Since C-1i a thread hand-added under DMC is refused; Beth accepted that pause and was
-  told it lifts here — say so on the preview note.
+- **Traps:** ① **Hard rule 4:** the picker extends the brand picker the form already has, a native
+  `<select>` as its Color Family box is. A shape beyond that is a stop-and-ask. ② The several-lines
+  refusal's wording ("choosing one when you add a thread isn't ready yet") is pinned by tests and
+  goes stale with this item; replace it, and the tests' copy, with a line-picking message. ③ A
+  one-line brand whose only line is named (trap ⑥ of F-16b) still needs no picker; the comment in
+  `supply-form-modal.tsx` saying "F-16b may change that" is answered (it did), so it changes here.
+  ④ Since C-1i a thread hand-added under DMC is refused; Beth accepted that pause and was told it
+  lifts here — say so on the preview note.
 - **Done-when:** test-first: a thread in a several-line brand cannot be added without its line, and
-  can be with one, on all three add paths; quick-add files a colour under a chosen brand and line;
-  the server refuses an unknown need on a thread whose line is fully known; gate green; Beth has seen
-  the preview (add a Kreinik ribbon colour to a project); merges on her word.
+  can be with one, on all three add paths at the server and on the Supplies page; the server refuses
+  an unknown need on a thread whose line is fully known; gate green; Beth has seen the preview (add a
+  Kreinik colour on the Supplies page); merges on her word.
+
+#### F-16d Quick-add's brand and line pickers (split from F-16c, 2026-12-16) — **ungated if it stays off the gated paths; UI-touching; preview before merge**
+
+- **Objective:** quick-add, on the chart form and on a project's Supplies tab, can file a new
+  colour under its own brand and line (D-112 ①) instead of "Custom (Thread)", so it gets a real
+  figure rather than Unknown.
+- **Scope:** `inline-create-dialog.tsx` gains, for a thread only, a brand picker and the line
+  picker F-16c built on the Supplies page, shown when the chosen brand has more than one line.
+  `CreateSupplyData` carries the line; the chart form's `buildCreateFn` (`chart-merged-form.tsx`)
+  sends it to `createThread`, and `server-action-adapter.ts` to `createAndAddThread`. Both actions
+  already take it (F-16c). Quick-add's brand picker starts on "Custom (Thread)", so nothing changes
+  unless she picks; that brand may not exist yet (the server makes it on first use, `"default"`).
+  The dialog has no brands today: fetch the thread brands with their lines (`getSupplyBrands`) or
+  pass them down; the call is the builder's.
+- **Traps:** ① **Hard rule 4:** the brand picker copies the Supplies form's; the line picker
+  copies F-16c's. A shape beyond that is a stop-and-ask. ② **The new-chart form's rows have a
+  blank brand** (maintenance ledger, 2026-12-11, `buildCreateFn`): today every quick-added thread
+  there is Custom (Thread); with the picker a Kreinik colour would show its line with no brand
+  before it. The ledger row's fix (fill `brandName` from the result or the picked brand) rides
+  here, test-first, and the row is Resolved. ③ The dialog's Color Family box casts its value
+  (ledger, 2026-12-06); a new select here narrows with `optionFrom`, and the cast is left to its row.
+- **Done-when:** test-first: quick-add files a colour under a chosen brand and line on both paths,
+  and refuses to send one in a several-line brand without its line; starting on "Custom (Thread)"
+  changes nothing; gate green; Beth has seen the preview (add a Kreinik ribbon colour to a project
+  by quick-add); merges on her word.
 
 ### F-17 The stitching calendar and the progress total — **created by Beth's answers at the 2026-10-25 `/stitch-fact` (SES-001–SES-003, D-36); gated (stats queries) — `/review` follows; preview before merge**
 

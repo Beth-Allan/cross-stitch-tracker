@@ -14,9 +14,14 @@ import { DeleteConfirmationDialog } from "@/components/features/designers/delete
 import { deleteThread, deleteBead, deleteSpecialtyItem } from "@/lib/actions/supply-actions";
 import { COLOR_FAMILIES, COLOR_FAMILY_LABELS, UNCLASSIFIED_LABEL } from "@/types/supply";
 import { optionFrom } from "@/lib/utils/select-option";
-import type { ThreadWithBrand, BeadWithBrand, SpecialtyItemWithBrand } from "@/types/supply";
+import type {
+  ThreadWithBrand,
+  BeadWithBrand,
+  SpecialtyItemWithBrand,
+  SupplyBrandWithLines,
+} from "@/types/supply";
 import { brandWithLine, lineNameOf } from "@/lib/utils/supply-label";
-import type { SupplyBrand, ColorFamily } from "@/generated/prisma/client";
+import type { ColorFamily } from "@/generated/prisma/client";
 
 /* ─── Types ─────────────────────────────────────────────────────────────────── */
 
@@ -27,7 +32,7 @@ interface SupplyCatalogProps {
   threads: ThreadWithBrand[];
   beads: BeadWithBrand[];
   specialtyItems: SpecialtyItemWithBrand[];
-  brands: SupplyBrand[];
+  brands: SupplyBrandWithLines[];
   initialView?: ViewMode;
 }
 
@@ -405,6 +410,7 @@ export function SupplyCatalog({
           colorName: thread.colorName,
           hexColor: thread.hexColor,
           colorFamily: thread.colorFamily,
+          lineId: thread.lineId,
           lineName: lineNameOf(thread.line.name),
           discontinued: thread.discontinued,
           substituteNote: thread.substituteNote,

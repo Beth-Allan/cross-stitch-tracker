@@ -46,6 +46,10 @@ export const FABRIC_ALREADY_LINKED = "Fabric is already assigned to another proj
 export const CATALOGUE_CODE_LOCKED =
   "This colour's code and brand come from its maker's list, so they can't be changed here";
 
+/** Why a listed colour cannot move to another of its brand's lines: the list files it on its own. */
+export const CATALOGUE_LINE_LOCKED =
+  "This colour's line comes from its maker's list, so it can't be changed here";
+
 /** Why a brand cannot be deleted: the database refuses while supplies still sit under it. */
 export function brandStillHoldsSupplies(itemCount: number): string {
   const items = itemCount === 1 ? "1 supply item" : `${itemCount} supply items`;
