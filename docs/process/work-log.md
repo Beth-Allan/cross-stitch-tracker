@@ -117,7 +117,7 @@ Briefs live in `docs/process/build-plan.md`. Finished lines leave after 30 days 
   - **F-20** the project's own count (D-79, D-113; F-20b split off) · reviewed · 2026-12-22 · Opus 5.5 · PR #254
   - **F-20b** Pattern Dive lists a project's own count first (split from F-20) · built · 2026-12-22 · Opus 5.5 · PR #255
   - **F-29** housekeeping batch two (F-29b split off; D-120) · built · 2026-12-23 · Opus 5.6 · PR #267
-  - **F-29b** the security headers (split from F-29) · queued
+  - **F-29b** the security headers (split from F-29) · in progress: built, waiting for Beth's two uploads on the preview, in Chrome · 2026-12-23 · Opus 5.6 · PR #268
   - **F-24** to **F-28**, adopted at the 2026-12-06 `/cleanup` (D-87, D-89): test honesty, round two · small visible fixes, second batch · cover storage faults · inputs and the server's rules · the lint hold-back · all queued
 - **Stage R — process-enabling fixes** · R-1, R-2 and R-3 finished; their lines have left. Nothing live.
 - **Stage C — the supply catalogues**

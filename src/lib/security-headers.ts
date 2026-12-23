@@ -27,11 +27,13 @@ export function contentSecurityPolicy({ isDev }: { isDev: boolean }): string {
 }
 
 /**
- * The device features no page here may use, each denied to the app itself and to anything it
- * embeds. The app asks the browser for none of them. A photo box is not one of them: a phone
- * offering its camera there is the system's own picker, which this header does not govern.
+ * Device features the app never asks the browser for, each denied to the app itself and to
+ * anything it embeds. A chosen set, not every unused feature: one not named here stays at the
+ * browser's default. A photo box needs none of them, since a file input opens the system's own
+ * picker.
  *
- * Only names Chrome recognises are listed, because it logs a console warning for any other.
+ * Only Chromium browsers obey this header; Safari and Firefox ignore it. Every name is one Chrome
+ * recognises, because it logs a console warning for any other.
  */
 export const PERMISSIONS_POLICY = [
   "accelerometer",

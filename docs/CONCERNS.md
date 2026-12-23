@@ -62,7 +62,10 @@ Redis or equivalent, and that is a real decision, not a tidy-up.
 `next.config.ts` sets `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`,
 `Referrer-Policy: strict-origin-when-cross-origin`, and, both built by `src/lib/security-headers.ts`,
 a `Permissions-Policy` that denies the device features the app never asks for (camera, microphone,
-location and ten more) and a CSP. A feature that needs one of those must take it off that list first.
+location and ten more) and a CSP. **Only Chromium browsers obey `Permissions-Policy`; Safari, which
+Beth uses, and Firefox ignore it** (MDN's browser data, read 2026-12-23), so it is no fence there, and
+a feature it does not name stays at the browser's default. Work that needs a denied one takes it off
+the list first, and is tried in Chrome.
 Next's own `X-Powered-By` is switched off. `Strict-Transport-Security` comes from Vercel, not from the app.
 **The CSP is not a hardened one and should not be cited as if it were.** It ships:
 
@@ -79,7 +82,7 @@ constrain injected script. The real fix is a nonce, which Next 16 can only emit 
 CSP in the proxy, and that forces every statically generated route to render dynamically. **That
 trade was assessed and deferred at the 2026-08-17 `/cleanup`** (`docs/process/work-log/backlog.md`,
 "Nonce-based CSP"); it is Beth's to reopen. Anyone adding a header or relaxing a directive should
-know that `next.config.ts` and `src/lib/security-headers.ts` are both review-gated (D-97 ①).
+know that both files are review-gated (`.claude/hooks/review-gated-paths.txt`).
 
 ## No pagination anywhere in the browse path
 
