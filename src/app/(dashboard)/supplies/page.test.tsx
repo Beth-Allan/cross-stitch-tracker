@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactElement } from "react";
+import { createMockSupplyBrandWithLines } from "@/__tests__/mocks";
 import type { SupplyCatalog } from "@/components/features/supplies/supply-catalog";
 
 const mockGetSupplyCatalogPage = vi.fn();
@@ -30,7 +31,10 @@ async function loadPage(searchParams: Record<string, string>): Promise<CatalogPr
 describe("SuppliesPage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockGetSupplyBrands.mockResolvedValue([]);
+    mockGetSupplyBrands.mockResolvedValue([
+      createMockSupplyBrandWithLines({ id: "brand-dmc", supplyType: "THREAD" }),
+      createMockSupplyBrandWithLines({ id: "brand-mh", supplyType: "BEAD" }),
+    ]);
     mockGetSupplyCatalogPage.mockResolvedValue({
       list: { tab: "threads", items: [], page: 2, totalPages: 3 },
       counts: { threads: 130, beads: 0, specialty: 0 },
@@ -71,6 +75,15 @@ describe("SuppliesPage", () => {
       dir: "asc",
       page: 1,
     });
+  });
+
+  it.each([
+    ["deleted since", "brand-gone"],
+    ["of another tab", "brand-mh"],
+  ])("ignores a brand %s, which the brand filter could not show as chosen", async (_, brand) => {
+    await loadPage({ brand });
+
+    expect(mockGetSupplyCatalogPage).toHaveBeenCalledWith(expect.objectContaining({ brand: "" }));
   });
 
   it("hands the catalogue the page, the counts and a view named in the address", async () => {

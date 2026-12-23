@@ -2,6 +2,7 @@
 
 import { ChevronUp, ChevronDown, Pencil, Trash2 } from "lucide-react";
 import { brandWithLine } from "@/lib/utils/supply-label";
+import type { ColorFamily } from "@/generated/prisma/client";
 import { ColorSwatch } from "./color-swatch";
 import { DiscontinuedMark } from "./discontinued-mark";
 
@@ -17,7 +18,7 @@ interface TableItem {
   /** The line's name when the brand has several, shown after the brand; null or absent shows none. */
   lineName?: string | null;
   description?: string;
-  colorFamily?: string | null;
+  colorFamily?: ColorFamily | null;
   /** A thread's or bead's discontinued mark; specialty items leave it out. */
   discontinued?: boolean;
   substituteNote?: string | null;

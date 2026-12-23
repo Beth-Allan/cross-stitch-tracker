@@ -91,6 +91,12 @@ function byCode(a: SupplyKey, b: SupplyKey): number {
   );
 }
 
+/** The Color Family column's words, blank for a bead with none. The column and its sort share them. */
+export function colorFamilyText(tab: SupplyTab, family: ColorFamily | null | undefined): string {
+  if (family) return COLOR_FAMILY_LABELS[family];
+  return tab === "threads" ? UNCLASSIFIED_LABEL : "";
+}
+
 /** What the sorted column shows for a supply, so the order agrees with what is read down it. */
 function sortText(key: SupplyKey, { tab, sort }: SupplyCatalogQuery): string {
   switch (sort) {
@@ -100,8 +106,7 @@ function sortText(key: SupplyKey, { tab, sort }: SupplyCatalogQuery): string {
       return brandWithLine(key.brandName, key.lineName);
     case "family":
       if (tab === "specialty") return key.code;
-      if (key.colorFamily) return COLOR_FAMILY_LABELS[key.colorFamily];
-      return tab === "threads" ? UNCLASSIFIED_LABEL : "";
+      return colorFamilyText(tab, key.colorFamily);
     default:
       return key.code;
   }

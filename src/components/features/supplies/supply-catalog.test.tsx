@@ -341,6 +341,26 @@ describe("SupplyCatalog", () => {
       expect(lastUrlUpdate().options.shallow).toBe(false);
     });
 
+    it("moves a page for every click, even before the server has answered the last one", async () => {
+      const user = userEvent.setup();
+      window.HTMLElement.prototype.scrollIntoView = vi.fn();
+      render(
+        <NuqsTestingAdapter onUrlUpdate={onUrlUpdate} hasMemory>
+          <SupplyCatalog
+            list={{ tab: "threads", items: mockThreads, page: 1, totalPages: 9 }}
+            counts={{ threads: 540, beads: 0, specialty: 0 }}
+            brands={brands}
+          />
+        </NuqsTestingAdapter>,
+      );
+
+      await user.click(screen.getByRole("button", { name: "Next" }));
+      await user.click(screen.getByRole("button", { name: "Next" }));
+      await user.click(screen.getByRole("button", { name: "Next" }));
+
+      await waitFor(() => expect(lastUrlUpdate().searchParams.get("page")).toBe("4"));
+    });
+
     it("Previous counts from the page shown, not from an address past the end", async () => {
       const user = userEvent.setup();
       renderMany("?page=99");

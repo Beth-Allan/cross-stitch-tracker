@@ -116,6 +116,26 @@ describe("getSupplyCatalogPage", () => {
     expect(mockPrisma.thread.findMany).not.toHaveBeenCalled();
   });
 
+  it.each(["beads", "specialty"] as const)(
+    "carries the %s tab on to its second page",
+    async (tab) => {
+      const brand = createMockSupplyBrand({ id: "brand-mh", name: "Mill Hill" });
+      const codes = Array.from({ length: 65 }, (_, i) => String(65 - i));
+      mockPrisma.bead.findMany.mockImplementation(
+        table(codes.map((c) => ({ ...createMockBead({ id: c, productCode: c }), brand }))),
+      );
+      mockPrisma.specialtyItem.findMany.mockImplementation(
+        table(codes.map((c) => ({ ...createMockSpecialtyItem({ id: c, productCode: c }), brand }))),
+      );
+      const { getSupplyCatalogPage } = await import("./supply-catalog");
+
+      const { list } = await getSupplyCatalogPage({ ...FIRST_PAGE, tab, page: 2 });
+
+      expect(list).toMatchObject({ tab, page: 2, totalPages: 2 });
+      expect(list.items.map((item) => item.id)).toEqual(["61", "62", "63", "64", "65"]);
+    },
+  );
+
   it("reads the specialty tab from the specialty items", async () => {
     const kreinik = createMockSupplyBrand({ id: "brand-kr", name: "Kreinik" });
     mockPrisma.specialtyItem.findMany.mockImplementation(

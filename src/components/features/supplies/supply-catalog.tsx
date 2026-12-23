@@ -18,7 +18,12 @@ import { DeleteConfirmationDialog } from "@/components/features/designers/delete
 import { deleteThread, deleteBead, deleteSpecialtyItem } from "@/lib/actions/supply-actions";
 import { COLOR_FAMILIES, COLOR_FAMILY_LABELS, UNCLASSIFIED_LABEL } from "@/types/supply";
 import { optionFrom } from "@/lib/utils/select-option";
-import { FAMILY_FILTERS, SUPPLY_SORT_FIELDS, UNCLASSIFIED } from "@/lib/utils/supply-catalog-page";
+import {
+  FAMILY_FILTERS,
+  SUPPLY_SORT_FIELDS,
+  UNCLASSIFIED,
+  colorFamilyText,
+} from "@/lib/utils/supply-catalog-page";
 import type {
   SupplyBrandWithLines,
   SupplyCatalogCounts,
@@ -113,10 +118,8 @@ const THREAD_COLUMNS = [
     key: "family",
     label: "COLOR FAMILY",
     sortable: true,
-    accessor: (item: { colorFamily?: string | null }) =>
-      item.colorFamily
-        ? (COLOR_FAMILY_LABELS[item.colorFamily as ColorFamily] ?? item.colorFamily)
-        : UNCLASSIFIED_LABEL,
+    accessor: (item: { colorFamily?: ColorFamily | null }) =>
+      colorFamilyText("threads", item.colorFamily),
   },
 ];
 
@@ -145,10 +148,8 @@ const BEAD_COLUMNS = [
     key: "family",
     label: "COLOR FAMILY",
     sortable: true,
-    accessor: (item: { colorFamily?: string | null }) =>
-      item.colorFamily
-        ? (COLOR_FAMILY_LABELS[item.colorFamily as ColorFamily] ?? item.colorFamily)
-        : "",
+    accessor: (item: { colorFamily?: ColorFamily | null }) =>
+      colorFamilyText("beads", item.colorFamily),
   },
 ];
 
@@ -192,6 +193,8 @@ export function SupplyCatalog({ list, counts, brands, initialView }: SupplyCatal
     startTransition,
   });
   const activeTab = params.tab;
+  // The page asked for, not the one delivered, so a quick second click on Next is not lost
+  const requestedPage = Math.max(1, Math.min(params.page, list.totalPages));
 
   // Fixed at the first load: later changes to the address come from the buttons below
   const [opened] = useState({ tab: list.tab, view: initialView });
@@ -678,7 +681,11 @@ export function SupplyCatalog({ list, counts, brands, initialView }: SupplyCatal
         )}
       </div>
 
-      <PageControls page={list.page} totalPages={list.totalPages} onPageChange={handlePageChange} />
+      <PageControls
+        page={requestedPage}
+        totalPages={list.totalPages}
+        onPageChange={handlePageChange}
+      />
 
       <SupplyFormModal
         key={`create-${activeTab}-${createCount}`}
