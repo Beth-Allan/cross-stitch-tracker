@@ -1,12 +1,16 @@
 "use client";
 
-import { useState, useMemo, useCallback, useEffect } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { debounce, useQueryStates } from "nuqs";
 import { Search, Grid3X3, List, Plus, CircleDot, Gem, Sparkles, Tags } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { LinkButton } from "@/components/ui/link-button";
 import { Input } from "@/components/ui/input";
+import { PageControls } from "@/components/ui/page-controls";
+import { cn } from "@/lib/utils";
+import { suppliesSearchParams, type SUPPLY_VIEWS } from "@/app/(dashboard)/supplies/search-params";
 import { SupplyGridView } from "./supply-grid-view";
 import { SupplyTableView } from "./supply-table-view";
 import { SupplyFormModal, type InitialData } from "./supply-form-modal";
@@ -14,27 +18,36 @@ import { DeleteConfirmationDialog } from "@/components/features/designers/delete
 import { deleteThread, deleteBead, deleteSpecialtyItem } from "@/lib/actions/supply-actions";
 import { COLOR_FAMILIES, COLOR_FAMILY_LABELS, UNCLASSIFIED_LABEL } from "@/types/supply";
 import { optionFrom } from "@/lib/utils/select-option";
+import {
+  FAMILY_FILTERS,
+  SUPPLY_SORT_FIELDS,
+  UNCLASSIFIED,
+  colorFamilyText,
+} from "@/lib/utils/supply-catalog-page";
 import type {
-  ThreadWithBrand,
-  BeadWithBrand,
-  SpecialtyItemWithBrand,
   SupplyBrandWithLines,
+  SupplyCatalogCounts,
+  SupplyCatalogList,
+  SupplyTab,
 } from "@/types/supply";
 import { brandWithLine, lineNameOf } from "@/lib/utils/supply-label";
 import type { ColorFamily } from "@/generated/prisma/client";
 
 /* ─── Types ─────────────────────────────────────────────────────────────────── */
 
-type SupplyTab = "threads" | "beads" | "specialty";
-type ViewMode = "grid" | "table";
+type ViewMode = (typeof SUPPLY_VIEWS)[number];
 
 interface SupplyCatalogProps {
-  threads: ThreadWithBrand[];
-  beads: BeadWithBrand[];
-  specialtyItems: SpecialtyItemWithBrand[];
+  /** The page shown. While another tab is on its way it still holds the last one's rows. */
+  list: SupplyCatalogList;
+  counts: SupplyCatalogCounts;
   brands: SupplyBrandWithLines[];
+  /** The view the address names, for the tab it opens on. */
   initialView?: ViewMode;
 }
+
+/** Long enough to type a code without asking the server for each character. */
+const SEARCH_DELAY_MS = 300;
 
 /* ─── Color Family Display ──────────────────────────────────────────────────── */
 
@@ -105,17 +118,10 @@ const THREAD_COLUMNS = [
     key: "family",
     label: "COLOR FAMILY",
     sortable: true,
-    accessor: (item: { colorFamily?: string | null }) =>
-      item.colorFamily
-        ? (COLOR_FAMILY_LABELS[item.colorFamily as ColorFamily] ?? item.colorFamily)
-        : UNCLASSIFIED_LABEL,
+    accessor: (item: { colorFamily?: ColorFamily | null }) =>
+      colorFamilyText("threads", item.colorFamily),
   },
 ];
-
-/** The filter's choice for threads with no colour family, which have no published colour. */
-const UNCLASSIFIED = "unclassified";
-const FAMILY_FILTERS = [...COLOR_FAMILIES, UNCLASSIFIED] as const;
-type FamilyFilter = (typeof FAMILY_FILTERS)[number];
 
 const BEAD_COLUMNS = [
   {
@@ -142,10 +148,8 @@ const BEAD_COLUMNS = [
     key: "family",
     label: "COLOR FAMILY",
     sortable: true,
-    accessor: (item: { colorFamily?: string | null }) =>
-      item.colorFamily
-        ? (COLOR_FAMILY_LABELS[item.colorFamily as ColorFamily] ?? item.colorFamily)
-        : "",
+    accessor: (item: { colorFamily?: ColorFamily | null }) =>
+      colorFamilyText("beads", item.colorFamily),
   },
 ];
 
@@ -179,30 +183,30 @@ const SPECIALTY_COLUMNS = [
 
 /* ─── Component ─────────────────────────────────────────────────────────────── */
 
-export function SupplyCatalog({
-  threads,
-  beads,
-  specialtyItems,
-  brands,
-  initialView,
-}: SupplyCatalogProps) {
+export function SupplyCatalog({ list, counts, brands, initialView }: SupplyCatalogProps) {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const [activeTab, setActiveTabRaw] = useState<SupplyTab>("threads");
-
-  const [viewModes, setViewModes] = useState<Record<SupplyTab, ViewMode>>(() => {
-    const modes = { ...DEFAULT_VIEWS };
-    if (initialView) {
-      modes.threads = initialView;
-    }
-    return modes;
+  const topRef = useRef<HTMLDivElement>(null);
+  const [isLoadingPage, startTransition] = useTransition();
+  // Not shallow: the rows live on the server, and a shallow update would change only the address
+  const [params, setParams] = useQueryStates(suppliesSearchParams, {
+    shallow: false,
+    startTransition,
   });
+  const activeTab = params.tab;
+  // The page asked for, not the one delivered, so a quick second click on Next is not lost
+  const requestedPage = Math.max(1, Math.min(params.page, list.totalPages));
+
+  // Fixed at the first load: later changes to the address come from the buttons below
+  const [opened] = useState({ tab: list.tab, view: initialView });
+  const [viewModes, setViewModes] = useState<Record<SupplyTab, ViewMode>>(() =>
+    opened.view ? { ...DEFAULT_VIEWS, [opened.tab]: opened.view } : DEFAULT_VIEWS,
+  );
 
   useEffect(() => {
     try {
       const updates: Partial<Record<SupplyTab, ViewMode>> = {};
       for (const tab of TAB_CONFIG) {
-        if (tab.key === "threads" && initialView) continue;
+        if (tab.key === opened.tab && opened.view) continue;
         const stored = localStorage.getItem(STORAGE_KEYS[tab.key]);
         if (stored === "grid" || stored === "table") {
           updates[tab.key] = stored;
@@ -214,17 +218,35 @@ export function SupplyCatalog({
     } catch (error) {
       console.error("Load supply view modes failed:", error);
     }
-  }, [initialView]);
-
-  const [search, setSearch] = useState("");
-  const [colorFamilyFilter, setColorFamilyFilter] = useState<FamilyFilter | "">("");
-  const [brandFilter, setBrandFilter] = useState<string>("");
+  }, [opened]);
 
   function setActiveTab(tab: SupplyTab) {
-    setActiveTabRaw(tab);
-    setSearch("");
-    setColorFamilyFilter("");
-    setBrandFilter("");
+    void setParams({
+      tab,
+      brand: null,
+      family: null,
+      q: null,
+      sort: null,
+      dir: null,
+      page: null,
+      view: null,
+    });
+  }
+
+  function handleSearch(q: string) {
+    void setParams({ q, page: null }, { limitUrlUpdates: debounce(SEARCH_DELAY_MS) });
+  }
+
+  function handleSort(key: string) {
+    const sort = optionFrom(SUPPLY_SORT_FIELDS, key);
+    if (!sort) return;
+    const dir = params.sort === sort && params.dir === "asc" ? "desc" : "asc";
+    void setParams({ sort, dir, page: null });
+  }
+
+  function handlePageChange(page: number) {
+    void setParams({ page });
+    topRef.current?.scrollIntoView({ block: "start" });
   }
 
   // Modal state
@@ -248,76 +270,25 @@ export function SupplyCatalog({
     catalogueBrand?: string;
   } | null>(null);
 
-  // Persist view mode to localStorage + URL
-  const setViewMode = useCallback(
-    (tab: SupplyTab, mode: ViewMode) => {
-      setViewModes((prev) => ({ ...prev, [tab]: mode }));
-      try {
-        localStorage.setItem(STORAGE_KEYS[tab], mode);
-      } catch (error) {
-        console.error("Save supply view mode failed:", error);
-      }
-      // Sync to URL for the active tab so refresh preserves it
-      const params = new URLSearchParams(searchParams.toString());
-      params.set("view", mode);
-      router.replace(`?${params.toString()}`, { scroll: false });
-    },
-    [router, searchParams],
-  );
-
-  // Filtered data
-  const filteredThreads = useMemo(() => {
-    let result = threads;
-    if (brandFilter) result = result.filter((t) => t.brandId === brandFilter);
-    if (colorFamilyFilter === UNCLASSIFIED) result = result.filter((t) => t.colorFamily === null);
-    else if (colorFamilyFilter) result = result.filter((t) => t.colorFamily === colorFamilyFilter);
-    if (search) {
-      const q = search.toLowerCase();
-      result = result.filter(
-        (t) => t.colorCode.toLowerCase().includes(q) || t.colorName.toLowerCase().includes(q),
-      );
+  function setViewMode(mode: ViewMode) {
+    setViewModes((prev) => ({ ...prev, [activeTab]: mode }));
+    try {
+      localStorage.setItem(STORAGE_KEYS[activeTab], mode);
+    } catch (error) {
+      console.error("Save supply view mode failed:", error);
     }
-    return result;
-  }, [threads, brandFilter, colorFamilyFilter, search]);
-
-  const filteredBeads = useMemo(() => {
-    let result = beads;
-    if (brandFilter) result = result.filter((b) => b.brandId === brandFilter);
-    if (search) {
-      const q = search.toLowerCase();
-      result = result.filter(
-        (b) => b.productCode.toLowerCase().includes(q) || b.colorName.toLowerCase().includes(q),
-      );
-    }
-    return result;
-  }, [beads, brandFilter, search]);
-
-  const filteredSpecialty = useMemo(() => {
-    let result = specialtyItems;
-    if (brandFilter) result = result.filter((s) => s.brandId === brandFilter);
-    if (search) {
-      const q = search.toLowerCase();
-      result = result.filter(
-        (s) => s.productCode.toLowerCase().includes(q) || s.colorName.toLowerCase().includes(q),
-      );
-    }
-    return result;
-  }, [specialtyItems, brandFilter, search]);
-
-  // Count helpers
-  const tabCounts: Record<SupplyTab, number> = {
-    threads: threads.length,
-    beads: beads.length,
-    specialty: specialtyItems.length,
-  };
+    // The cards have no headers to show or undo an order, so they are always in code order
+    const reordered = mode === "grid" && (params.sort !== "code" || params.dir !== "asc");
+    void setParams(reordered ? { view: mode, sort: null, dir: null, page: null } : { view: mode });
+  }
 
   const currentTabConfig = TAB_CONFIG.find((t) => t.key === activeTab)!;
 
   // Map items for grid/table (normalize colorCode/productCode)
   function getGridItems() {
-    switch (activeTab) {
+    switch (list.tab) {
       case "threads":
-        return filteredThreads.map((t) => ({
+        return list.items.map((t) => ({
           id: t.id,
           colorCode: t.colorCode,
           colorName: t.colorName,
@@ -327,7 +298,7 @@ export function SupplyCatalog({
           discontinued: t.discontinued,
         }));
       case "beads":
-        return filteredBeads.map((b) => ({
+        return list.items.map((b) => ({
           id: b.id,
           productCode: b.productCode,
           colorName: b.colorName,
@@ -337,7 +308,7 @@ export function SupplyCatalog({
           discontinued: b.discontinued,
         }));
       case "specialty":
-        return filteredSpecialty.map((s) => ({
+        return list.items.map((s) => ({
           id: s.id,
           productCode: s.productCode,
           colorName: s.colorName,
@@ -348,9 +319,9 @@ export function SupplyCatalog({
   }
 
   function getTableItems() {
-    switch (activeTab) {
+    switch (list.tab) {
       case "threads":
-        return filteredThreads.map((t) => ({
+        return list.items.map((t) => ({
           id: t.id,
           colorCode: t.colorCode,
           colorName: t.colorName,
@@ -362,7 +333,7 @@ export function SupplyCatalog({
           substituteNote: t.substituteNote,
         }));
       case "beads":
-        return filteredBeads.map((b) => ({
+        return list.items.map((b) => ({
           id: b.id,
           productCode: b.productCode,
           colorName: b.colorName,
@@ -374,7 +345,7 @@ export function SupplyCatalog({
           substituteNote: b.substituteNote,
         }));
       case "specialty":
-        return filteredSpecialty.map((s) => ({
+        return list.items.map((s) => ({
           id: s.id,
           productCode: s.productCode,
           colorName: s.colorName,
@@ -386,7 +357,7 @@ export function SupplyCatalog({
   }
 
   function getColumns() {
-    switch (activeTab) {
+    switch (list.tab) {
       case "threads":
         return THREAD_COLUMNS;
       case "beads":
@@ -397,13 +368,12 @@ export function SupplyCatalog({
   }
 
   function handleEdit(id: string) {
-    const supplyType = currentTabConfig.supplyType;
-    let data: InitialData | null = null;
-
-    if (supplyType === "thread") {
-      const thread = threads.find((t) => t.id === id);
-      if (thread) {
-        data = {
+    if (list.tab === "threads") {
+      const thread = list.items.find((t) => t.id === id);
+      if (!thread) return;
+      setEditingItem({
+        type: "thread",
+        data: {
           id: thread.id,
           brandId: thread.brandId,
           colorCode: thread.colorCode,
@@ -415,12 +385,14 @@ export function SupplyCatalog({
           discontinued: thread.discontinued,
           substituteNote: thread.substituteNote,
           fromCatalogue: thread.fromCatalogue,
-        };
-      }
-    } else if (supplyType === "bead") {
-      const bead = beads.find((b) => b.id === id);
-      if (bead) {
-        data = {
+        },
+      });
+    } else if (list.tab === "beads") {
+      const bead = list.items.find((b) => b.id === id);
+      if (!bead) return;
+      setEditingItem({
+        type: "bead",
+        data: {
           id: bead.id,
           brandId: bead.brandId,
           productCode: bead.productCode,
@@ -431,46 +403,49 @@ export function SupplyCatalog({
           discontinued: bead.discontinued,
           substituteNote: bead.substituteNote,
           fromCatalogue: bead.fromCatalogue,
-        };
-      }
+        },
+      });
     } else {
-      const item = specialtyItems.find((s) => s.id === id);
-      if (item) {
-        data = {
+      const item = list.items.find((s) => s.id === id);
+      if (!item) return;
+      setEditingItem({
+        type: "specialty",
+        data: {
           id: item.id,
           brandId: item.brandId,
           productCode: item.productCode,
           colorName: item.colorName,
           hexColor: item.hexColor,
           description: item.description ?? "",
-        };
-      }
+        },
+      });
     }
-
-    if (data) setEditingItem({ type: supplyType, data });
   }
 
   function handleDeleteClick(id: string) {
-    const supplyType = currentTabConfig.supplyType;
-    let label = "";
-    let catalogueBrand: string | undefined;
-
-    if (supplyType === "thread") {
-      const thread = threads.find((t) => t.id === id);
-      label = thread
-        ? `${brandWithLine(thread.brand.name, thread.line.name)} ${thread.colorCode}`
-        : id;
-      if (thread?.fromCatalogue) catalogueBrand = thread.brand.name;
-    } else if (supplyType === "bead") {
-      const bead = beads.find((b) => b.id === id);
-      label = bead ? `${brandWithLine(bead.brand.name, bead.line)} ${bead.productCode}` : id;
-      if (bead?.fromCatalogue) catalogueBrand = bead.brand.name;
+    if (list.tab === "threads") {
+      const thread = list.items.find((t) => t.id === id);
+      if (!thread) return;
+      setDeletingItem({
+        type: "thread",
+        id,
+        label: `${brandWithLine(thread.brand.name, thread.line.name)} ${thread.colorCode}`,
+        catalogueBrand: thread.fromCatalogue ? thread.brand.name : undefined,
+      });
+    } else if (list.tab === "beads") {
+      const bead = list.items.find((b) => b.id === id);
+      if (!bead) return;
+      setDeletingItem({
+        type: "bead",
+        id,
+        label: `${brandWithLine(bead.brand.name, bead.line)} ${bead.productCode}`,
+        catalogueBrand: bead.fromCatalogue ? bead.brand.name : undefined,
+      });
     } else {
-      const item = specialtyItems.find((s) => s.id === id);
-      label = item ? `${item.brand.name} ${item.productCode}` : id;
+      const item = list.items.find((s) => s.id === id);
+      if (!item) return;
+      setDeletingItem({ type: "specialty", id, label: `${item.brand.name} ${item.productCode}` });
     }
-
-    setDeletingItem({ type: supplyType, id, label, catalogueBrand });
   }
 
   async function handleDelete() {
@@ -497,26 +472,12 @@ export function SupplyCatalog({
     }
   }
 
-  // Get currently active items
-  function getCurrentItems() {
-    switch (activeTab) {
-      case "threads":
-        return filteredThreads;
-      case "beads":
-        return filteredBeads;
-      case "specialty":
-        return filteredSpecialty;
-    }
-  }
-
   // Empty state content
   function renderEmptyState() {
-    const items = getCurrentItems();
-    if (items.length > 0) return null;
+    if (list.items.length > 0) return null;
 
     // Check if the entire catalog is empty (not just filtered)
-    const totalCount = tabCounts[activeTab];
-    if (totalCount > 0) {
+    if (counts[list.tab] > 0) {
       // Filtered empty
       return (
         <div className="flex flex-col items-center justify-center py-12 text-center">
@@ -527,7 +488,7 @@ export function SupplyCatalog({
     }
 
     // Truly empty
-    switch (activeTab) {
+    switch (list.tab) {
       case "threads":
         return (
           <div className="flex flex-col items-center justify-center py-12 text-center">
@@ -574,7 +535,7 @@ export function SupplyCatalog({
   const emptyState = renderEmptyState();
 
   return (
-    <div className="space-y-6">
+    <div ref={topRef} className="space-y-6">
       <div
         className="border-border flex items-center gap-1 border-b"
         role="tablist"
@@ -598,7 +559,7 @@ export function SupplyCatalog({
               }`}
             >
               <Icon className="h-4 w-4" />
-              {tab.label} ({tabCounts[tab.key]})
+              {tab.label} ({counts[tab.key]})
             </button>
           );
         })}
@@ -606,8 +567,8 @@ export function SupplyCatalog({
 
       <div className="flex flex-wrap items-center gap-3">
         <select
-          value={brandFilter}
-          onChange={(e) => setBrandFilter(e.target.value)}
+          value={params.brand}
+          onChange={(e) => void setParams({ brand: e.target.value, page: null })}
           aria-label="Filter by brand"
           className="border-input bg-background ring-offset-background focus-visible:ring-ring rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
         >
@@ -627,8 +588,13 @@ export function SupplyCatalog({
 
         {activeTab === "threads" && (
           <select
-            value={colorFamilyFilter}
-            onChange={(e) => setColorFamilyFilter(optionFrom(FAMILY_FILTERS, e.target.value) ?? "")}
+            value={params.family ?? ""}
+            onChange={(e) =>
+              void setParams({
+                family: optionFrom(FAMILY_FILTERS, e.target.value) ?? null,
+                page: null,
+              })
+            }
             aria-label="Filter by color family"
             className="border-input bg-background ring-offset-background focus-visible:ring-ring rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
           >
@@ -646,8 +612,8 @@ export function SupplyCatalog({
           <Search className="text-muted-foreground absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2" />
           <Input
             type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            value={params.q}
+            onChange={(e) => handleSearch(e.target.value)}
             placeholder={
               activeTab === "threads" ? "Search by code or name..." : "Search supplies..."
             }
@@ -659,7 +625,7 @@ export function SupplyCatalog({
           <div className="border-border flex items-center rounded-lg border">
             <button
               type="button"
-              onClick={() => setViewMode(activeTab, "grid")}
+              onClick={() => setViewMode("grid")}
               className={`rounded-l-lg p-2 transition-colors ${
                 currentViewMode === "grid"
                   ? "bg-primary/10 text-primary"
@@ -671,7 +637,7 @@ export function SupplyCatalog({
             </button>
             <button
               type="button"
-              onClick={() => setViewMode(activeTab, "table")}
+              onClick={() => setViewMode("table")}
               className={`rounded-r-lg p-2 transition-colors ${
                 currentViewMode === "table"
                   ? "bg-primary/10 text-primary"
@@ -695,18 +661,31 @@ export function SupplyCatalog({
         </div>
       </div>
 
-      {emptyState ? (
-        emptyState
-      ) : currentViewMode === "grid" ? (
-        <SupplyGridView items={getGridItems()} onEdit={handleEdit} onDelete={handleDeleteClick} />
-      ) : (
-        <SupplyTableView
-          items={getTableItems()}
-          columns={getColumns()}
-          onEdit={handleEdit}
-          onDelete={handleDeleteClick}
-        />
-      )}
+      <div
+        aria-busy={isLoadingPage}
+        className={cn("transition-opacity", isLoadingPage && "opacity-60")}
+      >
+        {emptyState ? (
+          emptyState
+        ) : viewModes[list.tab] === "grid" ? (
+          <SupplyGridView items={getGridItems()} onEdit={handleEdit} onDelete={handleDeleteClick} />
+        ) : (
+          <SupplyTableView
+            items={getTableItems()}
+            columns={getColumns()}
+            sort={{ key: params.sort, dir: params.dir }}
+            onSort={handleSort}
+            onEdit={handleEdit}
+            onDelete={handleDeleteClick}
+          />
+        )}
+      </div>
+
+      <PageControls
+        page={requestedPage}
+        totalPages={list.totalPages}
+        onPageChange={handlePageChange}
+      />
 
       <SupplyFormModal
         key={`create-${activeTab}-${createCount}`}

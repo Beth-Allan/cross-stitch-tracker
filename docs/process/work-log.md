@@ -48,34 +48,33 @@ The queue is **Beth's to reorder anytime** — say the word in any session, or a
 `/progress` reads this queue and never changes it. Model lanes are not a column: **Opus is the
 default**, and a row says otherwise only when it is otherwise (protocol §1).
 
-1. `/work-item P9e` — **page-by-page Supplies list** (split from P9b) — preview before merge
-2. `/broken` — **the Stats page's session history does not turn its page**: Previous, Next, the sort and the project filter change the address and not the rows (ledger, 2026-12-23). Preview before merge
-3. `/work-item F-8` — **housekeeping batch** — eighteen small behind-the-scenes fixes; merges on green
-4. `/work-item F-29` — **housekeeping batch two** (D-89) — seventeen more, no visible change; its header row is gated since W-10a (D-97 ①): split it out or send the batch to `/review` (its trap ④)
-5. `/work-item M-3` — **Vitest 3 → 4** — same test count before and after, none loosened; merges on green
-6. `/work-item F-24` — **Test-honesty repairs, round two** (A2-8, D-87) — tests that would pass with their code deleted; test-only, merges on green
-7. `/work-item F-9` — **auth slivers** — login timing; the limiter counts per address and sender (D-86); a dead leftover removed
-8. `/review F-9` — the fresh review that merges F-9 — **Lane: Fable**
-9. `/work-item F-10` — **calculator tidy-up** — one over-count division, not two; one type for the settings; a Stryker run (D-88)
-10. `/review F-10` — the fresh review that merges F-10 — **Lane: Fable**
-11. `/work-item F-11` — **chart-form file check** — files attached at creation get the same safety check; session photos checked against their owner
-12. `/review F-11` — the fresh review that merges F-11 — **Lane: Fable**
-13. `/work-item F-12` — **picture-storage timeout** — a hung storage service can no longer stall a delete
-14. `/review F-12` — the fresh review that merges F-12 — **Lane: Fable**
-15. `/work-item F-13` — **storage code in its own folder** — opens by asking Beth to approve the locked-list change
-16. `/review F-13` — the fresh review that merges F-13 — **Lane: Fable**
-17. `/work-item F-26` — **Cover storage faults** (D-89) — three ways a cover's copies can go astray. Gated
-18. `/review F-26` — the fresh review that merges F-26 — **Lane: Fable**
-19. `/work-item F-14` — **three small visible fixes** (D-26). Preview before merge
-20. `/work-item F-25` — **small visible fixes, second batch** (A2-9, D-87). Preview before merge
-21. `/work-item F-27` — **Inputs agree with the server's rules** (D-89) — the wording is Beth's. Preview before merge
-22. `/work-item F-28` — **The lint hold-back** (D-89) — the six React Compiler findings; merges on green
-23. `/broken` — **Beth's visual bugs** — one bug per `/broken`, each previewed before it goes live. Repeat this row until her list is done
-24. `/design-session` — **DS-1, the foundation session** — palette, type and token direction (D-06); output becomes D-1. **Lane: Fable.** Moved down by Beth on 2026-10-24. Also carries P14's image question and D-23's Safari empty-date-box question (backlog design-track inputs)
-25. `/work-item F-15` — **test-date cleanup** — test fixtures stop using times the app never stores; merges on green
-26. `/work-item M-6` — **Dependency maintenance, January** — **due 2027-01-24**; the monthly security check and the list of majors behind. **Move it up when the date nears**: date-driven rows sink. Moved down by Beth on 2026-12-12
-27. `/work-item M-D1` — **Restore drill, March 2027** — **due 2027-03-04**; the quarterly proof that the database comes back (W-7, D-60). Opens by asking Beth for three screenshots. **Move it up when the date nears**: date-driven rows sink
-28. `/work-item C-3` — **The Anchor catalogue** (D-42) — opens by asking Beth whether the dataset's licence note is basis enough. Merges on her word. Moved to the bottom by Beth on 2026-12-15: she does not stitch with Anchor
+1. `/broken` — **the Stats page's session history does not turn its page**: Previous, Next, the sort and the project filter change the address and not the rows (ledger, 2026-12-23). Preview before merge
+2. `/work-item F-8` — **housekeeping batch** — eighteen small behind-the-scenes fixes; merges on green
+3. `/work-item F-29` — **housekeeping batch two** (D-89) — seventeen more, no visible change; its header row is gated since W-10a (D-97 ①): split it out or send the batch to `/review` (its trap ④)
+4. `/work-item M-3` — **Vitest 3 → 4** — same test count before and after, none loosened; merges on green
+5. `/work-item F-24` — **Test-honesty repairs, round two** (A2-8, D-87) — tests that would pass with their code deleted; test-only, merges on green
+6. `/work-item F-9` — **auth slivers** — login timing; the limiter counts per address and sender (D-86); a dead leftover removed
+7. `/review F-9` — the fresh review that merges F-9 — **Lane: Fable**
+8. `/work-item F-10` — **calculator tidy-up** — one over-count division, not two; one type for the settings; a Stryker run (D-88)
+9. `/review F-10` — the fresh review that merges F-10 — **Lane: Fable**
+10. `/work-item F-11` — **chart-form file check** — files attached at creation get the same safety check; session photos checked against their owner
+11. `/review F-11` — the fresh review that merges F-11 — **Lane: Fable**
+12. `/work-item F-12` — **picture-storage timeout** — a hung storage service can no longer stall a delete
+13. `/review F-12` — the fresh review that merges F-12 — **Lane: Fable**
+14. `/work-item F-13` — **storage code in its own folder** — opens by asking Beth to approve the locked-list change
+15. `/review F-13` — the fresh review that merges F-13 — **Lane: Fable**
+16. `/work-item F-26` — **Cover storage faults** (D-89) — three ways a cover's copies can go astray. Gated
+17. `/review F-26` — the fresh review that merges F-26 — **Lane: Fable**
+18. `/work-item F-14` — **three small visible fixes** (D-26). Preview before merge
+19. `/work-item F-25` — **small visible fixes, second batch** (A2-9, D-87). Preview before merge
+20. `/work-item F-27` — **Inputs agree with the server's rules** (D-89) — the wording is Beth's. Preview before merge
+21. `/work-item F-28` — **The lint hold-back** (D-89) — the six React Compiler findings; merges on green
+22. `/broken` — **Beth's visual bugs** — one bug per `/broken`, each previewed before it goes live. Repeat this row until her list is done
+23. `/design-session` — **DS-1, the foundation session** — palette, type and token direction (D-06); output becomes D-1. **Lane: Fable.** Moved down by Beth on 2026-10-24. Also carries P14's image question and D-23's Safari empty-date-box question (backlog design-track inputs)
+24. `/work-item F-15` — **test-date cleanup** — test fixtures stop using times the app never stores; merges on green
+25. `/work-item M-6` — **Dependency maintenance, January** — **due 2027-01-24**; the monthly security check and the list of majors behind. **Move it up when the date nears**: date-driven rows sink. Moved down by Beth on 2026-12-12
+26. `/work-item M-D1` — **Restore drill, March 2027** — **due 2027-03-04**; the quarterly proof that the database comes back (W-7, D-60). Opens by asking Beth for three screenshots. **Move it up when the date nears**: date-driven rows sink
+27. `/work-item C-3` — **The Anchor catalogue** (D-42) — opens by asking Beth whether the dataset's licence note is basis enough. Merges on her word. Moved to the bottom by Beth on 2026-12-15: she does not stitch with Anchor
 
 Gated items each add a `/review` row when they finish — the builder stops at `built, awaiting
 review` and the review session merges.
@@ -92,7 +91,7 @@ Briefs live in `docs/process/build-plan.md`. Finished lines leave after 30 days 
 - **Stage A — the audit** · A-1 built 2026-08-17 (PR #75); its line has left. A-2 (split into A-2a and A-2b, D-77) is under Stage W.
 - **Stage P — the A-1 burn-down** · 19 items finished 2026-08-17 to 2026-08-20; their lines have left. Live:
   - **P9b** the paginated Sessions list (P9e split off) · built · 2026-12-23 · Opus 5.6 · PR #261
-  - **P9e** the paginated Supplies list (split from P9b) · queued
+  - **P9e** the paginated Supplies list (split from P9b) · built · 2026-12-23 · Opus 5.6 · PR #262
   - **P9c** the stats scans (P9d split off; D-118) · reviewed · 2026-12-23 · Fable 5.2 · PR #259
   - **P9d** the indexes, unique names and value checks (split from P9c; D-119) · reviewed · 2026-12-23 · Fable 5.2 · PR #260
 - **Stage F — post-audit fixes** · F-1, F-2, F-4, F-5, F-6, F-7, F-16a and F-19 finished, F-3 rerouted to DS-2; their lines have left. Live:

@@ -1,25 +1,29 @@
-import {
-  getThreads,
-  getBeads,
-  getSpecialtyItems,
-  getSupplyBrands,
-} from "@/lib/actions/supply-actions";
+import { getSupplyBrands } from "@/lib/actions/supply-actions";
+import { getSupplyCatalogPage } from "@/lib/queries/supply-catalog";
 import { SupplyCatalog } from "@/components/features/supplies/supply-catalog";
+import type { SupplyTab, SupplyType } from "@/types/supply";
+import { suppliesSearchParamsCache } from "./search-params";
+
+const TAB_TYPES: Record<SupplyTab, SupplyType> = {
+  threads: "THREAD",
+  beads: "BEAD",
+  specialty: "SPECIALTY",
+};
 
 export default async function SuppliesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ view?: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const [threads, beads, specialtyItems, brands, params] = await Promise.all([
-    getThreads(),
-    getBeads(),
-    getSpecialtyItems(),
-    getSupplyBrands(),
-    searchParams,
-  ]);
-
-  const initialView = params.view === "table" || params.view === "grid" ? params.view : undefined;
+  const { view, ...query } = await suppliesSearchParamsCache.parse(searchParams);
+  const brands = await getSupplyBrands();
+  // The address can outlive the brand it names. The filter would read "All Brands" over an empty
+  // list, so a brand this tab does not offer is no filter.
+  const offered = brands.some((b) => b.id === query.brand && b.supplyType === TAB_TYPES[query.tab]);
+  const { list, counts } = await getSupplyCatalogPage({
+    ...query,
+    brand: offered ? query.brand : "",
+  });
 
   return (
     <div className="space-y-6">
@@ -30,13 +34,7 @@ export default async function SuppliesPage({
         </p>
       </div>
 
-      <SupplyCatalog
-        threads={threads}
-        beads={beads}
-        specialtyItems={specialtyItems}
-        brands={brands}
-        initialView={initialView}
-      />
+      <SupplyCatalog list={list} counts={counts} brands={brands} initialView={view ?? undefined} />
     </div>
   );
 }

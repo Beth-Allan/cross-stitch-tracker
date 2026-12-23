@@ -122,7 +122,7 @@ src/
 │   │   ├── series/            # page.tsx, [id]/page.tsx, loading.tsx
 │   │   ├── designers/, genres/, fabric/, storage/, apps/
 │   │   │                      #   each: page.tsx, [id]/page.tsx, loading.tsx
-│   │   ├── supplies/          # page.tsx, brands/page.tsx, loading.tsx
+│   │   ├── supplies/          # page.tsx, search-params.ts, brands/page.tsx, loading.tsx
 │   │   ├── sessions/              # page.tsx, search-params.ts, loading.tsx
 │   │   ├── shopping/              # page.tsx, loading.tsx
 │   │   ├── settings/          # page.tsx — the cover-shrinking card (no loading.tsx yet)

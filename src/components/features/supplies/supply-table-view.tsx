@@ -1,9 +1,8 @@
 "use client";
 
-import { useState, useMemo } from "react";
 import { ChevronUp, ChevronDown, Pencil, Trash2 } from "lucide-react";
-import { naturalSortByCode } from "@/lib/utils/natural-sort";
 import { brandWithLine } from "@/lib/utils/supply-label";
+import type { ColorFamily } from "@/generated/prisma/client";
 import { ColorSwatch } from "./color-swatch";
 import { DiscontinuedMark } from "./discontinued-mark";
 
@@ -19,7 +18,7 @@ interface TableItem {
   /** The line's name when the brand has several, shown after the brand; null or absent shows none. */
   lineName?: string | null;
   description?: string;
-  colorFamily?: string | null;
+  colorFamily?: ColorFamily | null;
   /** A thread's or bead's discontinued mark; specialty items leave it out. */
   discontinued?: boolean;
   substituteNote?: string | null;
@@ -32,9 +31,17 @@ interface ColumnConfig {
   accessor: (item: TableItem) => string;
 }
 
+interface TableSort {
+  key: string;
+  dir: "asc" | "desc";
+}
+
 interface SupplyTableViewProps {
+  /** One page of the catalogue, already in the order `sort` names: the table never reorders it. */
   items: TableItem[];
   columns: ColumnConfig[];
+  sort: TableSort;
+  onSort: (key: string) => void;
   onEdit: (id: string) => void;
   onDelete: (id: string) => void;
 }
@@ -50,7 +57,7 @@ function SortableHeader({
 }: {
   label: string;
   sortKey: string;
-  currentSort: { key: string; dir: "asc" | "desc" };
+  currentSort: TableSort;
   onSort: (key: string) => void;
   sortable?: boolean;
 }) {
@@ -99,25 +106,14 @@ function SortableHeader({
 
 /* ─── Component ─────────────────────────────────────────────────────────────── */
 
-export function SupplyTableView({ items, columns, onEdit, onDelete }: SupplyTableViewProps) {
-  const [sort, setSort] = useState<{ key: string; dir: "asc" | "desc" }>({
-    key: columns[0]?.key ?? "code",
-    dir: "asc",
-  });
-
-  function handleSort(key: string) {
-    setSort((prev) =>
-      prev.key === key ? { key, dir: prev.dir === "asc" ? "desc" : "asc" } : { key, dir: "asc" },
-    );
-  }
-
-  const sortedItems = useMemo(() => {
-    const col = columns.find((c) => c.key === sort.key);
-    if (!col) return items;
-    const dir = sort.dir === "asc" ? 1 : -1;
-    return [...items].sort((a, b) => dir * naturalSortByCode(col.accessor(a), col.accessor(b)));
-  }, [items, sort, columns]);
-
+export function SupplyTableView({
+  items,
+  columns,
+  sort,
+  onSort,
+  onEdit,
+  onDelete,
+}: SupplyTableViewProps) {
   const getItemLabel = (item: TableItem) => item.colorCode ?? item.productCode ?? item.colorName;
 
   return (
@@ -136,7 +132,7 @@ export function SupplyTableView({ items, columns, onEdit, onDelete }: SupplyTabl
                   label={col.label}
                   sortKey={col.key}
                   currentSort={sort}
-                  onSort={handleSort}
+                  onSort={onSort}
                   sortable={col.sortable !== false}
                 />
               ))}
@@ -146,7 +142,7 @@ export function SupplyTableView({ items, columns, onEdit, onDelete }: SupplyTabl
             </tr>
           </thead>
           <tbody className="divide-border/60 divide-y">
-            {sortedItems.map((item) => (
+            {items.map((item) => (
               <tr key={item.id} className="group hover:bg-muted/50 transition-colors">
                 <td className="px-4 py-3">
                   <ColorSwatch hexColor={item.hexColor} size="sm" />
@@ -185,7 +181,7 @@ export function SupplyTableView({ items, columns, onEdit, onDelete }: SupplyTabl
                 </td>
               </tr>
             ))}
-            {sortedItems.length === 0 && (
+            {items.length === 0 && (
               <tr>
                 <td colSpan={columns.length + 2} className="py-12 text-center">
                   <p className="text-muted-foreground text-sm">No items to display</p>
@@ -197,12 +193,12 @@ export function SupplyTableView({ items, columns, onEdit, onDelete }: SupplyTabl
       </div>
 
       <div className="flex flex-col gap-2 md:hidden">
-        {sortedItems.length === 0 ? (
+        {items.length === 0 ? (
           <div className="py-12 text-center">
             <p className="text-muted-foreground text-sm">No items to display</p>
           </div>
         ) : (
-          sortedItems.map((item) => (
+          items.map((item) => (
             <div
               key={item.id}
               className="bg-card border-border flex items-center gap-3 rounded-xl border px-4 py-3"

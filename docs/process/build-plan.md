@@ -2332,7 +2332,8 @@ present`; **Beth searched three on the preview (an E-number such as E3821, an ol
   stranded cotton; load what its header calls the stranded-cotton catalogue and note any range
   left out. ② Anchor codes are numeric strings ("1", "9576") and sort like DMC's. ③ The brand and
   its line are F-16a's rows, matched by name and type — never created here; a mismatch is a logged
-  skip on the preview, and a stop before merge. ④ P9e (P9b in C-2's brief), as in C-2.
+  skip on the preview, and a stop before merge. ④ `/supplies` is paged since P9e, but the
+  project pickers still load every match: check their search on the preview with the new rows.
 - **Done-when:** Beth's licence answer recorded; then test-first: the fixture passes its tests; the
   loader adds every colour in the fixture (its count, pinned by the test's floor) under Anchor on
   the throwaway Postgres and a second run adds none; the preview build loaded them; **Beth named

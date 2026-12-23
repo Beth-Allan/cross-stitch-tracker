@@ -1,6 +1,10 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, waitFor, within } from "@/__tests__/test-utils";
 import userEvent from "@testing-library/user-event";
+import { useQueryStates } from "nuqs";
+import { NuqsTestingAdapter, type UrlUpdateEvent } from "nuqs/adapters/testing";
+import { suppliesSearchParams } from "@/app/(dashboard)/supplies/search-params";
+import { supplyCatalogPage, supplyKeys } from "@/lib/utils/supply-catalog-page";
 import { SupplyCatalog } from "./supply-catalog";
 import {
   createMockSupplyBrandWithLines,
@@ -9,7 +13,13 @@ import {
   createMockBead,
   createMockSpecialtyItem,
 } from "@/__tests__/mocks";
-import type { ThreadWithBrand, BeadWithBrand, SpecialtyItemWithBrand } from "@/types/supply";
+import type {
+  ThreadWithBrand,
+  BeadWithBrand,
+  SpecialtyItemWithBrand,
+  SupplyBrandWithLines,
+  SupplyCatalogList,
+} from "@/types/supply";
 
 const mockCreateThread = vi.fn();
 const mockUpdateThread = vi.fn();
@@ -35,7 +45,6 @@ vi.mock("@/lib/actions/supply-actions", () => ({
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: vi.fn(), push: vi.fn(), replace: vi.fn() }),
-  useSearchParams: () => new URLSearchParams(),
 }));
 
 vi.mock("sonner", () => ({
@@ -131,6 +140,65 @@ const mockSpecialty: SpecialtyItemWithBrand[] = [
 
 const brands = [dmcBrand, millHillBrand, kreinikBrand];
 
+const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>();
+
+interface Catalogue {
+  threads: ThreadWithBrand[];
+  beads: BeadWithBrand[];
+  specialtyItems: SpecialtyItemWithBrand[];
+  brands: SupplyBrandWithLines[];
+  initialView?: "grid" | "table";
+}
+
+/** Stands in for the page: reads the address and hands the catalogue that page's rows. */
+function FakePage({ threads, beads, specialtyItems, brands, initialView }: Catalogue) {
+  const [query] = useQueryStates(suppliesSearchParams);
+
+  function pageOf<T extends { id: string }>(
+    rows: T[],
+    keys: Parameters<typeof supplyCatalogPage>[0],
+  ) {
+    const { ids, page, totalPages } = supplyCatalogPage(keys, query);
+    return { items: ids.map((id) => rows.find((r) => r.id === id)!), page, totalPages };
+  }
+
+  const lists: Record<typeof query.tab, () => SupplyCatalogList> = {
+    threads: () => ({ tab: "threads", ...pageOf(threads, threads.map(supplyKeys.threads)) }),
+    beads: () => ({ tab: "beads", ...pageOf(beads, beads.map(supplyKeys.beads)) }),
+    specialty: () => ({
+      tab: "specialty",
+      ...pageOf(specialtyItems, specialtyItems.map(supplyKeys.specialty)),
+    }),
+  };
+
+  return (
+    <SupplyCatalog
+      list={lists[query.tab]()}
+      counts={{
+        threads: threads.length,
+        beads: beads.length,
+        specialty: specialtyItems.length,
+      }}
+      brands={brands}
+      initialView={initialView ?? query.view ?? undefined}
+    />
+  );
+}
+
+function ServedCatalog({ address = "", ...catalogue }: Catalogue & { address?: string }) {
+  return (
+    <NuqsTestingAdapter searchParams={address} onUrlUpdate={onUrlUpdate} hasMemory>
+      <FakePage {...catalogue} />
+    </NuqsTestingAdapter>
+  );
+}
+
+function lastUrlUpdate() {
+  const event = onUrlUpdate.mock.lastCall?.[0];
+  if (!event) throw new Error("The address was not updated");
+  return event;
+}
+
 describe("SupplyCatalog", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -140,7 +208,7 @@ describe("SupplyCatalog", () => {
 
   it("renders three tabs: Threads, Beads, Specialty Items", () => {
     render(
-      <SupplyCatalog
+      <ServedCatalog
         threads={mockThreads}
         beads={mockBeads}
         specialtyItems={mockSpecialty}
@@ -155,7 +223,7 @@ describe("SupplyCatalog", () => {
 
   it("shows thread count in tab label", () => {
     render(
-      <SupplyCatalog
+      <ServedCatalog
         threads={mockThreads}
         beads={mockBeads}
         specialtyItems={mockSpecialty}
@@ -169,7 +237,7 @@ describe("SupplyCatalog", () => {
 
   it("renders thread items in the catalog", () => {
     render(
-      <SupplyCatalog
+      <ServedCatalog
         threads={mockThreads}
         beads={mockBeads}
         specialtyItems={mockSpecialty}
@@ -184,7 +252,7 @@ describe("SupplyCatalog", () => {
 
   it("shows Add Thread button on threads tab", () => {
     render(
-      <SupplyCatalog
+      <ServedCatalog
         threads={mockThreads}
         beads={mockBeads}
         specialtyItems={mockSpecialty}
@@ -197,7 +265,7 @@ describe("SupplyCatalog", () => {
 
   it("shows empty state when no threads exist", () => {
     render(
-      <SupplyCatalog
+      <ServedCatalog
         threads={[]}
         beads={mockBeads}
         specialtyItems={mockSpecialty}
@@ -211,7 +279,7 @@ describe("SupplyCatalog", () => {
   it("shows the beads tab's empty state without the old Mill Hill suggestion, now that Mill Hill's beads load themselves", async () => {
     const user = userEvent.setup();
     render(
-      <SupplyCatalog
+      <ServedCatalog
         threads={mockThreads}
         beads={[]}
         specialtyItems={mockSpecialty}
@@ -223,6 +291,183 @@ describe("SupplyCatalog", () => {
 
     expect(screen.getByText("No beads yet")).toBeInTheDocument();
     expect(screen.queryByText(/brands like Mill Hill/)).not.toBeInTheDocument();
+  });
+
+  describe("page by page", () => {
+    const manyThreads: ThreadWithBrand[] = Array.from({ length: 130 }, (_, i) => ({
+      ...createMockThread({
+        id: `many-${i + 1}`,
+        colorCode: String(i + 1),
+        colorName: i + 1 > 125 ? "Late Green" : "Plain",
+        colorFamily: i + 1 > 125 ? "GREEN" : "RED",
+        brandId: "brand-dmc",
+      }),
+      brand: dmcBrand,
+      line: createMockThreadLine({ brandId: "brand-dmc" }),
+    }));
+
+    function renderMany(address = "") {
+      window.HTMLElement.prototype.scrollIntoView = vi.fn();
+      render(
+        <ServedCatalog
+          threads={manyThreads}
+          beads={mockBeads}
+          specialtyItems={mockSpecialty}
+          brands={brands}
+          address={address}
+        />,
+      );
+    }
+
+    it("shows one page, with the tab counting the whole catalogue", () => {
+      renderMany();
+
+      expect(screen.getByText("Page 1 of 3")).toBeInTheDocument();
+      expect(screen.getByRole("tab", { name: "Threads (130)" })).toBeInTheDocument();
+      expect(screen.getByText("60")).toBeInTheDocument();
+      expect(screen.queryByText("61")).not.toBeInTheDocument();
+    });
+
+    it("Next asks the server for the next page", async () => {
+      const user = userEvent.setup();
+      renderMany();
+
+      await user.click(screen.getByRole("button", { name: "Next" }));
+
+      expect(await screen.findByText("Page 2 of 3")).toBeInTheDocument();
+      expect(screen.getByText("61")).toBeInTheDocument();
+      expect(screen.queryByText("60")).not.toBeInTheDocument();
+      // nuqs only refetches the page's data when an update is not shallow
+      expect(lastUrlUpdate().options.shallow).toBe(false);
+    });
+
+    it("moves a page for every click, even before the server has answered the last one", async () => {
+      const user = userEvent.setup();
+      window.HTMLElement.prototype.scrollIntoView = vi.fn();
+      render(
+        <NuqsTestingAdapter onUrlUpdate={onUrlUpdate} hasMemory>
+          <SupplyCatalog
+            list={{ tab: "threads", items: mockThreads, page: 1, totalPages: 9 }}
+            counts={{ threads: 540, beads: 0, specialty: 0 }}
+            brands={brands}
+          />
+        </NuqsTestingAdapter>,
+      );
+
+      await user.click(screen.getByRole("button", { name: "Next" }));
+      await user.click(screen.getByRole("button", { name: "Next" }));
+      await user.click(screen.getByRole("button", { name: "Next" }));
+
+      await waitFor(() => expect(lastUrlUpdate().searchParams.get("page")).toBe("4"));
+    });
+
+    it("Previous counts from the page shown, not from an address past the end", async () => {
+      const user = userEvent.setup();
+      renderMany("?page=99");
+
+      await user.click(screen.getByRole("button", { name: "Previous" }));
+
+      expect(await screen.findByText("Page 2 of 3")).toBeInTheDocument();
+    });
+
+    it("searches the whole catalogue from page two, and starts the results at page one", async () => {
+      const user = userEvent.setup();
+      renderMany("?page=2");
+
+      await user.type(screen.getByPlaceholderText("Search by code or name..."), "late");
+
+      await waitFor(() => expect(screen.getAllByText("Late Green")).toHaveLength(5));
+      expect(screen.queryByText("Plain")).not.toBeInTheDocument();
+      // One question to the server for the word, not one for each letter
+      await waitFor(() => expect(onUrlUpdate).toHaveBeenCalledTimes(1));
+      expect(lastUrlUpdate().searchParams.get("q")).toBe("late");
+      expect(lastUrlUpdate().searchParams.has("page")).toBe(false);
+      expect(lastUrlUpdate().options.shallow).toBe(false);
+      expect(screen.getByRole("tab", { name: "Threads (130)" })).toBeInTheDocument();
+    });
+
+    it("filters the whole catalogue by colour family, and starts at page one", async () => {
+      const user = userEvent.setup();
+      renderMany("?page=3");
+
+      await user.selectOptions(screen.getByLabelText("Filter by color family"), "Green");
+
+      await waitFor(() => expect(screen.getAllByText("Late Green")).toHaveLength(5));
+      expect(lastUrlUpdate().searchParams.toString()).toBe("family=GREEN");
+    });
+
+    it("filters by brand, and starts at page one", async () => {
+      const user = userEvent.setup();
+      renderMany("?page=3");
+
+      await user.selectOptions(screen.getByLabelText("Filter by brand"), "DMC");
+
+      expect(await screen.findByText("Page 1 of 3")).toBeInTheDocument();
+      expect(lastUrlUpdate().searchParams.toString()).toBe("brand=brand-dmc");
+    });
+
+    it("sorts the whole catalogue from a column header, not the rows on screen", async () => {
+      const user = userEvent.setup();
+      renderMany("?view=table&page=2");
+
+      await user.click(screen.getByRole("columnheader", { name: "CODE" }));
+
+      expect(await screen.findByText("Page 1 of 3")).toBeInTheDocument();
+      const firstRow = screen.getAllByRole("row")[1];
+      expect(within(firstRow).getByText("130")).toBeInTheDocument();
+      expect(screen.getByRole("columnheader", { name: "CODE" })).toHaveAttribute(
+        "aria-sort",
+        "descending",
+      );
+    });
+
+    it("goes back to code order when the cards, which have no headers, are chosen", async () => {
+      const user = userEvent.setup();
+      renderMany("?view=table&sort=code&dir=desc&page=2");
+
+      await user.click(screen.getByRole("button", { name: "Grid view" }));
+
+      expect(await screen.findByText("Page 1 of 3")).toBeInTheDocument();
+      expect(screen.getByText("1")).toBeInTheDocument();
+      expect(lastUrlUpdate().searchParams.toString()).toBe("view=grid");
+    });
+
+    it("keeps the page when the view changes and the order does not", async () => {
+      const user = userEvent.setup();
+      renderMany("?page=2");
+
+      await user.click(screen.getByRole("button", { name: "Table view" }));
+
+      expect(await screen.findAllByRole("row")).toHaveLength(61);
+      expect(screen.getByText("Page 2 of 3")).toBeInTheDocument();
+    });
+
+    it("clears the search, filters, order and page when the tab changes", async () => {
+      const user = userEvent.setup();
+      renderMany("?view=table&brand=brand-dmc&family=RED&q=1&sort=name&dir=desc&page=2");
+
+      await user.click(screen.getByRole("tab", { name: /Beads/ }));
+
+      expect((await screen.findAllByText("00123")).length).toBeGreaterThan(0);
+      expect(lastUrlUpdate().searchParams.toString()).toBe("tab=beads");
+    });
+
+    it("opens on the tab and view the address names", () => {
+      renderMany("?tab=beads");
+
+      expect(screen.getByRole("tab", { name: "Beads (1)" })).toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
+      expect(screen.getByRole("button", { name: "Add Bead" })).toBeInTheDocument();
+    });
+
+    it("says nothing matches, not that the catalogue is empty, when a filter leaves none", async () => {
+      renderMany("?q=zebra");
+
+      expect(screen.getByText("No items match your search")).toBeInTheDocument();
+      expect(screen.queryByText("No threads in your catalog")).not.toBeInTheDocument();
+    });
   });
 
   describe("a thread with no published colour", () => {
@@ -241,7 +486,7 @@ describe("SupplyCatalog", () => {
 
     function renderWithColourless() {
       render(
-        <SupplyCatalog
+        <ServedCatalog
           threads={[...mockThreads, colourless]}
           beads={mockBeads}
           specialtyItems={mockSpecialty}
@@ -328,7 +573,7 @@ describe("SupplyCatalog", () => {
 
     function renderWithLines() {
       render(
-        <SupplyCatalog
+        <ServedCatalog
           threads={[...mockThreads, braid]}
           beads={[...mockBeads, seedBead]}
           specialtyItems={mockSpecialty}
@@ -410,7 +655,7 @@ describe("SupplyCatalog", () => {
 
     function renderWithList() {
       render(
-        <SupplyCatalog
+        <ServedCatalog
           threads={[listBlack, mockThreads[1]]}
           beads={[listBead]}
           specialtyItems={mockSpecialty}
@@ -483,7 +728,7 @@ describe("SupplyCatalog", () => {
 
     function renderWithMark() {
       render(
-        <SupplyCatalog
+        <ServedCatalog
           threads={[...mockThreads, lavender]}
           beads={mockBeads}
           specialtyItems={mockSpecialty}
@@ -603,7 +848,7 @@ describe("SupplyCatalog", () => {
 
     async function renderBeadsWithMark(user: ReturnType<typeof userEvent.setup>) {
       render(
-        <SupplyCatalog
+        <ServedCatalog
           threads={mockThreads}
           beads={[...mockBeads, allspice]}
           specialtyItems={mockSpecialty}
@@ -680,7 +925,7 @@ describe("SupplyCatalog", () => {
       getItemSpy.mockClear();
 
       render(
-        <SupplyCatalog
+        <ServedCatalog
           threads={mockThreads}
           beads={mockBeads}
           specialtyItems={mockSpecialty}
@@ -703,7 +948,7 @@ describe("SupplyCatalog", () => {
       localStorage.setItem("supply-view-threads", "table");
 
       render(
-        <SupplyCatalog
+        <ServedCatalog
           threads={mockThreads}
           beads={mockBeads}
           specialtyItems={mockSpecialty}
@@ -721,7 +966,7 @@ describe("SupplyCatalog", () => {
       localStorage.setItem("supply-view-threads", "grid");
 
       render(
-        <SupplyCatalog
+        <ServedCatalog
           threads={mockThreads}
           beads={mockBeads}
           specialtyItems={mockSpecialty}
@@ -739,7 +984,7 @@ describe("SupplyCatalog", () => {
 
   it("when no localStorage value exists, default view mode is used", () => {
     render(
-      <SupplyCatalog
+      <ServedCatalog
         threads={mockThreads}
         beads={mockBeads}
         specialtyItems={mockSpecialty}
@@ -754,7 +999,7 @@ describe("SupplyCatalog", () => {
   it("persists view mode changes to localStorage", async () => {
     const user = userEvent.setup();
     render(
-      <SupplyCatalog
+      <ServedCatalog
         threads={mockThreads}
         beads={mockBeads}
         specialtyItems={mockSpecialty}
