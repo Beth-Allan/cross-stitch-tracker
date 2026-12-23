@@ -1,6 +1,17 @@
 import { z } from "zod";
 import { optionalChoice, optionalUrl } from "@/lib/validations/fields";
-import { FABRIC_COLOR_FAMILIES, FABRIC_COLOR_TYPES, FABRIC_TYPES } from "@/types/fabric";
+import {
+  FABRIC_COLOR_FAMILIES,
+  FABRIC_COLOR_TYPES,
+  FABRIC_COUNTS,
+  FABRIC_TYPES,
+} from "@/types/fabric";
+
+/** A project's own count: only the ten counts the app offers anywhere (FAB-008). */
+export const plannedFabricCount = () =>
+  z.number().refine((count) => (FABRIC_COUNTS as readonly number[]).includes(count), {
+    message: "Choose one of the fabric counts listed.",
+  });
 
 export const fabricBrandSchema = z.object({
   name: z.string().trim().min(1, "Brand name is required").max(200, "Brand name too long"),

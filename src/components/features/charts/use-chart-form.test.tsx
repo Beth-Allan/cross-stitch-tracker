@@ -591,5 +591,6 @@ describe("useChartForm calculator settings", () => {
     expect(project).not.toHaveProperty("strandCount");
     expect(project).not.toHaveProperty("overCount");
     expect(project).not.toHaveProperty("wastePercent");
+    expect(project).not.toHaveProperty("plannedFabricCount");
   });
 });

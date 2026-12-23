@@ -21,6 +21,7 @@ import type { SupplyBrandWithLines } from "@/types/supply";
  * server modules directly.
  */
 export class CreationFlowAdapter implements SupplyTableAdapter {
+  readonly reworksNeedsOnServer = false;
   private rows: Map<string, SupplyRow> = new Map();
   private supplyCache: Map<string, SupplySearchResult> = new Map();
   private calcParams: CalcParams | null = null;

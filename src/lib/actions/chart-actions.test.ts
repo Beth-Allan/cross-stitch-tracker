@@ -5,6 +5,7 @@ import {
   assertSuccess,
   assertFailure,
   unvalidatedPayload,
+  createMockProjectForNeeds,
 } from "@/__tests__/mocks";
 
 // Mock auth to return null (unauthenticated)
@@ -468,6 +469,43 @@ describe("calculator settings", () => {
     );
   });
 
+  it("createChartWithSupplies carries the creation flow's count into the new project", async () => {
+    mockCreateTransaction();
+    const { createChartWithSupplies } = await import("./chart-actions");
+
+    const result = await createChartWithSupplies(
+      { ...validChartInput, project: { ...validChartInput.project, plannedFabricCount: 18 } },
+      {},
+    );
+
+    assertSuccess(result);
+    expect(projectWrite(mockPrisma.chart.create.mock.calls[0][0], "create")).toMatchObject({
+      plannedFabricCount: 18,
+    });
+  });
+
+  it("updateChart saves the project's own count when sent, and reworks the needs at it", async () => {
+    mockUpdateTransaction();
+    mockPrisma.project.findUnique.mockResolvedValueOnce(
+      createMockProjectForNeeds({ plannedFabricCount: 18 }),
+    );
+    const { updateChart } = await import("./chart-actions");
+
+    const result = await updateChart("chart-1", {
+      ...validChartInput,
+      project: { ...validChartInput.project, plannedFabricCount: 18 },
+    });
+
+    assertSuccess(result);
+    expect(projectWrite(mockPrisma.chart.update.mock.calls[0][0], "update")).toMatchObject({
+      plannedFabricCount: 18,
+    });
+    expect(mockPrisma.projectThread.updateMany).toHaveBeenCalledWith({
+      where: { id: { in: ["pt-1"] } },
+      data: { quantityRequired: 10 },
+    });
+  });
+
   it("updateChart leaves the saved settings alone when the form sends none", async () => {
     mockUpdateTransaction();
     const { updateChart } = await import("./chart-actions");
@@ -479,6 +517,7 @@ describe("calculator settings", () => {
     expect(written.strandCount).toBeUndefined();
     expect(written.overCount).toBeUndefined();
     expect(written.wastePercent).toBeUndefined();
+    expect(written.plannedFabricCount).toBeUndefined();
   });
 
   it("createChart refuses an over-count that is not 1 or 2", async () => {

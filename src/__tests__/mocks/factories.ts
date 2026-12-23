@@ -189,6 +189,7 @@ export function createMockProject(overrides?: Partial<Project>): Project {
     strandCount: 2,
     overCount: 1,
     wastePercent: 20,
+    plannedFabricCount: null,
     startingStitches: 0,
     stitchesCompleted: 0,
     createdAt: new Date(),
@@ -360,6 +361,7 @@ export function createMockProjectForNeeds(
     strandCount: number;
     overCount: number;
     wastePercent: number;
+    plannedFabricCount: number | null;
     fabric: { count: number } | null;
     projectThreads: {
       id: string;
@@ -373,6 +375,7 @@ export function createMockProjectForNeeds(
     strandCount: 2,
     overCount: 1,
     wastePercent: 20,
+    plannedFabricCount: null,
     fabric: null,
     projectThreads: [
       {

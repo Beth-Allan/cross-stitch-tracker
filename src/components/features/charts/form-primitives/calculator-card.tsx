@@ -3,12 +3,10 @@
 import { useCallback } from "react";
 import { SearchableSelect } from "./searchable-select";
 import { EditableNumber } from "@/components/features/charts/editable-number";
-import {
-  DEFAULT_CALC_PARAMS,
-  type CalcParams,
-  type FabricOption,
-} from "@/components/features/supply-table/types";
+import { type CalcParams, type FabricOption } from "@/components/features/supply-table/types";
+import { countFor } from "@/components/features/supply-table/thread-need";
 import { isStrandCount } from "@/types/supply";
+import { FABRIC_COUNTS } from "@/types/fabric";
 
 interface CalculatorCardProps {
   calcParams: CalcParams;
@@ -17,6 +15,8 @@ interface CalculatorCardProps {
   onFabricChange: (fabricId: string | null, fabricCount?: number) => void;
   /** null when the fabric query failed -- [] means there is genuinely no unassigned fabric */
   fabricOptions: FabricOption[] | null;
+  /** The project's own count, which the figures go back to when the fabric is cleared. */
+  plannedFabricCount: number | null;
 }
 
 export function CalculatorCard({
@@ -25,18 +25,19 @@ export function CalculatorCard({
   fabricId,
   onFabricChange,
   fabricOptions,
+  plannedFabricCount,
 }: CalculatorCardProps) {
   const handleFabricSelect = useCallback(
     (value: string | null) => {
       // Clearing must hand back a count too, or the cleared piece's count stays on screen and
-      // every thread figure is worked at it until a reload shows the no-fabric default.
+      // every thread figure is worked at it until a reload shows the no-fabric count.
       const count =
         value === null
-          ? DEFAULT_CALC_PARAMS.fabricCount
+          ? countFor({ fabricCount: undefined, plannedFabricCount })
           : fabricOptions?.find((f) => f.value === value)?.count;
       onFabricChange(value, count);
     },
-    [fabricOptions, onFabricChange],
+    [fabricOptions, onFabricChange, plannedFabricCount],
   );
 
   const handleOverChange = useCallback(
@@ -63,8 +64,9 @@ export function CalculatorCard({
   );
 
   const handleFabricCountChange = useCallback(
-    (value: number) => {
-      onCalcParamsChange({ ...calcParams, fabricCount: value });
+    (value: string) => {
+      const count = FABRIC_COUNTS.find((c) => String(c) === value);
+      if (count !== undefined) onCalcParamsChange({ ...calcParams, fabricCount: count });
     },
     [calcParams, onCalcParamsChange],
   );
@@ -147,14 +149,25 @@ export function CalculatorCard({
           <span className="text-muted-foreground text-[11px] font-semibold tracking-wider uppercase">
             COUNT
           </span>
-          <EditableNumber
-            value={calcParams.fabricCount}
-            onSave={handleFabricCountChange}
-            ariaLabel="Fabric count"
-            min={1}
-            max={40}
-            className="text-foreground text-sm font-medium"
-          />
+          {fabricId === null ? (
+            <select
+              aria-label="Fabric count"
+              value={calcParams.fabricCount}
+              onChange={(e) => handleFabricCountChange(e.target.value)}
+              className="border-input bg-background text-foreground focus-visible:border-ring focus-visible:ring-ring/50 h-8 rounded-lg border px-2 text-sm font-medium transition-colors outline-none focus-visible:ring-3"
+            >
+              {FABRIC_COUNTS.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          ) : (
+            // A linked fabric's count is the one in use, so it is changed by picking other fabric.
+            <span className="text-foreground text-sm font-medium" title="From the linked fabric">
+              {calcParams.fabricCount}
+            </span>
+          )}
         </div>
 
         <div className="flex items-center gap-2">

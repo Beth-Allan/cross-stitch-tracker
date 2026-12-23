@@ -72,6 +72,17 @@ describe("updateProjectSettings", () => {
     expect(result.success).toBe(false);
   });
 
+  it("rejects a count that is not one of the ten the app offers (FAB-008)", async () => {
+    const { updateProjectSettings } = await import("./chart-actions");
+    const result = await updateProjectSettings(
+      "chart-1",
+      unvalidatedPayload({ plannedFabricCount: 15 }),
+    );
+    assertFailure(result);
+    expect(result.error).toBe("Choose one of the fabric counts listed.");
+    expect(mockPrisma.project.update).not.toHaveBeenCalled();
+  });
+
   it("checks project ownership before updating", async () => {
     // Return a project owned by a different user
     mockPrisma.project.findUnique.mockResolvedValueOnce(
@@ -116,6 +127,29 @@ describe("updateProjectSettings", () => {
     expect(mockPrisma.project.update).toHaveBeenCalledWith({
       where: { chartId: "chart-1" },
       data: { strandCount: 4 },
+    });
+  });
+
+  it("saves the project's own count and reworks its calculated needs at it", async () => {
+    mockPrisma.project.findUnique
+      .mockResolvedValueOnce(
+        createMockProject({ id: "proj-1", userId: "user-1", chartId: "chart-1" }),
+      )
+      .mockResolvedValueOnce(createMockProjectForNeeds({ plannedFabricCount: 18 }));
+    mockPrisma.project.update.mockResolvedValueOnce({});
+    mockPrisma.projectThread.updateMany.mockResolvedValueOnce({ count: 1 });
+    const { updateProjectSettings } = await import("./chart-actions");
+
+    const result = await updateProjectSettings("chart-1", { plannedFabricCount: 18 });
+
+    expect(result.success).toBe(true);
+    expect(mockPrisma.project.update).toHaveBeenCalledWith({
+      where: { chartId: "chart-1" },
+      data: { plannedFabricCount: 18 },
+    });
+    expect(mockPrisma.projectThread.updateMany).toHaveBeenCalledWith({
+      where: { id: { in: ["pt-1"] } },
+      data: { quantityRequired: 10 },
     });
   });
 

@@ -3,6 +3,8 @@ import type { SupplyRow, CalcParams } from "@/components/features/supply-table/t
 import { DEFAULT_CALC_PARAMS } from "@/components/features/supply-table/types";
 import type { SkeinLine, StrandStructure } from "@/types/supply";
 import { lineNameOf } from "@/lib/utils/supply-label";
+import { countFor, threadNeed } from "@/components/features/supply-table/thread-need";
+import { FABRIC_COUNTS } from "@/types/fabric";
 
 export const DRAFT_KEY = "chart-draft";
 
@@ -224,18 +226,51 @@ export function loadDraftV2(
     if (merged.stitchingAppId && !validAppIds.includes(merged.stitchingAppId)) {
       merged.stitchingAppId = null;
     }
-    if (merged.fabricId && !validFabricIds.includes(merged.fabricId)) {
-      merged.fabricId = null;
-    }
+    const fabricGone = merged.fabricId !== null && !validFabricIds.includes(merged.fabricId);
+    if (fabricGone) merged.fabricId = null;
 
     const validSupplies = (draft.supplies ?? []).filter(isValidSupplyRow).map(restoreSupplyRow);
+    const savedParams = draft.calcParams ?? DEFAULT_CALC_PARAMS;
+    if (merged.fabricId !== null) {
+      return { form: merged, supplies: validSupplies, calcParams: savedParams };
+    }
 
-    return {
-      form: merged,
-      supplies: validSupplies,
-      calcParams: draft.calcParams ?? DEFAULT_CALC_PARAMS,
+    const calcParams = {
+      ...savedParams,
+      fabricCount: restoredCount(merged, savedParams, fabricGone),
     };
+    const supplies =
+      calcParams.fabricCount === savedParams.fabricCount
+        ? validSupplies
+        : validSupplies.map((row) => reworkedRow(row, calcParams));
+    return { form: merged, supplies, calcParams };
   } catch {
     return null;
   }
+}
+
+const isOfferedCount = (count: number) => (FABRIC_COUNTS as readonly number[]).includes(count);
+
+/**
+ * The count a draft with no fabric is restored at, setting `form.plannedFabricCount` to match, so
+ * the COUNT box, the figures and the count the new project keeps all agree. A fabric that has gone
+ * since is unlinked, which brings the draft's own count back, or the default. A draft saved before
+ * the count was kept on its own holds the count Beth chose in `calcParams`, which becomes her
+ * count when the box offers it; one it does not offer goes back to the default.
+ */
+function restoredCount(form: ChartFormValues, saved: CalcParams, fabricGone: boolean): number {
+  if (!fabricGone && form.plannedFabricCount === null && isOfferedCount(saved.fabricCount)) {
+    if (saved.fabricCount !== DEFAULT_CALC_PARAMS.fabricCount) {
+      form.plannedFabricCount = saved.fabricCount;
+    }
+    return saved.fabricCount;
+  }
+  return countFor({ fabricCount: undefined, plannedFabricCount: form.plannedFabricCount });
+}
+
+/** A calculated thread line worked out again at the restored count; a typed need keeps its figure. */
+function reworkedRow(row: SupplyRow, calcParams: CalcParams): SupplyRow {
+  if (row.type !== "THREAD" || row.isNeedOverridden || row.stitchCount <= 0) return row;
+  const need = threadNeed(row.stitchCount, calcParams, row.line);
+  return need === null ? row : { ...row, need };
 }

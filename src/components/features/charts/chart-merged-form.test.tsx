@@ -1049,6 +1049,41 @@ describe("ChartMergedForm", () => {
     });
   });
 
+  it("carries the count chosen in the supply calculator into the new chart as its own (D-79)", async () => {
+    mockCreateChart.mockResolvedValue({ success: true, chartId: "new-id" });
+
+    const user = userEvent.setup();
+    render(<ChartMergedForm {...defaultFormProps} />);
+
+    await user.type(screen.getByLabelText(/chart name/i), "Linen Sampler");
+    await user.type(screen.getByLabelText(/total stitch count/i), "5000");
+    await user.click(screen.getByRole("button", { name: /add supplies/i }));
+    await user.selectOptions(screen.getByRole("combobox", { name: "Fabric count" }), "18");
+    await user.click(screen.getByRole("button", { name: "Create" }));
+
+    await waitFor(() => {
+      expect(mockCreateChart).toHaveBeenCalledTimes(1);
+    });
+    expect(mockCreateChart.mock.calls[0][0].project).toMatchObject({ plannedFabricCount: 18 });
+  });
+
+  it("gives the new chart no count of its own when none was chosen", async () => {
+    mockCreateChart.mockResolvedValue({ success: true, chartId: "new-id" });
+
+    const user = userEvent.setup();
+    render(<ChartMergedForm {...defaultFormProps} />);
+
+    await user.type(screen.getByLabelText(/chart name/i), "Linen Sampler");
+    await user.type(screen.getByLabelText(/total stitch count/i), "5000");
+    await user.click(screen.getByRole("button", { name: /add supplies/i }));
+    await user.click(screen.getByRole("button", { name: "Create" }));
+
+    await waitFor(() => {
+      expect(mockCreateChart).toHaveBeenCalledTimes(1);
+    });
+    expect(mockCreateChart.mock.calls[0][0].project.plannedFabricCount).toBeUndefined();
+  });
+
   it("draft save includes supply rows via saveDraftV2", async () => {
     // Pre-populate a V2 draft with supplies to test that saving preserves them
     const v2Draft = {

@@ -46,6 +46,7 @@ import {
  * a second one, which the project's unique key would refuse.
  */
 export class ServerActionAdapter implements SupplyTableAdapter {
+  readonly reworksNeedsOnServer = true;
   private calcParams: CalcParams | null = null;
   private rows: SupplyRow[] = [];
   /** Links made by Create & Add whose figures are still to come, keyed by type and supply id. */

@@ -184,6 +184,7 @@ function makeSpecialty(overrides: Partial<SupplyRow> = {}): SupplyRow {
 
 function createMockAdapter(): SupplyTableAdapter {
   return {
+    reworksNeedsOnServer: false,
     addThread: vi.fn().mockResolvedValue({ success: true }),
     addBead: vi.fn().mockResolvedValue({ success: true }),
     addSpecialty: vi.fn().mockResolvedValue({ success: true }),
@@ -588,6 +589,27 @@ describe("SupplyTable", () => {
         expect(stitchCountCalls.map((c: unknown[]) => c[1])).toContain("t2");
         expect(stitchCountCalls.map((c: unknown[]) => c[1])).not.toContain("t3");
       });
+    });
+
+    it("sends no per-line saves when calcParams change on rows the server reworks", async () => {
+      const savedProjectAdapter = { ...createMockAdapter(), reworksNeedsOnServer: true };
+      const threads = [makeThread({ id: "t1", stitchCount: 1000, isNeedOverridden: false })];
+      const table = (fabricCount: number) => (
+        <SupplyTable
+          threads={threads}
+          beads={[]}
+          specialty={[]}
+          adapter={savedProjectAdapter}
+          calcParams={{ fabricCount, strandCount: 2, overCount: 1, wastePercent: 20 }}
+        />
+      );
+
+      const { rerender } = render(table(14));
+      await act(async () => {
+        rerender(table(18));
+      });
+
+      expect(savedProjectAdapter.updateQuantity).not.toHaveBeenCalled();
     });
 
     it("leaves a line the calculator cannot read as it is when calcParams change", async () => {

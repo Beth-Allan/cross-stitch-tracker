@@ -26,6 +26,7 @@ function createDefaultValues(): ChartFormValues {
     storageLocationId: null,
     stitchingAppId: null,
     fabricId: null,
+    plannedFabricCount: null,
     needsOnionSkinning: false,
     startDate: "",
     finishDate: "",
@@ -614,6 +615,120 @@ describe("use-draft-persistence", () => {
 
       clearDraft();
       expect(localStorage.getItem(DRAFT_KEY)).toBeNull();
+    });
+  });
+
+  describe("loadDraftV2 — the count a restored draft works at", () => {
+    /** 8 m, six strands, 24-inch cuts: 13 cuts × 21 = 273 usable inches a skein. */
+    const LINE = { skeinLengthMm: 8000, strandStructure: "SIX_STRAND", cutLengthInches: 24 };
+    const SETTINGS = { strandCount: 2, overCount: 1, wastePercent: 20 };
+    /** 20,000 stitches × 2 strands × 1.2: 13 skeins at 14ct, 10 at 18ct, 6 at 30ct. */
+    const thread = (need: number) => ({
+      id: "row-1",
+      supplyId: "t1",
+      type: "THREAD",
+      code: "310",
+      name: "Black",
+      brandName: "DMC",
+      hexColor: "#000000",
+      stitchCount: 20000,
+      need,
+      have: 0,
+      isNeedOverridden: false,
+      line: LINE,
+    });
+
+    async function restore(draft: {
+      form: Partial<ChartFormValues>;
+      fabricCount: number;
+      need: number;
+      validFabricIds?: string[];
+    }) {
+      localStorage.setItem(
+        DRAFT_KEY,
+        JSON.stringify({
+          version: 2,
+          form: { ...createDefaultValues(), ...draft.form },
+          supplies: [thread(draft.need)],
+          calcParams: { fabricCount: draft.fabricCount, ...SETTINGS },
+        }),
+      );
+      const { loadDraftV2 } = await import("./use-draft-persistence");
+      return loadDraftV2(createDefaultValues(), [], [], [], draft.validFabricIds ?? [])!;
+    }
+
+    it("keeps a count chosen before the project had a count of its own as that count", async () => {
+      const result = await restore({ form: {}, fabricCount: 18, need: 10 });
+
+      expect(result.calcParams.fabricCount).toBe(18);
+      expect(result.form.plannedFabricCount).toBe(18);
+      expect(result.supplies[0].need).toBe(10);
+    });
+
+    it("leaves a draft at the default count with no count of its own", async () => {
+      const result = await restore({ form: {}, fabricCount: 14, need: 13 });
+
+      expect(result.form.plannedFabricCount).toBeNull();
+      expect(result.calcParams.fabricCount).toBe(14);
+    });
+
+    it("puts a count the box does not offer back to the default and works the lines out again", async () => {
+      const result = await restore({ form: {}, fabricCount: 30, need: 6 });
+
+      expect(result.calcParams.fabricCount).toBe(14);
+      expect(result.form.plannedFabricCount).toBeNull();
+      expect(result.supplies[0].need).toBe(13);
+    });
+
+    it("goes back to the draft's own count when its fabric has gone, and works the lines out again", async () => {
+      const result = await restore({
+        form: { fabricId: "gone", plannedFabricCount: 18 },
+        fabricCount: 30,
+        need: 6,
+      });
+
+      expect(result.form.fabricId).toBeNull();
+      expect(result.calcParams.fabricCount).toBe(18);
+      expect(result.form.plannedFabricCount).toBe(18);
+      expect(result.supplies[0].need).toBe(10);
+    });
+
+    it("goes back to the default count when a gone fabric's draft had no count of its own", async () => {
+      const result = await restore({ form: { fabricId: "gone" }, fabricCount: 32, need: 6 });
+
+      expect(result.calcParams.fabricCount).toBe(14);
+      expect(result.form.plannedFabricCount).toBeNull();
+      expect(result.supplies[0].need).toBe(13);
+    });
+
+    it("leaves a draft whose fabric is still free at the fabric's count", async () => {
+      const result = await restore({
+        form: { fabricId: "fab-30", plannedFabricCount: 18 },
+        fabricCount: 30,
+        need: 6,
+        validFabricIds: ["fab-30"],
+      });
+
+      expect(result.calcParams.fabricCount).toBe(30);
+      expect(result.form.plannedFabricCount).toBe(18);
+      expect(result.supplies[0].need).toBe(6);
+    });
+
+    it("never reworks a need marked as typed", async () => {
+      localStorage.setItem(
+        DRAFT_KEY,
+        JSON.stringify({
+          version: 2,
+          form: createDefaultValues(),
+          supplies: [{ ...thread(4), isNeedOverridden: true }],
+          calcParams: { fabricCount: 30, ...SETTINGS },
+        }),
+      );
+      const { loadDraftV2 } = await import("./use-draft-persistence");
+
+      const result = loadDraftV2(createDefaultValues(), [], [], [])!;
+
+      expect(result.supplies[0].need).toBe(4);
     });
   });
 });

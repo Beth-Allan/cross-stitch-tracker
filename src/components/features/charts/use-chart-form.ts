@@ -40,6 +40,8 @@ export interface ChartFormValues {
   storageLocationId: string | null;
   stitchingAppId: string | null;
   fabricId: string | null;
+  /** The count chosen in the supply calculator, kept as the new project's own. */
+  plannedFabricCount: number | null;
   needsOnionSkinning: boolean;
   startDate: string;
   finishDate: string;
@@ -111,6 +113,7 @@ function buildInitialValues(data?: ChartWithProject): ChartFormValues {
       storageLocationId: null,
       stitchingAppId: null,
       fabricId: null,
+      plannedFabricCount: null,
       needsOnionSkinning: false,
       startDate: "",
       finishDate: "",
@@ -148,6 +151,7 @@ function buildInitialValues(data?: ChartWithProject): ChartFormValues {
     storageLocationId: project?.storageLocationId ?? null,
     stitchingAppId: project?.stitchingAppId ?? null,
     fabricId: project?.fabric?.id ?? null,
+    plannedFabricCount: project?.plannedFabricCount ?? null,
     needsOnionSkinning: project?.needsOnionSkinning ?? false,
     startDate: project?.startDate ? new Date(project.startDate).toISOString().split("T")[0] : "",
     finishDate: project?.finishDate ? new Date(project.finishDate).toISOString().split("T")[0] : "",
@@ -248,6 +252,8 @@ export function useChartForm({
         // The edit screen has no fabric picker, so sending the fabric it loaded would undo a
         // link made on the chart's page since; left out, the project keeps what it holds.
         ...(mode === "create" && { fabricId: values.fabricId }),
+        ...(mode === "create" &&
+          values.plannedFabricCount !== null && { plannedFabricCount: values.plannedFabricCount }),
         needsOnionSkinning: values.needsOnionSkinning,
         startDate: values.startDate || null,
         finishDate: values.finishDate || null,

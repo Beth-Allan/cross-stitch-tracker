@@ -81,6 +81,7 @@ describe("CalculatorCard", () => {
     fabricId: null as string | null,
     onFabricChange: vi.fn(),
     fabricOptions: defaultFabricOptions,
+    plannedFabricCount: null as number | null,
   };
 
   beforeEach(() => {
@@ -193,6 +194,55 @@ describe("CalculatorCard", () => {
     expect(onFabricChange).toHaveBeenCalledWith(null, 14);
   });
 
+  it("clearing the fabric hands back the project's own count when it has one (D-113)", async () => {
+    const user = userEvent.setup();
+    const onFabricChange = vi.fn();
+    render(
+      <CalculatorCard
+        {...defaultProps}
+        calcParams={{ ...defaultCalcParams, fabricCount: 28 }}
+        fabricId="fab-1"
+        plannedFabricCount={18}
+        onFabricChange={onFabricChange}
+      />,
+    );
+
+    await user.selectOptions(screen.getByTestId("fabric-select"), "");
+
+    expect(onFabricChange).toHaveBeenCalledWith(null, 18);
+  });
+
+  it("with no fabric linked, offers the ten counts the app offers and hands back the one chosen (FAB-008)", async () => {
+    const user = userEvent.setup();
+    const onCalcParamsChange = vi.fn();
+    render(<CalculatorCard {...defaultProps} onCalcParamsChange={onCalcParamsChange} />);
+
+    const count = screen.getByRole("combobox", { name: "Fabric count" });
+    expect(
+      Array.from(count.querySelectorAll("option")).map((option) => option.textContent),
+    ).toEqual(["14", "16", "18", "20", "22", "25", "28", "32", "36", "40"]);
+    expect(count).toHaveValue("14");
+
+    await user.selectOptions(count, "18");
+
+    expect(onCalcParamsChange).toHaveBeenCalledWith({ ...defaultCalcParams, fabricCount: 18 });
+  });
+
+  it("with a fabric linked, shows the fabric's count and takes no change to it (D-113)", () => {
+    render(
+      <CalculatorCard
+        {...defaultProps}
+        calcParams={{ ...defaultCalcParams, fabricCount: 28 }}
+        fabricId="fab-1"
+        plannedFabricCount={18}
+      />,
+    );
+
+    expect(screen.queryByRole("combobox", { name: "Fabric count" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Fabric count" })).not.toBeInTheDocument();
+    expect(screen.getByText("COUNT").parentElement).toHaveTextContent("28");
+  });
+
   it('has role="group" and aria-label="Skein calculator settings"', () => {
     render(<CalculatorCard {...defaultProps} />);
     const group = screen.getByRole("group", {
@@ -210,6 +260,7 @@ describe("CalculatorCard — fabric list failed to load", () => {
       overCount: 1,
       wastePercent: 20,
     } as CalcParams,
+    plannedFabricCount: null,
     onCalcParamsChange: vi.fn(),
     fabricId: null as string | null,
     onFabricChange: vi.fn(),

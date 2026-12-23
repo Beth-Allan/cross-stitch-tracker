@@ -99,6 +99,7 @@ function makeSearchResult(overrides: Partial<SupplySearchResult> = {}): SupplySe
 
 function createMockAdapter(): SupplyTableAdapter {
   return {
+    reworksNeedsOnServer: false,
     addThread: vi.fn().mockResolvedValue({ success: true }),
     addBead: vi.fn().mockResolvedValue({ success: true }),
     addSpecialty: vi.fn().mockResolvedValue({ success: true }),
