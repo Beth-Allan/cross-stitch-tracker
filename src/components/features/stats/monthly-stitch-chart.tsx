@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useTransition } from "react";
+import { useState, useEffect, useEffectEvent, useRef, useTransition } from "react";
 import { BarChart, Bar, XAxis, YAxis, Cell } from "recharts";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Button } from "@/components/ui/button";
@@ -46,17 +46,9 @@ export function MonthlyStitchChart({
   const [drillDownData, setDrillDownData] = useState<DailyBreakdownEntry[]>([]);
   const [isPending, startTransition] = useTransition();
 
-  useEffect(() => {
-    setChartData(data);
-    setYear(initialYear);
-    setActiveMonth(null);
-    setDrillDownData([]);
-  }, [data, initialYear]);
-
   const isEmpty = chartData.every((item) => item.totalStitches === 0);
 
-  function handlePrevYear() {
-    const newYear = year - 1;
+  function loadYear(newYear: number) {
     startTransition(async () => {
       try {
         const result = await fetchMonthlyTotals(newYear);
@@ -64,6 +56,8 @@ export function MonthlyStitchChart({
           toast.error(result.error);
           return;
         }
+        // The same totals again leave an open month open
+        if (newYear === year && JSON.stringify(result.data) === JSON.stringify(chartData)) return;
         setYear(newYear);
         setChartData(result.data);
         setActiveMonth(null);
@@ -75,25 +69,25 @@ export function MonthlyStitchChart({
     });
   }
 
-  function handleNextYear() {
-    const newYear = year + 1;
-    startTransition(async () => {
-      try {
-        const result = await fetchMonthlyTotals(newYear);
-        if (!result.success) {
-          toast.error(result.error);
-          return;
-        }
-        setYear(newYear);
-        setChartData(result.data);
-        setActiveMonth(null);
-        setDrillDownData([]);
-      } catch (error) {
-        console.error("Load monthly chart data failed:", error);
-        toast.error("Something went wrong loading chart data.");
-      }
-    });
-  }
+  // Every refresh of the page re-sends the opening year, turning a session-history page included.
+  // Only a change to it goes back there; otherwise the year on screen stays, and is asked for again
+  // because a session may have been logged to it.
+  const openingKey = JSON.stringify([data, initialYear]);
+  const lastOpeningKey = useRef(openingKey);
+  const handlePageSent = useEffectEvent(() => {
+    if (openingKey !== lastOpeningKey.current) {
+      lastOpeningKey.current = openingKey;
+      setChartData(data);
+      setYear(initialYear);
+      setActiveMonth(null);
+      setDrillDownData([]);
+    } else if (!isPending && year !== initialYear) {
+      loadYear(year);
+    }
+  });
+  useEffect(() => {
+    handlePageSent();
+  }, [data, initialYear]);
 
   function handleBarClick(data: MonthlyTotal, index: number) {
     if (data.totalStitches === 0) return;
@@ -133,7 +127,7 @@ export function MonthlyStitchChart({
           variant="ghost"
           size="icon"
           aria-label="Previous year"
-          onClick={handlePrevYear}
+          onClick={() => loadYear(year - 1)}
           disabled={isPending || year <= firstYear}
         >
           <ChevronLeft className="h-4 w-4" />
@@ -143,7 +137,7 @@ export function MonthlyStitchChart({
           variant="ghost"
           size="icon"
           aria-label="Next year"
-          onClick={handleNextYear}
+          onClick={() => loadYear(year + 1)}
           disabled={isPending || year >= lastYear}
         >
           <ChevronRight className="h-4 w-4" />

@@ -1,6 +1,7 @@
 "use client";
 
-import { useQueryStates, parseAsInteger, parseAsString, parseAsStringLiteral } from "nuqs";
+import { useEffect, useEffectEvent, useRef, useTransition } from "react";
+import { useQueryStates } from "nuqs";
 import Link from "next/link";
 import { ArrowUpDown, Camera } from "lucide-react";
 import { format, parseISO } from "date-fns";
@@ -12,7 +13,7 @@ import {
   TableHead,
   TableCell,
 } from "@/components/ui/table";
-import { Button } from "@/components/ui/button";
+import { PageControls } from "@/components/ui/page-controls";
 import {
   Select,
   SelectContent,
@@ -20,11 +21,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { cn } from "@/lib/utils";
 import { formatTime } from "@/lib/utils/format-time";
-import { SORT_FIELDS, SORT_DIRS } from "@/app/(dashboard)/stats/search-params";
+import { sessionHistorySearchParams } from "@/app/(dashboard)/stats/search-params";
+import type { SESSION_SORT_FIELDS } from "@/lib/validations/session";
 import type { SessionHistoryData } from "@/types/stats";
 
-type SortField = (typeof SORT_FIELDS)[number];
+type SortField = (typeof SESSION_SORT_FIELDS)[number];
 
 interface SessionHistoryTableProps {
   data: SessionHistoryData;
@@ -33,12 +36,22 @@ interface SessionHistoryTableProps {
 }
 
 export function SessionHistoryTable({ data, projects }: SessionHistoryTableProps) {
-  const [params, setParams] = useQueryStates({
-    page: parseAsInteger.withDefault(1),
-    sort: parseAsStringLiteral([...SORT_FIELDS]).withDefault("date"),
-    dir: parseAsStringLiteral([...SORT_DIRS]).withDefault("desc"),
-    project: parseAsString.withDefault("all"),
+  const topRef = useRef<HTMLDivElement>(null);
+  const [isLoadingPage, startTransition] = useTransition();
+  // Not shallow: the rows live on the server, and a shallow update would change only the address
+  const [params, setParams] = useQueryStates(sessionHistorySearchParams, {
+    shallow: false,
+    startTransition,
   });
+  // The page asked for, not the one delivered, so a quick second click on Next is not lost
+  const requestedPage = Math.max(1, Math.min(params.page, data.totalPages));
+
+  // A page can stop existing, when its last session is deleted say; its rows would be none at all
+  const goToLastPage = useEffectEvent(() => void setParams({ page: data.totalPages }));
+  const isPastEnd = data.totalPages > 0 && data.page > data.totalPages;
+  useEffect(() => {
+    if (isPastEnd) goToLastPage();
+  }, [isPastEnd]);
 
   function handleSort(field: SortField) {
     if (params.sort === field) {
@@ -58,8 +71,13 @@ export function SessionHistoryTable({ data, projects }: SessionHistoryTableProps
     void setParams({ project: value ?? "all", page: 1 });
   }
 
+  function handlePageChange(page: number) {
+    void setParams({ page });
+    topRef.current?.scrollIntoView({ block: "start" });
+  }
+
   return (
-    <div className="space-y-4">
+    <div ref={topRef} className="space-y-4">
       <div className="flex items-center justify-between">
         <h3 className="font-heading text-sm font-semibold">Session History</h3>
         <div className="flex items-center gap-2">
@@ -84,7 +102,13 @@ export function SessionHistoryTable({ data, projects }: SessionHistoryTableProps
         </div>
       </div>
 
-      <div className="border-border bg-card rounded-xl border">
+      <div
+        aria-busy={isLoadingPage}
+        className={cn(
+          "border-border bg-card rounded-xl border transition-opacity",
+          isLoadingPage && "opacity-60",
+        )}
+      >
         <Table>
           <TableHeader>
             <TableRow>
@@ -151,33 +175,11 @@ export function SessionHistoryTable({ data, projects }: SessionHistoryTableProps
         </Table>
       </div>
 
-      {data.totalPages > 0 && (
-        <div className="flex items-center justify-between">
-          <span className="text-muted-foreground text-sm">
-            Page {data.page} of {data.totalPages}
-          </span>
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => void setParams({ page: params.page - 1 })}
-              disabled={params.page <= 1}
-              aria-label="Previous"
-            >
-              Previous
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => void setParams({ page: params.page + 1 })}
-              disabled={params.page >= data.totalPages}
-              aria-label="Next"
-            >
-              Next
-            </Button>
-          </div>
-        </div>
-      )}
+      <PageControls
+        page={requestedPage}
+        totalPages={data.totalPages}
+        onPageChange={handlePageChange}
+      />
     </div>
   );
 }

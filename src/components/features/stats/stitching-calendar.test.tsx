@@ -235,4 +235,97 @@ describe("StitchingCalendar", () => {
     expect(screen.getByRole("button", { name: "Next month" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Previous month" })).toBeEnabled();
   });
+
+  it("stays on the month she went to when the page is sent again with the same sessions", async () => {
+    const { fetchCalendarMonth } = await import("@/lib/actions/stats-actions");
+    vi.mocked(fetchCalendarMonth).mockResolvedValue({ success: true, data: [] });
+    const { rerender } = render(
+      <StitchingCalendar
+        data={createMockData()}
+        initialMonth={5}
+        initialYear={2026}
+        {...OPEN_RANGE}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Previous month" }));
+    expect(await screen.findByText("April 2026")).toBeInTheDocument();
+
+    rerender(
+      <StitchingCalendar
+        data={createMockData()}
+        initialMonth={5}
+        initialYear={2026}
+        {...OPEN_RANGE}
+      />,
+    );
+
+    expect(screen.getByText("April 2026")).toBeInTheDocument();
+  });
+
+  it("shows a session logged since, when the page is sent again with it", () => {
+    const { rerender } = render(
+      <StitchingCalendar data={[]} initialMonth={5} initialYear={2026} {...OPEN_RANGE} />,
+    );
+    expect(screen.getByText("No sessions this month")).toBeInTheDocument();
+
+    rerender(
+      <StitchingCalendar
+        data={createMockData()}
+        initialMonth={5}
+        initialYear={2026}
+        {...OPEN_RANGE}
+      />,
+    );
+
+    expect(screen.queryByText("No sessions this month")).not.toBeInTheDocument();
+  });
+
+  it("adds a session logged to the month on screen when the page is sent again", async () => {
+    const { fetchCalendarMonth } = await import("@/lib/actions/stats-actions");
+    vi.mocked(fetchCalendarMonth).mockResolvedValue({ success: true, data: [] });
+    const calendar = () => (
+      <StitchingCalendar
+        data={createMockData()}
+        initialMonth={5}
+        initialYear={2026}
+        {...OPEN_RANGE}
+      />
+    );
+    const { rerender } = render(calendar());
+    fireEvent.click(screen.getByRole("button", { name: "Previous month" }));
+    expect(await screen.findByText("No sessions this month")).toBeInTheDocument();
+
+    vi.mocked(fetchCalendarMonth).mockResolvedValue({
+      success: true,
+      data: [
+        {
+          date: "2026-04-12",
+          sessions: [
+            { projectId: "p3", chartId: "c3", projectName: "Backdated Rose", stitchCount: 80 },
+          ],
+        },
+      ],
+    });
+    rerender(calendar());
+
+    expect((await screen.findAllByText(/Backdated Rose/)).length).toBeGreaterThan(0);
+    expect(screen.getByText("April 2026")).toBeInTheDocument();
+    expect(fetchCalendarMonth).toHaveBeenLastCalledWith(4, 2026);
+  });
+
+  it("asks for nothing more when the page is sent again on the month it opened with", async () => {
+    const { fetchCalendarMonth } = await import("@/lib/actions/stats-actions");
+    const calendar = () => (
+      <StitchingCalendar
+        data={createMockData()}
+        initialMonth={5}
+        initialYear={2026}
+        {...OPEN_RANGE}
+      />
+    );
+    const { rerender } = render(calendar());
+    rerender(calendar());
+
+    expect(fetchCalendarMonth).not.toHaveBeenCalled();
+  });
 });
