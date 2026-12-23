@@ -19,6 +19,7 @@ const MAX_SEARCH_RESULTS = 8;
  * components handle the async adapter contract correctly.
  */
 export class LocalStateAdapter implements SupplyTableAdapter {
+  readonly reworksNeedsOnServer = false;
   private searchPool: {
     threads: SupplySearchResult[];
     beads: SupplySearchResult[];

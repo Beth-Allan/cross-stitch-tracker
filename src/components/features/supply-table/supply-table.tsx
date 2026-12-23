@@ -80,10 +80,11 @@ export function SupplyTable({
     }
   }, [adapter, allRows]);
 
-  // Bulk recalculation when calcParams change (not on initial mount). A saved project's fabric and
-  // settings rework its figures on the server; this is for what saves neither: the creation
-  // flow's unsaved rows, and the COUNT box
+  // Bulk recalculation when calcParams change (not on initial mount), for rows nothing has saved:
+  // the creation flow's. A saved project's fabric, count and settings rework its figures on the
+  // server inside the same save, which reports its own failure.
   useEffect(() => {
+    if (adapter.reworksNeedsOnServer) return;
     const key = JSON.stringify(mergedCalcParams);
     if (prevCalcParamsRef.current === null) {
       // Initial mount — just record, don't recalculate

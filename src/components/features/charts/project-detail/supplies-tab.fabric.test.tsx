@@ -5,10 +5,17 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { act, render, screen, within } from "@/__tests__/test-utils";
+import { act, render, screen } from "@/__tests__/test-utils";
 import userEvent from "@testing-library/user-event";
 import { SuppliesTab } from "./supplies-tab";
 import type { ProjectDetailProps } from "./types";
+import type { ProjectThreadWithThread } from "@/types/supply";
+import {
+  createMockProjectThread,
+  createMockSupplyBrand,
+  createMockThread,
+  createMockThreadLine,
+} from "@/__tests__/mocks/factories";
 
 vi.mock("@/components/features/charts/form-primitives/searchable-select", () => ({
   SearchableSelect: ({
@@ -44,7 +51,9 @@ vi.mock("@/lib/actions/chart-actions", () => ({
   updateProjectSettings: vi.fn(() => Promise.resolve({ success: true })),
 }));
 
-vi.mock("@/lib/actions/supply-actions", () => ({}));
+vi.mock("@/lib/actions/supply-actions", () => ({
+  updateProjectSupplyQuantity: vi.fn(() => Promise.resolve({ success: true })),
+}));
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: vi.fn() }),
@@ -73,6 +82,7 @@ const baseProject: NonNullable<ProjectDetailProps["chart"]["project"]> = {
   wastePercent: 20,
   storageLocation: null,
   stitchingApp: null,
+  plannedFabricCount: null,
   fabric: null,
 };
 
@@ -81,19 +91,19 @@ const linenOnProject = {
   fabric: { id: "fab-28", name: "Cashel Linen", count: 28, brand: { name: "Zweigart" } },
 };
 
-function tab(project: typeof baseProject) {
+function tab(project: typeof baseProject, threads: ProjectThreadWithThread[] = []) {
   return (
     <SuppliesTab
       project={project}
-      supplies={{ threads: [], beads: [], specialty: [] }}
+      supplies={{ threads, beads: [], specialty: [] }}
       calculator={{ chartId: "chart-1", fabricOptions }}
     />
   );
 }
 
-function renderTab(project = baseProject) {
-  const { rerender } = render(tab(project));
-  return { rerenderWith: (saved: typeof baseProject) => rerender(tab(saved)) };
+function renderTab(project = baseProject, threads: ProjectThreadWithThread[] = []) {
+  const { rerender } = render(tab(project, threads));
+  return { rerenderWith: (saved: typeof baseProject) => rerender(tab(saved, threads)) };
 }
 
 /**
@@ -108,7 +118,8 @@ function heldSave() {
   return { promise, settle: () => settle({ success: true }) };
 }
 
-const fabricCount = () => within(screen.getByText("COUNT").parentElement!).getByRole("button");
+const fabricCount = () => screen.getByText("COUNT").parentElement!;
+const countChoice = () => screen.getByRole("combobox", { name: "Fabric count" });
 
 describe("SuppliesTab — the calculator's fabric picker", () => {
   beforeEach(() => {
@@ -188,5 +199,98 @@ describe("SuppliesTab — the calculator's fabric picker", () => {
     });
     expect(screen.getByTestId("fabric-select")).toHaveValue("fab-28");
     expect(fabricCount()).toHaveTextContent("28");
+  });
+});
+
+describe("SuppliesTab — the project's own count (D-79, D-113)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  const calculatedThread: ProjectThreadWithThread = {
+    ...createMockProjectThread({ id: "pt-1", stitchCount: 20000, quantityRequired: 13 }),
+    thread: {
+      ...createMockThread({ id: "thread-1", colorCode: "310" }),
+      line: createMockThreadLine(),
+      brand: createMockSupplyBrand({ name: "DMC" }),
+    },
+  };
+
+  it("a count chosen with no fabric linked is saved as the project's own and is still there after a reload", async () => {
+    const user = userEvent.setup();
+    const { updateProjectSettings } = await import("@/lib/actions/chart-actions");
+    const save = heldSave();
+    vi.mocked(updateProjectSettings).mockReturnValueOnce(save.promise);
+    const { rerenderWith } = renderTab();
+    expect(countChoice()).toHaveValue("14");
+
+    await user.selectOptions(countChoice(), "18");
+
+    expect(vi.mocked(updateProjectSettings)).toHaveBeenCalledWith("chart-1", {
+      plannedFabricCount: 18,
+    });
+    rerenderWith({ ...baseProject, plannedFabricCount: 18 });
+    await act(save.settle);
+    expect(countChoice()).toHaveValue("18");
+  });
+
+  it("opens at the project's own count when no fabric is linked", () => {
+    renderTab({ ...baseProject, plannedFabricCount: 18 });
+
+    expect(countChoice()).toHaveValue("18");
+  });
+
+  it("shows a linked fabric's count over the project's own, which cannot be changed while it is linked", () => {
+    renderTab({ ...linenOnProject, plannedFabricCount: 18 });
+
+    expect(fabricCount()).toHaveTextContent("28");
+    expect(screen.queryByRole("combobox", { name: "Fabric count" })).not.toBeInTheDocument();
+  });
+
+  it("clearing the fabric brings the project's own count back", async () => {
+    const user = userEvent.setup();
+    const { unassignFabricFromProject } = await import("@/lib/actions/pattern-dive-actions");
+    const save = heldSave();
+    vi.mocked(unassignFabricFromProject).mockReturnValueOnce(save.promise);
+    const { rerenderWith } = renderTab({ ...linenOnProject, plannedFabricCount: 18 });
+
+    await user.selectOptions(screen.getByTestId("fabric-select"), "");
+
+    expect(countChoice()).toHaveValue("18");
+    rerenderWith({ ...baseProject, plannedFabricCount: 18 });
+    await act(save.settle);
+    expect(countChoice()).toHaveValue("18");
+  });
+
+  it("a refused count save says so and goes back to the saved count", async () => {
+    const user = userEvent.setup();
+    const { updateProjectSettings } = await import("@/lib/actions/chart-actions");
+    const { toast } = await import("sonner");
+    vi.mocked(updateProjectSettings).mockResolvedValueOnce({
+      success: false as const,
+      error: "DB error",
+    });
+    renderTab({ ...baseProject, plannedFabricCount: 18 });
+
+    await user.selectOptions(countChoice(), "22");
+
+    await vi.waitFor(() => {
+      expect(vi.mocked(toast.error)).toHaveBeenCalledWith(
+        "Couldn't save settings. Please try again.",
+      );
+    });
+    expect(countChoice()).toHaveValue("18");
+  });
+
+  it("sends no per-line saves of its own when the count changes: the server reworks the saved needs", async () => {
+    const user = userEvent.setup();
+    const { updateProjectSupplyQuantity } = await import("@/lib/actions/supply-actions");
+    renderTab(baseProject, [calculatedThread]);
+
+    await user.selectOptions(countChoice(), "18");
+
+    const { updateProjectSettings } = await import("@/lib/actions/chart-actions");
+    expect(vi.mocked(updateProjectSettings)).toHaveBeenCalledOnce();
+    expect(vi.mocked(updateProjectSupplyQuantity)).not.toHaveBeenCalled();
   });
 });

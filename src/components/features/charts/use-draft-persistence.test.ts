@@ -26,6 +26,7 @@ function createDefaultValues(): ChartFormValues {
     storageLocationId: null,
     stitchingAppId: null,
     fabricId: null,
+    plannedFabricCount: null,
     needsOnionSkinning: false,
     startDate: "",
     finishDate: "",

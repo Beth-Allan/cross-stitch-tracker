@@ -103,6 +103,7 @@ async function createChartAndProject(
           strandCount: project.strandCount,
           overCount: project.overCount,
           wastePercent: project.wastePercent,
+          plannedFabricCount: project.plannedFabricCount,
         },
       },
     },
@@ -414,6 +415,7 @@ export async function updateChart(chartId: string, formData: ChartFormInput) {
               strandCount: project.strandCount,
               overCount: project.overCount,
               wastePercent: project.wastePercent,
+              plannedFabricCount: project.plannedFabricCount,
             },
           },
         },
@@ -444,9 +446,12 @@ export async function updateChart(chartId: string, formData: ChartFormInput) {
       }
 
       const fabricChanged = fabricSent && (currentFabric?.id ?? null) !== project.fabricId;
-      const settingSent = [project.strandCount, project.overCount, project.wastePercent].some(
-        (setting) => setting !== undefined,
-      );
+      const settingSent = [
+        project.strandCount,
+        project.overCount,
+        project.wastePercent,
+        project.plannedFabricCount,
+      ].some((setting) => setting !== undefined);
       if (fabricChanged || settingSent) {
         await reworkCalculatedNeeds(tx, existingProjectId);
       }

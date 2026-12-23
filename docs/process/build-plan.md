@@ -746,7 +746,7 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
 
 Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, under this heading (W-2a).
 
-### F-20 The project's own count — **created by Beth's ruling D-79 (2026-12-06 `/cleanup`); gated (schema + migration); UI-touching; preview, then `/review F-20`**
+### F-20 The project's own count — **created by Beth's ruling D-79 (2026-12-06 `/cleanup`); gated (schema + migration); UI-touching; preview, then `/review F-20`; F-20b (Pattern Dive's order) split off 2026-12-22 by her answer D-113**
 
 - **Objective (D-79, Beth, 2026-12-06: "Yes, save my count"; she sometimes decides the count
   first):** on a project's Supplies tab the Skein Calculator card's COUNT box reworks and saves every
@@ -760,6 +760,9 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   records "a linked fabric's count wins, as today" only as the proposal. Ask in the same breath
   whether the saved count also sizes the fabric she needs (Pattern Dive's fabric requirements read
   the fabric's count today), rather than assume either way.
+  _Answered 2026-12-22 (D-113): the fabric's count wins while it is linked, the box showing it and
+  not taking typing, and the saved count comes back on unlinking. Pattern Dive's half went to
+  **F-20b**, which this item no longer carries._
 - **Also carries (D-89):** ledger row 2026-12-06, `supply-table.tsx:98-102`: the bulk recalculation's
   saves are fired and forgotten, so a refused save leaves the old figure with no message. It waited on
   this ruling; the effect may go entirely once the count is saved on the server.
@@ -783,6 +786,29 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   rolls back, or the effect is gone and the row says why · the row Resolved · gate green; Beth has
   seen the preview (a project with no fabric: set a count, reload); status `built, awaiting review`;
   `/review F-20` merges.
+
+### F-20b Pattern Dive lists a project's own count first — **split from F-20 on 2026-12-22 by Beth's answer D-113 ②; ungated; UI-touching; preview before merge; built on F-20 merged**
+
+- **Objective (D-113 ②, Beth, 2026-12-22: "18 count should be prioritized at the top of the list,
+  but all possible sizes that would fit based on their counts should be available"):** on Pattern
+  Dive's Fabric Requirements, a project with no fabric linked but a saved count of its own (F-20's
+  `Project.plannedFabricCount`) lists the spare pieces of that count that fit first, then every
+  other spare piece that fits, each judged at its own count, as today. A project with a fabric
+  linked, or with no saved count, is unchanged.
+- **Cited specs:** drift D-113, D-79 · `docs/domain/fabric.md` FAB-006 (the fit rule), FAB-007 (the
+  over-one-only qualifier), FAB-008 (the size table's ten counts) ·
+  `src/lib/actions/pattern-dive-actions.ts` `getFabricRequirements` ·
+  `src/components/features/charts/fabric-requirements-tab.tsx`.
+- **Traps:** ① **The size table stays as it is** (D-113: it already shows every count's size), and
+  so does the project's "no fabric" summary; only the order of the offered pieces changes. ② The
+  over-one-only pieces (FAB-007) take the same order. ③ The project's count comes from the one
+  function F-20 made (`countFor` in `thread-need.ts`), never re-derived. ④ `fabric-calculator.ts` is
+  review-gated and should not need to change; if it does, the item becomes gated, so say so.
+- **Gate changes:** none. **Review-gated paths touched:** none expected.
+- **Done-when:** test-first: a project with no fabric and a saved 18 lists its fitting 18ct pieces
+  before fitting pieces of other counts, and still lists those · a project with no saved count, or
+  with a fabric linked, lists as before · gate green; Beth has seen the preview (Pattern Dive, a
+  project with a saved count and no fabric); merges on her word.
 
 ### F-21 The upload box leaves the edit screen — **created by Beth's ruling D-84 (2026-12-06 `/cleanup`); ungated; UI-touching; preview before merge**
 

@@ -10,6 +10,7 @@ import {
 import { usableInchesPerSkein } from "@/lib/utils/skein-calculator";
 import { SKEIN_LENGTH_UNITS, skeinLengthToMm } from "@/lib/utils/skein-length";
 import { StrandStructure } from "@/generated/prisma/enums";
+import { plannedFabricCount } from "@/lib/validations/fabric";
 
 const SUPPLY_TYPES = ["THREAD", "BEAD", "SPECIALTY"] as const;
 const COLOR_FAMILIES = [
@@ -290,6 +291,7 @@ export const updateProjectSettingsSchema = z.object({
   strandCount: z.number().int().min(1).max(6).optional(),
   overCount: z.union([z.literal(1), z.literal(2)]).optional(),
   wastePercent: z.number().int().min(0).max(50).optional(),
+  plannedFabricCount: plannedFabricCount().optional(),
 });
 
 export type UpdateProjectSettingsInput = z.input<typeof updateProjectSettingsSchema>;

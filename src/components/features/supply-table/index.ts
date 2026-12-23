@@ -24,7 +24,7 @@ export type {
   Result,
 } from "./types";
 export { DEFAULT_CALC_PARAMS } from "./types";
-export { projectCalcParams, skeinLineOf } from "./thread-need";
+export { countFor, projectCalcParams, skeinLineOf } from "./thread-need";
 export { SupplyCreateRefused } from "./supply-create-refused";
 
 // Adapters

@@ -130,6 +130,11 @@ export type Result = { success: true; id?: string } | { success: false; error: s
  * CreationFlowAdapter (buffers until two-phase save)
  */
 export interface SupplyTableAdapter {
+  /**
+   * True when the rows are a saved project's, whose fabric, count and settings rework its needs on
+   * the server as they save: the table then sends no per-line saves of its own when they change.
+   */
+  readonly reworksNeedsOnServer: boolean;
   /** `isNeedOverridden` says `need` was typed rather than worked out, so a rework leaves it. */
   addThread(
     threadId: string,

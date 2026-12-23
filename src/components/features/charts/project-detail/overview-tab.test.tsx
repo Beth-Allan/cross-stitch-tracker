@@ -45,6 +45,7 @@ function makeChart(
       strandCount: 2,
       overCount: 2,
       wastePercent: 20,
+      plannedFabricCount: null,
       storageLocation: { id: "sl-1", name: "Craft Room" },
       stitchingApp: { id: "sa-1", name: "Pattern Keeper" },
       fabric: { id: "f-1", name: "White Aida", count: 14, brand: { name: "Charles Craft" } },

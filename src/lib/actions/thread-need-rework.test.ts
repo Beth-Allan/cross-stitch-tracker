@@ -43,6 +43,35 @@ describe("reworkCalculatedNeeds", () => {
     });
   });
 
+  it("works a line out at the project's own count when no fabric is linked", async () => {
+    mockPrisma.project.findUnique.mockResolvedValueOnce(
+      createMockProjectForNeeds({ plannedFabricCount: 18 }),
+    );
+
+    await reworkCalculatedNeeds(tx, "proj-1");
+
+    const query = mockPrisma.project.findUnique.mock.calls[0][0];
+    expect(query.select).toMatchObject({ plannedFabricCount: true });
+    expect(mockPrisma.projectThread.updateMany).toHaveBeenCalledWith({
+      where: { id: { in: ["pt-1"] } },
+      data: { quantityRequired: 10 },
+    });
+  });
+
+  it("works a line out at a linked fabric's count over the project's own (D-113)", async () => {
+    // 20,000 × 2 × 1.2 / (28 × 273) = 6.28… → 7; at the project's own 18 it would be 10
+    mockPrisma.project.findUnique.mockResolvedValueOnce(
+      createMockProjectForNeeds({ plannedFabricCount: 18, fabric: { count: 28 } }),
+    );
+
+    await reworkCalculatedNeeds(tx, "proj-1");
+
+    expect(mockPrisma.projectThread.updateMany).toHaveBeenCalledWith({
+      where: { id: { in: ["pt-1"] } },
+      data: { quantityRequired: 7 },
+    });
+  });
+
   it("reads the project's own strands, over-count and waste", async () => {
     // 20,000 stitches × 3 strands × 1.5 waste / ((28 / 2) × 273 usable inches) = 23.55…
     mockPrisma.project.findUnique.mockResolvedValueOnce(
@@ -145,7 +174,13 @@ describe("reworkLineNeeds", () => {
     strandStructure: "USED_WHOLE",
     cutLengthInches: 15,
   });
-  const DEFAULT_PROJECT = { strandCount: 2, overCount: 1, wastePercent: 20, fabric: null };
+  const DEFAULT_PROJECT = {
+    strandCount: 2,
+    overCount: 1,
+    wastePercent: 20,
+    plannedFabricCount: null,
+    fabric: null,
+  };
   const row = (overrides: Record<string, unknown> = {}) => ({
     id: "pt-1",
     stitchCount: 5000,
@@ -187,6 +222,22 @@ describe("reworkLineNeeds", () => {
     });
     expect(mockPrisma.projectThread.updateMany).toHaveBeenCalledWith({
       where: { id: { in: ["pt-2"] } },
+      data: { quantityRequired: 7 },
+    });
+  });
+
+  it("works a row out at its project's own count when that project has no fabric", async () => {
+    // 5,000 × 6 × 1.2 / (18 × 312) = 6.41… → 7
+    mockPrisma.projectThread.findMany.mockResolvedValueOnce([
+      row({ project: { ...DEFAULT_PROJECT, plannedFabricCount: 18 } }),
+    ]);
+
+    await reworkLineNeeds(tx, ["line-ribbon"]);
+
+    const query = mockPrisma.projectThread.findMany.mock.calls[0][0];
+    expect(query.select.project.select).toMatchObject({ plannedFabricCount: true });
+    expect(mockPrisma.projectThread.updateMany).toHaveBeenCalledWith({
+      where: { id: { in: ["pt-1"] } },
       data: { quantityRequired: 7 },
     });
   });

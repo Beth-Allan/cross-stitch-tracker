@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { calculateSkeins } from "@/lib/utils/skein-calculator";
-import { calculatedNeedFor, projectCalcParams } from "./thread-need";
+import { calculatedNeedFor, countFor, projectCalcParams } from "./thread-need";
 import { DEFAULT_CALC_PARAMS } from "./types";
 import type { CalcParams, SupplyRow } from "./types";
 import type { SkeinLine } from "@/types/supply";
@@ -85,8 +85,22 @@ describe("calculatedNeedFor", () => {
   });
 });
 
+describe("countFor", () => {
+  it("uses a linked fabric's count over the project's own, which waits for the fabric to go (D-113)", () => {
+    expect(countFor({ fabricCount: 28, plannedFabricCount: 18 })).toBe(28);
+  });
+
+  it("uses the project's own count while no fabric is linked", () => {
+    expect(countFor({ fabricCount: undefined, plannedFabricCount: 18 })).toBe(18);
+  });
+
+  it("falls back to 14 with neither a fabric nor a count of its own (THR-018)", () => {
+    expect(countFor({ fabricCount: undefined, plannedFabricCount: null })).toBe(14);
+  });
+});
+
 describe("projectCalcParams", () => {
-  const SAVED = { strandCount: 3, overCount: 2, wastePercent: 25 };
+  const SAVED = { strandCount: 3, overCount: 2, wastePercent: 25, plannedFabricCount: null };
 
   it("reads the linked fabric's count and the project's own settings", () => {
     expect(projectCalcParams({ ...SAVED, fabricCount: 28 })).toEqual({
@@ -101,6 +115,12 @@ describe("projectCalcParams", () => {
     expect(projectCalcParams({ ...SAVED, fabricCount: undefined }).fabricCount).toBe(
       DEFAULT_CALC_PARAMS.fabricCount,
     );
+  });
+
+  it("works at the project's own count while no fabric is linked", () => {
+    expect(
+      projectCalcParams({ ...SAVED, plannedFabricCount: 18, fabricCount: undefined }).fabricCount,
+    ).toBe(18);
   });
 
   it("falls back to the default strands for a stored count the calculator cannot use", () => {

@@ -2,7 +2,8 @@ import type { Prisma } from "@/generated/prisma/client";
 import { projectCalcParams, threadNeed } from "@/components/features/supply-table/thread-need";
 
 /**
- * Works a project's calculated thread needs out again from the fabric and settings it holds now.
+ * Works a project's calculated thread needs out again from the fabric, count and settings it holds
+ * now.
  * Every write that changes one of those calls this inside its own transaction, so a saved figure
  * follows the change whichever page made it, and the two commit or fail together.
  *
@@ -19,6 +20,7 @@ export async function reworkCalculatedNeeds(
       strandCount: true,
       overCount: true,
       wastePercent: true,
+      plannedFabricCount: true,
       fabric: { select: { count: true } },
       projectThreads: {
         where: { isNeedOverridden: false, stitchCount: { gt: 0 } },
@@ -76,6 +78,7 @@ export async function reworkLineNeeds(
           strandCount: true,
           overCount: true,
           wastePercent: true,
+          plannedFabricCount: true,
           fabric: { select: { count: true } },
         },
       },

@@ -41,6 +41,35 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-22 · D-113 · A project's own count: a linked fabric wins and the saved count waits; Pattern Dive lists its count first — ruled at `/work-item F-20`
+
+**What needed a ruling.** F-20's brief opened with the question D-79 left for it: when a project
+has a saved count and a fabric with a different count is linked, which count works out the thread
+needs, and what becomes of the saved one. D-79 recorded "a linked fabric's count wins, as today"
+only as a proposal. In the same breath: whether the saved count also sizes the fabric she needs on
+Pattern Dive, whose fabric requirements read only a linked fabric's count today.
+
+**Surfaced to Beth** at `/work-item F-20`, 2026-12-22, as two questions. ① With a saved 18 and a
+28ct fabric linked: the fabric wins and 18 is kept for when the fabric is unlinked, the COUNT box
+showing 28 and not typed in while it is linked (recommended) · the fabric wins and 28 replaces 18 ·
+the fabric wins and 18 is cleared, back to 14 on unlinking · her count wins over the fabric's.
+② Pattern Dive, for a project with a saved count and no fabric: size it at the saved count and
+offer only pieces of that count (recommended) · leave it as it is.
+
+**Her rulings.** ① **"Fabric wins, 18 kept (Recommended)".** ② In her own words: **"18 count should
+be prioritized at the top of the list, but all possible sizes that would fit based on their counts
+should be available."** Asked next whether the project's size should then show at 18, she pointed
+out that Pattern Dive already shows the size a project needs at every count in its table
+(FAB-008's ten): **"I thought there was a fabric sizes table to see what size the fabric would need
+at all the major/pre-selected counts?"** It does, so that table stays as it is.
+
+**What it changed.** F-20 builds ①: a project keeps its own count (`Project.plannedFabricCount`),
+used while no fabric is linked; a linked fabric's count is used while it is linked and the COUNT
+box shows it without taking typing; unlinking brings the saved count back, or 14 with none.
+② is split off as **F-20b**, briefed in the build plan and queued after `/review F-20`: for a
+project with no fabric and a saved count, the spare pieces of that count that fit come first, and
+every other spare piece that fits at its own count follows; the size table is unchanged.
+
 ### 2026-12-16 · D-112 · The brand form's three opening questions: a quick-add picker, needs reworked when a line changes, a cut box — ruled at `/work-item F-16b`
 
 **What needed a ruling.** F-16b's brief opened with three questions: ① whether quick-add on a

@@ -5,6 +5,7 @@ import {
   assertSuccess,
   assertFailure,
   unvalidatedPayload,
+  createMockProjectForNeeds,
 } from "@/__tests__/mocks";
 
 // Mock auth to return null (unauthenticated)
@@ -468,6 +469,43 @@ describe("calculator settings", () => {
     );
   });
 
+  it("createChartWithSupplies carries the creation flow's count into the new project", async () => {
+    mockCreateTransaction();
+    const { createChartWithSupplies } = await import("./chart-actions");
+
+    const result = await createChartWithSupplies(
+      { ...validChartInput, project: { ...validChartInput.project, plannedFabricCount: 18 } },
+      {},
+    );
+
+    assertSuccess(result);
+    expect(projectWrite(mockPrisma.chart.create.mock.calls[0][0], "create")).toMatchObject({
+      plannedFabricCount: 18,
+    });
+  });
+
+  it("updateChart saves the project's own count when sent, and reworks the needs at it", async () => {
+    mockUpdateTransaction();
+    mockPrisma.project.findUnique.mockResolvedValueOnce(
+      createMockProjectForNeeds({ plannedFabricCount: 18 }),
+    );
+    const { updateChart } = await import("./chart-actions");
+
+    const result = await updateChart("chart-1", {
+      ...validChartInput,
+      project: { ...validChartInput.project, plannedFabricCount: 18 },
+    });
+
+    assertSuccess(result);
+    expect(projectWrite(mockPrisma.chart.update.mock.calls[0][0], "update")).toMatchObject({
+      plannedFabricCount: 18,
+    });
+    expect(mockPrisma.projectThread.updateMany).toHaveBeenCalledWith({
+      where: { id: { in: ["pt-1"] } },
+      data: { quantityRequired: 10 },
+    });
+  });
+
   it("updateChart leaves the saved settings alone when the form sends none", async () => {
     mockUpdateTransaction();
     const { updateChart } = await import("./chart-actions");
@@ -479,6 +517,7 @@ describe("calculator settings", () => {
     expect(written.strandCount).toBeUndefined();
     expect(written.overCount).toBeUndefined();
     expect(written.wastePercent).toBeUndefined();
+    expect(written.plannedFabricCount).toBeUndefined();
   });
 
   it("createChart refuses an over-count that is not 1 or 2", async () => {
@@ -615,6 +654,29 @@ describe("chart-actions cache invalidation", () => {
 
     assertSuccess(result);
     expect(vi.mocked(revalidateTag)).toHaveBeenCalledWith("stats", { expire: 0 });
+  });
+
+  it("updateProjectSettings calls revalidateTag('stats') after saving the project's own count", async () => {
+    mockPrisma.project.findUnique.mockResolvedValueOnce({ userId: "user-1" });
+    mockPrisma.project.update.mockResolvedValueOnce({ id: "p1", plannedFabricCount: 18 });
+    const { updateProjectSettings } = await import("./chart-actions");
+    const { revalidateTag } = await import("next/cache");
+
+    const result = await updateProjectSettings("chart-1", { plannedFabricCount: 18 });
+
+    assertSuccess(result);
+    expect(vi.mocked(revalidateTag)).toHaveBeenCalledWith("stats", { expire: 0 });
+  });
+
+  it("updateProjectSettings does not invalidate when the project's own count is refused", async () => {
+    mockPrisma.project.findUnique.mockResolvedValueOnce({ userId: "someone-else" });
+    const { updateProjectSettings } = await import("./chart-actions");
+    const { revalidateTag } = await import("next/cache");
+
+    const result = await updateProjectSettings("chart-1", { plannedFabricCount: 18 });
+
+    assertFailure(result);
+    expect(vi.mocked(revalidateTag)).not.toHaveBeenCalled();
   });
 
   it("deleteChart does not invalidate when the chart is not owned", async () => {

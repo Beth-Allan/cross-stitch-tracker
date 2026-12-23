@@ -173,6 +173,7 @@ const defaultProject: NonNullable<ProjectDetailProps["chart"]["project"]> = {
   wastePercent: 20,
   storageLocation: null,
   stitchingApp: null,
+  plannedFabricCount: null,
   fabric: null,
 };
 

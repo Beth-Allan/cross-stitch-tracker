@@ -48,8 +48,8 @@ The queue is **Beth's to reorder anytime** — say the word in any session, or a
 `/progress` reads this queue and never changes it. Model lanes are not a column: **Opus is the
 default**, and a row says otherwise only when it is otherwise (protocol §1).
 
-1. `/work-item F-20` — **The project's own count** (D-79) — the COUNT box saves to the project, used until a fabric is linked; opens by asking how the two interact. Gated
-2. `/review F-20` — the fresh review that merges F-20 — **Lane: Fable**
+1. `/review F-20` — the fresh review that merges F-20, the project's own count — **Lane: Fable**
+2. `/work-item F-20b` — **Pattern Dive lists a project's own count first** (D-113 ②, split from F-20). Preview before merge
 3. `/work-item F-17` — **The stitching calendar, the progress total and the daily average** (SES-001–006, D-82, D-83) — weeks start Monday; the total worked out when read; one daily average; this month against the same days of last month. Gated — preview, then stops at `built, awaiting review`
 4. `/review F-17` — the fresh review that merges F-17 — **Lane: Fable**
 5. `/work-item F-18` — **Kitting counts each line once** (KIT-005). Preview before merge
@@ -116,7 +116,9 @@ Briefs live in `docs/process/build-plan.md`. Finished lines leave after 30 days 
   - **F-21** the edit-screen upload box · built · 2026-12-06 · Opus 5.5 · PR #213
   - **F-22** the supply quick-add (D-96) · built · 2026-12-10 · Opus 5.5 · PR #215
   - **F-23** sessions read right (D-87, D-89) · built · 2026-12-10 · Opus 5.5 · PR #216
-  - **F-20**, **F-24** to **F-29**, adopted at the 2026-12-06 `/cleanup` (D-79, D-87, D-89): the project's own count · test honesty, round two · small visible fixes, second batch · cover storage faults · inputs and the server's rules · the lint hold-back · housekeeping batch two · all queued
+  - **F-20** the project's own count (D-79, D-113; F-20b split off) · built, awaiting review · 2026-12-22 · Opus 5.5 · PR pending
+  - **F-20b** Pattern Dive lists a project's own count first (split from F-20) · queued
+  - **F-24** to **F-29**, adopted at the 2026-12-06 `/cleanup` (D-87, D-89): test honesty, round two · small visible fixes, second batch · cover storage faults · inputs and the server's rules · the lint hold-back · housekeeping batch two · all queued
 - **Stage R — process-enabling fixes** · R-1, R-2 and R-3 finished; their lines have left. Nothing live.
 - **Stage C — the supply catalogues**
   - **C-1** the catalogue loader · reviewed · 2026-12-03 · Opus 5.5 · PR #163

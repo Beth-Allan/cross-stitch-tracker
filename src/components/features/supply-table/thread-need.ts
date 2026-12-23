@@ -11,15 +11,29 @@ export function skeinLineOf(line: SkeinLine): SkeinLine {
   };
 }
 
-/** What a saved project's needs are worked out from: no fabric linked means the default count. */
+/**
+ * The count a project's thread needs are worked out at: a linked fabric's, else the project's own,
+ * else the default (D-113). The server's rework, the Supplies tab and the creation flow all read
+ * this, so the figures on screen and the saved ones cannot part. A project's own count waits while
+ * a fabric is linked and comes back when it goes.
+ */
+export function countFor(counts: {
+  fabricCount: number | undefined;
+  plannedFabricCount: number | null;
+}): number {
+  return counts.fabricCount ?? counts.plannedFabricCount ?? DEFAULT_CALC_PARAMS.fabricCount;
+}
+
+/** What a saved project's needs are worked out from. */
 export function projectCalcParams(project: {
   fabricCount: number | undefined;
+  plannedFabricCount: number | null;
   strandCount: number;
   overCount: number;
   wastePercent: number;
 }): CalcParams {
   return {
-    fabricCount: project.fabricCount ?? DEFAULT_CALC_PARAMS.fabricCount,
+    fabricCount: countFor(project),
     strandCount: isStrandCount(project.strandCount)
       ? project.strandCount
       : DEFAULT_CALC_PARAMS.strandCount,

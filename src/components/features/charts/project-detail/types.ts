@@ -52,6 +52,7 @@ export interface ProjectDetailProps {
       strandCount: number;
       overCount: 1 | 2;
       wastePercent: number;
+      plannedFabricCount: number | null;
       storageLocation: { id: string; name: string } | null;
       stitchingApp: { id: string; name: string } | null;
       fabric: { id: string; name: string; count: number; brand: { name: string } } | null;

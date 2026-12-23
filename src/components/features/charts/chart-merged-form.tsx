@@ -320,6 +320,7 @@ export function ChartMergedForm({
       storageLocationId: null,
       stitchingAppId: null,
       fabricId: null,
+      plannedFabricCount: null,
       needsOnionSkinning: false,
       startDate: "",
       finishDate: "",
@@ -772,7 +773,14 @@ export function ChartMergedForm({
             <div className="mt-4">
               <CalculatorCard
                 calcParams={calcParams}
-                onCalcParamsChange={setCalcParams}
+                onCalcParamsChange={(params) => {
+                  // The COUNT box takes a choice only while no fabric is picked: hers to keep.
+                  if (params.fabricCount !== calcParams.fabricCount) {
+                    form.setField("plannedFabricCount", params.fabricCount);
+                  }
+                  setCalcParams(params);
+                }}
+                plannedFabricCount={form.values.plannedFabricCount}
                 fabricId={form.values.fabricId}
                 onFabricChange={(id, count) => {
                   form.setField("fabricId", id);
