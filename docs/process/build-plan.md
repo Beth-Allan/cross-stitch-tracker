@@ -3729,6 +3729,50 @@ review is A-2a, the measurements are A-2b, and one `/cleanup` triages both.
 gate` (and so in CI) · `quality-gates.md` names it in the gate's line and says what it checks ·
   gate green; `/review W-16` merges.
 
+### W-17 The click-through test runs once per change — **gated (`.github/workflows/`, `e2e/`); `/review W-17` follows; no screen changes; the timing is ruled (D-128)**
+
+- **Objective (D-128, Beth, 2026-12-24):** the click-through test runs once per change, just before
+  merging, instead of after every push's preview, so building stops using up the free plan's
+  Active CPU. The check itself stays: every PR that has a preview is still clicked through once, on
+  the commit that merges.
+- **Why:** Vercel's Hobby plan includes 4 hours of Active CPU, and going over can pause the whole
+  app, the live site included (D-128 has the docs' words and the figures). On 2026-12-24 it stood at
+  3h 2m. The test costs an estimated 40 seconds a run, and ran
+  88 times on 2026-12-23 and 24 for 29 production deployments.
+- **Cited specs:** drift D-128, D-58, D-72, D-75 · W-6b's brief, above (its traps still bind) ·
+  `.github/workflows/click-through.yml` · `e2e/target.ts` · `.claude/rules/quality-gates.md` ("The
+  click-through test") · `.claude/rules/git-workflow.md` ("Merging") · `docs/INTEGRATIONS.md` (CI/CD & Deployment) · GitHub's
+  documentation for the event chosen.
+- **Traps:** ① **What starts it is the build's choice, and must need nothing from Beth.** The
+  merging session starting it by hand (`workflow_dispatch`) is the likely shape; check on the day
+  that such a run can be started from a branch and shows on the PR. ② **It tests the commit that
+  merges.** A run on an earlier push proves nothing about the head, so the address must be the head
+  commit's own preview, finished building, and a push after the run needs a new one. ③ **The
+  password.** `deployment_status` supplies the address today; an address typed in by hand is a new
+  way to send the password somewhere. `e2e/target.ts` refuses any host but this project's own
+  deployments: keep that lock, and prefer looking the address up from the commit over accepting
+  one. That pattern cannot tell a preview from an older Production deployment (its own comment), and
+  the workflow's `Preview` condition, the first lock, goes with the event, so replace it.
+  **Choose which commit's code holds the password, and say why:** a run started from the PR's branch
+  uses that branch's own workflow and `e2e/` files, as `deployment_status` does today (the
+  fork-protection paragraph in `docs/INTEGRATIONS.md`, CI/CD & Deployment), so it tests a PR's
+  changes to them; a run started from main cannot be changed by the PR, and cannot test such changes. ④ **A
+  forgotten run must be noticed.** Today it starts itself; once a session starts it, nothing does.
+  The before-merge list in `git-workflow.md` gains the step. Making the merge fence demand it would
+  be a further gate change, and is not ruled. ⑤ It stays a report: not a required check (D-58).
+  ⑥ One run at a time still holds, because every run writes to the one `preview` copy.
+  ⑦ Dependabot's PRs are covered by the same step when a session merges one.
+  ⑧ **This item's own pushes still trigger the old behaviour**, so push few times.
+- **Gate changes:** when a non-required check runs (D-128). Review-gated paths touched:
+  `.github/workflows/click-through.yml`, and `e2e/` if the address check changes.
+- **Done-when:** a push to a PR starts no click-through run · one run, started the new way against
+  this PR's head commit, is green and shows on the PR · an address that is not a preview of this
+  project is refused before a browser starts · `quality-gates.md`, `git-workflow.md`,
+  `docs/INTEGRATIONS.md`, `docs/TESTING.md` and `docs/STRUCTURE.md` say when it runs and who starts it, and
+  `docs/INTEGRATIONS.md` records the 4-hour limit, what going over does, and that the figure is on Vercel's Usage page, which the connector refused a session on this plan on 2026-12-24 (tried again on the day) · **the number:** runs per merged
+  PR, about three before, and one after unless a push follows the run · gate green; status `built,
+awaiting review`; `/review W-17` merges.
+
 ## Stage D — the redesigns (forward-declared, Beth's ruling D-07)
 
 **These are not briefs yet, and must not be written as briefs before their canon exists.** The

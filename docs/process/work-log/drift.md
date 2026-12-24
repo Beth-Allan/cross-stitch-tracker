@@ -41,6 +41,35 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-24 · D-128 · The click-through test runs once per change, just before merging — ruled in a question about a Vercel email
+
+**What needed a ruling.** Vercel emailed Beth that the app had nearly used its free allowance of Fluid
+Active CPU, the time Vercel's computers spend working for the app. The Hobby plan includes 4 hours.
+Vercel's docs (read 2026-12-24): over a limit, "you will have to wait until 30 days have passed before
+you can use the feature again", and a paused Hobby team "won't resume automatically"; its visitors see a
+503 error. So building work could take the live site down.
+
+**What was measured.** Beth's screenshot of the Usage page, 2026-12-24: 3h 2m of 4h, on a chart of the
+last 30 days. The tall days are the days the click-through test (W-6b) ran most: 44 runs on 2026-12-23
+and 44 on 2026-12-24, each day just over 30 minutes. Those two days had 29 production deployments
+(GitHub's deployment list), so about three runs for each change that went live. From 2026-12-18 to 22,
+with nothing deployed, the bars are nearly flat, so Beth's own use hardly counts. Days here are UTC,
+so work the journal dates to the evening of 2026-12-22 counts as the 23rd. **Inferred, not
+confirmed:** that the test is the cause (the days match, and if it is all of it, a run costs about 40
+seconds); and that the limit counts a rolling 30 days, in which case the first big days, 2026-12-05 and
+06, leave about 2027-01-04. A session could not check either: on 2026-12-24 Vercel's connector refused
+the usage query (`create_observability_query`: a paid plan is required) and had no billing record
+(`list_billing_charges`: costs not found).
+
+**Surfaced to Beth** as: the test runs once per change, just before merging, before F-25 (recommended;
+about a third of the use, and the check is kept) · pause it until January (saves the most, and changes go
+live without that check). Vercel's paid plan was named and not recommended.
+
+**Her ruling: "yes, put it at the top of the queue".**
+
+**What it changes.** W-17 is briefed and queued first, ahead of F-25, with its `/review` behind it. When
+the test runs changes there, not here: until W-17 merges it still runs after every preview.
+
 ### 2026-12-24 · D-127 · The review-gated list names the storage folder, tests included — ruled at `/work-item F-13`
 
 **What needed a ruling.** D-22 gates the R2 storage family, but the list held it by name: four files and
