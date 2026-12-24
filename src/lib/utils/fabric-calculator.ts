@@ -2,9 +2,9 @@
  * Fabric size calculator for cross-stitch projects — the single implementation.
  *
  * Formula (FAB-005): (stitches / effectiveCount) + 6 inches, a 3-inch margin on each side
- * (attributed to design spec D-20; the value itself is open question Q-005), where
- * effectiveCount = fabricCount / overCount (FAB-004) — stitching over two threads makes each
- * stitch span two of them, so 28ct linen worked over two sizes exactly like 14ct.
+ * (whether 3 is right is open question Q-005), where effectiveCount = fabricCount / overCount
+ * (FAB-004) — stitching over two threads makes each stitch span two of them, so 28ct linen
+ * worked over two sizes exactly like 14ct.
  *
  * `overCount` is the project's own setting and is always passed in: there is no default here,
  * because a silent default of 1 is exactly the shape of the bug this module used to carry.
@@ -16,7 +16,10 @@
 
 export const FABRIC_MARGIN_INCHES = 6;
 
-/** Stitches per inch as actually worked: the fabric's count divided by the project's over-count. */
+/**
+ * Stitches per inch as actually worked: the fabric's count divided by the project's over-count
+ * (FAB-004). The one place that division is made; the skein calculator reads it from here.
+ */
 export function calculateEffectiveCount(fabricCount: number, overCount: 1 | 2): number {
   return fabricCount / overCount;
 }
@@ -82,17 +85,19 @@ export type FabricFitState = "fits" | "fits-over-one-only" | "too-small";
  * project as Beth has said she will stitch it, and nothing keyed to the project's real
  * over-count may count it as fitting. It exists because a project may not have a settled
  * over-count yet, so hiding the piece would assume a decision she has not made.
+ *
+ * The count is read from the piece, never passed beside it: a piece is only ever judged at its
+ * own count (FAB-006).
  */
 export function classifyFabricFit(
-  fabric: { shortestEdgeInches: number; longestEdgeInches: number },
+  fabric: { shortestEdgeInches: number; longestEdgeInches: number; count: number },
   stitchesWide: number,
   stitchesHigh: number,
-  fabricCount: number,
   overCount: 1 | 2,
 ): FabricFitState {
   const fitsAtProjectOverCount = doesFabricFit(
     fabric,
-    calculateRequiredFabricSize(stitchesWide, stitchesHigh, fabricCount, overCount),
+    calculateRequiredFabricSize(stitchesWide, stitchesHigh, fabric.count, overCount),
   );
   if (fitsAtProjectOverCount) return "fits";
 
@@ -101,7 +106,7 @@ export function classifyFabricFit(
 
   return doesFabricFit(
     fabric,
-    calculateRequiredFabricSize(stitchesWide, stitchesHigh, fabricCount, 1),
+    calculateRequiredFabricSize(stitchesWide, stitchesHigh, fabric.count, 1),
   )
     ? "fits-over-one-only"
     : "too-small";

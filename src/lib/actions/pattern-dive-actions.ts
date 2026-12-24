@@ -245,13 +245,7 @@ export async function getFabricRequirements(): Promise<FabricRequirementRow[]> {
       const overOneOnlyFabrics: ReturnType<typeof toCandidate>[] = [];
 
       for (const piece of candidates.measurable) {
-        const state = classifyFabricFit(
-          piece,
-          c.stitchesWide,
-          c.stitchesHigh,
-          piece.count,
-          overCount,
-        );
+        const state = classifyFabricFit(piece, c.stitchesWide, c.stitchesHigh, overCount);
         if (state === "fits") matchingFabrics.push(toCandidate(piece));
         else if (state === "fits-over-one-only") overOneOnlyFabrics.push(toCandidate(piece));
       }

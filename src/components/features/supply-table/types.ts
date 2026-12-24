@@ -10,11 +10,12 @@ import type { ColorFamily, SkeinLine, StrandCount, SupplyBrandWithLines } from "
 
 export type SupplyType = "THREAD" | "BEAD" | "SPECIALTY";
 
+/** The settings a project's thread needs are worked out from. */
 export interface CalcParams {
-  fabricCount: number; // default 14
-  strandCount: StrandCount; // default 2
-  overCount: 1 | 2; // default 1
-  wastePercent: number; // default 20
+  fabricCount: number;
+  strandCount: StrandCount;
+  overCount: 1 | 2;
+  wastePercent: number;
 }
 
 export interface FabricOption {
@@ -23,6 +24,11 @@ export interface FabricOption {
   count: number;
 }
 
+/**
+ * What the app assumes when a project's own settings are not known: 14 count, 2 strands, over
+ * one (THR-018); whether 20% waste is right is open question Q-006. The one home of these values
+ * in the app. The database keeps its own defaults for the last three, held equal by a test.
+ */
 export const DEFAULT_CALC_PARAMS: CalcParams = {
   fabricCount: 14,
   strandCount: 2,

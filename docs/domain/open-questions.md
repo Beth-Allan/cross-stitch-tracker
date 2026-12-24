@@ -89,7 +89,7 @@ status Beth sets). The nine conditions themselves are what remains to confirm._
 
 ### Q-005 — Is a 3-inch margin each side right?
 
-The fabric calculator adds 6 inches — 3 per side — citing design spec D-20 (FAB-005). That is a
+The fabric calculator adds 6 inches — 3 per side — from design spec D-20 (FAB-005). That is a
 craft preference, not a law: framing, finishing style and hoop size all move it. Confirm it is
 what Beth wants, and whether it should vary.
 

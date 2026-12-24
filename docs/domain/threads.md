@@ -241,9 +241,10 @@ over one. Are those the right settings to assume when it doesn't know?"_ Her ans
 three"._ The 20% waste default beside them is a separate question, still open (Q-006).
 
 _True of the app already:_ the count and the strands fall back to `DEFAULT_CALC_PARAMS`
-(`src/components/features/supply-table/types.ts`) and to the copies D-81 counts elsewhere; the
-over-count is never blank, because every project starts at over one (the database's default). Her
-answer confirms the code, so nothing changes. Raised as drift **D-81**.
+(`src/components/features/supply-table/types.ts`), the one place the app keeps them since F-10
+(2026-12-24), where a test holds the database's own defaults equal to it; the over-count is never
+blank, because every project starts at over one (the database's default). Her answer confirms the
+code, so nothing changes. Raised as drift **D-81**.
 
 [stated by Beth 2026-12-10]
 
