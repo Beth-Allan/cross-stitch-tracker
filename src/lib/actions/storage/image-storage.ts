@@ -15,6 +15,7 @@ import { prisma } from "@/lib/db";
 import { discardStoredObjects, getReadTarget, getWriteTarget, isNotFound } from "@/lib/r2";
 import {
   ALLOWED_IMAGE_FORMATS,
+  COVER_NOT_ON_CHART_ERROR,
   INVALID_STORAGE_KEY_ERROR,
   keyOwnerSchema,
   MAX_FILE_SIZE,
@@ -181,7 +182,7 @@ export async function processAndStoreImage(
       return { success: false as const, error: "Chart not found" };
     }
     if (chart.coverImageUrl !== rawKey) {
-      return { success: false as const, error: "Cover image not found for this chart" };
+      return { success: false as const, error: COVER_NOT_ON_CHART_ERROR };
     }
   } else {
     const session = await prisma.stitchSession.findUnique({
@@ -253,11 +254,11 @@ export async function processAndStoreImage(
     const failedUpload = uploads.find((upload) => upload.status === "rejected");
     if (failedUpload) {
       // Every copy goes, the failed one included: an upload that timed out may have been stored
-      // all the same, and no row will ever name any of them.
-      await discardStoredObjects(
-        derivatives.map(({ key }) => key),
-        `${category} ${entityId} half-stored copies`,
-      );
+      // all the same, and no row will ever name any of them. One still on its way could land after
+      // this, so the keys are logged as well.
+      const unnamedKeys = derivatives.map(({ key }) => key);
+      console.error("A smaller copy could not be stored, removing them all:", unnamedKeys);
+      await discardStoredObjects(unnamedKeys, `${category} ${entityId} half-stored copies`);
       throw failedUpload.reason;
     }
 

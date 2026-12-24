@@ -12,7 +12,11 @@ import {
   verifyNewChartFiles,
   type VerifiedChartFile,
 } from "@/lib/actions/storage/chart-file-verification";
-import { COVER_WARNING, optimizeCoverImage } from "@/lib/actions/storage/cover-optimization";
+import {
+  COVER_NO_LONGER_CURRENT,
+  COVER_WARNING,
+  optimizeCoverImage,
+} from "@/lib/actions/storage/cover-optimization";
 import { reworkCalculatedNeeds } from "@/lib/actions/thread-need-rework";
 import { chartFormSchema, batchSupplySchema } from "@/lib/validations/chart";
 import { isChartsOwnKey } from "@/lib/validations/upload";
@@ -191,6 +195,20 @@ async function submittedCoverKeysAreOwn(
   return !claimedElsewhere;
 }
 
+/** The cover keys a chart's row names at this moment: none if it is gone, null if it cannot be read. */
+async function readNamedCoverKeys(chartId: string): Promise<(string | null)[] | null> {
+  try {
+    const row = await prisma.chart.findUnique({
+      where: { id: chartId },
+      select: { coverImageUrl: true, coverThumbnailUrl: true },
+    });
+    return row ? [row.coverImageUrl, row.coverThumbnailUrl] : [];
+  } catch (error) {
+    console.error("Cover cleanup skipped, the chart could not be read again:", chartId, error);
+    return null;
+  }
+}
+
 /**
  * Optimizes whatever cover the form submitted, then removes every object the chart
  * has stopped naming — the raw upload the optimized copy replaced, and any previous
@@ -208,12 +226,17 @@ async function applyCoverOptimization(
 
   // Either the row now names the optimized pair, or optimization did not happen —
   // no cover, or it failed — and the row still names exactly what the form sent.
-  const stillNamed = new Set(
-    (optimized?.ok
-      ? [optimized.coverKey, optimized.thumbnailKey]
-      : [submitted.coverImageUrl, submitted.coverThumbnailUrl]
-    ).filter((key): key is string => Boolean(key)),
-  );
+  let namedKeys: (string | null)[] | null = optimized?.ok
+    ? [optimized.coverKey, optimized.thumbnailKey]
+    : [submitted.coverImageUrl, submitted.coverThumbnailUrl];
+  // The exception: another save rewrote the row meanwhile, possibly back to a previous
+  // cover, so what may go is a question for the row and not for this save.
+  if (optimized && !optimized.ok && optimized.reason === COVER_NO_LONGER_CURRENT) {
+    namedKeys = await readNamedCoverKeys(chartId);
+  }
+  if (!namedKeys) return COVER_WARNING;
+
+  const stillNamed = new Set(namedKeys.filter((key): key is string => Boolean(key)));
   const candidates = [
     ...previousKeys,
     isOwnRawUpload(submitted.coverImageUrl, chartId) ? submitted.coverImageUrl : null,

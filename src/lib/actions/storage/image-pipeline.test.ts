@@ -157,6 +157,23 @@ describe("a cover replaced while the old one is being shrunk", () => {
     expect(result).toEqual({ success: true, status: "skipped" });
     expect(vi.mocked(revalidateTag)).not.toHaveBeenCalled();
   });
+
+  it("counts the same when the cover was replaced before the shrinking began", async () => {
+    addChart("chart-1", RAW_KEY, photo);
+    // The backfill's own look at the chart, then the pipeline's, with the save in between.
+    mockPrisma.chart.findUnique.mockImplementationOnce(async () => {
+      const seen = { ...charts.get("chart-1")!, project: { userId: "user-1" } };
+      replaceCover();
+      return seen;
+    });
+    const { optimizeExistingCover } = await import("./cover-backfill-actions");
+
+    await expect(optimizeExistingCover("chart-1")).resolves.toEqual({
+      success: true,
+      status: "skipped",
+    });
+    expect([...bucket.objects.keys()]).toEqual([NEW_COVER, NEW_THUMBNAIL]);
+  });
 });
 
 describe("covers that cannot be decoded", () => {
@@ -199,6 +216,21 @@ describe("a copy that could not be stored", () => {
     expect(result.cause).toBe("unknown");
     expect([...bucket.objects.keys()]).toEqual([RAW_KEY]);
     expect(charts.get("chart-1")?.coverImageUrl).toBe(RAW_KEY);
+  });
+
+  it("logs the keys it removed, since a late upload could still land under one", async () => {
+    addChart("chart-1", RAW_KEY, photo);
+    const stored: string[] = [];
+    bucket.uploadFault = (key) => {
+      stored.push(key);
+      return "refused";
+    };
+    const { optimizeExistingCover } = await import("./cover-backfill-actions");
+
+    await optimizeExistingCover("chart-1");
+
+    expect(stored).toHaveLength(2);
+    expect(vi.mocked(console.error)).toHaveBeenCalledWith(expect.any(String), stored);
   });
 
   it("leaves only the original of a session photo", async () => {

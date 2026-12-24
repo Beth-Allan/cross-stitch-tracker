@@ -390,6 +390,64 @@ describe("chart-actions cover optimization", () => {
       consoleSpy.mockRestore();
     });
 
+    describe("when another save rewrites the cover while this one is being shrunk", () => {
+      const COPIES_NOTHING_NAMES = ["covers/chart-1/opt-new.webp", "covers/chart-1/thumb-new.webp"];
+
+      /** Replaces the old cover, and has the chart hold `rowNow` by the time the copies are ready. */
+      async function replaceCoverWhile(rowNow: () => Promise<unknown>) {
+        const { updateChart } = await import("./chart-actions");
+        mockPrisma.chart.findUnique
+          .mockResolvedValueOnce({
+            coverImageUrl: "covers/chart-1/opt-old.webp",
+            coverThumbnailUrl: "covers/chart-1/thumb-old.webp",
+            project: { id: "project-1", userId: "user-1" },
+          })
+          .mockImplementationOnce(rowNow);
+        mockPrisma.chart.update
+          .mockResolvedValueOnce({ id: "chart-1" })
+          .mockRejectedValueOnce(Object.assign(new Error("No record found"), { code: "P2025" }));
+
+        return updateChart("chart-1", {
+          ...validFormData,
+          chart: { ...validFormData.chart, coverImageUrl: "covers/unsaved/abc-new.png" },
+        });
+      }
+
+      it("keeps the old cover when the chart has gone back to it, and drops its own upload", async () => {
+        const result = await replaceCoverWhile(async () => ({
+          coverImageUrl: "covers/chart-1/opt-old.webp",
+          coverThumbnailUrl: "covers/chart-1/thumb-old.webp",
+        }));
+
+        assertSuccess(result);
+        expect(allDiscardedKeys()).toEqual([...COPIES_NOTHING_NAMES, "covers/unsaved/abc-new.png"]);
+      });
+
+      it("removes everything it knew of when the chart has been deleted", async () => {
+        const result = await replaceCoverWhile(async () => null);
+
+        assertSuccess(result);
+        expect(allDiscardedKeys()).toEqual([
+          ...COPIES_NOTHING_NAMES,
+          "covers/chart-1/opt-old.webp",
+          "covers/chart-1/thumb-old.webp",
+          "covers/unsaved/abc-new.png",
+        ]);
+      });
+
+      it("still reports the save, and removes no picture, when the chart cannot be read again", async () => {
+        const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+        const result = await replaceCoverWhile(async () => {
+          throw new Error("connection lost");
+        });
+
+        assertSuccess(result);
+        expect(allDiscardedKeys()).toEqual(COPIES_NOTHING_NAMES);
+        consoleSpy.mockRestore();
+      });
+    });
+
     it("never touches a submitted cover key that belongs to another chart", async () => {
       const { updateChart } = await import("./chart-actions");
       mockPrisma.chart.findUnique.mockResolvedValueOnce({

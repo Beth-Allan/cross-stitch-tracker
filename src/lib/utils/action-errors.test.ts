@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { firstValidationMessage, isDuplicateKeyError } from "./action-errors";
+import { firstValidationMessage, isDuplicateKeyError, isNoMatchingRowError } from "./action-errors";
 
 describe("firstValidationMessage", () => {
   it("returns the first issue's message", () => {
@@ -43,5 +43,17 @@ describe("isDuplicateKeyError", () => {
 
   it("rejects a numeric code, which a coercing or substring check would accept", () => {
     expect(isDuplicateKeyError({ code: 2002 })).toBe(false);
+  });
+});
+
+describe("isNoMatchingRowError", () => {
+  it("recognises Prisma's answer when an update matches no row", () => {
+    expect(isNoMatchingRowError({ code: "P2025" })).toBe(true);
+  });
+
+  it("rejects any other failure, so a lost connection is never read as a changed row", () => {
+    expect(isNoMatchingRowError({ code: "P2002" })).toBe(false);
+    expect(isNoMatchingRowError(new Error("connection lost"))).toBe(false);
+    expect(isNoMatchingRowError(null)).toBe(false);
   });
 });

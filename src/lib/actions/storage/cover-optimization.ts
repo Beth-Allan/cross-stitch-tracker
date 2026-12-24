@@ -11,6 +11,7 @@ import { processAndStoreImage } from "@/lib/actions/storage/image-storage";
 import { prisma } from "@/lib/db";
 import { discardStoredObjects } from "@/lib/r2";
 import { isNoMatchingRowError } from "@/lib/utils/action-errors";
+import { COVER_NOT_ON_CHART_ERROR } from "@/lib/validations/upload";
 
 export const COVER_WARNING = "Cover photo saved, but a smaller copy could not be made";
 
@@ -43,6 +44,9 @@ export async function optimizeCoverImage(
   }
 
   if (!result.success) {
+    if (result.error === COVER_NOT_ON_CHART_ERROR) {
+      return { ok: false, reason: COVER_NO_LONGER_CURRENT };
+    }
     console.error("Cover optimization failed (chart kept the raw upload):", result.error);
     return { ok: false, reason: result.error };
   }
