@@ -57,6 +57,23 @@ every cold start and redeploy, and two concurrent Vercel function instances keep
 counters. It raises the cost of a login-guessing loop; it does not bound one. Persisting it means
 Redis or equivalent, and that is a real decision, not a tidy-up.
 
+**It counts per email and sender together** (F-9; Beth's ruling D-86), the sender being
+`x-forwarded-for`, which Vercel overwrites so a client cannot forge it (Vercel's request-headers page,
+dated 2026-11-20).
+
+- **What that bounds:** five attempts from one address against one email. Someone sending wrong
+  passwords for Beth's email is refused, and Beth, on another address, is not.
+- **What it does not:** a guesser with many addresses gets five attempts from each, the trade she
+  chose. People sharing one public address (a household, an office) share one count. A proxy placed in
+  front of Vercel would make every visitor look like that proxy: re-read the header's documentation
+  before adding one. The site answers on IPv4 only (checked 2026-12-24); if that changes, one machine
+  can hold a whole block of IPv6 addresses, and the key should take the block, not the address.
+- **A request with no single valid address** is counted by its email alone.
+
+**Every login attempt that is not refused costs one bcrypt comparison**, whatever its email, so that
+the time an answer takes does not reveal the login address (F-9). A flood of made-up emails, each a
+fresh key, therefore spends server time the limiter does not stop.
+
 ## Content-Security-Policy — permissive, knowingly
 
 `next.config.ts` sets `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`,

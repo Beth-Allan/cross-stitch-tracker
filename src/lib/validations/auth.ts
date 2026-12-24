@@ -15,5 +15,3 @@ export const loginSchema = z.object({
     .max(254, ZOD3_WORDING.tooLong(254)),
   password: z.string().min(1, "Password is required"),
 });
-
-export type LoginInput = z.infer<typeof loginSchema>;

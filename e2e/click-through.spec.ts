@@ -149,21 +149,22 @@ async function signIn(page: Page): Promise<void> {
       const seconds = Number(wait[1]) + 2;
       test.info().annotations.push({
         type: "throttled",
-        description: `The first sign-in was held off by the rate limit (the test address is public, so anyone can spend its attempts). Waited ${seconds} seconds and tried once more.`,
+        description: `The first sign-in was held off by the rate limit (it counts sign-ins to the test address from this runner's network address). Waited ${seconds} seconds and tried once more.`,
       });
       await page.waitForTimeout(seconds * 1000);
       continue;
     }
     if (wait) {
       throw new Error(
-        "Sign-in was held off by the rate limit twice. This is not a broken preview: someone is spending the public test address's attempts. Re-run the check.",
+        "Sign-in was held off by the rate limit twice. This is not a broken preview: something sharing this runner's network address is spending the test address's attempts. Re-run the check.",
       );
     }
-    // The form checks the limit before signing in and the login enforces it after, so someone
-    // spending the last attempt in between turns a throttled sign-in into this same message.
+    // The form checks the limit before signing in and the login enforces it after, so another
+    // sign-in from the same network address, spending the last attempt in between, turns a
+    // throttled sign-in into this same message.
     if (message.includes("Invalid credentials")) {
       throw new Error(
-        "The preview refused the test login: most likely the GitHub secret PREVIEW_TEST_PASSWORD and the hash in Vercel's Preview variables do not match, or the hash is missing; rarely, someone spent the public test address's last attempt at the same moment. Re-run once before changing anything.",
+        "The preview refused the test login: most likely the GitHub secret PREVIEW_TEST_PASSWORD and the hash in Vercel's Preview variables do not match, or the hash is missing; rarely, another sign-in from this runner's network address spent the last attempt at the same moment. Re-run once before changing anything.",
       );
     }
     if (message.includes("a server setting is wrong")) {

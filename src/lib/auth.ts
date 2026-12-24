@@ -1,7 +1,7 @@
 import NextAuth, { type NextAuthConfig } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
-import { recordAttempt } from "@/lib/rate-limit";
+import { loginRateLimitKey, recordAttempt } from "@/lib/rate-limit";
 import { loginSchema } from "@/lib/validations/auth";
 
 /**
@@ -34,6 +34,7 @@ const BCRYPT_HASH = /^\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}$/;
  */
 export async function authorizeCredentials(
   credentials: Partial<Record<"email" | "password", unknown>>,
+  request: Pick<Request, "headers">,
 ): Promise<{ id: string; name: string; email: string } | null> {
   const expectedEmail = process.env.AUTH_USER_EMAIL?.trim().toLowerCase();
   // Trimmed because an env var pasted into a dashboard often arrives with a
@@ -59,9 +60,13 @@ export async function authorizeCredentials(
   const { email, password } = parsed.data;
 
   // Before bcrypt, so a guessing run costs the attacker nothing to reject.
-  if (!recordAttempt(email).allowed) return null;
+  if (!recordAttempt(loginRateLimitKey(email, request.headers)).allowed) return null;
 
-  if (email === expectedEmail && (await bcrypt.compare(password, expectedHash))) {
+  // Hashed before the email is looked at, so the time an answer takes does not say
+  // which address is the login. The real hash rather than a dummy: its cost cannot
+  // drift from the one it has to match.
+  const passwordMatches = await bcrypt.compare(password, expectedHash);
+  if (email === expectedEmail && passwordMatches) {
     return { id: "1", name: "Stitcher", email };
   }
 
@@ -121,10 +126,11 @@ export const authConfig = {
       if (user?.id) {
         token.id = user.id;
       }
-      // Preview and Production share the key that seals this cookie, so a
-      // test-login cookie carried from a preview would otherwise open the live
-      // site. Returning null ends the session: the fence and requireAuth() both
-      // see no one signed in.
+      // The second lock. Preview seals this cookie with its own key, so a
+      // test-login cookie should not open here at all; that key is a Vercel
+      // setting no test sees, and this holds if the two are ever shared again.
+      // Returning null ends the session: the fence and requireAuth() both see no
+      // one signed in.
       if (token.email === PREVIEW_TEST_EMAIL && !isPreviewDeployment()) {
         return null;
       }

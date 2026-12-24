@@ -1,5 +1,11 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { recordAttempt, peekRateLimit, trackedKeyCount, MAX_TRACKED_KEYS } from "./rate-limit";
+import {
+  loginRateLimitKey,
+  recordAttempt,
+  peekRateLimit,
+  trackedKeyCount,
+  MAX_TRACKED_KEYS,
+} from "./rate-limit";
 
 // The store is module-level and shared, so every test uses its own key.
 let nextKey = 0;
@@ -144,5 +150,36 @@ describe("the attempt store", () => {
     // eviction loop would still trim the store to exactly MAX_TRACKED_KEYS, so
     // only landing below the cap proves expired keys are dropped, not displaced.
     expect(trackedKeyCount()).toBeLessThan(MAX_TRACKED_KEYS);
+  });
+});
+
+describe("loginRateLimitKey", () => {
+  const EMAIL = "beth@example.com";
+  const from = (address: string) => new Headers({ "x-forwarded-for": address });
+
+  it("tells two senders of one email apart", () => {
+    expect(loginRateLimitKey(EMAIL, from("203.0.113.7"))).not.toBe(
+      loginRateLimitKey(EMAIL, from("198.51.100.20")),
+    );
+  });
+
+  it("tells two emails from one sender apart", () => {
+    expect(loginRateLimitKey(EMAIL, from("203.0.113.7"))).not.toBe(
+      loginRateLimitKey("other@example.com", from("203.0.113.7")),
+    );
+  });
+
+  it("accepts an IPv6 sender", () => {
+    expect(loginRateLimitKey(EMAIL, from("2001:db8::7"))).not.toBe(EMAIL);
+  });
+
+  it.each([
+    ["no address header", new Headers()],
+    ["an empty one", from("")],
+    ["text that is not an address", from("not-an-address")],
+    ["text far longer than an address", from("9".repeat(5_000))],
+    ["a list rather than one address", from("203.0.113.7, 198.51.100.20")],
+  ])("falls back to the email alone for %s", (_case, headers) => {
+    expect(loginRateLimitKey(EMAIL, headers)).toBe(EMAIL);
   });
 });

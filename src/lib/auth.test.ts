@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, afterAll, vi } from "vitest";
 import bcrypt from "bcryptjs";
 import type { Session } from "next-auth";
 import type { NextRequest } from "next/server";
@@ -11,13 +11,25 @@ vi.mock("next-auth", () => ({
   default: () => ({ auth: vi.fn(), handlers: {}, signIn: vi.fn(), signOut: vi.fn() }),
 }));
 
-const { authConfig, authorizeCredentials, PREVIEW_TEST_EMAIL } = await import("./auth");
+const { authConfig, authorizeCredentials: authorize, PREVIEW_TEST_EMAIL } = await import("./auth");
+
+const SENDER = "203.0.113.7";
+const OTHER_SENDER = "198.51.100.20";
+
+/** Signs in as a request from `sender` would; `null` is a request that names no address. */
+function authorizeCredentials(
+  credentials: Parameters<typeof authorize>[0],
+  sender: string | null = SENDER,
+) {
+  const headers = new Headers(sender ? { "x-forwarded-for": sender } : {});
+  return authorize(credentials, { headers });
+}
 
 const PASSWORD = "correct-horse-battery";
 const HASH = bcrypt.hashSync(PASSWORD, 4);
 
 let emailSeed = 0;
-/** The rate limiter keys on email and its store is module-level, so each test needs its own. */
+/** The rate limiter's store is module-level and its key holds the email, so each test needs its own. */
 function configureAuthEnv(hash: string = HASH): string {
   const email = `beth-${emailSeed++}@example.com`;
   vi.stubEnv("AUTH_USER_EMAIL", email);
@@ -163,6 +175,71 @@ describe("authorizeCredentials", () => {
     }
 
     await expect(authorizeCredentials({ email, password: PASSWORD })).resolves.toBeNull();
+  });
+
+  it("lets Beth in from her own address while another sender is being refused", async () => {
+    const email = configureAuthEnv();
+    for (let i = 0; i < 5; i++) {
+      await authorizeCredentials({ email, password: "wrong" }, OTHER_SENDER);
+    }
+
+    await expect(
+      authorizeCredentials({ email, password: PASSWORD }, OTHER_SENDER),
+    ).resolves.toBeNull();
+    await expect(authorizeCredentials({ email, password: PASSWORD }, SENDER)).resolves.toEqual({
+      id: "1",
+      name: "Stitcher",
+      email,
+    });
+  });
+
+  it("still throttles a request that names no sender, by its email alone", async () => {
+    const email = configureAuthEnv();
+    for (let i = 0; i < 5; i++) {
+      await authorizeCredentials({ email, password: "wrong" }, null);
+    }
+
+    await expect(authorizeCredentials({ email, password: PASSWORD }, null)).resolves.toBeNull();
+    // A different address with no sender either: not one bucket for everyone unnamed.
+    const other = configureAuthEnv();
+    await expect(
+      authorizeCredentials({ email: other, password: PASSWORD }, null),
+    ).resolves.not.toBeNull();
+  });
+
+  describe("the password comparison", () => {
+    const compare = vi.spyOn(bcrypt, "compare");
+
+    beforeEach(() => {
+      compare.mockClear();
+    });
+
+    afterAll(() => {
+      compare.mockRestore();
+    });
+
+    // The clock gives the login address away if only the right one pays for hashing. The work done
+    // is what is pinned, never the time it took, which would be flaky.
+    it("does the same hashing for an unknown email as for the login address", async () => {
+      const email = configureAuthEnv();
+
+      await authorizeCredentials({ email, password: "wrong" });
+      await authorizeCredentials({ email: "nobody-here@example.com", password: "wrong" });
+
+      expect(compare).toHaveBeenCalledTimes(2);
+      const costs = compare.mock.calls.map(([, hash]) => bcrypt.getRounds(hash));
+      expect(costs).toEqual([4, 4]);
+    });
+
+    it("is skipped for a throttled attempt, so a refused guess costs no hashing", async () => {
+      const email = configureAuthEnv();
+      for (let i = 0; i < 5; i++) await authorizeCredentials({ email, password: "wrong" });
+      compare.mockClear();
+
+      await authorizeCredentials({ email, password: PASSWORD });
+
+      expect(compare).not.toHaveBeenCalled();
+    });
   });
 });
 
@@ -348,7 +425,7 @@ describe("authConfig session threading", () => {
     expect(token).toMatchObject({ id: "1" });
   });
 
-  it("ends a test-login session on the live site, where the shared cookie key would carry it", () => {
+  it("ends a test-login session on the live site, the second lock behind the separate cookie keys", () => {
     vi.stubEnv("VERCEL_ENV", "production");
 
     const token = authConfig.callbacks.jwt({

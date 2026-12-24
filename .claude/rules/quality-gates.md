@@ -205,8 +205,8 @@ GitHub secret, so it never runs locally by default (`e2e/`, `playwright.config.t
 
 **A merging session reads it before merging, and never merges past red unread.** Its log prints
 each step's title and a one-line reason, and no page text beyond the form's own messages, with
-anything in quotation marks dropped (the repository and its logs are public). Red with "held off by the rate limit" is someone spending the public test address's
-attempts, not a broken preview: re-run it. Any other red step is a preview broken in a way the gate
+anything in quotation marks dropped (the repository and its logs are public). Red with "held off by the rate limit" is five sign-ins to the test address
+from the run's own network address within the cooldown, not a broken preview: re-run it. Any other red step is a preview broken in a way the gate
 missed, the thing it exists to catch: fix it in the PR if the PR caused it, or route it (`/broken`,
 the ledger) if main already fails the same way. A clean-up step that fails means a test chart is
 left in the `preview` copy; the next run deletes it, and says so if it cannot. **Cancelled** means
