@@ -7,7 +7,11 @@ import { requireAuth } from "@/lib/auth-guard";
 import { prisma } from "@/lib/db";
 import { firstValidationMessage } from "@/lib/utils/action-errors";
 import type { Prisma } from "@/generated/prisma/client";
-import { deleteFile, isSessionsOwnPhoto, processAndStoreImage } from "@/lib/actions/image-storage";
+import {
+  deleteFile,
+  isSessionsOwnPhoto,
+  processAndStoreImage,
+} from "@/lib/actions/storage/image-storage";
 import { findOwnedProject } from "@/lib/queries/project-owner";
 import { detectBrokenRecords } from "@/lib/queries/stats/record-detection";
 import { latestCalendarDateAnywhere, parseCalendarDate } from "@/lib/utils/calendar-date";

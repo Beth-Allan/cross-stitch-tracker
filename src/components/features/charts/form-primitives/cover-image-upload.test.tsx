@@ -1,9 +1,9 @@
 import { describe, expect, it, vi, afterEach, beforeEach } from "vitest";
 import { render, screen, fireEvent, userEvent, waitFor } from "@/__tests__/test-utils";
-import { getPresignedUploadUrl } from "@/lib/actions/upload-actions";
+import { getPresignedUploadUrl } from "@/lib/actions/storage/upload-actions";
 import { CoverImageUpload } from "./cover-image-upload";
 
-vi.mock("@/lib/actions/upload-actions", () => ({
+vi.mock("@/lib/actions/storage/upload-actions", () => ({
   getPresignedUploadUrl: vi.fn(),
   getPresignedDownloadUrl: vi.fn().mockResolvedValue({
     success: true,

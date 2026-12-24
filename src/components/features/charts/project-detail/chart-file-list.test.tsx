@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@/__tests__/test-utils";
 import { ChartFileList } from "./chart-file-list";
-import { addChartFile, deleteChartFile } from "@/lib/actions/chart-file-actions";
-import { getPresignedUploadUrl } from "@/lib/actions/upload-actions";
+import { addChartFile, deleteChartFile } from "@/lib/actions/storage/chart-file-actions";
+import { getPresignedUploadUrl } from "@/lib/actions/storage/upload-actions";
 import { ACCEPTED_CHART_FILE_LABEL } from "@/lib/validations/upload";
 import { toast } from "sonner";
 
@@ -11,13 +11,13 @@ vi.mock("sonner", () => ({
 }));
 
 // Mock server actions
-vi.mock("@/lib/actions/chart-file-actions", () => ({
+vi.mock("@/lib/actions/storage/chart-file-actions", () => ({
   addChartFile: vi.fn(),
   deleteChartFile: vi.fn(),
   getChartFileDownloadUrl: vi.fn(),
 }));
 
-vi.mock("@/lib/actions/upload-actions", () => ({
+vi.mock("@/lib/actions/storage/upload-actions", () => ({
   getPresignedUploadUrl: vi.fn(),
 }));
 

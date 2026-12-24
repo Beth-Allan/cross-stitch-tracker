@@ -10,7 +10,7 @@ vi.mock("@/lib/actions/session-actions", () => ({
   getAllSessions: (...args: unknown[]) => mockGetAllSessions(...args),
   getActiveProjectsForPicker: (...args: unknown[]) => mockGetActiveProjectsForPicker(...args),
 }));
-vi.mock("@/lib/actions/upload-actions", () => ({
+vi.mock("@/lib/actions/storage/upload-actions", () => ({
   getPresignedImageUrls: (...args: unknown[]) => mockGetPresignedImageUrls(...args),
 }));
 vi.mock("@/components/features/sessions/sessions-page-client", () => ({

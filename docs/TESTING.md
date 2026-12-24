@@ -83,7 +83,8 @@ largest test surface in the repo — larger than every server action put togethe
 Large action modules split their tests by concern rather than growing one file:
 
 - `chart-actions.test.ts` · `-errors` · `-cover-image` · `-files` · `-gallery` · `-r2-cleanup` · `-settings`
-- `chart-file-actions.test.ts` · `-auth` · `-r2-failure` · `-scratch`
+- `storage/chart-file-actions.test.ts` · `-auth` · `-r2-failure` · `-scratch`
+- `storage/upload-actions.test.ts` and `storage/image-storage.test.ts` · each with `-auth` · `-scratch`
 
 Follow the pattern when a test file outgrows readability: split by concern, keep the base name.
 

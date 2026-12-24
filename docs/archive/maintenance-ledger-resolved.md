@@ -6,6 +6,11 @@
 
 Rows that have been closed. Kept verbatim; never deleted.
 
+**Closed 2026-12-24 by item F-13** (one row; D-22, D-127). The six files moved to
+`src/lib/actions/storage/` with their tests, and `.claude/hooks/review-gated-paths.txt` names the folder.
+
+- 2026-08-21 · `src/lib/actions/` — the storage family has no directory of its own · **The review gate now covers the family by name prefix, which is one sibling away from the same staleness it just fixed.** Beth's ruling **D-22** (2026-08-21) gates the R2 storage family rather than a list of filenames, and the pattern that implements it is `^src/lib/actions/cover-[a-z-]+\.ts$` beside the two `-actions.ts` names. It holds for anything called `cover-…`; a new storage file called something else is ungated again. The durable form is `src/lib/actions/storage/` holding `upload-actions.ts`, `chart-file-actions.ts`, `cover-optimization.ts` and `cover-backfill-actions.ts`, gated as `^src/lib/actions/storage/`. Not done inside P16 because it moves review-gated files and rewrites the import path that ~20 files and most of the upload test mocks name — a wide diff with no behaviour in it, which is its own item, not a rider. **It happened: F-11 (2026-12-24) added `chart-file-verification.ts`, which matched no pattern and joined the list by name (D-125); F-11b added `image-storage.ts` the same way (D-126).** · P16 (Opus 5)
+
 **Closed 2026-12-24 by item F-12** (two rows; D-89). Storage that stays silent for five seconds fails the
 request instead of holding it (`createClient` in `r2.ts`), so a delete whose rows are gone reports success
 after about fifteen seconds at worst and the leftover object is logged. The three log lines pass `context`

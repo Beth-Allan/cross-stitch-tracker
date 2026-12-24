@@ -2,7 +2,7 @@ import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/shell/app-shell";
 import { getActiveProjectsForPicker } from "@/lib/actions/session-actions";
-import { getPresignedImageUrls } from "@/lib/actions/upload-actions";
+import { getPresignedImageUrls } from "@/lib/actions/storage/upload-actions";
 import { settled } from "@/lib/utils/settled";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {

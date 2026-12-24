@@ -2,7 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Loader2, Upload, X } from "lucide-react";
-import { getPresignedUploadUrl, getPresignedDownloadUrl } from "@/lib/actions/upload-actions";
+import {
+  getPresignedUploadUrl,
+  getPresignedDownloadUrl,
+} from "@/lib/actions/storage/upload-actions";
 import { ALLOWED_IMAGE_TYPES, MAX_FILE_SIZE, MAX_FILE_SIZE_LABEL } from "@/lib/validations/upload";
 import { cn } from "@/lib/utils";
 

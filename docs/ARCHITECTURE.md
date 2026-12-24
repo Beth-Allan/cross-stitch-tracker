@@ -96,24 +96,24 @@ Shadcn/Base UI component wrappers. No business logic. Key files:
 
 ### Layer 5: Server Actions (`src/lib/actions/`)
 
-Twenty-two files, one per domain. All but four start with `"use server"` — `cover-optimization.ts`, `chart-file-verification.ts`, `image-storage.ts` and `thread-need-rework.ts` deliberately do not: the first's one export re-points a chart's row at keys it is handed, the second and third remove stored objects they are handed, the fourth's takes a transaction client, and all four belong to their callers, not to a POST endpoint. Pattern: `requireAuth()` → Zod validation → Prisma mutation → `revalidatePath()` / `revalidateTag("stats", { expire: 0 })` — the Next 16 two-argument form.
+Twenty-two files, one per domain; six of them, the R2 storage family, sit in `storage/`. All but four start with `"use server"` — `cover-optimization.ts`, `chart-file-verification.ts`, `image-storage.ts` and `thread-need-rework.ts` deliberately do not: the first's one export re-points a chart's row at keys it is handed, the second and third remove stored objects they are handed, the fourth's takes a transaction client, and all four belong to their callers, not to a POST endpoint. Pattern: `requireAuth()` → Zod validation → Prisma mutation → `revalidatePath()` / `revalidateTag("stats", { expire: 0 })` — the Next 16 two-argument form.
 
 Key files:
 
 - `chart-actions.ts` — Chart CRUD + gallery/detail queries
 - `series-actions.ts` — Series CRUD plus `getSeriesWithStats()` and `getSeriesDetail()`
-- `upload-actions.ts` — Presigned URL generation, and nothing else: a test pins its three exports
-- `image-storage.ts` — what happens to an uploaded image: whether a session may record it (`isSessionsOwnPhoto`), the smaller copy (`processAndStoreImage`), its removal (`deleteFile`) (not `"use server"`, see above)
-- `chart-file-verification.ts` — the check a chart file passes before a row records it, shared by `addChartFile` and the two create actions (not `"use server"`, see above)
-- `cover-optimization.ts` — `optimizeCoverImage`, the cover pipeline step shared by the save path and the backfill (not `"use server"`, see above)
+- `storage/upload-actions.ts` — Presigned URL generation, and nothing else: a test pins its three exports
+- `storage/image-storage.ts` — what happens to an uploaded image: whether a session may record it (`isSessionsOwnPhoto`), the smaller copy (`processAndStoreImage`), its removal (`deleteFile`) (not `"use server"`, see above)
+- `storage/chart-file-verification.ts` — the check a chart file passes before a row records it, shared by `addChartFile` and the two create actions (not `"use server"`, see above)
+- `storage/cover-optimization.ts` — `optimizeCoverImage`, the cover pipeline step shared by the save path and the backfill (not `"use server"`, see above)
 - `thread-need-rework.ts` — `reworkCalculatedNeeds`, called inside the transaction of every write that changes a project's fabric, its own count or its settings (not `"use server"`, see above)
-- `cover-backfill-actions.ts` — The one-off conversion of covers saved before the pipeline existed: the work list derived from the rows, one chart per call, run from Settings
+- `storage/cover-backfill-actions.ts` — The one-off conversion of covers saved before the pipeline existed: the work list derived from the rows, one chart per call, run from Settings
 - `session-actions.ts` — StitchSession CRUD, progress recalculation
 - `supply-actions.ts` — Thread/bead/specialty supply mutations
 - `dashboard-actions.ts` — Dashboard data aggregation
 - `stats-actions.ts` — Delegating wrapper for calendar/session stats
 - `shopping-cart-actions.ts` — Shopping list mutations
-- Plus: `designer-actions.ts`, `genre-actions.ts`, `fabric-actions.ts`, `chart-file-actions.ts`, `storage-location-actions.ts`, `stitching-app-actions.ts`, `focal-point-actions.ts`, `pattern-dive-actions.ts`, `project-dashboard-actions.ts`
+- Plus: `designer-actions.ts`, `genre-actions.ts`, `fabric-actions.ts`, `storage/chart-file-actions.ts`, `storage-location-actions.ts`, `stitching-app-actions.ts`, `focal-point-actions.ts`, `pattern-dive-actions.ts`, `project-dashboard-actions.ts`
 
 ### Layer 6: Stats Query Layer (`src/lib/queries/stats/`)
 
@@ -140,7 +140,7 @@ Caching: `unstable_cache` keyed per user, tagged `"stats"`, invalidated by `reva
 ### Layer 8: Object Storage (R2)
 
 - `src/lib/r2.ts` — Lazy S3Client singleton pointing to Cloudflare R2
-- Accessed through the storage family — `upload-actions.ts`, `image-storage.ts`, `chart-file-actions.ts`, `chart-file-verification.ts`, `cover-optimization.ts`, `cover-backfill-actions.ts` — which is review-gated as a family (Beth's ruling D-22); `chart-actions.ts` additionally calls its `discardStoredObjects` to drop the objects a deleted or re-covered chart has stopped naming
+- Accessed through the storage family, the folder `src/lib/actions/storage/`, which is review-gated whole, tests included (Beth's rulings D-22 and D-127); `chart-actions.ts` additionally calls `r2.ts`'s `discardStoredObjects` to drop the objects a deleted or re-covered chart has stopped naming
 - DB stores R2 object keys (not URLs); presigned URLs generated at render time via `getPresignedImageUrls()`
 
 ### Layer 9: Auth

@@ -1083,8 +1083,8 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   the backfill skips it and carries on. If the Settings card's wording changes, the wording is Beth's
   and the item takes a preview. ⑤ An orphan from ③ is cleaned up or logged, never reported as a failed
   save when the cover itself saved.
-- **Gate changes:** none. **Review-gated paths touched:** the storage family (`image-storage.ts`,
-  `cover-*.ts`, or their F-13 home).
+- **Gate changes:** none. **Review-gated paths touched:** the storage family
+  (`src/lib/actions/storage/`, tests included).
 - **Done-when:** test-first: a cover replaced during the backfill keeps the new picture · five
   undecodable covers in a row do not stop a run · a half-failed derivative pair leaves no unnamed
   object · the row Resolved · gate green; status `built, awaiting review`; `/review F-26` merges.
@@ -1144,7 +1144,7 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   `eslint-config-next` matching `next` and no `overrides` entry · the Dependabot ignore gone · the row
   Resolved · gate green; merges on green.
 
-### F-30 Every test starts with clean stand-ins — **created by Beth's ruling D-122 (2026-12-24, `/work-item F-24`); one gated test file, so `/review` follows**
+### F-30 Every test starts with clean stand-ins — **created by Beth's ruling D-122 (2026-12-24, `/work-item F-24`); gated test files, so `/review` follows**
 
 - **Objective (D-122, Beth: "Yes, as its own item (Recommended)"):** turn on `mockReset` in
   `vitest.config.ts`, so no test can be answered by a stand-in an earlier one programmed, and rewrite
@@ -1153,7 +1153,8 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   `chart-actions-cover-image` 32, `chart-actions-errors` 27, `chart-file-actions` 25, `fabric-actions`
   14, `upload-actions-scratch` 4, `chart-actions-settings` 4, `dashboard-actions` 3,
   `chart-actions-r2-cleanup` 3, `hero-stats` 3, and one each in `session-actions`,
-  `chart-file-actions-scratch` and the stats page's test.
+  `chart-file-actions-scratch` and the stats page's test. Since F-13 (2026-12-24) `upload-actions`' tests are
+  split between it and `image-storage`, both in `src/lib/actions/storage/`, so the file count is higher.
 - **Traps:** ① **Fix the setup, never the assertion.** Most of the 242 program a mock once at the top of
   the file (the signed-in user above all); that moves into a `beforeEach`. A test that fails for any
   other reason was passing on a borrowed answer: say which. ② Vitest 5's `mockReset` gives a
@@ -1161,7 +1162,7 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   (hard rule 8). ③ Per-file `mockReset()` lines the switch makes redundant go, F-24's included. ④
   `hero-stats.test.ts` is under `src/lib/queries/stats/`, which is gated.
 - **Gate changes:** the test runner's setting, by D-122. Review-gated paths touched:
-  `src/lib/queries/stats/hero-stats.test.ts`.
+  `src/lib/queries/stats/hero-stats.test.ts` and the tests in `src/lib/actions/storage/` (D-127).
 - **Done-when:** `mockReset: true`, every test passing with no title lost · `docs/TESTING.md` says so ·
   `npm run check:removals` clean · gate green; fresh `/review`.
 

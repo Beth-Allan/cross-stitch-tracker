@@ -14,7 +14,10 @@ import {
   createMockFabric,
   createMockFabricBrand,
 } from "@/__tests__/mocks";
-import { getPresignedDownloadUrl, getPresignedUploadUrl } from "@/lib/actions/upload-actions";
+import {
+  getPresignedDownloadUrl,
+  getPresignedUploadUrl,
+} from "@/lib/actions/storage/upload-actions";
 import { DRAFT_KEY } from "./use-draft-persistence";
 
 const mockPush = vi.fn();
@@ -63,7 +66,7 @@ vi.mock("@/lib/actions/series-actions", () => ({
   getSeriesWithStats: vi.fn().mockResolvedValue([]),
 }));
 
-vi.mock("@/lib/actions/upload-actions", () => ({
+vi.mock("@/lib/actions/storage/upload-actions", () => ({
   getPresignedUploadUrl: vi.fn(),
   getPresignedDownloadUrl: vi.fn(),
 }));

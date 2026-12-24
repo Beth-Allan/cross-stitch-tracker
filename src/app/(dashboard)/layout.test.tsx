@@ -16,7 +16,7 @@ vi.mock("next/navigation", async (importOriginal) => ({
 vi.mock("@/lib/actions/session-actions", () => ({
   getActiveProjectsForPicker: (...args: unknown[]) => mockGetActiveProjectsForPicker(...args),
 }));
-vi.mock("@/lib/actions/upload-actions", () => ({
+vi.mock("@/lib/actions/storage/upload-actions", () => ({
   getPresignedImageUrls: (...args: unknown[]) => mockGetPresignedImageUrls(...args),
 }));
 vi.mock("@/components/shell/app-shell", () => ({

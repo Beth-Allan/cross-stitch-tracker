@@ -8,8 +8,11 @@ import { prisma } from "@/lib/db";
 import { EMPTY_PROJECT_SUPPLIES, summariseProjectSupplies } from "@/lib/queries/project-supplies";
 import { FABRIC_ALREADY_LINKED, firstValidationMessage } from "@/lib/utils/action-errors";
 import { discardStoredObjects } from "@/lib/r2";
-import { verifyNewChartFiles, type VerifiedChartFile } from "@/lib/actions/chart-file-verification";
-import { COVER_WARNING, optimizeCoverImage } from "@/lib/actions/cover-optimization";
+import {
+  verifyNewChartFiles,
+  type VerifiedChartFile,
+} from "@/lib/actions/storage/chart-file-verification";
+import { COVER_WARNING, optimizeCoverImage } from "@/lib/actions/storage/cover-optimization";
 import { reworkCalculatedNeeds } from "@/lib/actions/thread-need-rework";
 import { chartFormSchema, batchSupplySchema } from "@/lib/validations/chart";
 import { isChartsOwnKey } from "@/lib/validations/upload";

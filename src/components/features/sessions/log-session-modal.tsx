@@ -13,7 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { createSession, updateSession, deleteSession } from "@/lib/actions/session-actions";
-import { getPresignedUploadUrl } from "@/lib/actions/upload-actions";
+import { getPresignedUploadUrl } from "@/lib/actions/storage/upload-actions";
 import { fireCelebration } from "@/components/features/stats/record-celebration";
 import { formatNumber } from "@/lib/utils/format-number";
 import { calculateProgressPercent } from "@/lib/utils/progress";

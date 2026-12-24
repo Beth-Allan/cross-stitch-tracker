@@ -1,5 +1,5 @@
 import { getShoppingCartData } from "@/lib/actions/shopping-cart-actions";
-import { getPresignedImageUrls } from "@/lib/actions/upload-actions";
+import { getPresignedImageUrls } from "@/lib/actions/storage/upload-actions";
 import { ShoppingCart } from "@/components/features/shopping/shopping-cart";
 
 export default async function ShoppingPage() {

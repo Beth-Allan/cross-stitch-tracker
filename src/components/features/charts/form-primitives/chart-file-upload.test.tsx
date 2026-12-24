@@ -5,7 +5,7 @@ import { ChartFileUpload, type UploadedFile } from "./chart-file-upload";
 import { ACCEPTED_CHART_FILE_LABEL } from "@/lib/validations/upload";
 
 // Mock the upload action
-vi.mock("@/lib/actions/upload-actions", () => ({
+vi.mock("@/lib/actions/storage/upload-actions", () => ({
   getPresignedUploadUrl: vi.fn(),
 }));
 
@@ -13,7 +13,7 @@ vi.mock("@/lib/actions/upload-actions", () => ({
 const mockFetch = vi.fn();
 global.fetch = mockFetch;
 
-import { getPresignedUploadUrl } from "@/lib/actions/upload-actions";
+import { getPresignedUploadUrl } from "@/lib/actions/storage/upload-actions";
 
 const mockGetPresignedUploadUrl = vi.mocked(getPresignedUploadUrl);
 

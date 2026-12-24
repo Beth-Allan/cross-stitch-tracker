@@ -6,13 +6,13 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@/__tests__/test-utils";
 import { ChartFileList } from "./chart-file-list";
 
-vi.mock("@/lib/actions/chart-file-actions", () => ({
+vi.mock("@/lib/actions/storage/chart-file-actions", () => ({
   addChartFile: vi.fn(),
   deleteChartFile: vi.fn(),
   getChartFileDownloadUrl: vi.fn(),
 }));
 
-vi.mock("@/lib/actions/upload-actions", () => ({
+vi.mock("@/lib/actions/storage/upload-actions", () => ({
   getPresignedUploadUrl: vi.fn(),
 }));
 

@@ -26,7 +26,7 @@ vi.mock("next/navigation", async (importOriginal) => ({
 vi.mock("@/lib/actions/chart-actions", () => ({
   getChart: (...args: unknown[]) => mockGetChart(...args),
 }));
-vi.mock("@/lib/actions/upload-actions", () => ({
+vi.mock("@/lib/actions/storage/upload-actions", () => ({
   getPresignedImageUrls: (...args: unknown[]) => mockGetPresignedImageUrls(...args),
 }));
 vi.mock("@/lib/actions/supply-actions", () => ({
