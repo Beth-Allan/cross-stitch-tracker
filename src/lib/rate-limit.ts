@@ -61,7 +61,9 @@ function enforceBound(now: number): void {
  */
 export function loginRateLimitKey(email: string, headers: Headers): string {
   const sender = headers.get("x-forwarded-for")?.trim() ?? "";
-  return isIP(sender) ? `${email} ${sender}` : email;
+  // `isIP` accepts an IPv6 zone suffix ("%" and then any text), which no public address has.
+  const isOneAddress = isIP(sender) !== 0 && !sender.includes("%");
+  return isOneAddress ? `${email} ${sender}` : email;
 }
 
 /**

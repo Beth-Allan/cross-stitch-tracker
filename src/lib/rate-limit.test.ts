@@ -179,6 +179,8 @@ describe("loginRateLimitKey", () => {
     ["text that is not an address", from("not-an-address")],
     ["text far longer than an address", from("9".repeat(5_000))],
     ["a list rather than one address", from("203.0.113.7, 198.51.100.20")],
+    // Node calls this an address: a zone suffix may be any text, of any length.
+    ["an IPv6 address with a zone suffix", from(`::1%${"a".repeat(5_000)}`)],
   ])("falls back to the email alone for %s", (_case, headers) => {
     expect(loginRateLimitKey(EMAIL, headers)).toBe(EMAIL);
   });

@@ -58,8 +58,7 @@ gate-config change (drift, session-protocol §6).
       and directly at `POST /api/auth/callback/credentials`, which the matcher must exclude, so a
       limit applied anywhere but inside `authorize()` leaves the second path unthrottled (the
       defect item P1 closed). `recordAttempt()` is the enforcing call and belongs there alone;
-      `peekRateLimit()` is read-only and may be called for messaging. Both take their key from
-      `loginRateLimitKey()` (email and sender together, D-86). Any new public or
+      `peekRateLimit()` is read-only and may be called for messaging. Any new public or
       unauthenticated endpoint is considered for it.
 - [ ] **The preview-only test login opens previews and nothing else** (D-72). The click-through test
       signs in as `click-test@preview.invalid` with a password whose hash is
