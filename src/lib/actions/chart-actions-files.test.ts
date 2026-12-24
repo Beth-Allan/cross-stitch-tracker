@@ -157,7 +157,7 @@ describe.each([
     );
 
     assertFailure(result);
-    expect(result.error).toContain("theirs.pdf");
+    expect(result.error).toContain("“theirs.pdf” belongs to another chart");
     expect(mockPrisma.chart.create).not.toHaveBeenCalled();
     expect(mockSend).not.toHaveBeenCalled();
   });
@@ -168,7 +168,7 @@ describe.each([
     const result = await save(formWithFiles([PATTERN]));
 
     assertFailure(result);
-    expect(result.error).toContain("pattern.pdf");
+    expect(result.error).toContain("“pattern.pdf” is already attached to a chart");
     expect(mockPrisma.chartFile.findFirst).toHaveBeenCalledWith(
       expect.objectContaining({ where: { url: { in: ["files/unsaved/abc-pattern.pdf"] } } }),
     );
@@ -180,7 +180,7 @@ describe.each([
     const result = await save(formWithFiles([PATTERN, { ...PATTERN, filename: "again.pdf" }]));
 
     assertFailure(result);
-    expect(result.error).toContain("again.pdf");
+    expect(result.error).toContain("“again.pdf” is attached twice");
     expect(mockPrisma.chart.create).not.toHaveBeenCalled();
     expect(mockSend).not.toHaveBeenCalled();
   });

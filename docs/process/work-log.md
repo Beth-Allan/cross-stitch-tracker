@@ -92,7 +92,7 @@ Briefs live in `docs/process/build-plan.md`. Finished lines leave after 30 days 
   - **F-8** housekeeping batch (18 ledger rows) · built · 2026-12-23 · Opus 5.6 · PR #265
   - **F-9** auth slivers (D-86, D-123) · reviewed · 2026-12-24 · Fable 5.2 · PR #274
   - **F-10** calculator hygiene (D-88) · reviewed · 2026-12-24 · Fable 5.2 · PR #275
-  - **F-11** chart-form file verification (F-11b split off; D-124) · built, awaiting review · 2026-12-24 · Opus 5.6 · PR #276
+  - **F-11** chart-form file verification (F-11b split off; D-124, D-125) · built, awaiting review · 2026-12-24 · Opus 5.6 · PR #276
   - **F-11b** session photos belong to their session (split from F-11) · queued
   - **F-12** R2 request timeout · queued
   - **F-13** storage family in its own folder · queued

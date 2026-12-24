@@ -383,7 +383,7 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   another session's row already names; F-11 asks the database too (`findRecordedChartFileKey`).
   ④ Un-exporting the two helpers, or fencing them, must keep every caller working; find the callers
   first (`session-actions.ts`, `cover-optimization.ts`). A plain module beside them is F-11's shape
-  (`chart-file-verification.ts`).
+  (`chart-file-verification.ts`), and a new file needs Beth's yes to join the review-gated list (D-125).
 - **Done-when:** test-first: a session key owned by another session or a chart is refused and nothing is
   deleted, on create and on edit · neither helper is callable as an endpoint without an ownership check ·
   Beth's own path (new photo, kept photo, replaced photo, project changed after the photo) still saves ·
@@ -411,8 +411,8 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
 
 - **Objective:** D-22 gates the R2 storage family by a filename-prefix pattern, one new sibling away
   from going stale again (row 08-21). Move the family into `src/lib/actions/storage/` and gate the
-  directory. It includes `chart-file-verification.ts` (F-11), which reads and deletes stored files and
-  matches no pattern today, and any plain module F-11b adds.
+  directory. It includes `chart-file-verification.ts` (F-11), on the list by
+  name since D-125, and any plain module F-11b adds, which needs its own line until then.
 - **Traps:** ① **Opens with a question, not a branch:** changing `.claude/hooks/review-gated-paths.txt`
   is a gate-config change (hard rule 6) — put the before/after to Beth and get her yes on the record
   before moving anything. ② Imports move with the files; no behaviour changes. ③ The list is the one

@@ -161,7 +161,7 @@ export function parseStorageKey(key: unknown): StorageKeyParts | null {
  */
 export function isChartsOwnKey(key: string, chartId: string | null): boolean {
   const owner = parseStorageKey(key)?.owner;
-  return owner !== undefined && (owner === "unsaved" || owner === chartId);
+  return owner === "unsaved" || owner === chartId;
 }
 
 export const storageKeySchema = z

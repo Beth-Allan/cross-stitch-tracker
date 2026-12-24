@@ -74,7 +74,7 @@ export async function discardStoredObject(key: string): Promise<void> {
 /**
  * The first of these keys a saved file already names, or null. Two rows naming one
  * object make deleting either of them delete the other's file, so a caller asks this
- * before `verifyStoredChartFile`, which removes what it refuses.
+ * before it records a key.
  */
 export async function findRecordedChartFileKey(keys: string[]): Promise<string | null> {
   const recorded = await prisma.chartFile.findFirst({
@@ -85,8 +85,18 @@ export async function findRecordedChartFileKey(keys: string[]): Promise<string |
 }
 
 /**
+ * Removes an upload that failed its check, since no row will ever name it. One a saved
+ * file names is left alone: the same key can be sent again with a filename that now
+ * fails, and removing it then would strand the row that still uses it.
+ */
+async function discardRefusedUpload(key: string): Promise<void> {
+  if (await findRecordedChartFileKey([key])) return;
+  await discardStoredObject(key);
+}
+
+/**
  * Checks an upload against what storage holds, and removes one that is too large or
- * not a chart file: no row will ever name it, so nothing could remove it later.
+ * not a chart file.
  */
 export async function verifyStoredChartFile({
   key,
@@ -105,7 +115,7 @@ export async function verifyStoredChartFile({
   }
 
   if (stored.contentLength > MAX_FILE_SIZE) {
-    await discardStoredObject(key);
+    await discardRefusedUpload(key);
     return {
       status: "refused",
       error: `That file is too large. Maximum size is ${MAX_FILE_SIZE_LABEL}.`,
@@ -116,7 +126,7 @@ export async function verifyStoredChartFile({
   // this name — an extension alone would let any object in by being named
   // `.pdf`, and a type alone is what let the browser and this step disagree.
   if (resolveChartFileContentType(filename, stored.contentType) !== stored.contentType) {
-    await discardStoredObject(key);
+    await discardRefusedUpload(key);
     return {
       status: "refused",
       error: `Unsupported file type. Accepted: ${ACCEPTED_CHART_FILE_LABEL}`,
@@ -129,16 +139,18 @@ export async function verifyStoredChartFile({
   };
 }
 
-/** The first file whose key is not a new chart's to name, or null. */
-async function findFileNotOwn(files: SubmittedFile[]): Promise<SubmittedFile | null> {
+/** Why one of these files is not a new chart's to name, or null when all of them are. */
+async function describeFileNotOwn(files: SubmittedFile[]): Promise<string | null> {
   const seen = new Set<string>();
   for (const file of files) {
-    if (!isChartsOwnKey(file.key, null) || seen.has(file.key)) return file;
+    if (!isChartsOwnKey(file.key, null)) return `“${file.filename}” belongs to another chart.`;
+    if (seen.has(file.key)) return `“${file.filename}” is attached twice.`;
     seen.add(file.key);
   }
 
   const recorded = await findRecordedChartFileKey([...seen]);
-  return files.find((file) => file.key === recorded) ?? null;
+  const taken = files.find((file) => file.key === recorded);
+  return taken ? `“${taken.filename}” is already attached to a chart.` : null;
 }
 
 /**
@@ -151,11 +163,11 @@ export async function verifyNewChartFiles(
 ): Promise<{ success: true; files: VerifiedChartFile[] } | { success: false; error: string }> {
   if (files.length === 0) return { success: true, files: [] };
 
-  const notOwn = await findFileNotOwn(files);
+  const notOwn = await describeFileNotOwn(files);
   if (notOwn) {
     return {
       success: false,
-      error: `The chart was not saved. “${notOwn.filename}” is already attached to a chart. Remove it, then save again.`,
+      error: `The chart was not saved. ${notOwn} Remove it, then save again.`,
     };
   }
 

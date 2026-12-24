@@ -139,7 +139,7 @@ Caching: `unstable_cache` keyed per user, tagged `"stats"`, invalidated by `reva
 ### Layer 8: Object Storage (R2)
 
 - `src/lib/r2.ts` — Lazy S3Client singleton pointing to Cloudflare R2
-- Accessed through the storage family — `upload-actions.ts`, `chart-file-actions.ts`, `cover-optimization.ts`, `cover-backfill-actions.ts` — which is review-gated as a family (Beth's ruling D-22); `chart-file-verification.ts` belongs to it but matches no pattern on the list until F-13 moves the family into one folder; `chart-actions.ts` additionally calls its `discardStoredObjects` to drop the objects a deleted or re-covered chart has stopped naming
+- Accessed through the storage family — `upload-actions.ts`, `chart-file-actions.ts`, `chart-file-verification.ts`, `cover-optimization.ts`, `cover-backfill-actions.ts` — which is review-gated as a family (Beth's ruling D-22); `chart-actions.ts` additionally calls its `discardStoredObjects` to drop the objects a deleted or re-covered chart has stopped naming
 - DB stores R2 object keys (not URLs); presigned URLs generated at render time via `getPresignedImageUrls()`
 
 ### Layer 9: Auth
