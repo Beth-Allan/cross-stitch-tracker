@@ -115,6 +115,13 @@ export type StorageCategory = (typeof STORAGE_CATEGORIES)[number];
 
 export const MAX_STORAGE_KEY_LENGTH = 300;
 
+/**
+ * The most different images one call may ask links for. Pattern Dive sends the longest
+ * list, a cover and a thumbnail for every chart, so this is a library of 1,000 charts.
+ * Past it the call is refused and that page shows no pictures: raise it before then.
+ */
+export const MAX_IMAGE_KEYS_PER_REQUEST = 2_000;
+
 const MAX_KEY_NAME_LENGTH = 200;
 const KEY_OWNER_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 const CONTROL_CHARACTERS = /[\u0000-\u001f\u007f]/;
