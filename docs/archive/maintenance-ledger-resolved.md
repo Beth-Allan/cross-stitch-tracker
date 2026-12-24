@@ -6,6 +6,14 @@
 
 Rows that have been closed. Kept verbatim; never deleted.
 
+**Closed 2026-12-24 by item F-12** (two rows; D-89). Storage that stays silent for five seconds fails the
+request instead of holding it (`createClient` in `r2.ts`), so a delete whose rows are gone reports success
+after about fifteen seconds at worst and the leftover object is logged. The three log lines pass `context`
+as its own argument; the code-scanning alerts close when the fix is on main.
+
+- 2026-08-17 · `src/lib/r2.ts` — the `S3Client` has no request timeout · **A slow R2 can turn a completed delete into an error message.** `discardStoredObjects` is awaited before `deleteChart` returns, and the client sets no `requestHandler` timeout and sends no `AbortSignal`, so an R2 outage that hangs rather than refusing can run the Vercel function out of time — the rows are already gone, so Beth sees a failure toast for a delete that worked. Batching made this far less likely than the 60 sequential deletes it replaced (one request, not sixty), but the mode is open. Closable with a `requestHandler` timeout in `createClient`, which is a change to every R2 call path and wants its own item. · P8 layer-1 review (2026-08-17)
+- 2026-12-04 · `src/lib/r2.ts:176–182` — the three `console.error` calls in the cleanup helper · **Code scanning's first run flagged these "high" (alerts #2–#4, `js/tainted-format-string`); the real risk is a garbled log line.** `context` is interpolated into the first argument, which Node reads as a format string, so a `%s` or `%o` inside it would swallow the next argument. Every caller passes a code-written string, never user text, so nothing leaks. Fix: pass `context` as its own argument. `r2.ts` is review-gated, so W-1 did not touch it; the three alerts close when the fix merges. Owner: `/cleanup`, to queue a small gated fix with its `/review`. · W-1 (Opus 5.5)
+
 **Closed 2026-12-24 by item F-11b** (one row; D-89, D-124). A session may record only the photo its own row
 already names, or a fresh upload filed under one of Beth's projects that no session names; anything else is
 refused before anything is saved or deleted. `deleteFile` and `processAndStoreImage` moved to

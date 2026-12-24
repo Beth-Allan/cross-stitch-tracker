@@ -325,7 +325,8 @@ describe("discardStoredObjects", () => {
     // A malformed key names no object, so nothing was left behind by it — the two
     // are logged separately rather than pooled as "objects left behind".
     expect(errorSpy).toHaveBeenCalledWith(
-      "[R2] keys outside this app's namespace, skipped for chart chart-1:",
+      "[R2] keys outside this app's namespace, skipped:",
+      "chart chart-1",
       ["../../etc/passwd"],
     );
     errorSpy.mockRestore();
@@ -353,7 +354,7 @@ describe("discardStoredObjects", () => {
       "chart chart-1",
     );
 
-    expect(errorSpy).toHaveBeenCalledWith("[R2] objects left behind for chart chart-1:", [
+    expect(errorSpy).toHaveBeenCalledWith("[R2] objects left behind:", "chart chart-1", [
       "files/chart-1/pattern.pdf",
     ]);
     errorSpy.mockRestore();
@@ -370,7 +371,8 @@ describe("discardStoredObjects", () => {
 
     // Everything leaked, so this is an error line, not a warning.
     expect(errorSpy).toHaveBeenCalledWith(
-      "[R2] cleanup failed for chart chart-1 — every object left behind:",
+      "[R2] cleanup failed, every object left behind:",
+      "chart chart-1",
       expect.any(Error),
     );
     errorSpy.mockRestore();

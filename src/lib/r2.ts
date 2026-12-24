@@ -18,6 +18,14 @@ function readEnv(name: string): string | null {
   return value ? value : null;
 }
 
+/**
+ * How long storage has to answer, and how long a download may then stall, before a request is
+ * given up. The SDK's own default is to wait for ever. It makes three attempts, so a request
+ * nothing answers fails after about fifteen seconds, well inside the 300 a Vercel function is
+ * given.
+ */
+const STORAGE_TIME_LIMIT_MS = 5_000;
+
 function createClient(accessKeyId: string, secretAccessKey: string): S3Client {
   const accountId = readEnv("R2_ACCOUNT_ID");
   if (!accountId) throw new Error(`${CONFIG_ERROR} Set R2_ACCOUNT_ID.`);
@@ -26,6 +34,15 @@ function createClient(accessKeyId: string, secretAccessKey: string): S3Client {
     region: "auto",
     endpoint: `https://${accountId}.r2.cloudflarestorage.com`,
     credentials: { accessKeyId, secretAccessKey },
+    requestHandler: {
+      // Runs from the moment the request is made until the answer starts, so it includes any
+      // wait for one of the client's 50 connections. Without the second option the SDK only
+      // logs a warning and goes on waiting.
+      requestTimeout: STORAGE_TIME_LIMIT_MS,
+      throwOnRequestTimeout: true,
+      // Covers a download that starts and then stalls, which the limit above no longer sees.
+      socketTimeout: STORAGE_TIME_LIMIT_MS,
+    },
   });
 }
 
@@ -173,13 +190,13 @@ export async function discardStoredObjects(
     if (malformed.length > 0) {
       // Not keys this app ever wrote, so they name no object and nothing leaked —
       // but a row holding one is corrupt data worth seeing.
-      console.error(`[R2] keys outside this app's namespace, skipped for ${context}:`, malformed);
+      console.error("[R2] keys outside this app's namespace, skipped:", context, malformed);
     }
     if (refused.length > 0) {
-      console.error(`[R2] objects left behind for ${context}:`, refused);
+      console.error("[R2] objects left behind:", context, refused);
     }
   } catch (error) {
-    console.error(`[R2] cleanup failed for ${context} — every object left behind:`, error);
+    console.error("[R2] cleanup failed, every object left behind:", context, error);
   }
 }
 

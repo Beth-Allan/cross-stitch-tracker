@@ -44,6 +44,16 @@ deliberately absent.
       `HeadObject` against the scratch bucket, and nothing at all otherwise
     - Clients are lazy singletons (`S3Client`, `region: "auto"`, pointed at the R2 endpoint), so
       module evaluation during a build touches no credentials and prints nothing
+    - **Storage that goes silent is given up on** (item F-12, 2026-12-24): five seconds without an
+      answer, or without another byte of a download, ends the attempt with a `TimeoutError`, where
+      the SDK's default is to wait for ever. The SDK makes three attempts, so an unanswered request
+      costs about fifteen seconds of the 300 Vercel gives a function. `requestTimeout` only logs a
+      warning unless `throwOnRequestTimeout` is set beside it. What a timeout means depends on the
+      caller: a **delete** whose rows are gone still succeeds and logs the orphan; a **chart file**
+      being checked is not recorded, and Beth is asked to try again; a **cover or session photo**
+      being shrunk keeps the full-size upload; a preview's **scratch probe** falls back to the real
+      bucket, so on slow storage a picture uploaded on that preview can show as broken (ledger,
+      2026-08-17)
   - Bucket: `R2_BUCKET_NAME` — **required**; a missing value throws rather than defaulting
   - Credentials: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`
   - **Read real, write scratch** (Beth's ruling, 2026-08-17; item R-1): setting
@@ -59,7 +69,10 @@ deliberately absent.
   - Upload flow: client → presigned PUT URL (10-minute expiry) → R2 directly; the server then
     verifies the stored object (`HeadObject` size for chart files, decoded format for images)
     before the key is recorded, and processes images from there
-  - Download flow: server generates a presigned GET URL (1-hour expiry) for client display
+  - Download flow: server generates a presigned GET URL (1-hour expiry) for client display.
+    `getPresignedImageUrls` signs at most 2,000 different keys a call (item F-12) and refuses a
+    longer list whole, returning no links; Pattern Dive's two per chart is the longest any screen
+    sends
   - Browser-side allowance: the CSP in `next.config.ts` permits
     `https://*.r2.cloudflarestorage.com` in `img-src` and `connect-src`. A new R2 hostname needs a
     CSP change or images silently fail to load

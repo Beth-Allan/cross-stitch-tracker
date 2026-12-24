@@ -17,6 +17,7 @@ import {
   ACCEPTED_CHART_FILE_LABEL,
   ALLOWED_IMAGE_TYPES,
   INVALID_STORAGE_KEY_ERROR,
+  MAX_IMAGE_KEYS_PER_REQUEST,
 } from "@/lib/validations/upload";
 
 // A presigned PUT constrains method, bucket, key and expiry — and nothing else.
@@ -140,6 +141,13 @@ export async function getPresignedImageUrls(
   // get from the database is a key it has no business asking for.
   const validKeys = [...new Set(keys.filter((k): k is string => parseStorageKey(k) !== null))];
   if (validKeys.length === 0) return {};
+  if (validKeys.length > MAX_IMAGE_KEYS_PER_REQUEST) {
+    console.error(
+      "getPresignedImageUrls: refused a list longer than any screen sends:",
+      validKeys.length,
+    );
+    return {};
+  }
 
   try {
     const results = await Promise.allSettled(

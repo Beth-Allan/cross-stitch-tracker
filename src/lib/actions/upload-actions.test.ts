@@ -439,6 +439,34 @@ describe("upload-actions failure modes", () => {
       expect(getSignedUrl).toHaveBeenCalledTimes(1);
     });
 
+    // Pattern Dive asks for the most: a cover and a thumbnail for every chart, named again by its
+    // other tabs, so 1,000 charts with both is the largest list allowed.
+    it("signs a cover and a thumbnail for each of 1,000 charts, however often they repeat", async () => {
+      const { getPresignedImageUrls } = await import("./upload-actions");
+      const covers = Array.from({ length: 1000 }, (_, n) => `covers/chart-${n}/opt.webp`);
+      const thumbnails = Array.from({ length: 1000 }, (_, n) => `covers/chart-${n}/thumb.webp`);
+
+      const result = await getPresignedImageUrls([...covers, ...thumbnails, ...thumbnails]);
+
+      expect(Object.keys(result)).toHaveLength(2000);
+    });
+
+    it("refuses a longer list whole, signing none of it", async () => {
+      const { getPresignedImageUrls } = await import("./upload-actions");
+      const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+      const keys = Array.from({ length: 2001 }, (_, n) => `covers/chart-${n}/thumb.webp`);
+
+      const result = await getPresignedImageUrls(keys);
+
+      expect(result).toEqual({});
+      expect(getSignedUrl).not.toHaveBeenCalled();
+      expect(errorSpy).toHaveBeenCalledWith(
+        "getPresignedImageUrls: refused a list longer than any screen sends:",
+        2001,
+      );
+      errorSpy.mockRestore();
+    });
+
     it("handles partial failures gracefully (returns successful results only)", async () => {
       const { getPresignedImageUrls } = await import("./upload-actions");
       const { getSignedUrl } = await import("@aws-sdk/s3-request-presigner");
