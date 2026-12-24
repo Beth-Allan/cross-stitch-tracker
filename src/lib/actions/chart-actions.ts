@@ -12,7 +12,11 @@ import {
   verifyNewChartFiles,
   type VerifiedChartFile,
 } from "@/lib/actions/storage/chart-file-verification";
-import { COVER_WARNING, optimizeCoverImage } from "@/lib/actions/storage/cover-optimization";
+import {
+  COVER_NO_LONGER_CURRENT,
+  COVER_WARNING,
+  optimizeCoverImage,
+} from "@/lib/actions/storage/cover-optimization";
 import { reworkCalculatedNeeds } from "@/lib/actions/thread-need-rework";
 import { chartFormSchema, batchSupplySchema } from "@/lib/validations/chart";
 import { isChartsOwnKey } from "@/lib/validations/upload";
@@ -206,18 +210,37 @@ async function applyCoverOptimization(
     ? await optimizeCoverImage(chartId, submitted.coverImageUrl)
     : null;
 
-  // Either the row now names the optimized pair, or optimization did not happen —
-  // no cover, or it failed — and the row still names exactly what the form sent.
-  const stillNamed = new Set(
-    (optimized?.ok
-      ? [optimized.coverKey, optimized.thumbnailKey]
-      : [submitted.coverImageUrl, submitted.coverThumbnailUrl]
-    ).filter((key): key is string => Boolean(key)),
-  );
   const candidates = [
     ...previousKeys,
     isOwnRawUpload(submitted.coverImageUrl, chartId) ? submitted.coverImageUrl : null,
   ];
+
+  // Either the row now names the optimized pair, or optimization did not happen —
+  // no cover, or it failed — and the row still names exactly what the form sent.
+  let namedKeys = optimized?.ok
+    ? [optimized.coverKey, optimized.thumbnailKey]
+    : [submitted.coverImageUrl, submitted.coverThumbnailUrl];
+  // The exception: another save rewrote the row meanwhile, possibly back to a previous
+  // cover, so what may go is a question for the row and not for this save.
+  if (optimized && !optimized.ok && optimized.reason === COVER_NO_LONGER_CURRENT) {
+    try {
+      const row = await prisma.chart.findUnique({
+        where: { id: chartId },
+        select: { coverImageUrl: true, coverThumbnailUrl: true },
+      });
+      namedKeys = row ? [row.coverImageUrl, row.coverThumbnailUrl] : [];
+    } catch (error) {
+      console.error(
+        "Cover cleanup skipped, the chart could not be read again:",
+        chartId,
+        candidates.filter(Boolean),
+        error,
+      );
+      return COVER_WARNING;
+    }
+  }
+
+  const stillNamed = new Set(namedKeys.filter((key): key is string => Boolean(key)));
   await discardStoredObjects(
     candidates.map((key) => (key && !stillNamed.has(key) ? key : null)),
     `chart ${chartId}`,

@@ -184,7 +184,7 @@ describe("image-storage failure modes", () => {
       const result = await processAndStoreImage("chart-1", "covers/chart-1/raw.png", "covers");
 
       assertFailure(result);
-      expect(result.error).toBe("Failed to process image");
+      expect(result.error).toBe("That file is not a PNG, JPEG or WebP image");
       expect(mockToBuffer).toHaveBeenCalled();
       // Only 1 R2 call (get), no delete since processing failed
       expect(mockSend).toHaveBeenCalledTimes(1);

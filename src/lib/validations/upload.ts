@@ -171,6 +171,9 @@ export function isChartsOwnKey(key: string, chartId: string | null): boolean {
   return owner === "unsaved" || owner === chartId;
 }
 
+/** The chart names some other cover, or none: the one asked for has been replaced or removed. */
+export const COVER_NOT_ON_CHART_ERROR = "Cover image not found for this chart";
+
 export const INVALID_STORAGE_KEY_ERROR = "Invalid storage key";
 
 export const storageKeySchema = z

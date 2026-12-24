@@ -202,7 +202,7 @@ describe("optimizeExistingCover", () => {
     assertSuccess(result);
     expect(result.status).toBe("converted");
     expect(mockPrisma.chart.update).toHaveBeenCalledWith({
-      where: { id: "chart-1" },
+      where: { id: "chart-1", coverImageUrl: "covers/unsaved/abc-phone-photo.jpg" },
       data: {
         coverImageUrl: "covers/chart-1/opt-new.webp",
         coverThumbnailUrl: "covers/chart-1/thumb-new.webp",

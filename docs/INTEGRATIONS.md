@@ -108,7 +108,16 @@ deliberately absent.
     produces), so stopping and starting again resumes by asking the database rather than by
     remembering. A cover whose object is missing answers `Original image not found in storage`
     (`fetchImageBuffer` tells a 404 from a broken bucket via `isNotFound`) and the row is left
-    exactly as it was, so a chart with a lost picture is reported rather than blanked
+    exactly as it was, so a chart with a lost picture is reported rather than blanked. A picture
+    that cannot be decoded, a photo cut short partway included, is reported the same way and never
+    counts towards stopping the run (item F-26, 2026-12-24)
+  - **Recording the copies is conditional, and a failed pair is removed** (item F-26,
+    2026-12-24): `optimizeCoverImage` writes the row only where it still names the cover that was
+    processed, in one statement, so a cover replaced meanwhile in another tab stays and the unused
+    copies are removed. A chart save that meets this asks the row what it names now before removing
+    anything, since the other save may have gone back to the previous cover. When either copy fails
+    to store, `processAndStoreImage` removes both keys, because an upload that timed out may have
+    been stored all the same, and logs them, because one still on its way could land afterwards
   - The raw key handed to `processAndStoreImage` must be **the key the entity's own row already
     records** (`Chart.coverImageUrl`, `StitchSession.photoKey`), not merely a well-formed key in
     the right namespace, so a caller cannot have any other object re-encoded and stored under

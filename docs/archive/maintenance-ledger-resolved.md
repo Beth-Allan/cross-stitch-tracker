@@ -6,6 +6,12 @@
 
 Rows that have been closed. Kept verbatim; never deleted.
 
+**Closed 2026-12-24 by item F-26** (one row; D-89). All three faults were real. ① The cover row is written
+only where it still names the picture that was processed. ② A picture that cannot be decoded is the chart's
+to report, and the run carries on. ③ When either copy fails to store, both are removed and their keys logged.
+
+- 2026-12-06 · `src/lib/actions/storage/cover-optimization.ts:48-51`, `src/lib/actions/storage/image-storage.ts` (`fetchImageBuffer`'s decode and `processAndStoreImage`'s two uploads; in `upload-actions.ts` until F-11b), `src/lib/actions/storage/cover-backfill-actions.ts:143-146`, `src/components/features/settings/cover-optimization-card.tsx:94` · **Three small faults in cover storage.** ① The cover row is rewritten with no check that it still names the image that was processed: the backfill running in one tab while Beth replaces that chart's cover in another can put the old picture back and orphan the new one (`updateMany` with the raw key in its `where` is the shape). ② Cover bytes `sharp` cannot decode fail as "Failed to process image", which is not one of the chart-caused reasons, so the backfill counts them as storage trouble, and five such charts in a row stop every run at the same place. ③ The two derivative uploads run together; if one succeeds and the other fails, the stored copy is named nowhere and stays. All gated. Not re-read by the main session · A-2a sweeps (inputs and storage; silent failures)
+
 **Closed 2026-12-24 by item F-13** (one row; D-22, D-127). The six files moved to
 `src/lib/actions/storage/` with their tests, and `.claude/hooks/review-gated-paths.txt` names the folder.
 

@@ -12,9 +12,10 @@ import sharp from "sharp";
 import { z } from "zod";
 import { requireAuth } from "@/lib/auth-guard";
 import { prisma } from "@/lib/db";
-import { getReadTarget, getWriteTarget, isNotFound } from "@/lib/r2";
+import { discardStoredObjects, getReadTarget, getWriteTarget, isNotFound } from "@/lib/r2";
 import {
   ALLOWED_IMAGE_FORMATS,
+  COVER_NOT_ON_CHART_ERROR,
   INVALID_STORAGE_KEY_ERROR,
   keyOwnerSchema,
   MAX_FILE_SIZE,
@@ -25,6 +26,8 @@ import {
   THUMBNAIL_QUALITY,
   THUMBNAIL_SIZE,
 } from "@/lib/validations/upload";
+
+const UNREADABLE_IMAGE_ERROR = "That file is not a PNG, JPEG or WebP image";
 
 function invalidKey() {
   return { success: false as const, error: INVALID_STORAGE_KEY_ERROR };
@@ -109,9 +112,15 @@ async function fetchImageBuffer(
   }
   const buffer = Buffer.concat(chunks);
 
-  const { format } = await sharp(buffer).metadata();
+  let format: string;
+  try {
+    ({ format } = await sharp(buffer).metadata());
+  } catch (error) {
+    console.error("Stored image could not be read as a picture:", key, error);
+    return { success: false, error: UNREADABLE_IMAGE_ERROR };
+  }
   if (!(ALLOWED_IMAGE_FORMATS as readonly string[]).includes(format)) {
-    return { success: false, error: "That file is not a PNG, JPEG or WebP image" };
+    return { success: false, error: UNREADABLE_IMAGE_ERROR };
   }
 
   return { success: true, buffer };
@@ -173,7 +182,7 @@ export async function processAndStoreImage(
       return { success: false as const, error: "Chart not found" };
     }
     if (chart.coverImageUrl !== rawKey) {
-      return { success: false as const, error: "Cover image not found for this chart" };
+      return { success: false as const, error: COVER_NOT_ON_CHART_ERROR };
     }
   } else {
     const session = await prisma.stitchSession.findUnique({
@@ -203,26 +212,34 @@ export async function processAndStoreImage(
     const optimizedKey = `${category}/${entityId}/opt-${nanoid()}.webp`;
     const thumbnailKey = wantsThumbnail ? `${category}/${entityId}/thumb-${nanoid()}.webp` : null;
 
-    const encoded = await Promise.all([
-      sharp(buffer)
-        .resize(OPTIMIZED_MAX_WIDTH, null, { withoutEnlargement: true })
-        .webp({ quality: OPTIMIZED_QUALITY })
-        .toBuffer(),
-      ...(thumbnailKey
-        ? [
-            sharp(buffer)
-              .resize(THUMBNAIL_SIZE, THUMBNAIL_SIZE, { fit: "cover", withoutEnlargement: true })
-              .webp({ quality: THUMBNAIL_QUALITY })
-              .toBuffer(),
-          ]
-        : []),
-    ]);
+    let encoded: Buffer[];
+    try {
+      encoded = await Promise.all([
+        sharp(buffer)
+          .resize(OPTIMIZED_MAX_WIDTH, null, { withoutEnlargement: true })
+          .webp({ quality: OPTIMIZED_QUALITY })
+          .toBuffer(),
+        ...(thumbnailKey
+          ? [
+              sharp(buffer)
+                .resize(THUMBNAIL_SIZE, THUMBNAIL_SIZE, { fit: "cover", withoutEnlargement: true })
+                .webp({ quality: THUMBNAIL_QUALITY })
+                .toBuffer(),
+            ]
+          : []),
+      ]);
+    } catch (error) {
+      // The format check above reads only the header, so a photo cut short partway through
+      // passes it and fails here. Still the picture's fault, and not storage's.
+      console.error("Stored image could not be decoded:", rawKey, error);
+      return { success: false as const, error: UNREADABLE_IMAGE_ERROR };
+    }
     const derivatives = [optimizedKey, ...(thumbnailKey ? [thumbnailKey] : [])].map(
       (key, index) => ({ key, body: encoded[index] }),
     );
 
     const { client, bucket } = getWriteTarget();
-    await Promise.all(
+    const uploads = await Promise.allSettled(
       derivatives.map(({ key, body }) =>
         client.send(
           new PutObjectCommand({
@@ -234,6 +251,16 @@ export async function processAndStoreImage(
         ),
       ),
     );
+    const failedUpload = uploads.find((upload) => upload.status === "rejected");
+    if (failedUpload) {
+      // Every copy goes, the failed one included: an upload that timed out may have been stored
+      // all the same, and no row will ever name any of them. One still on its way could land after
+      // this, so the keys are logged as well.
+      const unnamedKeys = derivatives.map(({ key }) => key);
+      console.error("A smaller copy could not be stored, removing them all:", unnamedKeys);
+      await discardStoredObjects(unnamedKeys, `${category} ${entityId} half-stored copies`);
+      throw failedUpload.reason;
+    }
 
     // Caller is responsible for deleting rawKey after confirming the DB write
     return { success: true as const, optimizedKey, thumbnailKey };

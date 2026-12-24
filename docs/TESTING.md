@@ -85,6 +85,7 @@ Large action modules split their tests by concern rather than growing one file:
 - `chart-actions.test.ts` · `-errors` · `-cover-image` · `-files` · `-gallery` · `-r2-cleanup` · `-settings`
 - `storage/chart-file-actions.test.ts` · `-auth` · `-r2-failure` · `-scratch`
 - `storage/upload-actions.test.ts` and `storage/image-storage.test.ts` · each with `-auth` · `-scratch`
+- `storage/image-pipeline.test.ts` · the cover pipeline end to end, real `sharp` over an in-memory bucket
 
 Follow the pattern when a test file outgrows readability: split by concern, keep the base name.
 

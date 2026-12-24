@@ -1,9 +1,9 @@
 import type { z } from "zod";
 
 /**
- * The two error arms every write action needs, in one place.
+ * The error arms the write actions share, in one place.
  *
- * Both used to be copied per action: the Zod arm reached into
+ * The first two used to be copied per action: the Zod arm reached into
  * `error.errors[0].message` at each site, and the duplicate-key check was
  * hand-written in five files while a private helper of the same shape already
  * sat in `supply-actions.ts`. Copies are how one of them ends up subtly
@@ -19,18 +19,30 @@ export function firstValidationMessage(error: z.ZodError): string {
 }
 
 /**
- * Prisma's unique-constraint violation. Structural rather than an
- * `instanceof` check: the code travels on the error object, and the generated
- * client's error classes are not worth importing into every action for one
- * string comparison.
+ * Structural rather than an `instanceof` check: the code travels on the error
+ * object, and the generated client's error classes are not worth importing into
+ * every action for one string comparison.
  */
-export function isDuplicateKeyError(error: unknown): boolean {
+function hasErrorCode(error: unknown, code: string): boolean {
   return (
     error !== null &&
     typeof error === "object" &&
     "code" in error &&
-    (error as { code: unknown }).code === "P2002"
+    (error as { code: unknown }).code === code
   );
+}
+
+/** Prisma's unique-constraint violation. */
+export function isDuplicateKeyError(error: unknown): boolean {
+  return hasErrorCode(error, "P2002");
+}
+
+/**
+ * Prisma's answer when an `update` finds no row matching its `where`: the row is gone, or, when
+ * the `where` names more than the id, it no longer holds what the write was conditional on.
+ */
+export function isNoMatchingRowError(error: unknown): boolean {
+  return hasErrorCode(error, "P2025");
 }
 
 /**
