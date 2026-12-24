@@ -444,6 +444,17 @@ describe("chart-actions cover optimization", () => {
 
         assertSuccess(result);
         expect(allDiscardedKeys()).toEqual(COPIES_NOTHING_NAMES);
+        // Any of these may be left over now, and the log is the only place left to name them.
+        expect(consoleSpy).toHaveBeenCalledWith(
+          expect.any(String),
+          "chart-1",
+          [
+            "covers/chart-1/opt-old.webp",
+            "covers/chart-1/thumb-old.webp",
+            "covers/unsaved/abc-new.png",
+          ],
+          expect.any(Error),
+        );
         consoleSpy.mockRestore();
       });
     });
