@@ -208,7 +208,7 @@ src/
 - **kebab-case** for all files: `chart-actions.ts`, `cover-image-upload.tsx`
 - **Page files**: `page.tsx`, `layout.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`
 - **Test files**: `{name}.test.ts` or `{name}.test.tsx` (colocated)
-- **Gap tests**: `{name}.gaps.test.tsx` — two legacy files only, never a new one (see `TESTING.md`)
+- **Gap tests**: `{name}.gaps.test.tsx` — one legacy file only, never a new one (see `TESTING.md`)
 - **Hook files**: `use-{name}.ts`
 - **Action files**: `{domain}-actions.ts`
 - **Type files**: `{domain}.ts` in `src/types/`

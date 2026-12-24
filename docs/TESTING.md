@@ -87,11 +87,11 @@ Large action modules split their tests by concern rather than growing one file:
 
 Follow the pattern when a test file outgrows readability: split by concern, keep the base name.
 
-### `.gaps.test.tsx` — two files only, do not extend
+### `.gaps.test.tsx` — one file only, do not extend
 
-Two files carry a `.gaps.` infix
-(`src/components/features/supply-table/supply-table-add-row.gaps.test.tsx`,
-`src/components/features/charts/project-detail/supplies-tab.gaps.test.tsx`). They hold
+One file carries a `.gaps.` infix
+(`src/components/features/charts/project-detail/supplies-tab.gaps.test.tsx`; the add-supply row's
+went into its sibling at F-24c). It holds
 supplemental tests written after an implementation landed, for behaviour the sibling
 `.test.tsx` never reached. The tests are real and stay. **New gap tests go in the ordinary
 `.test.tsx` file** — nothing should acquire this suffix again. _(Renamed from a `.nyquist.`
@@ -105,6 +105,8 @@ test-utils.tsx        customRender + RTL and userEvent re-export
 mocks/factories.ts    every mock object creator
 mocks/module-mocks.ts MOCK_PATTERNS — documentation, not runtime
 mocks/index.ts        re-exports both
+mocks/popover-command.tsx  the always-open Popover and Command, for a test that drives SearchableSelect;
+                      imported by path inside vi.mock, not through the index
 mocks/factories.test.ts    self-test of the factories
 fixtures/*.test.ts             validate the catalogue files in prisma/fixtures/, one test file each
 catalogues/*.test.ts           the catalogue loader and its fixture schema (prisma/catalogues/)

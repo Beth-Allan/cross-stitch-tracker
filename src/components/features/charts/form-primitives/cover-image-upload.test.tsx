@@ -1,5 +1,5 @@
-import { describe, expect, it, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@/__tests__/test-utils";
+import { describe, expect, it, vi, afterEach, beforeEach } from "vitest";
+import { render, screen, fireEvent, userEvent, waitFor } from "@/__tests__/test-utils";
 import { getPresignedUploadUrl } from "@/lib/actions/upload-actions";
 import { CoverImageUpload } from "./cover-image-upload";
 
@@ -145,5 +145,90 @@ describe("CoverImageUpload - cover image display fixes", () => {
       ),
     );
     expect(await screen.findByText("stop here")).toBeInTheDocument();
+  });
+
+  describe("an upload that fails", () => {
+    beforeEach(() => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+    });
+
+    function chooseFile(container: HTMLElement, file: File) {
+      fireEvent.change(container.querySelector('input[type="file"]')!, {
+        target: { files: [file] },
+      });
+    }
+
+    const png = () => new File(["pixels"], "cover.png", { type: "image/png" });
+
+    it.each([
+      { failure: "storage refuses the file", put: () => Promise.resolve({ ok: false }) },
+      { failure: "the connection drops", put: () => Promise.reject(new Error("offline")) },
+    ])("says so and hands the form no cover when $failure", async ({ put }) => {
+      vi.mocked(getPresignedUploadUrl).mockResolvedValueOnce({
+        success: true,
+        url: "https://r2.example.com/presigned",
+        key: "covers/unsaved/abc-cover.png",
+      });
+      vi.stubGlobal("fetch", vi.fn(put));
+      const { container } = render(<CoverImageUpload {...defaultProps} />);
+
+      chooseFile(container, png());
+
+      expect(await screen.findByText("Upload failed. Please try again.")).toBeInTheDocument();
+      expect(screen.queryByAltText("Cover image preview")).not.toBeInTheDocument();
+      expect(defaultProps.onUploadComplete).not.toHaveBeenCalled();
+    });
+
+    it("takes the next picture after Try again", async () => {
+      vi.mocked(getPresignedUploadUrl).mockResolvedValue({
+        success: true,
+        url: "https://r2.example.com/presigned",
+        key: "covers/unsaved/abc-cover.png",
+      });
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValueOnce({ ok: false }).mockResolvedValueOnce({ ok: true }),
+      );
+      vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:the-cover");
+      const { container } = render(<CoverImageUpload {...defaultProps} />);
+      chooseFile(container, png());
+
+      await userEvent.click(await screen.findByRole("button", { name: "Try again" }));
+      expect(screen.getByText("Drop an image here or click to upload")).toBeInTheDocument();
+      chooseFile(container, png());
+
+      expect(await screen.findByAltText("Cover image preview")).toHaveAttribute(
+        "src",
+        "blob:the-cover",
+      );
+      expect(defaultProps.onUploadComplete).toHaveBeenCalledExactlyOnceWith(
+        "covers/unsaved/abc-cover.png",
+      );
+    });
+
+    it.each([
+      {
+        refused: "a file that is not a picture",
+        file: () => new File(["%PDF"], "chart.pdf", { type: "application/pdf" }),
+        message: "Invalid file type. Please upload a PNG, JPG, or WebP image.",
+      },
+      {
+        refused: "a picture past the size limit",
+        file: () => Object.defineProperty(png(), "size", { value: 50 * 1024 * 1024 + 1 }),
+        message: "File is too large. Maximum size is 50MB.",
+      },
+    ])("refuses $refused with its reason, before anything is sent", async ({ file, message }) => {
+      const { container } = render(<CoverImageUpload {...defaultProps} />);
+
+      chooseFile(container, file());
+
+      expect(await screen.findByText(message)).toBeInTheDocument();
+      expect(getPresignedUploadUrl).not.toHaveBeenCalled();
+    });
   });
 });

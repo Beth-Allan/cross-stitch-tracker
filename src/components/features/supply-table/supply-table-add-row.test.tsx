@@ -921,4 +921,194 @@ describe("SupplyTableAddRow", () => {
       expect(onRowAdded).toHaveBeenCalled();
     });
   });
+
+  describe("ArrowUp keyboard navigation", () => {
+    it("ArrowUp after ArrowDown returns highlight to first item", async () => {
+      // Two addable results; ArrowDown twice reaches index 1, ArrowUp returns to index 0.
+      const results = [
+        makeSearchResult({ id: "t1", code: "310", name: "Black" }),
+        makeSearchResult({ id: "t2", code: "321", name: "Red" }),
+      ];
+      vi.mocked(adapter.searchSupplies).mockResolvedValue(results);
+
+      renderAddRow();
+
+      const searchInput = screen.getByPlaceholderText("Search by code or name...");
+
+      // Trigger search
+      await act(async () => {
+        fireEvent.change(searchInput, { target: { value: "3" } });
+      });
+      await act(async () => {
+        vi.advanceTimersByTime(150);
+      });
+
+      // ArrowDown twice: highlight moves from -1 → 0 → 1
+      await act(async () => {
+        fireEvent.keyDown(searchInput, { key: "ArrowDown" });
+      });
+      await act(async () => {
+        fireEvent.keyDown(searchInput, { key: "ArrowDown" });
+      });
+
+      // ArrowUp: should move from 1 → 0
+      await act(async () => {
+        fireEvent.keyDown(searchInput, { key: "ArrowUp" });
+      });
+
+      // After ArrowUp, Enter should select t1 (index 0), not t2
+      await act(async () => {
+        fireEvent.keyDown(searchInput, { key: "Enter" });
+      });
+
+      // t1 is selected: its code "310" and name "Black" should appear
+      expect(screen.getByText("310")).toBeInTheDocument();
+      expect(screen.getByText("Black")).toBeInTheDocument();
+    });
+
+    it("ArrowUp when at first item stays on first item (does not go to -1)", async () => {
+      // One addable result; ArrowDown to index 0, then ArrowUp should stay at 0.
+      // Proof: Enter still selects the item (highlightIndex stayed 0, not went -1).
+      const results = [makeSearchResult({ id: "t1", code: "310", name: "Black" })];
+      vi.mocked(adapter.searchSupplies).mockResolvedValue(results);
+
+      renderAddRow();
+
+      const searchInput = screen.getByPlaceholderText("Search by code or name...");
+
+      await act(async () => {
+        fireEvent.change(searchInput, { target: { value: "310" } });
+      });
+      await act(async () => {
+        vi.advanceTimersByTime(150);
+      });
+
+      // Move down to index 0
+      await act(async () => {
+        fireEvent.keyDown(searchInput, { key: "ArrowDown" });
+      });
+
+      // Move up — should stay at 0 (no prev addable item)
+      await act(async () => {
+        fireEvent.keyDown(searchInput, { key: "ArrowUp" });
+      });
+
+      // Enter should still select t1 (highlight is still on index 0)
+      await act(async () => {
+        fireEvent.keyDown(searchInput, { key: "Enter" });
+      });
+
+      expect(screen.getByText("310")).toBeInTheDocument();
+    });
+  });
+
+  // aria-activedescendant is what a screen reader reads to announce the highlighted result.
+  describe("aria-activedescendant reflects highlighted item", () => {
+    it("aria-activedescendant is absent when no item is highlighted (highlightIndex=-1)", async () => {
+      const results = [makeSearchResult({ id: "t1", code: "310", name: "Black" })];
+      vi.mocked(adapter.searchSupplies).mockResolvedValue(results);
+
+      renderAddRow();
+
+      const searchInput = screen.getByPlaceholderText("Search by code or name...");
+
+      await act(async () => {
+        fireEvent.change(searchInput, { target: { value: "310" } });
+      });
+      await act(async () => {
+        vi.advanceTimersByTime(150);
+      });
+
+      // No arrow key pressed yet — highlightIndex should be -1, no activedescendant
+      expect(searchInput).not.toHaveAttribute("aria-activedescendant");
+    });
+
+    it("aria-activedescendant points to highlighted item id after ArrowDown", async () => {
+      const results = [makeSearchResult({ id: "t1", code: "310", name: "Black" })];
+      vi.mocked(adapter.searchSupplies).mockResolvedValue(results);
+
+      renderAddRow();
+
+      const searchInput = screen.getByPlaceholderText("Search by code or name...");
+
+      await act(async () => {
+        fireEvent.change(searchInput, { target: { value: "310" } });
+      });
+      await act(async () => {
+        vi.advanceTimersByTime(150);
+      });
+
+      // ArrowDown highlights index 0 (item t1)
+      await act(async () => {
+        fireEvent.keyDown(searchInput, { key: "ArrowDown" });
+      });
+
+      expect(searchInput).toHaveAttribute("aria-activedescendant", "portal-autocomplete-item-t1");
+    });
+
+    it("aria-activedescendant updates to second item after two ArrowDowns", async () => {
+      const results = [
+        makeSearchResult({ id: "t1", code: "310", name: "Black" }),
+        makeSearchResult({ id: "t2", code: "321", name: "Red" }),
+      ];
+      vi.mocked(adapter.searchSupplies).mockResolvedValue(results);
+
+      renderAddRow();
+
+      const searchInput = screen.getByPlaceholderText("Search by code or name...");
+
+      await act(async () => {
+        fireEvent.change(searchInput, { target: { value: "3" } });
+      });
+      await act(async () => {
+        vi.advanceTimersByTime(150);
+      });
+
+      await act(async () => {
+        fireEvent.keyDown(searchInput, { key: "ArrowDown" });
+      });
+      await act(async () => {
+        fireEvent.keyDown(searchInput, { key: "ArrowDown" });
+      });
+
+      // Now highlightIndex=1 → t2
+      expect(searchInput).toHaveAttribute("aria-activedescendant", "portal-autocomplete-item-t2");
+    });
+
+    it("aria-activedescendant clears after new search results arrive (highlightIndex resets to -1)", async () => {
+      const results1 = [makeSearchResult({ id: "t1", code: "310", name: "Black" })];
+      const results2 = [makeSearchResult({ id: "t2", code: "321", name: "Red" })];
+      vi.mocked(adapter.searchSupplies).mockResolvedValueOnce(results1);
+
+      renderAddRow();
+
+      const searchInput = screen.getByPlaceholderText("Search by code or name...");
+
+      // First search
+      await act(async () => {
+        fireEvent.change(searchInput, { target: { value: "310" } });
+      });
+      await act(async () => {
+        vi.advanceTimersByTime(150);
+      });
+
+      // Highlight index 0
+      await act(async () => {
+        fireEvent.keyDown(searchInput, { key: "ArrowDown" });
+      });
+      expect(searchInput).toHaveAttribute("aria-activedescendant", "portal-autocomplete-item-t1");
+
+      // New search — results change, highlightIndex resets to -1
+      vi.mocked(adapter.searchSupplies).mockResolvedValueOnce(results2);
+      await act(async () => {
+        fireEvent.change(searchInput, { target: { value: "321" } });
+      });
+      await act(async () => {
+        vi.advanceTimersByTime(150);
+      });
+
+      // aria-activedescendant should be absent (highlightIndex=-1)
+      expect(searchInput).not.toHaveAttribute("aria-activedescendant");
+    });
+  });
 });

@@ -14,7 +14,7 @@ import {
   createMockFabric,
   createMockFabricBrand,
 } from "@/__tests__/mocks";
-import { getPresignedUploadUrl } from "@/lib/actions/upload-actions";
+import { getPresignedDownloadUrl, getPresignedUploadUrl } from "@/lib/actions/upload-actions";
 import { DRAFT_KEY } from "./use-draft-persistence";
 
 const mockPush = vi.fn();
@@ -65,6 +65,7 @@ vi.mock("@/lib/actions/series-actions", () => ({
 
 vi.mock("@/lib/actions/upload-actions", () => ({
   getPresignedUploadUrl: vi.fn(),
+  getPresignedDownloadUrl: vi.fn(),
 }));
 
 // Mock InlineDesignerDialog to render a simplified version testable in jsdom
@@ -103,83 +104,8 @@ vi.mock("./inline-designer-dialog", () => ({
     ) : null,
 }));
 
-// Mock Popover/Command for SearchableSelect to always show content inline
-vi.mock("@/components/ui/command", () => ({
-  Command: ({ children }: { children: React.ReactNode }) => (
-    <div data-testid="command">{children}</div>
-  ),
-  CommandInput: ({
-    value,
-    onValueChange,
-    placeholder,
-  }: {
-    value: string;
-    onValueChange: (v: string) => void;
-    placeholder?: string;
-  }) => (
-    <input
-      data-testid="command-input"
-      value={value}
-      onChange={(e) => onValueChange(e.target.value)}
-      placeholder={placeholder}
-    />
-  ),
-  CommandList: ({
-    children,
-    ...props
-  }: {
-    children: React.ReactNode;
-    id?: string;
-    role?: string;
-  }) => <div {...props}>{children}</div>,
-  CommandEmpty: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-  CommandGroup: ({
-    children,
-    forceMount: _fm,
-    ...props
-  }: {
-    children: React.ReactNode;
-    forceMount?: boolean;
-  }) => <div {...props}>{children}</div>,
-  CommandItem: ({
-    children,
-    onSelect,
-    forceMount: _fm,
-    ...props
-  }: {
-    children: React.ReactNode;
-    onSelect?: () => void;
-    forceMount?: boolean;
-    value?: string;
-    className?: string;
-  }) => (
-    <div role="option" aria-selected={false} onClick={onSelect} {...props}>
-      {children}
-    </div>
-  ),
-  CommandSeparator: () => <div data-testid="command-separator" />,
-}));
-
-vi.mock("@/components/ui/popover", () => ({
-  Popover: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-  PopoverTrigger: ({
-    children,
-    onKeyDown: _onKeyDown,
-    ...props
-  }: {
-    children: React.ReactNode;
-    disabled?: boolean;
-    className?: string;
-    onKeyDown?: (e: React.KeyboardEvent) => void;
-  }) => (
-    <button data-testid="popover-trigger" {...props}>
-      {children}
-    </button>
-  ),
-  PopoverContent: ({ children }: { children: React.ReactNode }) => (
-    <div data-testid="popover-content">{children}</div>
-  ),
-}));
+vi.mock("@/components/ui/command", () => import("@/__tests__/mocks/popover-command"));
+vi.mock("@/components/ui/popover", () => import("@/__tests__/mocks/popover-command"));
 
 const mockDesigners = [createMockDesigner({ id: "d1", name: "Designer One" })];
 
@@ -569,6 +495,86 @@ describe("ChartMergedForm", () => {
 
     await waitFor(() => {
       expect(screen.getByText("Failed to create chart")).toBeInTheDocument();
+    });
+  });
+
+  describe("a cover when something fails", () => {
+    beforeEach(() => {
+      vi.mocked(getPresignedUploadUrl).mockResolvedValueOnce({
+        success: true,
+        url: "https://r2.example.com/presigned",
+        key: "covers/unsaved/abc-cover.png",
+      });
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+    });
+
+    async function fillInAndChooseCover(
+      user: ReturnType<typeof userEvent.setup>,
+      container: HTMLElement,
+    ) {
+      await user.type(screen.getByLabelText(/chart name/i), "My Test Chart");
+      await user.type(screen.getByLabelText(/total stitch count/i), "10000");
+      await user.upload(
+        container.querySelector<HTMLInputElement>('input[type="file"][accept*="image/png"]')!,
+        new File(["pixels"], "cover.png", { type: "image/png" }),
+      );
+    }
+
+    it("a save the server refuses keeps the uploaded cover on screen, and the next save sends it", async () => {
+      vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true }));
+      vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:the-cover");
+      vi.mocked(getPresignedDownloadUrl).mockResolvedValueOnce({
+        success: true,
+        url: "https://r2.example.com/the-cover",
+      });
+      mockCreateChart
+        .mockResolvedValueOnce({ success: false, error: "Failed to create chart" })
+        .mockResolvedValueOnce({ success: true, chartId: "new-1" });
+      const user = userEvent.setup();
+      const { container } = render(<ChartMergedForm {...defaultFormProps} />);
+      await fillInAndChooseCover(user, container);
+      await waitFor(() =>
+        expect(screen.getByAltText("Cover image preview")).toHaveAttribute(
+          "src",
+          "https://r2.example.com/the-cover",
+        ),
+      );
+
+      await user.click(screen.getByRole("button", { name: "Create" }));
+
+      expect(await screen.findByText("Failed to create chart")).toBeInTheDocument();
+      expect(screen.getByAltText("Cover image preview")).toHaveAttribute(
+        "src",
+        "https://r2.example.com/the-cover",
+      );
+      await user.click(screen.getByRole("button", { name: "Create" }));
+      await waitFor(() => expect(mockCreateChart).toHaveBeenCalledTimes(2));
+      expect(mockCreateChart.mock.calls[1][0].chart.coverImageUrl).toBe(
+        "covers/unsaved/abc-cover.png",
+      );
+    });
+
+    it("a cover upload that fails leaves what was typed, and the chart still saves without a cover", async () => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false }));
+      mockCreateChart.mockResolvedValueOnce({ success: true, chartId: "new-1" });
+      const user = userEvent.setup();
+      const { container } = render(<ChartMergedForm {...defaultFormProps} />);
+      await fillInAndChooseCover(user, container);
+
+      expect(await screen.findByText("Upload failed. Please try again.")).toBeInTheDocument();
+      expect(screen.getByLabelText(/chart name/i)).toHaveValue("My Test Chart");
+      await user.click(screen.getByRole("button", { name: "Create" }));
+
+      await waitFor(() => expect(mockCreateChart).toHaveBeenCalledTimes(1));
+      expect(mockCreateChart.mock.calls[0][0].chart).toMatchObject({
+        name: "My Test Chart",
+        coverImageUrl: null,
+      });
     });
   });
 
