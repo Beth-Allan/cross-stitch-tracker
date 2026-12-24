@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, vi, type Mock } from "vitest";
 import { DEFAULT_SUPPLY_HEX } from "@/lib/constants";
 import { ServerActionAdapter } from "./server-action-adapter";
 import { threadNeed } from "./thread-need";
@@ -70,7 +70,7 @@ const mockGetSupplyBrands = vi.mocked(getSupplyBrands);
 
 describe("ServerActionAdapter", () => {
   const projectId = "proj-1";
-  let refreshFn: ReturnType<typeof vi.fn>;
+  let refreshFn: Mock;
   let adapter: ServerActionAdapter;
 
   beforeEach(() => {

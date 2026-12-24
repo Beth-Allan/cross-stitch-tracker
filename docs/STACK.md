@@ -60,12 +60,12 @@ into every session.
 
 **Testing:**
 
-- Vitest 3.2.7 - Test runner, `jsdom` environment, globals on (`vitest.config.ts`)
+- Vitest 5.1.2 - Test runner, `jsdom` environment, globals on (`vitest.config.ts`)
 - jsdom 29.0.2 - DOM implementation for the test environment
 - @testing-library/react 16.3.3 - Component rendering + assertions
 - @testing-library/user-event 14.6.13 - User interaction simulation
 - @testing-library/jest-dom 6.9.1 - DOM matchers
-- @vitest/coverage-v8 3.2.7 - Coverage via V8
+- @vitest/coverage-v8 5.1.2 - Coverage via V8
 - @playwright/test 1.65.1 - The click-through test in WebKit against a deployed preview (`playwright.config.ts`, `e2e/`); its browser is downloaded in CI only (item W-6b)
 - Setup file: `src/__tests__/setup.ts`. Test discovery: `src/**/*.test.ts(x)`, colocated with
   source. Coverage excludes `src/__tests__/**`, `src/generated/**`, test files, and

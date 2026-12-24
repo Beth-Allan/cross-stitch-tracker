@@ -3,7 +3,7 @@
  * supply-table-add-row, and aria-activedescendant tracking the highlighted option.
  */
 
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from "vitest";
 import { render, screen, fireEvent, act } from "@/__tests__/test-utils";
 import { DMC_LINE } from "@/__tests__/mocks";
 import { SupplyTableAddRow } from "./supply-table-add-row";
@@ -118,7 +118,7 @@ describe("SupplyTableAddRow — keyboard navigation gaps", () => {
   let adapter: SupplyTableAdapter;
   let calcParams: CalcParams;
   let existingIds: Set<string>;
-  let onRowAdded: ReturnType<typeof vi.fn>;
+  let onRowAdded: Mock;
 
   beforeEach(() => {
     vi.useFakeTimers();

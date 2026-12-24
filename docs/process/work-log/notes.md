@@ -350,7 +350,7 @@ hold-back opened: the lint config stays a minor behind `next`. **Every run check
 dependency ledger rows**, and writes its own brief `M-<n>` in `build-plan.md` Stage M when it is
 queued, so the recurrence never again waits for a `/cleanup` to brief it. **M-4 (2026-12-05)**, eleven days late, found 23 advisories: seven moderate in Next.js on the live site, cleared by 16.4.6, and the rest in build and test tools. Ten remain, none in the site's pages: M-3's Vitest family, and the Prisma CLI's exact-pinned `effect`, which `npm audit --omit=dev` still counts because `prisma` is a peer of `@prisma/client`, though it runs only at build time. Dependabot's first monthly batch was more than one session could check, so Beth split the in-major updates off as **M-4b**. **From M-5, each run also lists every major the project is behind on** and whether it is possible yet, because a closed Dependabot major goes silent (Beth's question at M-4). **M-5 (2026-12-06)**, eighteen days early, found the same ten advisories and nothing new, so it changed no package. Its list of majors found one that matters: Node 22 ends on 2027-04-30, and the open `"node": ">=22"` lets Vercel build the live site on 26 while CI tests 22. Beth queued the move to 26 next, as **M-5b**.
 
-## M-3 · M-5b · every session — Node 26 on this machine, and the test switch it needed (2026-12-06)
+## M-3 · M-5b · every session — Node 26 on this machine, and the test switch it no longer needs (2026-12-06)
 
 **This machine runs Node 26 inside this folder only.** Node 26.14.0 is installed through `fnm`
 (Homebrew), and a labelled block at the end of `~/.zshrc` (Beth's word, M-5b) puts the version
@@ -363,9 +363,7 @@ moves to a new major, `fnm install <major>` first, or the block finds nothing an
 W-10a (D-97 ④) nothing about it is silent:** the start-of-session brief's `node` line marks a
 mismatch with `.nvmrc`, and pre-push refuses one, naming that prefix.
 
-**The test processes run Node with `--no-experimental-webstorage`** (`vitest.config.ts`). From Node
-25, Node defines its own global `localStorage`, undefined without `--localstorage-file`, and Vitest
-3.2.7's jsdom environment does not replace it: 104 tests in 5 files failed on 26 without it. **M-3
-carries it over:** Vitest 4 removes `poolOptions`, so the switch moves to wherever Vitest 4 takes
-`execArgv`. Read Vitest 4's own jsdom handling first (hard rule 8): if it already sets jsdom's
-storage over Node's, the switch can go, and the 3521-test count is the proof either way.
+**The test switch is gone (M-3, 2026-12-23).** From Node 25, Node defines its own global
+`localStorage`, undefined without `--localstorage-file`, and Vitest 3's jsdom environment left it in
+place, so the test processes ran with `--no-experimental-webstorage`. Vitest 5.1.2 puts jsdom's over
+it, and all 4334 tests pass on Node 26 without the switch.
