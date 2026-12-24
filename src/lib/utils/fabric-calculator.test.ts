@@ -50,13 +50,9 @@ describe("doesFabricFit", () => {
   });
 
   it("checks both orientations - rotated fabric can fit", () => {
-    // Fabric: 17 x 14, Required: 14 x 17
-    // Normal: 14 >= 14 AND 17 >= 17 -> true (rotated check also works)
-    const result = doesFabricFit(
-      { shortestEdgeInches: 14, longestEdgeInches: 17 },
-      { requiredWidthInches: 14, requiredHeightInches: 17 },
-    );
-    expect(result).toBe(true);
+    const piece = { shortestEdgeInches: 14, longestEdgeInches: 17 };
+    expect(doesFabricFit(piece, { requiredWidthInches: 13, requiredHeightInches: 16 })).toBe(true);
+    expect(doesFabricFit(piece, { requiredWidthInches: 16, requiredHeightInches: 13 })).toBe(true);
   });
 
   it("returns true with exact dimensions", () => {
@@ -74,6 +70,20 @@ describe("doesFabricFit", () => {
       { requiredWidthInches: 17, requiredHeightInches: 12 },
     );
     expect(result).toBe(true);
+  });
+
+  it("returns true for a piece exactly the required size once turned (FAB-009)", () => {
+    const result = doesFabricFit(
+      { shortestEdgeInches: 12, longestEdgeInches: 16 },
+      { requiredWidthInches: 16, requiredHeightInches: 12 },
+    );
+    expect(result).toBe(true);
+  });
+
+  it("returns false for a piece wide enough but too short, whichever way it is turned (FAB-006)", () => {
+    const piece = { shortestEdgeInches: 10, longestEdgeInches: 12 };
+    expect(doesFabricFit(piece, { requiredWidthInches: 8, requiredHeightInches: 20 })).toBe(false);
+    expect(doesFabricFit(piece, { requiredWidthInches: 20, requiredHeightInches: 8 })).toBe(false);
   });
 
   it("returns false when neither orientation fits", () => {

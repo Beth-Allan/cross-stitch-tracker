@@ -67,6 +67,18 @@ describe("next.config", () => {
     });
   });
 
+  it.each([
+    ["X-Content-Type-Options", "nosniff"],
+    ["X-Frame-Options", "DENY"],
+    ["Referrer-Policy", "strict-origin-when-cross-origin"],
+    ["Content-Security-Policy", contentSecurityPolicy({ isDev: false })],
+  ])("sends the %s header on every path", async (key, value) => {
+    const rules = await nextConfig.headers?.();
+    const everyPath = rules?.find((rule) => rule.source === "/(.*)");
+
+    expect(everyPath?.headers).toContainEqual({ key, value });
+  });
+
   it("does not send X-Powered-By", () => {
     expect(nextConfig.poweredByHeader).toBe(false);
   });

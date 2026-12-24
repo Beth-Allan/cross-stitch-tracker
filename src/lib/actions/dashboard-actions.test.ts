@@ -156,6 +156,11 @@ describe("dashboard-actions", () => {
       const statuses = result.currentlyStitching.map((p: CurrentlyStitchingProject) => p.status);
       expect(statuses).toContain("IN_PROGRESS");
       expect(statuses).toContain("ON_HOLD");
+      expect(mockPrisma.project.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { userId: "user-1", status: { in: ["IN_PROGRESS", "ON_HOLD"] } },
+        }),
+      );
     });
 
     // Test 3: Currently stitching sorts by most recent session date DESC, null last
@@ -333,6 +338,17 @@ describe("dashboard-actions", () => {
       expect(result.startNextProjects).toHaveLength(2);
       expect(result.startNextProjects[0].projectName).toBe("Start Me");
       expect(result.startNextProjects[1].projectName).toBe("Start Me Too");
+      expect(mockPrisma.chart.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: {
+            project: {
+              userId: "user-1",
+              wantToStartNext: true,
+              status: { in: ["UNSTARTED", "KITTED"] },
+            },
+          },
+        }),
+      );
     });
 
     // Test 6: buriedTreasures returns oldest 10% of UNSTARTED, max 5, sorted oldest-first
@@ -630,6 +646,8 @@ describe("dashboard-actions", () => {
       mockPrisma.project.findMany.mockResolvedValue([]);
       mockPrisma.chart.findMany.mockResolvedValue([]);
       mockPrisma.project.count.mockResolvedValue(0);
+      // With none counted, the charts themselves are never read
+      mockPrisma.chart.count.mockResolvedValue(1);
       mockPrisma.project.findFirst.mockResolvedValue(null);
 
       const { getMainDashboardData } = await import("./dashboard-actions");
@@ -661,28 +679,16 @@ describe("dashboard-actions", () => {
         expect(args.where?.userId).toBe("user-1");
       }
 
-      // Verify chart queries include userId filter via project relation
-      for (const call of mockPrisma.chart.findMany.mock.calls) {
-        const args = call[0] as {
-          where?: {
-            project?: { userId?: string };
-            OR?: Array<{ project?: { userId?: string } | null }>;
-          };
-        };
-        if (args?.where?.project) {
-          expect(args.where.project.userId).toBe("user-1");
-        }
-        // Some chart queries use OR for charts without projects too
-        if (args?.where?.OR) {
-          const projectFilter = args.where.OR.find(
-            (o: { project?: { userId?: string } | null }) =>
-              o.project !== null && o.project !== undefined,
-          );
-          if (projectFilter?.project) {
-            expect(projectFilter.project.userId).toBe("user-1");
-          }
-        }
-      }
+      expect(mockPrisma.chart.count).toHaveBeenCalledWith({
+        where: { OR: [{ project: { userId: "user-1", status: "UNSTARTED" } }, { project: null }] },
+      });
+      expect(mockPrisma.chart.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: {
+            OR: [{ project: { userId: "user-1", status: "UNSTARTED" } }, { project: null }],
+          },
+        }),
+      );
     });
   });
 
@@ -1027,6 +1033,9 @@ describe("dashboard-actions", () => {
         expect.objectContaining({
           where: { userId: "user-1" },
         }),
+      );
+      expect(mockPrisma.project.findFirst).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { userId: "user-1" } }),
       );
     });
 

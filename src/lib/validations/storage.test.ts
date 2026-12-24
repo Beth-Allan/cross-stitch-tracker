@@ -48,7 +48,7 @@ describe("stitchingAppSchema", () => {
   });
 
   it("rejects empty string name after trim", () => {
-    expect(() => stitchingAppSchema.parse({ name: "" })).toThrow("Name is required");
+    expect(() => stitchingAppSchema.parse({ name: "   " })).toThrow("Name is required");
   });
 
   it("rejects name over 200 chars", () => {

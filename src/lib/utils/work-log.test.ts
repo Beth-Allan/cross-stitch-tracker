@@ -312,6 +312,7 @@ describe("archiveCandidates", () => {
       "  - **B** two · accepted · 2026-11-03 · Opus · PR #2",
       "  - **C** three · in progress · 2026-01-01 · Opus",
       "  - **D** four · done · 2026-10-01",
+      "  - **E** five · built, awaiting review · 2026-01-01 · Opus · PR #5",
     ].join("\n");
 
     expect(archiveCandidates(log, today)).toEqual([

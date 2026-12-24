@@ -2082,6 +2082,23 @@ describe("pattern-dive-actions", () => {
       await expect(getStorageGroups()).rejects.toThrow("Unauthorized");
     });
 
+    it("asks only for the signed-in user's projects, and fabric that is theirs or unassigned", async () => {
+      mockPrisma.project.findMany.mockResolvedValue([]);
+      mockPrisma.fabric.findMany.mockResolvedValue([]);
+
+      const { getStorageGroups } = await import("./pattern-dive-actions");
+      await getStorageGroups();
+
+      expect(mockPrisma.project.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { userId: "user-1" } }),
+      );
+      expect(mockPrisma.fabric.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { OR: [{ linkedProject: { userId: "user-1" } }, { linkedProjectId: null }] },
+        }),
+      );
+    });
+
     it("groups projects by storage location", async () => {
       mockPrisma.project.findMany.mockResolvedValue([
         {

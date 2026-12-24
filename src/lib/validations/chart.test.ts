@@ -223,6 +223,38 @@ describe("chartFormSchema", () => {
     });
   });
 
+  describe("stitch count or dimensions", () => {
+    function parseSize(size: { stitchCount: number; stitchesWide: number; stitchesHigh: number }) {
+      return chartFormSchema.safeParse({
+        chart: { ...validChartBase, ...size },
+        project: validProject,
+      });
+    }
+
+    it.each([
+      ["neither", { stitchCount: 0, stitchesWide: 0, stitchesHigh: 0 }],
+      ["a width alone", { stitchCount: 0, stitchesWide: 100, stitchesHigh: 0 }],
+      ["a height alone", { stitchCount: 0, stitchesWide: 0, stitchesHigh: 50 }],
+    ])("refuses a chart with %s, naming what is missing", (_label, size) => {
+      const result = parseSize(size);
+
+      expect(result.success).toBe(false);
+      expect(result.error?.issues).toEqual([
+        expect.objectContaining({
+          path: ["chart", "stitchCount"],
+          message: "Provide stitch count or dimensions",
+        }),
+      ]);
+    });
+
+    it.each([
+      ["a stitch count alone", { stitchCount: 5000, stitchesWide: 0, stitchesHigh: 0 }],
+      ["both dimensions alone", { stitchCount: 0, stitchesWide: 100, stitchesHigh: 50 }],
+    ])("accepts a chart with %s", (_label, size) => {
+      expect(parseSize(size).success).toBe(true);
+    });
+  });
+
   describe("genre cap (Beth's ruling, 2026-10-25)", () => {
     const withGenres = (count: number) => ({
       chart: {
@@ -387,12 +419,18 @@ describe("batchSupplySchema", () => {
       need: 1,
       isNeedOverridden: false,
     }));
-    const result = batchSupplySchema.safeParse({
-      threads: tooManyThreads,
-      beads: [],
-      specialty: [],
-    });
-    expect(result.success).toBe(false);
+    const tooManyOthers = tooManyThreads.map(({ supplyId, need }) => ({ supplyId, need }));
+
+    expect(batchSupplySchema.safeParse({ threads: tooManyThreads }).success).toBe(false);
+    expect(batchSupplySchema.safeParse({ beads: tooManyOthers }).success).toBe(false);
+    expect(batchSupplySchema.safeParse({ specialty: tooManyOthers }).success).toBe(false);
+    expect(
+      batchSupplySchema.safeParse({
+        threads: tooManyThreads.slice(1),
+        beads: tooManyOthers.slice(1),
+        specialty: tooManyOthers.slice(1),
+      }).success,
+    ).toBe(true);
   });
 
   it("allows empty arrays (no supplies is valid)", () => {

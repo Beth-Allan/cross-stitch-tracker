@@ -289,12 +289,12 @@ describe("upload-actions failure modes", () => {
         coverImageUrl: "covers/chart-1/missing.png",
         project: { userId: "user-1" },
       });
-      mockSend.mockRejectedValueOnce(new Error("NoSuchKey"));
+      mockSend.mockRejectedValueOnce(Object.assign(new Error("gone"), { name: "NoSuchKey" }));
 
       const result = await processAndStoreImage("chart-1", "covers/chart-1/missing.png", "covers");
 
       assertFailure(result);
-      expect(result.error).toBeDefined();
+      expect(result.error).toBe("Original image not found in storage");
     });
 
     it("names the missing object when R2 answers 404, rather than reporting a generic failure", async () => {
@@ -335,14 +335,14 @@ describe("upload-actions failure modes", () => {
         },
       };
       mockSend.mockResolvedValueOnce({ Body: mockBody }); // GetObjectCommand succeeds
-      // Sharp throws during processing
-      mockSharp.mockImplementationOnce(() => {
-        throw new Error("Sharp decode error: unsupported format");
-      });
+      // Past the format check, so it is the resizing that fails
+      mockToBuffer.mockRejectedValueOnce(new Error("Sharp decode error: unsupported format"));
 
       const result = await processAndStoreImage("chart-1", "covers/chart-1/raw.png", "covers");
 
-      expect(result.success).toBe(false);
+      assertFailure(result);
+      expect(result.error).toBe("Failed to process image");
+      expect(mockToBuffer).toHaveBeenCalled();
       // Only 1 R2 call (get), no delete since processing failed
       expect(mockSend).toHaveBeenCalledTimes(1);
     });

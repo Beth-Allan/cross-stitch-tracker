@@ -267,13 +267,18 @@ describe("summariseProjectSupplies", () => {
       const { summariseProjectSupplies } = await import("./project-supplies");
       await summariseProjectSupplies({ userId: "user-1", status: { in: ["UNSTARTED"] } });
 
-      expect(mockPrisma.projectThread.groupBy).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: expect.objectContaining({
+      for (const junction of [
+        mockPrisma.projectThread.groupBy,
+        mockPrisma.projectBead.groupBy,
+        mockPrisma.projectSpecialty.groupBy,
+      ]) {
+        expect(junction).toHaveBeenCalledTimes(2);
+        for (const call of junction.mock.calls) {
+          expect(call[0].where).toMatchObject({
             project: { userId: "user-1", status: { in: ["UNSTARTED"] } },
-          }),
-        }),
-      );
+          });
+        }
+      }
     });
   });
 

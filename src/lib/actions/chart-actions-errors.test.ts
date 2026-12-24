@@ -72,8 +72,8 @@ describe("chart-actions authenticated error paths", () => {
     const result = await createChart(unvalidatedPayload({}));
 
     assertFailure(result);
-    expect(typeof result.error).toBe("string");
-    expect(result.error.length).toBeGreaterThan(0);
+    expect(result.error).not.toBe("Failed to create chart");
+    expect(mockPrisma.$transaction).not.toHaveBeenCalled();
   });
 
   it("createChart returns error on DB failure", async () => {
@@ -87,10 +87,18 @@ describe("chart-actions authenticated error paths", () => {
 
   it("updateChart returns error on Zod validation failure", async () => {
     const { updateChart } = await import("./chart-actions");
-    const result = await updateChart("chart-1", unvalidatedPayload({ bad: "data" }));
+    mockPrisma.chart.findUnique.mockResolvedValueOnce({
+      coverImageUrl: null,
+      project: { id: "proj-1", userId: "user-1" },
+    });
 
-    assertFailure(result);
-    expect(typeof result.error).toBe("string");
+    const result = await updateChart("chart-1", {
+      ...validFormData,
+      chart: { ...validFormData.chart, name: "   " },
+    });
+
+    expect(result).toEqual({ success: false, error: "Chart name is required" });
+    expect(mockPrisma.chart.update).not.toHaveBeenCalled();
   });
 
   it("updateChart returns error on DB failure", async () => {
@@ -138,6 +146,37 @@ describe("chart-actions authenticated error paths", () => {
     const result = await updateChartStatus("chart-1", "INVALID_STATUS");
 
     expect(result).toEqual({ success: false, error: "Invalid status value" });
+  });
+
+  it("updateChartStatus returns not found for unowned chart", async () => {
+    const { updateChartStatus } = await import("./chart-actions");
+    mockPrisma.project.findUnique.mockResolvedValueOnce({ userId: "other-user" });
+
+    const result = await updateChartStatus("chart-1", "IN_PROGRESS");
+
+    expect(result).toEqual({ success: false, error: "Chart not found" });
+    expect(mockPrisma.project.update).not.toHaveBeenCalled();
+  });
+
+  it("getChart returns nothing for a chart another user owns", async () => {
+    const { getChart } = await import("./chart-actions");
+    mockPrisma.chart.findUnique.mockResolvedValueOnce({
+      id: "chart-1",
+      project: { userId: "other-user" },
+    });
+
+    await expect(getChart("chart-1")).resolves.toBeNull();
+  });
+
+  it("getCharts asks only for the signed-in user's charts", async () => {
+    const { getCharts } = await import("./chart-actions");
+    mockPrisma.chart.findMany.mockResolvedValueOnce([]);
+
+    await getCharts();
+
+    expect(mockPrisma.chart.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { project: { userId: "user-1" } } }),
+    );
   });
 
   it("updateChartStatus returns error on DB failure", async () => {

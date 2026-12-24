@@ -315,10 +315,15 @@ describe("calculateSkeins — each line's own length, structure and cut (THR-010
   });
 
   it("gives Anchor exactly DMC's figure for the same inputs", () => {
-    for (const strandCount of [1, 2, 3, 6] as const) {
-      expect(calculateSkeins({ ...base, strandCount, line: ANCHOR })).toBe(
-        calculateSkeins({ ...base, strandCount, line: DMC }),
-      );
+    // 5000 × strands × 1.2 / (14 × 273) = 1.57, 3.14, 4.71, 9.42
+    for (const [strandCount, skeins] of [
+      [1, 2],
+      [2, 4],
+      [3, 5],
+      [6, 10],
+    ] as const) {
+      expect(calculateSkeins({ ...base, strandCount, line: DMC })).toBe(skeins);
+      expect(calculateSkeins({ ...base, strandCount, line: ANCHOR })).toBe(skeins);
     }
   });
 
@@ -330,6 +335,12 @@ describe("calculateSkeins — each line's own length, structure and cut (THR-010
   it("gives Fine #8 Braid 9 spools — a used-whole cut is one working length, not one strand (THR-013)", () => {
     // 5000 × 6 × 1.2 / (14 × 312) = 8.24 → 9; treated as one strand it would be 2
     expect(calculateSkeins({ ...base, strandCount: 2, line: FINE_8_BRAID })).toBe(9);
+  });
+
+  it("returns 0 for strandCount of 0 on a thread used whole, whose need ignores the strands", () => {
+    expect(calculateSkeins({ ...base, strandCount: 0 as unknown as 1, line: FINE_8_BRAID })).toBe(
+      0,
+    );
   });
 
   it("works Very Fine #4 Braid and Blending Filament from their own lengths", () => {

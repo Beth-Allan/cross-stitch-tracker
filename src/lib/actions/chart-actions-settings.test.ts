@@ -32,7 +32,13 @@ describe("updateProjectSettings", () => {
     mockAuth.mockResolvedValue({
       user: { id: "user-1", name: "Test", email: "test@test.com" },
     });
+    mockPrisma.project.findUnique.mockReset();
   });
+
+  /** With the project hers, a refusal can only come from the check the test is about. */
+  function mockOwnedProject() {
+    mockPrisma.project.findUnique.mockResolvedValue(createMockProject({ userId: "user-1" }));
+  }
 
   it("requires auth", async () => {
     mockAuth.mockResolvedValueOnce(null);
@@ -43,33 +49,43 @@ describe("updateProjectSettings", () => {
   });
 
   it("rejects strandCount below 1", async () => {
+    mockOwnedProject();
     const { updateProjectSettings } = await import("./chart-actions");
     const result = await updateProjectSettings("chart-1", { strandCount: 0 });
-    expect(result.success).toBe(false);
+    assertFailure(result);
+    expect(mockPrisma.project.update).not.toHaveBeenCalled();
   });
 
   it("rejects strandCount above 6", async () => {
+    mockOwnedProject();
     const { updateProjectSettings } = await import("./chart-actions");
     const result = await updateProjectSettings("chart-1", { strandCount: 7 });
-    expect(result.success).toBe(false);
+    assertFailure(result);
+    expect(mockPrisma.project.update).not.toHaveBeenCalled();
   });
 
   it("rejects overCount that is not 1 or 2", async () => {
+    mockOwnedProject();
     const { updateProjectSettings } = await import("./chart-actions");
     const result = await updateProjectSettings("chart-1", unvalidatedPayload({ overCount: 3 }));
-    expect(result.success).toBe(false);
+    assertFailure(result);
+    expect(mockPrisma.project.update).not.toHaveBeenCalled();
   });
 
   it("rejects wastePercent below 0", async () => {
+    mockOwnedProject();
     const { updateProjectSettings } = await import("./chart-actions");
     const result = await updateProjectSettings("chart-1", { wastePercent: -1 });
-    expect(result.success).toBe(false);
+    assertFailure(result);
+    expect(mockPrisma.project.update).not.toHaveBeenCalled();
   });
 
   it("rejects wastePercent above 50", async () => {
+    mockOwnedProject();
     const { updateProjectSettings } = await import("./chart-actions");
     const result = await updateProjectSettings("chart-1", { wastePercent: 51 });
-    expect(result.success).toBe(false);
+    assertFailure(result);
+    expect(mockPrisma.project.update).not.toHaveBeenCalled();
   });
 
   it("rejects a count that is not one of the ten the app offers (FAB-008)", async () => {

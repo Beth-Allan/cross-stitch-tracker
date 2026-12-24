@@ -17,8 +17,9 @@ exists, where, and how to write a test that matches the ones already here.
 - Include `src/**/*.test.ts`, `src/**/*.test.tsx`; alias `@` → `./src`
 - `passWithNoTests: true` — worth knowing, because it means an empty run is a green run
 - `clearMocks: false`, set on purpose: Vitest 5 defaults it to `true`, which clears every mock's
-  recorded calls before each test. The suite was written without it, so each file clears its own,
-  and changing that is Beth's decision (F-24, trap ⑤)
+  recorded calls before each test. The suite was written without it, so each file clears its own.
+  Clearing keeps a mock's programmed answer, which can satisfy the next test. Several files still
+  lean on that; F-30 turns `mockReset` on for every file (D-122)
 - `localStorage` in a test is jsdom's own. Vitest 5 puts it over the one Node defines from version
   25, so the Node switch Vitest 3 needed is gone (M-3)
 

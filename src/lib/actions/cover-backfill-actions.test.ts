@@ -254,20 +254,37 @@ describe("optimizeExistingCover", () => {
     expect(mockDiscardStoredObjects).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ["Original image not found in storage", "its photo is no longer in storage"],
+    ["Image is too large to process", "its photo is too big to shrink"],
+    ["That file is not a PNG, JPEG or WebP image", "its photo is not a picture this app can read"],
+    ["Invalid storage key", "its photo is filed in a way this app does not recognise"],
+  ])("says why in plain words when the pipeline reports %j", async (reported, plain) => {
+    mockPrisma.chart.findUnique.mockResolvedValueOnce(PRE_P15_CHART);
+    mockProcessAndStoreImage.mockResolvedValueOnce({ success: false, error: reported });
+    const { optimizeExistingCover } = await import("./cover-backfill-actions");
+
+    await expect(optimizeExistingCover("chart-1")).resolves.toEqual({
+      success: false,
+      error: plain,
+      cause: "chart",
+    });
+  });
+
   it("never hands back an internal message for a reason it does not recognise", async () => {
     mockPrisma.chart.findUnique.mockResolvedValueOnce(PRE_P15_CHART);
     mockProcessAndStoreImage.mockResolvedValueOnce({
       success: false,
-      error: "Invalid storage key",
+      error: "sharp: bad seek",
     });
     const { optimizeExistingCover } = await import("./cover-backfill-actions");
 
     const result = await optimizeExistingCover("chart-1");
 
     assertFailure(result);
-    expect(result.error).not.toMatch(/storage key/i);
+    expect(result.error).not.toMatch(/sharp|seek/i);
     expect(result.error).toMatch(/photo/i);
-    expect(result.cause).toBe("chart");
+    expect(result.cause).toBe("unknown");
   });
 
   it("leaves the row alone when the pipeline throws", async () => {

@@ -41,6 +41,10 @@ vi.mock("@aws-sdk/s3-request-presigner", () => ({
 describe("chart-file-actions", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    // Clearing keeps a programmed answer, so one test's chart or file would answer the next
+    mockPrisma.chart.findUnique.mockReset();
+    mockPrisma.chartFile.findUnique.mockReset();
+    mockPrisma.chartFile.create.mockReset();
     mockSend.mockReset();
     mockGetR2Client.mockReturnValue({ send: mockSend });
     mockSend.mockResolvedValue({ ContentLength: 5000, ContentType: "application/pdf" });
@@ -131,13 +135,13 @@ describe("chart-file-actions", () => {
         unvalidatedPayload<AddChartFileInput>({
           url: "files/x/abc.pdf",
           filename: "test.pdf",
-          mimeType: "application/pdf",
-          fileSize: 1000,
+          label: null,
         }),
       );
 
       assertFailure(result);
-      expect(result.error).toBeDefined();
+      expect(result.error).not.toBe("Chart not found");
+      expect(mockPrisma.chart.findUnique).not.toHaveBeenCalled();
     });
 
     it("rejects url that does not start with files/ prefix", async () => {
@@ -156,6 +160,7 @@ describe("chart-file-actions", () => {
 
       assertFailure(result);
       expect(result.error).toBe("Invalid file path");
+      expect(mockPrisma.chart.findUnique).not.toHaveBeenCalled();
     });
   });
 
