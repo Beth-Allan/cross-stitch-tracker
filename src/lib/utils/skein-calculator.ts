@@ -3,7 +3,7 @@
  *
  * Formula (CITED: mismatch.co.uk/cross.htm, thread-bare.com/tools — THR-006):
  *   stitches_per_skein = cuts * (usable inches per cut / (6/count)) * (working lengths per cut)
- *   where count = effectiveCount = fabricCount / overCount
+ *   where count = effectiveCount, the fabric's count as worked (FAB-004)
  *
  * A stitch takes ≈ 6/count inches of thread. Six-strand floss (THR-008, THR-009) yields
  * 6/strands working lengths per cut, so the 6s cancel:
@@ -21,11 +21,12 @@
  * A line with no recorded length, strand structure or cut has no figure (THR-011, Q-009): the need
  * is unknown, never one worked out from a default.
  *
- * - effectiveCount = fabricCount / overCount (over 2 for evenweave/linen)
+ * - effectiveCount comes from `calculateEffectiveCount` (over 2 for evenweave/linen)
  * - wasteFactor covers movement between areas and mistakes (user-configurable)
  */
 
 import type { SkeinLine, StrandCount } from "@/types/supply";
+import { calculateEffectiveCount } from "@/lib/utils/fabric-calculator";
 
 const TENTH_MM_PER_INCH = 254;
 /**
@@ -72,7 +73,7 @@ export function calculateSkeins(params: {
   if (stitchCount <= 0 || fabricCount <= 0 || strandCount <= 0) return 0;
 
   const strandTerm = line.strandStructure === "USED_WHOLE" ? SIX_STRANDS : strandCount;
-  const effectiveCount = fabricCount / overCount;
+  const effectiveCount = calculateEffectiveCount(fabricCount, overCount);
   const wasteFactor = 1 + wastePercent / 100;
   const rawSkeins = (stitchCount * strandTerm * wasteFactor) / (effectiveCount * usableInches);
   return Math.ceil(rawSkeins);
