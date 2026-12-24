@@ -326,6 +326,9 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   §8.3): outside the working folder, with no package added to `package.json` or the lockfile, and
   every surviving change named in the PR, sorted as a missing test or a change that cannot matter ·
   the 08-17 row's `CalcParams` arm Resolved.
+  §8.3 was proved on Vitest 3.2.7 and M-3 moved to 5.1.2 without the Node switch it names. The runner
+  (`@stryker-mutator/vitest-runner` 10.2.0) declares support for `vitest` 2 and up; prove it on one
+  file first.
 - **Done-when:** rows Resolved, existing suite green unchanged plus any new seam test; fresh `/review`.
 
 ### F-11 Chart-form file verification — **queued by Beth at the 2026-10-24 `/cleanup`; gated — `/review` follows**
@@ -958,12 +961,12 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   test that fails is a finding, not a repair.** Nothing merges red: the code fix leaves this item, and
   if it is in a gated file (a `proxy.ts` matcher that lets `/api/authX…` through is the likely one) it
   goes, with its failing test, to the gated item that owns that file (F-9 for auth). ⑤ **The mock
-  reset is a decision, not a silent config change:** `vitest.config.ts` sets none, and
+  reset is a decision, not a silent config change:** `vitest.config.ts` sets no reset, and
   `vi.clearAllMocks()` keeps a mock's programmed answer, so one test's setup can answer the next.
   Turning a reset on changes how every test runs: put it to Beth with what it would change, and fix
-  the one known leak either way. Since M-3 the config does name one: `clearMocks: false`, because
-  Vitest 5 turns that on by default. It clears recorded calls only, so it is not the reset this
-  leak needs (`mockReset`), and all 4334 tests passed with it on as well as off. ⑥ The two mock blocks have already drifted, so one cannot simply
+  the one known leak either way. M-3 set `clearMocks: false`, because Vitest 5 turns that clearing on
+  by default. It clears recorded calls only, so it is not the reset this leak needs (`mockReset`), and
+  all 4334 tests passed with it on as well as off. ⑥ The two mock blocks have already drifted, so one cannot simply
   replace the other: one shared mock in `@/__tests__/mocks/` serves both. ⑦ Confirm every touched
   file is off `.claude/hooks/review-gated-paths.txt`: the stats tests are gated (F-17's);
   `auth.test.ts` and the calculator tests are not, and `auth.ts` and the calculators do not change.
@@ -2532,7 +2535,8 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   M-5b has not landed yet, its versions are already explained: say so, and do not redo them here.
 - **Left by M-3 (2026-12-23), for this run:** `npm audit` then named nine packages, none of them
   Vitest's. New since M-5: `vite` ≤ 6.4.5 (GHSA-p4f5-76q4-ffq7, critical: code execution through a
-  development server open to the network; nothing here starts one, since the app's is Next's),
+  development server open to the network; Vitest runs its Vite server with no port, and the app's
+  development server is Next's),
   `es-toolkit`, `parse5`, `postcss-selector-parser` and `semver`, each with an in-range fix, and
   `mysql2`, which `npm audit` ties to a Prisma major. `effect` and its two Prisma parents are below.
 - **Carried again (M-4b, then M-5):** whether Dependabot holds an ignore on zod 4.x, the major main
