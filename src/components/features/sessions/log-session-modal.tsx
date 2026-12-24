@@ -219,6 +219,9 @@ export function LogSessionModal({
     if (file) {
       handlePhotoUpload(file);
     }
+    // A browser reports no change when the same file is picked twice, so a refused photo
+    // could not be chosen again
+    e.target.value = "";
   }
 
   /**

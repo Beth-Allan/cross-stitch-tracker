@@ -103,7 +103,11 @@ beforeEach(() => {
   objectUrlCount = 0;
 });
 
-async function uploadPhoto(user: ReturnType<typeof userEvent.setup>, key: string) {
+async function uploadPhoto(
+  user: ReturnType<typeof userEvent.setup>,
+  key: string,
+  file = new File(["photo data"], "photo.jpg", { type: "image/jpeg" }),
+) {
   mockGetPresignedUploadUrl.mockResolvedValueOnce({
     success: true,
     url: "https://r2.example.com/presigned",
@@ -112,7 +116,7 @@ async function uploadPhoto(user: ReturnType<typeof userEvent.setup>, key: string
   global.fetch = vi.fn().mockResolvedValue({ ok: true });
   const previewsBefore = mockCreateObjectURL.mock.calls.length;
   const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
-  await user.upload(fileInput, new File(["photo data"], "photo.jpg", { type: "image/jpeg" }));
+  await user.upload(fileInput, file);
   // Waits on the preview itself: "Replace photo" is already showing from any earlier upload
   await waitFor(() => expect(mockCreateObjectURL).toHaveBeenCalledTimes(previewsBefore + 1));
   await waitFor(() => expect(screen.getByText("Replace photo")).toBeInTheDocument());
@@ -555,6 +559,29 @@ describe("LogSessionModal", () => {
       });
 
       expect(screen.queryByText("Add progress photo")).not.toBeInTheDocument();
+    });
+
+    it("uploads the same picture again when it is chosen again after a refused save", async () => {
+      vi.useRealTimers();
+      const user = userEvent.setup();
+      mockCreateSession.mockResolvedValueOnce({ success: false, error: "Choose the photo again" });
+      mockCreateSession.mockResolvedValueOnce({ success: true, session: { id: "new-1" } });
+      renderModal({ lockedProjectId: "proj-1" });
+
+      const photo = new File(["photo data"], "photo.jpg", { type: "image/jpeg" });
+      await uploadPhoto(user, "sessions/proj-1/refused.jpg", photo);
+      await user.type(screen.getByLabelText(/stitch count/i), "300");
+      await user.click(screen.getByRole("button", { name: /log stitches/i }));
+      await waitFor(() => expect(mockCreateSession).toHaveBeenCalledTimes(1));
+
+      await uploadPhoto(user, "sessions/proj-1/fresh.jpg", photo);
+      await user.click(screen.getByRole("button", { name: /log stitches/i }));
+
+      await waitFor(() =>
+        expect(mockCreateSession).toHaveBeenLastCalledWith(
+          expect.objectContaining({ photoKey: "sessions/proj-1/fresh.jpg" }),
+        ),
+      );
     });
   });
 

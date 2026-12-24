@@ -412,7 +412,9 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
 - **Objective:** D-22 gates the R2 storage family by a filename-prefix pattern, one new sibling away
   from going stale again (row 08-21). Move the family into `src/lib/actions/storage/` and gate the
   directory. It includes `chart-file-verification.ts` (F-11), on the list by
-  name since D-125, and `image-storage.ts` (F-11b), on it by name since D-126.
+  name since D-125, and `image-storage.ts` (F-11b), on it by name since D-126. That file's tests still sit in
+  the `upload-actions*.test.ts` files (same titles, so the test-removal check allows the move): put
+  them beside it as it moves.
 - **Traps:** ① **Opens with a question, not a branch:** changing `.claude/hooks/review-gated-paths.txt`
   is a gate-config change (hard rule 6) — put the before/after to Beth and get her yes on the record
   before moving anything. ② Imports move with the files; no behaviour changes. ③ The list is the one
