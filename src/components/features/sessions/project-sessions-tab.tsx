@@ -14,7 +14,7 @@ import type {
 
 import { ProjectCompletionEstimate } from "@/components/features/stats/project-completion-estimate";
 import { formatCalendarDate } from "@/lib/utils/calendar-date";
-import type { CompletionEstimate } from "@/types/stats";
+import type { CompletionEstimateState } from "@/types/stats";
 
 interface ProjectSessionsTabProps {
   /** null when the session query failed -- distinct from [], which means "none logged yet" */
@@ -30,8 +30,13 @@ interface ProjectSessionsTabProps {
    * project regardless of status, so the over-total question needs them from here.
    */
   projectTotals?: LogSessionModalProps["lockedProjectTotals"];
-  completionEstimate?: CompletionEstimate | null;
+  completionEstimate?: CompletionEstimateState;
 }
+
+const NO_ESTIMATE_LINE = {
+  "not-enough-logged": "Not enough stitching logged yet to estimate",
+  failed: "Couldn't work out an estimate right now",
+} as const;
 
 function formatActiveSince(date: Date | null): string {
   if (!date) return "\u2014";
@@ -192,7 +197,11 @@ export function ProjectSessionsTab({
 
       {completionEstimate && (
         <div className="mb-6">
-          <ProjectCompletionEstimate estimate={completionEstimate} />
+          {typeof completionEstimate === "string" ? (
+            <p className="text-muted-foreground text-sm">{NO_ESTIMATE_LINE[completionEstimate]}</p>
+          ) : (
+            <ProjectCompletionEstimate estimate={completionEstimate} />
+          )}
         </div>
       )}
 

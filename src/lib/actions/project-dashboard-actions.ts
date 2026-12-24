@@ -1,6 +1,7 @@
 "use server";
 
 import { requireAuth } from "@/lib/auth-guard";
+import { listCoverKey } from "@/lib/utils/cover-keys";
 import { prisma } from "@/lib/db";
 import { summariseSessionDays, type SessionDayTotals } from "@/lib/utils/session-days";
 import { isInCalendarDateRange, toCalendarDate } from "@/lib/utils/calendar-date";
@@ -86,6 +87,7 @@ export async function getProjectDashboardData(): Promise<ProjectDashboardData> {
             stitchCount: true,
             stitchesWide: true,
             stitchesHigh: true,
+            coverImageUrl: true,
             coverThumbnailUrl: true,
             focalPointX: true,
             focalPointY: true,
@@ -178,7 +180,7 @@ export async function getProjectDashboardData(): Promise<ProjectDashboardData> {
       chartId: p.chart.id,
       projectName: p.chart.name,
       designerName: p.chart.designer?.name ?? null,
-      coverThumbnailUrl: p.chart.coverThumbnailUrl,
+      coverThumbnailUrl: listCoverKey(p.chart),
       ...mapFocalPoint(p.chart.focalPointX, p.chart.focalPointY),
       status: p.status,
       progressPercent,
@@ -214,7 +216,7 @@ export async function getProjectDashboardData(): Promise<ProjectDashboardData> {
         chartId: p.chart.id,
         projectName: p.chart.name,
         designerName: p.chart.designer?.name ?? null,
-        coverThumbnailUrl: p.chart.coverThumbnailUrl,
+        coverThumbnailUrl: listCoverKey(p.chart),
         fabricDescription: p.fabric ? `${p.fabric.brand.name} ${p.fabric.name}` : null,
         startDate: p.startDate,
         finishDate: p.finishDate,

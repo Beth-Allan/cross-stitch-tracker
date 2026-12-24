@@ -200,6 +200,7 @@ async function submittedCoverKeysAreOwn(
  * has stopped naming — the raw upload the optimized copy replaced, and any previous
  * cover and thumbnail. One rule covers replacing a cover, removing one, and a failed
  * optimization: **an old key is superseded only once the row has stopped naming it.**
+ * The one object left behind is a replaced cover's thumbnail when the new cover cannot be shrunk.
  */
 async function applyCoverOptimization(
   chartId: string,
@@ -215,8 +216,8 @@ async function applyCoverOptimization(
     isOwnRawUpload(submitted.coverImageUrl, chartId) ? submitted.coverImageUrl : null,
   ];
 
-  // Either the row now names the optimized pair, or optimization did not happen —
-  // no cover, or it failed — and the row still names exactly what the form sent.
+  // Either the row now names the optimized pair, or optimization did not happen — no cover, or
+  // it failed — and what the form sent is kept, the replaced cover's thumbnail included.
   let namedKeys = optimized?.ok
     ? [optimized.coverKey, optimized.thumbnailKey]
     : [submitted.coverImageUrl, submitted.coverThumbnailUrl];
@@ -406,6 +407,7 @@ export async function updateChart(chartId: string, formData: ChartFormInput) {
     }
 
     const existingProjectId = existing.project.id;
+    const coverChanged = chart.coverImageUrl !== existing.coverImageUrl;
 
     await prisma.$transaction(async (tx) => {
       await tx.chart.update({
@@ -415,7 +417,9 @@ export async function updateChart(chartId: string, formData: ChartFormInput) {
           designerId: chart.designerId,
           seriesId: chart.seriesId,
           coverImageUrl: chart.coverImageUrl,
-          coverThumbnailUrl: chart.coverThumbnailUrl,
+          // Never the form's own: it goes on holding a replaced cover's thumbnail. Shrinking the
+          // new cover writes the right one; until then a list falls back to the cover itself.
+          ...(coverChanged && { coverThumbnailUrl: null }),
           stitchCount: chart.stitchCount,
           stitchCountApproximate: isApproximateCount(chart),
           stitchesWide: chart.stitchesWide,
@@ -489,7 +493,7 @@ export async function updateChart(chartId: string, formData: ChartFormInput) {
     // Optimize and clean up when the cover changed — replaced with a new image, or
     // taken off the chart entirely.
     let coverWarning: string | undefined;
-    if (chart.coverImageUrl !== existing.coverImageUrl) {
+    if (coverChanged) {
       coverWarning = await applyCoverOptimization(chartId, chart, [
         existing.coverImageUrl,
         existing.coverThumbnailUrl,

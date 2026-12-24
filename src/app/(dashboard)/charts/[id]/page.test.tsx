@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { ReactElement } from "react";
 import type { FabricOption } from "@/components/features/supply-table";
 import type { ProjectSessionStats, StitchSessionRow } from "@/types/session";
+import type { CompletionEstimate, CompletionEstimateState } from "@/types/stats";
 
 const mockRequireAuth = vi.fn();
 const mockGetChart = vi.fn();
@@ -69,6 +70,7 @@ async function renderDetailProps(): Promise<{
   sessions: StitchSessionRow[] | null;
   sessionStats: ProjectSessionStats | null;
   fabricOptions: FabricOption[] | null;
+  completionEstimate: CompletionEstimateState;
 }> {
   const { default: ChartDetailPage } = await import("./page");
   const tree = (await ChartDetailPage({
@@ -77,6 +79,7 @@ async function renderDetailProps(): Promise<{
     sessions: StitchSessionRow[] | null;
     sessionStats: ProjectSessionStats | null;
     fabricOptions: FabricOption[] | null;
+    completionEstimate: CompletionEstimateState;
   }>;
   return tree.props;
 }
@@ -164,6 +167,79 @@ describe("ChartDetailPage — honest failure states", () => {
       sessionsLogged: 0,
       avgPerSession: 0,
       activeSince: null,
+    });
+  });
+
+  describe("the completion estimate", () => {
+    function chartWith(
+      size: { stitchCount: number; stitchesWide: number; stitchesHigh: number },
+      project: { status: string; stitchesCompleted: number },
+    ) {
+      mockGetChart.mockResolvedValue({
+        id: "chart-1",
+        name: "Autumn Sampler",
+        coverImageUrl: null,
+        coverThumbnailUrl: null,
+        ...size,
+        project: { id: "proj-1", ...project },
+      });
+    }
+    const COUNTED = { stitchCount: 5000, stitchesWide: 0, stitchesHigh: 0 };
+    const UNDER_WAY = { status: "IN_PROGRESS", stitchesCompleted: 250 };
+
+    async function renderWithFailedEstimate() {
+      mockGetProjectCompletionEstimate.mockRejectedValue(new Error("DB timeout"));
+      const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+      const props = await renderDetailProps();
+      spy.mockRestore();
+      return props;
+    }
+
+    it("is passed through when there is one", async () => {
+      const estimate: CompletionEstimate = {
+        projectId: "proj-1",
+        chartId: "chart-1",
+        projectName: "Autumn Sampler",
+        stitchesCompleted: 250,
+        totalStitches: 5000,
+        percentComplete: 5,
+        estimatedDate: "Mar 2027",
+        avgPerDay: 25,
+      };
+      chartWith(COUNTED, UNDER_WAY);
+      mockGetProjectCompletionEstimate.mockResolvedValue(estimate);
+
+      expect((await renderDetailProps()).completionEstimate).toEqual(estimate);
+    });
+
+    it("says too little is logged when the query answers with none", async () => {
+      chartWith(COUNTED, UNDER_WAY);
+
+      expect((await renderDetailProps()).completionEstimate).toBe("not-enough-logged");
+    });
+
+    it("says too little is logged for a chart sized by width and height alone", async () => {
+      chartWith({ stitchCount: 0, stitchesWide: 100, stitchesHigh: 50 }, UNDER_WAY);
+
+      expect((await renderDetailProps()).completionEstimate).toBe("not-enough-logged");
+    });
+
+    it("says it failed — not that too little is logged — when the query throws", async () => {
+      chartWith(COUNTED, UNDER_WAY);
+
+      expect((await renderWithFailedEstimate()).completionEstimate).toBe("failed");
+    });
+
+    it.each([
+      ["the chart has no stitch count or size", { ...COUNTED, stitchCount: 0 }, UNDER_WAY],
+      ["every stitch is done", COUNTED, { status: "IN_PROGRESS", stitchesCompleted: 5000 }],
+      ["the project is finished", COUNTED, { status: "FINISHED", stitchesCompleted: 250 }],
+      ["the project is fully finished", COUNTED, { status: "FFO", stitchesCompleted: 250 }],
+    ])("says nothing when %s, whether or not the query worked", async (_, size, project) => {
+      chartWith(size, project);
+
+      expect((await renderDetailProps()).completionEstimate).toBeNull();
+      expect((await renderWithFailedEstimate()).completionEstimate).toBeNull();
     });
   });
 });

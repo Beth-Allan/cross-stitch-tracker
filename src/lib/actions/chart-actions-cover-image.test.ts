@@ -380,8 +380,8 @@ describe("chart-actions cover optimization", () => {
 
       assertSuccess(result);
       expect(result.warning).toBe("Cover photo saved, but a smaller copy could not be made");
-      // The unrecorded derivatives go; the raw upload and the old thumbnail stay,
-      // because the row still names both.
+      // The unrecorded derivatives go; the raw upload stays, because the row names it, and so
+      // does the old thumbnail, which is left in storage though the row has dropped it.
       expect(allDiscardedKeys()).toEqual([
         "covers/chart-1/opt-new.webp",
         "covers/chart-1/thumb-new.webp",
@@ -548,7 +548,7 @@ describe("chart-actions cover optimization", () => {
       const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
 
       // Replacing a cover leaves the form's thumbnail field alone, so the payload
-      // still carries the old key — and the row goes on naming it.
+      // still carries the old key — and it is left in storage.
       const formData = {
         ...validFormData,
         chart: {
@@ -588,6 +588,64 @@ describe("chart-actions cover optimization", () => {
       assertSuccess(result);
       expect(discardedKeys()).toEqual(["covers/chart-1/opt-old.webp"]);
       consoleSpy.mockRestore();
+    });
+
+    describe("the old cover's thumbnail", () => {
+      const thumbnailSaved = () =>
+        (mockPrisma.chart.update.mock.calls[0][0] as { data: { coverThumbnailUrl: unknown } }).data
+          .coverThumbnailUrl;
+
+      async function saveWithCover(coverImageUrl: string) {
+        const { updateChart } = await import("./chart-actions");
+        mockPrisma.chart.findUnique.mockResolvedValueOnce({
+          coverImageUrl: "covers/chart-1/opt-old.webp",
+          coverThumbnailUrl: "covers/chart-1/thumb-old.webp",
+          project: { id: "project-1", userId: "user-1" },
+        });
+        return updateChart("chart-1", {
+          ...validFormData,
+          chart: {
+            ...validFormData.chart,
+            coverImageUrl,
+            coverThumbnailUrl: "covers/chart-1/thumb-old.webp",
+          },
+        });
+      }
+
+      it("is taken off the chart when the new cover cannot be shrunk", async () => {
+        mockProcessAndStoreImage.mockResolvedValueOnce({ success: false, error: "Failed" });
+        const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+        const result = await saveWithCover("covers/unsaved/abc-new.png");
+
+        assertSuccess(result);
+        expect(mockPrisma.chart.update).toHaveBeenCalledTimes(1);
+        expect(thumbnailSaved()).toBeNull();
+        consoleSpy.mockRestore();
+      });
+
+      it("is not written back by a second save of a form that still holds it", async () => {
+        const { updateChart } = await import("./chart-actions");
+        // The first save recorded the new cover, then died before it could be shrunk.
+        mockPrisma.chart.findUnique.mockResolvedValueOnce({
+          coverImageUrl: "covers/unsaved/abc-new.png",
+          coverThumbnailUrl: null,
+          project: { id: "project-1", userId: "user-1" },
+        });
+
+        const result = await updateChart("chart-1", {
+          ...validFormData,
+          chart: {
+            ...validFormData.chart,
+            coverImageUrl: "covers/unsaved/abc-new.png",
+            coverThumbnailUrl: "covers/chart-1/thumb-old.webp",
+          },
+        });
+
+        assertSuccess(result);
+        expect(mockPrisma.chart.update).toHaveBeenCalledTimes(1);
+        expect(thumbnailSaved()).toBeUndefined();
+      });
     });
 
     it("removes both objects when the cover is taken off the chart", async () => {

@@ -23,3 +23,14 @@ export function coverNeedsOptimizing(chart: {
   const thumbnail = parseStorageKey(chart.coverThumbnailUrl);
   return !(cover?.owner === chart.id && thumbnail?.owner === chart.id);
 }
+
+/**
+ * The picture a list shows for a chart: its thumbnail, or the full cover when there is none, as
+ * after a cover that could not be shrunk. A query feeding a list selects both columns.
+ */
+export function listCoverKey(chart: {
+  coverImageUrl: string | null;
+  coverThumbnailUrl: string | null;
+}): string | null {
+  return chart.coverThumbnailUrl ?? chart.coverImageUrl;
+}

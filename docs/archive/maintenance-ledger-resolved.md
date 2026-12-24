@@ -6,6 +6,18 @@
 
 Rows that have been closed. Kept verbatim; never deleted.
 
+**Closed 2026-12-24 by item F-14** (three rows; D-26). A genre already on the list, capitals ignored as in
+D-26's own example, shows "'Animal' is already on the list." under the box without asking the server; any
+other refusal shows its reason. The server still counts capitals (Open row, 2026-12-23). A replaced cover's
+thumbnail leaves the chart in the save itself, so a failed shrink cannot leave the old picture showing; the
+lists that had no fallback to the full cover now have one (`listCoverKey`), except a genre's own page (Open
+row, 2026-12-24). The Sessions tab says which case a missing estimate is, and adds no line where there is
+nothing to estimate: no known total, every stitch done, or a finished project.
+
+- 2026-10-14 · `src/components/features/charts/form-primitives/genre-picker.tsx` · **Adding a genre that fails says nothing.** When `createGenre` refuses (most likely a name that already exists, e.g. "animal" when "Animal" is on the list), the picker logs to the console and leaves the input open, with no message on the page — Beth would see the Add button do nothing. Found while fixing the Safari Add-button defect (PR on `fix/genre-add-safari`); the error-path test there pins the current keep-the-input-open behaviour. The fix is a visible message or toast; where it shows is a design-session call. · `/broken`, genre Add in Safari
+- 2026-08-17 · `src/app/(dashboard)/charts/[id]/page.tsx` — `completionEstimate` · **The last failure-as-absence on the chart detail page.** A failed `getProjectCompletionEstimate` and a project with too little data to estimate both arrive as `null`, so `ProjectCompletionEstimate` simply does not render — Beth cannot tell "we can't work this out yet" from "the query died". Pre-existing shape (P6 replaced the `.catch(() => null)` with `settled()`, which logs it but keeps the same `null`), and **not one of P6's listed surfaces**, so it was not in scope to fix. Small and the same shape as the rest of P6: **batch with P11**. · P6 layer-1 review (2026-08-17)
+- 2026-08-17 · `src/lib/actions/chart-actions.ts` — `updateChart` when cover optimization fails · **The chart keeps the previous cover's thumbnail, and the list views show it.** P8 stopped the old thumbnail being _deleted_ when thumbnail generation fails (that was the broken-image bug), and the save returns a warning — "Cover photo saved, but a smaller copy could not be made" since P15 retired `generateThumbnail` for `processAndStoreImage` — but the row now pairs the new cover with the old cover's thumbnail, so `/`, `/charts` and `/sessions` show the previous picture until a later save succeeds. Deliberately out of P8's scope: the fix is a display decision (show the full cover? show nothing?), not a lifecycle one. · P8 (Opus 5)
+
 **Closed 2026-12-24 by item F-26** (one row; D-89). All three faults were real. ① The cover row is written
 only where it still names the picture that was processed. ② A picture that cannot be decoded is the chart's
 to report, and the run carries on. ③ When either copy fails to store, both are removed and their keys logged.
