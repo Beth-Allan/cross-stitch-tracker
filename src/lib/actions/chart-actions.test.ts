@@ -31,6 +31,11 @@ describe("chart-actions auth guard", () => {
     await expect(createChart(unvalidatedPayload({}))).rejects.toThrow("Unauthorized");
   });
 
+  it("updateChart throws Unauthorized when no session", async () => {
+    const { updateChart } = await import("./chart-actions");
+    await expect(updateChart("some-id", unvalidatedPayload({}))).rejects.toThrow("Unauthorized");
+  });
+
   it("deleteChart throws Unauthorized when no session", async () => {
     const { deleteChart } = await import("./chart-actions");
     await expect(deleteChart("some-id")).rejects.toThrow("Unauthorized");
@@ -246,11 +251,10 @@ describe("createChartWithSupplies", () => {
 
   it("returns error on ZodError (invalid form data)", async () => {
     const { createChartWithSupplies } = await import("./chart-actions");
-    // Pass invalid chart data (missing name)
     const result = await createChartWithSupplies({ chart: { name: "" }, project: {} }, {});
 
-    assertFailure(result);
-    expect(result.error).toBeTruthy();
+    expect(result).toEqual({ success: false, error: "Chart name is required" });
+    expect(mockPrisma.$transaction).not.toHaveBeenCalled();
   });
 });
 
@@ -740,6 +744,9 @@ describe("chart-actions cache invalidation", () => {
 
   it("updateProjectSettings calls revalidateTag('stats') after successful update", async () => {
     mockPrisma.project.findUnique.mockResolvedValueOnce({ userId: "user-1" });
+    mockPrisma.$transaction.mockImplementationOnce((fn: (tx: typeof mockPrisma) => unknown) =>
+      fn(mockPrisma),
+    );
     mockPrisma.project.update.mockResolvedValueOnce({ id: "p1", strandCount: 2 });
     const { updateProjectSettings } = await import("./chart-actions");
     const { revalidateTag } = await import("next/cache");
@@ -747,6 +754,7 @@ describe("chart-actions cache invalidation", () => {
     const result = await updateProjectSettings("chart-1", { strandCount: 2 });
 
     assertSuccess(result);
+    expect(mockPrisma.project.update).toHaveBeenCalled();
     expect(vi.mocked(revalidateTag)).toHaveBeenCalledWith("stats", { expire: 0 });
   });
 

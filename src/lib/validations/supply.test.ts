@@ -490,6 +490,7 @@ describe("a brand's thread lines", () => {
 
   it("refuses lines on a bead or specialty brand", () => {
     expect(firstMessage(brand([line()], "BEAD"))).toBe("Only a thread brand has lines.");
+    expect(firstMessage(brand([line()], "SPECIALTY"))).toBe("Only a thread brand has lines.");
   });
 
   it("refuses a strand structure off the list", () => {

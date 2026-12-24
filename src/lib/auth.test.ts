@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import bcrypt from "bcryptjs";
 import type { Session } from "next-auth";
 import type { NextRequest } from "next/server";
+import { trackedKeyCount } from "./rate-limit";
 
 // next-auth's entry pulls in next/server, which does not resolve under the test
 // runner. Only the NextAuth() call needs it, and this file tests the config
@@ -118,12 +119,17 @@ describe("authorizeCredentials", () => {
   });
 
   it("rejects an email longer than an address can be, so the limiter cannot be flooded with one", async () => {
+    // The configured address itself, so its length is the only thing left to refuse
+    const oversized = `${"a".repeat(243)}@example.com`;
+    expect(oversized).toHaveLength(255);
     configureAuthEnv();
-    const oversized = `${"a".repeat(250)}@example.com`;
+    vi.stubEnv("AUTH_USER_EMAIL", oversized);
+    const trackedBefore = trackedKeyCount();
 
     await expect(
       authorizeCredentials({ email: oversized, password: PASSWORD }),
     ).resolves.toBeNull();
+    expect(trackedKeyCount()).toBe(trackedBefore);
   });
 
   it("accepts a hash that arrived with surrounding whitespace", async () => {

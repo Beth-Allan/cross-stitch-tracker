@@ -6,6 +6,11 @@
 
 Rows that have been closed. Kept verbatim; never deleted.
 
+**Closed 2026-12-24 by item F-24** (one row; D-89). ② takes its expected value from FAB-009. Each of the
+three tests fails with its check broken by hand, and the calculators did not change.
+
+- 2026-12-06 · `src/lib/utils/fabric-calculator.test.ts`, `src/lib/utils/skein-calculator.test.ts` · **Three tests the calculators lack, found by changing the maths on purpose (Stryker, 87 of 97 changes noticed).** ① No test has a piece of fabric that fails on length alone: `doesFabricFit`'s long-edge check (`fabric-calculator.ts:62`) can be forced true with every test green, so a 10 × 12 piece would read as fitting a need of 8 × 20. ② No test has a piece that fits exactly when turned (`:64`, `:65`, `>=` against `>`), and the turned branch as a whole is guarded by a screen's test, not the calculator's own. ③ No test gives `calculateSkeins` zero strands on a thread used whole (`skein-calculator.ts:68`). Stryker found no wrong answer; these are missing alarms. **Expected values (D-65), not from the code:** ① from FAB-006 in `docs/domain/fabric.md` (only pieces that fit, in either orientation; stated by Beth). ② needs a `/stitch-fact` first: no fact says whether a piece exactly the required size fits, and FAB-005, which gives the size, is tagged "unverified — do not build on". ③ is a code question: `StrandCount` allows only 1 to 6, and the existing "returns 0 for strandCount of 0" (`skein-calculator.test.ts:201`) uses a floss line, where the answer is 0 with or without the check; the same test on a thread used whole closes it. Test files are not gated; the calculators are, and are not to change. Belongs with A2-8 (test-honesty repairs) at `/cleanup`. `docs/process/state-of-the-code-2026-12-06.md` §8.3 has all ten survivors sorted. **② answered 2026-12-10: FAB-009 (exact fits).** · A-2b (Fable 5.2)
+
 **Closed 2026-12-23 by item F-29b** (one row; D-89). The header denies a chosen thirteen of the
 features the app never asks for; anything not named stays at the browser's default, and only Chromium
 browsers obey the header at all.

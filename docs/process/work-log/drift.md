@@ -41,6 +41,20 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-24 · D-122 · Every test starts with clean stand-ins, as its own item — ruled at `/work-item F-24`
+
+**What needed a ruling.** `vitest.config.ts` resets no mocks between tests, so an answer programmed in
+one test can satisfy the next (A2-8; F-24's trap ⑤). Turning a reset on changes how every test runs.
+
+**Surfaced to Beth** at `/work-item F-24`, 2026-12-24, with what it would change, tried on a copy (242
+of 4,334 tests need their setup rewritten, in 14 files, one of them review-gated): yes, as its own
+item (recommended) · no, leave it off · ask again at `/cleanup`.
+
+**Her ruling: "Yes, as its own item (Recommended)".**
+
+**What it changed.** F-30 is briefed and queued, with a `/review` after it. The one leak A2-8 found was
+fixed in F-24 either way.
+
 ### 2026-12-23 · D-121 · The test tool moves to Vitest 5, not 4 — ruled at `/work-item M-3`
 
 **What needed a ruling.** M-3 was briefed as Vitest 3 → 4.1.x, the smallest step that clears the

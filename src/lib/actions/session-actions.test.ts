@@ -1441,6 +1441,9 @@ describe("session-actions", () => {
       assertSuccess(result);
       expect(result.sessions).toHaveLength(2);
       expect(result.sessions[0].projectName).toBe("My Pattern");
+      expect(mockPrisma.stitchSession.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { projectId: "proj-1" }, orderBy: { date: "desc" } }),
+      );
     });
 
     it("reads the chart's name once, with the owner check, and only each session's own columns", async () => {

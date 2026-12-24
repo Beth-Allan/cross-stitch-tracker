@@ -193,6 +193,9 @@ describe("storage-location-actions", () => {
         projectCount: 3,
       });
       expect(result[1].projectCount).toBe(0);
+      expect(mockPrisma.storageLocation.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { userId: "user-1" } }),
+      );
     });
   });
 
@@ -218,6 +221,9 @@ describe("storage-location-actions", () => {
       expect(result).not.toBeNull();
       expect(result!.name).toBe("Bin A");
       expect(result!.projects).toHaveLength(1);
+      expect(mockPrisma.storageLocation.findUnique).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { id: "sl-1", userId: "user-1" } }),
+      );
       expect(result!.projects[0].chart.name).toBe("Chart 1");
     });
 

@@ -1,15 +1,20 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import { describe, it, expect, vi } from "vitest";
 
 vi.mock("next-auth", () => ({
   default: () => ({ auth: vi.fn(), handlers: {}, signIn: vi.fn(), signOut: vi.fn() }),
 }));
 
+// Next sets this global itself when it runs; its matcher refuses to load without it.
+vi.stubGlobal("AsyncLocalStorage", AsyncLocalStorage);
+
+const { unstable_doesMiddlewareMatch } = await import("next/experimental/testing/server");
 const { config } = await import("./proxy");
 
-// Next compiles `config.matcher` through path-to-regexp, not `new RegExp`, so this
-// checks the pattern's intent rather than the runtime matcher. A pattern that
-// path-to-regexp parses differently would pass here and still change the fence.
-const matcher = new RegExp(`^${config.matcher[0]}$`);
+/** Asks Next itself, which compiles the matcher with path-to-regexp rather than `RegExp`. */
+function reachesFence(path: string): boolean {
+  return unstable_doesMiddlewareMatch({ config, nextConfig: {}, url: path });
+}
 
 describe("the proxy matcher", () => {
   it.each([
@@ -24,8 +29,12 @@ describe("the proxy matcher", () => {
     "/api/uploads",
     // Reaches the fence, where the authorized callback lets it through.
     "/login",
+    // Near misses: an excluded name deeper in the path, or one that only starts like an icon.
+    "/charts/api/auth",
+    "/charts/icon-1.png",
+    "/icon-list",
   ])("sends %s through the fence", (path) => {
-    expect(matcher.test(path)).toBe(true);
+    expect(reachesFence(path)).toBe(true);
   });
 
   it.each([
@@ -39,6 +48,6 @@ describe("the proxy matcher", () => {
     "/icon-512x512.png",
     "/manifest.webmanifest",
   ])("leaves %s outside it", (path) => {
-    expect(matcher.test(path)).toBe(false);
+    expect(reachesFence(path)).toBe(false);
   });
 });

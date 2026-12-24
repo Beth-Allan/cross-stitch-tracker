@@ -189,6 +189,9 @@ describe("stitching-app-actions", () => {
         projectCount: 5,
       });
       expect(result[1].projectCount).toBe(2);
+      expect(mockPrisma.stitchingApp.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { userId: "user-1" } }),
+      );
     });
   });
 
@@ -214,6 +217,9 @@ describe("stitching-app-actions", () => {
       expect(result).not.toBeNull();
       expect(result!.name).toBe("Markup R-XP");
       expect(result!.projects).toHaveLength(1);
+      expect(mockPrisma.stitchingApp.findUnique).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { id: "sa-1", userId: "user-1" } }),
+      );
     });
 
     it("returns null for non-existent ID", async () => {

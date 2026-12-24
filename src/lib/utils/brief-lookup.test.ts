@@ -198,6 +198,14 @@ describe("lookupBrief", () => {
     const sources = [{ path: "p.md", text }];
     expect(lookupBrief("X-1", sources)).toMatchObject({ found: true, text: text.trimEnd() });
     expect(lookupBrief("X-2", sources)).toMatchObject({ found: false });
+
+    const otherKind = "### X-1 One\n\n```md\n~~~~\n### X-2 inside\n~~~~\n```\n\nStill X-1\n";
+    const otherSources = [{ path: "p.md", text: otherKind }];
+    expect(lookupBrief("X-1", otherSources)).toMatchObject({
+      found: true,
+      text: otherKind.trimEnd(),
+    });
+    expect(lookupBrief("X-2", otherSources)).toMatchObject({ found: false });
   });
 
   it("does not take a parent that never names the id", () => {

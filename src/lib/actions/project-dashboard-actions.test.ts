@@ -457,12 +457,20 @@ describe("project-dashboard-actions", () => {
             stitchesCompleted: 5000,
             stitchCount: 10000,
           }),
+          mockProject({
+            id: "p2",
+            status: "FINISHED",
+            startDate: new Date("2026-01-01"),
+            finishDate: null,
+            stitchesCompleted: 5000,
+            stitchCount: 10000,
+          }),
         ]);
 
         const { getProjectDashboardData } = await import("./project-dashboard-actions");
         const result: ProjectDashboardData = await getProjectDashboardData();
 
-        expect(result.finishedProjects[0].startToFinishDays).toBeNull();
+        expect(result.finishedProjects.map((p) => p.startToFinishDays)).toEqual([null, null]);
       });
 
       it("includes stitchingDays from distinct session dates", async () => {

@@ -291,6 +291,13 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
     `Test-Removal-Approved:` trailer (D-71) with Beth's word.
   - `LoginInput` (② above) is also the knip-confirmed part of the 2026-12-06 row on unused type
     names; its three fabric names are F-29's.
+  - **⑤ The fence's exclusions are by prefix** (F-24, 2026-12-24; ledger row 2026-12-06, the
+    matcher): asked through Next's own matcher, `/api/authors`, `/api/authX`, `/_next/imageX`,
+    `/favicon.icox`, `/icon-a.pngs` and `/manifest.webmanifesto` all pass outside the fence. No such
+    route exists today; one added later would arrive unfenced. End each exclusion where its name ends,
+    in `src/proxy.ts`. The failing test, for the "sends %s through the fence" table in
+    `src/proxy.test.ts`: those six paths. `/api/auth/…` and everything under `/_next/static/` stay
+    outside.
 - **More traps (D-86):** ③ **"Device" was the plain word put to Beth; what the server can tell
   apart is the request's address as Vercel reports it.** Read Auth.js v5's `authorize` signature
   (what request it receives) and Vercel's current docs on the forwarded-address headers, which a
@@ -301,7 +308,8 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   does to its rate-limit handling (`e2e/` is gated too) and to `quality-gates.md`'s "held off by the
   rate limit" note. ⑥ `docs/CONCERNS.md`'s limiter section says what the new key bounds and what it
   does not.
-- **Done-when (added):** test-first: five refusals from one sender do not refuse the same address
+- **Done-when (added):** test-first: the six near-miss paths reach the fence and the matcher row is
+  Resolved · five refusals from one sender do not refuse the same address
   from another, and five from one sender still refuse that sender · the peek and the record use the
   same key · the comment and the title say what is true, the rename carrying Beth's word · the
   `docs/CONCERNS.md` section current · the 2026-12-05 row Resolved.
@@ -925,57 +933,78 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   Resolved · gate green; Beth has seen the preview (the card after logging a session, the stats
   filter); merges on her word.
 
-### F-24 Test-honesty repairs, round two — **created by Beth's ruling D-87 (2026-12-06 `/cleanup`); ungated (test files and test setup only, checked against the list 2026-12-06); merges on green after the layer-1 review**
+### F-24 Test-honesty repairs, round two: the server and library half — **created by Beth's ruling D-87 (2026-12-06 `/cleanup`); split at its size check 2026-12-24, F-24b and F-24c carrying the rest; ungated (test files only); merges on green after the layer-1 review**
 
-- **Objective (D-87, Beth, 2026-12-06: "Yes, as recommended"; A-2a's A2-8):** the places a test would
-  stay green with its code deleted, repaired under their own titles. From A2-8 (a), less its gated
-  stats-query part (F-17's): five settings-validation tests that cannot fail
-  (`chart-actions-settings.test.ts:45-73`, no project mocked) · `updateChart`'s validation test, which
-  passes on "Chart not found" (`chart-actions-errors.test.ts:88-94`), and its missing signed-out test
-  · two create tests that accept any failure · the oversized-email test (`auth.test.ts:120-127`) · a
-  skein test that compares the calculator to itself (`skein-calculator.test.ts:317-323`) · five reads
-  that never assert their owner filter · no test of the server's "stitch count or dimensions" rule
-  (`validations/chart.ts:64`) · nothing testing that `next.config.ts` applies the security headers
-  (F-29b tests two there, `Permissions-Policy` and no `X-Powered-By`, in
-  `src/lib/security-headers.test.ts`; the other four are this item's) ·
-  four titles that describe a path their test does not take · the mock leak at
-  `chart-file-actions.test.ts:124`. From A2-8 (b): the cover upload flow's screen tests.
-- **Also carries (D-89), ledger rows of 2026-12-06:** `src/proxy.test.ts` (moved from `src/__tests__/` by D-109): the matcher is tested
-  through `RegExp`, with no negative case · the eight weak assertions, and 17 exported actions with no
-  signed-out test of their own · `fabric-calculator.test.ts`, `skein-calculator.test.ts`: Stryker's
-  three missing tests · `supply-table-add-row.gaps.test.tsx` and the drifted Popover and Command mock
-  blocks (`chart-merged-form.test.tsx:102-177`, `searchable-select.test.tsx:7-74`).
-- **Cited specs:** A2-8 · `docs/process/state-of-the-code-2026-12-06.md` §8.2, §8.3 ·
-  `.claude/rules/testing-requirements.md` (D-65; removing, renaming or skipping a test) ·
-  `docs/domain/fabric.md` FAB-005, FAB-006, FAB-009 · the rows.
-- **Traps:** ① **Strengthen under the same title.** A title describing a path not taken is fixed by
-  making the test take it; a rename or a removal needs Beth's word in drift and the
-  `Test-Removal-Approved:` trailer (D-71). Merging the `gaps` file into its sibling moves tests by
-  title and needs neither. ② **Expected values come from outside the code (D-65).** Stryker's ① from
-  FAB-006 (only pieces that fit, in either orientation); ③ (zero strands on a thread used whole) is a
-  code question answered from `StrandCount`; **② (a piece exactly the required size) from FAB-009**
-  (Beth, 2026-12-10: "Yes, exact fits" — a piece exactly the size fits, turned or not). The skein
-  test's figure is worked by hand or taken from `docs/domain/`. ③ **The bounds the five settings tests
-  pin** (strands 1–6, over 1 or 2, waste 0–50) are pinned as the schema has them; none is a recorded
-  domain fact, so a doubt about one goes to `/stitch-fact`, never into the test. ④ **A strengthened
-  test that fails is a finding, not a repair.** Nothing merges red: the code fix leaves this item, and
-  if it is in a gated file (a `proxy.ts` matcher that lets `/api/authX…` through is the likely one) it
-  goes, with its failing test, to the gated item that owns that file (F-9 for auth). ⑤ **The mock
-  reset is a decision, not a silent config change:** `vitest.config.ts` sets no reset, and
-  `vi.clearAllMocks()` keeps a mock's programmed answer, so one test's setup can answer the next.
-  Turning a reset on changes how every test runs: put it to Beth with what it would change, and fix
-  the one known leak either way. M-3 set `clearMocks: false`, because Vitest 5 turns that clearing on
-  by default. It clears recorded calls only, so it is not the reset this leak needs (`mockReset`), and
-  all 4334 tests passed with it on as well as off. ⑥ The two mock blocks have already drifted, so one cannot simply
-  replace the other: one shared mock in `@/__tests__/mocks/` serves both. ⑦ Confirm every touched
-  file is off `.claude/hooks/review-gated-paths.txt`: the stats tests are gated (F-17's);
-  `auth.test.ts` and the calculator tests are not, and `auth.ts` and the calculators do not change.
-- **Gate changes:** none, unless Beth rules a mock reset in (trap ⑤), which is then hers on the
-  record. Review-gated paths touched: none.
-- **Done-when:** each repaired test is shown in the PR failing against its code broken by hand ·
-  the cover upload flow has a failure test that keeps Beth's choice on screen · the headers test exists
-  · the rows Resolved (Stryker's on all three, ② from FAB-009) ·
-  `npm run check:removals` clean, or a trailer carrying Beth's word · gate green; merges on green.
+- **Objective (D-87, Beth, 2026-12-06: "Yes, as recommended"; A-2a's A2-8 (a)):** the server and
+  library tests that would stay green with their code deleted, repaired under their own titles: five
+  settings-validation tests (`chart-actions-settings.test.ts`) · `updateChart`'s validation test and
+  its missing signed-out test · two create tests that accept any failure · the oversized-email test
+  (`auth.test.ts`) · a skein test that compares the calculator to itself · the reads that never assert
+  their owner filter · the server's "stitch count or dimensions" rule (`validations/chart.ts`) · the
+  four security headers F-29b's tests do not cover · titles that describe a path their test does not
+  take · the mock leak in `chart-file-actions.test.ts`.
+- **Also carries (D-89), ledger rows of 2026-12-06:** the sign-in fence's matcher, tested through
+  `RegExp` with no negative case (`src/proxy.test.ts`) · Stryker's three missing calculator tests.
+- **Traps:** ① **Strengthen under the same title**: a rename or a removal needs Beth's word and the
+  `Test-Removal-Approved:` trailer (D-71). ② **Expected values come from outside the code (D-65)**:
+  FAB-006, FAB-009, the figures worked by hand. ③ The bounds the five settings tests pin are the
+  schema's, not domain facts. ④ **A strengthened test that fails is a finding, not a repair**: the fix
+  leaves this item, to the gated item that owns the file where it is gated. ⑤ The mock reset is
+  Beth's decision: ruled D-122, and built by F-30.
+- **Gate changes:** none. Review-gated paths touched: none.
+- **Done-when:** each repaired test is shown in the PR failing against its code broken by hand · the
+  headers test exists · the calculators' row Resolved · `npm run check:removals` clean · gate green;
+  merges on green.
+
+### F-24b Test-honesty repairs: the weak assertions and the signed-out tests — **split from F-24 at its size check, 2026-12-24; ungated (test files only); merges on green after the layer-1 review**
+
+- **Objective (D-89, ledger row 2026-12-06 "small test weaknesses", plus F-24's sweep):** ① the row's
+  eight assertions that prove less than their titles say. ② The 17 exported actions with no signed-out
+  test of their own (15 in `supply-actions`, `getDesigners`, `getGenres`). ③ The tests F-24's sweep
+  found that a different failure would also satisfy, each traced by reading and not yet by breaking
+  the code:
+  - `focal-point-actions.test.ts`, the six "rejects x/y…" tests: no chart is mocked, so "Chart not
+    found" passes them all. Mock an owned chart and assert nothing was written.
+  - `upload-actions.test.ts`, "returns validation-specific message on Zod validation failure…" and
+    "processAndStoreImage refuses a key from a different category": assert the message.
+  - `auth.test.ts`, "returns null for input that is not a login at all" and "returns null when
+    credentials are missing entirely": assert `trackedKeyCount()` unchanged, as the oversized-email test
+    does.
+  - `cover-keys.test.ts`, "says yes for a key this app's grammar does not recognise…" and "says yes when
+    the cover belongs to another chart's namespace": the thumbnail alone gives the answer; make it the
+    chart's own.
+  - `migration-baseline.test.ts`, "refuses when DIRECT_URL is blank", "refuses a non-PostgreSQL scheme"
+    and "records nothing and deploys nothing when the comparison itself fails": match the reason.
+  - `validations/supply.test.ts`, "still requires the keys…", and `validations/chart.test.ts`, "rejects
+    empty string for image/file fields": two fields are wrong at once, so each hides the other.
+  - `fixture-schema.test.ts`, "refuses a fixture of an unknown supply type": its empty `lines` refuses
+    it first. `calendar-date.test.ts`, "rejects a value that is not a bare calendar date": match the
+    pattern's own message.
+- **Traps:** F-24's ① to ④ hold here. ⑤ `resetAllMocks` strips the default `$transaction`, so a test
+  under it can succeed without its write running (`chart-actions.test.ts`; F-24 fixed one). ⑥ A row's
+  line numbers are of 2026-12-06: find each test by its title. ⑦ Check every touched file against
+  `.claude/hooks/review-gated-paths.txt`.
+- **Gate changes:** none. Review-gated paths touched: none.
+- **Done-when:** each repaired test is shown in the PR failing against its code broken by hand · all 17
+  actions have a signed-out test · the row Resolved · `npm run check:removals` clean, or a trailer
+  carrying Beth's word · gate green; merges on green.
+
+### F-24c Test-honesty repairs: the cover upload box and the copied test setup — **split from F-24 at its size check, 2026-12-24; ungated (test files and test setup only); merges on green after the layer-1 review**
+
+- **Objective:** ① **the cover upload flow's screen tests** (D-87; A2-8 (b)): `cover-image-upload.test.tsx`
+  has six tests of sizes and classes and one of an upload that works, and none of one that fails. ② **The
+  copied setup** (D-89, ledger row 2026-12-06): `supply-table-add-row.gaps.test.tsx` merges into its
+  sibling, and the drifted Popover and Command mock blocks (`chart-merged-form.test.tsx`,
+  `searchable-select.test.tsx`) become one shared mock in `@/__tests__/mocks/`.
+- **Traps:** F-24's ① to ④ hold here. ⑤ Merging the `gaps` file moves tests by title and needs no
+  trailer. ⑥ The two mock blocks have already drifted, so one cannot simply replace the other: the
+  shared one serves both. ⑦ A failure test that shows the box losing Beth's choice is a finding for
+  `/broken` or F-25, since this item changes no screen.
+- **Gate changes:** none. Review-gated paths touched: none.
+- **Done-when:** the cover upload flow has a failure test that keeps Beth's choice on screen, shown
+  failing against its code broken by hand · the `gaps` file gone with every title kept · one shared
+  Popover and Command mock · the row Resolved · `npm run check:removals` clean · gate green; merges on
+  green.
 
 ### F-25 Small visible fixes, second batch — **created by Beth's ruling D-87 (2026-12-06 `/cleanup`); ungated; UI-touching; preview before merge; after F-14**
 
@@ -1090,6 +1119,27 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
 - **Done-when:** the unmount-save test passes before and after · `npm run lint` green with
   `eslint-config-next` matching `next` and no `overrides` entry · the Dependabot ignore gone · the row
   Resolved · gate green; merges on green.
+
+### F-30 Every test starts with clean stand-ins — **created by Beth's ruling D-122 (2026-12-24, `/work-item F-24`); one gated test file, so `/review` follows**
+
+- **Objective (D-122, Beth: "Yes, as its own item (Recommended)"):** turn on `mockReset` in
+  `vitest.config.ts`, so no test can be answered by a stand-in an earlier one programmed, and rewrite
+  the setup of the tests that lean on it. Measured at F-24 on a copy of main (`fd3d2818`): 242 of 4,334
+  tests fail with it on, in 14 files: `supply-actions` 78, `upload-actions` 46,
+  `chart-actions-cover-image` 32, `chart-actions-errors` 27, `chart-file-actions` 25, `fabric-actions`
+  14, `upload-actions-scratch` 4, `chart-actions-settings` 4, `dashboard-actions` 3,
+  `chart-actions-r2-cleanup` 3, `hero-stats` 3, and one each in `session-actions`,
+  `chart-file-actions-scratch` and the stats page's test.
+- **Traps:** ① **Fix the setup, never the assertion.** Most of the 242 program a mock once at the top of
+  the file (the signed-in user above all); that moves into a `beforeEach`. A test that fails for any
+  other reason was passing on a borrowed answer: say which. ② Vitest 5's `mockReset` gives a
+  `vi.fn(impl)` its own `impl` back and drops only what a test programmed since; read its docs first
+  (hard rule 8). ③ Per-file `mockReset()` lines the switch makes redundant go, F-24's included. ④
+  `hero-stats.test.ts` is under `src/lib/queries/stats/`, which is gated.
+- **Gate changes:** the test runner's setting, by D-122. Review-gated paths touched:
+  `src/lib/queries/stats/hero-stats.test.ts`.
+- **Done-when:** `mockReset: true`, every test passing with no title lost · `docs/TESTING.md` says so ·
+  `npm run check:removals` clean · gate green; fresh `/review`.
 
 ### F-29 Housekeeping batch two — **created by Beth's ruling D-89 (2026-12-06 `/cleanup`); its header row split off 2026-12-23 as F-29b, because that row alone is review-gated (trap ④); one rare visible swatch, so UI-touching: Beth gives her word before merge**
 

@@ -258,16 +258,16 @@ describe("optimizeExistingCover", () => {
     mockPrisma.chart.findUnique.mockResolvedValueOnce(PRE_P15_CHART);
     mockProcessAndStoreImage.mockResolvedValueOnce({
       success: false,
-      error: "Invalid storage key",
+      error: "sharp: bad seek",
     });
     const { optimizeExistingCover } = await import("./cover-backfill-actions");
 
     const result = await optimizeExistingCover("chart-1");
 
     assertFailure(result);
-    expect(result.error).not.toMatch(/storage key/i);
+    expect(result.error).not.toMatch(/sharp|seek/i);
     expect(result.error).toMatch(/photo/i);
-    expect(result.cause).toBe("chart");
+    expect(result.cause).toBe("unknown");
   });
 
   it("leaves the row alone when the pipeline throws", async () => {
