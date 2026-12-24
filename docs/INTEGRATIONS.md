@@ -8,7 +8,7 @@ deliberately absent.
 **Image Processing:**
 
 - sharp 0.35.5 - Server-side WebP conversion and thumbnail generation
-  - Used in: `src/lib/actions/upload-actions.ts` (`processAndStoreImage` — the one image
+  - Used in: `src/lib/actions/image-storage.ts` (`processAndStoreImage` — the one image
     pipeline, shared by chart covers and session photos since item P15, 2026-08-17)
   - Not an external API; runs in-process on Vercel serverless functions
 
@@ -98,9 +98,9 @@ deliberately absent.
     exactly as it was, so a chart with a lost picture is reported rather than blanked
   - The raw key handed to `processAndStoreImage` must be **the key the entity's own row already
     records** (`Chart.coverImageUrl`, `StitchSession.photoKey`), not merely a well-formed key in
-    the right namespace: every export of a `"use server"` file is a live POST endpoint, so
-    without that an authenticated caller could have any object in the namespace re-encoded and
-    stored under something it owns. **The save flow is fenced separately** (item P13b,
+    the right namespace, so a caller cannot have any other object re-encoded and stored under
+    something it owns. Since F-11b (2026-12-24) it and `deleteFile` sit in `image-storage.ts`, which
+    is not a `"use server"` file, so neither is an endpoint. **The save flow is fenced separately** (item P13b,
     2026-08-19): `chartFormSchema` accepts any well-formed `covers/…` key, so `createChart`,
     `createChartWithSupplies` and `updateChart` each check the submitted cover and thumbnail keys
     before their transaction — the owner segment must be `unsaved` or the chart's own id, **and**
@@ -109,6 +109,13 @@ deliberately absent.
     covers saved before P15 are still live on that prefix, which the owner segment alone cannot
     tell apart from a fresh upload. Refusing `unsaved` outright is not an option — it would leak
     the raw upload of every replaced cover
+  - **A session's photo is fenced too** (item F-11b, 2026-12-24): `createSession` and
+    `updateSession` ask `isSessionsOwnPhoto` before their transaction. An edit may keep the key its
+    row already names; any other key must be a `sessions/…` upload filed under one of the user's
+    projects that no session's row names. **Any** of her projects, not the one being saved: the
+    dialog uploads under whichever project is picked at that moment, and the project can be changed
+    afterwards. A shrunken photo is filed under its session's id, so another session's is refused
+    by the project half and one kept as uploaded by the row half
   - **Object lifecycle — what removes what** (item P8, 2026-08-17):
     - `deleteChart` reads the chart's cover, thumbnail, every `ChartFile.url` and every
       `StitchSession.photoKey` **before** deleting the row, then removes them in one batched

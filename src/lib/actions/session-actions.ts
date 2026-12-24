@@ -7,7 +7,7 @@ import { requireAuth } from "@/lib/auth-guard";
 import { prisma } from "@/lib/db";
 import { firstValidationMessage } from "@/lib/utils/action-errors";
 import type { Prisma } from "@/generated/prisma/client";
-import { processAndStoreImage, deleteFile } from "@/lib/actions/upload-actions";
+import { deleteFile, isSessionsOwnPhoto, processAndStoreImage } from "@/lib/actions/image-storage";
 import { findOwnedProject } from "@/lib/queries/project-owner";
 import { detectBrokenRecords } from "@/lib/queries/stats/record-detection";
 import { latestCalendarDateAnywhere, parseCalendarDate } from "@/lib/utils/calendar-date";
@@ -45,6 +45,9 @@ async function recalculateProgress(tx: Prisma.TransactionClient, projectId: stri
     data: { stitchesCompleted: startingStitches + sessionSum },
   });
 }
+
+const FOREIGN_PHOTO_ERROR =
+  "The session was not saved. That photo does not belong to it. Choose the photo again, then save.";
 
 const ACTIVE_STATUSES = ["IN_PROGRESS", "ON_HOLD", "KITTING", "KITTED"] as const;
 
@@ -99,6 +102,10 @@ export async function createSession(formData: SessionFormInput) {
     });
     if (!project || project.userId !== user.id) {
       return { success: false as const, error: "Project not found" };
+    }
+
+    if (!(await isSessionsOwnPhoto(validated.photoKey, null, user.id))) {
+      return { success: false as const, error: FOREIGN_PHOTO_ERROR };
     }
 
     const session = await prisma.$transaction(async (tx) => {
@@ -205,6 +212,10 @@ export async function updateSession(sessionId: string, formData: SessionFormInpu
         success: false as const,
         error: "Changing the project for an existing session is not supported",
       };
+    }
+
+    if (!(await isSessionsOwnPhoto(validated.photoKey, existing.photoKey, user.id))) {
+      return { success: false as const, error: FOREIGN_PHOTO_ERROR };
     }
 
     const session = await prisma.$transaction(async (tx) => {

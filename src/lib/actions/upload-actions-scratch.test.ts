@@ -1,7 +1,7 @@
 /**
  * On preview deployments, reads and writes land in different buckets — real
  * images are readable, every write goes to a scratch bucket. These tests pin the
- * direction of each R2 call in upload-actions, which is what makes a preview unable
+ * direction of each R2 call in upload-actions and image-storage, which is what makes a preview unable
  * to modify or delete one of Beth's real files.
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";
@@ -118,7 +118,7 @@ describe("upload-actions with a scratch write bucket", () => {
   });
 
   it("deletes only from the scratch bucket, so a real file cannot be removed", async () => {
-    const { deleteFile } = await import("./upload-actions");
+    const { deleteFile } = await import("./image-storage");
 
     const result = await deleteFile("covers/chart-1/opt-abc.webp");
 
@@ -128,7 +128,7 @@ describe("upload-actions with a scratch write bucket", () => {
   });
 
   it("reads the raw image from its own bucket and stores both derivatives in scratch", async () => {
-    const { processAndStoreImage } = await import("./upload-actions");
+    const { processAndStoreImage } = await import("./image-storage");
     mockPrisma.chart.findUnique.mockResolvedValue({
       id: "chart-1",
       coverImageUrl: "covers/chart-1/raw-abc.jpg",

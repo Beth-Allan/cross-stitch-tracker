@@ -156,7 +156,7 @@ const MAX_KEYS_PER_DELETE_REQUEST = 1000;
  * failed. `context` names the entity in that log, which is all anyone has left
  * once the keys themselves are unrecoverable.
  *
- * It lives here rather than beside `deleteFile` deliberately: every caller resolves
+ * It lives here rather than in an action file deliberately: every caller resolves
  * its keys from an ownership-checked row, and exporting a bulk delete from a
  * `"use server"` file would publish it as an endpoint taking an unbounded list of
  * keys. Deletes go to the write target, so a preview aims them at scratch.

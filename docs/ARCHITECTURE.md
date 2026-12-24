@@ -96,13 +96,14 @@ Shadcn/Base UI component wrappers. No business logic. Key files:
 
 ### Layer 5: Server Actions (`src/lib/actions/`)
 
-Twenty-one files, one per domain. All but three start with `"use server"` — `cover-optimization.ts`, `chart-file-verification.ts` and `thread-need-rework.ts` deliberately do not: the first's one export re-points a chart's row at keys it is handed, the second removes stored objects it is handed, the third's takes a transaction client, and all three belong to their callers, not to a POST endpoint. Pattern: `requireAuth()` → Zod validation → Prisma mutation → `revalidatePath()` / `revalidateTag("stats", { expire: 0 })` — the Next 16 two-argument form.
+Twenty-two files, one per domain. All but four start with `"use server"` — `cover-optimization.ts`, `chart-file-verification.ts`, `image-storage.ts` and `thread-need-rework.ts` deliberately do not: the first's one export re-points a chart's row at keys it is handed, the second and third remove stored objects they are handed, the fourth's takes a transaction client, and all four belong to their callers, not to a POST endpoint. Pattern: `requireAuth()` → Zod validation → Prisma mutation → `revalidatePath()` / `revalidateTag("stats", { expire: 0 })` — the Next 16 two-argument form.
 
 Key files:
 
 - `chart-actions.ts` — Chart CRUD + gallery/detail queries
 - `series-actions.ts` — Series CRUD plus `getSeriesWithStats()` and `getSeriesDetail()`
-- `upload-actions.ts` — Presigned URL generation, image processing, R2 delete
+- `upload-actions.ts` — Presigned URL generation, and nothing else: a test pins its three exports
+- `image-storage.ts` — what happens to an uploaded image: whether a session may record it (`isSessionsOwnPhoto`), the smaller copy (`processAndStoreImage`), its removal (`deleteFile`) (not `"use server"`, see above)
 - `chart-file-verification.ts` — the check a chart file passes before a row records it, shared by `addChartFile` and the two create actions (not `"use server"`, see above)
 - `cover-optimization.ts` — `optimizeCoverImage`, the cover pipeline step shared by the save path and the backfill (not `"use server"`, see above)
 - `thread-need-rework.ts` — `reworkCalculatedNeeds`, called inside the transaction of every write that changes a project's fabric, its own count or its settings (not `"use server"`, see above)
@@ -139,7 +140,7 @@ Caching: `unstable_cache` keyed per user, tagged `"stats"`, invalidated by `reva
 ### Layer 8: Object Storage (R2)
 
 - `src/lib/r2.ts` — Lazy S3Client singleton pointing to Cloudflare R2
-- Accessed through the storage family — `upload-actions.ts`, `chart-file-actions.ts`, `chart-file-verification.ts`, `cover-optimization.ts`, `cover-backfill-actions.ts` — which is review-gated as a family (Beth's ruling D-22); `chart-actions.ts` additionally calls its `discardStoredObjects` to drop the objects a deleted or re-covered chart has stopped naming
+- Accessed through the storage family — `upload-actions.ts`, `image-storage.ts`, `chart-file-actions.ts`, `chart-file-verification.ts`, `cover-optimization.ts`, `cover-backfill-actions.ts` — which is review-gated as a family (Beth's ruling D-22); `chart-actions.ts` additionally calls its `discardStoredObjects` to drop the objects a deleted or re-covered chart has stopped naming
 - DB stores R2 object keys (not URLs); presigned URLs generated at render time via `getPresignedImageUrls()`
 
 ### Layer 9: Auth
@@ -228,7 +229,7 @@ showing yesterday):
 
 Step 1 constrains nothing about the bytes. A presigned PUT signs method, bucket, key and expiry; `content-type` is unsignable and the payload hash is `UNSIGNED_PAYLOAD`, so the size and type declared in step 1 are claims. Enforcement is therefore in step 3, against what R2 actually holds: `HeadObject`'s `ContentLength` for chart files (recorded instead of the client's number, over-cap uploads deleted), and `GetObject`'s `ContentLength` plus a bounded read plus the format `sharp` decodes for images.
 
-R2 key pattern: `{category}/{entityId}/{nanoid()}-{filename}` (categories: `covers`, `files`, `sessions`). Every key that reaches an action is parsed against that grammar first — directly with `parseStorageKey`, or through the form schema that carries it (`chartFormSchema`) — and the actions that act on an entity resolve the key from an ownership-checked row. The image pipeline goes one step further: the raw key must be the one that row already records, so `processAndStoreImage` **called on its own** cannot be made to re-encode a well-formed key the entity never named. That is a guarantee about the action, not about the whole flow: `chartFormSchema` accepts any well-formed `covers/…` key, so the chart save paths check the submitted cover keys themselves before their transaction — owner segment `unsaved` or the chart's own id, and no other chart's row already naming the key (item P13b, 2026-08-19).
+R2 key pattern: `{category}/{entityId}/{nanoid()}-{filename}` (categories: `covers`, `files`, `sessions`). Every key that reaches an action is parsed against that grammar first — directly with `parseStorageKey`, or through the form schema that carries it (`chartFormSchema`) — and the actions that act on an entity resolve the key from an ownership-checked row. The image pipeline goes one step further: the raw key must be the one that row already records, so `processAndStoreImage` **called on its own** cannot be made to re-encode a well-formed key the entity never named. That is a guarantee about the action, not about the whole flow: `chartFormSchema` accepts any well-formed `covers/…` key, so the chart save paths check the submitted cover keys themselves before their transaction — owner segment `unsaved` or the chart's own id, and no other chart's row already naming the key (item P13b, 2026-08-19). A session's save is checked the same way by `isSessionsOwnPhoto`: the photo its row already names, or a fresh upload filed under any of the user's projects that no session's row names (item F-11b, 2026-12-24).
 
 ### Stats Queries
 

@@ -1,9 +1,12 @@
 /**
  * Every export of a `"use server"` file is a callable POST endpoint, so each one
  * needs its own proof that an unauthenticated caller gets nothing. The sibling
- * `chart-file-actions-auth.test.ts` covered its file; this one covers the upload
- * actions, whose exports act on caller-supplied object keys.
+ * `chart-file-actions-auth.test.ts` covers its file; this one covers the upload
+ * actions, whose exports act on caller-supplied object keys. The two helpers in
+ * `image-storage.ts` are no endpoint, and ask who is calling all the same.
  */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { createMockPrisma } from "@/__tests__/mocks";
 
@@ -77,7 +80,7 @@ describe("upload-actions unauthenticated rejection", () => {
   });
 
   it("deleteFile throws Unauthorized when caller is not authenticated", async () => {
-    const { deleteFile } = await import("./upload-actions");
+    const { deleteFile } = await import("./image-storage");
 
     await expect(deleteFile("covers/chart-1/opt-abc.webp")).rejects.toThrow("Unauthorized");
 
@@ -86,7 +89,7 @@ describe("upload-actions unauthenticated rejection", () => {
   });
 
   it("processAndStoreImage throws Unauthorized when caller is not authenticated", async () => {
-    const { processAndStoreImage } = await import("./upload-actions");
+    const { processAndStoreImage } = await import("./image-storage");
 
     await expect(
       processAndStoreImage("chart-1", "covers/chart-1/abc-raw.png", "covers"),
@@ -96,4 +99,23 @@ describe("upload-actions unauthenticated rejection", () => {
     expect(mockPrisma.chart.findUnique).not.toHaveBeenCalled();
     expect(mockPrisma.chart.update).not.toHaveBeenCalled();
   });
+
+  // Anything exported from a "use server" file can be called from outside the app, so a helper
+  // that deletes or rewrites whatever key it is handed must not appear here.
+  it("upload-actions exposes nothing but the three calls that sign a URL", async () => {
+    expect(Object.keys(await import("./upload-actions")).sort()).toEqual([
+      "getPresignedDownloadUrl",
+      "getPresignedImageUrls",
+      "getPresignedUploadUrl",
+    ]);
+  });
+
+  it.each(["image-storage.ts", "chart-file-verification.ts", "cover-optimization.ts"])(
+    "%s, whose exports act on the keys they are handed, is no action file",
+    (file) => {
+      const source = readFileSync(join(process.cwd(), "src/lib/actions", file), "utf8");
+
+      expect(source).not.toMatch(/^\s*["']use server["']/m);
+    },
+  );
 });
