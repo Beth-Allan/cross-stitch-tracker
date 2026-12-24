@@ -58,11 +58,10 @@ describe("catalogueFixtureSchema", () => {
 
   it("refuses a fixture of an unknown supply type", () => {
     const result = catalogueFixtureSchema.safeParse({
-      brand: "DMC",
+      ...threadFixture([goldThread]),
       supplyType: "FABRIC",
-      lines: [],
     });
-    expect(result.success).toBe(false);
+    expect(result.error?.issues.map((issue) => issue.path)).toEqual([["supplyType"]]);
   });
 
   it("trims codes and names", () => {

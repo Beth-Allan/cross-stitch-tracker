@@ -22,6 +22,11 @@ describe("updateFocalPoint", () => {
     mockAuth.mockResolvedValue({
       user: { id: "user-1", name: "Test", email: "test@test.com" },
     });
+    // The chart is there and hers, so a refused coordinate has nothing else to be refused for
+    mockPrisma.chart.findUnique.mockResolvedValue({
+      id: "chart-1",
+      project: { userId: "user-1" },
+    });
   });
 
   it("requires auth", async () => {
@@ -69,6 +74,8 @@ describe("updateFocalPoint", () => {
     const result = await updateFocalPoint("chart-1", 1.5, 0.5);
     expect(result.success).toBe(false);
     expect(result.error).toBeDefined();
+    expect(mockPrisma.chart.findUnique).not.toHaveBeenCalled();
+    expect(mockPrisma.chart.update).not.toHaveBeenCalled();
   });
 
   it("rejects x < 0", async () => {
@@ -76,6 +83,8 @@ describe("updateFocalPoint", () => {
     const result = await updateFocalPoint("chart-1", -0.1, 0.5);
     expect(result.success).toBe(false);
     expect(result.error).toBeDefined();
+    expect(mockPrisma.chart.findUnique).not.toHaveBeenCalled();
+    expect(mockPrisma.chart.update).not.toHaveBeenCalled();
   });
 
   it("rejects y > 1", async () => {
@@ -83,6 +92,8 @@ describe("updateFocalPoint", () => {
     const result = await updateFocalPoint("chart-1", 0.5, 2.0);
     expect(result.success).toBe(false);
     expect(result.error).toBeDefined();
+    expect(mockPrisma.chart.findUnique).not.toHaveBeenCalled();
+    expect(mockPrisma.chart.update).not.toHaveBeenCalled();
   });
 
   it("rejects y < 0", async () => {
@@ -90,6 +101,8 @@ describe("updateFocalPoint", () => {
     const result = await updateFocalPoint("chart-1", 0.5, -0.5);
     expect(result.success).toBe(false);
     expect(result.error).toBeDefined();
+    expect(mockPrisma.chart.findUnique).not.toHaveBeenCalled();
+    expect(mockPrisma.chart.update).not.toHaveBeenCalled();
   });
 
   it("rejects chart not found", async () => {
@@ -132,14 +145,18 @@ describe("updateFocalPoint", () => {
     const { updateFocalPoint } = await import("./focal-point-actions");
     const result = await updateFocalPoint("chart-1", null, 0.5);
     expect(result.success).toBe(false);
-    expect(result.error).toBeDefined();
+    expect(result.error).toBe("Both x and y must be set or both must be null");
+    expect(mockPrisma.chart.findUnique).not.toHaveBeenCalled();
+    expect(mockPrisma.chart.update).not.toHaveBeenCalled();
   });
 
   it("rejects y=null when x is provided (cross-field refinement)", async () => {
     const { updateFocalPoint } = await import("./focal-point-actions");
     const result = await updateFocalPoint("chart-1", 0.5, null);
     expect(result.success).toBe(false);
-    expect(result.error).toBeDefined();
+    expect(result.error).toBe("Both x and y must be set or both must be null");
+    expect(mockPrisma.chart.findUnique).not.toHaveBeenCalled();
+    expect(mockPrisma.chart.update).not.toHaveBeenCalled();
   });
 
   it("revalidates paths on success", async () => {

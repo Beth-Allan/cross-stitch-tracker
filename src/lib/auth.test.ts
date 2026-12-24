@@ -67,8 +67,10 @@ describe("authorizeCredentials", () => {
 
   it("returns null when credentials are missing entirely", async () => {
     configureAuthEnv();
+    const trackedBefore = trackedKeyCount();
 
     await expect(authorizeCredentials({})).resolves.toBeNull();
+    expect(trackedKeyCount()).toBe(trackedBefore);
   });
 
   it("throws when AUTH_USER_EMAIL is not set, rather than reporting bad credentials", async () => {
@@ -113,9 +115,11 @@ describe("authorizeCredentials", () => {
 
   it("returns null for input that is not a login at all", async () => {
     configureAuthEnv();
+    const trackedBefore = trackedKeyCount();
 
     await expect(authorizeCredentials({ email: "nonsense", password: "x" })).resolves.toBeNull();
     await expect(authorizeCredentials({ email: 42, password: {} })).resolves.toBeNull();
+    expect(trackedKeyCount()).toBe(trackedBefore);
   });
 
   it("rejects an email longer than an address can be, so the limiter cannot be flooded with one", async () => {

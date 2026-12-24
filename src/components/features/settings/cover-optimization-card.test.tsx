@@ -125,7 +125,7 @@ describe("CoverOptimizationCard", () => {
     await user.click(screen.getByRole("button", { name: /shrink/i }));
 
     expect(await screen.findByText(/stopped early/i)).toBeInTheDocument();
-    expect(mockOptimizeExistingCover.mock.calls.length).toBeLessThan(20);
+    expect(mockOptimizeExistingCover).toHaveBeenCalledTimes(5);
   });
 
   it("keeps going through a run of charts whose own pictures are the problem", async () => {

@@ -64,6 +64,13 @@ describe("designer-actions", () => {
 
       await expect(getDesignersWithStats()).rejects.toThrow("Unauthorized");
     });
+
+    it("rejects unauthenticated calls to getDesigners", async () => {
+      mockAuth.mockResolvedValueOnce(null);
+      const { getDesigners } = await import("./designer-actions");
+
+      await expect(getDesigners()).rejects.toThrow("Unauthorized");
+    });
   });
 
   describe("createDesigner", () => {

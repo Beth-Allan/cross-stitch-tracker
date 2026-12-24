@@ -88,3 +88,23 @@ describe("DashboardLayout — project picker failure state", () => {
     expect(props.activeProjects).toEqual([]);
   });
 });
+
+describe("DashboardLayout — signed out", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    // The real redirect() throws, which is what stops the rest of the layout running
+    mockRedirect.mockImplementation((path: string) => {
+      throw new Error(`redirected to ${path}`);
+    });
+  });
+
+  it.each([
+    ["no session", null],
+    ["a session with no user", { expires: "2099-01-01T00:00:00.000Z" }],
+  ])("sends %s to the login page before loading any project", async (_, session) => {
+    mockAuth.mockResolvedValue(session);
+
+    await expect(renderShellProps()).rejects.toThrow("redirected to /login");
+    expect(mockGetActiveProjectsForPicker).not.toHaveBeenCalled();
+  });
+});

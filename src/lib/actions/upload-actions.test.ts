@@ -180,9 +180,8 @@ describe("upload-actions failure modes", () => {
       const result = await getPresignedUploadUrl(unvalidatedPayload<UploadRequestInput>({}));
 
       assertFailure(result);
-      expect(typeof result.error).toBe("string");
-      // Must NOT say "storage not configured" for a validation error
-      expect(result.error).not.toContain("not configured");
+      // The first missing field's own message, not one of the action's catch-all ones
+      expect(result.error).toMatch(/expected string/i);
     });
 
     it("returns generic error and logs console.error on unexpected R2 error", async () => {
@@ -779,6 +778,7 @@ describe("upload-actions ownership scoping", () => {
     const result = await processAndStoreImage("chart-1", "files/chart-1/abc-raw.png", "covers");
 
     assertFailure(result);
+    expect(result.error).toBe("Invalid storage key");
     expect(mockSend).not.toHaveBeenCalled();
   });
 

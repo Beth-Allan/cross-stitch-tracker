@@ -178,11 +178,25 @@ describe("loadCatalogues", () => {
     });
 
     it("adds nothing on a second run, because every row is already present", async () => {
-      db.thread.createMany.mockResolvedValue({ count: 0 });
+      await run(dmcFile());
+      const written: { colorCode: string; fromCatalogue: boolean }[] =
+        db.thread.createMany.mock.calls[0][0].data;
+      expect(written).toHaveLength(2);
+      db.thread.findMany.mockResolvedValue(
+        written.map(({ colorCode, fromCatalogue }) => ({
+          id: `saved-${colorCode}`,
+          colorCode,
+          fromCatalogue,
+        })),
+      );
+      db.thread.createMany.mockClear();
+      logged = [];
 
       await run(dmcFile());
 
-      expect(logged).toContain("[catalogue] DMC: 0 added, 2 already present");
+      expect(db.thread.createMany).not.toHaveBeenCalled();
+      expect(db.thread.update).not.toHaveBeenCalled();
+      expect(logged).toEqual(["[catalogue] DMC: 0 added, 2 already present"]);
     });
 
     it("writes each fixture in one transaction of its own", async () => {

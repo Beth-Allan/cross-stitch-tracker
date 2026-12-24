@@ -59,6 +59,13 @@ describe("genre-actions", () => {
 
       await expect(getGenresWithStats()).rejects.toThrow("Unauthorized");
     });
+
+    it("rejects unauthenticated calls to getGenres", async () => {
+      mockAuth.mockResolvedValueOnce(null);
+      const { getGenres } = await import("./genre-actions");
+
+      await expect(getGenres()).rejects.toThrow("Unauthorized");
+    });
   });
 
   describe("createGenre", () => {

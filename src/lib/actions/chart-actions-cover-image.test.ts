@@ -609,10 +609,19 @@ describe("chart-actions submitted cover keys", () => {
   it("does not count the chart's own row as another chart naming the key", async () => {
     const { updateChart } = await import("./chart-actions");
 
-    await updateChart("chart-1", formWithCover("covers/chart-1/opt-old.webp"));
+    await updateChart(
+      "chart-1",
+      formWithCover("covers/chart-1/opt-old.webp", "covers/chart-1/thumb-old.webp"),
+    );
 
+    const submitted = ["covers/chart-1/opt-old.webp", "covers/chart-1/thumb-old.webp"];
     expect(mockPrisma.chart.findFirst).toHaveBeenCalledWith(
-      expect.objectContaining({ where: expect.objectContaining({ NOT: { id: "chart-1" } }) }),
+      expect.objectContaining({
+        where: {
+          OR: [{ coverImageUrl: { in: submitted } }, { coverThumbnailUrl: { in: submitted } }],
+          NOT: { id: "chart-1" },
+        },
+      }),
     );
   });
 

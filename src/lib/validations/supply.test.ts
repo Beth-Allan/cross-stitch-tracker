@@ -280,8 +280,18 @@ describe("a colour with no published value", () => {
   });
 
   it("still requires the keys, so a caller cannot drop a colour by leaving it out", () => {
-    expect(threadSchema.safeParse(thread).success).toBe(false);
-    expect(beadSchema.safeParse(bead).success).toBe(false);
+    const refusedFor = (result: { error?: { issues: { path: PropertyKey[] }[] } }) =>
+      result.error?.issues.map((issue) => issue.path.join("."));
+
+    // One key left out at a time: with both gone, either one's rule would hide the other's
+    expect(refusedFor(threadSchema.safeParse({ ...thread, colorFamily: null }))).toEqual([
+      "hexColor",
+    ]);
+    expect(refusedFor(threadSchema.safeParse({ ...thread, hexColor: null }))).toEqual([
+      "colorFamily",
+    ]);
+    expect(refusedFor(beadSchema.safeParse({ ...bead, colorFamily: null }))).toEqual(["hexColor"]);
+    expect(refusedFor(beadSchema.safeParse({ ...bead, hexColor: null }))).toEqual(["colorFamily"]);
   });
 });
 

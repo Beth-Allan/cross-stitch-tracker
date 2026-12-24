@@ -6,6 +6,12 @@
 
 Rows that have been closed. Kept verbatim; never deleted.
 
+**Closed 2026-12-24 by item F-24b** (one row; D-89). Seven of the eight were repaired here and the
+`chart-actions.test.ts` one by F-24. Each repaired test, and each of the 17 new signed-out tests, fails with its
+code broken by hand. No app code changed.
+
+- 2026-12-06 · small test weaknesses the report's A2-8 does not list · **Eight assertions that prove less than their titles say.** `cover-optimization-card.test.tsx:129` allows up to 19 calls where the limit is 5 · `shopping/supply-overview.test.tsx:606` ("does not recompute") asserts text true either way · `form-primitives/genre-picker.test.tsx:70-80` passes if Enter did nothing · `src/app/(dashboard)/layout.test.tsx` defines `mockRedirect` and never asserts it, so the signed-out redirect is untested · `chart-actions.test.ts:608-618` holds dead setup, because `vi.resetAllMocks()` strips the default transaction · `project-dashboard-actions.test.ts:615` builds its year with the helper the action uses · `chart-actions-cover-image.test.ts:609-616` asserts half of the "claimed by another chart" match · `src/__tests__/catalogues/load-catalogues.test.ts:149` ("adds nothing on a second run") checks only a log line. And 17 exported actions have no signed-out test of their own (15 in `supply-actions`, `getDesigners`, `getGenres`; `updateChart`'s is in A2-8); all 17 do call `requireAuth()`. `cover-optimization-card.test.tsx:129` read by the main session · A-2a sweeps (test honesty) **Owner: F-24b** (split from F-24, 2026-12-24).
+
 **Closed 2026-12-24 by item F-24** (one row; D-89). ② takes its expected value from FAB-009. Each of the
 three tests fails with its check broken by hand, and the calculators did not change.
 
