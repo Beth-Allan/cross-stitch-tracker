@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent, waitFor, userEvent } from "@/__tests__/test-utils";
 import { GenrePicker } from "./genre-picker";
 
@@ -80,5 +80,58 @@ describe("GenrePicker", () => {
     await waitFor(() => expect(screen.getByLabelText("New genre name")).toBeEnabled());
     expect(screen.getByLabelText("New genre name")).toHaveValue("Animal");
     consoleError.mockRestore();
+  });
+
+  describe("when adding fails", () => {
+    beforeEach(() => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+    });
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    async function failToAdd(typed: string, refusal: string) {
+      renderPicker(vi.fn().mockRejectedValue(new Error(refusal)));
+      const user = userEvent.setup();
+      await user.click(screen.getByRole("button", { name: "+ Add" }));
+      await user.type(screen.getByLabelText("New genre name"), `${typed}{Enter}`);
+      const message = await screen.findByRole("alert");
+      return { user, message };
+    }
+
+    it("says a genre already on the list is there, spelled as the list has it", async () => {
+      const { message } = await failToAdd("animal", "A genre with that name already exists");
+
+      expect(message).toHaveTextContent("'Animal' is already on the list.");
+      expect(screen.getByLabelText("New genre name")).toHaveAccessibleDescription(
+        "'Animal' is already on the list.",
+      );
+    });
+
+    it("gives the reason it was refused when the name is not on the list", async () => {
+      const { message } = await failToAdd("Dragons", "Genre name too long");
+
+      expect(message).toHaveTextContent("Genre name too long");
+    });
+
+    it("clears the message as soon as the name is changed", async () => {
+      const { user } = await failToAdd("Animal", "A genre with that name already exists");
+      await waitFor(() => expect(screen.getByLabelText("New genre name")).toBeEnabled());
+
+      await user.type(screen.getByLabelText("New genre name"), "s");
+
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    });
+
+    it("does not bring the message back when the box is closed and opened again", async () => {
+      const { user } = await failToAdd("Animal", "A genre with that name already exists");
+      await waitFor(() => expect(screen.getByLabelText("New genre name")).toBeEnabled());
+
+      await user.type(screen.getByLabelText("New genre name"), "{Escape}");
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "+ Add" }));
+
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    });
   });
 });

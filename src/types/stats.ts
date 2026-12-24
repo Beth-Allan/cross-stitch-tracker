@@ -216,6 +216,12 @@ export interface CompletionEstimate {
   avgPerDay: number;
 }
 
+/**
+ * One project's estimate, or why there is none: too little stitching logged, or a query that
+ * failed. `null` when there is nothing to estimate, so nothing to explain either.
+ */
+export type CompletionEstimateState = CompletionEstimate | "not-enough-logged" | "failed" | null;
+
 // ─── Broken Records (celebration system) ───────────────────────────────────
 
 export type BrokenRecordType = Exclude<RecordType, "currentStreak">;

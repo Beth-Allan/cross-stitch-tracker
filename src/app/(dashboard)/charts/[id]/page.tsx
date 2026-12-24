@@ -11,9 +11,11 @@ import {
 import { requireAuth } from "@/lib/auth-guard";
 import { getProjectCompletionEstimate } from "@/lib/queries/stats/completion-estimates";
 import { settled } from "@/lib/utils/settled";
+import { chartTotalStitches } from "@/lib/utils/size-category";
 import { ProjectDetailPage } from "@/components/features/charts/project-detail/project-detail-page";
+import type { ChartWithProject } from "@/types/chart";
 import type { FabricOption } from "@/components/features/supply-table";
-import type { CompletionEstimate } from "@/types/stats";
+import type { CompletionEstimate, CompletionEstimateState } from "@/types/stats";
 import type {
   StitchSessionRow,
   ProjectSessionStats,
@@ -26,6 +28,24 @@ const NO_PROJECT_STATS: ProjectSessionStats = {
   avgPerSession: 0,
   activeSince: null,
 };
+
+/**
+ * The query answers `null` for every project it cannot estimate. Only one still being stitched
+ * towards a known total is short of sessions; for the rest there is nothing to work out.
+ */
+function completionEstimateState(
+  chart: ChartWithProject,
+  result: PromiseSettledResult<CompletionEstimate | null>,
+): CompletionEstimateState {
+  const estimate = settled(result, "completionEstimate", "chart-detail");
+  if (estimate || !chart.project) return estimate;
+
+  const { status, stitchesCompleted } = chart.project;
+  const isFinished = status === "FINISHED" || status === "FFO";
+  if (isFinished || stitchesCompleted >= chartTotalStitches(chart)) return null;
+
+  return result.status === "rejected" ? "failed" : "not-enough-logged";
+}
 
 export default async function ChartDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -53,7 +73,7 @@ export default async function ChartDetailPage({ params }: { params: Promise<{ id
   let sessions: StitchSessionRow[] | null = [];
   let sessionStats: ProjectSessionStats | null = NO_PROJECT_STATS;
   let fabricOptions: FabricOption[] | null = [];
-  let completionEstimate: CompletionEstimate | null = null;
+  let completionEstimate: CompletionEstimateState = null;
 
   if (projectData) {
     const sessionsResult = settled(projectData[0], "projectSessions", "chart-detail");
@@ -73,7 +93,7 @@ export default async function ChartDetailPage({ params }: { params: Promise<{ id
             count: f.count,
           }));
 
-    completionEstimate = settled(projectData[3], "completionEstimate", "chart-detail");
+    completionEstimate = completionEstimateState(chart, projectData[3]);
   }
 
   const activeProjects: ActiveProjectForPicker[] =

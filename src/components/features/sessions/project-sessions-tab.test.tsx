@@ -204,3 +204,58 @@ describe("ProjectSessionsTab — honest failure states", () => {
     expect(screen.getByText("2 sessions logged")).toBeInTheDocument();
   });
 });
+
+describe("ProjectSessionsTab — completion estimate", () => {
+  const NOT_ENOUGH = "Not enough stitching logged yet to estimate";
+  const FAILED = "Couldn't work out an estimate right now";
+  const props = {
+    sessions: mockSessions,
+    stats: mockStats,
+    imageUrls: {},
+    activeProjects: mockActiveProjects,
+    projectId: "proj-1",
+  };
+
+  it("says so when too little is logged to estimate", () => {
+    render(<ProjectSessionsTab {...props} completionEstimate="not-enough-logged" />);
+
+    expect(screen.getByText(NOT_ENOUGH)).toBeInTheDocument();
+    expect(screen.queryByText(FAILED)).not.toBeInTheDocument();
+  });
+
+  it("says so when the estimate could not be worked out", () => {
+    render(<ProjectSessionsTab {...props} completionEstimate="failed" />);
+
+    expect(screen.getByText(FAILED)).toBeInTheDocument();
+    expect(screen.queryByText(NOT_ENOUGH)).not.toBeInTheDocument();
+  });
+
+  it("shows the estimate and neither line when there is one", () => {
+    render(
+      <ProjectSessionsTab
+        {...props}
+        completionEstimate={{
+          projectId: "proj-1",
+          chartId: "chart-1",
+          projectName: "Enchanted Forest",
+          stitchesCompleted: 6801,
+          totalStitches: 45200,
+          percentComplete: 15,
+          estimatedDate: "Mar 2027",
+          avgPerDay: 90,
+        }}
+      />,
+    );
+
+    expect(screen.getByText("~Mar 2027")).toBeInTheDocument();
+    expect(screen.queryByText(NOT_ENOUGH)).not.toBeInTheDocument();
+    expect(screen.queryByText(FAILED)).not.toBeInTheDocument();
+  });
+
+  it("shows neither line when there is nothing to estimate", () => {
+    render(<ProjectSessionsTab {...props} completionEstimate={null} />);
+
+    expect(screen.queryByText(NOT_ENOUGH)).not.toBeInTheDocument();
+    expect(screen.queryByText(FAILED)).not.toBeInTheDocument();
+  });
+});

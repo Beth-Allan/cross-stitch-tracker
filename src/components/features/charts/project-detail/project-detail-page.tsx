@@ -16,7 +16,7 @@ import type {
   ProjectSessionStats,
   ActiveProjectForPicker,
 } from "@/types/session";
-import type { CompletionEstimate } from "@/types/stats";
+import type { CompletionEstimateState } from "@/types/stats";
 import type { FabricOption } from "@/components/features/supply-table";
 
 interface ProjectDetailPageProps {
@@ -28,7 +28,7 @@ interface ProjectDetailPageProps {
   /** null when the query failed -- zeros would read as a project never stitched */
   sessionStats: ProjectSessionStats | null;
   activeProjects: ActiveProjectForPicker[];
-  completionEstimate?: CompletionEstimate | null;
+  completionEstimate?: CompletionEstimateState;
   /** null when the fabric query failed -- [] means no unassigned fabric to pick */
   fabricOptions?: FabricOption[] | null;
 }

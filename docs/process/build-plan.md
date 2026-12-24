@@ -1048,7 +1048,9 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   ④) · 10-31 `supply-actions.ts` `createThread`/`createAndAddThread`: no check that the brand is a
   thread brand (the server half of ②) · 10-24 `fabric-requirements-tab.tsx` `SizeReferenceTable`: its
   two columns round two ways · 12-24 `cover-image-upload.tsx`: a cover that cannot be loaded shows as an
-  empty upload box with no message (found by F-24c).
+  empty upload box with no message (found by F-24c) · 12-24 the lists that
+  show a blank stand-in for a chart with a cover but no thumbnail (found by F-14; D-26 ② asked for the
+  full cover) · 12-23 `overview-tab.tsx:159`: a stray "0" under Pattern Details.
 - **Cited specs:** A2-9 · the rows · F-14's brief (the shape of a batch like this) ·
   `.claude/rules/form-patterns.md` · `.claude/rules/testing-requirements.md`.
 - **Traps:** ① **The size table's rounding is Beth's choice** (round both up, or label the rounding),
