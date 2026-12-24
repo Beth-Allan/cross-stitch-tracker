@@ -237,7 +237,7 @@ describe("upload-actions failure modes", () => {
 
   describe("processAndStoreImage", () => {
     it("produces optimized and thumbnail WebP, uploads both to R2, returns keys without deleting raw", async () => {
-      const { processAndStoreImage } = await import("./upload-actions");
+      const { processAndStoreImage } = await import("./image-storage");
       const mockBody = {
         [Symbol.asyncIterator]: async function* () {
           yield Buffer.from("fake-image-data");
@@ -260,7 +260,7 @@ describe("upload-actions failure modes", () => {
     });
 
     it("calls sharp with correct resize params for optimized version (1200px width)", async () => {
-      const { processAndStoreImage } = await import("./upload-actions");
+      const { processAndStoreImage } = await import("./image-storage");
       const mockBody = {
         [Symbol.asyncIterator]: async function* () {
           yield Buffer.from("fake-image-data");
@@ -282,7 +282,7 @@ describe("upload-actions failure modes", () => {
     });
 
     it("returns error when R2 GetObject fails (original not found)", async () => {
-      const { processAndStoreImage } = await import("./upload-actions");
+      const { processAndStoreImage } = await import("./image-storage");
       mockPrisma.chart.findUnique.mockResolvedValueOnce({
         id: "chart-1",
         coverImageUrl: "covers/chart-1/missing.png",
@@ -297,7 +297,7 @@ describe("upload-actions failure modes", () => {
     });
 
     it("names the missing object when R2 answers 404, rather than reporting a generic failure", async () => {
-      const { processAndStoreImage } = await import("./upload-actions");
+      const { processAndStoreImage } = await import("./image-storage");
       mockPrisma.chart.findUnique.mockResolvedValueOnce({
         id: "chart-1",
         coverImageUrl: "covers/chart-1/missing.png",
@@ -317,7 +317,7 @@ describe("upload-actions failure modes", () => {
     });
 
     it("returns error when response.Body is null", async () => {
-      const { processAndStoreImage } = await import("./upload-actions");
+      const { processAndStoreImage } = await import("./image-storage");
       mockSend.mockResolvedValueOnce({ Body: null });
 
       const result = await processAndStoreImage("chart-1", "covers/chart-1/raw.png", "covers");
@@ -327,7 +327,7 @@ describe("upload-actions failure modes", () => {
     });
 
     it("returns error when Sharp processing throws and does NOT delete original", async () => {
-      const { processAndStoreImage } = await import("./upload-actions");
+      const { processAndStoreImage } = await import("./image-storage");
       const mockBody = {
         [Symbol.asyncIterator]: async function* () {
           yield Buffer.from("fake-image-data");
@@ -347,7 +347,7 @@ describe("upload-actions failure modes", () => {
     });
 
     it("does not delete raw original (caller responsibility)", async () => {
-      const { processAndStoreImage } = await import("./upload-actions");
+      const { processAndStoreImage } = await import("./image-storage");
       const mockBody = {
         [Symbol.asyncIterator]: async function* () {
           yield Buffer.from("fake-image-data");
@@ -367,7 +367,7 @@ describe("upload-actions failure modes", () => {
 
   describe("deleteFile", () => {
     it("returns error when R2 send fails", async () => {
-      const { deleteFile } = await import("./upload-actions");
+      const { deleteFile } = await import("./image-storage");
       mockSend.mockRejectedValueOnce(new Error("R2 send failed"));
 
       const result = await deleteFile("files/chart-1/abc-pattern.pdf");
@@ -676,7 +676,7 @@ describe("upload-actions object key discipline", () => {
   });
 
   it("deleteFile refuses a key outside the app's namespace", async () => {
-    const { deleteFile } = await import("./upload-actions");
+    const { deleteFile } = await import("./image-storage");
 
     const result = await deleteFile("../../some-other-bucket-object");
 
@@ -686,7 +686,7 @@ describe("upload-actions object key discipline", () => {
   });
 
   it("deleteFile targets exactly the bucket and key it was given", async () => {
-    const { deleteFile } = await import("./upload-actions");
+    const { deleteFile } = await import("./image-storage");
 
     const result = await deleteFile("covers/chart-1/opt-abc.webp");
 
@@ -735,7 +735,7 @@ describe("upload-actions ownership scoping", () => {
   });
 
   it("processAndStoreImage refuses a key that is not the chart's own cover", async () => {
-    const { processAndStoreImage } = await import("./upload-actions");
+    const { processAndStoreImage } = await import("./image-storage");
     mockPrisma.chart.findUnique.mockResolvedValue({
       id: "chart-1",
       coverImageUrl: "covers/chart-1/abc-raw.png",
@@ -754,7 +754,7 @@ describe("upload-actions ownership scoping", () => {
   });
 
   it("processAndStoreImage refuses a key that is not the session's own photo", async () => {
-    const { processAndStoreImage } = await import("./upload-actions");
+    const { processAndStoreImage } = await import("./image-storage");
     mockPrisma.stitchSession.findUnique.mockResolvedValue({
       id: "session-1",
       photoKey: "sessions/project-1/abc-raw.png",
@@ -773,7 +773,7 @@ describe("upload-actions ownership scoping", () => {
   });
 
   it("processAndStoreImage refuses a key from a different category", async () => {
-    const { processAndStoreImage } = await import("./upload-actions");
+    const { processAndStoreImage } = await import("./image-storage");
 
     const result = await processAndStoreImage("chart-1", "files/chart-1/abc-raw.png", "covers");
 
@@ -783,7 +783,7 @@ describe("upload-actions ownership scoping", () => {
   });
 
   it("processAndStoreImage refuses a chart the caller does not own", async () => {
-    const { processAndStoreImage } = await import("./upload-actions");
+    const { processAndStoreImage } = await import("./image-storage");
     mockPrisma.chart.findUnique.mockResolvedValue({
       id: "chart-1",
       coverImageUrl: "covers/chart-1/abc-raw.png",
@@ -798,7 +798,7 @@ describe("upload-actions ownership scoping", () => {
   });
 
   it("processAndStoreImage refuses a session the caller does not own", async () => {
-    const { processAndStoreImage } = await import("./upload-actions");
+    const { processAndStoreImage } = await import("./image-storage");
     mockPrisma.stitchSession.findUnique.mockResolvedValue({
       id: "session-1",
       photoKey: "sessions/project-1/abc-raw.png",
@@ -817,7 +817,7 @@ describe("upload-actions ownership scoping", () => {
   });
 
   it("processAndStoreImage reads the raw key and writes the derivative under the entity", async () => {
-    const { processAndStoreImage } = await import("./upload-actions");
+    const { processAndStoreImage } = await import("./image-storage");
     mockPrisma.stitchSession.findUnique.mockResolvedValue({
       id: "session-1",
       photoKey: "sessions/project-1/abc-raw.png",
@@ -846,7 +846,7 @@ describe("upload-actions ownership scoping", () => {
   });
 
   it("processAndStoreImage writes both derivatives for a cover, which records both", async () => {
-    const { processAndStoreImage } = await import("./upload-actions");
+    const { processAndStoreImage } = await import("./image-storage");
     mockPrisma.chart.findUnique.mockResolvedValue({
       id: "chart-1",
       coverImageUrl: "covers/chart-1/abc-raw.png",
@@ -885,7 +885,7 @@ describe("upload-actions size and format enforcement", () => {
   });
 
   it("refuses an object whose declared length exceeds the cap, before reading its bytes", async () => {
-    const { processAndStoreImage } = await import("./upload-actions");
+    const { processAndStoreImage } = await import("./image-storage");
     let bodyRead = false;
     const destroy = vi.fn();
     mockSend.mockResolvedValueOnce({
@@ -909,7 +909,7 @@ describe("upload-actions size and format enforcement", () => {
   });
 
   it("stops reading when the bytes exceed the cap even if the declared length was a lie", async () => {
-    const { processAndStoreImage } = await import("./upload-actions");
+    const { processAndStoreImage } = await import("./image-storage");
     let chunksYielded = 0;
     mockSend.mockResolvedValueOnce({
       ContentLength: 1024,
@@ -932,7 +932,7 @@ describe("upload-actions size and format enforcement", () => {
   });
 
   it("refuses bytes that do not decode as an allowed image format", async () => {
-    const { processAndStoreImage } = await import("./upload-actions");
+    const { processAndStoreImage } = await import("./image-storage");
     mockSend.mockResolvedValueOnce(imageResponse());
     mockMetadata.mockResolvedValue({ format: "gif", width: 800, height: 600 });
 
@@ -944,7 +944,7 @@ describe("upload-actions size and format enforcement", () => {
   });
 
   it("accepts bytes that decode as an allowed image format", async () => {
-    const { processAndStoreImage } = await import("./upload-actions");
+    const { processAndStoreImage } = await import("./image-storage");
     mockSend.mockResolvedValueOnce(imageResponse());
     mockMetadata.mockResolvedValue({ format: "jpeg", width: 800, height: 600 });
 

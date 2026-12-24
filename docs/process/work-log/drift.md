@@ -41,6 +41,20 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-24 · D-126 · The image-storage file joins the review-gated list — ruled at `/work-item F-11b`
+
+**What needed a ruling.** F-11b moved the code that shrinks and deletes a stored picture out of gated
+`upload-actions.ts`, where any signed-in request could call it, into `image-storage.ts`, with the new
+check of whose photo a session may record. The new file matched no pattern on
+`.claude/hooks/review-gated-paths.txt`, and changing that list is a gate-config change (hard rule 6).
+
+**Surfaced to Beth** at `/work-item F-11b`, 2026-12-24: add the file now (recommended) · leave it off until
+F-13.
+
+**Her ruling: "Yes, add it (Recommended)".**
+
+**What it changed.** One line on the list, naming the file. F-13 replaces it with the family's folder.
+
 ### 2026-12-24 · D-125 · The new chart-file check joins the review-gated list — ruled at `/work-item F-11`
 
 **What needed a ruling.** F-11 moved the code that checks and deletes stored chart files out of gated

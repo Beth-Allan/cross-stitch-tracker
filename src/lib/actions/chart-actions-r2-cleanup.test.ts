@@ -16,7 +16,7 @@ vi.mock("next/cache", () => ({
 }));
 
 const mockProcessAndStoreImage = vi.fn();
-vi.mock("@/lib/actions/upload-actions", () => ({
+vi.mock("@/lib/actions/image-storage", () => ({
   processAndStoreImage: (...args: unknown[]) => mockProcessAndStoreImage(...args),
 }));
 

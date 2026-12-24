@@ -96,6 +96,9 @@
 # The check and the delete that lived in chart-file-actions.ts until F-11 gave them a file of
 # their own (Beth's ruling D-125, 2026-12-24).
 ^src/lib/actions/chart-file-verification\.ts$
+# The image pipeline and the single-object delete that lived in upload-actions.ts until F-11b, and
+# the check of whose photo a session may record (Beth's ruling D-126, 2026-12-24).
+^src/lib/actions/image-storage\.ts$
 ^src/lib/actions/cover-[a-z-]+\.ts$
 ^src/lib/r2\.ts$
 

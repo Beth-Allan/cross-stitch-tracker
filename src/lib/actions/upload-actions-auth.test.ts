@@ -77,7 +77,7 @@ describe("upload-actions unauthenticated rejection", () => {
   });
 
   it("deleteFile throws Unauthorized when caller is not authenticated", async () => {
-    const { deleteFile } = await import("./upload-actions");
+    const { deleteFile } = await import("./image-storage");
 
     await expect(deleteFile("covers/chart-1/opt-abc.webp")).rejects.toThrow("Unauthorized");
 
@@ -86,7 +86,7 @@ describe("upload-actions unauthenticated rejection", () => {
   });
 
   it("processAndStoreImage throws Unauthorized when caller is not authenticated", async () => {
-    const { processAndStoreImage } = await import("./upload-actions");
+    const { processAndStoreImage } = await import("./image-storage");
 
     await expect(
       processAndStoreImage("chart-1", "covers/chart-1/abc-raw.png", "covers"),
@@ -95,5 +95,15 @@ describe("upload-actions unauthenticated rejection", () => {
     expect(mockSend).not.toHaveBeenCalled();
     expect(mockPrisma.chart.findUnique).not.toHaveBeenCalled();
     expect(mockPrisma.chart.update).not.toHaveBeenCalled();
+  });
+
+  // Anything exported from a "use server" file can be called from outside the app, so a helper
+  // that deletes or rewrites whatever key it is handed must not appear here.
+  it("upload-actions exposes nothing but the three calls that sign a URL", async () => {
+    expect(Object.keys(await import("./upload-actions")).sort()).toEqual([
+      "getPresignedDownloadUrl",
+      "getPresignedImageUrls",
+      "getPresignedUploadUrl",
+    ]);
   });
 });

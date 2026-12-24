@@ -412,7 +412,7 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
 - **Objective:** D-22 gates the R2 storage family by a filename-prefix pattern, one new sibling away
   from going stale again (row 08-21). Move the family into `src/lib/actions/storage/` and gate the
   directory. It includes `chart-file-verification.ts` (F-11), on the list by
-  name since D-125, and any plain module F-11b adds, which needs its own line until then.
+  name since D-125, and `image-storage.ts` (F-11b), on it by name since D-126.
 - **Traps:** ① **Opens with a question, not a branch:** changing `.claude/hooks/review-gated-paths.txt`
   is a gate-config change (hard rule 6) — put the before/after to Beth and get her yes on the record
   before moving anything. ② Imports move with the files; no behaviour changes. ③ The list is the one
@@ -1065,7 +1065,7 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
 ### F-26 Cover storage faults — **created by Beth's ruling D-89 (2026-12-06 `/cleanup`); gated (the storage family); `/review F-26` follows; after F-13**
 
 - **Objective (D-89, Beth, 2026-12-06: "Yes, as recommended"):** three small faults in cover storage
-  (ledger row 2026-12-06: `cover-optimization.ts:48-51`, `upload-actions.ts:94,349-369`,
+  (ledger row 2026-12-06: `cover-optimization.ts:48-51`, `image-storage.ts` (in `upload-actions.ts` until F-11b),
   `cover-backfill-actions.ts:143-146`, `cover-optimization-card.tsx:94`). ① The cover row is rewritten
   with no check that it still names the image that was processed, so the backfill running in one tab
   while Beth replaces that chart's cover in another can put the old picture back and orphan the new
@@ -1081,7 +1081,7 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   the backfill skips it and carries on. If the Settings card's wording changes, the wording is Beth's
   and the item takes a preview. ⑤ An orphan from ③ is cleaned up or logged, never reported as a failed
   save when the cover itself saved.
-- **Gate changes:** none. **Review-gated paths touched:** the storage family (`upload-actions.ts`,
+- **Gate changes:** none. **Review-gated paths touched:** the storage family (`image-storage.ts`,
   `cover-*.ts`, or their F-13 home).
 - **Done-when:** test-first: a cover replaced during the backfill keeps the new picture · five
   undecodable covers in a row do not stop a run · a half-failed derivative pair leaves no unnamed

@@ -162,7 +162,7 @@ src/
 │   └── prisma/                # Auto-generated Prisma client (never edit)
 │
 ├── lib/
-│   ├── actions/               # Server actions — 21 files, one per domain (cover-optimization.ts, chart-file-verification.ts and thread-need-rework.ts are the three without "use server")
+│   ├── actions/               # Server actions — 22 files, one per domain (cover-optimization.ts, chart-file-verification.ts, image-storage.ts and thread-need-rework.ts are the four without "use server")
 │   ├── queries/               # Reads shared by several actions: project-owner.ts, project-supplies.ts, supply-catalog.ts
 │   │   └── stats/             # 21 query files + index.ts barrel + utils.ts helpers
 │   ├── utils/                 # Pure utility functions

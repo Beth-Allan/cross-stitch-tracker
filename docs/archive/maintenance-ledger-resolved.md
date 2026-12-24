@@ -6,6 +6,13 @@
 
 Rows that have been closed. Kept verbatim; never deleted.
 
+**Closed 2026-12-24 by item F-11b** (one row; D-89, D-124). A session may record only the photo its own row
+already names, or a fresh upload filed under one of Beth's projects that no session names; anything else is
+refused before anything is saved or deleted. `deleteFile` and `processAndStoreImage` moved to
+`image-storage.ts`, which is not a `"use server"` file, so neither can be called from outside.
+
+- 2026-12-06 · `src/lib/validations/session.ts:22` (`photoKey`), `src/lib/actions/session-actions.ts`, `src/lib/actions/upload-actions.ts` (`processAndStoreImage`, `deleteFile`) · **A session's photo key is never checked against its owner, so a hand-made request can make the app delete another session's photo or a chart's cover.** `photoKey` is a bare `z.string()`; `processAndStoreImage` compares the key's category and never its owner segment. A session created with another session's key re-encodes it and then discards the original; one created with a live cover key keeps it on the row, and deleting that session deletes the cover. Only a hand-made request reaches it: the dialog always sends a fresh `sessions/<projectId>/…` key. The cover side was fenced by P13b (`submittedCoverKeysAreOwn`); sessions never were. Beside it: `deleteFile` and `processAndStoreImage` are exported from a `"use server"` file, so each is an endpoint any signed-in request can call; `deleteFile` checks the key's grammar and no row. Gated (`upload-actions.ts`). **Owner: F-11b** (split from F-11, 2026-12-24) · A-2a sweep (inputs and storage); `deleteFile` read by the main session
+
 **Closed 2026-12-24 by item F-11** (five rows, two of them duplicates; D-89, D-124). A file attached to a
 new chart is checked against storage before the chart is saved, by the same code `addChartFile` uses
 (`chart-file-verification.ts`), and a key that is not the new chart's own is refused, so no two charts can

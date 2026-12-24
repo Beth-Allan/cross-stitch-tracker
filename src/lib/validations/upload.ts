@@ -164,9 +164,11 @@ export function isChartsOwnKey(key: string, chartId: string | null): boolean {
   return owner === "unsaved" || owner === chartId;
 }
 
+export const INVALID_STORAGE_KEY_ERROR = "Invalid storage key";
+
 export const storageKeySchema = z
   .string()
-  .refine((key) => parseStorageKey(key) !== null, "Invalid storage key");
+  .refine((key) => parseStorageKey(key) !== null, INVALID_STORAGE_KEY_ERROR);
 
 /** The id segment of an object key — a database id, or `unsaved` before a chart exists. */
 export const keyOwnerSchema = z
