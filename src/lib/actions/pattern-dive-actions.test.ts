@@ -146,6 +146,7 @@ describe("pattern-dive-actions", () => {
       const query = mockPrisma.chart.findMany.mock.calls[0][0];
       expect(query).not.toHaveProperty("include");
       expect(Object.keys(query.select).sort()).toEqual([
+        "coverImageUrl",
         "coverThumbnailUrl",
         "dateAdded",
         "designer",
@@ -1648,6 +1649,7 @@ describe("pattern-dive-actions", () => {
       const chartQuery = mockPrisma.chart.findMany.mock.calls[0][0];
       expect(chartQuery).not.toHaveProperty("include");
       expect(Object.keys(chartQuery.select).sort()).toEqual([
+        "coverImageUrl",
         "coverThumbnailUrl",
         "designer",
         "id",

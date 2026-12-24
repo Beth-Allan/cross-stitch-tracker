@@ -2,6 +2,7 @@
 
 import type { Prisma } from "@/generated/prisma/client";
 import { requireAuth } from "@/lib/auth-guard";
+import { listCoverKey } from "@/lib/utils/cover-keys";
 import { FABRIC_ALREADY_LINKED } from "@/lib/utils/action-errors";
 import { calculateKittingPercent } from "@/lib/utils/kitting";
 import { chartTotalStitches } from "@/lib/utils/size-category";
@@ -46,6 +47,7 @@ export async function getWhatsNextProjects(): Promise<WhatsNextProject[]> {
       select: {
         id: true,
         name: true,
+        coverImageUrl: true,
         coverThumbnailUrl: true,
         stitchCount: true,
         stitchesWide: true,
@@ -74,7 +76,7 @@ export async function getWhatsNextProjects(): Promise<WhatsNextProject[]> {
       return {
         chartId: c.id,
         chartName: c.name,
-        coverThumbnailUrl: c.coverThumbnailUrl,
+        coverThumbnailUrl: listCoverKey(c),
         designerName: c.designer?.name ?? null,
         status: p.status,
         wantToStartNext: p.wantToStartNext,
@@ -136,6 +138,7 @@ export async function getFabricRequirements(): Promise<FabricRequirementRow[]> {
       select: {
         id: true,
         name: true,
+        coverImageUrl: true,
         coverThumbnailUrl: true,
         stitchCount: true,
         stitchesWide: true,
@@ -260,7 +263,7 @@ export async function getFabricRequirements(): Promise<FabricRequirementRow[]> {
         chartId: c.id,
         projectId: p.id,
         chartName: c.name,
-        coverThumbnailUrl: c.coverThumbnailUrl,
+        coverThumbnailUrl: listCoverKey(c),
         designerName: c.designer?.name ?? null,
         stitchesWide: c.stitchesWide,
         stitchesHigh: c.stitchesHigh,
@@ -294,7 +297,7 @@ export async function getStorageGroups(): Promise<StorageGroup[]> {
         status: true,
         storageLocationId: true,
         storageLocation: { select: { id: true, name: true } },
-        chart: { select: { id: true, name: true, coverThumbnailUrl: true } },
+        chart: { select: { id: true, name: true, coverImageUrl: true, coverThumbnailUrl: true } },
       },
     }),
     // Fabrics (no storageLocationId -- go into "No Location")
@@ -329,7 +332,7 @@ export async function getStorageGroups(): Promise<StorageGroup[]> {
       type: "project",
       id: p.chart.id, // chartId for navigation
       name: p.chart.name,
-      coverThumbnailUrl: p.chart.coverThumbnailUrl,
+      coverThumbnailUrl: listCoverKey(p.chart),
       status: p.status,
     });
   }

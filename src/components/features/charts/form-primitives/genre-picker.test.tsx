@@ -73,14 +73,31 @@ describe("GenrePicker", () => {
     const user = userEvent.setup();
 
     await user.click(screen.getByRole("button", { name: "+ Add" }));
-    await user.type(screen.getByLabelText("New genre name"), "Animal{Enter}");
+    await user.type(screen.getByLabelText("New genre name"), "Dragons{Enter}");
 
-    expect(onAddGenre).toHaveBeenCalledWith("Animal");
+    expect(onAddGenre).toHaveBeenCalledWith("Dragons");
     await waitFor(() => expect(consoleError).toHaveBeenCalledWith("Add genre failed:", refusal));
     await waitFor(() => expect(screen.getByLabelText("New genre name")).toBeEnabled());
-    expect(screen.getByLabelText("New genre name")).toHaveValue("Animal");
+    expect(screen.getByLabelText("New genre name")).toHaveValue("Dragons");
     consoleError.mockRestore();
   });
+
+  it.each(["Animal", "animal", " ANIMAL "])(
+    "refuses %j when Animal is on the list, and adds nothing",
+    async (typed) => {
+      const { onAddGenre } = renderPicker();
+      const user = userEvent.setup();
+
+      await user.click(screen.getByRole("button", { name: "+ Add" }));
+      await user.type(screen.getByLabelText("New genre name"), `${typed}{Enter}`);
+
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        "'Animal' is already on the list.",
+      );
+      expect(screen.getByLabelText("New genre name")).toHaveValue(typed);
+      expect(onAddGenre).not.toHaveBeenCalled();
+    },
+  );
 
   describe("when adding fails", () => {
     beforeEach(() => {
@@ -99,23 +116,17 @@ describe("GenrePicker", () => {
       return { user, message };
     }
 
-    it("says a genre already on the list is there, spelled as the list has it", async () => {
-      const { message } = await failToAdd("animal", "A genre with that name already exists");
-
-      expect(message).toHaveTextContent("'Animal' is already on the list.");
-      expect(screen.getByLabelText("New genre name")).toHaveAccessibleDescription(
-        "'Animal' is already on the list.",
-      );
-    });
-
-    it("gives the reason it was refused when the name is not on the list", async () => {
+    it("gives the reason it was refused", async () => {
       const { message } = await failToAdd("Dragons", "Genre name too long");
 
       expect(message).toHaveTextContent("Genre name too long");
+      expect(screen.getByLabelText("New genre name")).toHaveAccessibleDescription(
+        "Genre name too long",
+      );
     });
 
     it("clears the message as soon as the name is changed", async () => {
-      const { user } = await failToAdd("Animal", "A genre with that name already exists");
+      const { user } = await failToAdd("Dragons", "Failed to create genre");
       await waitFor(() => expect(screen.getByLabelText("New genre name")).toBeEnabled());
 
       await user.type(screen.getByLabelText("New genre name"), "s");
@@ -124,7 +135,7 @@ describe("GenrePicker", () => {
     });
 
     it("does not bring the message back when the box is closed and opened again", async () => {
-      const { user } = await failToAdd("Animal", "A genre with that name already exists");
+      const { user } = await failToAdd("Dragons", "Failed to create genre");
       await waitFor(() => expect(screen.getByLabelText("New genre name")).toBeEnabled());
 
       await user.type(screen.getByLabelText("New genre name"), "{Escape}");

@@ -1,6 +1,7 @@
 "use server";
 
 import { requireAuth } from "@/lib/auth-guard";
+import { listCoverKey } from "@/lib/utils/cover-keys";
 import { prisma } from "@/lib/db";
 import type { Prisma } from "@/generated/prisma/client";
 import { summariseSessionDays } from "@/lib/utils/session-days";
@@ -39,6 +40,7 @@ async function getCurrentlyStitchingProjects(userId: string): Promise<CurrentlyS
             stitchCount: true,
             stitchesWide: true,
             stitchesHigh: true,
+            coverImageUrl: true,
             coverThumbnailUrl: true,
             focalPointX: true,
             focalPointY: true,
@@ -69,7 +71,7 @@ async function getCurrentlyStitchingProjects(userId: string): Promise<CurrentlyS
         chartId: p.chart.id,
         projectName: p.chart.name,
         designerName: p.chart.designer?.name ?? null,
-        coverThumbnailUrl: p.chart.coverThumbnailUrl,
+        coverThumbnailUrl: listCoverKey(p.chart),
         ...mapFocalPoint(p.chart.focalPointX, p.chart.focalPointY),
         status: p.status,
         stitchesCompleted: p.stitchesCompleted,
@@ -166,7 +168,7 @@ async function getBuriedTreasures(userId: string): Promise<BuriedTreasure[]> {
     projectId: c.project?.id ?? null,
     chartName: c.name,
     designerName: c.designer?.name ?? null,
-    coverThumbnailUrl: c.coverThumbnailUrl,
+    coverThumbnailUrl: listCoverKey(c),
     ...mapFocalPoint(c.focalPointX, c.focalPointY),
     dateAdded: c.dateAdded,
     daysInLibrary: Math.floor((Date.now() - c.dateAdded.getTime()) / (1000 * 60 * 60 * 24)),

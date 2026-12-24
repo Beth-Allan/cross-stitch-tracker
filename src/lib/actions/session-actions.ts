@@ -4,6 +4,7 @@ import { cache } from "react";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import { requireAuth } from "@/lib/auth-guard";
+import { listCoverKey } from "@/lib/utils/cover-keys";
 import { prisma } from "@/lib/db";
 import { firstValidationMessage } from "@/lib/utils/action-errors";
 import type { Prisma } from "@/generated/prisma/client";
@@ -431,6 +432,7 @@ export const getActiveProjectsForPicker = cache(async function getActiveProjects
           select: {
             id: true,
             name: true,
+            coverImageUrl: true,
             coverThumbnailUrl: true,
             stitchCount: true,
             stitchesWide: true,
@@ -445,7 +447,7 @@ export const getActiveProjectsForPicker = cache(async function getActiveProjects
       projectId: p.id,
       chartId: p.chart.id,
       chartName: p.chart.name,
-      coverThumbnailUrl: p.chart.coverThumbnailUrl,
+      coverThumbnailUrl: listCoverKey(p.chart),
       status: p.status,
       stitchesCompleted: p.stitchesCompleted,
       totalStitches: chartTotalStitches(p.chart),

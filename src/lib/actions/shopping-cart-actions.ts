@@ -3,6 +3,7 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import { requireAuth } from "@/lib/auth-guard";
+import { listCoverKey } from "@/lib/utils/cover-keys";
 import { prisma } from "@/lib/db";
 import { mapFocalPoint } from "@/types/focal-point";
 import type { ShoppingCartData } from "@/types/dashboard";
@@ -30,6 +31,7 @@ export async function getShoppingCartData(): Promise<ShoppingCartData> {
           name: true,
           stitchesWide: true,
           stitchesHigh: true,
+          coverImageUrl: true,
           coverThumbnailUrl: true,
           focalPointX: true,
           focalPointY: true,
@@ -54,7 +56,7 @@ export async function getShoppingCartData(): Promise<ShoppingCartData> {
     chartId: p.chartId,
     projectName: p.chart.name,
     designerName: p.chart.designer?.name ?? null,
-    coverThumbnailUrl: p.chart.coverThumbnailUrl,
+    coverThumbnailUrl: listCoverKey(p.chart),
     ...mapFocalPoint(p.chart.focalPointX, p.chart.focalPointY),
     status: p.status,
     threadCount: p.projectThreads.length,

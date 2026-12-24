@@ -380,8 +380,8 @@ describe("chart-actions cover optimization", () => {
 
       assertSuccess(result);
       expect(result.warning).toBe("Cover photo saved, but a smaller copy could not be made");
-      // The unrecorded derivatives go; the raw upload and the old thumbnail stay,
-      // because the row still names both.
+      // The unrecorded derivatives go; the raw upload stays, because the row names it, and so
+      // does the old thumbnail, which is left in storage though the row has dropped it.
       expect(allDiscardedKeys()).toEqual([
         "covers/chart-1/opt-new.webp",
         "covers/chart-1/thumb-new.webp",
@@ -548,7 +548,7 @@ describe("chart-actions cover optimization", () => {
       const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
 
       // Replacing a cover leaves the form's thumbnail field alone, so the payload
-      // still carries the old key — and the row goes on naming it.
+      // still carries the old key — and it is left in storage.
       const formData = {
         ...validFormData,
         chart: {

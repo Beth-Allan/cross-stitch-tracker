@@ -29,15 +29,16 @@ export function GenrePicker({ genres, selectedIds, onToggle, onAddGenre }: Genre
     setError(null);
   };
 
-  const failureMessage = (name: string, error: unknown) => {
-    const listed = genres.find((genre) => genre.name.toLowerCase() === name.toLowerCase());
-    if (listed) return `'${listed.name}' is already on the list.`;
-    return error instanceof Error ? error.message : "Failed to create genre";
-  };
-
   const handleSubmit = async () => {
     const trimmed = newName.trim();
     if (!trimmed || isSubmitting) return;
+
+    // Asked here because the server counts capitals: it would add "animal" beside "Animal".
+    const listed = genres.find((genre) => genre.name.toLowerCase() === trimmed.toLowerCase());
+    if (listed) {
+      setError(`'${listed.name}' is already on the list.`);
+      return;
+    }
 
     setIsSubmitting(true);
     setError(null);
@@ -46,7 +47,7 @@ export function GenrePicker({ genres, selectedIds, onToggle, onAddGenre }: Genre
       close();
     } catch (error) {
       console.error("Add genre failed:", error);
-      setError(failureMessage(trimmed, error));
+      setError(error instanceof Error ? error.message : "Failed to create genre");
       // Keep input open on error so user can retry
       inputRef.current?.focus();
     } finally {

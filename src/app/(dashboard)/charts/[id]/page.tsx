@@ -11,6 +11,7 @@ import {
 import { requireAuth } from "@/lib/auth-guard";
 import { getProjectCompletionEstimate } from "@/lib/queries/stats/completion-estimates";
 import { settled } from "@/lib/utils/settled";
+import { FINISHED_STATUSES } from "@/lib/utils/series-progress";
 import { chartTotalStitches } from "@/lib/utils/size-category";
 import { ProjectDetailPage } from "@/components/features/charts/project-detail/project-detail-page";
 import type { ChartWithProject } from "@/types/chart";
@@ -41,8 +42,7 @@ function completionEstimateState(
   if (estimate || !chart.project) return estimate;
 
   const { status, stitchesCompleted } = chart.project;
-  const isFinished = status === "FINISHED" || status === "FFO";
-  if (isFinished || stitchesCompleted >= chartTotalStitches(chart)) return null;
+  if (FINISHED_STATUSES.has(status) || stitchesCompleted >= chartTotalStitches(chart)) return null;
 
   return result.status === "rejected" ? "failed" : "not-enough-logged";
 }

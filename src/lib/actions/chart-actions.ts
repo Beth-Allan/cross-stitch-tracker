@@ -200,6 +200,7 @@ async function submittedCoverKeysAreOwn(
  * has stopped naming — the raw upload the optimized copy replaced, and any previous
  * cover and thumbnail. One rule covers replacing a cover, removing one, and a failed
  * optimization: **an old key is superseded only once the row has stopped naming it.**
+ * The one object left behind is a replaced cover's thumbnail when the new cover cannot be shrunk.
  */
 async function applyCoverOptimization(
   chartId: string,
@@ -216,8 +217,7 @@ async function applyCoverOptimization(
   ];
 
   // Either the row now names the optimized pair, or optimization did not happen — no cover, or
-  // it failed — and what the form sent is kept. That can include a replaced cover's thumbnail,
-  // which the row no longer names: it is left in storage, not deleted here.
+  // it failed — and what the form sent is kept, the replaced cover's thumbnail included.
   let namedKeys = optimized?.ok
     ? [optimized.coverKey, optimized.thumbnailKey]
     : [submitted.coverImageUrl, submitted.coverThumbnailUrl];
