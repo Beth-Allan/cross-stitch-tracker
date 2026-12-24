@@ -1,3 +1,5 @@
+import { isIP } from "node:net";
+
 // NOTE: In-memory store — resets on serverless cold start.
 // Acceptable for single-user app. For multi-user, replace with Redis or similar persistent store.
 
@@ -7,8 +9,8 @@ const COOLDOWN_MS = 30_000;
 
 /**
  * Hard ceiling on tracked keys. The enforcing call sits on an unauthenticated
- * endpoint and keys on the submitted email, so without a bound a flood of fresh
- * addresses grows the warm function's heap without ever being throttled.
+ * endpoint and its key holds the submitted email, so without a bound a flood of
+ * fresh addresses grows the warm function's heap without ever being throttled.
  */
 export const MAX_TRACKED_KEYS = 10_000;
 
@@ -45,6 +47,23 @@ function enforceBound(now: number): void {
     if (attempts.size <= MAX_TRACKED_KEYS) break;
     attempts.delete(key);
   }
+}
+
+/**
+ * The key a login attempt is counted under: the email and the sender together, so
+ * someone else's wrong guesses at Beth's address never refuse Beth. Both callers,
+ * the enforcing one and the form's peek, must build their key here.
+ *
+ * The sender is `x-forwarded-for` as Vercel sets it: one public address, written
+ * over anything the client sent. Anything that is not one address falls back to
+ * the email alone, which keeps request text out of the key and never puts every
+ * unnamed sender in one shared bucket.
+ */
+export function loginRateLimitKey(email: string, headers: Headers): string {
+  const sender = headers.get("x-forwarded-for")?.trim() ?? "";
+  // `isIP` accepts an IPv6 zone suffix ("%" and then any text), which no public address has.
+  const isOneAddress = isIP(sender) !== 0 && !sender.includes("%");
+  return isOneAddress ? `${email} ${sender}` : email;
 }
 
 /**

@@ -64,6 +64,14 @@ That also makes `authorizeCredentials` an **unauthenticated boundary**, so it pa
 normalized email, never on raw request text. `rate-limit.ts` caps how many keys it will track
 for the same reason.
 
+The key is the email and the sender together (D-86), and `loginRateLimitKey(email, headers)` is the
+one place it is built: `authorizeCredentials` gives it the request Auth.js passes as `authorize`'s
+second argument, the form action gives it `headers()` from `next/headers`, which is what `signIn()`
+copies into that request. A key built any other way makes the wait message and the refusal disagree.
+
+`bcrypt.compare` runs before the email is checked, on every attempt the limiter allows: skipping it
+for a wrong email lets the response time reveal the login address.
+
 ## requireAuth pattern
 
 All server actions import `requireAuth()` from `src/lib/auth-guard.ts`:

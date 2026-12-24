@@ -15,7 +15,11 @@ const { FakeAuthError } = vi.hoisted(() => {
 
 vi.mock("next-auth", () => ({ AuthError: FakeAuthError }));
 vi.mock("@/lib/auth", () => ({ signIn: vi.fn() }));
-vi.mock("@/lib/rate-limit", () => ({ peekRateLimit: vi.fn() }));
+vi.mock("@/lib/rate-limit", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/rate-limit")>()),
+  peekRateLimit: vi.fn(),
+}));
+vi.mock("next/headers", () => ({ headers: vi.fn(async () => new Headers()) }));
 
 const { loginAction } = await import("./actions");
 const { signIn } = await import("@/lib/auth");

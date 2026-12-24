@@ -41,6 +41,20 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-24 · D-123 · A sign-in test's name stops saying the cookie key is shared — ruled at `/work-item F-9`
+
+**What needed a ruling.** A test in `src/lib/auth.test.ts` was titled "ends a test-login session on the
+live site, where the shared cookie key would carry it", untrue since previews got their own key
+(D-74). The test-removal check reads a rename as a removal (D-71).
+
+**Surfaced to Beth** at `/work-item F-9`, 2026-12-24, with both names: rename it (recommended) · leave
+the name.
+
+**Her ruling: "Yes, rename it (Recommended)"** — a test-removal approval (hard rule 2) for that title.
+
+**What it changed.** It reads "ends a test-login session on the live site, the second lock behind the
+separate cookie keys". What it checks is unchanged.
+
 ### 2026-12-24 · D-122 · Every test starts with clean stand-ins, as its own item — ruled at `/work-item F-24`
 
 **What needed a ruling.** `vitest.config.ts` resets no mocks between tests, so an answer programmed in

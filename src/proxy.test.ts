@@ -33,12 +33,23 @@ describe("the proxy matcher", () => {
     "/charts/api/auth",
     "/charts/icon-1.png",
     "/icon-list",
+    // Near misses: a path that starts with an excluded name and carries on past its end.
+    "/api/authors",
+    "/api/authX",
+    "/_next/imageX",
+    "/favicon.icox",
+    "/icon-a.pngs",
+    "/manifest.webmanifesto",
+    // A name is one segment, and its dot is a dot.
+    "/icon-set/secret.png",
+    "/faviconXico",
   ])("sends %s through the fence", (path) => {
     expect(reachesFence(path)).toBe(true);
   });
 
   it.each([
     // Auth.js's own endpoints must stay reachable or sign-in cannot happen.
+    "/api/auth",
     "/api/auth/session",
     "/api/auth/callback/credentials",
     "/_next/static/chunks/main.js",

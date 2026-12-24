@@ -1,10 +1,11 @@
 "use server";
 
 import { signIn } from "@/lib/auth";
-import { peekRateLimit } from "@/lib/rate-limit";
+import { loginRateLimitKey, peekRateLimit } from "@/lib/rate-limit";
 import { firstValidationMessage } from "@/lib/utils/action-errors";
 import { loginSchema } from "@/lib/validations/auth";
 import { AuthError } from "next-auth";
+import { headers } from "next/headers";
 
 export async function loginAction(
   _prevState: { error?: string } | undefined,
@@ -23,7 +24,7 @@ export async function loginAction(
   // Read-only. The enforcing call is `recordAttempt` inside `authorizeCredentials`,
   // which is the one point both login entry paths pass through; this only lets the
   // form name the wait instead of returning the generic failure.
-  const rateCheck = peekRateLimit(parsed.data.email);
+  const rateCheck = peekRateLimit(loginRateLimitKey(parsed.data.email, await headers()));
   if (!rateCheck.allowed) {
     return {
       error: `Too many attempts. Try again in ${rateCheck.retryAfter} seconds.`,
