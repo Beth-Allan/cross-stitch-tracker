@@ -1047,7 +1047,7 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
 - **Gate changes:** none. Review-gated paths touched: none.
 - **Done-when:** test-first, per fix · each confirmed finding fixed, each unconfirmed one named as such
   · the carried rows Resolved · gate green; Beth has seen the preview (a new brand from the fabric form, a
-  new bead's brand, the size table); merges on her word.
+  new bead's brand, the size table, the cover box's message); merges on her word.
 
 ### F-26 Cover storage faults — **created by Beth's ruling D-89 (2026-12-06 `/cleanup`); gated (the storage family); `/review F-26` follows; after F-13**
 

@@ -185,11 +185,14 @@ describe("CoverImageUpload - cover image display fixes", () => {
     });
 
     it("takes the next picture after Try again", async () => {
-      vi.mocked(getPresignedUploadUrl).mockResolvedValue({
-        success: true,
+      const uploadUrl = {
+        success: true as const,
         url: "https://r2.example.com/presigned",
         key: "covers/unsaved/abc-cover.png",
-      });
+      };
+      vi.mocked(getPresignedUploadUrl)
+        .mockResolvedValueOnce(uploadUrl)
+        .mockResolvedValueOnce(uploadUrl);
       vi.stubGlobal(
         "fetch",
         vi.fn().mockResolvedValueOnce({ ok: false }).mockResolvedValueOnce({ ok: true }),

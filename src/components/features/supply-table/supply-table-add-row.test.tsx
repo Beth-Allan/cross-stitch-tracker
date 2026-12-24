@@ -935,7 +935,6 @@ describe("SupplyTableAddRow", () => {
 
       const searchInput = screen.getByPlaceholderText("Search by code or name...");
 
-      // Trigger search
       await act(async () => {
         fireEvent.change(searchInput, { target: { value: "3" } });
       });
@@ -943,7 +942,6 @@ describe("SupplyTableAddRow", () => {
         vi.advanceTimersByTime(150);
       });
 
-      // ArrowDown twice: highlight moves from -1 → 0 → 1
       await act(async () => {
         fireEvent.keyDown(searchInput, { key: "ArrowDown" });
       });
@@ -951,7 +949,6 @@ describe("SupplyTableAddRow", () => {
         fireEvent.keyDown(searchInput, { key: "ArrowDown" });
       });
 
-      // ArrowUp: should move from 1 → 0
       await act(async () => {
         fireEvent.keyDown(searchInput, { key: "ArrowUp" });
       });
@@ -961,7 +958,6 @@ describe("SupplyTableAddRow", () => {
         fireEvent.keyDown(searchInput, { key: "Enter" });
       });
 
-      // t1 is selected: its code "310" and name "Black" should appear
       expect(screen.getByText("310")).toBeInTheDocument();
       expect(screen.getByText("Black")).toBeInTheDocument();
     });
@@ -983,12 +979,10 @@ describe("SupplyTableAddRow", () => {
         vi.advanceTimersByTime(150);
       });
 
-      // Move down to index 0
       await act(async () => {
         fireEvent.keyDown(searchInput, { key: "ArrowDown" });
       });
 
-      // Move up — should stay at 0 (no prev addable item)
       await act(async () => {
         fireEvent.keyDown(searchInput, { key: "ArrowUp" });
       });
@@ -1038,7 +1032,6 @@ describe("SupplyTableAddRow", () => {
         vi.advanceTimersByTime(150);
       });
 
-      // ArrowDown highlights index 0 (item t1)
       await act(async () => {
         fireEvent.keyDown(searchInput, { key: "ArrowDown" });
       });
@@ -1071,7 +1064,6 @@ describe("SupplyTableAddRow", () => {
         fireEvent.keyDown(searchInput, { key: "ArrowDown" });
       });
 
-      // Now highlightIndex=1 → t2
       expect(searchInput).toHaveAttribute("aria-activedescendant", "portal-autocomplete-item-t2");
     });
 
@@ -1084,7 +1076,6 @@ describe("SupplyTableAddRow", () => {
 
       const searchInput = screen.getByPlaceholderText("Search by code or name...");
 
-      // First search
       await act(async () => {
         fireEvent.change(searchInput, { target: { value: "310" } });
       });
@@ -1092,7 +1083,6 @@ describe("SupplyTableAddRow", () => {
         vi.advanceTimersByTime(150);
       });
 
-      // Highlight index 0
       await act(async () => {
         fireEvent.keyDown(searchInput, { key: "ArrowDown" });
       });
@@ -1107,7 +1097,6 @@ describe("SupplyTableAddRow", () => {
         vi.advanceTimersByTime(150);
       });
 
-      // aria-activedescendant should be absent (highlightIndex=-1)
       expect(searchInput).not.toHaveAttribute("aria-activedescendant");
     });
   });

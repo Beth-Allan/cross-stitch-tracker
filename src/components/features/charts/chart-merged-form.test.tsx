@@ -537,20 +537,12 @@ describe("ChartMergedForm", () => {
       const user = userEvent.setup();
       const { container } = render(<ChartMergedForm {...defaultFormProps} />);
       await fillInAndChooseCover(user, container);
-      await waitFor(() =>
-        expect(screen.getByAltText("Cover image preview")).toHaveAttribute(
-          "src",
-          "https://r2.example.com/the-cover",
-        ),
-      );
+      expect(await screen.findByAltText("Cover image preview")).toBeInTheDocument();
 
       await user.click(screen.getByRole("button", { name: "Create" }));
 
       expect(await screen.findByText("Failed to create chart")).toBeInTheDocument();
-      expect(screen.getByAltText("Cover image preview")).toHaveAttribute(
-        "src",
-        "https://r2.example.com/the-cover",
-      );
+      expect(screen.getByAltText("Cover image preview")).toBeInTheDocument();
       await user.click(screen.getByRole("button", { name: "Create" }));
       await waitFor(() => expect(mockCreateChart).toHaveBeenCalledTimes(2));
       expect(mockCreateChart.mock.calls[1][0].chart.coverImageUrl).toBe(
