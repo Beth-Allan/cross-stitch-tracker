@@ -658,7 +658,11 @@ export function ChartMergedForm({
             </div>
 
             {!isEdit && (
-              <FormField label="Digital Working Copies" htmlFor="digital-files">
+              <FormField
+                label="Digital Working Copies"
+                htmlFor="digital-files"
+                error={form.errors["chart.fileKeys"]}
+              >
                 <ChartFileUpload
                   uploadedFiles={form.values.uploadedFiles}
                   onFilesChange={(files) => form.setField("uploadedFiles", files)}

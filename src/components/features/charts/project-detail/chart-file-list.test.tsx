@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@/__tests__/test-utils";
 import { ChartFileList } from "./chart-file-list";
-import { addChartFile } from "@/lib/actions/chart-file-actions";
+import { addChartFile, deleteChartFile } from "@/lib/actions/chart-file-actions";
 import { getPresignedUploadUrl } from "@/lib/actions/upload-actions";
 import { ACCEPTED_CHART_FILE_LABEL } from "@/lib/validations/upload";
 import { toast } from "sonner";
@@ -133,5 +133,47 @@ describe("ChartFileList uploads", () => {
     });
 
     expect(vi.mocked(getPresignedUploadUrl)).not.toHaveBeenCalled();
+  });
+});
+
+describe("ChartFileList deletes", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  async function confirmDelete() {
+    render(<ChartFileList chartId="chart-1" files={[mockFiles[0]]} />);
+    fireEvent.click(screen.getByRole("button", { name: /delete pattern\.pdf/i }));
+    fireEvent.click(await screen.findByRole("button", { name: "Delete File" }));
+  }
+
+  it("says why a refused delete failed and leaves the dialog open to try again", async () => {
+    vi.mocked(deleteChartFile).mockResolvedValue({
+      success: false as const,
+      error: "Failed to delete file. Please try again.",
+    });
+
+    await confirmDelete();
+
+    await waitFor(() => {
+      expect(vi.mocked(toast.error)).toHaveBeenCalledWith(
+        "Failed to delete file. Please try again.",
+      );
+    });
+    expect(await screen.findByRole("button", { name: "Delete File" })).toBeEnabled();
+    expect(vi.mocked(toast.success)).not.toHaveBeenCalled();
+  });
+
+  it("says so when the delete never reaches the server", async () => {
+    vi.mocked(deleteChartFile).mockRejectedValue(new Error("Failed to fetch"));
+
+    await confirmDelete();
+
+    await waitFor(() => {
+      expect(vi.mocked(toast.error)).toHaveBeenCalledWith(
+        "Failed to delete file. Please try again.",
+      );
+    });
+    expect(await screen.findByRole("button", { name: "Delete File" })).toBeEnabled();
   });
 });

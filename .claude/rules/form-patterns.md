@@ -58,7 +58,7 @@ It returns the content type the object is **stored** as, or `null` when the file
 - anything else is refused.
 
 The browser calls it to decide whether to upload and what `Content-Type` to send; the server
-calls it to check that what it was handed is exactly what the rule would have produced
+(`getPresignedUploadUrl`, and `chart-file-verification.ts` before any chart-file row is written) calls it to check that what it was handed is exactly what the rule would have produced
 (`resolve(...) !== declared` → refuse). This is not the client normalising a value the user typed
 — it is both layers reading one function, which is what keeps them from drifting apart.
 

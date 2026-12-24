@@ -5,7 +5,7 @@ import type { Designer, Genre, ProjectStatus } from "@/generated/prisma/client";
 import type { ChartWithProject } from "@/types/chart";
 import type { SizeCategory } from "@/lib/utils/size-category";
 import { calculateSizeCategory, getEffectiveStitchCount } from "@/lib/utils/size-category";
-import { chartFormSchema, TOO_MANY_GENRES } from "@/lib/validations/chart";
+import { chartFormSchema, TOO_MANY_FILES, TOO_MANY_GENRES } from "@/lib/validations/chart";
 import { toast } from "sonner";
 import { createChart, createChartWithSupplies, updateChart } from "@/lib/actions/chart-actions";
 import type { CalcParams, SupplyRow } from "@/components/features/supply-table/types";
@@ -74,6 +74,7 @@ const ERROR_MAP: Record<string, string> = {
   "chart.stitchCount": "Enter a stitch count or both width and height",
   "chart.kitColorCount": "Kit color count must be a positive number",
   "chart.genreIds": TOO_MANY_GENRES,
+  "chart.fileKeys": TOO_MANY_FILES,
   "project.status": "Please select a status",
   "project.startDate": "Invalid date format",
   "project.finishDate": "Invalid date format",
@@ -218,6 +219,8 @@ export function useChartForm({
         const updated = { ...prev };
         delete updated[`chart.${key}`];
         delete updated[`project.${key}`];
+        // The form's name for the files is not the schema's
+        if (key === "uploadedFiles") delete updated["chart.fileKeys"];
         return updated;
       });
     },

@@ -147,9 +147,15 @@ export function ChartFileList({ chartId, files }: ChartFileListProps) {
 
   async function handleDeleteConfirm() {
     if (!deleteTarget) return;
-    const result = await deleteChartFile(deleteTarget.id);
+    let result;
+    try {
+      result = await deleteChartFile(deleteTarget.id);
+    } catch (error) {
+      toast.error("Failed to delete file. Please try again.");
+      throw error; // Keep dialog open
+    }
     if (!result.success) {
-      toast.error(result.error || "Failed to delete file.");
+      toast.error(result.error);
       throw new Error(result.error); // Keep dialog open
     }
     toast.success(`Deleted ${deleteTarget.filename}`);

@@ -339,7 +339,7 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   file first.
 - **Done-when:** rows Resolved, existing suite green unchanged plus any new seam test; fresh `/review`.
 
-### F-11 Chart-form file verification — **queued by Beth at the 2026-10-24 `/cleanup`; gated — `/review` follows**
+### F-11 Chart-form file verification — **queued by Beth at the 2026-10-24 `/cleanup`; gated — `/review` follows. Split at `/work-item F-11`, 2026-12-24 (D-124): the session photos and the two exported storage helpers went to F-11b**
 
 - **Objective:** files attached while creating a chart get the verification `addChartFile` already
   performs. Three ledger rows, one write path: P2's `createChartAndProject` client-metadata row and
@@ -350,11 +350,6 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   second one (`.claude/rules/form-patterns.md`). ② A refused file must name itself to Beth, not fail
   the whole save silently.
 - **Also carries — the 2026-12-06 `/cleanup` (D-89, Beth: "Yes, as recommended"):**
-  - ledger row 2026-12-06 (`validations/session.ts:22`, `session-actions.ts`, `upload-actions.ts`):
-    a session's `photoKey` is never checked against its owner, so a hand-made request can make the
-    app delete another session's photo or a chart's cover. The same fence as `fileKeys`. Beside it,
-    `deleteFile` and `processAndStoreImage` are exported from a `"use server"` file, so each is an
-    endpoint any signed-in request can call; `deleteFile` checks the key's grammar and no row.
   - ledger row 2026-12-06 (`chart-file-actions.ts:27-43,95-98`): `describeStoredObject` returns
     `null` for every error, so an outage reads "That upload could not be found in storage";
     `r2.ts`'s `isNotFound` tells the two apart.
@@ -365,17 +360,34 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
     entry is an unbounded `z.string()`.
   - A2-9's gated bullet: deleting a chart file during a database blip leaves a dead dialog, because
     `deleteChartFile` has no `try` and the dialog's catch only logs (`chart-file-actions.ts:133-159`).
-- **More traps:** ③ **The `fileKeys` cap is Beth's number** (how many files one new chart might
-  carry): ask it, never pick one. The `genreIds` entry rule is the boundary's own (`.min(1)` and a
-  length cap). ④ Un-exporting `deleteFile` and `processAndStoreImage`, or fencing them, must keep
-  every caller working; find the callers first. ⑤ This item has grown: at the size check, the
-  session-photo fence is the natural piece to split off (it shares the rule, not the write path).
-- **Done-when (added):** test-first: a session key owned by another session or a chart is refused
-  and nothing is deleted · an outage and a missing object give different messages · a copied file key
+- **More traps:** ③ **The `fileKeys` cap is Beth's number: 50 (D-124).** The `genreIds` entry rule is
+  the boundary's own (`.min(1)` and a length cap).
+- **Done-when:** test-first: an outage and a missing object give different messages · a copied file key
   is refused at create, so the deletion path cannot arise · both caps enforced with Beth's number ·
-  a refused chart-file delete returns `{ success: false }` and the dialog says so · the four rows
-  Resolved.
-- **Done-when:** test-first; three rows Resolved; gate green; fresh `/review`.
+  a refused chart-file delete returns `{ success: false }` and the dialog says so · the 08-17 pair, the
+  08-19, 10-25 and 12-06 `describeStoredObject` rows Resolved; gate green; fresh `/review`.
+
+### F-11b Session photos belong to their session — **split from F-11 2026-12-24 (D-124); gated — `/review` follows**
+
+- **Objective:** ledger row 2026-12-06 (`validations/session.ts:22`, `session-actions.ts`,
+  `upload-actions.ts`): a session's `photoKey` is never checked against its owner, so a hand-made
+  request can make the app delete another session's photo or a chart's cover. Fence it as F-11 fenced
+  `fileKeys` and P13b the covers. Beside it, `deleteFile` and `processAndStoreImage` are exported from a
+  `"use server"` file, so each is an endpoint any signed-in request can call; `deleteFile` checks the
+  key's grammar and no row.
+- **Traps:** ① The owner segment is the **project's** id on a fresh upload (`log-session-modal.tsx`,
+  `handlePhotoUpload`) and the **session's** id once optimised (`processAndStoreImage`), so an edit that
+  keeps its photo sends the second kind. ② The dialog uploads under whichever project is picked at that
+  moment: check what happens when Beth picks a photo and then changes the project, because a fence on
+  the project's id alone would refuse her honest save. ③ The owner segment alone does not stop a key
+  another session's row already names; F-11 asks the database too (`findRecordedChartFileKey`).
+  ④ Un-exporting the two helpers, or fencing them, must keep every caller working; find the callers
+  first (`session-actions.ts`, `cover-optimization.ts`). A plain module beside them is F-11's shape
+  (`chart-file-verification.ts`).
+- **Done-when:** test-first: a session key owned by another session or a chart is refused and nothing is
+  deleted, on create and on edit · neither helper is callable as an endpoint without an ownership check ·
+  Beth's own path (new photo, kept photo, replaced photo, project changed after the photo) still saves ·
+  the row Resolved; gate green; fresh `/review`.
 
 ### F-12 R2 request timeout — **queued by Beth at the 2026-10-24 `/cleanup`; gated — `/review` follows**
 
@@ -399,7 +411,8 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
 
 - **Objective:** D-22 gates the R2 storage family by a filename-prefix pattern, one new sibling away
   from going stale again (row 08-21). Move the family into `src/lib/actions/storage/` and gate the
-  directory.
+  directory. It includes `chart-file-verification.ts` (F-11), which reads and deletes stored files and
+  matches no pattern today, and any plain module F-11b adds.
 - **Traps:** ① **Opens with a question, not a branch:** changing `.claude/hooks/review-gated-paths.txt`
   is a gate-config change (hard rule 6) — put the before/after to Beth and get her yes on the record
   before moving anything. ② Imports move with the files; no behaviour changes. ③ The list is the one

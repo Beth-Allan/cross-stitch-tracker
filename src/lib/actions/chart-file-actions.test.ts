@@ -29,7 +29,8 @@ vi.mock("next/cache", () => ({
 
 const mockSend = vi.fn();
 const mockGetR2Client = vi.fn();
-vi.mock("@/lib/r2", () => ({
+vi.mock("@/lib/r2", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/r2")>()),
   getReadTarget: async () => ({ client: mockGetR2Client(), bucket: "test-bucket" }),
   getWriteTarget: () => ({ client: mockGetR2Client(), bucket: "test-bucket" }),
 }));
@@ -278,6 +279,7 @@ describe("chart-file-actions write-path integrity", () => {
     mockSend.mockReset();
     mockGetR2Client.mockReturnValue({ send: mockSend });
     mockSend.mockResolvedValue({ ContentLength: 5000, ContentType: "application/pdf" });
+    mockPrisma.chartFile.findFirst.mockReset();
     mockPrisma.chart.findUnique.mockResolvedValue({
       id: "chart-1",
       project: { userId: "user-1" },
@@ -322,6 +324,45 @@ describe("chart-file-actions write-path integrity", () => {
     expect(result.error).toBe("That upload could not be found in storage.");
     expect(mockPrisma.chartFile.create).not.toHaveBeenCalled();
     consoleSpy.mockRestore();
+  });
+
+  it("says storage could not be reached when the check fails for any other reason", async () => {
+    const { addChartFile } = await import("./chart-file-actions");
+    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    mockSend.mockRejectedValueOnce(
+      Object.assign(new Error("Access Denied"), { $metadata: { httpStatusCode: 403 } }),
+    );
+
+    const result = await addChartFile({
+      chartId: "chart-1",
+      url: "files/chart-1/abc-pattern.pdf",
+      filename: "pattern.pdf",
+      label: null,
+    });
+
+    assertFailure(result);
+    expect(result.error).toBe(
+      "File storage could not be reached to check that upload. Please try again in a moment.",
+    );
+    expect(mockPrisma.chartFile.create).not.toHaveBeenCalled();
+    expect(sentCommands().map((command) => command.name)).toEqual(["HeadObjectCommand"]);
+    consoleSpy.mockRestore();
+  });
+
+  it("refuses an upload a saved file already uses, so two rows never share one object", async () => {
+    const { addChartFile } = await import("./chart-file-actions");
+    mockPrisma.chartFile.findFirst.mockResolvedValueOnce({ url: "files/chart-1/abc-pattern.pdf" });
+
+    const result = await addChartFile({
+      chartId: "chart-1",
+      url: "files/chart-1/abc-pattern.pdf",
+      filename: "pattern.pdf",
+      label: null,
+    });
+
+    assertFailure(result);
+    expect(mockPrisma.chartFile.create).not.toHaveBeenCalled();
+    expect(mockSend).not.toHaveBeenCalled();
   });
 
   it("records the size and type the stored object actually has", async () => {
@@ -574,6 +615,28 @@ describe("chart-file-actions write-path integrity", () => {
     expect(result.success).toBe(true);
     expect(mockPrisma.chartFile.delete).toHaveBeenCalled();
     expect(consoleSpy).toHaveBeenCalled();
+    consoleSpy.mockRestore();
+  });
+
+  it.each([
+    { step: "reading the file's row", method: "findUnique" as const },
+    { step: "deleting the file's row", method: "delete" as const },
+  ])("deleteChartFile reports a database failure while $step", async ({ method }) => {
+    const { deleteChartFile } = await import("./chart-file-actions");
+    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    mockPrisma.chartFile.findUnique.mockResolvedValue({
+      id: "file-1",
+      url: "files/chart-1/abc-test.pdf",
+      chart: { id: "chart-1", project: { userId: "user-1" } },
+    });
+    mockPrisma.chartFile[method].mockReset();
+    mockPrisma.chartFile[method].mockRejectedValueOnce(new Error("Can't reach database server"));
+
+    const result = await deleteChartFile("file-1");
+
+    assertFailure(result);
+    expect(result.error).toBe("Failed to delete file. Please try again.");
+    expect(mockSend).not.toHaveBeenCalled();
     consoleSpy.mockRestore();
   });
 });

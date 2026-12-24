@@ -72,6 +72,46 @@ describe("chartFormSchema", () => {
     });
   });
 
+  describe("how much one save can carry", () => {
+    function withFiles(count: number) {
+      return chartFormSchema.safeParse({
+        chart: {
+          ...validChartBase,
+          fileKeys: Array.from({ length: count }, (_, i) => ({
+            key: `files/unsaved/page-${i}.jpg`,
+            filename: `page-${i}.jpg`,
+          })),
+        },
+        project: validProject,
+      });
+    }
+
+    it("accepts 50 files on a new chart and refuses 51, saying so", () => {
+      expect(withFiles(50).success).toBe(true);
+
+      const refused = withFiles(51);
+      expect(refused.success).toBe(false);
+      expect(refused.error?.issues[0].path).toEqual(["chart", "fileKeys"]);
+      expect(refused.error?.issues[0].message).toBe(
+        "A new chart can have at most 50 files. Add the rest from the chart's page once it is saved.",
+      );
+    });
+
+    it.each([
+      { what: "an empty id", id: "" },
+      { what: "an id of only spaces", id: "   " },
+      { what: "an id longer than any the app makes", id: "g".repeat(65) },
+    ])("refuses $what in genreIds", ({ id }) => {
+      const result = chartFormSchema.safeParse({
+        chart: { ...validChartBase, genreIds: [id] },
+        project: validProject,
+      });
+
+      expect(result.success).toBe(false);
+      expect(result.error?.issues[0].message).toBe("Invalid genre");
+    });
+  });
+
   describe("R2 storage keys are parsed, not merely non-empty", () => {
     it("rejects a cover key that is not a cover object", () => {
       const result = chartFormSchema.safeParse({

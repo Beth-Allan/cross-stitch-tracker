@@ -154,6 +154,16 @@ export function parseStorageKey(key: unknown): StorageKeyParts | null {
   return { category: category as StorageCategory, owner, name };
 }
 
+/**
+ * Whether a key a chart's save submitted sits in a namespace that chart may name: its
+ * own id, or `unsaved`, where the form uploads before there is a chart (`chartId` null).
+ * Every new chart shares `unsaved`, so a caller also checks that no saved row names the key.
+ */
+export function isChartsOwnKey(key: string, chartId: string | null): boolean {
+  const owner = parseStorageKey(key)?.owner;
+  return owner !== undefined && (owner === "unsaved" || owner === chartId);
+}
+
 export const storageKeySchema = z
   .string()
   .refine((key) => parseStorageKey(key) !== null, "Invalid storage key");
