@@ -25,3 +25,30 @@ export function contentSecurityPolicy({ isDev }: { isDev: boolean }): string {
     "object-src 'none'",
   ].join("; ");
 }
+
+/**
+ * Device features the app never asks the browser for, each denied to the app itself and to
+ * anything it embeds. A chosen set, not every unused feature: one not named here stays at the
+ * browser's default. A photo box needs none of them, since a file input opens the system's own
+ * picker.
+ *
+ * Only Chromium browsers obey this header; Safari and Firefox ignore it. Every name is one Chrome
+ * recognises, because it logs a console warning for any other.
+ */
+export const PERMISSIONS_POLICY = [
+  "accelerometer",
+  "bluetooth",
+  "camera",
+  "display-capture",
+  "geolocation",
+  "gyroscope",
+  "hid",
+  "magnetometer",
+  "microphone",
+  "midi",
+  "payment",
+  "serial",
+  "usb",
+]
+  .map((feature) => `${feature}=()`)
+  .join(", ");

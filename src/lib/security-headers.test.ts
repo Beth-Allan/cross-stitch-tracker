@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { contentSecurityPolicy } from "./security-headers";
+import nextConfig from "../../next.config";
+import { PERMISSIONS_POLICY, contentSecurityPolicy } from "./security-headers";
 
 describe("contentSecurityPolicy", () => {
   describe("in production", () => {
@@ -42,5 +43,31 @@ describe("contentSecurityPolicy", () => {
       expect(csp).toContain("form-action 'self'");
       expect(csp).toContain("object-src 'none'");
     });
+  });
+});
+
+describe("PERMISSIONS_POLICY", () => {
+  it("denies the device features the app never asks for, and nothing else", () => {
+    expect(PERMISSIONS_POLICY).toBe(
+      "accelerometer=(), bluetooth=(), camera=(), display-capture=(), geolocation=(), " +
+        "gyroscope=(), hid=(), magnetometer=(), microphone=(), midi=(), payment=(), " +
+        "serial=(), usb=()",
+    );
+  });
+});
+
+describe("next.config", () => {
+  it("sends the Permissions-Policy header on every path", async () => {
+    const rules = await nextConfig.headers?.();
+    const everyPath = rules?.find((rule) => rule.source === "/(.*)");
+
+    expect(everyPath?.headers).toContainEqual({
+      key: "Permissions-Policy",
+      value: PERMISSIONS_POLICY,
+    });
+  });
+
+  it("does not send X-Powered-By", () => {
+    expect(nextConfig.poweredByHeader).toBe(false);
   });
 });

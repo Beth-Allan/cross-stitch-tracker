@@ -6,6 +6,12 @@
 
 Rows that have been closed. Kept verbatim; never deleted.
 
+**Closed 2026-12-23 by item F-29b** (one row; D-89). The header denies a chosen thirteen of the
+features the app never asks for; anything not named stays at the browser's default, and only Chromium
+browsers obey the header at all.
+
+- 2026-12-06 · `next.config.ts:28-37` · **The security headers are one short, and one extra is sent.** No `Permissions-Policy` (camera, microphone, location and the rest stay at the browser's defaults): absent from the code and from the live site's responses, read 2026-12-06. And `X-Powered-By: Next.js` is sent (`poweredByHeader: false` turns it off). · A-2a (the main session's header check; the access sweep) **Owner: F-29b** (split from F-29, 2026-12-23: these two files are review-gated).
+
 **Closed 2026-12-23 by item F-29** (fifteen rows, and three of the four names in a sixteenth; D-89,
 D-120). What is not plain from the row: a restored draft whose settings Create would refuse goes back
 to the defaults and its calculated lines are worked out again, and a fabric whose saved count cannot be
