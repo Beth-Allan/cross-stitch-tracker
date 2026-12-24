@@ -19,11 +19,11 @@ function readEnv(name: string): string | null {
 }
 
 /**
- * How long storage may stay silent before a request is given up. The SDK's own default is
- * to wait for ever. It makes three attempts, so a request nothing answers fails after about
+ * How long storage has to answer, and how long a download may then stall, before a request is
+ * given up. The SDK's own default is to wait for ever. It makes three attempts, so a request nothing answers fails after about
  * fifteen seconds, well inside the 300 a Vercel function is given.
  */
-const STORAGE_SILENCE_LIMIT_MS = 5_000;
+const STORAGE_TIME_LIMIT_MS = 5_000;
 
 function createClient(accessKeyId: string, secretAccessKey: string): S3Client {
   const accountId = readEnv("R2_ACCOUNT_ID");
@@ -34,12 +34,13 @@ function createClient(accessKeyId: string, secretAccessKey: string): S3Client {
     endpoint: `https://${accountId}.r2.cloudflarestorage.com`,
     credentials: { accessKeyId, secretAccessKey },
     requestHandler: {
-      // Covers the wait up to the first byte of the answer. Without the second option the
-      // SDK only logs a warning and goes on waiting.
-      requestTimeout: STORAGE_SILENCE_LIMIT_MS,
+      // Runs from the moment the request is made until the answer starts, so it includes any
+      // wait for one of the client's 50 connections. Without the second option the SDK only
+      // logs a warning and goes on waiting.
+      requestTimeout: STORAGE_TIME_LIMIT_MS,
       throwOnRequestTimeout: true,
       // Covers a download that starts and then stalls, which the limit above no longer sees.
-      socketTimeout: STORAGE_SILENCE_LIMIT_MS,
+      socketTimeout: STORAGE_TIME_LIMIT_MS,
     },
   });
 }

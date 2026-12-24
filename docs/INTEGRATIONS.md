@@ -52,7 +52,8 @@ deliberately absent.
       caller: a **delete** whose rows are gone still succeeds and logs the orphan; a **chart file**
       being checked is not recorded, and Beth is asked to try again; a **cover or session photo**
       being shrunk keeps the full-size upload; a preview's **scratch probe** falls back to the real
-      bucket
+      bucket, so on slow storage a picture uploaded on that preview can show as broken (ledger,
+      2026-08-17)
   - Bucket: `R2_BUCKET_NAME` — **required**; a missing value throws rather than defaulting
   - Credentials: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`
   - **Read real, write scratch** (Beth's ruling, 2026-08-17; item R-1): setting
