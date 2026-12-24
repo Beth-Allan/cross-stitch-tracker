@@ -1,5 +1,5 @@
 import { getAllSessions, getActiveProjectsForPicker } from "@/lib/actions/session-actions";
-import { getPresignedImageUrls } from "@/lib/actions/upload-actions";
+import { getPresignedImageUrls } from "@/lib/actions/storage/upload-actions";
 import { settled } from "@/lib/utils/settled";
 import { SessionsPageClient } from "@/components/features/sessions/sessions-page-client";
 import { sessionsSearchParamsCache } from "./search-params";

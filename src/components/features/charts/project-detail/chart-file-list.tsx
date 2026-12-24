@@ -8,9 +8,9 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
 import { ChartFileRow, type ChartFileRowFile } from "./chart-file-row";
 import { DeleteFileDialog } from "./delete-file-dialog";
-import { deleteChartFile, getChartFileDownloadUrl } from "@/lib/actions/chart-file-actions";
-import { getPresignedUploadUrl } from "@/lib/actions/upload-actions";
-import { addChartFile } from "@/lib/actions/chart-file-actions";
+import { deleteChartFile, getChartFileDownloadUrl } from "@/lib/actions/storage/chart-file-actions";
+import { getPresignedUploadUrl } from "@/lib/actions/storage/upload-actions";
+import { addChartFile } from "@/lib/actions/storage/chart-file-actions";
 import {
   ACCEPTED_CHART_FILE_LABEL,
   ALLOWED_CHART_FILE_EXTENSIONS,

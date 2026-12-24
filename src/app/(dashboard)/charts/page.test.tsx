@@ -24,7 +24,7 @@ vi.mock("@/lib/actions/pattern-dive-actions", () => ({
 vi.mock("@/lib/actions/series-actions", () => ({
   getSeriesWithStats: (...args: unknown[]) => mockGetSeriesWithStats(...args),
 }));
-vi.mock("@/lib/actions/upload-actions", () => ({
+vi.mock("@/lib/actions/storage/upload-actions", () => ({
   getPresignedImageUrls: (...args: unknown[]) => mockGetPresignedImageUrls(...args),
 }));
 

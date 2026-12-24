@@ -15,7 +15,7 @@ vi.mock("@/lib/db", () => ({ prisma: mockPrisma }));
 
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), revalidateTag: vi.fn() }));
 
-vi.mock("@/lib/actions/image-storage", () => ({ processAndStoreImage: vi.fn() }));
+vi.mock("@/lib/actions/storage/image-storage", () => ({ processAndStoreImage: vi.fn() }));
 
 const mockSend = vi.fn();
 vi.mock("@/lib/r2", async (importOriginal) => ({

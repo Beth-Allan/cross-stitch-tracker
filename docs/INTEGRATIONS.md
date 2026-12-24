@@ -8,7 +8,7 @@ deliberately absent.
 **Image Processing:**
 
 - sharp 0.35.5 - Server-side WebP conversion and thumbnail generation
-  - Used in: `src/lib/actions/image-storage.ts` (`processAndStoreImage` — the one image
+  - Used in: `src/lib/actions/storage/image-storage.ts` (`processAndStoreImage` — the one image
     pipeline, shared by chart covers and session photos since item P15, 2026-08-17)
   - Not an external API; runs in-process on Vercel serverless functions
 
@@ -96,7 +96,7 @@ deliberately absent.
     fails, the raw image is preserved and used as-is — the row keeps naming it, so nothing is
     deleted; a chart save reports it to the user as a warning, a session logs and moves on.
     Objects under `files/` (PDFs and other chart files) are stored as uploaded and never converted
-  - **The pipeline step itself is `src/lib/actions/cover-optimization.ts`** (item P16,
+  - **The pipeline step itself is `src/lib/actions/storage/cover-optimization.ts`** (item P16,
     2026-08-20), deliberately without a `"use server"` directive: the save path and the backfill
     below run the same step, and exporting it from an action file would publish "re-point this
     chart's row at these keys" as an endpoint

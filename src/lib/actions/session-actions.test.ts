@@ -27,7 +27,7 @@ vi.mock("next/cache", () => ({
 const mockProcessAndStoreImage = vi.fn();
 const mockDeleteFile = vi.fn().mockResolvedValue({ success: true });
 // Whose photo a session may record is `session-actions-photo.test.ts`'s subject; here every one is its own.
-vi.mock("@/lib/actions/image-storage", () => ({
+vi.mock("@/lib/actions/storage/image-storage", () => ({
   isSessionsOwnPhoto: async () => true,
   processAndStoreImage: (...args: unknown[]) => mockProcessAndStoreImage(...args),
   deleteFile: (...args: unknown[]) => mockDeleteFile(...args),

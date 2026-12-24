@@ -8,7 +8,7 @@ import {
   discardStoredObject,
   findRecordedChartFileKey,
   verifyStoredChartFile,
-} from "@/lib/actions/chart-file-verification";
+} from "@/lib/actions/storage/chart-file-verification";
 import { requireAuth } from "@/lib/auth-guard";
 import { prisma } from "@/lib/db";
 import { getReadTarget } from "@/lib/r2";

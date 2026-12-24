@@ -163,6 +163,7 @@ src/
 │
 ├── lib/
 │   ├── actions/               # Server actions — 22 files, one per domain (cover-optimization.ts, chart-file-verification.ts, image-storage.ts and thread-need-rework.ts are the four without "use server")
+│   │   └── storage/           # The six that touch R2: uploads, chart files, covers, the image pipeline (review-gated whole)
 │   ├── queries/               # Reads shared by several actions: project-owner.ts, project-supplies.ts, supply-catalog.ts
 │   │   └── stats/             # 21 query files + index.ts barrel + utils.ts helpers
 │   ├── utils/                 # Pure utility functions
@@ -184,22 +185,23 @@ src/
 
 ## Where to Add Things
 
-| Adding...                    | Location                                  | Notes                                           |
-| ---------------------------- | ----------------------------------------- | ----------------------------------------------- |
-| New page                     | `src/app/(dashboard)/<route>/page.tsx`    | Async Server Component                          |
-| New route skeleton           | `src/app/(dashboard)/<route>/loading.tsx` | Twelve routes already have one                  |
-| New server action            | `src/lib/actions/<domain>-actions.ts`     | Add to existing file or create new              |
-| New feature component        | `src/components/features/<domain>/`       | `"use client"` only if interactive              |
-| Component used by 2+ domains | `src/components/features/shared/`         | Not `ui/` — that is primitives only             |
-| New UI primitive             | `src/components/ui/`                      | Follow shadcn pattern                           |
-| New hook                     | `features/<domain>/use-*.ts`              | `src/components/hooks/` if no single owner      |
-| New shared type              | `src/types/<domain>.ts`                   | Compose from Prisma types                       |
-| New Zod schema               | `src/lib/validations/<domain>.ts`         | Shared between server + client                  |
-| New utility                  | `src/lib/utils/<name>.ts`                 | Pure function, no side effects                  |
-| New cross-module constant    | `src/lib/constants.ts`                    | Only when it belongs to no single utility       |
-| New stats query              | `src/lib/queries/stats/<name>.ts`         | Add to barrel `index.ts`; helpers in `utils.ts` |
-| New test                     | Next to source file: `<name>.test.tsx`    | Import from `@/__tests__/test-utils`            |
-| New mock factory             | `src/__tests__/mocks/factories.ts`        | `Partial<T>` override pattern                   |
+| Adding...                                | Location                                  | Notes                                                                                          |
+| ---------------------------------------- | ----------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| New page                                 | `src/app/(dashboard)/<route>/page.tsx`    | Async Server Component                                                                         |
+| New route skeleton                       | `src/app/(dashboard)/<route>/loading.tsx` | Twelve routes already have one                                                                 |
+| New server action                        | `src/lib/actions/<domain>-actions.ts`     | Add to existing file or create new                                                             |
+| Code that stores or deletes a file in R2 | `src/lib/actions/storage/`                | Review-gated by folder; where Beth keeps projects is `storage-location-actions.ts`, outside it |
+| New feature component                    | `src/components/features/<domain>/`       | `"use client"` only if interactive                                                             |
+| Component used by 2+ domains             | `src/components/features/shared/`         | Not `ui/` — that is primitives only                                                            |
+| New UI primitive                         | `src/components/ui/`                      | Follow shadcn pattern                                                                          |
+| New hook                                 | `features/<domain>/use-*.ts`              | `src/components/hooks/` if no single owner                                                     |
+| New shared type                          | `src/types/<domain>.ts`                   | Compose from Prisma types                                                                      |
+| New Zod schema                           | `src/lib/validations/<domain>.ts`         | Shared between server + client                                                                 |
+| New utility                              | `src/lib/utils/<name>.ts`                 | Pure function, no side effects                                                                 |
+| New cross-module constant                | `src/lib/constants.ts`                    | Only when it belongs to no single utility                                                      |
+| New stats query                          | `src/lib/queries/stats/<name>.ts`         | Add to barrel `index.ts`; helpers in `utils.ts`                                                |
+| New test                                 | Next to source file: `<name>.test.tsx`    | Import from `@/__tests__/test-utils`                                                           |
+| New mock factory                         | `src/__tests__/mocks/factories.ts`        | `Partial<T>` override pattern                                                                  |
 
 ## Naming Conventions
 

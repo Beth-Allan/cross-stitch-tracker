@@ -8,7 +8,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 const mockOptimizeExistingCover = vi.fn();
-vi.mock("@/lib/actions/cover-backfill-actions", () => ({
+vi.mock("@/lib/actions/storage/cover-backfill-actions", () => ({
   optimizeExistingCover: (...args: unknown[]) => mockOptimizeExistingCover(...args),
 }));
 

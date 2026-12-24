@@ -67,7 +67,7 @@ vi.mock("@/lib/actions/dashboard-actions", () => ({
   getSpotlightProject: vi.fn(),
 }));
 
-vi.mock("@/lib/actions/upload-actions", () => ({
+vi.mock("@/lib/actions/storage/upload-actions", () => ({
   getPresignedImageUrls: vi.fn().mockResolvedValue({}),
 }));
 

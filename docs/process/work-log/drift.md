@@ -41,6 +41,23 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-24 · D-127 · The review-gated list names the storage folder, tests included — ruled at `/work-item F-13`
+
+**What needed a ruling.** D-22 gates the R2 storage family, but the list held it by name: four files and
+the `cover-` prefix, with D-125 and D-126 each adding a file by hand the day it appeared. F-13 moves the
+six files into `src/lib/actions/storage/`, and changing `.claude/hooks/review-gated-paths.txt` is a
+gate-config change (hard rule 6).
+
+**Surfaced to Beth** at `/work-item F-13`, 2026-12-24, before anything moved, with the entries before and
+after: protect the whole folder, code and tests (recommended) · the code only, its tests staying ungated ·
+leave the list as it is.
+
+**Her ruling: "Yes, protect the whole folder (Recommended)".**
+
+**What it changed.** Five lines became `^src/lib/actions/storage/`; `src/lib/r2.ts` keeps its own. Nothing
+gated before lost its gate. The family's tests, ungated until now, are gated with it, so a change to those
+tests alone needs a `/review`.
+
 ### 2026-12-24 · D-126 · The image-storage file joins the review-gated list — ruled at `/work-item F-11b`
 
 **What needed a ruling.** F-11b moved the code that shrinks and deletes a stored picture out of gated

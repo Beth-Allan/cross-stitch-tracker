@@ -1,7 +1,7 @@
 import { getMainDashboardData } from "@/lib/actions/dashboard-actions";
 import { getProjectDashboardData } from "@/lib/actions/project-dashboard-actions";
 import { getChartsForGallery } from "@/lib/actions/chart-actions";
-import { getPresignedImageUrls } from "@/lib/actions/upload-actions";
+import { getPresignedImageUrls } from "@/lib/actions/storage/upload-actions";
 import { transformToGalleryCard } from "@/components/features/gallery/gallery-utils";
 import { DashboardTabs } from "@/components/features/dashboard/dashboard-tabs";
 import { MainDashboard } from "@/components/features/dashboard/main-dashboard";

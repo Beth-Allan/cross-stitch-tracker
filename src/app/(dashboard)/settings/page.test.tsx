@@ -3,7 +3,7 @@ import { render, screen } from "@/__tests__/test-utils";
 import SettingsPage from "./page";
 
 const mockGetCoversNeedingOptimization = vi.fn();
-vi.mock("@/lib/actions/cover-backfill-actions", () => ({
+vi.mock("@/lib/actions/storage/cover-backfill-actions", () => ({
   getCoversNeedingOptimization: () => mockGetCoversNeedingOptimization(),
   optimizeExistingCover: vi.fn(),
 }));

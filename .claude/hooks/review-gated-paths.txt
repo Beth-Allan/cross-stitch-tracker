@@ -82,24 +82,14 @@
 # August 2026 overhaul (WORKFLOW-OVERHAUL-HANDOFF.md §3.4); no numbered ruling names this family.
 ^src/lib/queries/stats/
 
-# R2 — the storage family: the upload actions (orphan-leak history), the cover
-# pipeline and its one-off backfill, and the client module they all call, which
-# builds the S3 client from the R2 credentials and resolves the bucket.
-# Gated as a FAMILY rather than one filename at a time — Beth's ruling D-22
-# (2026-08-21), after P16's layer-1 review found two new siblings arriving
-# ungated, exactly as this file's own header warns. `cover-` is a name prefix
-# rather than a directory because these files sit beside ungated action files;
-# the durable form is a `src/lib/actions/storage/` directory, which is a move of
-# gated files and therefore its own item (maintenance ledger, 2026-08-21).
-^src/lib/actions/upload-actions\.ts$
-^src/lib/actions/chart-file-actions\.ts$
-# The check and the delete that lived in chart-file-actions.ts until F-11 gave them a file of
-# their own (Beth's ruling D-125, 2026-12-24).
-^src/lib/actions/chart-file-verification\.ts$
-# The image pipeline and the single-object delete that lived in upload-actions.ts until F-11b, and
-# the check of whose photo a session may record (Beth's ruling D-126, 2026-12-24).
-^src/lib/actions/image-storage\.ts$
-^src/lib/actions/cover-[a-z-]+\.ts$
+# R2 — the storage family: the upload actions (orphan-leak history), the chart-file check, the image
+# and cover pipelines with their one-off backfill, and the client module they all call, which builds
+# the S3 client from the R2 credentials and resolves the bucket. A fault here can delete a picture
+# or a chart file with no copy anywhere. Gated as a FAMILY (Beth's ruling D-22, 2026-08-21), and by
+# directory since F-13 (Beth's ruling D-127, 2026-12-24), so a file added to the folder is gated the
+# day it exists; its tests are gated with it, because a loosened test hides a broken delete.
+# What belongs in the folder: docs/STRUCTURE.md, "Where to Add Things".
+^src/lib/actions/storage/
 ^src/lib/r2\.ts$
 
 # The fence's own files (Beth's ruling D-57, 2026-12-04): the hooks and this

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { ImageDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { optimizeExistingCover } from "@/lib/actions/cover-backfill-actions";
+import { optimizeExistingCover } from "@/lib/actions/storage/cover-backfill-actions";
 
 interface CoverOptimizationCardProps {
   charts: { id: string; name: string }[];

@@ -164,7 +164,7 @@ describe("when storage stops answering", () => {
       project: { userId: "user-1" },
     });
     mockPrisma.chartFile.findFirst.mockResolvedValueOnce(null);
-    const { addChartFile } = await import("@/lib/actions/chart-file-actions");
+    const { addChartFile } = await import("@/lib/actions/storage/chart-file-actions");
 
     const result = await withinTheLimit(
       addChartFile({
@@ -187,7 +187,7 @@ describe("when storage stops answering", () => {
       coverImageUrl: KEY,
       project: { userId: "user-1" },
     });
-    const { optimizeCoverImage } = await import("@/lib/actions/cover-optimization");
+    const { optimizeCoverImage } = await import("@/lib/actions/storage/cover-optimization");
 
     const outcome = await withinTheLimit(optimizeCoverImage("chart-1", KEY));
 

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Loader2, Upload, X } from "lucide-react";
-import { getPresignedUploadUrl } from "@/lib/actions/upload-actions";
+import { getPresignedUploadUrl } from "@/lib/actions/storage/upload-actions";
 import {
   ACCEPTED_CHART_FILE_LABEL,
   ALLOWED_CHART_FILE_EXTENSIONS,

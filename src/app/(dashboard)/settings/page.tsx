@@ -1,5 +1,5 @@
 import { CoverOptimizationCard } from "@/components/features/settings/cover-optimization-card";
-import { getCoversNeedingOptimization } from "@/lib/actions/cover-backfill-actions";
+import { getCoversNeedingOptimization } from "@/lib/actions/storage/cover-backfill-actions";
 
 export default async function SettingsPage() {
   const result = await getCoversNeedingOptimization();

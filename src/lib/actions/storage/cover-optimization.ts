@@ -7,7 +7,7 @@
  * it was handed. It belongs to its callers, which resolve the chart from an
  * ownership-checked row first, and to nobody else.
  */
-import { processAndStoreImage } from "@/lib/actions/image-storage";
+import { processAndStoreImage } from "@/lib/actions/storage/image-storage";
 import { prisma } from "@/lib/db";
 import { discardStoredObjects } from "@/lib/r2";
 

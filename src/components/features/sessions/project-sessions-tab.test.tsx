@@ -13,7 +13,7 @@ vi.mock("@/lib/actions/session-actions", () => ({
   deleteSession: vi.fn(),
 }));
 
-vi.mock("@/lib/actions/upload-actions", () => ({
+vi.mock("@/lib/actions/storage/upload-actions", () => ({
   getPresignedUploadUrl: vi.fn(),
 }));
 

@@ -14,7 +14,7 @@ vi.mock("@/lib/actions/session-actions", () => ({
   deleteSession: (...args: unknown[]) => mockDeleteSession(...args),
 }));
 
-vi.mock("@/lib/actions/upload-actions", () => ({
+vi.mock("@/lib/actions/storage/upload-actions", () => ({
   getPresignedUploadUrl: (...args: unknown[]) => mockGetPresignedUploadUrl(...args),
 }));
 

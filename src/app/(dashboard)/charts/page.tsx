@@ -1,6 +1,6 @@
 import { requireAuth } from "@/lib/auth-guard";
 import { getChartsForGallery } from "@/lib/actions/chart-actions";
-import { getPresignedImageUrls } from "@/lib/actions/upload-actions";
+import { getPresignedImageUrls } from "@/lib/actions/storage/upload-actions";
 import {
   getWhatsNextProjects,
   getFabricRequirements,

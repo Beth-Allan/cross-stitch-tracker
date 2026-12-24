@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { getChart } from "@/lib/actions/chart-actions";
-import { getPresignedImageUrls } from "@/lib/actions/upload-actions";
+import { getPresignedImageUrls } from "@/lib/actions/storage/upload-actions";
 import { getProjectSupplies } from "@/lib/actions/supply-actions";
 import { getUnassignedFabrics } from "@/lib/actions/fabric-actions";
 import {

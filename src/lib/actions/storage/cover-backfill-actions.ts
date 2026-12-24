@@ -2,7 +2,7 @@
 
 import { revalidatePath, revalidateTag } from "next/cache";
 import { requireAuth } from "@/lib/auth-guard";
-import { optimizeCoverImage } from "@/lib/actions/cover-optimization";
+import { optimizeCoverImage } from "@/lib/actions/storage/cover-optimization";
 import { prisma } from "@/lib/db";
 import { discardStoredObjects } from "@/lib/r2";
 import { coverNeedsOptimizing } from "@/lib/utils/cover-keys";

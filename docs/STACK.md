@@ -136,7 +136,7 @@ into every session.
   `src/components/features/stats/record-celebration.tsx`
 - nanoid 5.1.16 - Random ID generation for R2 object keys
 - bcryptjs 3.0.3 - Password hash comparison in `src/lib/auth.ts`
-- sharp 0.35.5 - Server-side image optimization in `src/lib/actions/image-storage.ts` (resizes
+- sharp 0.35.5 - Server-side image optimization in `src/lib/actions/storage/image-storage.ts` (resizes
   uploads to WebP before storing in R2), and PWA icon generation in `scripts/generate-icons.mjs`
 
 **Fonts (Google Fonts via `next/font`):**

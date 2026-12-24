@@ -10,7 +10,7 @@ import { LinkButton } from "@/components/ui/link-button";
 import { CoverPlaceholder } from "@/components/features/gallery/cover-placeholder";
 import { StatusBadge } from "@/components/features/charts/status-badge";
 import { getSpotlightProject } from "@/lib/actions/dashboard-actions";
-import { getPresignedImageUrls } from "@/lib/actions/upload-actions";
+import { getPresignedImageUrls } from "@/lib/actions/storage/upload-actions";
 
 interface SpotlightCardProps {
   project: SpotlightProject | null;
