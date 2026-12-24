@@ -48,8 +48,8 @@ The queue is **Beth's to reorder anytime** — say the word in any session, or a
 `/progress` reads this queue and never changes it. Model lanes are not a column: **Opus is the
 default**, and a row says otherwise only when it is otherwise (protocol §1).
 
-1. `/work-item F-11` — **chart-form file check** — files attached at creation get the same safety check; session photos checked against their owner
-2. `/review F-11` — the fresh review that merges F-11 — **Lane: Fable**
+1. `/work-item F-11b` — **session photos belong to their session** (split from F-11, D-124) — a photo is checked against its owner before anything is deleted
+2. `/review F-11b` — the fresh review that merges F-11b — **Lane: Fable**
 3. `/work-item F-12` — **picture-storage timeout** — a hung storage service can no longer stall a delete
 4. `/review F-12` — the fresh review that merges F-12 — **Lane: Fable**
 5. `/work-item F-13` — **storage code in its own folder** — opens by asking Beth to approve the locked-list change
@@ -91,7 +91,8 @@ Briefs live in `docs/process/build-plan.md`. Finished lines leave after 30 days 
   - **F-8** housekeeping batch (18 ledger rows) · built · 2026-12-23 · Opus 5.6 · PR #265
   - **F-9** auth slivers (D-86, D-123) · reviewed · 2026-12-24 · Fable 5.2 · PR #274
   - **F-10** calculator hygiene (D-88) · reviewed · 2026-12-24 · Fable 5.2 · PR #275
-  - **F-11** chart-form file verification · queued
+  - **F-11** chart-form file verification (F-11b split off; D-124, D-125) · reviewed · 2026-12-24 · Fable 5.2 · PR #276
+  - **F-11b** session photos belong to their session (split from F-11) · queued
   - **F-12** R2 request timeout · queued
   - **F-13** storage family in its own folder · queued
   - **F-14** three small visible fixes · queued

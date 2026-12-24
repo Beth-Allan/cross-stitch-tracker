@@ -93,6 +93,9 @@
 # gated files and therefore its own item (maintenance ledger, 2026-08-21).
 ^src/lib/actions/upload-actions\.ts$
 ^src/lib/actions/chart-file-actions\.ts$
+# The check and the delete that lived in chart-file-actions.ts until F-11 gave them a file of
+# their own (Beth's ruling D-125, 2026-12-24).
+^src/lib/actions/chart-file-verification\.ts$
 ^src/lib/actions/cover-[a-z-]+\.ts$
 ^src/lib/r2\.ts$
 

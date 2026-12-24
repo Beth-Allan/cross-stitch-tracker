@@ -41,6 +41,34 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-24 · D-125 · The new chart-file check joins the review-gated list — ruled at `/work-item F-11`
+
+**What needed a ruling.** F-11 moved the code that checks and deletes stored chart files out of gated
+`chart-file-actions.ts` into `chart-file-verification.ts`, which matched no pattern on
+`.claude/hooks/review-gated-paths.txt`. Changing that list is a gate-config change (hard rule 6). Found
+by the layer-1 checklist pass.
+
+**Surfaced to Beth** at `/work-item F-11`, 2026-12-24: add the file now (recommended) · leave it until F-13.
+
+**Her ruling: "Yes, add it (Recommended)".**
+
+**What it changed.** One line on the list, naming the file. F-13 replaces it with the family's folder.
+
+### 2026-12-24 · D-124 · A new chart carries at most 50 files, and F-11 is split — ruled at `/work-item F-11`
+
+**What needed a ruling.** ① Nothing limited how many working copies one new chart could carry, and the
+number is Beth's (F-11's trap ③). ② F-11 held two separable pieces, and splitting them adds a `/review`,
+which stops for her word (protocol §2 step 3).
+
+**Surfaced to Beth** at `/work-item F-11`, 2026-12-24. ① 50 (recommended: a long paper chart photographed
+page by page) · 20 · 100. ② Split it, the session photos becoming F-11b (recommended) · keep it as one.
+
+**Her ruling: "50 files (Recommended)" and "Split it (Recommended)".**
+
+**What it changed.** `MAX_FILES_PER_NEW_CHART` in `validations/chart.ts`. It bounds one save of a new
+chart, not a chart: more can be added from the chart's page. F-11b is briefed and queued after
+`/review F-11`.
+
 ### 2026-12-24 · D-123 · A sign-in test's name stops saying the cookie key is shared — ruled at `/work-item F-9`
 
 **What needed a ruling.** A test in `src/lib/auth.test.ts` was titled "ends a test-login session on the

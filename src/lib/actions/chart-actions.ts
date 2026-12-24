@@ -8,10 +8,11 @@ import { prisma } from "@/lib/db";
 import { EMPTY_PROJECT_SUPPLIES, summariseProjectSupplies } from "@/lib/queries/project-supplies";
 import { FABRIC_ALREADY_LINKED, firstValidationMessage } from "@/lib/utils/action-errors";
 import { discardStoredObjects } from "@/lib/r2";
+import { verifyNewChartFiles, type VerifiedChartFile } from "@/lib/actions/chart-file-verification";
 import { COVER_WARNING, optimizeCoverImage } from "@/lib/actions/cover-optimization";
 import { reworkCalculatedNeeds } from "@/lib/actions/thread-need-rework";
 import { chartFormSchema, batchSupplySchema } from "@/lib/validations/chart";
-import { parseStorageKey } from "@/lib/validations/upload";
+import { isChartsOwnKey } from "@/lib/validations/upload";
 import type { BatchSupplyInput, ChartFormInput, ChartFormValidated } from "@/lib/validations/chart";
 import type { UpdateProjectSettingsInput } from "@/lib/validations/supply";
 import { updateProjectSettingsSchema } from "@/lib/validations/supply";
@@ -65,6 +66,7 @@ function isApproximateCount(chart: ChartFormValidated["chart"]): boolean {
 async function createChartAndProject(
   tx: Prisma.TransactionClient,
   validated: ChartFormValidated,
+  files: VerifiedChartFile[],
   userId: string,
 ) {
   const { chart, project } = validated;
@@ -111,10 +113,9 @@ async function createChartAndProject(
     include: { project: true, designer: true, genres: true },
   });
 
-  // Create ChartFile records for uploaded files
-  if (chart.fileKeys && chart.fileKeys.length > 0) {
+  if (files.length > 0) {
     await tx.chartFile.createMany({
-      data: chart.fileKeys.map((f) => ({
+      data: files.map((f) => ({
         chartId: result.id,
         url: f.key,
         filename: f.filename,
@@ -147,9 +148,7 @@ async function createChartAndProject(
  * three functions away, not a check that fires.
  */
 function isOwnRawUpload(key: string | null, chartId: string): boolean {
-  if (!key) return false;
-  const owner = parseStorageKey(key)?.owner;
-  return owner === "unsaved" || owner === chartId;
+  return key !== null && isChartsOwnKey(key, chartId);
 }
 
 const FOREIGN_COVER_ERROR = "That cover photo does not belong to this chart";
@@ -177,10 +176,7 @@ async function submittedCoverKeysAreOwn(
   );
   if (keys.length === 0) return true;
 
-  for (const key of keys) {
-    const owner = parseStorageKey(key)?.owner;
-    if (owner !== "unsaved" && owner !== chartId) return false;
-  }
+  if (!keys.every((key) => isChartsOwnKey(key, chartId))) return false;
 
   const claimedElsewhere = await prisma.chart.findFirst({
     where: {
@@ -235,9 +231,15 @@ export async function createChart(formData: ChartFormInput) {
     if (!(await submittedCoverKeysAreOwn(validated.chart, null))) {
       return { success: false as const, error: FOREIGN_COVER_ERROR };
     }
+    // Before the transaction: it asks storage about every file, and a database
+    // connection must not be held open while it does.
+    const checked = await verifyNewChartFiles(validated.chart.fileKeys);
+    if (!checked.success) {
+      return { success: false as const, error: checked.error };
+    }
 
     const created = await prisma.$transaction(async (tx) => {
-      return createChartAndProject(tx, validated, user.id);
+      return createChartAndProject(tx, validated, checked.files, user.id);
     });
 
     const coverWarning = await applyCoverOptimization(created.id, validated.chart, []);
@@ -278,9 +280,15 @@ export async function createChartWithSupplies(
     if (!(await submittedCoverKeysAreOwn(validated.chart, null))) {
       return { success: false as const, error: FOREIGN_COVER_ERROR };
     }
+    // Before the transaction: it asks storage about every file, and a database
+    // connection must not be held open while it does.
+    const checked = await verifyNewChartFiles(validated.chart.fileKeys);
+    if (!checked.success) {
+      return { success: false as const, error: checked.error };
+    }
 
     const created = await prisma.$transaction(async (tx) => {
-      const result = await createChartAndProject(tx, validated, user.id);
+      const result = await createChartAndProject(tx, validated, checked.files, user.id);
 
       // Batch insert supply junction records
       if (!result.project) {

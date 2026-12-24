@@ -539,6 +539,33 @@ describe("useChartForm inline entity creation", () => {
       expect(toast.error).toHaveBeenCalledWith("A chart can have at most 50 genres");
       expect(createChart).not.toHaveBeenCalled();
     });
+
+    it("names the limit on attached files, and clears it once the list changes", async () => {
+      const { result } = renderHook(() => useChartForm(defaultProps));
+      const files = Array.from({ length: 51 }, (_, i) => ({
+        key: `files/unsaved/page-${i}.jpg`,
+        filename: `page-${i}.jpg`,
+        mimeType: "image/jpeg",
+        fileSize: 1024,
+      }));
+
+      act(() => {
+        result.current.setField("name", "Autumn Sampler");
+        result.current.setField("stitchCount", 5000);
+        result.current.setField("uploadedFiles", files);
+      });
+      await act(async () => {
+        await result.current.submitForm();
+      });
+
+      expect(result.current.errors["chart.fileKeys"]).toBe(
+        "A new chart can have at most 50 files. Add the rest from the chart's page once it is saved.",
+      );
+      expect(createChart).not.toHaveBeenCalled();
+
+      act(() => result.current.setField("uploadedFiles", files.slice(0, 50)));
+      expect(result.current.errors["chart.fileKeys"]).toBeUndefined();
+    });
   });
 });
 

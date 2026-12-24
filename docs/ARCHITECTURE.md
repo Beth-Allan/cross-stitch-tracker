@@ -96,13 +96,14 @@ Shadcn/Base UI component wrappers. No business logic. Key files:
 
 ### Layer 5: Server Actions (`src/lib/actions/`)
 
-Twenty files, one per domain. All but two start with `"use server"` — `cover-optimization.ts` and `thread-need-rework.ts` deliberately do not: the first's one export re-points a chart's row at keys it is handed, the second's takes a transaction client, and both belong to their callers, not to a POST endpoint. Pattern: `requireAuth()` → Zod validation → Prisma mutation → `revalidatePath()` / `revalidateTag("stats", { expire: 0 })` — the Next 16 two-argument form.
+Twenty-one files, one per domain. All but three start with `"use server"` — `cover-optimization.ts`, `chart-file-verification.ts` and `thread-need-rework.ts` deliberately do not: the first's one export re-points a chart's row at keys it is handed, the second removes stored objects it is handed, the third's takes a transaction client, and all three belong to their callers, not to a POST endpoint. Pattern: `requireAuth()` → Zod validation → Prisma mutation → `revalidatePath()` / `revalidateTag("stats", { expire: 0 })` — the Next 16 two-argument form.
 
 Key files:
 
 - `chart-actions.ts` — Chart CRUD + gallery/detail queries
 - `series-actions.ts` — Series CRUD plus `getSeriesWithStats()` and `getSeriesDetail()`
 - `upload-actions.ts` — Presigned URL generation, image processing, R2 delete
+- `chart-file-verification.ts` — the check a chart file passes before a row records it, shared by `addChartFile` and the two create actions (not `"use server"`, see above)
 - `cover-optimization.ts` — `optimizeCoverImage`, the cover pipeline step shared by the save path and the backfill (not `"use server"`, see above)
 - `thread-need-rework.ts` — `reworkCalculatedNeeds`, called inside the transaction of every write that changes a project's fabric, its own count or its settings (not `"use server"`, see above)
 - `cover-backfill-actions.ts` — The one-off conversion of covers saved before the pipeline existed: the work list derived from the rows, one chart per call, run from Settings
@@ -138,7 +139,7 @@ Caching: `unstable_cache` keyed per user, tagged `"stats"`, invalidated by `reva
 ### Layer 8: Object Storage (R2)
 
 - `src/lib/r2.ts` — Lazy S3Client singleton pointing to Cloudflare R2
-- Accessed through the storage family — `upload-actions.ts`, `chart-file-actions.ts`, `cover-optimization.ts`, `cover-backfill-actions.ts` — which is review-gated as a family (Beth's ruling D-22); `chart-actions.ts` additionally calls its `discardStoredObjects` to drop the objects a deleted or re-covered chart has stopped naming
+- Accessed through the storage family — `upload-actions.ts`, `chart-file-actions.ts`, `chart-file-verification.ts`, `cover-optimization.ts`, `cover-backfill-actions.ts` — which is review-gated as a family (Beth's ruling D-22); `chart-actions.ts` additionally calls its `discardStoredObjects` to drop the objects a deleted or re-covered chart has stopped naming
 - DB stores R2 object keys (not URLs); presigned URLs generated at render time via `getPresignedImageUrls()`
 
 ### Layer 9: Auth

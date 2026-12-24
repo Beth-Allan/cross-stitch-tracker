@@ -32,6 +32,14 @@ function storageKeyIn(category: "covers" | "files") {
 export const MAX_GENRES_PER_CHART = 50;
 export const TOO_MANY_GENRES = `A chart can have at most ${MAX_GENRES_PER_CHART} genres`;
 
+/** Beth's ceiling (2026-12-24): room for a long paper chart photographed page by page. */
+export const MAX_FILES_PER_NEW_CHART = 50;
+export const TOO_MANY_FILES = `A new chart can have at most ${MAX_FILES_PER_NEW_CHART} files. Add the rest from the chart's page once it is saved.`;
+
+/** Longer than any id the app makes, and a bound on what reaches the database. */
+const MAX_ID_LENGTH = 64;
+const INVALID_GENRE = "Invalid genre";
+
 export const chartFormSchema = z.object({
   chart: z
     .object({
@@ -40,21 +48,25 @@ export const chartFormSchema = z.object({
       seriesId: optionalChoice(),
       coverImageUrl: storageKeyIn("covers").nullable().default(null),
       coverThumbnailUrl: storageKeyIn("covers").nullable().default(null),
+      // No size or type: the create actions read both back off the stored object,
+      // because what a client says about its own upload is not evidence.
       fileKeys: z
         .array(
           z.object({
             key: storageKeyIn("files"),
             filename: z.string().trim().min(1).max(255),
-            mimeType: z.string().min(1),
-            fileSize: z.number().int().positive(),
           }),
         )
+        .max(MAX_FILES_PER_NEW_CHART, TOO_MANY_FILES)
         .default([]),
       stitchCount: z.number().int().min(0).default(0),
       stitchCountApproximate: z.boolean().default(false),
       stitchesWide: z.number().int().min(0).default(0),
       stitchesHigh: z.number().int().min(0).default(0),
-      genreIds: z.array(z.string()).max(MAX_GENRES_PER_CHART, TOO_MANY_GENRES).default([]),
+      genreIds: z
+        .array(z.string().trim().min(1, INVALID_GENRE).max(MAX_ID_LENGTH, INVALID_GENRE))
+        .max(MAX_GENRES_PER_CHART, TOO_MANY_GENRES)
+        .default([]),
       isPaperChart: z.boolean().default(false),
       isFormalKit: z.boolean().default(false),
       isSAL: z.boolean().default(false),
