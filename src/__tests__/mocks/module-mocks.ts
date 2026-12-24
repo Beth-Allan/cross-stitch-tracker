@@ -32,4 +32,6 @@ export const MOCK_PATTERNS = {
   auth: `vi.mock("@/lib/auth", () => ({ auth: vi.fn().mockResolvedValue(null) }))`,
   db: `vi.mock("@/lib/db", () => ({ prisma: mockPrisma }))`,
   cache: `vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), revalidateTag: vi.fn() }))`,
+  command: `vi.mock("@/components/ui/command", () => import("@/__tests__/mocks/popover-command"))`,
+  popover: `vi.mock("@/components/ui/popover", () => import("@/__tests__/mocks/popover-command"))`,
 } as const;

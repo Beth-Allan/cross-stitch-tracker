@@ -2,75 +2,8 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor, userEvent } from "@/__tests__/test-utils";
 import { SearchableSelect } from "./searchable-select";
 
-// Mock cmdk since it requires DOM APIs not available in jsdom
-vi.mock("@/components/ui/command", () => ({
-  Command: ({ children }: { children: React.ReactNode }) => (
-    <div data-testid="command">{children}</div>
-  ),
-  CommandInput: ({
-    value,
-    onValueChange,
-    placeholder,
-  }: {
-    value: string;
-    onValueChange: (v: string) => void;
-    placeholder?: string;
-  }) => (
-    <input
-      data-testid="command-input"
-      value={value}
-      onChange={(e) => onValueChange(e.target.value)}
-      placeholder={placeholder}
-    />
-  ),
-  CommandList: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-  CommandEmpty: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-  CommandGroup: ({
-    children,
-    forceMount: _fm,
-    ...props
-  }: {
-    children: React.ReactNode;
-    forceMount?: boolean;
-  }) => <div {...props}>{children}</div>,
-  CommandItem: ({
-    children,
-    onSelect,
-    forceMount: _fm,
-    ...props
-  }: {
-    children: React.ReactNode;
-    onSelect?: () => void;
-    forceMount?: boolean;
-    value?: string;
-    className?: string;
-  }) => (
-    <div role="option" aria-selected={false} onClick={onSelect} {...props}>
-      {children}
-    </div>
-  ),
-  CommandSeparator: () => <hr />,
-}));
-
-// Mock popover to always show content
-vi.mock("@/components/ui/popover", () => ({
-  Popover: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-  PopoverTrigger: ({
-    children,
-    ...props
-  }: {
-    children: React.ReactNode;
-    disabled?: boolean;
-    className?: string;
-  }) => (
-    <button data-testid="popover-trigger" {...props}>
-      {children}
-    </button>
-  ),
-  PopoverContent: ({ children }: { children: React.ReactNode }) => (
-    <div data-testid="popover-content">{children}</div>
-  ),
-}));
+vi.mock("@/components/ui/command", () => import("@/__tests__/mocks/popover-command"));
+vi.mock("@/components/ui/popover", () => import("@/__tests__/mocks/popover-command"));
 
 const defaultOptions = [
   { value: "opt-1", label: "Option One" },

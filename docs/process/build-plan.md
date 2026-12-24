@@ -1032,7 +1032,8 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   · 10-31 `chart-merged-form.tsx`: the Save Draft timer is never cleared on unmount (the same lines as
   ④) · 10-31 `supply-actions.ts` `createThread`/`createAndAddThread`: no check that the brand is a
   thread brand (the server half of ②) · 10-24 `fabric-requirements-tab.tsx` `SizeReferenceTable`: its
-  two columns round two ways.
+  two columns round two ways · 12-24 `cover-image-upload.tsx`: a cover that cannot be loaded shows as an
+  empty upload box with no message (found by F-24c).
 - **Cited specs:** A2-9 · the rows · F-14's brief (the shape of a batch like this) ·
   `.claude/rules/form-patterns.md` · `.claude/rules/testing-requirements.md`.
 - **Traps:** ① **The size table's rounding is Beth's choice** (round both up, or label the rounding),
@@ -1045,8 +1046,8 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   F-21's and F-28's (the unmount draft save there is F-28's); whichever lands second rebases.
 - **Gate changes:** none. Review-gated paths touched: none.
 - **Done-when:** test-first, per fix · each confirmed finding fixed, each unconfirmed one named as such
-  · the six rows Resolved · gate green; Beth has seen the preview (a new brand from the fabric form, a
-  new bead's brand, the size table); merges on her word.
+  · the carried rows Resolved · gate green; Beth has seen the preview (a new brand from the fabric form, a
+  new bead's brand, the size table, the cover box's message); merges on her word.
 
 ### F-26 Cover storage faults — **created by Beth's ruling D-89 (2026-12-06 `/cleanup`); gated (the storage family); `/review F-26` follows; after F-13**
 

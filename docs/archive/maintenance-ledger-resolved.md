@@ -6,6 +6,13 @@
 
 Rows that have been closed. Kept verbatim; never deleted.
 
+**Closed 2026-12-24 by item F-24c** (one row; D-89). The `gaps` file's six tests are in its sibling under
+their own titles. The shared mock, `src/__tests__/mocks/popover-command.tsx`, passes `onKeyDown` through, as
+`searchable-select.test.tsx` needs, and draws the separator as a `<div>`, as the chart form's count of its
+own `<hr>` dividers needs.
+
+- 2026-12-06 · `src/components/features/supply-table/supply-table-add-row.gaps.test.tsx`, `src/components/features/charts/chart-merged-form.test.tsx:102-177` with `form-primitives/searchable-select.test.tsx:7-74` · **Two test files that copy their neighbour's setup.** 210 of the `gaps` file's 355 lines repeat lines of `supply-table-add-row.test.tsx` beside it (jscpd: 31 matching runs), and the Popover and Command mock block matches for 71 lines, in four runs, between the other two (`:102-177` and `:7-74`; A-2a's sweep noted it). **The two mock blocks have already drifted** (`CommandList`, `CommandSeparator`, an `onKeyDown` on `PopoverContent`), so one cannot simply replace the other. A change to either mock or setup has to be made twice, and the second copy is the one that gets missed. The rest of the tests' 17% is the same arrange lines repeated inside one file, which is not a wart. Merging the `gaps` file into its sibling moves tests without renaming them, so the test-removal check passes it. `docs/process/state-of-the-code-2026-12-06.md` §8.2. · A-2b (Fable 5.2) **Owner: F-24c** (split from F-24, 2026-12-24).
+
 **Closed 2026-12-24 by item F-24b** (one row; D-89). Seven of the eight were repaired here and the
 `chart-actions.test.ts` one by F-24. Each repaired test, and each of the 17 new signed-out tests, fails with its
 code broken by hand. No app code changed.
