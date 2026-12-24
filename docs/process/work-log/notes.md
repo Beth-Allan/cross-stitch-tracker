@@ -116,7 +116,7 @@ Three namespaces share the prefix and only the punctuation tells them apart:
 - **`D-1`–`D-6`, unpadded** — the redesign build items in `build-plan.md` / the work log's Stage D.
 - **`D-20` and friends, in code comments** — DesignOS-era design specs. `fabric-calculator.ts`
   cited "design spec D-20" for the 6-inch margin until F-10 (`docs/domain/fabric.md`, FAB-005,
-  still names it), and a few test titles keep theirs (`(D-03)`, `(D-06)`); D-20 resolves only inside
+  still names it), and two test titles keep theirs (D-03, D-06; ledger, 2026-12-24); D-20 resolves only inside
   `docs/archive/planning/`, which is history, not authority.
 
 The padding convention is applied consistently today, which is the only thing keeping them apart —

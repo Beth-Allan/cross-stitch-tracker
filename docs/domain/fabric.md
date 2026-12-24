@@ -54,13 +54,13 @@ required inches = stitches ÷ effectiveCount + 6        (effectiveCount = fabric
 ```
 
 The **6 inches** is a 3-inch margin on each side, which `fabric-calculator.ts` attributed to design
-spec D-20 until F-10 (2026-12-24), and it is added **after** the effective count divides — the margin does not scale with
-over-count. A piece of fabric fits if it covers the required width and height in **either
-orientation** — the app checks the rotated fit as well.
+spec D-20 until F-10 (2026-12-24), and it is added **after** the effective count divides — the
+margin does not scale with over-count. A piece of fabric fits if it covers the required width and
+height in **either orientation** — the app checks the rotated fit as well.
 
-[unverified — do not build on] — the tag is deliberately weak. the only source the 6
-inches ever had is "design spec D-20", and D-20 resolves only inside `docs/archive/planning/` — an
-archived planning note ("Margin is fixed at 3 inches per side (standard cross-stitch framing
+[unverified — do not build on] — the tag is deliberately weak. The only source the
+code ever gave for the 6 inches is "design spec D-20", and D-20 resolves only inside
+`docs/archive/planning/` — an archived planning note ("Margin is fixed at 3 inches per side (standard cross-stitch framing
 recommendation)"), in a directory this repo declares history and not authority. The margin is in
 the app and the app works, so this is not a reason to change code; it is a reason not to treat
 3 inches as established. Q-005 puts it to Beth.
