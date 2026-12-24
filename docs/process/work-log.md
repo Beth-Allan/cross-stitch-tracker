@@ -58,7 +58,7 @@ default**, and a row says otherwise only when it is otherwise (protocol §1).
 8. `/broken` — **Beth's visual bugs** — one bug per `/broken`, each previewed before it goes live. Repeat this row until her list is done
 9. `/design-session` — **DS-1, the foundation session** — palette, type and token direction (D-06); output becomes D-1. **Lane: Fable.** Moved down by Beth on 2026-10-24. Also carries P14's image question and D-23's Safari empty-date-box question (backlog design-track inputs)
 10. `/work-item F-15` — **test-date cleanup** — test fixtures stop using times the app never stores; merges on green
-11. `/work-item F-30` — **Every test starts with clean stand-ins** (D-122) — setup rewritten in 14 test files
+11. `/work-item F-30` — **Every test starts with clean stand-ins** (D-122) — setup rewritten in 16 test files
 12. `/review F-30` — the fresh review that merges F-30 — **Lane: Fable**
 13. `/work-item M-6` — **Dependency maintenance, January** — **due 2027-01-24**; the monthly security check and the list of majors behind. **Move it up when the date nears**: date-driven rows sink. Moved down by Beth on 2026-12-12
 14. `/work-item M-D1` — **Restore drill, March 2027** — **due 2027-03-04**; the quarterly proof that the database comes back (W-7, D-60). Opens by asking Beth for three screenshots. **Move it up when the date nears**: date-driven rows sink

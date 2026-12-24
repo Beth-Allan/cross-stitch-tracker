@@ -87,9 +87,8 @@
 # the S3 client from the R2 credentials and resolves the bucket. A fault here can delete a picture
 # or a chart file with no copy anywhere. Gated as a FAMILY (Beth's ruling D-22, 2026-08-21), and by
 # directory since F-13 (Beth's ruling D-127, 2026-12-24), so a file added to the folder is gated the
-# day it exists; its tests are gated with it, because a loosened test hides a broken delete. Code
-# that stores or deletes files in R2 belongs in the folder. storage-location-actions.ts, about
-# where Beth keeps her projects, is no part of it.
+# day it exists; its tests are gated with it, because a loosened test hides a broken delete.
+# What belongs in the folder: docs/STRUCTURE.md, "Where to Add Things".
 ^src/lib/actions/storage/
 ^src/lib/r2\.ts$
 

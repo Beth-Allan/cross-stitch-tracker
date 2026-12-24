@@ -1153,8 +1153,10 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   `chart-actions-cover-image` 32, `chart-actions-errors` 27, `chart-file-actions` 25, `fabric-actions`
   14, `upload-actions-scratch` 4, `chart-actions-settings` 4, `dashboard-actions` 3,
   `chart-actions-r2-cleanup` 3, `hero-stats` 3, and one each in `session-actions`,
-  `chart-file-actions-scratch` and the stats page's test. Since F-13 (2026-12-24) `upload-actions`' tests are
-  split between it and `image-storage`, both in `src/lib/actions/storage/`, so the file count is higher.
+  `chart-file-actions-scratch` and the stats page's test. F-13 (2026-12-24) split `upload-actions`' tests
+  with `image-storage`, both in `src/lib/actions/storage/`, which makes it 16 files. That folder
+  measured again at F-13: `chart-file-actions` 29, `upload-actions` 27, `image-storage` 20,
+  `upload-actions-scratch` 2, and one each in `image-storage-scratch` and `chart-file-actions-scratch`.
 - **Traps:** ① **Fix the setup, never the assertion.** Most of the 242 program a mock once at the top of
   the file (the signed-in user above all); that moves into a `beforeEach`. A test that fails for any
   other reason was passing on a borrowed answer: say which. ② Vitest 5's `mockReset` gives a
