@@ -141,6 +141,7 @@ describe("GenrePicker", () => {
       await user.click(screen.getByRole("button", { name: "+ Add" }));
       await user.type(screen.getByLabelText("New genre name"), "Dragons{Enter}");
       fireEvent.focusOut(screen.getByLabelText("New genre name"), { relatedTarget: null });
+      expect(screen.getByRole("button", { name: "+ Add" })).toBeDisabled();
 
       await act(async () => refuse(new Error("Failed to create genre")));
 

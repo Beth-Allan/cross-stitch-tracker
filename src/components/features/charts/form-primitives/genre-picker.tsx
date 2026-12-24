@@ -63,7 +63,7 @@ export function GenrePicker({ genres, selectedIds, onToggle, onAddGenre }: Genre
   };
 
   return (
-    <div ref={containerRef} className="relative flex flex-wrap gap-2">
+    <div ref={containerRef} className="flex flex-wrap gap-2">
       {genres.map((genre) => {
         const selected = selectedIds.includes(genre.id);
         return (
@@ -84,7 +84,7 @@ export function GenrePicker({ genres, selectedIds, onToggle, onAddGenre }: Genre
         );
       })}
       {isAdding ? (
-        <div className="flex items-center gap-1.5" onBlur={handleBlur}>
+        <div className="relative flex items-center gap-1.5" onBlur={handleBlur}>
           <label htmlFor="new-genre" className="sr-only">
             New genre name
           </label>
@@ -124,6 +124,17 @@ export function GenrePicker({ genres, selectedIds, onToggle, onAddGenre }: Genre
           >
             Add
           </button>
+          {error && (
+            // Out of the flow: leaving the box removes the message on mouse down, and a form that
+            // moved up then would slide the thing being clicked out from under the pointer.
+            <p
+              id="new-genre-error"
+              role="alert"
+              className="text-destructive absolute inset-x-0 top-full mt-1 text-xs"
+            >
+              {error}
+            </p>
+          )}
         </div>
       ) : (
         <button
@@ -133,21 +144,11 @@ export function GenrePicker({ genres, selectedIds, onToggle, onAddGenre }: Genre
             setError(null);
             setIsAdding(true);
           }}
+          disabled={isSubmitting}
           className="border-border text-muted-foreground hover:border-primary/30 hover:text-primary rounded-full border border-dashed px-3 py-1.5 text-xs transition-colors"
         >
           + Add
         </button>
-      )}
-      {isAdding && error && (
-        // Out of the flow: leaving the box removes the message on mouse down, and a form that moved
-        // up then would slide the thing being clicked out from under the pointer.
-        <p
-          id="new-genre-error"
-          role="alert"
-          className="text-destructive absolute top-full left-0 mt-1 text-xs"
-        >
-          {error}
-        </p>
       )}
     </div>
   );
