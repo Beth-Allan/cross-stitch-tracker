@@ -417,9 +417,9 @@ export async function updateChart(chartId: string, formData: ChartFormInput) {
           designerId: chart.designerId,
           seriesId: chart.seriesId,
           coverImageUrl: chart.coverImageUrl,
-          // The form still sends the replaced cover's thumbnail. Shrinking the new cover writes
-          // its own; if that fails, no thumbnail lets a list fall back to the new cover.
-          coverThumbnailUrl: coverChanged ? null : chart.coverThumbnailUrl,
+          // Never the form's own: it goes on holding a replaced cover's thumbnail. Shrinking the
+          // new cover writes the right one; until then a list falls back to the cover itself.
+          ...(coverChanged && { coverThumbnailUrl: null }),
           stitchCount: chart.stitchCount,
           stitchCountApproximate: isApproximateCount(chart),
           stitchesWide: chart.stitchesWide,

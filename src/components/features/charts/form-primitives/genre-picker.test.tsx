@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent, waitFor, userEvent } from "@/__tests__/test-utils";
+import { act, render, screen, fireEvent, waitFor, userEvent } from "@/__tests__/test-utils";
 import { GenrePicker } from "./genre-picker";
 
 /**
@@ -131,6 +131,21 @@ describe("GenrePicker", () => {
 
       await user.type(screen.getByLabelText("New genre name"), "s");
 
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    });
+
+    it("shows no message when the box was closed before the answer came", async () => {
+      let refuse: (reason: Error) => void = () => {};
+      renderPicker(vi.fn(() => new Promise<void>((_, reject) => (refuse = reject))));
+      const user = userEvent.setup();
+      await user.click(screen.getByRole("button", { name: "+ Add" }));
+      await user.type(screen.getByLabelText("New genre name"), "Dragons{Enter}");
+      fireEvent.focusOut(screen.getByLabelText("New genre name"), { relatedTarget: null });
+
+      await act(async () => refuse(new Error("Failed to create genre")));
+
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "+ Add" }));
       expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     });
 

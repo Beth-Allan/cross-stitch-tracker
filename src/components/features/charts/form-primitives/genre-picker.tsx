@@ -63,7 +63,7 @@ export function GenrePicker({ genres, selectedIds, onToggle, onAddGenre }: Genre
   };
 
   return (
-    <div ref={containerRef} className="flex flex-wrap gap-2">
+    <div ref={containerRef} className="relative flex flex-wrap gap-2">
       {genres.map((genre) => {
         const selected = selectedIds.includes(genre.id);
         return (
@@ -128,14 +128,24 @@ export function GenrePicker({ genres, selectedIds, onToggle, onAddGenre }: Genre
       ) : (
         <button
           type="button"
-          onClick={() => setIsAdding(true)}
+          onClick={() => {
+            // A refusal that arrived after the box was closed is not about the next name.
+            setError(null);
+            setIsAdding(true);
+          }}
           className="border-border text-muted-foreground hover:border-primary/30 hover:text-primary rounded-full border border-dashed px-3 py-1.5 text-xs transition-colors"
         >
           + Add
         </button>
       )}
-      {error && (
-        <p id="new-genre-error" role="alert" className="text-destructive basis-full text-xs">
+      {isAdding && error && (
+        // Out of the flow: leaving the box removes the message on mouse down, and a form that moved
+        // up then would slide the thing being clicked out from under the pointer.
+        <p
+          id="new-genre-error"
+          role="alert"
+          className="text-destructive absolute top-full left-0 mt-1 text-xs"
+        >
           {error}
         </p>
       )}

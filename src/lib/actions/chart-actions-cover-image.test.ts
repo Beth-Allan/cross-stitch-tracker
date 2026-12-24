@@ -624,11 +624,27 @@ describe("chart-actions cover optimization", () => {
         consoleSpy.mockRestore();
       });
 
-      it("stays on the chart when the cover has not changed", async () => {
-        const result = await saveWithCover("covers/chart-1/opt-old.webp");
+      it("is not written back by a second save of a form that still holds it", async () => {
+        const { updateChart } = await import("./chart-actions");
+        // The first save recorded the new cover, then died before it could be shrunk.
+        mockPrisma.chart.findUnique.mockResolvedValueOnce({
+          coverImageUrl: "covers/unsaved/abc-new.png",
+          coverThumbnailUrl: null,
+          project: { id: "project-1", userId: "user-1" },
+        });
+
+        const result = await updateChart("chart-1", {
+          ...validFormData,
+          chart: {
+            ...validFormData.chart,
+            coverImageUrl: "covers/unsaved/abc-new.png",
+            coverThumbnailUrl: "covers/chart-1/thumb-old.webp",
+          },
+        });
 
         assertSuccess(result);
-        expect(thumbnailSaved()).toBe("covers/chart-1/thumb-old.webp");
+        expect(mockPrisma.chart.update).toHaveBeenCalledTimes(1);
+        expect(thumbnailSaved()).toBeUndefined();
       });
     });
 
