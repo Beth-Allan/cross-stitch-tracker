@@ -750,9 +750,13 @@ describe("SupplyOverview", () => {
       expect(screen.getByText("Threads")).toBeInTheDocument();
       expect(screen.getByText(/2 types/)).toBeInTheDocument();
 
+      // Aggregating walks the needs, so a second walk of the same array is a recompute
+      const walkNeeds = vi.spyOn(threads, Symbol.iterator);
       rerender(<SupplyOverview {...baseProps} threads={threads} pendingIds={new Set(["j-1"])} />);
 
+      expect(screen.getAllByRole("button", { name: "Increment quantity" })[0]).toBeDisabled();
       expect(screen.getByText(/2 types/)).toBeInTheDocument();
+      expect(walkNeeds).not.toHaveBeenCalled();
     });
 
     it("re-render with changed threads array updates aggregation", () => {

@@ -60,16 +60,15 @@ describe("chartFormSchema", () => {
     });
 
     it("rejects empty string for image/file fields", () => {
-      const result = chartFormSchema.safeParse({
-        chart: {
-          ...validChartBase,
-          coverImageUrl: "",
-          coverThumbnailUrl: "",
-        },
-        project: validProject,
-      });
+      // One field at a time: with both blank, either one's rule would hide the other's
+      for (const field of ["coverImageUrl", "coverThumbnailUrl"]) {
+        const result = chartFormSchema.safeParse({
+          chart: { ...validChartBase, [field]: "" },
+          project: validProject,
+        });
 
-      expect(result.success).toBe(false);
+        expect(result.success, field).toBe(false);
+      }
     });
   });
 

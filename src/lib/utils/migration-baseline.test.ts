@@ -39,7 +39,9 @@ describe("readDeployTarget", () => {
   });
 
   it("refuses when DIRECT_URL is blank", () => {
-    expect(readDeployTarget("   ", url(POOLED_HOST), "preview").ok).toBe(false);
+    const result = readDeployTarget("   ", url(POOLED_HOST), "preview");
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.message).toMatch(/DIRECT_URL is not set/);
   });
 
   it("refuses a value that is not a connection string, without echoing it", () => {
@@ -52,9 +54,9 @@ describe("readDeployTarget", () => {
   });
 
   it("refuses a non-PostgreSQL scheme", () => {
-    expect(readDeployTarget("mysql://u:p@host.example/db", url(POOLED_HOST), "preview").ok).toBe(
-      false,
-    );
+    const result = readDeployTarget("mysql://u:p@host.example/db", url(POOLED_HOST), "preview");
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.message).toMatch(/DIRECT_URL is not a PostgreSQL connection/);
   });
 
   it("refuses Neon's pooled host, naming the host but never the password", () => {
@@ -204,9 +206,11 @@ describe("deployMigrations", () => {
   });
 
   it("records nothing and deploys nothing when the comparison itself fails", async () => {
+    const messages: string[] = [];
     const { calls, steps: s } = steps(PUSH_ERA, { "migrate diff": 1 });
-    expect(await deployMigrations(FOLDER, s)).toBe(1);
+    expect(await deployMigrations(FOLDER, { ...s, log: (m) => messages.push(m) })).toBe(1);
     expect(calls).toEqual([DIFF]);
+    expect(messages.at(-1)).toMatch(/could not compare/i);
   });
 
   it("tells a failed comparison apart from a real difference", async () => {

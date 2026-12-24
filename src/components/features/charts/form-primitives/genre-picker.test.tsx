@@ -68,13 +68,17 @@ describe("GenrePicker", () => {
 
   it("keeps the input open with the typed name when adding fails", async () => {
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
-    renderPicker(vi.fn().mockRejectedValue(new Error("A genre with that name already exists")));
+    const refusal = new Error("A genre with that name already exists");
+    const { onAddGenre } = renderPicker(vi.fn().mockRejectedValue(refusal));
     const user = userEvent.setup();
 
     await user.click(screen.getByRole("button", { name: "+ Add" }));
     await user.type(screen.getByLabelText("New genre name"), "Animal{Enter}");
 
-    await waitFor(() => expect(screen.getByLabelText("New genre name")).toHaveValue("Animal"));
+    expect(onAddGenre).toHaveBeenCalledWith("Animal");
+    await waitFor(() => expect(consoleError).toHaveBeenCalledWith("Add genre failed:", refusal));
+    await waitFor(() => expect(screen.getByLabelText("New genre name")).toBeEnabled());
+    expect(screen.getByLabelText("New genre name")).toHaveValue("Animal");
     consoleError.mockRestore();
   });
 });

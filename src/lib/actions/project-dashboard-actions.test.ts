@@ -1,7 +1,6 @@
-import { describe, expect, it, vi, beforeEach } from "vitest";
+import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { createMockPrisma } from "@/__tests__/mocks";
 import type { ProjectDashboardData } from "@/types/dashboard";
-import { getCurrentPeriod, getUserTimezone } from "@/lib/queries/stats/timezone";
 
 // Mock auth - default to authenticated
 const mockAuth = vi.fn();
@@ -17,6 +16,17 @@ vi.mock("@/lib/db", () => ({
 vi.mock("next/cache", () => ({
   revalidatePath: vi.fn(),
 }));
+
+/** 8 pm on New Year's Eve 2026 in Edmonton, when it is already 2027 in UTC: Beth's year is 2026. */
+function onNewYearsEve2026() {
+  vi.stubEnv("STATS_TIMEZONE", "America/Edmonton");
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date("2027-01-01T03:00:00.000Z") });
+}
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllEnvs();
+});
 
 /** Build a mock project with chart + sessions + junction tables for findMany results */
 function mockProject(overrides: {
@@ -228,22 +238,22 @@ describe("project-dashboard-actions", () => {
       });
 
       it("finishedThisYear counts projects with finishDate in current year", async () => {
-        const thisYear = getCurrentPeriod(getUserTimezone("user-1")).year;
+        onNewYearsEve2026();
         mockProjects([
           mockProject({
             id: "p1",
             status: "FINISHED",
-            finishDate: new Date(`${thisYear}-03-15`),
+            finishDate: new Date("2026-03-15"),
           }),
           mockProject({
             id: "p2",
             status: "FFO",
-            finishDate: new Date(`${thisYear}-01-10`),
+            finishDate: new Date("2026-01-10"),
           }),
           mockProject({
             id: "p3",
             status: "FINISHED",
-            finishDate: new Date(`${thisYear - 1}-12-31`),
+            finishDate: new Date("2025-12-31"),
           }),
         ]);
 
@@ -707,13 +717,12 @@ describe("getProjectDashboardData — calendar-date convention", () => {
   });
 
   it("counts a project finished on January 1st in that year, not the previous one", async () => {
-    // Derived exactly as the action derives it, so the two cannot disagree at a year boundary
-    const thisYear = getCurrentPeriod(getUserTimezone("user-1")).year;
+    onNewYearsEve2026();
     mockProjects([
       mockProject({
         id: "p1",
         status: "FINISHED",
-        finishDate: new Date(`${thisYear}-01-01T00:00:00.000Z`),
+        finishDate: new Date("2026-01-01T00:00:00.000Z"),
       }),
     ]);
 
@@ -724,12 +733,12 @@ describe("getProjectDashboardData — calendar-date convention", () => {
   });
 
   it("does not count a project finished on December 31st of the previous year", async () => {
-    const thisYear = getCurrentPeriod(getUserTimezone("user-1")).year;
+    onNewYearsEve2026();
     mockProjects([
       mockProject({
         id: "p1",
         status: "FINISHED",
-        finishDate: new Date(`${thisYear - 1}-12-31T00:00:00.000Z`),
+        finishDate: new Date("2025-12-31T00:00:00.000Z"),
       }),
     ]);
 

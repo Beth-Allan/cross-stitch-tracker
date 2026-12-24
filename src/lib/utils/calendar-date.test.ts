@@ -38,9 +38,9 @@ describe("parseCalendarDate", () => {
   });
 
   it("rejects a value that is not a bare calendar date", () => {
-    expect(() => parseCalendarDate("2026-08-17T12:00:00Z")).toThrow(/calendar date/);
-    expect(() => parseCalendarDate("17/08/2026")).toThrow(/calendar date/);
-    expect(() => parseCalendarDate("")).toThrow(/calendar date/);
+    expect(() => parseCalendarDate("2026-08-17T12:00:00Z")).toThrow(/expected YYYY-MM-DD/);
+    expect(() => parseCalendarDate("17/08/2026")).toThrow(/expected YYYY-MM-DD/);
+    expect(() => parseCalendarDate("")).toThrow(/expected YYYY-MM-DD/);
   });
 
   it("rejects a well-shaped but impossible date", () => {

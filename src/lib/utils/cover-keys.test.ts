@@ -53,7 +53,7 @@ describe("coverNeedsOptimizing", () => {
       coverNeedsOptimizing({
         id: "chart-1",
         coverImageUrl: "covers/chart-2/opt-abc.webp",
-        coverThumbnailUrl: "covers/chart-2/thumb-abc.webp",
+        coverThumbnailUrl: "covers/chart-1/thumb-abc.webp",
       }),
     ).toBe(true);
   });
@@ -63,7 +63,7 @@ describe("coverNeedsOptimizing", () => {
       coverNeedsOptimizing({
         id: "chart-1",
         coverImageUrl: "https://example.com/legacy-cover.jpg",
-        coverThumbnailUrl: null,
+        coverThumbnailUrl: "covers/chart-1/thumb-abc.webp",
       }),
     ).toBe(true);
   });

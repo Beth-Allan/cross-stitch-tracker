@@ -164,6 +164,51 @@ describe("supply-actions", () => {
       const { getProjectSupplies } = await import("./supply-actions");
       await expect(getProjectSupplies("p1")).rejects.toThrow("Unauthorized");
     });
+
+    type SupplyActions = typeof import("./supply-actions");
+    const bead = {
+      brandId: "b1",
+      productCode: "00123",
+      colorName: "Red",
+      hexColor: "#FF0000",
+      colorFamily: "RED",
+    } as const;
+    const specialty = {
+      brandId: "b1",
+      productCode: "K001",
+      colorName: "Gold",
+      hexColor: "#FFD700",
+    };
+
+    it.each<[string, (actions: SupplyActions) => Promise<unknown>]>([
+      ["updateBead", (a) => a.updateBead("bead-1", bead)],
+      ["deleteBead", (a) => a.deleteBead("bead-1")],
+      ["getBeads", (a) => a.getBeads()],
+      ["updateSpecialtyItem", (a) => a.updateSpecialtyItem("item-1", specialty)],
+      ["deleteSpecialtyItem", (a) => a.deleteSpecialtyItem("item-1")],
+      ["getSpecialtyItems", (a) => a.getSpecialtyItems()],
+      [
+        "updateSupplyBrand",
+        (a) => a.updateSupplyBrand("b1", { name: "Mill Hill", supplyType: "BEAD" }),
+      ],
+      ["deleteSupplyBrand", (a) => a.deleteSupplyBrand("b1")],
+      ["getSupplyBrands", (a) => a.getSupplyBrands()],
+      ["addBeadToProject", (a) => a.addBeadToProject({ projectId: "p1", beadId: "bead-1" })],
+      [
+        "addSpecialtyToProject",
+        (a) => a.addSpecialtyToProject({ projectId: "p1", specialtyItemId: "item-1" }),
+      ],
+      [
+        "updateProjectSupplyQuantity",
+        (a) => a.updateProjectSupplyQuantity("pb1", "bead", { quantityRequired: 2 }),
+      ],
+      ["removeProjectThread", (a) => a.removeProjectThread("pt1")],
+      ["removeProjectBead", (a) => a.removeProjectBead("pb1")],
+      ["removeProjectSpecialty", (a) => a.removeProjectSpecialty("ps1")],
+    ])("rejects unauthenticated calls to %s", async (_, call) => {
+      mockAuth.mockResolvedValueOnce(null);
+      await expect(call(await import("./supply-actions"))).rejects.toThrow("Unauthorized");
+    });
   });
 
   describe("createThread", () => {
