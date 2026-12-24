@@ -291,7 +291,7 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
     `Test-Removal-Approved:` trailer (D-71) with Beth's word.
   - `LoginInput` (② above) is also the knip-confirmed part of the 2026-12-06 row on unused type
     names; its three fabric names are F-29's.
-  - **⑤ The fence's exclusions are by prefix** (F-24, 2026-12-24; ledger row 2026-12-06, the
+  - **The fence's exclusions are by prefix** (F-24, 2026-12-24; ledger row 2026-12-06, the
     matcher): asked through Next's own matcher, `/api/authors`, `/api/authX`, `/_next/imageX`,
     `/favicon.icox`, `/icon-a.pngs` and `/manifest.webmanifesto` all pass outside the fence. No such
     route exists today; one added later would arrive unfenced. End each exclusion where its name ends,
@@ -945,6 +945,9 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   take · the mock leak in `chart-file-actions.test.ts`.
 - **Also carries (D-89), ledger rows of 2026-12-06:** the sign-in fence's matcher, tested through
   `RegExp` with no negative case (`src/proxy.test.ts`) · Stryker's three missing calculator tests.
+- **Cited specs:** A2-8 · `docs/process/state-of-the-code-2026-12-06.md` §8.3 ·
+  `.claude/rules/testing-requirements.md` (D-65; removing, renaming or skipping a test) ·
+  `docs/domain/fabric.md` FAB-005, FAB-006, FAB-009 · the rows.
 - **Traps:** ① **Strengthen under the same title**: a rename or a removal needs Beth's word and the
   `Test-Removal-Approved:` trailer (D-71). ② **Expected values come from outside the code (D-65)**:
   FAB-006, FAB-009, the figures worked by hand. ③ The bounds the five settings tests pin are the
@@ -980,6 +983,8 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   - `fixture-schema.test.ts`, "refuses a fixture of an unknown supply type": its empty `lines` refuses
     it first. `calendar-date.test.ts`, "rejects a value that is not a bare calendar date": match the
     pattern's own message.
+- **Cited specs:** the ledger row · `.claude/rules/testing-requirements.md` (D-65; removing, renaming or
+  skipping a test).
 - **Traps:** F-24's ① to ④ hold here. ⑤ `resetAllMocks` strips the default `$transaction`, so a test
   under it can succeed without its write running (`chart-actions.test.ts`; F-24 fixed one). ⑥ A row's
   line numbers are of 2026-12-06: find each test by its title. ⑦ Check every touched file against
@@ -996,10 +1001,13 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   copied setup** (D-89, ledger row 2026-12-06): `supply-table-add-row.gaps.test.tsx` merges into its
   sibling, and the drifted Popover and Command mock blocks (`chart-merged-form.test.tsx`,
   `searchable-select.test.tsx`) become one shared mock in `@/__tests__/mocks/`.
+- **Cited specs:** A2-8 (b) · `docs/process/state-of-the-code-2026-12-06.md` §8.2 ·
+  `.claude/rules/testing-requirements.md` (removing, renaming or skipping a test) · the ledger row.
 - **Traps:** F-24's ① to ④ hold here. ⑤ Merging the `gaps` file moves tests by title and needs no
   trailer. ⑥ The two mock blocks have already drifted, so one cannot simply replace the other: the
   shared one serves both. ⑦ A failure test that shows the box losing Beth's choice is a finding for
-  `/broken` or F-25, since this item changes no screen.
+  `/broken` or F-25, since this item changes no screen. ⑧ Check every touched file against
+  `.claude/hooks/review-gated-paths.txt`.
 - **Gate changes:** none. Review-gated paths touched: none.
 - **Done-when:** the cover upload flow has a failure test that keeps Beth's choice on screen, shown
   failing against its code broken by hand · the `gaps` file gone with every title kept · one shared

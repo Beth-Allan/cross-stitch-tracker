@@ -254,6 +254,23 @@ describe("optimizeExistingCover", () => {
     expect(mockDiscardStoredObjects).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ["Original image not found in storage", "its photo is no longer in storage"],
+    ["Image is too large to process", "its photo is too big to shrink"],
+    ["That file is not a PNG, JPEG or WebP image", "its photo is not a picture this app can read"],
+    ["Invalid storage key", "its photo is filed in a way this app does not recognise"],
+  ])("says why in plain words when the pipeline reports %j", async (reported, plain) => {
+    mockPrisma.chart.findUnique.mockResolvedValueOnce(PRE_P15_CHART);
+    mockProcessAndStoreImage.mockResolvedValueOnce({ success: false, error: reported });
+    const { optimizeExistingCover } = await import("./cover-backfill-actions");
+
+    await expect(optimizeExistingCover("chart-1")).resolves.toEqual({
+      success: false,
+      error: plain,
+      cause: "chart",
+    });
+  });
+
   it("never hands back an internal message for a reason it does not recognise", async () => {
     mockPrisma.chart.findUnique.mockResolvedValueOnce(PRE_P15_CHART);
     mockProcessAndStoreImage.mockResolvedValueOnce({

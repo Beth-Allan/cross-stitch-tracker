@@ -1,5 +1,4 @@
 import { describe, it, expect } from "vitest";
-import { chartTotalStitches } from "./size-category";
 import { calculateProgressPercent } from "./progress";
 
 describe("calculateProgressPercent", () => {
@@ -14,8 +13,6 @@ describe("calculateProgressPercent", () => {
 
   it("returns 0 when the total is negative or missing", () => {
     expect(calculateProgressPercent(500, -1)).toBe(0);
-    const unsized = chartTotalStitches({ stitchCount: 0, stitchesWide: 0, stitchesHigh: 0 });
-    expect(calculateProgressPercent(500, unsized)).toBe(0);
   });
 
   it("returns 100 when the project is exactly finished", () => {

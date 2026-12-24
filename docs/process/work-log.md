@@ -50,7 +50,7 @@ default**, and a row says otherwise only when it is otherwise (protocol §1).
 
 1. `/work-item F-24b` — **Weak assertions and signed-out tests** (split from F-24) — test-only, merges on green
 2. `/work-item F-24c` — **The cover upload box's failure test, and the copied test setup** (split from F-24) — test-only, merges on green
-3. `/work-item F-9` — **auth slivers** — login timing; the limiter counts per address and sender (D-86); a dead leftover removed
+3. `/work-item F-9` — **auth slivers** — login timing; the limiter counts per address and sender (D-86); the sign-in fence covers near-miss addresses; a dead leftover removed
 4. `/review F-9` — the fresh review that merges F-9 — **Lane: Fable**
 5. `/work-item F-10` — **calculator tidy-up** — one over-count division, not two; one type for the settings; a Stryker run (D-88)
 6. `/review F-10` — the fresh review that merges F-10 — **Lane: Fable**
