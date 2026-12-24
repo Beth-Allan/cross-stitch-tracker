@@ -145,7 +145,7 @@ describe("chart-actions cover optimization", () => {
       await createChart(formData);
 
       expect(mockPrisma.chart.update).toHaveBeenCalledWith({
-        where: { id: "new-chart-id" },
+        where: { id: "new-chart-id", coverImageUrl: "covers/unsaved/abc.png" },
         data: {
           coverImageUrl: "covers/new-chart-id/opt-abc.webp",
           coverThumbnailUrl: "covers/new-chart-id/thumb-abc.webp",

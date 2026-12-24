@@ -34,6 +34,19 @@ export function isDuplicateKeyError(error: unknown): boolean {
 }
 
 /**
+ * Prisma's answer when an `update` finds no row matching its `where`: the row is gone, or, when
+ * the `where` names more than the id, it no longer holds what the write was conditional on.
+ */
+export function isNoMatchingRowError(error: unknown): boolean {
+  return (
+    error !== null &&
+    typeof error === "object" &&
+    "code" in error &&
+    (error as { code: unknown }).code === "P2025"
+  );
+}
+
+/**
  * Why a fabric cannot join a project: it is on another one. Shared by every write that links
  * a fabric, so a refusal reads the same whichever page made it.
  */

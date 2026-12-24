@@ -2,7 +2,10 @@
 
 import { revalidatePath, revalidateTag } from "next/cache";
 import { requireAuth } from "@/lib/auth-guard";
-import { optimizeCoverImage } from "@/lib/actions/storage/cover-optimization";
+import {
+  COVER_NO_LONGER_CURRENT,
+  optimizeCoverImage,
+} from "@/lib/actions/storage/cover-optimization";
 import { prisma } from "@/lib/db";
 import { discardStoredObjects } from "@/lib/r2";
 import { coverNeedsOptimizing } from "@/lib/utils/cover-keys";
@@ -140,6 +143,11 @@ export async function optimizeExistingCover(
     const previousKeys = [chart.coverImageUrl, chart.coverThumbnailUrl];
     const optimized = await optimizeCoverImage(chart.id, chart.coverImageUrl);
     if (!optimized.ok) {
+      // Whatever changed the cover also dealt with the old picture, so there is nothing
+      // left here to convert, delete or report.
+      if (optimized.reason === COVER_NO_LONGER_CURRENT) {
+        return { success: true as const, status: "skipped" as const };
+      }
       const plainReason = PLAIN_REASONS[optimized.reason];
       return plainReason
         ? { success: false as const, error: plainReason, cause: "chart" as const }
