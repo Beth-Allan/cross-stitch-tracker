@@ -20,8 +20,9 @@ function readEnv(name: string): string | null {
 
 /**
  * How long storage has to answer, and how long a download may then stall, before a request is
- * given up. The SDK's own default is to wait for ever. It makes three attempts, so a request nothing answers fails after about
- * fifteen seconds, well inside the 300 a Vercel function is given.
+ * given up. The SDK's own default is to wait for ever. It makes three attempts, so a request
+ * nothing answers fails after about fifteen seconds, well inside the 300 a Vercel function is
+ * given.
  */
 const STORAGE_TIME_LIMIT_MS = 5_000;
 
