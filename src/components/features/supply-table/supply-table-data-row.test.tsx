@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, type Mock } from "vitest";
 import { render, screen, fireEvent } from "@/__tests__/test-utils";
 import { DMC_LINE, UNKNOWN_LINE } from "@/__tests__/mocks";
 import { SupplyTableDataRow } from "./supply-table-data-row";
@@ -42,11 +42,11 @@ function makeRow(overrides: Partial<SupplyRow> = {}): SupplyRow {
 function renderRow(
   row: SupplyRow,
   props: Partial<{
-    onUpdateQuantity: ReturnType<typeof vi.fn>;
-    onDelete: ReturnType<typeof vi.fn>;
+    onUpdateQuantity: Mock;
+    onDelete: Mock;
     isNew: boolean;
     calculatedNeed: number | null;
-    onBackToCalculated: ReturnType<typeof vi.fn>;
+    onBackToCalculated: Mock;
   }> = {},
 ) {
   const onUpdateQuantity = props.onUpdateQuantity ?? vi.fn();

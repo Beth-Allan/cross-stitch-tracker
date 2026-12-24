@@ -41,6 +41,20 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-23 · D-121 · The test tool moves to Vitest 5, not 4 — ruled at `/work-item M-3`
+
+**What needed a ruling.** M-3 was briefed as Vitest 3 → 4.1.x, the smallest step that clears the
+advisories, and M-4 left the choice of 5 to Beth for when the item opened.
+
+**Surfaced to Beth** at `/work-item M-3`, 2026-12-23, with both versions tried in throwaway copies
+(each passed all 4,334 tests and cleared the family's advisories): version 5 (recommended) ·
+version 4.
+
+**Her ruling: "Version 5 (Recommended)".**
+
+**What it changed.** `vitest` and `@vitest/coverage-v8` are pinned at 5.1.2, and
+`@testing-library/jest-dom` 8, which needs Vitest 5, becomes possible for M-6.
+
 ### 2026-12-23 · D-120 · `LocalStateAdapter` goes, and its test file with it — ruled at `/work-item F-29`
 
 **What needed a ruling.** D-89 put the unused in-memory supply-table adapter in F-29's batch and left

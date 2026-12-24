@@ -8,7 +8,7 @@ exists, where, and how to write a test that matches the ones already here.
 
 ## Framework
 
-**Vitest 3.2.7** with `@vitejs/plugin-react`. `vitest.config.ts`:
+**Vitest 5.1.2** with `@vitejs/plugin-react`. `vitest.config.ts`:
 
 - Timezone pinned to `America/Edmonton` (D-25), so a date read in the local zone fails on CI,
   which runs in UTC, as it does here
@@ -16,9 +16,11 @@ exists, where, and how to write a test that matches the ones already here.
 - Setup file `./src/__tests__/setup.ts`
 - Include `src/**/*.test.ts`, `src/**/*.test.tsx`; alias `@` → `./src`
 - `passWithNoTests: true` — worth knowing, because it means an empty run is a green run
-- The test processes run Node with `--no-experimental-webstorage` (M-5b): from Node 25, Node
-  defines its own global `localStorage`, undefined without a storage file, which keeps jsdom's
-  from taking its place. Without the switch every test that touches `localStorage` fails
+- `clearMocks: false`, set on purpose: Vitest 5 defaults it to `true`, which clears every mock's
+  recorded calls before each test. The suite was written without it, so each file clears its own,
+  and changing that is Beth's decision (F-24, trap ⑤)
+- `localStorage` in a test is jsdom's own. Vitest 5 puts it over the one Node defines from version
+  25, so the Node switch Vitest 3 needed is gone (M-3)
 
 Supporting libraries: `@testing-library/react` 16, `@testing-library/user-event` 14,
 `@testing-library/jest-dom` 6 (matchers wired in setup).
@@ -37,7 +39,7 @@ excuse for pushing red.
 
 ## What exists
 
-**229 test files · 2880 tests**, none of them end-to-end. The numbers go stale; the
+**274 test files · 4334 tests**, none of them end-to-end. The numbers go stale; the
 suite footer does not. Run `npm test` and read the last line rather than trusting this paragraph.
 
 **One end-to-end test sits outside the suite:** `e2e/click-through.spec.ts`, Playwright in WebKit

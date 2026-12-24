@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, vi, type Mock } from "vitest";
 import { calculateSkeins } from "@/lib/utils/skein-calculator";
 import { CreationFlowAdapter } from "./creation-flow-adapter";
 import type { SupplyRow, SupplySearchResult, CreateSupplyData } from "./types";
@@ -27,10 +27,10 @@ function makeSearchResult(overrides: Partial<SupplySearchResult> = {}): SupplySe
 }
 
 describe("CreationFlowAdapter", () => {
-  let onRowsChange: ReturnType<typeof vi.fn>;
-  let searchFn: ReturnType<typeof vi.fn>;
-  let createFn: ReturnType<typeof vi.fn>;
-  let brandsFn: ReturnType<typeof vi.fn>;
+  let onRowsChange: Mock;
+  let searchFn: Mock;
+  let createFn: Mock;
+  let brandsFn: Mock;
   let adapter: CreationFlowAdapter;
 
   beforeEach(() => {

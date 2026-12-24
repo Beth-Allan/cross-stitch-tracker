@@ -294,6 +294,11 @@ describe("StitchingCalendar", () => {
     const { rerender } = render(calendar());
     fireEvent.click(screen.getByRole("button", { name: "Previous month" }));
     expect(await screen.findByText("No sessions this month")).toBeInTheDocument();
+    // The month shows a moment before its load counts as finished, and the calendar ignores a page
+    // sent in between, so the test sends it only once the button works again.
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Previous month" })).toBeEnabled(),
+    );
 
     vi.mocked(fetchCalendarMonth).mockResolvedValue({
       success: true,

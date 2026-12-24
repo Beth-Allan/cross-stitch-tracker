@@ -326,6 +326,9 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   §8.3): outside the working folder, with no package added to `package.json` or the lockfile, and
   every surviving change named in the PR, sorted as a missing test or a change that cannot matter ·
   the 08-17 row's `CalcParams` arm Resolved.
+  §8.3 was proved on Vitest 3.2.7 and M-3 moved to 5.1.2 without the Node switch it names. The runner
+  (`@stryker-mutator/vitest-runner` 10.2.0) declares support for `vitest` 2 and up; prove it on one
+  file first.
 - **Done-when:** rows Resolved, existing suite green unchanged plus any new seam test; fresh `/review`.
 
 ### F-11 Chart-form file verification — **queued by Beth at the 2026-10-24 `/cleanup`; gated — `/review` follows**
@@ -958,10 +961,12 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   test that fails is a finding, not a repair.** Nothing merges red: the code fix leaves this item, and
   if it is in a gated file (a `proxy.ts` matcher that lets `/api/authX…` through is the likely one) it
   goes, with its failing test, to the gated item that owns that file (F-9 for auth). ⑤ **The mock
-  reset is a decision, not a silent config change:** `vitest.config.ts` sets none, and
+  reset is a decision, not a silent config change:** `vitest.config.ts` sets no reset, and
   `vi.clearAllMocks()` keeps a mock's programmed answer, so one test's setup can answer the next.
   Turning a reset on changes how every test runs: put it to Beth with what it would change, and fix
-  the one known leak either way. ⑥ The two mock blocks have already drifted, so one cannot simply
+  the one known leak either way. M-3 set `clearMocks: false`, because Vitest 5 turns that clearing on
+  by default. It clears recorded calls only, so it is not the reset this leak needs (`mockReset`), and
+  all 4334 tests passed with it on as well as off. ⑥ The two mock blocks have already drifted, so one cannot simply
   replace the other: one shared mock in `@/__tests__/mocks/` serves both. ⑦ Confirm every touched
   file is off `.claude/hooks/review-gated-paths.txt`: the stats tests are gated (F-17's);
   `auth.test.ts` and the calculator tests are not, and `auth.ts` and the calculators do not change.
@@ -2399,6 +2404,7 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
 - **Added at M-4 (2026-12-05):** Dependabot's `@testing-library/jest-dom` 8 (#182) needs `vitest`
   `>=5 <6`, so it was closed with its major ignored, by Beth's word. Whether this item aims at
   `vitest` 5 rather than 4.1.x, which would let jest-dom 8 follow, is Beth's to say when it opens.
+- **Ruled when it opened (D-121, 2026-12-23): `vitest` 5**, at 5.1.2. jest-dom 8 is M-6's.
 - **Done-when:** `npm audit` reports nothing in the vitest / `@vitest/*` / `tinypool` family (zod
   is M-2's, and any newly published advisory is the next M run's); gate green with the same test count;
   `docs/STACK.md` and `docs/TESTING.md` updated. Test-only, so it merges on green after layer 1.
@@ -2526,8 +2532,13 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   requires `eslint-plugin-react-hooks` `^7.1.0`. Its removal needs the six lint findings fixed
   first, and no item is queued for that, so it ends only when Beth queues one. Confirm
   `agentRules: false` and `experimental.agentUpgrade: false` survive in `next.config.ts` (D-28). If
-  M-3 or M-5b has not landed yet, its advisories and versions are already explained: say so, and
-  do not redo them here.
+  M-5b has not landed yet, its versions are already explained: say so, and do not redo them here.
+- **Left by M-3 (2026-12-23), for this run:** `npm audit` then named nine packages, none of them
+  Vitest's. New since M-5: `vite` ≤ 6.4.5 (GHSA-p4f5-76q4-ffq7, critical: code execution through a
+  development server open to the network; Vitest runs its Vite server with no port, and the app's
+  development server is Next's),
+  `es-toolkit`, `parse5`, `postcss-selector-parser` and `semver`, each with an in-range fix, and
+  `mysql2`, which `npm audit` ties to a Prisma major. `effect` and its two Prisma parents are below.
 - **Carried again (M-4b, then M-5):** whether Dependabot holds an ignore on zod 4.x, the major main
   runs on. No npm Dependabot PR was open at M-5 to ask on. Ask
   `@dependabot show zod ignore conditions` on the first one, and lift any 4.x ignore with `@dependabot unignore zod`.
@@ -2537,9 +2548,9 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   longer lists `@prisma/config` directly, so whether `effect` leaves is a question for 8.0 final.
   An `overrides` entry is still not the fix.
 - **Every major the project is behind on, listed** (Beth's question at M-4). M-5's list, to re-check:
-  `@types/node` 26 (M-5b) · `vitest` and `@vitest/coverage-v8` 5 (M-3) · `@testing-library/jest-dom`
-  8 (needs `vitest` 5) · `@vitejs/plugin-react` 6 (needs `vite` 8, which `vitest` 3 cannot take and
-  4.1.12 can: follows M-3) · `jsdom` 31 (a test tool: goes with M-3) · **the majors in between are
+  `@types/node` 26 (M-5b) · `vitest` and `@vitest/coverage-v8` 5 (done, M-3) · `@testing-library/jest-dom`
+  8 (needs `vitest` 5, here since M-3: possible now) · `@vitejs/plugin-react` 6 (needs `vite` 8,
+  which `vitest` 5 takes: possible now) · `jsdom` 31 (a test tool; not in M-3's brief, so left) · **the majors in between are
   not yet checked**: `@vitejs/plugin-react` 5 accepts `vite` 4 to 8, so it may be possible now, and
   `jsdom` 30 was not looked at; check both · `eslint` 10
   (`eslint-plugin-import` 2.32.0 still stops at eslint 9) · TypeScript 7 (`typescript-eslint` stops
