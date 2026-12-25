@@ -86,6 +86,24 @@ describe("FabricRequirementsTab", () => {
     });
   });
 
+  it("KIT-008: says a kit's fabric is in the kit even when a stash piece would fit it", () => {
+    const piece = {
+      id: "f1",
+      name: "White Aida",
+      brandName: "Zweigart",
+      count: 14,
+      shortestEdgeInches: 40,
+      longestEdgeInches: 40,
+    };
+    const kit = makeRow({ chartName: "Boxed Kit", isFormalKit: true, matchingFabrics: [piece] });
+    render(<FabricRequirementsTab rows={[kit]} imageUrls={{}} />);
+    fireEvent.click(screen.getByText("All Projects"));
+    fireEvent.click(screen.getByText("Boxed Kit"));
+
+    expect(screen.getByText("This project's fabric came in its kit.")).toBeInTheDocument();
+    expect(screen.getByText("White Aida")).toBeInTheDocument();
+  });
+
   it("shows the required size per count, margin included, in the row summary", () => {
     render(<FabricRequirementsTab rows={[makeRow()]} imageUrls={{}} />);
 

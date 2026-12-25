@@ -51,7 +51,7 @@ one thirty-first, the same as a single skein. (The reasoning offered with the re
 drift D-36, not here: it was the session's, not hers.)
 
 KIT-004 still governs the empty case: no supplies recorded is 0%, and fabric alone never makes a
-project kittable.
+project kittable (a formal kit excepted, KIT-008).
 
 [stated by Beth 2026-10-25]
 

@@ -232,6 +232,7 @@ export function FabricRequirementsTab({ rows, imageUrls }: FabricRequirementsTab
           {filtered.map((row) => {
             const isExpanded = expandedId === row.chartId;
             const sizeRefOpen = showSizeRef.has(row.chartId);
+            const kitFabricOnly = row.isFormalKit && !row.assignedFabric;
 
             return (
               <div
@@ -302,8 +303,8 @@ export function FabricRequirementsTab({ rows, imageUrls }: FabricRequirementsTab
                       >
                         {fabricFits(row) ? "Fabric fits" : "Fabric too small"}
                       </span>
-                    ) : hasFabric(row) ? (
-                      <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+                    ) : kitFabricOnly ? (
+                      <span className="bg-success-muted text-success-muted-foreground rounded-full px-2 py-0.5 text-xs">
                         Fabric in the kit
                       </span>
                     ) : (
@@ -323,6 +324,13 @@ export function FabricRequirementsTab({ rows, imageUrls }: FabricRequirementsTab
 
                 {isExpanded && (
                   <div className="border-border border-t p-5">
+                    {kitFabricOnly && (
+                      <div className="bg-muted text-muted-foreground mb-4 flex items-center gap-2 rounded-lg p-3 text-sm">
+                        <Package className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+                        <span>This project&apos;s fabric came in its kit.</span>
+                      </div>
+                    )}
+
                     {row.matchingFabrics.length > 0 ? (
                       <div>
                         <h4 className="text-muted-foreground mb-3 text-xs font-semibold tracking-wider uppercase">
@@ -356,15 +364,13 @@ export function FabricRequirementsTab({ rows, imageUrls }: FabricRequirementsTab
                           ))}
                         </div>
                       </div>
-                    ) : (
+                    ) : kitFabricOnly ? null : (
                       <div className="bg-muted text-muted-foreground flex items-center gap-2 rounded-lg p-3 text-sm">
                         <Package className="h-4 w-4 shrink-0" strokeWidth={1.5} />
                         <span>
-                          {row.isFormalKit && !row.assignedFabric
-                            ? "This project's fabric came in its kit."
-                            : row.overOneOnlyFabrics.length > 0
-                              ? "No fabrics in your stash fit this project as you are stitching it. See below for what would fit over 1, or check the size reference to know what to buy."
-                              : "No fabrics in your stash fit this project. Check the size reference below to know what to buy."}
+                          {row.overOneOnlyFabrics.length > 0
+                            ? "No fabrics in your stash fit this project as you are stitching it. See below for what would fit over 1, or check the size reference to know what to buy."
+                            : "No fabrics in your stash fit this project. Check the size reference below to know what to buy."}
                         </span>
                       </div>
                     )}
