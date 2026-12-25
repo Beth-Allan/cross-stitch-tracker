@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, waitFor, userEvent } from "@/__tests__/test-utils";
 import { FabricFormModal } from "./fabric-form-modal";
-import { createMockFabricBrand } from "@/__tests__/mocks";
+import { createMockFabric, createMockFabricBrand } from "@/__tests__/mocks";
 import type { FabricBrandWithCounts } from "@/types/fabric";
 
 const mockCreateFabric = vi.fn();
@@ -215,6 +215,30 @@ describe("FabricFormModal", () => {
         );
       });
     });
+  });
+
+  it("takes up a saved change that arrives after the form is reopened", () => {
+    const saved = createMockFabric({
+      id: "f1",
+      count: 28,
+      updatedAt: new Date("2026-12-24T10:00:00.000Z"),
+    });
+    const modal = (open: boolean, fabric: typeof saved) => (
+      <FabricFormModal
+        open={open}
+        onOpenChange={vi.fn()}
+        fabric={fabric}
+        fabricBrands={mockBrands}
+        projects={mockProjects}
+      />
+    );
+    const { rerender } = render(modal(true, saved));
+    rerender(modal(false, saved));
+    rerender(modal(true, saved));
+
+    rerender(modal(true, { ...saved, count: 32, updatedAt: new Date("2026-12-24T10:00:00.400Z") }));
+
+    expect(screen.getByLabelText(/Count/i)).toHaveValue("32");
   });
 
   describe("brand selection via SearchableSelect", () => {

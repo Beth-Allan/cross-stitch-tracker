@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { toast } from "sonner";
-import { render, screen, fireEvent, waitFor, within } from "@/__tests__/test-utils";
+import { act, render, screen, fireEvent, waitFor, within } from "@/__tests__/test-utils";
 import type { FabricRequirementRow } from "@/types/session";
 import { FabricRequirementsTab } from "./fabric-requirements-tab";
 
@@ -379,22 +379,7 @@ describe("FabricRequirementsTab", () => {
     };
     const creamLinen = { ...whiteAida, id: "fab-2", name: "Cream Linen" };
 
-    it("marks the fabric Assigned", async () => {
-      render(
-        <FabricRequirementsTab
-          rows={[makeRow({ matchingFabrics: [whiteAida, creamLinen] })]}
-          imageUrls={{}}
-        />,
-      );
-      fireEvent.click(screen.getByText("Test Pattern"));
-
-      fireEvent.click(screen.getAllByText("Assign")[0]);
-
-      expect(await screen.findByText("Assigned")).toBeInTheDocument();
-      expect(screen.getAllByText("Assign")).toHaveLength(1);
-    });
-
-    it("drops the mark when the fabric is back in the stash", async () => {
+    it("offers the fabric again once it is back in the stash", async () => {
       const { rerender } = render(
         <FabricRequirementsTab
           rows={[makeRow({ matchingFabrics: [whiteAida, creamLinen] })]}
@@ -403,8 +388,9 @@ describe("FabricRequirementsTab", () => {
       );
       fireEvent.click(screen.getByText("All Projects"));
       fireEvent.click(screen.getByText("Test Pattern"));
-      fireEvent.click(screen.getAllByText("Assign")[0]);
-      await screen.findByText("Assigned");
+      await act(async () => {
+        fireEvent.click(screen.getAllByText("Assign")[0]);
+      });
 
       // The project now has the linen, so the refreshed list offers the Aida again
       rerender(

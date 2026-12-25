@@ -96,9 +96,11 @@ export function FabricFormModal({
     }
   }
 
-  // Filled when the form opens or turns to another fabric, never on a later refresh of the props:
-  // adding a brand from inside the form refreshes them, and would wipe what Beth has typed
-  const openFor = open ? (fabric?.id ?? "new") : null;
+  // Filled when the form opens, or its fabric is another one or a newer save of the same one. A
+  // refreshed brand list alone never refills it: adding a brand from inside the form refreshes
+  // that, and would wipe what Beth has typed
+  const fabricVersion = fabric ? `${fabric.id}-${fabric.updatedAt.getTime()}` : "new";
+  const openFor = open ? fabricVersion : null;
   const [filledFor, setFilledFor] = useState<string | null>(null);
   if (openFor !== filledFor) {
     setFilledFor(openFor);

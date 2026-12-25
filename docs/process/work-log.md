@@ -109,7 +109,7 @@ Briefs live in `docs/process/build-plan.md`. Finished lines leave after 30 days 
   - **F-24c** the cover upload box's failure tests, the copied test setup (split from F-24) · built · 2026-12-24 · Opus 5.6 · PR #273
   - **F-30** clean stand-ins (D-122) · queued
   - **F-26** cover storage faults (D-89) · reviewed · 2026-12-24 · Fable 5.2 · PR #280
-  - **F-25** small visible fixes: fabric and supplies (F-25b split off; D-87, D-130) · in progress · 2026-12-24 · Opus 5.6 · PR #284
+  - **F-25** small visible fixes: fabric and supplies (F-25b split off; D-87, D-130) · built · 2026-12-24 · Opus 5.6 · PR #284
   - **F-25b**, **F-27** and **F-28**, adopted at the 2026-12-06 `/cleanup` (D-87, D-89): small visible fixes on the chart form and its pages (split from F-25) · inputs and the server's rules · the lint hold-back · all queued
 - **Stage R — process-enabling fixes** · R-1, R-2 and R-3 finished; their lines have left. Nothing live.
 - **Stage C — the supply catalogues**

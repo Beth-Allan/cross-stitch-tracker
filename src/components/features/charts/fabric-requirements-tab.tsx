@@ -148,13 +148,6 @@ export function FabricRequirementsTab({ rows, imageUrls }: FabricRequirementsTab
   const [filter, setFilter] = useState<FabricFilter>("needs");
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [showSizeRef, setShowSizeRef] = useState<Set<string>>(new Set());
-  // Holds only for the rows it was made against: once the list refreshes, the rows say which
-  // fabric each project has, and a piece listed as fitting is one that is free again
-  const [justAssigned, setJustAssigned] = useState<{
-    rows: FabricRequirementRow[];
-    fabricId: string;
-    projectId: string;
-  } | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const filtered = filter === "needs" ? rows.filter((r) => !r.assignedFabric) : rows;
@@ -175,11 +168,9 @@ export function FabricRequirementsTab({ rows, imageUrls }: FabricRequirementsTab
     startTransition(async () => {
       try {
         const result = await assignFabricToProject(fabricId, projectId);
-        if (result.success) {
-          setJustAssigned({ rows, fabricId, projectId });
-        } else {
-          toast.error(result.error);
-        }
+        // A success needs no mark of its own: the action refreshes this list, which shows the
+        // project with its fabric and stops offering the piece
+        if (!result.success) toast.error(result.error);
       } catch (error) {
         console.error("Assign fabric to project failed:", error);
         toast.error("Something went wrong. Please try again.");
@@ -330,48 +321,31 @@ export function FabricRequirementsTab({ rows, imageUrls }: FabricRequirementsTab
                           Fabrics That Fit
                         </h4>
                         <div className="flex flex-col gap-2">
-                          {row.matchingFabrics.map((fabric) => {
-                            const isAssigned =
-                              justAssigned?.rows === rows &&
-                              justAssigned.fabricId === fabric.id &&
-                              justAssigned.projectId === row.projectId;
+                          {row.matchingFabrics.map((fabric) => (
+                            <div
+                              key={fabric.id}
+                              className="border-border bg-muted/30 flex items-center gap-3 rounded-lg border p-3"
+                            >
+                              <Check
+                                className="h-4 w-4 shrink-0 text-emerald-500"
+                                strokeWidth={2}
+                              />
 
-                            return (
-                              <div
-                                key={fabric.id}
-                                className={`flex items-center gap-3 rounded-lg border p-3 transition-colors ${
-                                  isAssigned
-                                    ? "border-emerald-300 bg-emerald-50/50 dark:border-emerald-700 dark:bg-emerald-950/30"
-                                    : "border-border bg-muted/30"
-                                }`}
+                              <CandidateDetails fabric={fabric} />
+
+                              <button
+                                type="button"
+                                disabled={isPending}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleAssign(fabric.id, row.projectId);
+                                }}
+                                className="shrink-0 cursor-pointer rounded-full border border-emerald-300 px-3 py-1 text-xs font-medium text-emerald-700 transition-colors hover:bg-emerald-50 disabled:opacity-50 dark:border-emerald-700 dark:text-emerald-300 dark:hover:bg-emerald-950/40"
                               >
-                                <Check
-                                  className="h-4 w-4 shrink-0 text-emerald-500"
-                                  strokeWidth={2}
-                                />
-
-                                <CandidateDetails fabric={fabric} />
-
-                                {isAssigned ? (
-                                  <span className="shrink-0 rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
-                                    Assigned
-                                  </span>
-                                ) : (
-                                  <button
-                                    type="button"
-                                    disabled={isPending}
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      handleAssign(fabric.id, row.projectId);
-                                    }}
-                                    className="shrink-0 cursor-pointer rounded-full border border-emerald-300 px-3 py-1 text-xs font-medium text-emerald-700 transition-colors hover:bg-emerald-50 disabled:opacity-50 dark:border-emerald-700 dark:text-emerald-300 dark:hover:bg-emerald-950/40"
-                                  >
-                                    Assign
-                                  </button>
-                                )}
-                              </div>
-                            );
-                          })}
+                                Assign
+                              </button>
+                            </div>
+                          ))}
                         </div>
                       </div>
                     ) : (
