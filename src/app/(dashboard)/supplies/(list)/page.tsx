@@ -2,7 +2,7 @@ import { getSupplyBrands } from "@/lib/actions/supply-actions";
 import { getSupplyCatalogPage } from "@/lib/queries/supply-catalog";
 import { SupplyCatalog } from "@/components/features/supplies/supply-catalog";
 import type { SupplyTab, SupplyType } from "@/types/supply";
-import { suppliesSearchParamsCache } from "./search-params";
+import { suppliesSearchParamsCache } from "../search-params";
 
 const TAB_TYPES: Record<SupplyTab, SupplyType> = {
   threads: "THREAD",

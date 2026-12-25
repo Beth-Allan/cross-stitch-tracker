@@ -53,7 +53,7 @@ Key routes:
 - `/shopping` — Shopping list
 - `/settings` — Settings; today one card, the one-off run that shrinks the covers saved before cover optimization existed (`CoverOptimizationCard`; placed here by Beth's ruling D-21)
 
-Twelve routes carry their own `loading.tsx` skeleton alongside the group-level one.
+Every page carries its own `loading.tsx` placeholder, drawn to that page's layout: Next shows a page without one the placeholder of the page above it, and can flash the one above first even when it has its own. So a page with other pages beneath it sits with its placeholder in a route group (`(home)`, `(list)`, `(detail)`), which changes no address. `src/__tests__/loading-placeholders.test.ts` holds both rules; it cannot see a placeholder that no longer matches its page.
 
 ### Layer 2: Shell (`src/components/shell/`)
 
@@ -121,7 +121,7 @@ Twenty-one query files plus a barrel, the shared `utils.ts` and `daily-average.t
 
 Caching: `unstable_cache` keyed per user, tagged `"stats"`, invalidated by `revalidateTag("stats", { expire: 0 })` from any mutation that moves a statistic. TTL varies by volatility and is named, never numeric — `STATS_CACHE_VOLATILE` (300s) for activity-derived queries, `STATS_CACHE_STABLE` (3600s) for the four collection-shape breakdowns (`collection`, `size`, `designer`, `genre`); the six period-scoped queries pick between them per call (`isCurrentPeriod ? VOLATILE : STABLE`). Both constants and the rule for choosing live in `stats/utils.ts`. `timezone.ts`, `record-detection.ts` and `stitching-days.ts` are uncached (the last is cached by the queries that call it).
 
-- `index.ts` — Barrel re-exporting 22 functions. Not exhaustive by design: `record-detection.ts` stays off it entirely and `completion-estimates.ts` puts only one of its two exports on it; both are imported by path instead — from `session-actions.ts` and `charts/[id]/page.tsx` respectively.
+- `index.ts` — Barrel re-exporting 22 functions. Not exhaustive by design: `record-detection.ts` stays off it entirely and `completion-estimates.ts` puts only one of its two exports on it; both are imported by path instead — from `session-actions.ts` and `charts/[id]/(detail)/page.tsx` respectively.
 - `hero-stats.ts` — Today/week/month/year/lifetime aggregates
 - `timezone.ts` — IANA timezone resolution, today's calendar date, the current year/month period, and day boundaries (see "Calendar dates")
 - Plus: `completion-estimates.ts`, `pace-metrics.ts`, `personal-bests.ts`, `record-detection.ts`, `calendar-days.ts`, `session-history.ts`, `monthly-totals.ts`, `daily-breakdown.ts`, `day-of-week.ts`, `fastest-completions.ts`, `thread-insights.ts`, `designer-insights.ts`, `genre-insights.ts`, `collection-breakdown.ts`, `size-breakdown.ts`, `designer-breakdown.ts`, `genre-breakdown.ts`, `first-session-year.ts` (where the stats buttons stop going back)
