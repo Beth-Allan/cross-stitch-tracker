@@ -14,6 +14,7 @@ import { addChartFile } from "@/lib/actions/storage/chart-file-actions";
 import {
   ACCEPTED_CHART_FILE_LABEL,
   ALLOWED_CHART_FILE_EXTENSIONS,
+  EMPTY_FILE,
   MAX_FILE_SIZE,
   MAX_FILE_SIZE_LABEL,
   resolveChartFileContentType,
@@ -59,6 +60,11 @@ export function ChartFileList({ chartId, files }: ChartFileListProps) {
         const contentType = resolveChartFileContentType(file.name, file.type);
         if (contentType === null) {
           toast.error(`Unsupported file type. Accepted: ${ACCEPTED_CHART_FILE_LABEL}`);
+          continue;
+        }
+
+        if (file.size === 0) {
+          toast.error(EMPTY_FILE);
           continue;
         }
 

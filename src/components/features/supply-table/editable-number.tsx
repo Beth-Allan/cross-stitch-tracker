@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
+import { roundedUp } from "@/lib/utils/rounded-up";
 import { useRejectionFlash } from "@/components/hooks/use-rejection-flash";
 
 /**
@@ -16,7 +17,7 @@ import { useRejectionFlash } from "@/components/hooks/use-rejection-flash";
  * - Escape: reverts to original value
  * - Blur: saves if changed and valid, reverts if invalid (NaN or below `min`)
  *
- * Validates parseInt result is at least `min` (default 0) before calling onSave;
+ * Validates the whole number read from the box is at least `min` (default 0) before calling onSave;
  * reverts on invalid input.
  *
  * A number left as it was never reaches onSave: a save is what marks a thread's need as typed by
@@ -34,6 +35,7 @@ export function EditableNumber({
   className,
   min = 0,
   saveUnchanged = false,
+  roundUp = false,
 }: {
   value: number | null;
   /** Resolving false (or throwing) rolls the optimistic value back */
@@ -43,6 +45,8 @@ export function EditableNumber({
   min?: number;
   /** For a cell where re-entering the same number is itself the request */
   saveUnchanged?: boolean;
+  /** Take a part number up to the next whole one; otherwise the part is dropped */
+  roundUp?: boolean;
 }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(toDraft(value));
@@ -99,7 +103,7 @@ export function EditableNumber({
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onBlur={() => {
-            const num = parseInt(draft);
+            const num = roundUp ? roundedUp(draft) : parseInt(draft);
             const openedWith = openedWithRef.current;
             const unchanged = openedWith === null ? draft.trim() === "" : num === openedWith;
             if (unchanged && !saveUnchanged) {

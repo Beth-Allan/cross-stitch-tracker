@@ -508,14 +508,59 @@ describe("useChartForm inline entity creation", () => {
       act(() => {
         result.current.setField("name", "Autumn Sampler");
         result.current.setField("stitchCount", 5000);
-        result.current.setField("notes", "x".repeat(5001));
+        result.current.setField("stitchesWide", -1);
       });
 
       await act(async () => {
         await result.current.submitForm();
       });
 
-      expect(result.current.errors["chart.notes"]).toBe("This field has an error");
+      expect(result.current.errors["chart.stitchesWide"]).toBe("This field has an error");
+      expect(createChart).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ["name", "x".repeat(201), "chart.name", "Chart name too long"],
+      ["notes", "x".repeat(5001), "chart.notes", "Notes too long"],
+      [
+        "stitchCount",
+        2147483648,
+        "chart.stitchCount",
+        "Stitch count is too big to save. The largest number it can hold is 2,147,483,647.",
+      ],
+      [
+        "stitchesWide",
+        2147483648,
+        "chart.stitchesWide",
+        "Width is too big to save. The largest number it can hold is 2,147,483,647.",
+      ],
+      [
+        "startDate",
+        "20266-01-15",
+        "project.startDate",
+        "Start date doesn't look right. Check the year.",
+      ],
+      [
+        "finishDate",
+        "20266-01-15",
+        "project.finishDate",
+        "Finish date doesn't look right. Check the year.",
+      ],
+    ] as const)("says what is wrong with %s in the schema's own words", async (...row) => {
+      const [field, value, path, message] = row;
+      const { result } = renderHook(() => useChartForm(defaultProps));
+
+      act(() => {
+        result.current.setField("name", "Autumn Sampler");
+        result.current.setField("stitchCount", 5000);
+        result.current.setField(field, value);
+      });
+      await act(async () => {
+        await result.current.submitForm();
+      });
+
+      expect(result.current.errors[path]).toBe(message);
+      expect(toast.error).toHaveBeenCalledWith(message);
       expect(createChart).not.toHaveBeenCalled();
     });
 

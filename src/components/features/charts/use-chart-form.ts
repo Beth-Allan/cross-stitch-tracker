@@ -5,7 +5,7 @@ import type { Designer, Genre, ProjectStatus } from "@/generated/prisma/client";
 import type { ChartWithProject } from "@/types/chart";
 import type { SizeCategory } from "@/lib/utils/size-category";
 import { calculateSizeCategory, getEffectiveStitchCount } from "@/lib/utils/size-category";
-import { chartFormSchema, TOO_MANY_FILES, TOO_MANY_GENRES } from "@/lib/validations/chart";
+import { chartFormSchema } from "@/lib/validations/chart";
 import { toast } from "sonner";
 import { createChart, createChartWithSupplies, updateChart } from "@/lib/actions/chart-actions";
 import type { CalcParams, SupplyRow } from "@/components/features/supply-table/types";
@@ -73,21 +73,22 @@ const ERROR_MAP: Record<string, string> = {
   "chart.name": "Chart name is required",
   "chart.stitchCount": "Enter a stitch count or both width and height",
   "chart.kitColorCount": "Kit color count must be a positive number",
-  "chart.genreIds": TOO_MANY_GENRES,
-  "chart.fileKeys": TOO_MANY_FILES,
   "project.status": "Please select a status",
-  "project.startDate": "Invalid date format",
-  "project.finishDate": "Invalid date format",
-  "project.ffoDate": "Invalid date format",
 };
 
 const STILL_UPLOADING = "A working copy is still uploading. Save once it has finished.";
+
+/** The schema words its own limits and refinements; any other check gets this form's words. */
+function friendlyMessage(issue: z.core.$ZodIssue, path: string): string {
+  if (issue.code === "too_big") return issue.message;
+  return ERROR_MAP[path] ?? (issue.code === "custom" ? issue.message : "This field has an error");
+}
 
 function formatErrors(zodError: z.ZodError): Record<string, string> {
   const errors: Record<string, string> = {};
   for (const issue of zodError.issues) {
     const path = issue.path.join(".");
-    errors[path] = ERROR_MAP[path] ?? "This field has an error";
+    errors[path] = friendlyMessage(issue, path);
   }
   return errors;
 }

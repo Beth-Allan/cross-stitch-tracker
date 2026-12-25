@@ -63,6 +63,27 @@ describe("SupplyFormModal", () => {
     expect(screen.getByLabelText(/Color Family/i)).toBeInTheDocument();
   });
 
+  it.each(["thread", "bead", "specialty"] as const)(
+    "stops a %s's text boxes at the length the server takes",
+    (supplyType) => {
+      render(
+        <SupplyFormModal
+          open={true}
+          onOpenChange={vi.fn()}
+          mode="create"
+          supplyType={supplyType}
+          brands={brands}
+        />,
+      );
+
+      expect(screen.getByLabelText(/(Color|Product) Code/i)).toHaveAttribute("maxlength", "50");
+      expect(screen.getByLabelText(/Color Name/i)).toHaveAttribute("maxlength", "200");
+      if (supplyType === "specialty") {
+        expect(screen.getByLabelText(/Description/i)).toHaveAttribute("maxlength", "2000");
+      }
+    },
+  );
+
   it("calls createThread on submit with valid data", async () => {
     const user = userEvent.setup();
     mockCreateThread.mockResolvedValue({ success: true, thread: createMockThread() });

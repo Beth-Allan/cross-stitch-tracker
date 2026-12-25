@@ -396,3 +396,21 @@ describe("CoverImageUpload - cover image display fixes", () => {
     });
   });
 });
+
+describe("CoverImageUpload — an empty file", () => {
+  it("says the file is empty and asks the server for nothing", async () => {
+    vi.clearAllMocks();
+    const { container } = render(
+      <CoverImageUpload onUploadComplete={vi.fn()} onRemove={vi.fn()} />,
+    );
+
+    fireEvent.change(container.querySelector('input[type="file"]')!, {
+      target: { files: [new File([], "cover.png", { type: "image/png" })] },
+    });
+
+    expect(
+      await screen.findByText("That file is empty, so there's nothing to upload. Choose another."),
+    ).toBeInTheDocument();
+    expect(getPresignedUploadUrl).not.toHaveBeenCalled();
+  });
+});

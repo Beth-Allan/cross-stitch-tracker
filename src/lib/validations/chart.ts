@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { ProjectStatus } from "@/generated/prisma/client";
 import { PROJECT_STATUSES } from "@/lib/utils/status";
 import {
-  optionalDateString,
+  optionalDateBox,
   optionalChoice,
   optionalChoiceKeptWhenLeftOut,
   optionalText,
@@ -36,6 +36,10 @@ export const TOO_MANY_GENRES = `A chart can have at most ${MAX_GENRES_PER_CHART}
 export const MAX_FILES_PER_NEW_CHART = 50;
 export const TOO_MANY_FILES = `A new chart can have at most ${MAX_FILES_PER_NEW_CHART} files. Add the rest from the chart's page once it is saved.`;
 
+/** The text limits, exported so a box stops at the same length its schema does. */
+export const MAX_CHART_NAME_LENGTH = 200;
+export const MAX_CHART_NOTES_LENGTH = 5000;
+
 /** Longer than any id the app makes, and a bound on what reaches the database. */
 const MAX_ID_LENGTH = 64;
 const INVALID_GENRE = "Invalid genre";
@@ -43,7 +47,11 @@ const INVALID_GENRE = "Invalid genre";
 export const chartFormSchema = z.object({
   chart: z
     .object({
-      name: z.string().trim().min(1, "Chart name is required").max(200, "Chart name too long"),
+      name: z
+        .string()
+        .trim()
+        .min(1, "Chart name is required")
+        .max(MAX_CHART_NAME_LENGTH, "Chart name too long"),
       designerId: optionalChoice(),
       seriesId: optionalChoice(),
       coverImageUrl: storageKeyIn("covers").nullable().default(null),
@@ -59,10 +67,10 @@ export const chartFormSchema = z.object({
         )
         .max(MAX_FILES_PER_NEW_CHART, TOO_MANY_FILES)
         .default([]),
-      stitchCount: z.number().int().min(0).default(0),
+      stitchCount: wholeNumber("Stitch count").min(0).default(0),
       stitchCountApproximate: z.boolean().default(false),
-      stitchesWide: z.number().int().min(0).default(0),
-      stitchesHigh: z.number().int().min(0).default(0),
+      stitchesWide: wholeNumber("Width").min(0).default(0),
+      stitchesHigh: wholeNumber("Height").min(0).default(0),
       genreIds: z
         .array(z.string().trim().min(1, INVALID_GENRE).max(MAX_ID_LENGTH, INVALID_GENRE))
         .max(MAX_GENRES_PER_CHART, TOO_MANY_GENRES)
@@ -70,8 +78,8 @@ export const chartFormSchema = z.object({
       isPaperChart: z.boolean().default(false),
       isFormalKit: z.boolean().default(false),
       isSAL: z.boolean().default(false),
-      kitColorCount: z.number().int().min(1).nullable().default(null),
-      notes: optionalText(5000, "Notes too long"),
+      kitColorCount: wholeNumber("Kit color count").min(1).nullable().default(null),
+      notes: optionalText(MAX_CHART_NOTES_LENGTH, "Notes too long"),
     })
     .refine((data) => data.stitchCount > 0 || (data.stitchesWide > 0 && data.stitchesHigh > 0), {
       error: "Provide stitch count or dimensions",
@@ -87,12 +95,12 @@ export const chartFormSchema = z.object({
       // The edit screen has no fabric picker and leaves this out (keep the linked fabric).
       fabricId: optionalChoiceKeptWhenLeftOut(),
       needsOnionSkinning: z.boolean().default(false),
-      startDate: optionalDateString(),
-      finishDate: optionalDateString(),
-      ffoDate: optionalDateString(),
+      startDate: optionalDateBox("Start date"),
+      finishDate: optionalDateBox("Finish date"),
+      ffoDate: optionalDateBox("FFO date"),
       wantToStartNext: z.boolean().default(false),
       preferredStartSeason: optionalChoice(),
-      startingStitches: z.number().int().min(0).default(0),
+      startingStitches: wholeNumber("Starting stitches").min(0).default(0),
     })
     // Left out, a setting keeps what the project already holds — the database default on
     // create, the saved value on edit — so a form that never shows the calculator cannot reset it.
@@ -116,9 +124,9 @@ export const batchSupplySchema = z.object({
     .array(
       z.object({
         supplyId: z.string().min(1, "Supply ID required"),
-        stitchCount: wholeNumber().min(0),
+        stitchCount: wholeNumber("Stitch count").min(0),
         /** Null when the thread's line has no known length: unknown, never a guessed 1. */
-        need: wholeNumber().min(1, NEED_AT_LEAST_ONE).nullable(),
+        need: wholeNumber("Need").min(1, NEED_AT_LEAST_ONE).nullable(),
         isNeedOverridden: z.boolean(),
       }),
     )
@@ -128,7 +136,7 @@ export const batchSupplySchema = z.object({
     .array(
       z.object({
         supplyId: z.string().min(1, "Supply ID required"),
-        need: wholeNumber().min(1, NEED_AT_LEAST_ONE),
+        need: wholeNumber("Need").min(1, NEED_AT_LEAST_ONE),
       }),
     )
     .max(500)
@@ -137,7 +145,7 @@ export const batchSupplySchema = z.object({
     .array(
       z.object({
         supplyId: z.string().min(1, "Supply ID required"),
-        need: wholeNumber().min(1, NEED_AT_LEAST_ONE),
+        need: wholeNumber("Need").min(1, NEED_AT_LEAST_ONE),
       }),
     )
     .max(500)

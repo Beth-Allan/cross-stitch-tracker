@@ -63,7 +63,7 @@ describe("specialtyItemSchema", () => {
   });
 });
 
-describe("wording a screen shows, unchanged from Zod 3", () => {
+describe("wording a screen shows", () => {
   const thread = {
     brandId: "brand-1",
     colorCode: "310",
@@ -92,96 +92,156 @@ describe("wording a screen shows, unchanged from Zod 3", () => {
   };
   const quickBead = { projectId: "p1", name: "Seed Bead", brandId: "brand-1", colorFamily: "RED" };
   const quickSpecialty = { projectId: "p1", name: "Ribbon", brandId: "brand-1" };
-  const tooLong = (max: number) => `String must contain at most ${max} character(s)`;
-  const notWhole = "Expected integer, received float";
+  const tooLong = (box: string, max: number) =>
+    `${box} is too long. It can be up to ${max} characters.`;
+  const notWhole = (box: string) => `${box} must be a whole number.`;
+  const tooBig = (box: string) =>
+    `${box} is too big to save. The largest number it can hold is 2,147,483,647.`;
 
   it.each<[string, z.ZodType, unknown, string]>([
-    ["a thread's color code", threadSchema, { ...thread, colorCode: "x".repeat(51) }, tooLong(50)],
+    [
+      "a thread's color code",
+      threadSchema,
+      { ...thread, colorCode: "x".repeat(51) },
+      tooLong("Color code", 50),
+    ],
     [
       "a thread's color name",
       threadSchema,
       { ...thread, colorName: "x".repeat(201) },
-      tooLong(200),
+      tooLong("Color name", 200),
     ],
-    ["a bead's product code", beadSchema, { ...bead, productCode: "x".repeat(51) }, tooLong(50)],
-    ["a bead's color name", beadSchema, { ...bead, colorName: "x".repeat(201) }, tooLong(200)],
+    [
+      "a bead's product code",
+      beadSchema,
+      { ...bead, productCode: "x".repeat(51) },
+      tooLong("Product code", 50),
+    ],
+    [
+      "a bead's color name",
+      beadSchema,
+      { ...bead, colorName: "x".repeat(201) },
+      tooLong("Color name", 200),
+    ],
     [
       "a specialty item's product code",
       specialtyItemSchema,
       { ...specialty, productCode: "x".repeat(51) },
-      tooLong(50),
+      tooLong("Product code", 50),
     ],
     [
       "a specialty item's name",
       specialtyItemSchema,
       { ...specialty, colorName: "x".repeat(201) },
-      tooLong(200),
+      tooLong("Color name", 200),
     ],
     [
       "a specialty item's description",
       specialtyItemSchema,
       { ...specialty, description: "x".repeat(2001) },
-      tooLong(2000),
+      tooLong("Description", 2000),
     ],
     [
       "a quick-add thread's name",
       createAndAddThreadSchema,
       { ...quickThread, name: "x".repeat(201) },
-      tooLong(200),
+      tooLong("Color name", 200),
     ],
     [
       "a quick-add thread's code",
       createAndAddThreadSchema,
       { ...quickThread, colorCode: "x".repeat(21) },
-      tooLong(20),
+      tooLong("Color code", 20),
     ],
     [
       "a quick-add bead's name",
       createAndAddBeadSchema,
       { ...quickBead, name: "x".repeat(201) },
-      tooLong(200),
+      tooLong("Bead name", 200),
     ],
     [
       "a quick-add bead's code",
       createAndAddBeadSchema,
       { ...quickBead, code: "x".repeat(21) },
-      tooLong(20),
+      tooLong("Product code", 20),
     ],
     [
       "a quick-add specialty item's name",
       createAndAddSpecialtySchema,
       { ...quickSpecialty, name: "x".repeat(201) },
-      tooLong(200),
+      tooLong("Product name", 200),
     ],
     [
       "a quick-add specialty item's code",
       createAndAddSpecialtySchema,
       { ...quickSpecialty, code: "x".repeat(21) },
-      tooLong(20),
+      tooLong("Product code", 20),
     ],
     [
       "a fractional stitch count on a project thread",
       projectThreadSchema,
       { projectId: "p1", threadId: "t1", stitchCount: 12.5 },
-      notWhole,
+      notWhole("Stitch count"),
     ],
     [
       "a fractional need on a project thread",
       projectThreadSchema,
       { projectId: "p1", threadId: "t1", quantityRequired: 2.5 },
-      notWhole,
+      notWhole("Need"),
     ],
     [
       "a fractional need on a project bead",
       projectBeadSchema,
       { projectId: "p1", beadId: "b1", quantityRequired: 2.5 },
-      notWhole,
+      notWhole("Need"),
     ],
     [
       "a fractional need on a project specialty item",
       projectSpecialtySchema,
       { projectId: "p1", specialtyItemId: "s1", quantityRequired: 2.5 },
-      notWhole,
+      notWhole("Need"),
+    ],
+    [
+      "a project thread's stitch count past the limit",
+      projectThreadSchema,
+      { projectId: "p1", threadId: "t1", stitchCount: 2147483648 },
+      tooBig("Stitch count"),
+    ],
+    [
+      "a project thread's need past the limit",
+      projectThreadSchema,
+      { projectId: "p1", threadId: "t1", quantityRequired: 2147483648 },
+      tooBig("Need"),
+    ],
+    [
+      "a project bead's need past the limit",
+      projectBeadSchema,
+      { projectId: "p1", beadId: "b1", quantityRequired: 2147483648 },
+      tooBig("Need"),
+    ],
+    [
+      "a project specialty item's need past the limit",
+      projectSpecialtySchema,
+      { projectId: "p1", specialtyItemId: "s1", quantityRequired: 2147483648 },
+      tooBig("Need"),
+    ],
+    [
+      "an edited stitch count past the limit",
+      updateQuantitySchema,
+      { stitchCount: 2147483648 },
+      tooBig("Stitch count"),
+    ],
+    [
+      "an edited need past the limit",
+      updateQuantitySchema,
+      { quantityRequired: 2147483648 },
+      tooBig("Need"),
+    ],
+    [
+      "an edited have past the limit",
+      updateQuantitySchema,
+      { quantityAcquired: 2147483648 },
+      tooBig("Have"),
     ],
   ])("%s", (_label, schema, payload, message) => {
     expect(schema.safeParse(payload).error?.issues[0].message).toBe(message);
@@ -329,7 +389,9 @@ describe("threadSchema's discontinued mark", () => {
     );
     const tooLong = threadSchema.safeParse({ ...thread, substituteNote: "x".repeat(301) });
     expect(tooLong.success).toBe(false);
-    expect(tooLong.error?.issues[0].message).toBe("String must contain at most 300 character(s)");
+    expect(tooLong.error?.issues[0].message).toBe(
+      "Substitute note is too long. It can be up to 300 characters.",
+    );
   });
 
   it("refuses a mark that is not true or false", () => {
@@ -369,7 +431,9 @@ describe("beadSchema's discontinued mark", () => {
     expect(beadSchema.safeParse({ ...bead, substituteNote: "x".repeat(300) }).success).toBe(true);
     const tooLong = beadSchema.safeParse({ ...bead, substituteNote: "x".repeat(301) });
     expect(tooLong.success).toBe(false);
-    expect(tooLong.error?.issues[0].message).toBe("String must contain at most 300 character(s)");
+    expect(tooLong.error?.issues[0].message).toBe(
+      "Substitute note is too long. It can be up to 300 characters.",
+    );
   });
 
   it("refuses a mark that is not true or false", () => {

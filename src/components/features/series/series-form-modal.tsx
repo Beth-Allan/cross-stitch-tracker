@@ -14,6 +14,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FormField } from "@/components/features/charts/form-primitives/form-field";
+import { MAX_SERIES_NAME_LENGTH } from "@/lib/validations/series";
+import { tooBigToSave } from "@/lib/validations/fields";
 import { createSeries } from "@/lib/actions/series-actions";
 
 interface SeriesFormModalProps {
@@ -29,6 +31,7 @@ export function SeriesFormModal({ open, onOpenChange }: SeriesFormModalProps) {
   const [totalCount, setTotalCount] = useState("");
   const [notes, setNotes] = useState("");
   const [nameError, setNameError] = useState<string | null>(null);
+  const [totalCountError, setTotalCountError] = useState<string | null>(null);
 
   useEffect(() => {
     if (open) {
@@ -36,6 +39,7 @@ export function SeriesFormModal({ open, onOpenChange }: SeriesFormModalProps) {
       setTotalCount("");
       setNotes("");
       setNameError(null);
+      setTotalCountError(null);
     }
   }, [open]);
 
@@ -50,6 +54,9 @@ export function SeriesFormModal({ open, onOpenChange }: SeriesFormModalProps) {
     setNameError(null);
 
     const parsedTotalCount = totalCount.trim() ? parseInt(totalCount.trim(), 10) : null;
+    const tooBig = tooBigToSave("Total count", parsedTotalCount ?? 0);
+    setTotalCountError(tooBig);
+    if (tooBig) return;
 
     const formData = {
       name: trimmedName,
@@ -96,11 +103,16 @@ export function SeriesFormModal({ open, onOpenChange }: SeriesFormModalProps) {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Mini Bottles"
+              maxLength={MAX_SERIES_NAME_LENGTH}
               autoFocus
             />
           </FormField>
 
-          <FormField label="Total Count" htmlFor="series-total-count">
+          <FormField
+            label="Total Count"
+            htmlFor="series-total-count"
+            error={totalCountError ?? undefined}
+          >
             <Input
               id="series-total-count"
               type="number"
@@ -108,6 +120,7 @@ export function SeriesFormModal({ open, onOpenChange }: SeriesFormModalProps) {
               value={totalCount}
               onChange={(e) => setTotalCount(e.target.value)}
               placeholder="Total charts in series"
+              aria-describedby={totalCountError ? "series-total-count-error" : undefined}
             />
           </FormField>
 

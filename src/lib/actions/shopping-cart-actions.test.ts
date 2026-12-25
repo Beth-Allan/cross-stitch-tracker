@@ -651,7 +651,7 @@ describe("shopping-cart-actions", () => {
       const result = await updateSupplyAcquired("thread", "junction-1", 1.5);
 
       assertFailure(result);
-      expect(result.error).toBe("Expected integer, received float");
+      expect(result.error).toBe("Quantity must be a whole number.");
     });
 
     it("updates quantityAcquired for thread type and revalidates /shopping path", async () => {

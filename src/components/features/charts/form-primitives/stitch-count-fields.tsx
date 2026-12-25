@@ -51,7 +51,7 @@ export function StitchCountFields({
         label="Dimensions (stitches)"
         htmlFor="stitches-wide"
         required
-        error={errors?.stitchesWide}
+        error={errors?.stitchesWide ?? errors?.stitchesHigh}
       >
         <div className="flex items-center gap-2">
           <Input
@@ -73,6 +73,7 @@ export function StitchCountFields({
             onChange={(e) => onHeightChange(e.target.value)}
             placeholder="Height"
             aria-label="Height (stitches)"
+            aria-describedby={errors?.stitchesHigh ? "stitches-wide-error" : undefined}
             className="flex-1"
           />
         </div>

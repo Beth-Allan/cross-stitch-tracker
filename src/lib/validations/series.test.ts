@@ -56,3 +56,13 @@ describe("seriesSchema", () => {
     expect(result.notes).toBeNull();
   });
 });
+
+describe("seriesSchema past what the database can hold", () => {
+  it("refuses a total count, naming its box", () => {
+    const result = seriesSchema.safeParse({ name: "Test", totalCount: 2147483648 });
+
+    expect(result.error?.issues[0].message).toBe(
+      "Total count is too big to save. The largest number it can hold is 2,147,483,647.",
+    );
+  });
+});

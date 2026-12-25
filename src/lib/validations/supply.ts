@@ -4,8 +4,9 @@ import {
   optionalChoiceKeptWhenLeftOut,
   optionalTextKeptWhenLeftOut,
   optionalUrl,
+  LARGEST_SAVED_NUMBER,
+  tooLong,
   wholeNumber,
-  ZOD3_WORDING,
 } from "@/lib/validations/fields";
 import { usableInchesPerSkein } from "@/lib/utils/skein-calculator";
 import { SKEIN_LENGTH_UNITS, skeinLengthToMm } from "@/lib/utils/skein-length";
@@ -21,6 +22,16 @@ import { COLOR_FAMILIES, SUPPLY_TYPES } from "@/types/supply";
 const requiredColorFamily = z.enum(COLOR_FAMILIES, {
   error: (issue) => (typeof issue.input === "string" ? undefined : "Color family is required"),
 });
+
+/** The text limits, exported so a box stops at the same length its schema does. */
+export const SUPPLY_TEXT_LIMITS = {
+  code: 50,
+  name: 200,
+  description: 2000,
+  substituteNote: 300,
+  /** Create & Add takes a shorter code than the Supplies page does. */
+  quickAddCode: 20,
+} as const;
 
 const HEX_COLOR = /^#[0-9A-Fa-f]{6}$/;
 
@@ -46,8 +57,6 @@ const optionalColorFamily = z
 
 const LENGTH_MESSAGE = "Enter the length as a number above zero, or leave it blank.";
 const CUT_MESSAGE = "Enter the cut in whole inches, or leave it blank.";
-/** The largest figure the `Int` columns hold, so an absurd entry is refused rather than failing the write. */
-const LARGEST_SAVED_NUMBER = 2_147_483_647;
 
 /** A number box as the form sends it: the text typed, blank meaning unknown. */
 function numberBox(message: string) {
@@ -182,8 +191,16 @@ export const threadSchema = z.object({
    * blank, a new thread takes the brand's only line and an edit keeps the thread's own.
    */
   lineId: optionalChoiceKeptWhenLeftOut(),
-  colorCode: z.string().trim().min(1, "Color code is required").max(50, ZOD3_WORDING.tooLong(50)),
-  colorName: z.string().trim().min(1, "Color name is required").max(200, ZOD3_WORDING.tooLong(200)),
+  colorCode: z
+    .string()
+    .trim()
+    .min(1, "Color code is required")
+    .max(SUPPLY_TEXT_LIMITS.code, tooLong("Color code", SUPPLY_TEXT_LIMITS.code)),
+  colorName: z
+    .string()
+    .trim()
+    .min(1, "Color name is required")
+    .max(SUPPLY_TEXT_LIMITS.name, tooLong("Color name", SUPPLY_TEXT_LIMITS.name)),
   hexColor: publishedColor,
   colorFamily: optionalColorFamily,
   /**
@@ -191,7 +208,10 @@ export const threadSchema = z.object({
    * chart form's quick add sends neither, and a new thread then takes the column's own default.
    */
   discontinued: z.boolean().optional(),
-  substituteNote: optionalTextKeptWhenLeftOut(300, ZOD3_WORDING.tooLong(300)),
+  substituteNote: optionalTextKeptWhenLeftOut(
+    SUPPLY_TEXT_LIMITS.substituteNote,
+    tooLong("Substitute note", SUPPLY_TEXT_LIMITS.substituteNote),
+  ),
 });
 
 export type ThreadInput = z.input<typeof threadSchema>;
@@ -202,13 +222,20 @@ export const beadSchema = z.object({
     .string()
     .trim()
     .min(1, "Product code is required")
-    .max(50, ZOD3_WORDING.tooLong(50)),
-  colorName: z.string().trim().min(1, "Color name is required").max(200, ZOD3_WORDING.tooLong(200)),
+    .max(SUPPLY_TEXT_LIMITS.code, tooLong("Product code", SUPPLY_TEXT_LIMITS.code)),
+  colorName: z
+    .string()
+    .trim()
+    .min(1, "Color name is required")
+    .max(SUPPLY_TEXT_LIMITS.name, tooLong("Color name", SUPPLY_TEXT_LIMITS.name)),
   hexColor: publishedColor,
   colorFamily: optionalColorFamily,
   /** The discontinued mark and its note, as on a thread: left out keeps what is saved. */
   discontinued: z.boolean().optional(),
-  substituteNote: optionalTextKeptWhenLeftOut(300, ZOD3_WORDING.tooLong(300)),
+  substituteNote: optionalTextKeptWhenLeftOut(
+    SUPPLY_TEXT_LIMITS.substituteNote,
+    tooLong("Substitute note", SUPPLY_TEXT_LIMITS.substituteNote),
+  ),
 });
 
 export type BeadInput = z.input<typeof beadSchema>;
@@ -219,9 +246,16 @@ export const specialtyItemSchema = z.object({
     .string()
     .trim()
     .min(1, "Product code is required")
-    .max(50, ZOD3_WORDING.tooLong(50)),
-  colorName: z.string().trim().min(1, "Name is required").max(200, ZOD3_WORDING.tooLong(200)),
-  description: z.string().max(2000, ZOD3_WORDING.tooLong(2000)).default(""),
+    .max(SUPPLY_TEXT_LIMITS.code, tooLong("Product code", SUPPLY_TEXT_LIMITS.code)),
+  colorName: z
+    .string()
+    .trim()
+    .min(1, "Name is required")
+    .max(SUPPLY_TEXT_LIMITS.name, tooLong("Color name", SUPPLY_TEXT_LIMITS.name)),
+  description: z
+    .string()
+    .max(SUPPLY_TEXT_LIMITS.description, tooLong("Description", SUPPLY_TEXT_LIMITS.description))
+    .default(""),
   hexColor: z.string().trim().regex(HEX_COLOR, "Must be a valid hex color (e.g., #FF5733)"),
 });
 
@@ -234,9 +268,9 @@ export type SpecialtyItemInput = z.input<typeof specialtyItemSchema>;
 export const projectThreadSchema = z.object({
   projectId: z.string().min(1),
   threadId: z.string().min(1),
-  stitchCount: wholeNumber().min(0).default(0),
-  quantityRequired: wholeNumber().min(1).nullable().default(1),
-  quantityAcquired: z.number().int().min(0).default(0),
+  stitchCount: wholeNumber("Stitch count").min(0).default(0),
+  quantityRequired: wholeNumber("Need").min(1).nullable().default(1),
+  quantityAcquired: wholeNumber("Have").min(0).default(0),
   isNeedOverridden: z.boolean().default(false),
 });
 
@@ -245,8 +279,8 @@ export type ProjectThreadInput = z.input<typeof projectThreadSchema>;
 export const projectBeadSchema = z.object({
   projectId: z.string().min(1),
   beadId: z.string().min(1),
-  quantityRequired: wholeNumber().min(1).default(1),
-  quantityAcquired: z.number().int().min(0).default(0),
+  quantityRequired: wholeNumber("Need").min(1).default(1),
+  quantityAcquired: wholeNumber("Have").min(0).default(0),
 });
 
 export type ProjectBeadInput = z.input<typeof projectBeadSchema>;
@@ -254,8 +288,8 @@ export type ProjectBeadInput = z.input<typeof projectBeadSchema>;
 export const projectSpecialtySchema = z.object({
   projectId: z.string().min(1),
   specialtyItemId: z.string().min(1),
-  quantityRequired: wholeNumber().min(1).default(1),
-  quantityAcquired: z.number().int().min(0).default(0),
+  quantityRequired: wholeNumber("Need").min(1).default(1),
+  quantityAcquired: wholeNumber("Have").min(0).default(0),
 });
 
 export type ProjectSpecialtyInput = z.input<typeof projectSpecialtySchema>;
@@ -265,9 +299,9 @@ export type ProjectSpecialtyInput = z.input<typeof projectSpecialtySchema>;
  * only a thread may send a null (unknown) need; `updateProjectSupplyQuantity` refuses the rest.
  */
 export const updateQuantitySchema = z.object({
-  quantityRequired: z.number().int().min(1).nullable().optional(),
-  quantityAcquired: z.number().int().min(0).optional(),
-  stitchCount: z.number().int().min(0).optional(),
+  quantityRequired: wholeNumber("Need").min(1).nullable().optional(),
+  quantityAcquired: wholeNumber("Have").min(0).optional(),
+  stitchCount: wholeNumber("Stitch count").min(0).optional(),
   isNeedOverridden: z.boolean().optional(),
 });
 
@@ -284,8 +318,17 @@ export type UpdateProjectSettingsInput = z.input<typeof updateProjectSettingsSch
 
 export const createAndAddThreadSchema = z.object({
   projectId: z.string().min(1),
-  name: z.string().trim().min(1, "Name is required").max(200, ZOD3_WORDING.tooLong(200)),
-  colorCode: z.string().trim().max(20, ZOD3_WORDING.tooLong(20)).optional().default(""),
+  name: z
+    .string()
+    .trim()
+    .min(1, "Name is required")
+    .max(SUPPLY_TEXT_LIMITS.name, tooLong("Color name", SUPPLY_TEXT_LIMITS.name)),
+  colorCode: z
+    .string()
+    .trim()
+    .max(SUPPLY_TEXT_LIMITS.quickAddCode, tooLong("Color code", SUPPLY_TEXT_LIMITS.quickAddCode))
+    .optional()
+    .default(""),
   hexColor: z
     .string()
     .regex(/^#[0-9a-fA-F]{6}$/)
@@ -301,8 +344,17 @@ export type CreateAndAddThreadInput = z.input<typeof createAndAddThreadSchema>;
 
 export const createAndAddBeadSchema = z.object({
   projectId: z.string().min(1),
-  name: z.string().trim().min(1, "Name is required").max(200, ZOD3_WORDING.tooLong(200)),
-  code: z.string().trim().max(20, ZOD3_WORDING.tooLong(20)).optional().default(""),
+  name: z
+    .string()
+    .trim()
+    .min(1, "Name is required")
+    .max(SUPPLY_TEXT_LIMITS.name, tooLong("Bead name", SUPPLY_TEXT_LIMITS.name)),
+  code: z
+    .string()
+    .trim()
+    .max(SUPPLY_TEXT_LIMITS.quickAddCode, tooLong("Product code", SUPPLY_TEXT_LIMITS.quickAddCode))
+    .optional()
+    .default(""),
   brandId: z.string().min(1, "Brand is required"),
   colorFamily: requiredColorFamily,
 });
@@ -311,8 +363,17 @@ export type CreateAndAddBeadInput = z.input<typeof createAndAddBeadSchema>;
 
 export const createAndAddSpecialtySchema = z.object({
   projectId: z.string().min(1),
-  name: z.string().trim().min(1, "Name is required").max(200, ZOD3_WORDING.tooLong(200)),
-  code: z.string().trim().max(20, ZOD3_WORDING.tooLong(20)).optional().default(""),
+  name: z
+    .string()
+    .trim()
+    .min(1, "Name is required")
+    .max(SUPPLY_TEXT_LIMITS.name, tooLong("Product name", SUPPLY_TEXT_LIMITS.name)),
+  code: z
+    .string()
+    .trim()
+    .max(SUPPLY_TEXT_LIMITS.quickAddCode, tooLong("Product code", SUPPLY_TEXT_LIMITS.quickAddCode))
+    .optional()
+    .default(""),
   brandId: z.string().min(1, "Brand is required"),
 });
 

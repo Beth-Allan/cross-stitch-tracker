@@ -8,7 +8,7 @@ paths:
 # Form & Validation Patterns
 
 > Zod validation, form architecture, and common pitfalls.
-> Last updated: 2026-12-23
+> Last updated: 2026-12-25
 
 ## One boundary, one rule — build schemas from `validations/fields.ts`
 
@@ -27,7 +27,8 @@ The shared field builders live in `src/lib/validations/fields.ts` and are the co
 | `optionalChoiceKeptWhenLeftOut()`   | a picker one form shows and another omits (the chart's `fabricId`) | as above, but left out stays `undefined`: the action keeps what is saved |
 | `optionalTextKeptWhenLeftOut(max, tooLongMessage)` | free text one caller sends and another omits (a thread's `substituteNote`) | `optionalText`'s rule, but left out stays `undefined`: the action keeps what is saved |
 | `optionalDateString(message?)`      | nullable date strings                  | `null` or a calendar date, `YYYY-MM-DD`; a time is refused |
-| `wholeNumber()`                     | a whole number from a box that can send a fraction | `.int()`; a fraction reads Zod 3's "Expected integer, received float" |
+| `optionalDateBox(box)`              | a date box on a screen                 | `optionalDateString`, refusing with that date's own name |
+| `wholeNumber(box)`                  | **every** whole number stored in an `Int` column | no fraction, nothing past `LARGEST_SAVED_NUMBER`; both refusals name the box |
 
 Required names keep their inline rule (`z.string().trim().min(1, …).max(200, …)`) — it is already
 one shape everywhere. A **non-nullable** column keeps its own rule and does not use these:
@@ -38,10 +39,16 @@ one shape everywhere. A **non-nullable** column keeps its own rule and does not 
 Zod 4 (since M-2, 2026-10-25) rewords the message it gives a check with no message of its own. So
 wherever a screen can show one — an action's `firstValidationMessage` reaching a toast or an alert,
 as opposed to a form that swaps in its own text — the check passes its words explicitly, and a
-library upgrade cannot change what Beth reads. The ten checks that could show Zod 3's defaults keep
-them through `ZOD3_WORDING` in `fields.ts` (`notWhole`, `tooLong(n)`, `atLeast(n)`, `atMost(n)`,
-`aboveZero`), each pinned by a test. A **new** check a screen can show gets a hand-written message;
-`ZOD3_WORDING` is for siblings of the existing ten, so they read the same.
+library upgrade cannot change what Beth reads. The words are hers (D-131), each naming its box:
+`tooLong(box, max)` for text, `wholeNumber(box)` for a number, `optionalDateBox(box)` for a date,
+`EMPTY_FILE` (`upload.ts`) for a file with nothing in it. `ZOD3_WORDING` in `fields.ts` is what is left
+of Zod 3's own text, for checks no box reaches; do not add to it.
+
+**Stop it at the box first, so the words are rarely read.** A text box takes its `maxLength` from the
+constant its schema uses (`SUPPLY_TEXT_LIMITS`, `MAX_CHART_NAME_LENGTH`), a date box its `max` from
+`LATEST_DATE`, and a picker checks for an empty file before asking for an upload. A number box inside
+a `<form>` gets no `max` for the ceiling: the browser would refuse it in its own words, not Beth's. A screen
+that holds a number before sending it asks `tooBigToSave(box, value)`.
 
 ## An upload's type comes from the same rule on both sides
 

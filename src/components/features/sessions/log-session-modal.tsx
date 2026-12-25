@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { createSession, updateSession, deleteSession } from "@/lib/actions/session-actions";
 import { getPresignedUploadUrl } from "@/lib/actions/storage/upload-actions";
+import { EMPTY_FILE } from "@/lib/validations/upload";
 import { fireCelebration } from "@/components/features/stats/record-celebration";
 import { formatNumber } from "@/lib/utils/format-number";
 import { calculateProgressPercent } from "@/lib/utils/progress";
@@ -172,6 +173,10 @@ export function LogSessionModal({
   const totalMinutes = (parseInt(hours, 10) || 0) * 60 + (parseInt(minutes, 10) || 0);
 
   async function handlePhotoUpload(file: File) {
+    if (file.size === 0) {
+      toast.error(EMPTY_FILE);
+      return;
+    }
     setIsUploading(true);
     try {
       const result = await getPresignedUploadUrl({

@@ -390,17 +390,21 @@ describe("batchSupplySchema", () => {
     [
       "a thread's stitch count",
       { threads: [{ supplyId: "t1", stitchCount: 12.5, need: 1, isNeedOverridden: false }] },
+      "Stitch count must be a whole number.",
     ],
     [
       "a thread's need",
       { threads: [{ supplyId: "t1", stitchCount: 10, need: 2.5, isNeedOverridden: false }] },
+      "Need must be a whole number.",
     ],
-    ["a bead's need", { beads: [{ supplyId: "b1", need: 2.5 }] }],
-    ["a specialty item's need", { specialty: [{ supplyId: "s1", need: 2.5 }] }],
-  ])("keeps Zod 3's wording for a fraction in %s", (_label, payload) => {
-    expect(batchSupplySchema.safeParse(payload).error?.issues[0].message).toBe(
-      "Expected integer, received float",
-    );
+    ["a bead's need", { beads: [{ supplyId: "b1", need: 2.5 }] }, "Need must be a whole number."],
+    [
+      "a specialty item's need",
+      { specialty: [{ supplyId: "s1", need: 2.5 }] },
+      "Need must be a whole number.",
+    ],
+  ])("names the box for a fraction in %s", (_label, payload, message) => {
+    expect(batchSupplySchema.safeParse(payload).error?.issues[0].message).toBe(message);
   });
 
   it("says in plain words that a supply needs at least 1", () => {
@@ -501,5 +505,46 @@ describe("batchSupplySchema", () => {
       threads: [{ supplyId: "t1", stitchCount: -1, need: 1, isNeedOverridden: false }],
     });
     expect(result.success).toBe(false);
+  });
+});
+
+describe("a figure or date the database cannot hold", () => {
+  const tooBig = (box: string) =>
+    `${box} is too big to save. The largest number it can hold is 2,147,483,647.`;
+
+  it.each([
+    ["stitchesWide", "Width"],
+    ["stitchesHigh", "Height"],
+    ["stitchCount", "Stitch count"],
+    ["kitColorCount", "Kit color count"],
+  ])("refuses a %s past the limit, naming its box", (field, box) => {
+    const result = chartFormSchema.safeParse({
+      chart: { ...validChartBase, [field]: 2147483648 },
+      project: {},
+    });
+
+    expect(result.error?.issues[0].message).toBe(tooBig(box));
+  });
+
+  it("refuses starting stitches past the limit", () => {
+    const result = chartFormSchema.safeParse({
+      chart: validChartBase,
+      project: { startingStitches: 2147483648 },
+    });
+
+    expect(result.error?.issues[0].message).toBe(tooBig("Starting stitches"));
+  });
+
+  it.each([
+    ["startDate", "Start date"],
+    ["finishDate", "Finish date"],
+    ["ffoDate", "FFO date"],
+  ])("says which date is wrong when %s has a five-digit year", (field, box) => {
+    const result = chartFormSchema.safeParse({
+      chart: validChartBase,
+      project: { [field]: "20266-01-15" },
+    });
+
+    expect(result.error?.issues[0].message).toBe(`${box} doesn't look right. Check the year.`);
   });
 });

@@ -30,6 +30,7 @@ import {
 import { ColorSwatch } from "./color-swatch";
 import type { ColorFamily } from "@/generated/prisma/client";
 import { COLOR_FAMILIES, COLOR_FAMILY_LABELS, UNCLASSIFIED_LABEL } from "@/types/supply";
+import { SUPPLY_TEXT_LIMITS } from "@/lib/validations/supply";
 import { optionFrom } from "@/lib/utils/select-option";
 import type { SupplyBrandWithLines, SupplyType } from "@/types/supply";
 
@@ -400,6 +401,7 @@ export function SupplyFormModal({
               value={code}
               onChange={(e) => setCode(e.target.value)}
               placeholder={supplyType === "thread" ? "e.g., 310" : "e.g., 00123"}
+              maxLength={SUPPLY_TEXT_LIMITS.code}
               disabled={codeLocked}
               autoFocus={!codeLocked}
             />
@@ -417,6 +419,7 @@ export function SupplyFormModal({
               value={colorName}
               onChange={(e) => setColorName(e.target.value)}
               placeholder="e.g., Black"
+              maxLength={SUPPLY_TEXT_LIMITS.name}
               autoFocus={codeLocked}
             />
           </FormField>
@@ -484,7 +487,7 @@ export function SupplyFormModal({
                     value={substituteNote}
                     onChange={(e) => setSubstituteNote(e.target.value)}
                     placeholder={supplyType === "thread" ? "e.g., Usual swap: 3813" : undefined}
-                    maxLength={300}
+                    maxLength={SUPPLY_TEXT_LIMITS.substituteNote}
                     rows={2}
                   />
                 </FormField>
@@ -503,6 +506,7 @@ export function SupplyFormModal({
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="e.g., #4 Very Fine Braid"
+                maxLength={SUPPLY_TEXT_LIMITS.description}
                 rows={2}
               />
             </FormField>

@@ -49,6 +49,8 @@ import type {
   SupplySearchResult,
   CreateSupplyData,
 } from "@/components/features/supply-table";
+import { MAX_CHART_NAME_LENGTH, MAX_CHART_NOTES_LENGTH } from "@/lib/validations/chart";
+import { LATEST_DATE } from "@/lib/validations/fields";
 import { lineNameOf } from "@/lib/utils/supply-label";
 import {
   beadSearchResult,
@@ -488,6 +490,7 @@ export function ChartMergedForm({
                 value={form.values.name}
                 onChange={(e) => form.setField("name", e.target.value)}
                 placeholder="e.g. Enchanted Forest Sampler"
+                maxLength={MAX_CHART_NAME_LENGTH}
                 aria-required="true"
                 aria-invalid={!!form.errors["chart.name"]}
               />
@@ -571,6 +574,8 @@ export function ChartMergedForm({
               onHeightChange={(v) => form.setField("stitchesHigh", parseInt(v) || 0)}
               onCountChange={(v) => form.setField("stitchCount", parseInt(v) || 0)}
               errors={{
+                stitchesWide: form.errors["chart.stitchesWide"],
+                stitchesHigh: form.errors["chart.stitchesHigh"],
                 stitchCount: form.errors["chart.stitchCount"],
               }}
             />
@@ -681,37 +686,56 @@ export function ChartMergedForm({
             <hr className="border-border/50 my-6 border-t border-none" />
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <FormField label="Start Date" htmlFor="start-date">
+              <FormField
+                label="Start Date"
+                htmlFor="start-date"
+                error={form.errors["project.startDate"]}
+              >
                 <Input
                   id="start-date"
                   type="date"
+                  max={LATEST_DATE}
+                  aria-describedby={
+                    form.errors["project.startDate"] ? "start-date-error" : undefined
+                  }
                   value={form.values.startDate}
                   onChange={(e) => form.setField("startDate", e.target.value)}
                 />
               </FormField>
 
-              <FormField label="Finish Date" htmlFor="finish-date">
+              <FormField
+                label="Finish Date"
+                htmlFor="finish-date"
+                error={form.errors["project.finishDate"]}
+              >
                 <Input
                   id="finish-date"
                   type="date"
+                  max={LATEST_DATE}
+                  aria-describedby={
+                    form.errors["project.finishDate"] ? "finish-date-error" : undefined
+                  }
                   value={form.values.finishDate}
                   onChange={(e) => form.setField("finishDate", e.target.value)}
                 />
               </FormField>
 
-              <FormField label="FFO Date" htmlFor="ffo-date">
+              <FormField label="FFO Date" htmlFor="ffo-date" error={form.errors["project.ffoDate"]}>
                 <Input
                   id="ffo-date"
                   type="date"
+                  max={LATEST_DATE}
+                  aria-describedby={form.errors["project.ffoDate"] ? "ffo-date-error" : undefined}
                   value={form.values.ffoDate}
                   onChange={(e) => form.setField("ffoDate", e.target.value)}
                 />
               </FormField>
             </div>
 
-            <FormField label="Notes" htmlFor="notes">
+            <FormField label="Notes" htmlFor="notes" error={form.errors["chart.notes"]}>
               <Textarea
                 id="notes"
+                maxLength={MAX_CHART_NOTES_LENGTH}
                 value={form.values.notes}
                 onChange={(e) => form.setField("notes", e.target.value)}
                 rows={3}

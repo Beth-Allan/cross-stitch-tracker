@@ -6,6 +6,16 @@
 
 Rows that have been closed. Kept verbatim; never deleted.
 
+**Closed 2026-12-25 by item F-27** (four rows; D-131). Every whole-number field shares one ceiling, the
+column's own, and names its box past it. The add row and the list's Stitches and Need cells round a part
+up; the catalogue and quick-add text boxes stop at the schema's length; an empty file is refused at the picker.
+Each project date says which one is wrong. The five-digit year itself has been refused since F-8.
+
+- 2026-12-23 · `src/components/features/charts/chart-merged-form.tsx` (Start, Finish and FFO Date), `use-chart-form.ts` (`ERROR_MAP`) · **A mistyped year refuses the save without saying which date is wrong.** A date box can take a five-digit year (20266); until F-8 it was stored, and now it is refused with the toast "Invalid date format", while the three `FormField`s are never handed their `form.errors["project.…Date"]`. **Fix:** hand each field its error, or stop the year at the box, with the words Beth's. **Owner:** F-27, whose rule this is (each refusal names its field); it changes the screen, which F-8 may not. · F-8 layer-1 review (Opus 5.6)
+- 2026-12-23 · `src/lib/validations/fields.ts` `optionalDateString` · **A project date accepts a five-digit year** (20266-01-15), which `toCalendarDate` refuses to read. F-17b made the finished project's average ignore one; the form should refuse it. Belongs with the 2026-08-17 project-date write path row. · F-17b layer 1 (Opus 5.6)
+- 2026-12-06 · `src/lib/validations/chart.ts:52-55,60,81`, `session.ts:17-21`, `supply.ts:104-106,135-137`, `fabric.ts:15` · **Whole-number fields have a floor and no ceiling.** A stitch count, a width × height, a quantity or a fabric count above 2,147,483,647 passes validation, fails in the database, and comes back as "Failed to create chart" with no field named. No data is harmed. Candidate for F-8 · A-2a sweep (inputs and storage)
+- 2026-10-25 · `supply-table-add-row.tsx` (stitches, need) · `supply-form-modal.tsx` (code, name, description) · `cover-image-upload.tsx` + `chart-file-list.tsx` (file size) · **Inputs that accept what the server refuses.** The add-supply row keeps a fraction (`Number(v) \|\| 0`, no `step`); the supply catalog modal's text boxes have no `maxLength`; the cover and file pickers send a 0-byte file. The first a user hears of any rule is a technical message after submitting — "Expected integer, received float", "String must contain at most 50 character(s)", "Number must be greater than 0". M-2 kept that wording exactly (`ZOD3_WORDING` in `src/lib/validations/fields.ts`); it did not make it good. Fix at the input (round or `step=1`, `maxLength` from the schema, a size check), and the wording becomes unreachable — or give it plain words, which is Beth's wording to choose. · M-2 message trace (Opus 5.5)
+
 **Closed 2026-12-24 by item F-25b** (four rows). A cover that cannot be shown says so and offers Try again, and
 a picture just uploaded stays on screen. Dimensions show only when both are above zero. The "log in again"
 branch was confirmed dead on a local production build (the screen shows the generic line) and is removed. The

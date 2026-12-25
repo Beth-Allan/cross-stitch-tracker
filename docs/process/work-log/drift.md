@@ -41,6 +41,30 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-25 · D-131 · What a box says when it refuses, no lower limits, a part number rounds up — ruled at F-27
+
+**What needed a ruling.** F-27's brief leaves the wording and any cap to Beth. Refusals reached her in
+the validation library's words ("Expected integer, received float"), and whole-number boxes had no
+ceiling, so a number past the database's own failed with no box named.
+
+**Surfaced to Beth** as four questions. ① Five drafts, the box's own name in front of each: "Color code is
+too long. It can be up to 50 characters." · "Width is too big to save. The largest number it can hold is
+2,147,483,647." · "Stitches must be a whole number." · "That file is empty, so there's nothing to upload.
+Choose another." · "Start date doesn't look right. Check the year." ② Should any box stop lower than the
+database's limit. ③ What the add row's Stitches and Need boxes do with a decimal: drop it
+(recommended) · refuse it · round up. ④ Whether the tests named for the old wording may be renamed.
+
+**Her rulings:** ① "Use these words (Recommended)". ② "No lower limits (Recommended)". ③ "Can't it allow
+decimals? Maybe I don't need a whole skein? If that's too difficult, then it should always round up."
+④ "Yes, rename them (Recommended)".
+
+**What it changed.** The words and the one ceiling live in `validations/fields.ts`; the add row's stitch box
+is named "Stitch count" in them, as the session form's already is. ③ A part skein cannot be saved
+without changing a protected database column and every total built on it, so F-27 rounds up, in the add row
+and in the supply list's Stitches and Need cells, which used to drop the part; Have still drops it, so the
+app never says she has more than she typed. Decimals are a wish in `backlog.md`. ④ covers four renamed tests:
+the wording under test is the new one, and none was dropped.
+
 ### 2026-12-24 · D-130 · The size table rounds both columns up — ruled at F-25
 
 **What contradicted what.** On the Fabric tab's Size Reference table, Design Size rounded to the

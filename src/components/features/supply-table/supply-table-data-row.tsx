@@ -67,6 +67,7 @@ export function SupplyTableDataRow({
             onSave={(v) => onUpdateQuantity(row.type, row.id, "stitchCount", v)}
             ariaLabel={`Stitches for ${row.code}`}
             saveUnchanged={stitchReentryRecalculates}
+            roundUp
           />
         ) : (
           <span className="text-muted-foreground">--</span>
@@ -86,6 +87,7 @@ export function SupplyTableDataRow({
             onSave={(v) => onUpdateQuantity(row.type, row.id, "need", v)}
             ariaLabel={`Need for ${row.code}`}
             min={1}
+            roundUp
           />
           <span className="text-muted-foreground text-xs">{UNIT_LABELS[row.type]}</span>
           {showAutoCalc && <AutoCalcSparkle stitchCount={row.stitchCount} need={row.need} />}

@@ -6,6 +6,7 @@ import { getPresignedUploadUrl } from "@/lib/actions/storage/upload-actions";
 import {
   ACCEPTED_CHART_FILE_LABEL,
   ALLOWED_CHART_FILE_EXTENSIONS,
+  EMPTY_FILE,
   resolveChartFileContentType,
   MAX_FILE_SIZE,
   MAX_FILE_SIZE_LABEL,
@@ -47,6 +48,8 @@ function resolveUpload(file: File): { contentType: string } | { error: string } 
   if (contentType === null) {
     return { error: `Unsupported file type. Accepted: ${ACCEPTED_CHART_FILE_LABEL}` };
   }
+
+  if (file.size === 0) return { error: EMPTY_FILE };
 
   if (file.size > MAX_FILE_SIZE) {
     return { error: `File exceeds ${MAX_FILE_SIZE_LABEL} limit.` };

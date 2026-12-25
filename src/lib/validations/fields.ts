@@ -20,30 +20,49 @@ import { isCalendarDate } from "@/lib/utils/calendar-date";
 const URL_RULE = z.url({ protocol: /^https?$/ });
 
 /**
- * Zod 3's built-in wording, for checks that never had a message of their own.
- * Zod 4 rewords its defaults, and a library upgrade must not change what Beth
- * reads, so wherever a screen shows one of these the schema spells the old text
- * out. Checks whose text no screen shows — the UI replaces it, or no input can
- * produce the value — keep Zod's own wording.
+ * Zod 3's built-in wording, for checks that never had a message of their own and whose
+ * box no other wording covers. Zod 4 rewords its defaults, and a library upgrade must not
+ * change what Beth reads, so the schema spells the old text out. A box she types in uses
+ * the messages below instead.
  */
 export const ZOD3_WORDING = {
-  notWhole: "Expected integer, received float",
   tooLong: (max: number) => `String must contain at most ${max} character(s)`,
   atLeast: (min: number) => `Number must be greater than or equal to ${min}`,
   atMost: (max: number) => `Number must be less than or equal to ${max}`,
-  aboveZero: "Number must be greater than 0",
 } as const;
 
+/** The largest figure an `Int` column holds: the one ceiling every whole number shares. */
+export const LARGEST_SAVED_NUMBER = 2_147_483_647;
+
+/** The last day a calendar date can name; a date box given it as `max` keeps a year to four digits. */
+export const LATEST_DATE = "9999-12-31";
+
+/** What a box says about text past its limit. `box` is the box's own name, as Beth reads it. */
+export function tooLong(box: string, max: number): string {
+  return `${box} is too long. It can be up to ${max} characters.`;
+}
+
+function tooBig(box: string): string {
+  return `${box} is too big to save. The largest number it can hold is ${LARGEST_SAVED_NUMBER.toLocaleString("en-US")}.`;
+}
+
+/** The schema's own refusal of a figure no column can hold, for a screen to give before it sends one. */
+export function tooBigToSave(box: string, value: number): string | null {
+  return value > LARGEST_SAVED_NUMBER ? tooBig(box) : null;
+}
+
 /**
- * A whole number from a box that can send a fraction. Only the fraction keeps
- * Zod 3's wording: Zod 4's `.int()` also refuses numbers past
- * `Number.MAX_SAFE_INTEGER`, which Zod 3 let through, and calling a 20-digit
- * number a fraction would be wrong — that case keeps Zod 4's own message.
+ * A whole number the database can hold. `.int()` also refuses a number too large to hold
+ * exactly, which is too big rather than a fraction, so it answers in the ceiling's words.
  */
-export function wholeNumber() {
+export function wholeNumber(box: string) {
   return z
     .number()
-    .int({ error: (issue) => (issue.code === "invalid_type" ? ZOD3_WORDING.notWhole : undefined) });
+    .int({
+      error: (issue) =>
+        issue.code === "invalid_type" ? `${box} must be a whole number.` : tooBig(box),
+    })
+    .max(LARGEST_SAVED_NUMBER, tooBig(box));
 }
 
 const blankToNull = (value: string) => (value === "" ? null : value);
@@ -114,4 +133,9 @@ export function optionalDateString(message = "Invalid date") {
     .nullable()
     .default(null)
     .refine((value) => value === null || isCalendarDate(value), message);
+}
+
+/** `optionalDateString` for a date box on a screen, whose refusal says which date is wrong. */
+export function optionalDateBox(box: string) {
+  return optionalDateString(`${box} doesn't look right. Check the year.`);
 }

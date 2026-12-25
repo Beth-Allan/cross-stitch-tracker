@@ -47,6 +47,26 @@ describe("SeriesFormModal", () => {
     });
   });
 
+  it("says a total count is too big beside its box, sending nothing", async () => {
+    const user = userEvent.setup();
+    renderModal();
+
+    await user.type(screen.getByLabelText(/name/i), "Mini Bottles");
+    await user.type(screen.getByLabelText(/total count/i), "2147483648");
+    await user.click(screen.getByRole("button", { name: /create series/i }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Total count is too big to save. The largest number it can hold is 2,147,483,647.",
+    );
+    expect(mockCreateSeries).not.toHaveBeenCalled();
+  });
+
+  it("stops the name at the length the server takes", () => {
+    renderModal();
+
+    expect(screen.getByLabelText(/name/i)).toHaveAttribute("maxlength", "200");
+  });
+
   it("successful createSeries shows 'Series created' toast and closes modal", async () => {
     const { toast } = await import("sonner");
     mockCreateSeries.mockResolvedValue({ success: true, series: { id: "s1" } });
