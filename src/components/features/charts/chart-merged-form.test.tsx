@@ -1,3 +1,4 @@
+import { StrictMode } from "react";
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { toast } from "sonner";
 import { fireEvent, render, screen, waitFor, userEvent } from "@/__tests__/test-utils";
@@ -1853,6 +1854,105 @@ describe("ChartMergedForm", () => {
       unmount();
 
       expect(localStorage.getItem(DRAFT_KEY)).toBeNull();
+    });
+
+    it("a draft emptied by hand is gone at once, so a reload cannot bring it back", async () => {
+      const user = userEvent.setup();
+      await renderRestoredDraft();
+
+      await user.clear(screen.getByLabelText(/chart name/i));
+      await user.clear(screen.getByLabelText(/notes/i));
+
+      expect(localStorage.getItem(DRAFT_KEY)).toBeNull();
+    });
+
+    it("counts a form as emptied when only a hidden start season is left", async () => {
+      const user = userEvent.setup();
+      keepDraft({ name: "Winter Sampler", wantToStartNext: true, preferredStartSeason: "Winter" });
+      render(<ChartMergedForm {...defaultFormProps} />);
+      const nameBox = screen.getByLabelText(/chart name/i);
+      await waitFor(() => expect(nameBox).toHaveValue("Winter Sampler"));
+
+      await user.click(screen.getByText("Want to start next"));
+      await user.clear(nameBox);
+
+      expect(localStorage.getItem(DRAFT_KEY)).toBeNull();
+    });
+
+    it("restoring a draft does not delete the stored copy when effects run twice", async () => {
+      keepDraft({ name: "Winter Sampler" });
+      render(
+        <StrictMode>
+          <ChartMergedForm {...defaultFormProps} />
+        </StrictMode>,
+      );
+      await waitFor(() =>
+        expect(screen.getByLabelText(/chart name/i)).toHaveValue("Winter Sampler"),
+      );
+
+      expect(localStorage.getItem(DRAFT_KEY)).not.toBeNull();
+    });
+
+    it("Cancel on an untouched form leaves a draft saved in another tab alone", async () => {
+      const user = userEvent.setup();
+      render(<ChartMergedForm {...defaultFormProps} />);
+      keepDraft({ name: "From the other tab" });
+
+      await user.click(screen.getByRole("button", { name: "Cancel" }));
+
+      expect(mockPush).toHaveBeenCalledExactlyOnceWith("/charts");
+      expect(JSON.parse(localStorage.getItem(DRAFT_KEY)!).form.name).toBe("From the other tab");
+    });
+
+    it.each([
+      [
+        "working copy",
+        '[aria-label="Upload working copy files"]',
+        "pattern.pdf",
+        "application/pdf",
+      ],
+      ["cover", '[accept^="image/"]', "cover.png", "image/png"],
+    ])("Cancel asks while a %s is still uploading", async (_what, picker, fileName, type) => {
+      vi.mocked(getPresignedUploadUrl).mockReturnValueOnce(new Promise(() => {}));
+      const user = userEvent.setup();
+      const { container } = render(<ChartMergedForm {...defaultFormProps} />);
+      const fileInput = container.querySelector<HTMLInputElement>(`input[type="file"]${picker}`)!;
+      await user.upload(fileInput, new File(["content"], fileName, { type }));
+
+      await user.click(screen.getByRole("button", { name: "Cancel" }));
+
+      expect(await screen.findByRole("dialog", { name: "Discard this chart?" })).toBeVisible();
+      expect(mockPush).not.toHaveBeenCalled();
+    });
+
+    it("Cancel stays held once the chart exists, while Charts is loading", async () => {
+      mockCreateChart.mockResolvedValue({ success: true, chartId: "new-id" });
+      const user = userEvent.setup();
+      render(<ChartMergedForm {...defaultFormProps} />);
+      await user.type(screen.getByLabelText(/chart name/i), "My Test Chart");
+      await user.type(screen.getByLabelText(/total stitch count/i), "5000");
+
+      await user.click(screen.getByRole("button", { name: "Create" }));
+
+      await waitFor(() => expect(mockPush).toHaveBeenCalledWith("/charts"));
+      expect(screen.getByRole("button", { name: "Cancel" })).toBeDisabled();
+    });
+
+    it("Discard leaves without the browser's own unsaved-changes warning", async () => {
+      const user = userEvent.setup();
+      await renderRestoredDraft();
+      const leaving = () => {
+        const event = new Event("beforeunload", { cancelable: true });
+        window.dispatchEvent(event);
+        return event.defaultPrevented;
+      };
+      expect(leaving()).toBe(true);
+
+      await user.click(screen.getByRole("button", { name: "Cancel" }));
+      await user.click(await screen.findByRole("button", { name: "Discard" }));
+
+      expect(leaving()).toBe(false);
+      await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     });
 
     it("keeps the saved draft when only the name was emptied", async () => {

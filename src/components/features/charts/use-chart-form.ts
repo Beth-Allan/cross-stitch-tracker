@@ -170,6 +170,21 @@ function buildInitialValues(data?: ChartWithProject): ChartFormValues {
   };
 }
 
+/**
+ * True when anything a new chart's form shows has been filled in. A season or color count whose
+ * checkbox was unticked is hidden but still held, and a fabric count is a calculator setting that
+ * cannot be emptied, so none of them keeps a form from counting as empty.
+ */
+function hasVisibleEntries(values: ChartFormValues): boolean {
+  const shown: ChartFormValues = {
+    ...values,
+    preferredStartSeason: values.wantToStartNext ? values.preferredStartSeason : null,
+    kitColorCount: values.isFormalKit ? values.kitColorCount : null,
+    plannedFabricCount: null,
+  };
+  return JSON.stringify(shown) !== JSON.stringify(buildInitialValues());
+}
+
 export function useChartForm({
   mode,
   initialData,
@@ -201,6 +216,8 @@ export function useChartForm({
   const isDirty = useMemo(() => {
     return JSON.stringify(values) !== JSON.stringify(initial);
   }, [values, initial]);
+
+  const hasEntries = useMemo(() => hasVisibleEntries(values), [values]);
 
   const { count: effectiveStitchCount, approximate: isAutoCalculated } = useMemo(
     () => getEffectiveStitchCount(values.stitchCount, values.stitchesWide, values.stitchesHigh),
@@ -505,6 +522,11 @@ export function useChartForm({
     [setField, values.designerId],
   );
 
+  /** Discarding the form is the answer to the browser's own "leave this page?" question. */
+  const allowLeaving = useCallback(() => {
+    suppressUnloadRef.current = true;
+  }, []);
+
   useEffect(() => {
     if (!isDirty) return;
     const handler = (e: BeforeUnloadEvent) => {
@@ -526,6 +548,8 @@ export function useChartForm({
     isSuccess,
     isSubmitDisabled,
     isDirty,
+    hasEntries,
+    allowLeaving,
     handleSubmit,
     submitForm,
     handleUploadsSettled,

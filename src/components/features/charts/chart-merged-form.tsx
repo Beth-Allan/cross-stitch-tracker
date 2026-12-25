@@ -208,6 +208,7 @@ export function ChartMergedForm({
   const [discardDialogOpen, setDiscardDialogOpen] = useState(false);
 
   const [filesUploading, setFilesUploading] = useState(false);
+  const [coverUploading, setCoverUploading] = useState(false);
 
   const [saveDraftLabel, setSaveDraftLabel] = useState("Save Draft");
   const [isSavingDraft, setIsSavingDraft] = useState(false);
@@ -256,29 +257,38 @@ export function ChartMergedForm({
   const formValuesRef = useRef(form.values);
   const supplyRowsRef = useRef(supplyRows);
   const calcParamsRef = useRef(calcParams);
-  const hasEntries = form.isDirty || supplyRows.length > 0;
-  const hasEntriesRef = useRef(hasEntries);
-  const everHadEntriesRef = useRef(false);
   // A layout effect, so they are current before any click or departure can read them.
   useLayoutEffect(() => {
     formValuesRef.current = form.values;
     supplyRowsRef.current = supplyRows;
     calcParamsRef.current = calcParams;
-    hasEntriesRef.current = hasEntries;
-    if (hasEntries) everHadEntriesRef.current = true;
-  }, [form.values, supplyRows, calcParams, hasEntries]);
+  }, [form.values, supplyRows, calcParams]);
+
+  const hasEntries = form.hasEntries || supplyRows.length > 0 || filesUploading || coverUploading;
+  const hadEntriesRef = useRef(false);
+  // Another tab can keep a draft under the same key; only one this form restored or saved is its
+  // own to delete.
+  const ownsDraftRef = useRef(false);
+
+  const deleteOwnDraft = useCallback(() => {
+    if (!ownsDraftRef.current) return;
+    clearDraft();
+    ownsDraftRef.current = false;
+  }, []);
+
+  // Emptied by hand: the stored draft goes at once, because a reload or a closed window runs no
+  // unmount and the draft would bring it all back.
+  useEffect(() => {
+    if (!hasEntries && hadEntriesRef.current) deleteOwnDraft();
+    hadEntriesRef.current = hasEntries;
+  }, [hasEntries, deleteOwnDraft]);
 
   // Auto-save draft on unmount (handles client-side navigation via Next.js Link)
   // Only fires in create mode -- edit mode works on real server data, not local storage
   useEffect(() => {
     return () => {
-      if (formMode !== "create" || settledRef.current) return;
-      if (formValuesRef.current.name) {
+      if (formMode === "create" && !settledRef.current && formValuesRef.current.name) {
         saveDraftV2(formValuesRef.current, supplyRowsRef.current, calcParamsRef.current);
-      } else if (everHadEntriesRef.current && !hasEntriesRef.current) {
-        // Emptied by hand: an older draft left in place would bring it all back. A form that never
-        // held anything leaves the draft alone, since it may not have been restored yet.
-        clearDraft();
       }
     };
   }, [formMode]);
@@ -367,6 +377,7 @@ export function ChartMergedForm({
 
     const draft = loadDraftV2(defaultValues, designerIds, storageIds, appIds, fabricIds);
     if (!draft) return;
+    ownsDraftRef.current = true;
 
     // Hydrate each field from draft using a type-safe setter that preserves
     // the key-value correlation TypeScript can't infer from Object.keys()
@@ -401,6 +412,7 @@ export function ChartMergedForm({
       toast.error("Your draft couldn't be saved. Press Create to keep this chart.");
       return;
     }
+    ownsDraftRef.current = true;
     setIsSavingDraft(true);
     setSaveDraftLabel("Saved!");
     draftLabelTimerRef.current = setTimeout(() => {
@@ -409,11 +421,14 @@ export function ChartMergedForm({
     }, 1000);
   }, [form.values, supplyRows, calcParams]);
 
+  const { allowLeaving } = form;
   const discardChart = useCallback(() => {
     settledRef.current = true;
-    clearDraft();
+    deleteOwnDraft();
+    allowLeaving();
+    setDiscardDialogOpen(false);
     router.push("/charts");
-  }, [router]);
+  }, [router, deleteOwnDraft, allowLeaving]);
 
   const handleCancel = useCallback(() => {
     if (hasEntries) setDiscardDialogOpen(true);
@@ -552,6 +567,7 @@ export function ChartMergedForm({
                   form.setField("coverImageUrl", null);
                   form.setField("coverThumbnailUrl", null);
                 }}
+                onUploadingChange={setCoverUploading}
               />
             </FormField>
 
@@ -868,7 +884,7 @@ export function ChartMergedForm({
       <StickySaveBar
         chartName={form.values.name}
         onSubmit={form.submitForm}
-        isSubmitting={form.isPending}
+        isSubmitting={form.isSubmitDisabled}
         isUploading={filesUploading}
         mode={formMode}
         {...(!isEdit && {
