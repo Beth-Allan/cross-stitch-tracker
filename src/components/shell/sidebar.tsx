@@ -31,8 +31,9 @@ export function Sidebar() {
 
   return (
     <aside
+      data-collapsed={mounted && collapsed ? "" : undefined}
       className={cn(
-        "bg-sidebar border-sidebar-border hidden shrink-0 flex-col border-r transition-[width] duration-200 ease-out motion-reduce:transition-none md:flex",
+        "peer/sidebar bg-sidebar border-sidebar-border hidden shrink-0 flex-col border-r transition-[width] duration-200 ease-out motion-reduce:transition-none md:flex",
         mounted ? (collapsed ? "w-16" : "w-60") : "w-60",
       )}
     >

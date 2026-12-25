@@ -10,6 +10,13 @@ interface SummaryBarProps {
   onDetailsClick: () => void;
 }
 
+/**
+ * Sits flush under the top bar and stays there while the supplies scroll. The negative offsets
+ * undo the page frame's own padding (`p-6` on `main`), which a sticky offset is measured from.
+ *
+ * The background and bottom line are a border image because its outset paints the full width of
+ * the page, however wide, without adding anything to scroll sideways.
+ */
 export function SummaryBar({
   name,
   designerName,
@@ -30,7 +37,7 @@ export function SummaryBar({
     <div
       role="banner"
       aria-label="Project summary"
-      className="border-border bg-card sticky top-14 z-[90] border-b"
+      className="sticky -top-6 z-20 -mt-6 [border-image:linear-gradient(var(--card)_calc(100%-1px),var(--border)_0)_fill_0//0_100vw]"
     >
       <div className="mx-auto flex max-w-[720px] items-center gap-3 px-4 py-3">
         <button
