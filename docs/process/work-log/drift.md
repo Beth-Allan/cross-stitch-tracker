@@ -54,8 +54,8 @@ design.
 selected it with my keyboard when the mouse is selecting it".**
 
 **What it changed.** The results in `portal-autocomplete.tsx` have no hover shade; a click still picks a
-row, and the pointer still turns to a hand. It covers this list alone: the app's other pick-lists move one
-highlight between mouse and keys, so they never show two.
+row, and the pointer still turns to a hand. It covers this list alone: the other pick-lists move one
+highlight between mouse and keys, and the Quick Add menu outlines the keys' row as well as shading it.
 
 ### 2026-12-25 · D-132 · Thirty-one plain faults become six items; the rest of the cleanup is its own session — ruled at `/cleanup`
 
