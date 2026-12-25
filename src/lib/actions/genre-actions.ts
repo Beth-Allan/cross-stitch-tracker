@@ -5,6 +5,7 @@ import { z } from "zod";
 import { requireAuth } from "@/lib/auth-guard";
 import { prisma } from "@/lib/db";
 import { firstValidationMessage, isDuplicateKeyError } from "@/lib/utils/action-errors";
+import { listCoverKey } from "@/lib/utils/cover-keys";
 import { mapFocalPoint } from "@/types/focal-point";
 import { genreSchema } from "@/lib/validations/chart";
 import type { GenreInput } from "@/lib/validations/chart";
@@ -98,6 +99,7 @@ export async function getGenre(id: string): Promise<GenreDetail | null> {
           id: true,
           name: true,
           coverThumbnailUrl: true,
+          coverImageUrl: true,
           focalPointX: true,
           focalPointY: true,
           stitchCount: true,
@@ -118,7 +120,7 @@ export async function getGenre(id: string): Promise<GenreDetail | null> {
     charts: genre.charts.map((c) => ({
       id: c.id,
       name: c.name,
-      coverThumbnailUrl: c.coverThumbnailUrl,
+      coverThumbnailUrl: listCoverKey(c),
       ...mapFocalPoint(c.focalPointX, c.focalPointY),
       stitchCount: c.stitchCount,
       stitchesWide: c.stitchesWide,

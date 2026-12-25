@@ -72,13 +72,13 @@ describe("DesignerDetail", () => {
   });
 
   it("renders designer name as h1", () => {
-    render(<DesignerDetail designer={createDesignerDetail()} />);
+    render(<DesignerDetail designer={createDesignerDetail()} imageUrls={{}} />);
     const heading = screen.getByRole("heading", { level: 1 });
     expect(heading).toHaveTextContent("Nora Corbett");
   });
 
   it("renders website with ExternalLink icon when website exists", () => {
-    render(<DesignerDetail designer={createDesignerDetail()} />);
+    render(<DesignerDetail designer={createDesignerDetail()} imageUrls={{}} />);
     const websiteLink = screen.getByRole("link", {
       name: /visit nora corbett website/i,
     });
@@ -87,17 +87,17 @@ describe("DesignerDetail", () => {
   });
 
   it("does not render website line when no website", () => {
-    render(<DesignerDetail designer={createDesignerDetail({ website: null })} />);
+    render(<DesignerDetail designer={createDesignerDetail({ website: null })} imageUrls={{}} />);
     expect(screen.queryByRole("link", { name: /visit.*website/i })).not.toBeInTheDocument();
   });
 
   it("renders notes when present", () => {
-    render(<DesignerDetail designer={createDesignerDetail()} />);
+    render(<DesignerDetail designer={createDesignerDetail()} imageUrls={{}} />);
     expect(screen.getByText(/Specializes in fairy designs/)).toBeInTheDocument();
   });
 
   it("renders stat items (Charts, Started, Finished, Top Genre)", () => {
-    render(<DesignerDetail designer={createDesignerDetail()} />);
+    render(<DesignerDetail designer={createDesignerDetail()} imageUrls={{}} />);
 
     // Stat labels
     expect(screen.getByText("Charts")).toBeInTheDocument();
@@ -118,7 +118,7 @@ describe("DesignerDetail", () => {
   });
 
   it("renders chart list with chart names", () => {
-    render(<DesignerDetail designer={createDesignerDetail()} />);
+    render(<DesignerDetail designer={createDesignerDetail()} imageUrls={{}} />);
 
     expect(screen.getByText("Autumn Fairy")).toBeInTheDocument();
     expect(screen.getByText("Spring Garden")).toBeInTheDocument();
@@ -126,7 +126,7 @@ describe("DesignerDetail", () => {
   });
 
   it("chart rows link to /charts/[id]", () => {
-    render(<DesignerDetail designer={createDesignerDetail()} />);
+    render(<DesignerDetail designer={createDesignerDetail()} imageUrls={{}} />);
 
     const autumnLink = screen.getByRole("link", { name: /autumn fairy/i });
     expect(autumnLink).toHaveAttribute("href", "/charts/c1");
@@ -136,17 +136,22 @@ describe("DesignerDetail", () => {
   });
 
   it('shows "No charts found for this designer" when charts array is empty', () => {
-    render(<DesignerDetail designer={createDesignerDetail({ charts: [], chartCount: 0 })} />);
+    render(
+      <DesignerDetail
+        designer={createDesignerDetail({ charts: [], chartCount: 0 })}
+        imageUrls={{}}
+      />,
+    );
     expect(screen.getByText("No charts found for this designer")).toBeInTheDocument();
   });
 
   it("edit button is present with aria-label", () => {
-    render(<DesignerDetail designer={createDesignerDetail()} />);
+    render(<DesignerDetail designer={createDesignerDetail()} imageUrls={{}} />);
     expect(screen.getByLabelText("Edit Nora Corbett")).toBeInTheDocument();
   });
 
   it("delete button is present with aria-label", () => {
-    render(<DesignerDetail designer={createDesignerDetail()} />);
+    render(<DesignerDetail designer={createDesignerDetail()} imageUrls={{}} />);
     expect(screen.getByLabelText("Delete Nora Corbett")).toBeInTheDocument();
   });
 
@@ -155,7 +160,7 @@ describe("DesignerDetail", () => {
     // Charts: Autumn Fairy (15000), Spring Garden (8000), Winter Cottage (45000)
     // Default sort: name asc -> Autumn Fairy, Spring Garden, Winter Cottage
     // After clicking Stitches: Spring Garden(8000), Autumn Fairy(15000), Winter Cottage(45000)
-    render(<DesignerDetail designer={createDesignerDetail()} />);
+    render(<DesignerDetail designer={createDesignerDetail()} imageUrls={{}} />);
 
     await user.click(screen.getByRole("button", { name: /^stitches$/i }));
 
@@ -171,7 +176,7 @@ describe("DesignerDetail", () => {
 
   it("clicking Stitches sort pill twice reverses chart order to descending stitch count", async () => {
     const user = userEvent.setup();
-    render(<DesignerDetail designer={createDesignerDetail()} />);
+    render(<DesignerDetail designer={createDesignerDetail()} imageUrls={{}} />);
 
     await user.click(screen.getByRole("button", { name: /^stitches$/i }));
     await user.click(screen.getByRole("button", { name: /^stitches$/i }));
@@ -193,17 +198,25 @@ describe("DesignerDetail", () => {
           createMockDesignerChart({
             id: "c1",
             name: "Forest",
-            coverThumbnailUrl: "https://r2.example.com/thumb-forest.webp",
+            coverThumbnailUrl: "covers/c1/thumb-forest.webp",
           }),
           createMockDesignerChart({
             id: "c2",
             name: "Ocean",
-            coverThumbnailUrl: "https://r2.example.com/thumb-ocean.webp",
+            coverThumbnailUrl: "covers/c2/thumb-ocean.webp",
           }),
         ],
         chartCount: 2,
       });
-      render(<DesignerDetail designer={designer} />);
+      render(
+        <DesignerDetail
+          designer={designer}
+          imageUrls={{
+            "covers/c1/thumb-forest.webp": "https://r2.example.com/thumb-forest.webp",
+            "covers/c2/thumb-ocean.webp": "https://r2.example.com/thumb-ocean.webp",
+          }}
+        />,
+      );
 
       const forestImg = screen.getByAltText("Forest");
       expect(forestImg).toHaveAttribute("src", "https://r2.example.com/thumb-forest.webp");
@@ -223,7 +236,7 @@ describe("DesignerDetail", () => {
         ],
         chartCount: 1,
       });
-      render(<DesignerDetail designer={designer} />);
+      render(<DesignerDetail designer={designer} imageUrls={{}} />);
 
       expect(screen.queryByRole("img")).not.toBeInTheDocument();
 
@@ -239,12 +252,17 @@ describe("DesignerDetail", () => {
             id: "c1",
             name: "Fallback Chart",
             coverThumbnailUrl: null,
-            coverImageUrl: "https://r2.example.com/full-image.webp",
+            coverImageUrl: "covers/c1/full-image.webp",
           }),
         ],
         chartCount: 1,
       });
-      render(<DesignerDetail designer={designer} />);
+      render(
+        <DesignerDetail
+          designer={designer}
+          imageUrls={{ "covers/c1/full-image.webp": "https://r2.example.com/full-image.webp" }}
+        />,
+      );
 
       const img = screen.getByAltText("Fallback Chart");
       expect(img).toHaveAttribute("src", "https://r2.example.com/full-image.webp");
@@ -267,9 +285,21 @@ describe("DesignerDetail", () => {
         }),
       ],
     });
-    render(<DesignerDetail designer={designer} />);
+    render(<DesignerDetail designer={designer} imageUrls={{}} />);
 
     expect(screen.getByText("100%")).toBeInTheDocument();
     expect(screen.queryByText("137%")).toBeNull();
+  });
+
+  it("shows the placeholder, not a broken picture, when a cover has no signed link", () => {
+    const designer = createDesignerDetail({
+      charts: [
+        createMockDesignerChart({ name: "Unsigned", coverThumbnailUrl: "covers/c1/thumb-a.webp" }),
+      ],
+    });
+    render(<DesignerDetail designer={designer} imageUrls={{}} />);
+
+    expect(screen.getByText("Unsigned")).toBeInTheDocument();
+    expect(screen.queryByRole("img")).not.toBeInTheDocument();
   });
 });

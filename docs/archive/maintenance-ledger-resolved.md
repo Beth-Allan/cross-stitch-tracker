@@ -4,6 +4,12 @@
 
 ## Resolved
 
+**Closed 2026-12-25 by `/broken`** (one row; PR #295). Beth's screenshot of a designer's page showed every
+picture broken. The three pages now sign the keys as `/charts` does, a genre's falls back to the full
+cover, and a cover with no signed link shows the grey placeholder.
+
+- 2026-12-24 · `src/lib/actions/series-actions.ts` (`getSeries`), `designer-actions.ts` (`getDesigner`), `genre-actions.ts` (`getGenre`) with `series-detail.tsx:353`, `designer-detail.tsx:283`, `genre-detail.tsx:238` · **Chart pictures on a series', a designer's and a genre's own page probably never load.** Each hands the browser the storage key itself (`covers/<id>/thumb-….webp`) as the picture's address; every other list first turns it into a signed link with `getPresignedImageUrls`. Read in the code, not seen on screen: look before fixing. A genre's page also has no fallback to the full cover. **Fix:** sign the keys in the three `page.tsx` files, as `/charts` does, and use `listCoverKey` for the genre's. **Owner:** `/broken` · F-14 (Opus 5.6)
+
 Rows that have been closed. Kept verbatim; never deleted.
 
 **Resolved 2026-12-25 at `/cleanup`** (notes only: the work log points at CLAUDE.md for the close, and `/progress` names a date without moving a row):

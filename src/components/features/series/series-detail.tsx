@@ -22,6 +22,7 @@ import { updateSeries, deleteSeries } from "@/lib/actions/series-actions";
 import { getEffectiveStitchCount } from "@/lib/utils/size-category";
 import { formatNumber } from "@/lib/utils/format-number";
 import { calculateProgressPercent } from "@/lib/utils/progress";
+import { listCoverKey } from "@/lib/utils/cover-keys";
 import { getObjectPositionStyle } from "@/lib/utils/focal-point";
 import type { SeriesDetail as SeriesDetailType, SeriesChart } from "@/types/series";
 
@@ -40,9 +41,10 @@ const STATUS_ORDER: Record<string, number> = {
 
 interface SeriesDetailProps {
   series: SeriesDetailType;
+  imageUrls: Record<string, string>;
 }
 
-export function SeriesDetail({ series }: SeriesDetailProps) {
+export function SeriesDetail({ series, imageUrls }: SeriesDetailProps) {
   const router = useRouter();
 
   const [isEditingName, setIsEditingName] = useState(false);
@@ -303,7 +305,7 @@ export function SeriesDetail({ series }: SeriesDetailProps) {
         {sortedCharts.length > 0 ? (
           <div className="space-y-2">
             {sortedCharts.map((chart) => (
-              <ChartRow key={chart.id} chart={chart} />
+              <ChartRow key={chart.id} chart={chart} imageUrls={imageUrls} />
             ))}
           </div>
         ) : (
@@ -328,7 +330,7 @@ export function SeriesDetail({ series }: SeriesDetailProps) {
   );
 }
 
-function ChartRow({ chart }: { chart: SeriesChart }) {
+function ChartRow({ chart, imageUrls }: { chart: SeriesChart; imageUrls: Record<string, string> }) {
   const { count: effectiveCount } = getEffectiveStitchCount(
     chart.stitchCount,
     chart.stitchesWide,
@@ -340,7 +342,8 @@ function ChartRow({ chart }: { chart: SeriesChart }) {
       ? calculateProgressPercent(chart.stitchesCompleted, effectiveCount)
       : null;
 
-  const thumbnailSrc = chart.coverThumbnailUrl ?? chart.coverImageUrl;
+  const coverKey = listCoverKey(chart);
+  const thumbnailSrc = coverKey ? imageUrls[coverKey] : null;
 
   return (
     <Link
