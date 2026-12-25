@@ -19,7 +19,9 @@ permissions: {}
 
 # Every run writes to the one `preview` copy of the database, and its clean-up deletes any test
 # chart it finds, so two runs at once could delete each other's. One runs at a time; the others
-# wait their turn, since each was asked for by a session about to merge.
+# wait their turn, since each was asked for by a session about to merge. `queue: max` is what keeps
+# them: without it a newer run waiting cancels an older one waiting
+# (docs.github.com, "Control the concurrency of workflows and jobs").
 concurrency:
   group: click-through
   queue: max

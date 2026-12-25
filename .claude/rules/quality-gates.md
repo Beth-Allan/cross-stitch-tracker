@@ -198,13 +198,14 @@ Beth's rulings, 2026-08-20.
 **Once per change, just before merging, the merging session starts it** (item W-17; Beth's ruling
 D-128). Nothing starts it by itself, neither a push nor a finished preview, because each run spends
 the free plan's Active CPU (`docs/INTEGRATIONS.md`, CI/CD & Deployment). When it comes in the merge is
-`git-workflow.md`'s before-merge list. With the last commit pushed, as every `gh` command is written there:
+`git-workflow.md`'s before-merge list. With the last commit pushed:
 
 ```bash
-gh workflow run click-through.yml --ref <the PR's branch>   # prints the run's address
-gh run watch <run id> --exit-status
+GH_TOKEN=$(gh auth token --user adolwyn) gh workflow run click-through.yml --ref <the PR's branch>
+GH_TOKEN=$(gh auth token --user adolwyn) gh run watch <run id> --exit-status
 ```
 
+The first prints the run's address, which ends in its id.
 `.github/workflows/click-through.yml` then finds the preview Vercel built for that branch's newest
 commit, waiting up to ten minutes for it to finish, signs in with the preview-only test login and
 clicks through the app in WebKit (item W-6b; Beth's rulings D-58 and D-72): opens a chart and the
@@ -218,8 +219,9 @@ needs a deployed preview and the GitHub secret, so it never runs locally by defa
 a PR's checks, so the run's second job posts the result to the commit when it ends: `gh pr checks
 <n>` then lists **click-through**, linked to the run. No such line means no run has finished on the
 PR's newest commit, because none was started or a push came after it: start it. Nothing else notices a forgotten run; the merge fence does not ask.
-"Workflow does not have 'workflow_dispatch' trigger" means the branch was cut before W-17 merged and
-still carries the old file: bring main into it first (a Dependabot PR: comment `@dependabot rebase`).
+**A branch cut before W-17 merged still carries the old file**: every push to it runs the test by
+itself, and starting one by hand is refused for want of a `workflow_dispatch` trigger. Bring main into
+it first (a Dependabot PR: comment `@dependabot rebase`).
 
 **A merging session reads it before merging, and never merges past red unread.** Its log prints
 each step's title and a one-line reason, and no page text beyond the form's own messages, with

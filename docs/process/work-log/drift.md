@@ -30,7 +30,18 @@ words where possible. Rows are never deleted.
 
 ## Open — awaiting Beth's ruling
 
-_(None: the six open rows were ruled at the 2026-12-06 `/cleanup`, D-78 to D-83.)_
+### 2026-12-24 · Does the test of the click-through's address lock join the review-gated list? — found at W-17's layer-1 review
+
+**What contradicts what.** `e2e/` is review-gated (D-75), and it holds the rule for where the
+click-through test's password may go. W-17 wrote the first tests of that rule. Vitest runs only
+`src/`, so they sit in `src/__tests__/click-through-target.test.ts`, which is not on the list, while
+the families ruled since gate a test with what it tests (D-71, D-110, D-127).
+
+**Surfaced to Beth** at W-17's close: add the one line to the list (recommended: the same answer she
+gave three times, and it costs nothing until someone changes that file) · leave it off (the rule
+itself is still protected; only a loosened test would pass unseen by a `/review`).
+
+**Until she rules,** the list is unchanged. W-17's own PR is gated either way.
 
 ## Also open — the question known to be coming
 
