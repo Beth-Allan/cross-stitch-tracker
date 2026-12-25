@@ -9,7 +9,11 @@ import {
 import { ALLOWED_IMAGE_TYPES, MAX_FILE_SIZE, MAX_FILE_SIZE_LABEL } from "@/lib/validations/upload";
 import { cn } from "@/lib/utils";
 
-type UploadState = "idle" | "uploading" | "complete" | "error" | "resolving";
+type UploadState = "idle" | "uploading" | "complete" | "error" | "resolving" | "loadFailed";
+
+const LINK_FAILED =
+  "This chart has a cover, but it couldn't be loaded just now. It hasn't been removed.";
+const PICTURE_FAILED = "The cover picture couldn't be opened. Try again, or choose another.";
 
 /** Check if a URL string looks like an R2 object key (not a displayable URL). */
 function isR2Key(url: string): boolean {
@@ -38,13 +42,20 @@ export function CoverImageUpload({
   const [isDragOver, setIsDragOver] = useState(false);
   const [imgError, setImgError] = useState(false);
   const [aspectRatio, setAspectRatio] = useState<string | null>(null);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const uploadedKeyRef = useRef<string | null>(null);
 
   // Resolve R2 key to presigned URL on mount when editing an existing chart
   useEffect(() => {
     if (!currentImageUrl || !isR2Key(currentImageUrl)) return;
+    // The picture just uploaded from here is already on screen
+    if (currentImageUrl === uploadedKeyRef.current) return;
 
     let cancelled = false;
+    // Only a box with nothing else to show: a picture on screen or an upload under way stays
+    const showLoadFailed = () =>
+      setState((now) => (now === "resolving" || now === "idle" ? "loadFailed" : now));
     async function resolve() {
       try {
         const result = await getPresignedDownloadUrl(currentImageUrl!);
@@ -53,22 +64,18 @@ export function CoverImageUpload({
           setPreview(result.url);
           setState("complete");
         } else {
-          setError("Could not load cover image");
-          setState("idle");
+          showLoadFailed();
         }
       } catch (error) {
         console.error("Load cover image preview failed:", error);
-        if (!cancelled) {
-          setError("Could not load cover image");
-          setState("idle");
-        }
+        if (!cancelled) showLoadFailed();
       }
     }
     void resolve();
     return () => {
       cancelled = true;
     };
-  }, [currentImageUrl]);
+  }, [currentImageUrl, loadAttempt]);
 
   const validateFile = useCallback((file: File): string | null => {
     if (!ALLOWED_IMAGE_TYPES.includes(file.type as (typeof ALLOWED_IMAGE_TYPES)[number])) {
@@ -128,6 +135,7 @@ export function CoverImageUpload({
         setAspectRatio(null);
         setImgError(false);
         setState("complete");
+        uploadedKeyRef.current = result.key;
         onUploadComplete(result.key);
       } catch (error) {
         console.error("Cover image upload failed:", error);
@@ -172,6 +180,27 @@ export function CoverImageUpload({
     setError(null);
     onRemove();
   }, [preview, onRemove]);
+
+  const coverNotShown = state === "loadFailed" || (state === "complete" && imgError);
+
+  const failure = !coverNotShown ? error : imgError ? PICTURE_FAILED : LINK_FAILED;
+
+  function handleTryAgain() {
+    setError(null);
+    if (!coverNotShown) {
+      setState(currentImageUrl ? "loadFailed" : "idle");
+      return;
+    }
+    setImgError(false);
+    if (!currentImageUrl || !isR2Key(currentImageUrl)) {
+      setState("complete");
+      return;
+    }
+    // Ask storage even for a picture just uploaded: the copy in hand is the one that failed
+    uploadedKeyRef.current = null;
+    setState("resolving");
+    setLoadAttempt((n) => n + 1);
+  }
 
   const openFilePicker = useCallback(() => {
     inputRef.current?.click();
@@ -233,7 +262,7 @@ export function CoverImageUpload({
         <div
           role="button"
           tabIndex={0}
-          aria-label="Upload cover image"
+          aria-label={failure ? `Upload cover image. ${failure}` : "Upload cover image"}
           onClick={openFilePicker}
           onKeyDown={handleKeyDown}
           onDragOver={(e) => {
@@ -251,7 +280,7 @@ export function CoverImageUpload({
             isDragOver
               ? "border-primary bg-primary/10"
               : "border-border hover:border-primary/50 hover:bg-primary/5",
-            state === "error" && "border-destructive",
+            (state === "error" || coverNotShown) && "border-destructive",
           )}
         >
           {state === "uploading" ? (
@@ -259,16 +288,16 @@ export function CoverImageUpload({
               <Loader2 className="text-muted-foreground/50 mb-2 size-6 animate-spin" />
               <span className="text-muted-foreground text-sm">Uploading...</span>
             </>
-          ) : state === "error" ? (
-            <div className="text-center">
-              <p className="text-destructive text-sm">{error}</p>
+          ) : state === "error" || coverNotShown ? (
+            <div className="px-4 text-center">
+              <p className="text-destructive text-sm">{failure}</p>
               <button
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
-                  setState("idle");
-                  setError(null);
+                  handleTryAgain();
                 }}
+                onKeyDown={(e) => e.stopPropagation()}
                 className="text-destructive mt-1 text-xs underline"
               >
                 Try again

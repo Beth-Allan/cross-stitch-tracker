@@ -183,6 +183,8 @@ export function ChartMergedForm({
 
   const [saveDraftLabel, setSaveDraftLabel] = useState("Save Draft");
   const [isSavingDraft, setIsSavingDraft] = useState(false);
+  const draftLabelTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(draftLabelTimerRef.current), []);
 
   const [storageDialogOpen, setStorageDialogOpen] = useState(false);
   const [storageDialogName, setStorageDialogName] = useState("");
@@ -375,11 +377,13 @@ export function ChartMergedForm({
   }, []);
 
   const handleSaveDraft = useCallback(() => {
+    if (!saveDraftV2(form.values, supplyRows, calcParams)) {
+      toast.error("Your draft couldn't be saved. Press Create to keep this chart.");
+      return;
+    }
     setIsSavingDraft(true);
-    setSaveDraftLabel("Saving...");
-    saveDraftV2(form.values, supplyRows, calcParams);
     setSaveDraftLabel("Saved!");
-    setTimeout(() => {
+    draftLabelTimerRef.current = setTimeout(() => {
       setSaveDraftLabel("Save Draft");
       setIsSavingDraft(false);
     }, 1000);

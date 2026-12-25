@@ -1,4 +1,5 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
+import { toast } from "sonner";
 import { render, screen, waitFor, userEvent } from "@/__tests__/test-utils";
 import { DEFAULT_SUPPLY_HEX } from "@/lib/constants";
 import { calculateSkeins } from "@/lib/utils/skein-calculator";
@@ -410,6 +411,42 @@ describe("ChartMergedForm", () => {
     const parsed = JSON.parse(stored!);
     expect(parsed.version).toBe(2);
     expect(parsed.form.name).toBe("Draft Chart");
+  });
+
+  it("Save Draft says so, and never Saved!, when the browser refuses to keep the draft", async () => {
+    const user = userEvent.setup();
+    const toastError = vi.spyOn(toast, "error");
+    render(<ChartMergedForm {...defaultFormProps} />);
+    await user.type(screen.getByLabelText(/chart name/i), "Draft Chart");
+    const setItem = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("full", "QuotaExceededError");
+    });
+
+    await user.click(screen.getByRole("button", { name: "Save Draft" }));
+    setItem.mockRestore();
+
+    expect(toastError).toHaveBeenCalledWith(
+      "Your draft couldn't be saved. Press Create to keep this chart.",
+    );
+    expect(screen.queryByRole("button", { name: "Saved!" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save Draft" })).toBeEnabled();
+  });
+
+  it("leaves no Save Draft timer running once the form has gone", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<ChartMergedForm {...defaultFormProps} />);
+    await user.type(screen.getByLabelText(/chart name/i), "Draft Chart");
+    const setTimer = vi.spyOn(globalThis, "setTimeout");
+    const clearTimer = vi.spyOn(globalThis, "clearTimeout");
+
+    await user.click(screen.getByRole("button", { name: "Save Draft" }));
+    const labelTimer =
+      setTimer.mock.results[setTimer.mock.calls.findIndex(([, delay]) => delay === 1000)].value;
+    unmount();
+
+    expect(clearTimer).toHaveBeenCalledWith(labelTimer);
+    setTimer.mockRestore();
+    clearTimer.mockRestore();
   });
 
   it("form hydrates from localStorage draft on mount", async () => {

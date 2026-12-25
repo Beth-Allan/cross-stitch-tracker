@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import { FocalPointEditor } from "./focal-point-editor";
 
@@ -20,7 +20,8 @@ interface HeroCoverBannerProps {
  * overflow-hidden is on the inner image wrapper so the focal point
  * action bar (rendered by FocalPointEditor) appears below the image
  * in normal document flow and is not clipped. The image is passed to
- * FocalPointEditor as children so its click area is sized to the image.
+ * FocalPointEditor as children, with a ref to it, so its click area is
+ * sized to the picture and not to the blurred fill either side.
  */
 export function HeroCoverBanner({
   imageUrl,
@@ -30,6 +31,7 @@ export function HeroCoverBanner({
   focalPointY,
 }: HeroCoverBannerProps) {
   const [imgError, setImgError] = useState(false);
+  const imageRef = useRef<HTMLImageElement>(null);
 
   if (!imageUrl || imgError) return null;
 
@@ -41,6 +43,7 @@ export function HeroCoverBanner({
           focalPointX != null && focalPointY != null ? { x: focalPointX, y: focalPointY } : null
         }
         imageUrl={imageUrl}
+        imageRef={imageRef}
       >
         <div className="relative max-h-64 overflow-hidden rounded-lg max-[767px]:max-h-40 md:max-h-48">
           <Image
@@ -52,6 +55,7 @@ export function HeroCoverBanner({
             unoptimized
           />
           <Image
+            ref={imageRef}
             src={imageUrl}
             alt={`Cover for ${chartName}`}
             width={1200}
