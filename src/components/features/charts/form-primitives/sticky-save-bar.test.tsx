@@ -5,6 +5,7 @@ import { StickySaveBar } from "./sticky-save-bar";
 describe("StickySaveBar", () => {
   const defaultProps = {
     chartName: "",
+    onCancel: vi.fn(),
     onSaveDraft: vi.fn(),
     onSubmit: vi.fn(),
     isSubmitting: false,
@@ -47,6 +48,20 @@ describe("StickySaveBar", () => {
     expect(onSaveDraft).toHaveBeenCalledOnce();
   });
 
+  it("Cancel works before the chart has a name", async () => {
+    const user = userEvent.setup();
+    const onCancel = vi.fn();
+    render(<StickySaveBar {...defaultProps} onCancel={onCancel} />);
+
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(onCancel).toHaveBeenCalledOnce();
+  });
+
+  it("Cancel is held while the chart is being created", () => {
+    render(<StickySaveBar {...defaultProps} chartName="Test" isSubmitting={true} />);
+    expect(screen.getByRole("button", { name: "Cancel" })).toBeDisabled();
+  });
+
   it("clicking Create calls onSubmit callback", async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn();
@@ -87,6 +102,11 @@ describe("StickySaveBar", () => {
     it('when mode="edit", Save Draft button is not rendered', () => {
       render(<StickySaveBar {...defaultProps} chartName="Test" mode="edit" />);
       expect(screen.queryByText("Save Draft")).not.toBeInTheDocument();
+    });
+
+    it('when mode="edit", Cancel button is not rendered', () => {
+      render(<StickySaveBar {...defaultProps} chartName="Test" mode="edit" />);
+      expect(screen.queryByRole("button", { name: "Cancel" })).not.toBeInTheDocument();
     });
 
     it("when mode is undefined (default), renders as before with Create and Save Draft", () => {

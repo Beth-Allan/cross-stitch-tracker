@@ -38,6 +38,7 @@ import { StyledCheckbox } from "./form-primitives/styled-checkbox";
 import { StartPreferenceFields } from "./form-primitives/start-preference-fields";
 import { PatternTypeCards } from "./form-primitives/pattern-type-cards";
 import { StickySaveBar } from "./form-primitives/sticky-save-bar";
+import { DiscardChartDialog } from "./form-primitives/discard-chart-dialog";
 import { ManageSuppliesLink } from "./manage-supplies-link";
 import { SummaryBar } from "./form-primitives/summary-bar";
 import { CalculatorCard } from "./form-primitives/calculator-card";
@@ -202,7 +203,9 @@ export function ChartMergedForm({
     () => new CreationFlowAdapter(setSupplyRows, searchSupplies, buildCreateFn(), loadThreadBrands),
   );
 
-  const submittedRef = useRef(false);
+  // Set once the chart is created or discarded: leaving must not save a draft of it.
+  const settledRef = useRef(false);
+  const [discardDialogOpen, setDiscardDialogOpen] = useState(false);
 
   const [filesUploading, setFilesUploading] = useState(false);
 
@@ -222,7 +225,7 @@ export function ChartMergedForm({
 
   const onSuccess = useCallback(
     (chartId: string) => {
-      submittedRef.current = true;
+      settledRef.current = true;
       if (isEdit) {
         router.push(`/charts/${chartId}`);
         toast.success("Changes saved");
@@ -253,19 +256,29 @@ export function ChartMergedForm({
   const formValuesRef = useRef(form.values);
   const supplyRowsRef = useRef(supplyRows);
   const calcParamsRef = useRef(calcParams);
+  const hasEntries = form.isDirty || supplyRows.length > 0;
+  const hasEntriesRef = useRef(hasEntries);
+  const everHadEntriesRef = useRef(false);
   // A layout effect, so they are current before any click or departure can read them.
   useLayoutEffect(() => {
     formValuesRef.current = form.values;
     supplyRowsRef.current = supplyRows;
     calcParamsRef.current = calcParams;
-  }, [form.values, supplyRows, calcParams]);
+    hasEntriesRef.current = hasEntries;
+    if (hasEntries) everHadEntriesRef.current = true;
+  }, [form.values, supplyRows, calcParams, hasEntries]);
 
   // Auto-save draft on unmount (handles client-side navigation via Next.js Link)
   // Only fires in create mode -- edit mode works on real server data, not local storage
   useEffect(() => {
     return () => {
-      if (formMode === "create" && !submittedRef.current && formValuesRef.current.name) {
+      if (formMode !== "create" || settledRef.current) return;
+      if (formValuesRef.current.name) {
         saveDraftV2(formValuesRef.current, supplyRowsRef.current, calcParamsRef.current);
+      } else if (everHadEntriesRef.current && !hasEntriesRef.current) {
+        // Emptied by hand: an older draft left in place would bring it all back. A form that never
+        // held anything leaves the draft alone, since it may not have been restored yet.
+        clearDraft();
       }
     };
   }, [formMode]);
@@ -395,6 +408,17 @@ export function ChartMergedForm({
       setIsSavingDraft(false);
     }, 1000);
   }, [form.values, supplyRows, calcParams]);
+
+  const discardChart = useCallback(() => {
+    settledRef.current = true;
+    clearDraft();
+    router.push("/charts");
+  }, [router]);
+
+  const handleCancel = useCallback(() => {
+    if (hasEntries) setDiscardDialogOpen(true);
+    else discardChart();
+  }, [hasEntries, discardChart]);
 
   const handleAddSuppliesClick = useCallback(() => {
     setMode("supply");
@@ -848,11 +872,19 @@ export function ChartMergedForm({
         isUploading={filesUploading}
         mode={formMode}
         {...(!isEdit && {
+          onCancel: handleCancel,
           onSaveDraft: handleSaveDraft,
           isSavingDraft: isSavingDraft,
           saveDraftLabel: saveDraftLabel,
         })}
       />
+      {!isEdit && (
+        <DiscardChartDialog
+          open={discardDialogOpen}
+          onOpenChange={setDiscardDialogOpen}
+          onDiscard={discardChart}
+        />
+      )}
     </>
   );
 }

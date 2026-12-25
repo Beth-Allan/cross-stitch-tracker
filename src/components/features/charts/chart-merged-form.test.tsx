@@ -1738,6 +1738,137 @@ describe("ChartMergedForm", () => {
     });
   });
 
+  describe("getting rid of a draft", () => {
+    function keepDraft(form: Record<string, unknown>, supplies: unknown[] = []) {
+      localStorage.setItem(
+        DRAFT_KEY,
+        JSON.stringify({
+          version: 2,
+          form,
+          supplies,
+          calcParams: { fabricCount: 14, strandCount: 2, overCount: 2, wastePercent: 20 },
+        }),
+      );
+    }
+
+    async function renderRestoredDraft() {
+      keepDraft({ name: "Winter Sampler", notes: "Gift for Mum" });
+      const view = render(<ChartMergedForm {...defaultFormProps} />);
+      await waitFor(() =>
+        expect(screen.getByLabelText(/chart name/i)).toHaveValue("Winter Sampler"),
+      );
+      return view;
+    }
+
+    it("Cancel asks first, then deletes the draft and goes back to Charts", async () => {
+      const user = userEvent.setup();
+      const { unmount } = await renderRestoredDraft();
+
+      await user.click(screen.getByRole("button", { name: "Cancel" }));
+
+      expect(await screen.findByRole("dialog", { name: "Discard this chart?" })).toBeVisible();
+      expect(localStorage.getItem(DRAFT_KEY)).not.toBeNull();
+      expect(mockPush).not.toHaveBeenCalled();
+
+      await user.click(screen.getByRole("button", { name: "Discard" }));
+
+      expect(mockPush).toHaveBeenCalledExactlyOnceWith("/charts");
+      unmount();
+      expect(localStorage.getItem(DRAFT_KEY)).toBeNull();
+    });
+
+    it("Keep editing closes the question and changes nothing", async () => {
+      const user = userEvent.setup();
+      const { unmount } = await renderRestoredDraft();
+
+      await user.click(screen.getByRole("button", { name: "Cancel" }));
+      await user.click(await screen.findByRole("button", { name: "Keep editing" }));
+
+      await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+      expect(mockPush).not.toHaveBeenCalled();
+      expect(screen.getByLabelText(/chart name/i)).toHaveValue("Winter Sampler");
+      unmount();
+      expect(JSON.parse(localStorage.getItem(DRAFT_KEY)!).form).toMatchObject({
+        name: "Winter Sampler",
+        notes: "Gift for Mum",
+      });
+    });
+
+    it("Cancel on an untouched form goes straight back to Charts", async () => {
+      const user = userEvent.setup();
+      render(<ChartMergedForm {...defaultFormProps} />);
+
+      await user.click(screen.getByRole("button", { name: "Cancel" }));
+
+      expect(mockPush).toHaveBeenCalledExactlyOnceWith("/charts");
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
+    it("Cancel asks when something was entered but the chart has no name yet", async () => {
+      const user = userEvent.setup();
+      render(<ChartMergedForm {...defaultFormProps} />);
+      await user.type(screen.getByLabelText(/notes/i), "Gift for Mum");
+
+      await user.click(screen.getByRole("button", { name: "Cancel" }));
+
+      expect(await screen.findByRole("dialog", { name: "Discard this chart?" })).toBeVisible();
+      expect(mockPush).not.toHaveBeenCalled();
+    });
+
+    it("Cancel asks when supplies are all that is left on the form", async () => {
+      const user = userEvent.setup();
+      keepDraft({ name: "Winter Sampler" }, [
+        {
+          id: "row-1",
+          supplyId: "bead-1",
+          type: "BEAD",
+          code: "00123",
+          name: "Cream",
+          brandName: "Mill Hill",
+          hexColor: "#FFFDD0",
+          stitchCount: 0,
+          need: 1,
+          have: 0,
+          isNeedOverridden: false,
+          line: null,
+        },
+      ]);
+      render(<ChartMergedForm {...defaultFormProps} />);
+      const nameBox = screen.getByLabelText(/chart name/i);
+      await waitFor(() => expect(nameBox).toHaveValue("Winter Sampler"));
+      await user.clear(nameBox);
+
+      await user.click(screen.getByRole("button", { name: "Cancel" }));
+
+      expect(await screen.findByRole("dialog", { name: "Discard this chart?" })).toBeVisible();
+      expect(mockPush).not.toHaveBeenCalled();
+    });
+
+    it("a draft emptied by hand does not come back", async () => {
+      const user = userEvent.setup();
+      const { unmount } = await renderRestoredDraft();
+
+      await user.clear(screen.getByLabelText(/chart name/i));
+      await user.clear(screen.getByLabelText(/notes/i));
+      unmount();
+
+      expect(localStorage.getItem(DRAFT_KEY)).toBeNull();
+    });
+
+    it("keeps the saved draft when only the name was emptied", async () => {
+      const user = userEvent.setup();
+      const { unmount } = await renderRestoredDraft();
+
+      await user.clear(screen.getByLabelText(/chart name/i));
+      unmount();
+
+      expect(JSON.parse(localStorage.getItem(DRAFT_KEY)!).form).toMatchObject({
+        name: "Winter Sampler",
+        notes: "Gift for Mum",
+      });
+    });
+  });
+
   describe("edit mode", () => {
     const mockChart = createMockChartWithRelations({
       id: "c1",
