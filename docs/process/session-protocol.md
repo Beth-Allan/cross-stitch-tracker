@@ -311,7 +311,8 @@ Checklist: ① done-when literally verified ② conventions spot-check on the di
 matches `prisma/schema.prisma` intent and the migration is in the PR ④ tests honest and
 sufficient (§3) ⑤ domain facts trace to their source (§7) ⑥ `security-checklist.md` pass over
 the diff ⑦ work log/docs current. **Pass, in this order:** ① commit any fix and the work log's
-status `reviewed` with its one-line REVIEW note in the journal (§4) to the branch, and push; ②
+status `reviewed` with its one-line REVIEW note in the journal (§4) to the branch, and push, then
+start and read the click-through run (`git-workflow.md`, the before-merge list); ②
 post the layer-3 record as a PR comment naming the commit you reviewed and pushed, by its full
 40-character hash: `git rev-parse HEAD` in the checkout you read, which must equal `gh pr view
 <number> --json headRefOid -q .headRefOid` (if it does not, someone pushed since: review the new

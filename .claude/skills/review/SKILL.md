@@ -20,7 +20,8 @@ session that built the item, breaks hard rule 3 in plain sight.
 
 The item's brief prints with `npm run -s brief <id>` (§2). Check out the branch and run the gate yourself — a review that trusts the builder's green is not
 a review. **Pass, in protocol §5's order:** commit and push any fix plus the work log's
-`reviewed` status and REVIEW journal line first; then post the layer-3 record as a PR comment, its
+`reviewed` status and REVIEW journal line first; start and read the click-through run
+(`git-workflow.md`, the before-merge list); then post the layer-3 record as a PR comment, its
 line reading exactly
 
     Layer-3 review — passed in a fresh `/review` session of commit <hash>
