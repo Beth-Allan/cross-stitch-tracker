@@ -117,7 +117,7 @@ export async function getStitchingAppDetail(id: string): Promise<StitchingAppDet
           id: true,
           status: true,
           chart: {
-            select: { id: true, name: true, coverThumbnailUrl: true },
+            select: { id: true, name: true, coverThumbnailUrl: true, isFormalKit: true },
           },
           fabric: {
             select: { name: true, count: true, type: true },

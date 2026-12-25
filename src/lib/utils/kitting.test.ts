@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createSupplyRollup } from "@/__tests__/mocks";
-import { calculateKittingPercent, isStillToBuy } from "./kitting";
+import { createProjectSupplies, createSupplyRollup } from "@/__tests__/mocks";
+import { calculateFormalKitPercent, calculateKittingPercent, isStillToBuy } from "./kitting";
 
 describe("isStillToBuy", () => {
   it("is true while less is in hand than the line needs", () => {
@@ -57,5 +57,37 @@ describe("calculateKittingPercent", () => {
     expect(calculateKittingPercent(createSupplyRollup(full), true)).toBe(100);
     expect(calculateKittingPercent(createSupplyRollup(full), false)).toBe(99);
     expect(calculateKittingPercent(createSupplyRollup(oneSkeinShort), true)).toBe(99);
+  });
+});
+
+describe("calculateFormalKitPercent", () => {
+  const bought = { quantityRequired: 2, quantityAcquired: 2 };
+  const unbought = { quantityRequired: 2, quantityAcquired: 0 };
+
+  it("KIT-008: reads 100% with nothing listed", () => {
+    expect(calculateFormalKitPercent(createProjectSupplies())).toBe(100);
+  });
+
+  it("KIT-008: counts every listed thread as in hand, bought or not, known need or not", () => {
+    const supplies = createProjectSupplies({
+      threads: [unbought, { quantityRequired: null, quantityAcquired: 0 }],
+    });
+
+    expect(calculateFormalKitPercent(supplies)).toBe(100);
+  });
+
+  it("KIT-008: still counts a listed bead or specialty item as missing until it is bought", () => {
+    // The fabric and one thread in hand, one item of three missing.
+    expect(
+      calculateFormalKitPercent(createProjectSupplies({ threads: [unbought], beads: [unbought] })),
+    ).toBe(67);
+    expect(
+      calculateFormalKitPercent(
+        createProjectSupplies({ threads: [unbought], specialty: [unbought] }),
+      ),
+    ).toBe(67);
+    expect(
+      calculateFormalKitPercent(createProjectSupplies({ beads: [bought], specialty: [bought] })),
+    ).toBe(100);
   });
 });

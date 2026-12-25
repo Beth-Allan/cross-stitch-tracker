@@ -28,13 +28,13 @@ const mockApp: StitchingAppDetailType = {
   projects: [
     {
       id: "proj-1",
-      chart: { id: "chart-1", name: "Autumn Forest", coverThumbnailUrl: null },
+      chart: { id: "chart-1", name: "Autumn Forest", coverThumbnailUrl: null, isFormalKit: false },
       status: "IN_PROGRESS",
       fabric: { name: "White Aida", count: 14, type: "Aida" },
     },
     {
       id: "proj-2",
-      chart: { id: "chart-2", name: "Winter Scene", coverThumbnailUrl: null },
+      chart: { id: "chart-2", name: "Winter Scene", coverThumbnailUrl: null, isFormalKit: false },
       status: "KITTING",
       fabric: null,
     },
@@ -82,5 +82,14 @@ describe("StitchingAppDetail", () => {
     const backLink = screen.getByText("All Apps");
     expect(backLink).toBeInTheDocument();
     expect(backLink.closest("a")).toHaveAttribute("href", "/apps");
+  });
+
+  it("KIT-008: says a formal kit's fabric is in the kit when none is linked", () => {
+    const [withFabric, withoutFabric] = mockApp.projects;
+    const kit = { ...withoutFabric, chart: { ...withoutFabric.chart, isFormalKit: true } };
+    render(<StitchingAppDetail app={{ ...mockApp, projects: [withFabric, kit] }} />);
+
+    expect(screen.getByText("Fabric in the kit")).toBeInTheDocument();
+    expect(screen.queryByText("No fabric assigned")).not.toBeInTheDocument();
   });
 });

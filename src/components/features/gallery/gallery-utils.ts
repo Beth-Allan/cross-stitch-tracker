@@ -36,7 +36,9 @@ function computeSupplyStatus(rollup: SupplyRollup): KittingItemStatus {
   return "needed";
 }
 
+/** A formal kit comes with its fabric and floss, so both are ready whatever is recorded (KIT-008). */
 export function computeKittingDots(project: {
+  isFormalKit: boolean;
   fabric: { id: string } | null;
   supplies: ProjectSupplies;
 }): {
@@ -46,8 +48,8 @@ export function computeKittingDots(project: {
   specialtyStatus: KittingItemStatus;
 } {
   return {
-    fabricStatus: project.fabric ? "fulfilled" : "needed",
-    threadStatus: computeSupplyStatus(project.supplies.threads),
+    fabricStatus: project.isFormalKit || project.fabric ? "fulfilled" : "needed",
+    threadStatus: project.isFormalKit ? "fulfilled" : computeSupplyStatus(project.supplies.threads),
     beadsStatus: computeSupplyStatus(project.supplies.beads),
     specialtyStatus: computeSupplyStatus(project.supplies.specialty),
   };
@@ -78,6 +80,7 @@ export function transformToGalleryCard(
 
   if (chart.project) {
     const dots = computeKittingDots({
+      isFormalKit: chart.isFormalKit,
       fabric: chart.project.fabric ? { id: chart.project.fabric.id } : null,
       supplies: chart.project.supplies,
     });

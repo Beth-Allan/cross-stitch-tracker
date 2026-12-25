@@ -100,7 +100,9 @@ export function StitchingAppDetail({ app }: StitchingAppDetailProps) {
                   {project.fabric.name} {project.fabric.count}ct {project.fabric.type}
                 </p>
               ) : (
-                <p className="text-muted-foreground mt-0.5 text-xs italic">No fabric assigned</p>
+                <p className="text-muted-foreground mt-0.5 text-xs italic">
+                  {project.chart.isFormalKit ? "Fabric in the kit" : "No fabric assigned"}
+                </p>
               )}
             </div>
 

@@ -25,6 +25,9 @@ function formatDateOnly(date: Date | null | undefined): string {
   return formatCalendarDate(date);
 }
 
+/** A formal kit comes with its fabric and floss, so neither has to be recorded (KIT-008). */
+const IN_THE_KIT = "Included in the kit";
+
 interface OverviewTabProps {
   chart: ProjectDetailProps["chart"];
   supplies: ProjectDetailProps["supplies"];
@@ -97,11 +100,13 @@ export function OverviewTab({ chart, supplies, sessionCount }: OverviewTabProps)
         <div className="space-y-2">
           <KittingItem
             label="Fabric"
-            ready={!!project.fabric}
+            ready={chart.isFormalKit || !!project.fabric}
             detail={
               project.fabric
                 ? `${project.fabric.name} - ${project.fabric.count}ct (${project.fabric.brand.name})`
-                : "Not assigned"
+                : chart.isFormalKit
+                  ? IN_THE_KIT
+                  : "Not assigned"
             }
           />
           <KittingItem
@@ -115,11 +120,13 @@ export function OverviewTab({ chart, supplies, sessionCount }: OverviewTabProps)
           />
           <KittingItem
             label="Supplies"
-            ready={supplyCount > 0}
+            ready={chart.isFormalKit || supplyCount > 0}
             detail={
               supplyCount > 0
                 ? `${supplyCount} item${supplyCount !== 1 ? "s" : ""} linked`
-                : "None added"
+                : chart.isFormalKit
+                  ? IN_THE_KIT
+                  : "None added"
             }
           />
         </div>

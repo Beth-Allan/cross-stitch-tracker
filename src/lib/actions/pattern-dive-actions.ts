@@ -4,7 +4,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { requireAuth } from "@/lib/auth-guard";
 import { listCoverKey } from "@/lib/utils/cover-keys";
 import { FABRIC_ALREADY_LINKED } from "@/lib/utils/action-errors";
-import { calculateKittingPercent } from "@/lib/utils/kitting";
+import { calculateFormalKitPercent, calculateKittingPercent } from "@/lib/utils/kitting";
 import { chartTotalStitches } from "@/lib/utils/size-category";
 import { reworkCalculatedNeeds } from "@/lib/actions/thread-need-rework";
 import { countFor } from "@/components/features/supply-table/thread-need";
@@ -47,6 +47,7 @@ export async function getWhatsNextProjects(): Promise<WhatsNextProject[]> {
       select: {
         id: true,
         name: true,
+        isFormalKit: true,
         coverImageUrl: true,
         coverThumbnailUrl: true,
         stitchCount: true,
@@ -71,7 +72,7 @@ export async function getWhatsNextProjects(): Promise<WhatsNextProject[]> {
     .filter((c) => c.project)
     .map((c) => {
       const p = c.project!;
-      const supplyTotals = totalSupplyRollup(supplies.get(p.id) ?? EMPTY_PROJECT_SUPPLIES);
+      const projectSupplies = supplies.get(p.id) ?? EMPTY_PROJECT_SUPPLIES;
 
       return {
         chartId: c.id,
@@ -80,7 +81,9 @@ export async function getWhatsNextProjects(): Promise<WhatsNextProject[]> {
         designerName: c.designer?.name ?? null,
         status: p.status,
         wantToStartNext: p.wantToStartNext,
-        kittingPercent: calculateKittingPercent(supplyTotals, p.fabric !== null),
+        kittingPercent: c.isFormalKit
+          ? calculateFormalKitPercent(projectSupplies)
+          : calculateKittingPercent(totalSupplyRollup(projectSupplies), p.fabric !== null),
         dateAdded: c.dateAdded,
         totalStitches: chartTotalStitches(c),
       };
@@ -138,6 +141,7 @@ export async function getFabricRequirements(): Promise<FabricRequirementRow[]> {
       select: {
         id: true,
         name: true,
+        isFormalKit: true,
         coverImageUrl: true,
         coverThumbnailUrl: true,
         stitchCount: true,
@@ -263,6 +267,7 @@ export async function getFabricRequirements(): Promise<FabricRequirementRow[]> {
         chartId: c.id,
         projectId: p.id,
         chartName: c.name,
+        isFormalKit: c.isFormalKit,
         coverThumbnailUrl: listCoverKey(c),
         designerName: c.designer?.name ?? null,
         stitchesWide: c.stitchesWide,

@@ -2,7 +2,7 @@ import type { ProjectStatus } from "@/generated/prisma/client";
 
 export type EntityProject = {
   id: string;
-  chart: { id: string; name: string; coverThumbnailUrl: string | null };
+  chart: { id: string; name: string; coverThumbnailUrl: string | null; isFormalKit: boolean };
   status: ProjectStatus;
   fabric: { name: string; count: number; type: string } | null;
 };

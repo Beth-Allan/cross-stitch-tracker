@@ -33,6 +33,10 @@ function fabricFits(row: FabricRequirementRow): boolean {
   });
 }
 
+function hasFabric(row: FabricRequirementRow): boolean {
+  return row.isFormalKit || row.assignedFabric !== null;
+}
+
 function CandidateDetails({
   fabric,
   children,
@@ -53,20 +57,20 @@ function CandidateDetails({
 }
 
 function StatusIcon({ row }: { row: FabricRequirementRow }) {
-  if (row.assignedFabric) {
-    if (fabricFits(row)) {
-      return (
-        <Check
-          data-testid={`status-icon-${row.chartId}`}
-          className="h-5 w-5 shrink-0 text-emerald-500"
-          strokeWidth={2}
-        />
-      );
-    }
+  if (row.assignedFabric && !fabricFits(row)) {
     return (
       <AlertTriangle
         data-testid={`status-icon-${row.chartId}`}
         className="h-5 w-5 shrink-0 text-amber-500"
+        strokeWidth={2}
+      />
+    );
+  }
+  if (hasFabric(row)) {
+    return (
+      <Check
+        data-testid={`status-icon-${row.chartId}`}
+        className="h-5 w-5 shrink-0 text-emerald-500"
         strokeWidth={2}
       />
     );
@@ -150,7 +154,7 @@ export function FabricRequirementsTab({ rows, imageUrls }: FabricRequirementsTab
   const [showSizeRef, setShowSizeRef] = useState<Set<string>>(new Set());
   const [isPending, startTransition] = useTransition();
 
-  const filtered = filter === "needs" ? rows.filter((r) => !r.assignedFabric) : rows;
+  const filtered = filter === "needs" ? rows.filter((r) => !hasFabric(r)) : rows;
 
   function toggleSizeRef(chartId: string) {
     setShowSizeRef((prev) => {
@@ -228,6 +232,7 @@ export function FabricRequirementsTab({ rows, imageUrls }: FabricRequirementsTab
           {filtered.map((row) => {
             const isExpanded = expandedId === row.chartId;
             const sizeRefOpen = showSizeRef.has(row.chartId);
+            const kitFabricOnly = row.isFormalKit && !row.assignedFabric;
 
             return (
               <div
@@ -298,6 +303,10 @@ export function FabricRequirementsTab({ rows, imageUrls }: FabricRequirementsTab
                       >
                         {fabricFits(row) ? "Fabric fits" : "Fabric too small"}
                       </span>
+                    ) : kitFabricOnly ? (
+                      <span className="bg-success-muted text-success-muted-foreground rounded-full px-2 py-0.5 text-xs">
+                        Fabric in the kit
+                      </span>
                     ) : (
                       <span className="bg-muted text-muted-foreground rounded-full px-2 py-0.5 text-xs">
                         Needs fabric
@@ -315,6 +324,13 @@ export function FabricRequirementsTab({ rows, imageUrls }: FabricRequirementsTab
 
                 {isExpanded && (
                   <div className="border-border border-t p-5">
+                    {kitFabricOnly && (
+                      <div className="bg-muted text-muted-foreground mb-4 flex items-center gap-2 rounded-lg p-3 text-sm">
+                        <Package className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+                        <span>This project&apos;s fabric came in its kit.</span>
+                      </div>
+                    )}
+
                     {row.matchingFabrics.length > 0 ? (
                       <div>
                         <h4 className="text-muted-foreground mb-3 text-xs font-semibold tracking-wider uppercase">
@@ -348,7 +364,7 @@ export function FabricRequirementsTab({ rows, imageUrls }: FabricRequirementsTab
                           ))}
                         </div>
                       </div>
-                    ) : (
+                    ) : kitFabricOnly ? null : (
                       <div className="bg-muted text-muted-foreground flex items-center gap-2 rounded-lg p-3 text-sm">
                         <Package className="h-4 w-4 shrink-0" strokeWidth={1.5} />
                         <span>

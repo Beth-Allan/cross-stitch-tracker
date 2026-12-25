@@ -50,6 +50,7 @@ describe("computeKittingDots", () => {
 
   it("returns fulfilled for fabric when project has fabric", () => {
     const result = computeKittingDots({
+      isFormalKit: false,
       fabric: { id: "f1" },
       ...noSupplies,
     });
@@ -58,6 +59,7 @@ describe("computeKittingDots", () => {
 
   it("returns needed for fabric when project has no fabric", () => {
     const result = computeKittingDots({
+      isFormalKit: false,
       fabric: null,
       ...noSupplies,
     });
@@ -66,6 +68,7 @@ describe("computeKittingDots", () => {
 
   it("returns not-applicable for threads when none linked", () => {
     const result = computeKittingDots({
+      isFormalKit: false,
       fabric: null,
       ...noSupplies,
     });
@@ -74,6 +77,7 @@ describe("computeKittingDots", () => {
 
   it("returns partial for threads when some are not acquired", () => {
     const result = computeKittingDots({
+      isFormalKit: false,
       fabric: null,
       supplies: createProjectSupplies({ threads: [acquired, unacquired, acquired] }),
     });
@@ -82,6 +86,7 @@ describe("computeKittingDots", () => {
 
   it("returns fulfilled for threads when all are acquired", () => {
     const result = computeKittingDots({
+      isFormalKit: false,
       fabric: null,
       supplies: createProjectSupplies({ threads: [acquired, acquired, acquired] }),
     });
@@ -90,6 +95,7 @@ describe("computeKittingDots", () => {
 
   it("returns needed for threads when none are acquired yet", () => {
     const result = computeKittingDots({
+      isFormalKit: false,
       fabric: null,
       supplies: createProjectSupplies({ threads: [unacquired, unacquired] }),
     });
@@ -98,6 +104,7 @@ describe("computeKittingDots", () => {
 
   it("returns not-applicable for beads when none linked", () => {
     const result = computeKittingDots({
+      isFormalKit: false,
       fabric: null,
       ...noSupplies,
     });
@@ -106,6 +113,7 @@ describe("computeKittingDots", () => {
 
   it("returns fulfilled for beads when all acquired", () => {
     const result = computeKittingDots({
+      isFormalKit: false,
       fabric: null,
       supplies: createProjectSupplies({ beads: [acquired, acquired] }),
     });
@@ -114,6 +122,7 @@ describe("computeKittingDots", () => {
 
   it("returns partial for beads when some not acquired", () => {
     const result = computeKittingDots({
+      isFormalKit: false,
       fabric: null,
       supplies: createProjectSupplies({ beads: [acquired, unacquired] }),
     });
@@ -122,6 +131,7 @@ describe("computeKittingDots", () => {
 
   it("returns not-applicable for specialty when none linked", () => {
     const result = computeKittingDots({
+      isFormalKit: false,
       fabric: null,
       ...noSupplies,
     });
@@ -130,6 +140,7 @@ describe("computeKittingDots", () => {
 
   it("returns fulfilled for specialty when all acquired", () => {
     const result = computeKittingDots({
+      isFormalKit: false,
       fabric: null,
       supplies: createProjectSupplies({ specialty: [acquired] }),
     });
@@ -137,6 +148,7 @@ describe("computeKittingDots", () => {
   });
   it("returns partial for a junction whose only progress is a part-gathered row", () => {
     const result = computeKittingDots({
+      isFormalKit: false,
       fabric: null,
       supplies: createProjectSupplies({ threads: [{ quantityRequired: 4, quantityAcquired: 1 }] }),
     });
@@ -146,6 +158,7 @@ describe("computeKittingDots", () => {
   it("never reads threads as fulfilled while a line's need is unknown — it is still to buy", () => {
     const unknownNeed = { quantityRequired: null, quantityAcquired: 0 };
     const result = computeKittingDots({
+      isFormalKit: false,
       fabric: null,
       supplies: createProjectSupplies({ threads: [acquired, unknownNeed] }),
     });
@@ -155,12 +168,46 @@ describe("computeKittingDots", () => {
 
   it("does not count skeins bought against an unknown need as fulfilling it", () => {
     const result = computeKittingDots({
+      isFormalKit: false,
       fabric: null,
       supplies: createProjectSupplies({
         threads: [{ quantityRequired: null, quantityAcquired: 3 }],
       }),
     });
     expect(result.threadStatus).toBe("partial");
+  });
+});
+
+describe("computeKittingDots for a formal kit (KIT-008)", () => {
+  const unacquired = { quantityRequired: 1, quantityAcquired: 0 };
+
+  it("checks off fabric and thread with nothing linked or listed", () => {
+    const result = computeKittingDots({
+      isFormalKit: true,
+      fabric: null,
+      supplies: createProjectSupplies(),
+    });
+    expect(result).toEqual({
+      fabricStatus: "fulfilled",
+      threadStatus: "fulfilled",
+      beadsStatus: "not-applicable",
+      specialtyStatus: "not-applicable",
+    });
+  });
+
+  it("checks off listed threads never marked bought, and leaves beads and specialty to be bought", () => {
+    const result = computeKittingDots({
+      isFormalKit: true,
+      fabric: null,
+      supplies: createProjectSupplies({
+        threads: [unacquired],
+        beads: [unacquired],
+        specialty: [unacquired],
+      }),
+    });
+    expect(result.threadStatus).toBe("fulfilled");
+    expect(result.beadsStatus).toBe("needed");
+    expect(result.specialtyStatus).toBe("needed");
   });
 });
 
@@ -252,6 +299,17 @@ describe("transformToGalleryCard", () => {
     // IN_PROGRESS with 0 beads = not-applicable
     expect(card.beadsStatus).toBe("not-applicable");
     expect(card.specialtyStatus).toBe("fulfilled");
+  });
+
+  it("checks off a formal kit's fabric and thread from the chart's own mark", () => {
+    const kit: GalleryChartData = {
+      ...baseChart,
+      isFormalKit: true,
+      project: { ...baseChart.project!, fabric: null, supplies: createProjectSupplies() },
+    };
+    const card = transformToGalleryCard(kit, imageUrls);
+    expect(card.fabricStatus).toBe("fulfilled");
+    expect(card.threadStatus).toBe("fulfilled");
   });
 
   it("maps supply counts from the project's supply rollup", () => {
