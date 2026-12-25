@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useEffect, useMemo, useCallback } from "react";
+import { useRef, useEffect, useMemo, useCallback, useState } from "react";
 import { toast } from "sonner";
 import { ArrowRight, Check, X } from "lucide-react";
 import { SegmentedTypeToggle } from "./segmented-type-toggle";
@@ -267,16 +267,12 @@ export function SupplyTableAddRow({
         <td className="px-2 py-1.5" style={{ width: "16%" }}>
           {selectedItem ? (
             <div className="flex items-center gap-1">
-              <input
-                ref={needRef}
-                type="number"
-                min={1}
-                value={need ?? ""}
-                placeholder={need === null ? "Unknown" : undefined}
-                onChange={(e) => setNeedManual(Number(e.target.value) || 1)}
+              <NeedInput
+                inputRef={needRef}
+                need={need}
+                onNeedChange={setNeedManual}
                 onKeyDown={handleFieldKeyDown}
                 className={inputClassName}
-                aria-label="Need"
               />
               <span className="text-muted-foreground shrink-0 text-xs">
                 {UNIT_LABELS[supplyType]}
@@ -315,5 +311,44 @@ export function SupplyTableAddRow({
         loadThreadBrands={loadThreadBrands}
       />
     </>
+  );
+}
+
+/**
+ * The add row's Need box. It shows what is being typed, an empty box included, until it is left;
+ * an empty box counts as 1, which is what it then shows.
+ */
+function NeedInput({
+  inputRef,
+  need,
+  onNeedChange,
+  onKeyDown,
+  className,
+}: {
+  inputRef: React.RefObject<HTMLInputElement | null>;
+  /** null is a need nobody can work out yet, not an empty box */
+  need: number | null;
+  onNeedChange: (need: number) => void;
+  onKeyDown: (e: React.KeyboardEvent) => void;
+  className: string;
+}) {
+  const [draft, setDraft] = useState<string | null>(null);
+
+  return (
+    <input
+      ref={inputRef}
+      type="number"
+      min={1}
+      value={draft ?? need ?? ""}
+      placeholder={need === null ? "Unknown" : undefined}
+      onChange={(e) => {
+        setDraft(e.target.value);
+        onNeedChange(Number(e.target.value) || 1);
+      }}
+      onBlur={() => setDraft(null)}
+      onKeyDown={onKeyDown}
+      className={className}
+      aria-label="Need"
+    />
   );
 }

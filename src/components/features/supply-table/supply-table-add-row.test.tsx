@@ -330,6 +330,57 @@ describe("SupplyTableAddRow", () => {
     select.mockRestore();
   });
 
+  describe("emptying the Need box", () => {
+    async function openNeedOnABead() {
+      vi.mocked(adapter.searchSupplies).mockResolvedValue([
+        makeSearchResult({ id: "b1", type: "BEAD", code: "00123", name: "Red Bead" }),
+      ]);
+      renderAddRow();
+      fireEvent.click(screen.getByText("Beads"));
+      fireEvent.change(screen.getByPlaceholderText("Search by code or name..."), {
+        target: { value: "00123" },
+      });
+      await act(async () => {
+        vi.advanceTimersByTime(150);
+      });
+      fireEvent.click(screen.getByTestId("autocomplete-item-b1"));
+      return screen.getByLabelText("Need");
+    }
+
+    it("leaves the box empty while typing, so Backspace then 3 adds 3", async () => {
+      const needInput = await openNeedOnABead();
+
+      fireEvent.change(needInput, { target: { value: "" } });
+      expect(needInput).toHaveValue(null);
+      fireEvent.change(needInput, { target: { value: "3" } });
+      await act(async () => {
+        fireEvent.keyDown(needInput, { key: "Enter" });
+      });
+
+      expect(adapter.addBead).toHaveBeenCalledWith("b1", 3);
+    });
+
+    it("adds 1 when the box is left empty", async () => {
+      const needInput = await openNeedOnABead();
+
+      fireEvent.change(needInput, { target: { value: "" } });
+      await act(async () => {
+        fireEvent.keyDown(needInput, { key: "Enter" });
+      });
+
+      expect(adapter.addBead).toHaveBeenCalledWith("b1", 1);
+    });
+
+    it("shows the 1 it will add once the box is left", async () => {
+      const needInput = await openNeedOnABead();
+
+      fireEvent.change(needInput, { target: { value: "" } });
+      fireEvent.blur(needInput);
+
+      expect(needInput).toHaveValue(1);
+    });
+  });
+
   it("renders need input directly for SPECIALTY type (no stitches field)", async () => {
     const results = [
       makeSearchResult({

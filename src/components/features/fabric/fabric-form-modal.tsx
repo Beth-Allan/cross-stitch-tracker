@@ -96,8 +96,13 @@ export function FabricFormModal({
     }
   }
 
-  useEffect(() => {
-    if (open) {
+  // Filled when the form opens or turns to another fabric, never on a later refresh of the props:
+  // adding a brand from inside the form refreshes them, and would wipe what Beth has typed
+  const openFor = open ? (fabric?.id ?? "new") : null;
+  const [filledFor, setFilledFor] = useState<string | null>(null);
+  if (openFor !== filledFor) {
+    setFilledFor(openFor);
+    if (openFor !== null) {
       if (fabric) {
         setName(fabric.name);
         setBrandId(fabric.brandId);
@@ -128,7 +133,7 @@ export function FabricFormModal({
       setBrandDialogOpen(false);
       setBrandDialogName("");
     }
-  }, [open, fabric, fabricBrands]);
+  }
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();

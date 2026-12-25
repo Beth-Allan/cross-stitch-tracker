@@ -312,5 +312,63 @@ describe("FabricFormModal", () => {
         );
       });
     });
+
+    it("keeps what was typed, and the new brand, when the refreshed brand list arrives", async () => {
+      const user = userEvent.setup();
+      const newBrand = createMockFabricBrand({ id: "fb-new", name: "Wichelt" });
+      mockCreateFabricBrand.mockResolvedValue({ success: true, brand: newBrand });
+      mockCreateFabric.mockResolvedValue({ success: true, fabric: { id: "new-1" } });
+      const modal = (fabricBrands: FabricBrandWithCounts[]) => (
+        <FabricFormModal
+          open={true}
+          onOpenChange={vi.fn()}
+          fabric={null}
+          fabricBrands={fabricBrands}
+          projects={mockProjects}
+        />
+      );
+      const { rerender } = render(modal(mockBrands));
+
+      await user.type(screen.getByLabelText(/Name/i), "Driftwood Princess");
+      await user.selectOptions(screen.getByLabelText(/Count/i), "28");
+      await user.type(screen.getByLabelText(/Shortest Edge/i), "18");
+      await user.click(screen.getByText("Zweigart"));
+      await user.click(screen.getByText("Add New"));
+      await user.type(await screen.findByPlaceholderText(/Brand name/i), "Wichelt");
+      await user.click(screen.getByRole("button", { name: /Add Brand/i }));
+      await screen.findByText("Wichelt");
+
+      rerender(modal([...mockBrands, { ...newBrand, _count: { fabrics: 0 } }]));
+
+      await user.click(screen.getByRole("button", { name: "Add Fabric" }));
+      expect(mockCreateFabric).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: "Driftwood Princess",
+          brandId: "fb-new",
+          count: 28,
+          shortestEdgeInches: 18,
+        }),
+      );
+    });
+
+    it("starts blank again when it is closed and reopened", async () => {
+      const user = userEvent.setup();
+      const modal = (open: boolean) => (
+        <FabricFormModal
+          open={open}
+          onOpenChange={vi.fn()}
+          fabric={null}
+          fabricBrands={mockBrands}
+          projects={mockProjects}
+        />
+      );
+      const { rerender } = render(modal(true));
+      await user.type(screen.getByLabelText(/Name/i), "Driftwood Princess");
+
+      rerender(modal(false));
+      rerender(modal(true));
+
+      expect(screen.getByLabelText(/Name/i)).toHaveValue("");
+    });
   });
 });

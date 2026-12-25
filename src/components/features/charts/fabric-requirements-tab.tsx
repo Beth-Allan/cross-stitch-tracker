@@ -123,7 +123,7 @@ function SizeReferenceTable({
                   )}
                 </td>
                 <td className="text-muted-foreground py-2 text-right tabular-nums">
-                  {designW.toFixed(1)}&quot; x {designH.toFixed(1)}&quot;
+                  {formatRequiredInches(designW)}&quot; x {formatRequiredInches(designH)}&quot;
                 </td>
                 <td className="py-2 text-right font-medium text-emerald-700 tabular-nums dark:text-emerald-400">
                   {formatRequiredInches(totalW)}&quot; x {formatRequiredInches(totalH)}&quot;
@@ -148,7 +148,13 @@ export function FabricRequirementsTab({ rows, imageUrls }: FabricRequirementsTab
   const [filter, setFilter] = useState<FabricFilter>("needs");
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [showSizeRef, setShowSizeRef] = useState<Set<string>>(new Set());
-  const [assignedPairs, setAssignedPairs] = useState<Set<string>>(new Set());
+  // Holds only for the rows it was made against: once the list refreshes, the rows say which
+  // fabric each project has, and a piece listed as fitting is one that is free again
+  const [justAssigned, setJustAssigned] = useState<{
+    rows: FabricRequirementRow[];
+    fabricId: string;
+    projectId: string;
+  } | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const filtered = filter === "needs" ? rows.filter((r) => !r.assignedFabric) : rows;
@@ -170,9 +176,9 @@ export function FabricRequirementsTab({ rows, imageUrls }: FabricRequirementsTab
       try {
         const result = await assignFabricToProject(fabricId, projectId);
         if (result.success) {
-          setAssignedPairs((prev) => new Set(prev).add(`${fabricId}-${projectId}`));
+          setJustAssigned({ rows, fabricId, projectId });
         } else {
-          toast.error("Could not assign fabric. Please try again.");
+          toast.error(result.error);
         }
       } catch (error) {
         console.error("Assign fabric to project failed:", error);
@@ -325,7 +331,10 @@ export function FabricRequirementsTab({ rows, imageUrls }: FabricRequirementsTab
                         </h4>
                         <div className="flex flex-col gap-2">
                           {row.matchingFabrics.map((fabric) => {
-                            const isAssigned = assignedPairs.has(`${fabric.id}-${row.projectId}`);
+                            const isAssigned =
+                              justAssigned?.rows === rows &&
+                              justAssigned.fabricId === fabric.id &&
+                              justAssigned.projectId === row.projectId;
 
                             return (
                               <div

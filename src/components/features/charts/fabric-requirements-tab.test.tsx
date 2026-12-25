@@ -1,7 +1,10 @@
 import { describe, it, expect, vi } from "vitest";
+import { toast } from "sonner";
 import { render, screen, fireEvent, waitFor, within } from "@/__tests__/test-utils";
 import type { FabricRequirementRow } from "@/types/session";
 import { FabricRequirementsTab } from "./fabric-requirements-tab";
+
+vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 // Mock server action
 vi.mock("@/lib/actions/pattern-dive-actions", () => ({
@@ -74,8 +77,8 @@ describe("FabricRequirementsTab", () => {
     fireEvent.click(screen.getByText("Size Reference — All Counts"));
 
     expect(screen.getByText("28 count")).toBeInTheDocument();
-    // 28ct design 200/28 x 300/28, then the same plus the 6" margin, rounded up
-    expect(screen.getByText('7.1" x 10.7"')).toBeInTheDocument();
+    // 28ct design 200/28 x 300/28, rounded up, then the same plus the 6" margin
+    expect(screen.getByText('7.2" x 10.8"')).toBeInTheDocument();
     expect(screen.getByText('13.2" x 16.8"')).toBeInTheDocument();
   });
 
@@ -145,8 +148,25 @@ describe("FabricRequirementsTab", () => {
     expect(screen.getByText("works like 14")).toBeInTheDocument();
     // 28ct over two = 14ct: design 200/14 x 300/14, then the same plus the 6" margin
     const row28 = within(screen.getByText("28 count").closest("tr")!);
-    expect(row28.getByText('14.3" x 21.4"')).toBeInTheDocument();
+    expect(row28.getByText('14.3" x 21.5"')).toBeInTheDocument();
     expect(row28.getByText('20.3" x 27.5"')).toBeInTheDocument();
+  });
+
+  it("size reference table rounds both columns up, so they differ by the 6 inch margin", () => {
+    render(
+      <FabricRequirementsTab
+        rows={[makeRow({ stitchesWide: 300, stitchesHigh: 300 })]}
+        imageUrls={{}}
+      />,
+    );
+
+    fireEvent.click(screen.getByText("Test Pattern"));
+    fireEvent.click(screen.getByText("Size Reference — All Counts"));
+
+    // 300/36 = 8.333…"
+    const row36 = within(screen.getByText("36 count").closest("tr")!);
+    expect(row36.getByText('8.4" x 8.4"')).toBeInTheDocument();
+    expect(row36.getByText('14.4" x 14.4"')).toBeInTheDocument();
   });
 
   it("size reference table adds no over-count label for an over-one project", async () => {
@@ -345,6 +365,76 @@ describe("FabricRequirementsTab", () => {
     await waitFor(() => {
       expect(assignFabricToProject).toHaveBeenCalledWith("fab-1", "project-correct");
       expect(assignFabricToProject).not.toHaveBeenCalledWith("fab-1", "chart-different");
+    });
+  });
+
+  describe("after assigning a fabric", () => {
+    const whiteAida = {
+      id: "fab-1",
+      name: "White Aida",
+      brandName: "Zweigart",
+      count: 14,
+      shortestEdgeInches: 24,
+      longestEdgeInches: 30,
+    };
+    const creamLinen = { ...whiteAida, id: "fab-2", name: "Cream Linen" };
+
+    it("marks the fabric Assigned", async () => {
+      render(
+        <FabricRequirementsTab
+          rows={[makeRow({ matchingFabrics: [whiteAida, creamLinen] })]}
+          imageUrls={{}}
+        />,
+      );
+      fireEvent.click(screen.getByText("Test Pattern"));
+
+      fireEvent.click(screen.getAllByText("Assign")[0]);
+
+      expect(await screen.findByText("Assigned")).toBeInTheDocument();
+      expect(screen.getAllByText("Assign")).toHaveLength(1);
+    });
+
+    it("drops the mark when the fabric is back in the stash", async () => {
+      const { rerender } = render(
+        <FabricRequirementsTab
+          rows={[makeRow({ matchingFabrics: [whiteAida, creamLinen] })]}
+          imageUrls={{}}
+        />,
+      );
+      fireEvent.click(screen.getByText("All Projects"));
+      fireEvent.click(screen.getByText("Test Pattern"));
+      fireEvent.click(screen.getAllByText("Assign")[0]);
+      await screen.findByText("Assigned");
+
+      // The project now has the linen, so the refreshed list offers the Aida again
+      rerender(
+        <FabricRequirementsTab
+          rows={[makeRow({ assignedFabric: creamLinen, matchingFabrics: [whiteAida] })]}
+          imageUrls={{}}
+        />,
+      );
+
+      expect(screen.queryByText("Assigned")).not.toBeInTheDocument();
+      expect(screen.getByText("Assign")).toBeEnabled();
+    });
+
+    it("says why when the server refuses", async () => {
+      const { assignFabricToProject } = await import("@/lib/actions/pattern-dive-actions");
+      vi.mocked(assignFabricToProject).mockResolvedValueOnce({
+        success: false,
+        error: "Fabric is already assigned to another project",
+      });
+      render(
+        <FabricRequirementsTab rows={[makeRow({ matchingFabrics: [whiteAida] })]} imageUrls={{}} />,
+      );
+      fireEvent.click(screen.getByText("Test Pattern"));
+
+      fireEvent.click(screen.getByText("Assign"));
+
+      await waitFor(() => {
+        expect(toast.error).toHaveBeenCalledWith("Fabric is already assigned to another project");
+      });
+      expect(screen.queryByText("Assigned")).not.toBeInTheDocument();
     });
   });
 

@@ -57,6 +57,7 @@ const SEVERAL_LINES_REFUSAL =
   "Kreinik has several thread lines. Choose the line this thread belongs to.";
 const OTHER_BRANDS_LINE_REFUSAL =
   "The line chosen isn't one of this brand's lines. Choose one of its own.";
+const NOT_A_THREAD_BRAND_REFUSAL = "Mill Hill isn't a thread brand. Choose a thread brand.";
 /** Kreinik's Very Fine #4 Braid as the chosen-line lookup selects it. */
 const KREINIK_BRAID_4 = {
   id: "line-4",
@@ -2019,6 +2020,7 @@ describe("supply-actions", () => {
       const linkCreate = vi.fn().mockResolvedValue(mockLink);
       mockPrisma.$transaction.mockImplementationOnce(async (cb: (tx: unknown) => unknown) => {
         return cb({
+          supplyBrand: { findFirst: vi.fn().mockResolvedValue(null) },
           threadLine: { findMany: vi.fn().mockResolvedValue([ONE_LINE]) },
           thread: { create: vi.fn().mockResolvedValue(mockThread) },
           projectThread: { create: linkCreate },
@@ -2055,6 +2057,7 @@ describe("supply-actions", () => {
       const mockLink = createMockProjectThread({ id: "new-pt", threadId: "new-thread" });
       mockPrisma.$transaction.mockImplementationOnce(async (cb: (tx: unknown) => unknown) => {
         return cb({
+          supplyBrand: { findFirst: vi.fn().mockResolvedValue(null) },
           threadLine: { findMany: vi.fn().mockResolvedValue([ONE_LINE]) },
           thread: { create: vi.fn().mockResolvedValue(mockThread) },
           projectThread: { create: vi.fn().mockResolvedValue(mockLink) },
@@ -2178,6 +2181,7 @@ describe("supply-actions", () => {
       const threadCreate = vi.fn().mockResolvedValue(createMockThread({ id: "new-thread" }));
       mockPrisma.$transaction.mockImplementationOnce(async (cb: (tx: unknown) => unknown) =>
         cb({
+          supplyBrand: { findFirst: vi.fn().mockResolvedValue(null) },
           threadLine: { findMany: vi.fn().mockResolvedValue([ONE_LINE]) },
           thread: { create: threadCreate },
           projectThread: { create: vi.fn().mockResolvedValue(createMockProjectThread()) },
@@ -2459,7 +2463,10 @@ describe("supply-actions", () => {
     it("createAndAddThread on the default brand names the Custom (Thread) brand it resolved", async () => {
       mockPrisma.$transaction.mockImplementationOnce(async (cb: (tx: unknown) => unknown) =>
         cb({
-          supplyBrand: { upsert: vi.fn().mockResolvedValue({ id: "brand-custom" }) },
+          supplyBrand: {
+            upsert: vi.fn().mockResolvedValue({ id: "brand-custom" }),
+            findFirst: vi.fn().mockResolvedValue(null),
+          },
           threadLine: { findMany: vi.fn().mockResolvedValue([ONE_LINE]) },
           thread: { create: vi.fn().mockRejectedValue(P2002()) },
           projectThread: { create: vi.fn() },
@@ -2737,6 +2744,23 @@ describe("supply-actions", () => {
         expect(vi.mocked(revalidateTag)).not.toHaveBeenCalled();
       });
 
+      it("createThread refuses a brand of another type, naming it, and creates nothing", async () => {
+        mockPrisma.supplyBrand.findFirst.mockResolvedValueOnce({ name: "Mill Hill" });
+        const { createThread } = await import("./supply-actions");
+        const { revalidateTag } = await import("next/cache");
+
+        const result = await createThread({ ...threadInput, brandId: "brand-millhill" });
+
+        expect(result).toEqual({ success: false, error: NOT_A_THREAD_BRAND_REFUSAL });
+        expect(mockPrisma.supplyBrand.findFirst).toHaveBeenCalledWith({
+          where: { id: "brand-millhill", supplyType: { not: "THREAD" } },
+          select: { name: true },
+        });
+        expect(mockPrisma.thread.create).not.toHaveBeenCalled();
+        expect(mockPrisma.threadLine.upsert).not.toHaveBeenCalled();
+        expect(vi.mocked(revalidateTag)).not.toHaveBeenCalled();
+      });
+
       it("treats a blank line as none chosen, so a brand with several still refuses", async () => {
         mockPrisma.threadLine.findMany.mockResolvedValueOnce(KREINIK_LINES);
         const { createThread } = await import("./supply-actions");
@@ -2750,6 +2774,25 @@ describe("supply-actions", () => {
     });
 
     describe("createAndAddThread", () => {
+      it("createAndAddThread refuses a brand of another type, and creates nothing", async () => {
+        mockPrisma.project.findUnique.mockResolvedValueOnce({ userId: "user-1" });
+        mockPrisma.supplyBrand.findFirst.mockResolvedValueOnce({ name: "Mill Hill" });
+        const { createAndAddThread } = await import("./supply-actions");
+        const { revalidateTag } = await import("next/cache");
+
+        const result = await createAndAddThread({
+          projectId: "p1",
+          name: "Gold",
+          brandId: "brand-millhill",
+          colorFamily: "YELLOW",
+        });
+
+        expect(result).toEqual({ success: false, error: NOT_A_THREAD_BRAND_REFUSAL });
+        expect(mockPrisma.thread.create).not.toHaveBeenCalled();
+        expect(mockPrisma.projectThread.create).not.toHaveBeenCalled();
+        expect(vi.mocked(revalidateTag)).not.toHaveBeenCalled();
+      });
+
       it("lands a quick-added thread on Custom (Thread)'s one line, creating it if missing", async () => {
         mockPrisma.project.findUnique.mockResolvedValueOnce({ userId: "user-1" });
         mockPrisma.supplyBrand.upsert.mockResolvedValueOnce({
@@ -2914,6 +2957,19 @@ describe("supply-actions", () => {
         const result = await updateThread("t1", { ...threadInput, brandId: "brand-kreinik" });
 
         expect(result).toEqual({ success: false, error: SEVERAL_LINES_REFUSAL });
+        expect(mockPrisma.thread.update).not.toHaveBeenCalled();
+        expect(vi.mocked(revalidateTag)).not.toHaveBeenCalled();
+      });
+
+      it("updateThread refuses a move to a brand of another type and leaves the thread as it was", async () => {
+        mockPrisma.thread.findUnique.mockResolvedValueOnce({ brandId: "brand-1" });
+        mockPrisma.supplyBrand.findFirst.mockResolvedValueOnce({ name: "Mill Hill" });
+        const { updateThread } = await import("./supply-actions");
+        const { revalidateTag } = await import("next/cache");
+
+        const result = await updateThread("t1", { ...threadInput, brandId: "brand-millhill" });
+
+        expect(result).toEqual({ success: false, error: NOT_A_THREAD_BRAND_REFUSAL });
         expect(mockPrisma.thread.update).not.toHaveBeenCalled();
         expect(vi.mocked(revalidateTag)).not.toHaveBeenCalled();
       });
