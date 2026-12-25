@@ -34,7 +34,7 @@ export const ZOD3_WORDING = {
 /** The largest figure an `Int` column holds: the one ceiling every whole number shares. */
 export const LARGEST_SAVED_NUMBER = 2_147_483_647;
 
-/** The last day a calendar date can name; a date box given it as `max` keeps a year to four digits. */
+/** The last day a calendar date can name, given to a date box as `max`; the schema refuses a year past it. */
 export const LATEST_DATE = "9999-12-31";
 
 /** What a box says about text past its limit. `box` is the box's own name, as Beth reads it. */
