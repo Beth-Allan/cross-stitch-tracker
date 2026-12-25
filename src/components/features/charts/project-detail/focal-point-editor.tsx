@@ -5,12 +5,15 @@ import { Crosshair } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { updateFocalPoint } from "@/lib/actions/focal-point-actions";
+import { containedPictureBox, type PictureBox } from "@/lib/utils/focal-point";
 import { FocalPointClickArea } from "./focal-point-click-area";
 
 interface FocalPointEditorProps {
   chartId: string;
   initialFocalPoint: { x: number; y: number } | null;
   imageUrl: string | null;
+  /** The cover itself, so the click area can be laid over it and not the banner around it */
+  imageRef?: React.RefObject<HTMLImageElement | null>;
   children?: React.ReactNode;
 }
 
@@ -19,13 +22,15 @@ interface FocalPointEditorProps {
  * Provides click-to-set interface with crosshair marker, crop guide preview,
  * and save/cancel/reset controls. `children` is the image; it is wrapped in
  * its own positioned box together with the edit button and the click area,
- * so the click area covers the image alone. The action bar renders after
+ * so the click area covers the image alone (`imageRef` narrows it to the
+ * picture, for a cover that does not fill the banner). The action bar renders after
  * that box — inside it, the click area would sit on top of Save and Cancel.
  */
 export function FocalPointEditor({
   chartId,
   initialFocalPoint,
   imageUrl,
+  imageRef,
   children,
 }: FocalPointEditorProps) {
   const [isEditMode, setIsEditMode] = useState(false);
@@ -34,6 +39,7 @@ export function FocalPointEditor({
     y: number;
   } | null>(initialFocalPoint);
   const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
+  const [pictureBox, setPictureBox] = useState<PictureBox | null>(null);
   const [isPending, startTransition] = useTransition();
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -51,6 +57,29 @@ export function FocalPointEditor({
     observer.observe(el);
     return () => observer.disconnect();
   }, [isEditMode]);
+
+  useEffect(() => {
+    const image = imageRef?.current;
+    if (!isEditMode || !image) return;
+
+    const measure = () => {
+      const { width, height } = image.getBoundingClientRect();
+      const box = containedPictureBox(
+        { width, height },
+        { width: image.naturalWidth, height: image.naturalHeight },
+      );
+      setPictureBox(box);
+    };
+    measure();
+
+    const observer = new ResizeObserver(measure);
+    observer.observe(image);
+    image.addEventListener("load", measure);
+    return () => {
+      observer.disconnect();
+      image.removeEventListener("load", measure);
+    };
+  }, [isEditMode, imageRef]);
 
   const handleImageClick = useCallback(
     (event: React.MouseEvent<HTMLDivElement>) => {
@@ -136,7 +165,8 @@ export function FocalPointEditor({
         {isEditMode && (
           <FocalPointClickArea
             pendingPoint={pendingPoint}
-            containerSize={containerSize}
+            containerSize={pictureBox ?? containerSize}
+            pictureBox={pictureBox}
             onImageClick={handleImageClick}
             onKeyDown={handleKeyDown}
             onPlace={() => setPendingPoint({ x: 0.5, y: 0.5 })}

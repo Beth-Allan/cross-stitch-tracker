@@ -166,17 +166,21 @@ export function clearDraft(): void {
 /**
  * Serialize current form values, supply rows, and calc params to localStorage
  * as a versioned V2 draft. Supersedes saveDraft for the creation flow.
+ *
+ * @returns false when the browser would not keep it (localStorage full or unavailable)
  */
 export function saveDraftV2(
   form: ChartFormValues,
   supplies: SupplyRow[],
   calcParams: CalcParams,
-): void {
+): boolean {
   try {
     const draft: DraftV2 = { version: 2, form, supplies, calcParams };
     localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
-  } catch {
-    // localStorage full or unavailable -- fail silently
+    return true;
+  } catch (error) {
+    console.error("Save chart draft failed:", error);
+    return false;
   }
 }
 

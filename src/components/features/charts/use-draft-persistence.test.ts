@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
+import { DEFAULT_CALC_PARAMS } from "@/components/features/supply-table/types";
 import type { ChartFormValues } from "./use-chart-form";
 
 // Will import from implementation file once created
@@ -258,6 +259,19 @@ describe("use-draft-persistence", () => {
   });
 
   describe("saveDraftV2", () => {
+    it("answers whether the browser kept the draft", async () => {
+      const { saveDraftV2 } = await import("./use-draft-persistence");
+      const form = createDefaultValues();
+
+      expect(saveDraftV2(form, [], DEFAULT_CALC_PARAMS)).toBe(true);
+
+      const setItem = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+        throw new DOMException("full", "QuotaExceededError");
+      });
+      expect(saveDraftV2(form, [], DEFAULT_CALC_PARAMS)).toBe(false);
+      setItem.mockRestore();
+    });
+
     it("stores version 2 format with form + supplies + calcParams", async () => {
       const { saveDraftV2 } = await import("./use-draft-persistence");
       const form = createDraftValues();

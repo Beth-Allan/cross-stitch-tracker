@@ -1,6 +1,10 @@
+import { useState } from "react";
 import { describe, expect, it, vi, afterEach, beforeEach } from "vitest";
 import { render, screen, fireEvent, userEvent, waitFor } from "@/__tests__/test-utils";
-import { getPresignedUploadUrl } from "@/lib/actions/storage/upload-actions";
+import {
+  getPresignedDownloadUrl,
+  getPresignedUploadUrl,
+} from "@/lib/actions/storage/upload-actions";
 import { CoverImageUpload } from "./cover-image-upload";
 
 vi.mock("@/lib/actions/storage/upload-actions", () => ({
@@ -232,6 +236,111 @@ describe("CoverImageUpload - cover image display fixes", () => {
 
       expect(await screen.findByText(message)).toBeInTheDocument();
       expect(getPresignedUploadUrl).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("a cover that cannot be shown", () => {
+    const COVER_NOT_SHOWN =
+      "This chart has a cover, but it couldn't be shown just now. Your cover is still saved.";
+    const EMPTY_BOX = "Drop an image here or click to upload";
+    const storedCover = { ...defaultProps, currentImageUrl: "covers/chart-1/cover.webp" };
+
+    beforeEach(() => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+      vi.mocked(getPresignedDownloadUrl).mockResolvedValue({
+        success: true,
+        url: "https://example.com/test-image.jpg",
+      });
+    });
+
+    it.each([
+      {
+        failure: "its link is refused",
+        link: () => Promise.resolve({ success: false as const, error: "refused" }),
+      },
+      { failure: "the request fails", link: () => Promise.reject(new Error("offline")) },
+    ])("says so instead of showing an empty box when $failure", async ({ link }) => {
+      vi.mocked(getPresignedDownloadUrl).mockImplementationOnce(link);
+      render(<CoverImageUpload {...storedCover} />);
+
+      expect(await screen.findByText(COVER_NOT_SHOWN)).toBeInTheDocument();
+      expect(screen.queryByText(EMPTY_BOX)).not.toBeInTheDocument();
+      expect(defaultProps.onRemove).not.toHaveBeenCalled();
+    });
+
+    it("says so when the link works but the picture does not load", async () => {
+      render(<CoverImageUpload {...storedCover} />);
+
+      fireEvent.error(await screen.findByAltText("Cover image preview"));
+
+      expect(screen.getByText(COVER_NOT_SHOWN)).toBeInTheDocument();
+      expect(screen.queryByText(EMPTY_BOX)).not.toBeInTheDocument();
+    });
+
+    it("asks for the cover again on Try again, and shows it", async () => {
+      vi.mocked(getPresignedDownloadUrl).mockRejectedValueOnce(new Error("offline"));
+      render(<CoverImageUpload {...storedCover} />);
+
+      await userEvent.click(await screen.findByRole("button", { name: "Try again" }));
+
+      expect(await screen.findByAltText("Cover image preview")).toHaveAttribute(
+        "src",
+        "https://example.com/test-image.jpg",
+      );
+      expect(getPresignedDownloadUrl).toHaveBeenCalledTimes(2);
+    });
+
+    it("keeps the picture just uploaded on screen, without asking storage for it", async () => {
+      vi.mocked(getPresignedUploadUrl).mockResolvedValueOnce({
+        success: true,
+        url: "https://r2.example.com/presigned",
+        key: "covers/unsaved/abc-cover.png",
+      });
+      vi.mocked(getPresignedDownloadUrl).mockRejectedValue(new Error("offline"));
+      vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true }));
+      vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:the-cover");
+      function Form() {
+        const [cover, setCover] = useState<string | null>(null);
+        return (
+          <CoverImageUpload
+            currentImageUrl={cover}
+            onUploadComplete={setCover}
+            onRemove={() => setCover(null)}
+          />
+        );
+      }
+      const { container } = render(<Form />);
+
+      fireEvent.change(container.querySelector('input[type="file"]')!, {
+        target: { files: [new File(["pixels"], "cover.png", { type: "image/png" })] },
+      });
+
+      expect(await screen.findByAltText("Cover image preview")).toHaveAttribute(
+        "src",
+        "blob:the-cover",
+      );
+      expect(getPresignedDownloadUrl).not.toHaveBeenCalled();
+      expect(screen.queryByText(COVER_NOT_SHOWN)).not.toBeInTheDocument();
+    });
+
+    it("still says the chart has a cover after a replacement for it fails to upload", async () => {
+      vi.mocked(getPresignedDownloadUrl).mockRejectedValueOnce(new Error("offline"));
+      vi.mocked(getPresignedUploadUrl).mockResolvedValueOnce({ success: false, error: "refused" });
+      const { container } = render(<CoverImageUpload {...storedCover} />);
+      await screen.findByText(COVER_NOT_SHOWN);
+
+      fireEvent.change(container.querySelector('input[type="file"]')!, {
+        target: { files: [new File(["pixels"], "cover.png", { type: "image/png" })] },
+      });
+      await screen.findByText("refused");
+      await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+
+      expect(screen.getByText(COVER_NOT_SHOWN)).toBeInTheDocument();
     });
   });
 });

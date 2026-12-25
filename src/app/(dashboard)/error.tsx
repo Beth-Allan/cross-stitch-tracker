@@ -1,7 +1,6 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { LinkButton } from "@/components/ui/link-button";
 import { ErrorCard } from "@/components/ui/error-card";
 
 interface ErrorBoundaryProps {
@@ -9,24 +8,14 @@ interface ErrorBoundaryProps {
   reset: () => void;
 }
 
-export default function DashboardError({ error, reset }: ErrorBoundaryProps) {
-  const isAuthError = /session|auth|unauthorized/i.test(error.message);
-
+/**
+ * The error's message is never read: production replaces a server error's message with a generic
+ * one, so it cannot say why the page failed. An expired session is sent to sign in by the proxy.
+ */
+export default function DashboardError({ reset }: ErrorBoundaryProps) {
   return (
-    <ErrorCard
-      icon="!"
-      title="Something went wrong"
-      description={
-        isAuthError
-          ? "Your session may have expired. Please log in again."
-          : "An unexpected error occurred."
-      }
-    >
-      {isAuthError ? (
-        <LinkButton href="/login">Go to login</LinkButton>
-      ) : (
-        <Button onClick={reset}>Try again</Button>
-      )}
+    <ErrorCard icon="!" title="Something went wrong" description="An unexpected error occurred.">
+      <Button onClick={reset}>Try again</Button>
     </ErrorCard>
   );
 }

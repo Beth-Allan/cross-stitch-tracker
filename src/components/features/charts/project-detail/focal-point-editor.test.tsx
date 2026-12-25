@@ -1,6 +1,7 @@
-import { describe, expect, it, vi, beforeEach } from "vitest";
+import { describe, expect, it, vi, afterEach, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@/__tests__/test-utils";
 import { FocalPointEditor } from "./focal-point-editor";
+import { HeroCoverBanner } from "./hero-cover-banner";
 
 // vi.hoisted runs before vi.mock hoisting — safe to reference in mock factories
 const { mockUpdateFocalPoint, mockToast } = vi.hoisted(() => ({
@@ -254,6 +255,56 @@ describe("FocalPointEditor", () => {
     // Should exit edit mode
     expect(screen.queryByRole("button", { name: /save/i })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /set focal point/i })).toBeInTheDocument();
+  });
+
+  describe("a cover narrower than the banner", () => {
+    const box = (left: number, top: number, width: number, height: number) =>
+      ({ left, top, width, height, right: left + width, bottom: top + height }) as DOMRect;
+
+    // An 800 x 192 banner holding a 400 x 800 cover: drawn 96 x 192, 352 in from the left
+    function openEditorOnTallCover() {
+      vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+        this: HTMLElement,
+      ) {
+        if (this.style.width) {
+          return box(100 + 352, 50, parseFloat(this.style.width), parseFloat(this.style.height));
+        }
+        return box(100, 50, 800, 192);
+      });
+      vi.spyOn(HTMLImageElement.prototype, "naturalWidth", "get").mockReturnValue(400);
+      vi.spyOn(HTMLImageElement.prototype, "naturalHeight", "get").mockReturnValue(800);
+      render(
+        <HeroCoverBanner
+          imageUrl={defaultProps.imageUrl}
+          chartName="Tall"
+          chartId="chart-123"
+          focalPointX={null}
+          focalPointY={null}
+        />,
+      );
+      fireEvent.click(screen.getByRole("button", { name: /set focal point/i }));
+      return screen.getByRole("button", { name: /click to place focal point/i });
+    }
+
+    afterEach(() => vi.restoreAllMocks());
+
+    it("lays the click area over the picture, not the blurred banner either side", () => {
+      expect(openEditorOnTallCover()).toHaveStyle({
+        left: "352px",
+        top: "0px",
+        width: "96px",
+        height: "192px",
+      });
+    });
+
+    it("measures the click across the picture", () => {
+      const clickArea = openEditorOnTallCover();
+
+      // 24 of the picture's 96 pixels in, 48 of its 192 down
+      fireEvent.click(clickArea, { clientX: 100 + 352 + 24, clientY: 50 + 48 });
+
+      expect(screen.getByText(/focal point set at 25%, 25%/i)).toBeInTheDocument();
+    });
   });
 
   describe("focal point editor split (UX-10)", () => {

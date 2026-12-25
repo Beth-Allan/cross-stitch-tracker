@@ -165,6 +165,21 @@ describe("OverviewTab", () => {
       expect(screen.getByText("45,000")).toBeInTheDocument();
     });
 
+    it.each([
+      { missing: "both dimensions", stitchesWide: 0, stitchesHigh: 0 },
+      { missing: "the width", stitchesWide: 0, stitchesHigh: 150 },
+      { missing: "the height", stitchesWide: 300, stitchesHigh: 0 },
+    ])(
+      "shows no Dimensions row and no stray 0 without $missing",
+      ({ stitchesWide, stitchesHigh }) => {
+        const chart = makeChart({ chart: { stitchCount: 45000, stitchesWide, stitchesHigh } });
+        render(<OverviewTab chart={chart} supplies={makeSupplies()} sessionCount={0} />);
+
+        expect(screen.queryByText("Dimensions")).not.toBeInTheDocument();
+        expect(screen.queryByText("0")).not.toBeInTheDocument();
+      },
+    );
+
     it("shows dimensions when available", () => {
       const chart = makeChart({ chart: { stitchesWide: 300, stitchesHigh: 150 } });
       render(<OverviewTab chart={chart} supplies={makeSupplies()} sessionCount={0} />);
