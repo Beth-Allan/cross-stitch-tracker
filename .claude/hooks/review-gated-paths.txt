@@ -125,6 +125,9 @@
 # that runs them, so a debugging change cannot loosen either on layer 1 alone.
 ^e2e/
 ^playwright\.config\.ts$
+# The test of where that password may go (item W-17; Beth's ruling D-129, 2026-12-24). It sits
+# outside e2e/ because Vitest runs only src/; loosened, it would let the address lock weaken unseen.
+^src/__tests__/click-through-target\.test\.ts$
 # What holds the sign-in fence's place (item W-16; Beth's ruling D-110, 2026-12-15): the
 # build check reads each finished build for the proxy, and the place test fails when
 # src/proxy.ts leaves the folder Next reads it from. At the root it never ran (D-109).

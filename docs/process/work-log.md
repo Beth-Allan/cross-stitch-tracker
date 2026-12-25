@@ -169,6 +169,6 @@ Briefs live in `docs/process/build-plan.md`. Finished lines leave after 30 days 
   - **W-15** Claude reads Vercel's logs (D-106, D-108) · reviewed · 2026-12-15 · Opus 5.5 · PR #244
   - **`/broken`: the sign-in fence never ran** (D-109) · reviewed · 2026-12-15 · Opus 5.5 · PR #245
   - **W-16** the build holds the sign-in fence (D-109, D-110) · reviewed · 2026-12-15 · Opus 5.5 · PR #246
-  - **W-17** the click-through robot runs once per change (D-128) · built, awaiting review · 2026-12-24 · Opus 5.6 · PR #283
+  - **W-17** the click-through robot runs once per change (D-128, D-129) · built, awaiting review · 2026-12-24 · Opus 5.6 · PR #283
 - **Stage D — the redesigns** · forward-declared; a redesign item cannot be briefed before its canon exists (hard rule 4). D-1 token swap + the four hot files · D-2 chart form + detail · D-3 browse + gallery · D-4 dashboard + stats · D-5 supplies + shopping · D-6 reference data — all not yet briefed.
 - **History before this log** — nine milestones and 39 phases, 2026-03-28 to 2026-07-02, under the retired GSD process: `docs/archive/planning/` and the archive file above.

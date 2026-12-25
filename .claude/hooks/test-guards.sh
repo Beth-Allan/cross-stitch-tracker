@@ -434,7 +434,7 @@ for gated in .claude/agents/checklist-reviewer.md next.config.ts src/lib/securit
   src/lib/canonical-host.ts prisma/check-migrations.ts prisma/check-migrations.config.ts \
   src/lib/utils/migration-check.ts .mcp.json src/proxy.ts scripts/check-proxy-build.ts \
   src/lib/utils/proxy-build-check.ts src/lib/utils/proxy-build-check.test.ts \
-  src/__tests__/proxy-location.test.ts; do
+  src/__tests__/proxy-location.test.ts src/__tests__/click-through-target.test.ts; do
   scenario "$gated"
   pr item/x "$L1"
   check "fence: the listed file $gated is sensitive" 2 guard-git.sh "$reviewer_merge" "$repo_fence"
