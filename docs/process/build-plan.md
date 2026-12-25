@@ -1182,6 +1182,82 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
 - **Done-when:** `mockReset: true`, every test passing with no title lost · `docs/TESTING.md` says so ·
   `npm run check:removals` clean · gate green; fresh `/review`.
 
+### F-31 A cover you just changed is never lost — **created by Beth's ruling D-132 (2026-12-25 `/cleanup`); ungated; UI-touching: Beth gives her word before merge**
+
+- **Objective:** with the same chart open twice, saving the older page can no longer put the old cover
+  back and delete the new one. Ledger row 2026-12-24, "An edit page left open can undo a cover".
+- **Traps:** ① Read from the code, not reproduced: a failing test comes first. ② The row offers two
+  shapes: send the cover only when it was changed on that page, or refuse a cover the chart no longer
+  holds. If the choice puts new words on screen, they are Beth's. ③ The Settings run that shrinks
+  covers changes the stored cover too, so cover that path. ④ Removing a cover on purpose must still work.
+- **Gate changes:** none. Review-gated paths touched: none expected; check the list if the fix
+  reaches the storage folder.
+- **Done-when:** a test saves a stale page after the cover changed elsewhere and the new cover and its
+  file both survive; removing and replacing a cover still work; row Resolved; gate green, layer 1 passed.
+
+### F-32 Small faults on charts and the error screen — **created by Beth's ruling D-132; ungated; UI-touching: Beth gives her word before merge**
+
+- **Objective:** nine ledger rows, each row's text the spec: 12-24 "Try again" never asks the server
+  again · 12-24 a finished project can show a future "Est. completion" · 12-25 a negative size's message ·
+  12-25 Cancel leaves what was typed in the small add dialogs · 12-23 those three dialogs trim the name ·
+  12-06 a working copy finished in a batch is held back · 12-22 a restored draft keeps the old fabric
+  count · 12-06 the unused `chartId` prop · 12-23 the form works out the total by hand.
+- **Traps:** ① Nine rows is a full session: split at the size check if it runs long. ② A negative
+  size's wording is Beth's; a negative stitch count already says "Enter a stitch count or both width and
+  height" (`use-chart-form.ts`), so that half of the row is wrong. ③ Hold the estimate back in the chart
+  page, not in the review-gated `completion-estimates.ts`. ④ Check `retry` in `node_modules/next`
+  (hard rule 8). ⑤ The trimming row changes a pinned test: ask Beth if its title changes.
+- **Gate changes:** none. Review-gated paths touched: none.
+- **Done-when:** each behaviour row has a test seen to fail first; all nine rows Resolved; gate green,
+  layer 1 passed.
+
+### F-33 Small faults in stitching sessions — **created by Beth's ruling D-132; ungated; UI-touching: Beth gives her word before merge**
+
+- **Objective:** five ledger rows: 12-10 a late photo upload lands on the wrong session · 12-10 editing
+  a session offers a project change that is always refused · 12-23 quick clicks on Next move one page ·
+  12-10 the filter shows a raw id for a deleted project · 12-10 the edit-session shape is copied.
+- **Traps:** ① The page-turning line goes in one home, used by Supplies, Sessions and the stats
+  history. ② What the filter says for a missing project is Beth's choice.
+- **Gate changes:** none. Review-gated paths touched: none.
+- **Done-when:** each behaviour row has a test seen to fail first; all five Resolved; gate green, layer 1 passed.
+
+### F-34 The shopping bar and Quick Add — **created by Beth's ruling D-132; ungated; UI-touching: Beth gives her word before merge**
+
+- **Objective:** three ledger rows: 12-12 the "Shopping for" bar covers the page with many projects
+  ticked · 12-23 Quick Add's four "New …" links open no form, and New Fabric lands on Threads · 12-11
+  the empty Threads tab tells Beth to run a script.
+- **Traps:** ① The bar follows DesignOS `dashboards-and-views` (`ShoppingCart`); D-5 redesigns it
+  later, so do the least that frees the page. ② Quick Add was read from the code: look on screen first.
+  ③ The empty tab's words are Beth's.
+- **Gate changes:** none. Review-gated paths touched: none.
+- **Done-when:** with every project ticked the supply list scrolls freely; each Quick Add link opens
+  its form; all three rows Resolved; gate green, layer 1 passed.
+
+### F-35 Small faults in supplies and fabric — **created by Beth's ruling D-132; ungated; UI-touching: Beth gives her word before merge**
+
+- **Objective:** six ledger rows: 12-12 the fabric brand's delete dialog promises what the database
+  refuses · 12-16 project pages keep a thread's old brand name · 12-12 a bead with no colour family
+  shows a blank · 12-23 a supply line's numbers have no figure for a screen reader · 12-24 the server
+  files a bead or specialty item under the wrong kind of brand · 12-16 adding a thread takes an unknown
+  need on trust.
+- **Traps:** ① The delete dialog copies C-1f's fix for the supply brand. ② Two pinned titles may
+  change ("refreshes only the catalogue when the move leaves every need as it was", "orders a bead with
+  no family first, where its column is blank"): Beth's word and the trailer. ③ Stats-visible
+  mutations keep their invalidation tests.
+- **Gate changes:** none. Review-gated paths touched: none.
+- **Done-when:** each behaviour row has a test seen to fail first; all six Resolved; gate green, layer 1 passed.
+
+### F-36 Behind-the-scenes tidying — **created by Beth's ruling D-132; nothing visible; merges on green after layer 1, once Beth has approved the test titles**
+
+- **Objective:** six ledger rows: 12-24 the slow Supplies page test · 12-24 two pairs of tests with the
+  same body · 12-24 two test group titles with a retired number · 12-15 a test title that says beads
+  never carry a mark · 12-24 the layout's signed-in check · 12-23 counts written two ways.
+- **Traps:** ① D-132 approves no test removal: put the duplicate pairs and the retitles to Beth as
+  one plain question, record it, and use the trailer. ② The slow test gets a longer wait or fewer rows;
+  what it asserts stays. ③ A changed test file may be review-gated: check the list first.
+- **Gate changes:** none. Review-gated paths touched: none expected.
+- **Done-when:** all six rows Resolved; every removal and retitle approved on the record; gate green, layer 1 passed.
+
 ### F-29 Housekeeping batch two — **created by Beth's ruling D-89 (2026-12-06 `/cleanup`); its header row split off 2026-12-23 as F-29b, because that row alone is review-gated (trap ④); one rare visible swatch, so UI-touching: Beth gives her word before merge**
 
 - **Objective (D-89, Beth, 2026-12-06: "Yes, as recommended"):** sixteen small ledger rows, and the

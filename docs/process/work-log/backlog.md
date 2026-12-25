@@ -21,18 +21,11 @@ purely so a reader can trace a line back through the archive.
 
 ## Domain-fact-gated — these need Beth before they can be planned
 
-**Two wishes could not be specified at all until Beth ruled on a cross-stitch fact** — one still
-cannot. They are the project's two documented scars — the reason hard rule 5 and `/stitch-fact` exist — so they lead
-this file rather than sitting in the list below. **The fact comes first, through `/stitch-fact`
-into `docs/domain/`; the feature is planned second.** Guessing either constant is the banned move.
+**This wish cannot be specified at all until Beth rules on a cross-stitch fact.** It is one of the
+project's two documented scars — the reason hard rule 5 and `/stitch-fact` exist — so it leads
+this file rather than sitting in the list below (the other, per-brand skein length, is built: F-16a). **The fact comes first, through `/stitch-fact`
+into `docs/domain/`; the feature is planned second.** Guessing the constant is the banned move.
 
-- **Per-brand skein length** _(old 999.13 / FEAT-F09)_ — **planned 2026-10-25 as item F-16, split into F-16a and F-16b (D-40); its
-  brief in `docs/process/build-plan.md` is the spec now.** The skein calculator uses a **single
-  hardcoded 8 m skein length for every brand**. Beth stated the lengths at that day's
-  `/stitch-fact`: right for DMC and Anchor, wrong for Weeks Dye Works and Gentle Art (5 yd) and for
-  Kreinik, whose length depends on the thread type (THR-007–THR-011). Every other brand's length is
-  hers to enter (D-34). Touches `src/lib/utils/skein-calculator.ts` and `prisma/schema.prisma` —
-  **two review-gated cores** — and needs R-2's migration pipeline.
 - **Auto-infer overCount from fabric count** _(old 999.14 / FEAT-F10)_ — when a fabric is linked
   to a project, infer whether stitching is over 1 or over 2 from the fabric count, with Beth able
   to override. The old backlog wrote the thresholds as "≤25 → over 1, ≥28 → over 2", **which were
@@ -51,8 +44,6 @@ Each line: wish · what it is · old id (`—` where there was none).
 - **Part skeins: a need like 2.5** · **Beth's wish, 2026-12-25 (D-131): "Can't it allow decimals? Maybe I don't need a whole skein?"** Need and Have are whole numbers in the database, so F-27 rounds a part up instead. Doing it changes three supply tables (review-gated), and asks her what a part means for the shopping list (does 2.5 still mean buy 3?), for Have, for beads and specialty items, and for the calculator, which works in whole skeins. · —
 - **Thread and specialty-thread catalogues** · **Planned 2026-10-25 as Stage C — C-1 Kreinik (with the loader), C-2 Mill Hill beads, C-3 Anchor (D-42); the briefs in `docs/process/build-plan.md` are the spec now. Her hand-dyed brands are C-4, not yet briefed: "Hand-dyed brands later" — a second `/plan-feature` when she asks.** Beads joined the plan on her word: "and we should build in bead catalogues to the plan too since they're related." Pre-load other brands' catalogues the way DMC's ~500 colours are. Beth's words: "We wanted to bulk add these large thread/specialty thread catalogues, right?" — first Kreinik ("populating the database with the kreinik stock first"). The plan names Mill Hill beads, Kreinik and Anchor (`CROSS_STITCH_TRACKER_PLAN.md` §9) and leaves the data source open (§10 item 4); beads are in, on her word (D-42 ①). A Kreinik catalogue needs F-16a's thread lines to load into (D-40). · —
 - **Catalogue swatches where the maker publishes none** · **Beth ruled no stand-in swatch (D-42 ③, 2026-10-25):** a Kreinik, Mill Hill or Anchor colour shows its code and name with a "no published colour" mark. The two options she declined stay available as a later `/tweak`: an approximate colour read off Kreinik's own chart by a script (metallics would look dull), and the nearest DMC's swatch for a bead via the Mill Hill–DMC conversion chart. The Anchor dataset C-3 reads (`Kate-nc/cross-stitch`, ISC) also carries RGB it calls "screen approximations", left out under the same ruling — switching them on is the cheapest of the three. · —
-- **Discontinued colours, marked — and DMC's** · **Planned 2026-11-02 (D-51): C-1 adds the fields, C-1m the mark, C-1b Kreinik's, C-1d DMC's sixteen; the briefs in `docs/process/build-plan.md` are the spec now.** Beth's wish, at the 2026-10-29 `/stitch-fact`: "Load them, but we should find a way to visually identify them so I know they'll be hard to find and can find a substitute. By the way, we didn't load the DMC discontinued/hard to find threads and we should probably queue that at some point too." · —
-- **DMC's other threads** · **Planned 2026-12-13 (D-104): C-1h the variegated and Color Variations colours, C-1i the "Light Effects" line with her 15-inch cut (THR-021), C-1j its colours and the old 52xx numbers; the briefs in `docs/process/build-plan.md` are the spec now.** Queued 2026-11-02 as `/plan-feature DMC's other threads` (D-51 ④); Beth's facts are THR-019 to THR-021. · —
 - **A restored chart draft re-reads its threads' lines** · A draft saved in the browser keeps each thread row's need and the line it was worked out from. If a thread's line changes between saving and restoring — F-16a's deploy (rows saved before it carry no line at all), or a thread moved to another brand in the catalogue — the restored need is the old line's figure, and it reaches the saved project as a calculated need. Rare and short-lived (a draft lives only until the chart is saved), and never a wrong figure for DMC, which is all production holds. Fix: on restore, look each thread up by its id and recompute the needs not typed by hand from the current line, unknown where the line is unknown. Raised by CodeRabbit at `/review F-16a` (2026-10-31), widening the pre-deploy case PR #150 already records. **Widened again by F-19** (CodeRabbit at `/review F-19`, 2026-11-01): a draft saved before F-19's deploy restores each thread row with `line: null` and the need worked out at the old 18-inch cut — up to about a skein high — until a stitch count is edited, so "never a wrong figure for DMC" no longer holds for a draft that straddles that deploy. PR #154's layer-1 dismissal ("reads unknown rather than wrong") was half right: the line reads unknown, the need does not. · —
 - **The Supplies page's search finds a line's name** · Since C-1e the BRAND column reads "Kreinik · Very Fine #4 Braid", but the Supplies page's search (`supply-catalog.tsx`, the thread and bead filters) matches only the code and the colour's name, as it always has for the brand, so typing "Braid" finds nothing. The shopping list's search already matches the brand and, since C-1e, the line. Worth adding when C-1b's Kreinik colours make it bite: a line name and a brand name in the two filters, test-first. Raised by C-1e's layer-1 `/code-review` (2026-12-11). · —
 - **Estimated completion dates** · "at this pace, finish on <date>", computed from session averages and remaining stitches, shown on project detail and dashboard cards. The estimate engine already exists (`queries/stats/completion-estimates.ts`) — this is largely about putting it where Beth looks. · 999.7 / FEAT-F08
@@ -269,13 +260,6 @@ Not wishes, not warts — hardening Beth has explicitly deferred, recorded so it
 
 Improvements to how sessions run — nothing contradicts, it could just be better.
 
-- **One home per rule** _(noticed 2026-10-24, D-27)_: several rules are stated in three to five
-  places — branch-first and nothing-merges-red (CLAUDE.md, session-protocol §1, `git-workflow.md`,
-  `quality-gates.md`), the gate sequence word-for-word in CLAUDE.md and `quality-gates.md`, TDD,
-  warts-to-the-ledger, the context budget. Every copy costs context each session and the copies can
-  drift apart. A tidy-up would keep each rule in one home and point to it from the others. It
-  touches CLAUDE.md and the always-loaded rule files, so it is Beth's to schedule. **Done
-  2026-12-04:** W-4a (CLAUDE.md, the rules, the doors; PR #170) and W-4b (the protocol; PR #171).
 - **The logs' own copies of rules homed elsewhere** _(noticed 2026-12-04, W-4b)_: `work-log.md`
   restates protocol §4 (where things go, archive by date, the status lifecycle), §6 (the drift
   rule), the domain-facts rule and, twice, the session-end rule, both homed in CLAUDE.md; `drift.md`'s header restates
@@ -289,22 +273,6 @@ Improvements to how sessions run — nothing contradicts, it could just be bette
   `check:migrations` showed `@prisma/dev`'s embedded Postgres replays all of this project's
   migrations in about two seconds with no Docker. A small helper on the same footing could replace
   the routine case. Rehearsing against a copy of real data would still want a real Postgres.
-- **Seeing a production migration run without a screenshot** _(noticed 2026-10-25, the `/review R-2`
-  session; raised by its layer-1 review)_: since R-2, every merge that carries a migration runs it on
-  production inside the Vercel build, and the build log is the only place that shows what happened.
-  No session can read that log or production's database (D-16, D-37), so today the proof is a
-  screenshot from Beth after each such merge — R-2's is the first, and F-16a, P9d and every schema
-  change after them will ask the same. Two ways to stop asking, both Beth's to weigh: a read-only
-  Vercel token scoped to logs, kept the way the preview key is (D-37), or a line the runner leaves
-  where a signed-in page can show it. Until she rules, the ask stays a step in the reviewing
-  session, recorded in the work log — not a rule written into protocol by a reviewer. **Beth asked
-  for it on 2026-12-13** (`/work-item C-1j`, after another build-log screenshot): "Can I connect you
-  to vercel so you can check these for yourself?" It wants a session of its own (`/tweak`).
-  **Planned 2026-12-13 at `/tweak` as item W-15 (D-106):** Beth chose Vercel's own connector over
-  a GitHub job that would keep the key from Claude; its brief in `docs/process/build-plan.md` is
-  the spec now. **Done 2026-12-15 (W-15):** a session reads the build
-  log itself through Vercel's connector (`docs/INTEGRATIONS.md`, Monitoring & Observability), and
-  the post-merge check (`notes.md`, "R-2 at merge") no longer asks Beth for a screenshot.
 
 - **A lockfile for the CI workflow's Actions** _(noticed 2026-12-05, W-5b)_: GitHub's "Secure use
   reference" now ranks "lock your workflow dependencies with a lockfile" above SHA pinning, saying
