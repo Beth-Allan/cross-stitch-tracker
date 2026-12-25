@@ -11,6 +11,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { DateInput } from "@/components/ui/date-input";
 import { Input } from "@/components/ui/input";
 import { createSession, updateSession, deleteSession } from "@/lib/actions/session-actions";
 import { getPresignedUploadUrl } from "@/lib/actions/storage/upload-actions";
@@ -446,9 +447,8 @@ export function LogSessionModal({
             >
               Date
             </label>
-            <Input
+            <DateInput
               id="session-date"
-              type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
               max={todayString()}

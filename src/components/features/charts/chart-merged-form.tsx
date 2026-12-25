@@ -13,6 +13,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Check } from "lucide-react";
 import { toast } from "sonner";
+import { DateInput } from "@/components/ui/date-input";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type {
@@ -736,9 +737,8 @@ export function ChartMergedForm({
                 htmlFor="start-date"
                 error={form.errors["project.startDate"]}
               >
-                <Input
+                <DateInput
                   id="start-date"
-                  type="date"
                   max={LATEST_DATE}
                   aria-describedby={
                     form.errors["project.startDate"] ? "start-date-error" : undefined
@@ -753,9 +753,8 @@ export function ChartMergedForm({
                 htmlFor="finish-date"
                 error={form.errors["project.finishDate"]}
               >
-                <Input
+                <DateInput
                   id="finish-date"
-                  type="date"
                   max={LATEST_DATE}
                   aria-describedby={
                     form.errors["project.finishDate"] ? "finish-date-error" : undefined
@@ -766,9 +765,8 @@ export function ChartMergedForm({
               </FormField>
 
               <FormField label="FFO Date" htmlFor="ffo-date" error={form.errors["project.ffoDate"]}>
-                <Input
+                <DateInput
                   id="ffo-date"
-                  type="date"
                   max={LATEST_DATE}
                   aria-describedby={form.errors["project.ffoDate"] ? "ffo-date-error" : undefined}
                   value={form.values.ffoDate}

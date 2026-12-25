@@ -41,6 +41,24 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-25 · D-134 · Clicking a day closes the calendar — ruled at `/broken`
+
+**What needed a ruling.** Every date box is the browser's own (`<input type="date">`), as in DesignOS.
+Safari on a Mac changes the date when a day is clicked and leaves its calendar open until something
+else is clicked; other browsers shut theirs. The spec never said which: a gap.
+
+**Surfaced to Beth** by no one: she reported it and named the fix in the same message.
+
+**Her ruling: "when I click a day in the calendar for date, it should select and close, not make me
+click outside the calendar to close".**
+
+**What it changed.** `DateInput` (`src/components/ui/date-input.tsx`) is the one date box, used by the
+session form she named and, for the same reason, the chart form's Start, Finish and FFO dates. It acts
+only in Safari on a Mac, and never on a typed date, which changes on every digit: other browsers close
+their own, and an iPad's calendar changes the date as its month wheel turns. One case is out of reach:
+Safari reports nothing when the day clicked is the one already chosen, so the calendar stays open.
+How an empty box looks in Safari still waits for the design track (D-23).
+
 ### 2026-12-25 · D-133 · The supply search shades only the row the arrow keys are on — ruled at `/broken`
 
 **What needed a ruling.** DesignOS shades the row under the mouse in the "add a supply" results

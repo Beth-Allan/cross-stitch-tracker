@@ -88,6 +88,7 @@ Also directly under `src/components/`: `hooks/` (component-level hooks owned by 
 Shadcn/Base UI component wrappers. No business logic. Key files:
 
 - `button.tsx`, `button-variants.ts` — CVA variants extracted to a non-client file so Server Components can import them
+- `date-input.tsx` — The one date box: a native date input whose calendar closes on a pick in Safari too
 - `link-button.tsx` — Replaces the `Button render={<Link>}` pattern
 - `dialog.tsx`, `sheet.tsx`, `popover.tsx`, `dropdown-menu.tsx`, `command.tsx`, `tooltip.tsx`, `table.tsx`, `tabs.tsx`, `select.tsx`, `badge.tsx`, `card.tsx`
 - `chart.tsx` — Recharts wrapper
