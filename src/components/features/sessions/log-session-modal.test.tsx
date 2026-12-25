@@ -188,6 +188,24 @@ describe("LogSessionModal", () => {
       expect(dateInput).toHaveValue("2026-04-15");
     });
 
+    it("clicking a day in the calendar closes the calendar and leaves the form open", () => {
+      const onOpenChange = vi.fn();
+      renderModal({ onOpenChange });
+      const dateInput = screen.getByLabelText("Date");
+      // Safari shuts its calendar when the box loses focus
+      const calendarCloses = vi.fn();
+      dateInput.addEventListener("blur", calendarCloses);
+      dateInput.focus();
+
+      fireEvent.pointerDown(dateInput, { pointerType: "mouse" });
+      fireEvent.change(dateInput, { target: { value: "2026-04-08" } });
+
+      expect(calendarCloses).toHaveBeenCalledTimes(1);
+      expect(dateInput).toHaveValue("2026-04-08");
+      expect(dateInput).toHaveFocus();
+      expect(onOpenChange).not.toHaveBeenCalled();
+    });
+
     it("calls createSession on save in create mode", async () => {
       vi.useRealTimers(); // startTransition needs real timers
       const user = userEvent.setup();
