@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 
 interface StickySaveBarProps {
   chartName: string;
+  /** Create mode only: the edit page has its own way back to the project. */
+  onCancel?: () => void;
   onSaveDraft?: () => void;
   onSubmit: () => void;
   isSubmitting: boolean;
@@ -16,6 +18,7 @@ interface StickySaveBarProps {
 
 export function StickySaveBar({
   chartName,
+  onCancel,
   onSaveDraft,
   onSubmit,
   isSubmitting,
@@ -41,6 +44,11 @@ export function StickySaveBar({
       <div className="mx-auto flex max-w-[720px] items-center px-4 py-3">
         <p className="text-muted-foreground mr-auto text-xs">{hint}</p>
         <div className="flex items-center gap-3">
+          {!isEdit && onCancel && (
+            <Button type="button" variant="ghost" disabled={isSubmitting} onClick={onCancel}>
+              Cancel
+            </Button>
+          )}
           {!isEdit && onSaveDraft && (
             <Button
               type="button"

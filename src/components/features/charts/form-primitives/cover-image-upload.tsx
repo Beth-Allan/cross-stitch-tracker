@@ -29,12 +29,14 @@ interface CoverImageUploadProps {
   currentImageUrl?: string | null;
   onUploadComplete: (key: string) => void;
   onRemove: () => void;
+  onUploadingChange?: (uploading: boolean) => void;
 }
 
 export function CoverImageUpload({
   currentImageUrl,
   onUploadComplete,
   onRemove,
+  onUploadingChange,
 }: CoverImageUploadProps) {
   const needsResolving = !!currentImageUrl && isR2Key(currentImageUrl);
   const [state, setState] = useState<UploadState>(
@@ -103,6 +105,7 @@ export function CoverImageUpload({
       }
 
       setState("uploading");
+      onUploadingChange?.(true);
       setError(null);
 
       try {
@@ -147,9 +150,11 @@ export function CoverImageUpload({
         console.error("Cover image upload failed:", error);
         setError("Upload failed. Please try again.");
         setState("error");
+      } finally {
+        onUploadingChange?.(false);
       }
     },
-    [onUploadComplete, validateFile],
+    [onUploadComplete, onUploadingChange, validateFile],
   );
 
   const handleDrop = useCallback(
