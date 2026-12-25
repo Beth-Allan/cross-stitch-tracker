@@ -1632,6 +1632,73 @@ describe("ChartMergedForm", () => {
       expect(parsed.form.name).toBe("Auto-saved Chart");
     });
 
+    it("keeps the last typing, supplies and calculator settings when the form is left unsaved", async () => {
+      const user = userEvent.setup();
+      localStorage.setItem(
+        DRAFT_KEY,
+        JSON.stringify({
+          version: 2,
+          form: { name: "Winter Sampler", notes: "", stitchCount: 5000 },
+          supplies: [
+            {
+              id: "row-1",
+              supplyId: "thread-1",
+              type: "THREAD",
+              code: "310",
+              name: "Black",
+              brandName: "DMC",
+              hexColor: "#000000",
+              stitchCount: 500,
+              need: 30,
+              have: 0,
+              isNeedOverridden: true,
+              line: { skeinLengthMm: 8000, strandStructure: "SIX_STRAND", cutLengthInches: 24 },
+            },
+          ],
+          calcParams: { fabricCount: 14, strandCount: 2, overCount: 1, wastePercent: 20 },
+        }),
+      );
+      const { unmount } = render(<ChartMergedForm {...defaultFormProps} />);
+      const nameBox = screen.getByLabelText(/chart name/i);
+      await waitFor(() => expect(nameBox).toHaveValue("Winter Sampler"));
+      // What is found afterwards can only be the save made on leaving, not the draft put there
+      localStorage.clear();
+
+      await user.type(nameBox, " II");
+      await user.type(screen.getByLabelText(/notes/i), "Gift for Mum");
+      await user.click(screen.getByRole("button", { name: /add supplies/i }));
+      await user.click(await screen.findByRole("button", { name: "Back to calculated for 310" }));
+      await waitFor(() => {
+        expect(
+          screen.queryByRole("button", { name: "Back to calculated for 310" }),
+        ).not.toBeInTheDocument();
+      });
+      await user.click(screen.getByRole("button", { name: "Stitch over 2 threads" }));
+      expect(localStorage.getItem(DRAFT_KEY)).toBeNull();
+
+      unmount();
+
+      const saved = JSON.parse(localStorage.getItem(DRAFT_KEY)!);
+      expect(saved.version).toBe(2);
+      expect(saved.form).toMatchObject({
+        name: "Winter Sampler II",
+        notes: "Gift for Mum",
+        stitchCount: 5000,
+      });
+      expect(saved.supplies).toHaveLength(1);
+      expect(saved.supplies[0]).toMatchObject({
+        supplyId: "thread-1",
+        stitchCount: 500,
+        isNeedOverridden: false,
+      });
+      expect(saved.calcParams).toEqual({
+        fabricCount: 14,
+        strandCount: 2,
+        overCount: 2,
+        wastePercent: 20,
+      });
+    });
+
     it("does NOT save draft on unmount when form was submitted successfully", async () => {
       mockCreateChart.mockResolvedValue({
         success: true,

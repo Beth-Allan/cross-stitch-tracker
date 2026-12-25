@@ -19,6 +19,7 @@ updates:
       next-react:
         patterns:
           - "next"
+          - "eslint-config-next"
           - "react"
           - "react-dom"
           - "@types/react"
@@ -50,6 +51,9 @@ updates:
       # Bleeding-edge libs — upgrade deliberately, not via bot
       - dependency-name: "next"
         update-types: ["version-update:semver-major"]
+      # Its lint config stays on its version, so it waits with it.
+      - dependency-name: "eslint-config-next"
+        update-types: ["version-update:semver-major"]
       - dependency-name: "prisma"
         update-types: ["version-update:semver-major"]
       # The whole family, adapters included, so a Prisma major is never offered half at a time.
@@ -71,9 +75,6 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "@base-ui/react"
         update-types: ["version-update:semver-major"]
-      # A hold-back, not a policy: its 16.4 line needs a react-hooks plugin that fails lint. It
-      # leaves with the hold-back's own maintenance-ledger row (2026-10-24, `eslint-config-next`).
-      - dependency-name: "eslint-config-next"
     # Five groups, plus each major on its own.
     open-pull-requests-limit: 10
 

@@ -1,6 +1,14 @@
 "use client";
 
-import { Activity, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  Activity,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Check } from "lucide-react";
@@ -142,6 +150,19 @@ export function buildCreateFn() {
   };
 }
 
+async function searchSupplies(type: SupplyType, query: string): Promise<SupplySearchResult[]> {
+  if (type === "THREAD") {
+    const threads = await getThreads(undefined, undefined, query);
+    return threads.map(threadSearchResult);
+  }
+  if (type === "BEAD") {
+    const beads = await getBeads(query);
+    return beads.map(beadSearchResult);
+  }
+  const items = await getSpecialtyItems(query);
+  return items.map(specialtySearchResult);
+}
+
 interface ChartMergedFormProps {
   designers: Designer[];
   genres: Genre[];
@@ -177,7 +198,9 @@ export function ChartMergedForm({
   const [supplyRows, setSupplyRows] = useState<SupplyRow[]>([]);
   const [calcParams, setCalcParams] = useState<CalcParams>(DEFAULT_CALC_PARAMS);
   const lastFocusedRef = useRef<HTMLElement | null>(null);
-  const adapterRef = useRef<CreationFlowAdapter | null>(null);
+  const [adapter] = useState(
+    () => new CreationFlowAdapter(setSupplyRows, searchSupplies, buildCreateFn(), loadThreadBrands),
+  );
 
   const submittedRef = useRef(false);
 
@@ -196,27 +219,6 @@ export function ChartMergedForm({
   const [designerDialogName, setDesignerDialogName] = useState("");
   const [seriesDialogOpen, setSeriesDialogOpen] = useState(false);
   const [seriesDialogName, setSeriesDialogName] = useState("");
-
-  if (!adapterRef.current) {
-    const searchFn = async (type: SupplyType, query: string): Promise<SupplySearchResult[]> => {
-      if (type === "THREAD") {
-        const threads = await getThreads(undefined, undefined, query);
-        return threads.map(threadSearchResult);
-      }
-      if (type === "BEAD") {
-        const beads = await getBeads(query);
-        return beads.map(beadSearchResult);
-      }
-      const items = await getSpecialtyItems(query);
-      return items.map(specialtySearchResult);
-    };
-    adapterRef.current = new CreationFlowAdapter(
-      setSupplyRows,
-      searchFn,
-      buildCreateFn(),
-      loadThreadBrands,
-    );
-  }
 
   const onSuccess = useCallback(
     (chartId: string) => {
@@ -241,7 +243,7 @@ export function ChartMergedForm({
     storageLocations,
     stitchingApps,
     onSuccess,
-    getSupplyRows: isEdit ? undefined : () => adapterRef.current?.getRows() ?? [],
+    getSupplyRows: isEdit ? undefined : () => adapter.getRows(),
     getCalcParams: isEdit ? undefined : () => calcParamsRef.current,
     onValidationError: isEdit ? undefined : () => setMode("form"),
     isUploadingFiles: filesUploading,
@@ -251,9 +253,12 @@ export function ChartMergedForm({
   const formValuesRef = useRef(form.values);
   const supplyRowsRef = useRef(supplyRows);
   const calcParamsRef = useRef(calcParams);
-  formValuesRef.current = form.values;
-  supplyRowsRef.current = supplyRows;
-  calcParamsRef.current = calcParams;
+  // A layout effect, so they are current before any click or departure can read them.
+  useLayoutEffect(() => {
+    formValuesRef.current = form.values;
+    supplyRowsRef.current = supplyRows;
+    calcParamsRef.current = calcParams;
+  }, [form.values, supplyRows, calcParams]);
 
   // Auto-save draft on unmount (handles client-side navigation via Next.js Link)
   // Only fires in create mode -- edit mode works on real server data, not local storage
@@ -363,7 +368,7 @@ export function ChartMergedForm({
 
     // Restore supply rows
     if (draft.supplies.length > 0) {
-      adapterRef.current!.loadRows(draft.supplies);
+      adapter.loadRows(draft.supplies);
     }
 
     // Restore calc params
@@ -826,7 +831,7 @@ export function ChartMergedForm({
                 threads={supplyRows.filter((r) => r.type === "THREAD")}
                 beads={supplyRows.filter((r) => r.type === "BEAD")}
                 specialty={supplyRows.filter((r) => r.type === "SPECIALTY")}
-                adapter={adapterRef.current!}
+                adapter={adapter}
                 calcParams={calcParams}
                 existingSupplyIds={new Set(supplyRows.map((r) => r.supplyId))}
               />
