@@ -192,12 +192,11 @@ describe("LogSessionModal", () => {
       const onOpenChange = vi.fn();
       renderModal({ onOpenChange });
       const dateInput = screen.getByLabelText("Date");
-      // Safari shuts its calendar when the box loses focus
+      // jsdom gives Safari's vendor name. Safari shuts its calendar when the box loses focus
       const calendarCloses = vi.fn();
       dateInput.addEventListener("blur", calendarCloses);
       dateInput.focus();
 
-      fireEvent.pointerDown(dateInput, { pointerType: "mouse" });
       fireEvent.change(dateInput, { target: { value: "2026-04-08" } });
 
       expect(calendarCloses).toHaveBeenCalledTimes(1);
