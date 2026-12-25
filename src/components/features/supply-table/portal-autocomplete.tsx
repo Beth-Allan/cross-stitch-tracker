@@ -107,6 +107,7 @@ export function PortalAutocomplete({
             const highlighted = hasUsedArrowKeys && index === highlightIndex;
             const itemId = `portal-autocomplete-item-${item.id}`;
 
+            // No hover shade: it would match the arrow keys' row, which is the one Enter picks
             return (
               <div
                 key={item.id}
@@ -121,7 +122,7 @@ export function PortalAutocomplete({
                 className={`flex w-full items-center gap-3 px-3 py-2 text-left transition-colors ${
                   disabled
                     ? "cursor-default opacity-50"
-                    : `hover:bg-muted cursor-pointer ${highlighted ? "bg-muted" : ""}`
+                    : `cursor-pointer ${highlighted ? "bg-muted" : ""}`
                 }`}
               >
                 <ColorSwatch hexColor={item.hexColor} size="sm" />

@@ -118,6 +118,7 @@ Briefs live in `docs/process/build-plan.md`. Finished lines leave after 30 days 
   - **`/broken`: chart pictures on a series', designer's and genre's page** · built · 2026-12-25 · Opus 5.6 · PR #295
   - **`/broken`: the page scrolled past its own end, and two bars sat out of line** · built · 2026-12-25 · Opus 5.6 · PR #296
   - **`/broken`: a new chart's draft can be thrown away** · built · 2026-12-25 · Opus 5.6 · PR #297
+  - **`/broken`: the mouse no longer shades a supply search result** (D-133) · built · 2026-12-25 · Opus 5.6 · PR #298
   - **F-31** to **F-36** six small-fault items (D-132) · queued
 - **Stage R — process-enabling fixes** · R-1, R-2 and R-3 finished; their lines have left. Nothing live.
 - **Stage C — the supply catalogues**

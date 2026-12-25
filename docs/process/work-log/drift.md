@@ -41,6 +41,22 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-25 · D-133 · The supply search shades only the row the arrow keys are on — ruled at `/broken`
+
+**What needed a ruling.** DesignOS shades the row under the mouse in the "add a supply" results
+(`ProjectSuppliesTab.tsx`), and was drawn without arrow keys. The build added them and gave their row the
+same shade, so two rows could look selected at once and only one was: a gap, not a departure from the
+design.
+
+**Surfaced to Beth** by no one: she reported it and named the fix in the same message.
+
+**Her ruling: "can we make the mouse stop highlighting the supply search? It's hard to see if I've
+selected it with my keyboard when the mouse is selecting it".**
+
+**What it changed.** The results in `portal-autocomplete.tsx` have no hover shade; a click still picks a
+row, and the pointer still turns to a hand. It covers this list alone: the app's other pick-lists move one
+highlight between mouse and keys, so they never show two.
+
 ### 2026-12-25 · D-132 · Thirty-one plain faults become six items; the rest of the cleanup is its own session — ruled at `/cleanup`
 
 **What needed a ruling.** 56 Open ledger rows had no plan, and three more had outlived the item that
