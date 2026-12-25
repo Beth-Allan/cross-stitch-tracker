@@ -59,8 +59,10 @@ export function wholeNumber(box: string) {
   return z
     .number()
     .int({
-      error: (issue) =>
-        issue.code === "invalid_type" ? `${box} must be a whole number.` : tooBig(box),
+      error: (issue) => {
+        if (issue.code === "invalid_type") return `${box} must be a whole number.`;
+        return issue.code === "too_big" ? tooBig(box) : undefined;
+      },
     })
     .max(LARGEST_SAVED_NUMBER, tooBig(box));
 }

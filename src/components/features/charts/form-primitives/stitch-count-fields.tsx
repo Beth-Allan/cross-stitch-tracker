@@ -45,13 +45,16 @@ export function StitchCountFields({
     ? `Auto-calculated from ${stitchesWide.toLocaleString()} × ${stitchesHigh.toLocaleString()}. Clear to enter an exact count.`
     : "Leave empty to auto-calculate from dimensions";
 
+  const dimensionsError =
+    [errors?.stitchesWide, errors?.stitchesHigh].filter(Boolean).join(" ") || undefined;
+
   return (
     <div className="space-y-4">
       <FormField
         label="Dimensions (stitches)"
         htmlFor="stitches-wide"
         required
-        error={errors?.stitchesWide ?? errors?.stitchesHigh}
+        error={dimensionsError}
       >
         <div className="flex items-center gap-2">
           <Input

@@ -149,6 +149,12 @@ describe("wholeNumber", () => {
   });
 });
 
+describe("wholeNumber far below zero", () => {
+  it("is not called too big", () => {
+    expect(wholeNumber("Need").safeParse(-1e20).error?.issues[0].message).not.toContain("too big");
+  });
+});
+
 describe("tooBigToSave", () => {
   it("answers in the schema's words only past the largest number", () => {
     expect(tooBigToSave("Stitch count", 2147483647)).toBeNull();

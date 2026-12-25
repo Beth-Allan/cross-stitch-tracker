@@ -28,7 +28,7 @@ The shared field builders live in `src/lib/validations/fields.ts` and are the co
 | `optionalTextKeptWhenLeftOut(max, tooLongMessage)` | free text one caller sends and another omits (a thread's `substituteNote`) | `optionalText`'s rule, but left out stays `undefined`: the action keeps what is saved |
 | `optionalDateString(message?)`      | nullable date strings                  | `null` or a calendar date, `YYYY-MM-DD`; a time is refused |
 | `optionalDateBox(box)`              | a date box on a screen                 | `optionalDateString`, refusing with that date's own name |
-| `wholeNumber(box)`                  | **every** whole number stored in an `Int` column | no fraction, nothing past `LARGEST_SAVED_NUMBER`; both refusals name the box |
+| `wholeNumber(box)`                  | a whole number stored in an `Int` column, unless its own cap is lower | no fraction, nothing past `LARGEST_SAVED_NUMBER`; both refusals name the box |
 
 Required names keep their inline rule (`z.string().trim().min(1, …).max(200, …)`) — it is already
 one shape everywhere. A **non-nullable** column keeps its own rule and does not use these:
@@ -42,7 +42,7 @@ as opposed to a form that swaps in its own text — the check passes its words e
 library upgrade cannot change what Beth reads. The words are hers (D-131), each naming its box:
 `tooLong(box, max)` for text, `wholeNumber(box)` for a number, `optionalDateBox(box)` for a date,
 `EMPTY_FILE` (`upload.ts`) for a file with nothing in it. `ZOD3_WORDING` in `fields.ts` is what is left
-of Zod 3's own text, for checks no box reaches; do not add to it.
+of Zod 3's own text: the sign-in email, the stats year, a quantity below zero. Do not add to it.
 
 **Stop it at the box first, so the words are rarely read.** A text box takes its `maxLength` from the
 constant its schema uses (`SUPPLY_TEXT_LIMITS`, `MAX_CHART_NAME_LENGTH`), a date box its `max` from
@@ -114,11 +114,11 @@ Apply to all user-facing name/text fields at the validation boundary.
 
 ## Zod: validate date strings
 
-Date fields stored as nullable strings must validate format — use `optionalDateString()` rather
+Date fields stored as nullable strings must validate format — use `optionalDateBox(box)` rather
 than re-writing the refine, which was triplicated inside one schema:
 
 ```ts
-startDate: optionalDateString(),
+startDate: optionalDateBox("Start date"),
 ```
 
 ## Upload: check response.ok
