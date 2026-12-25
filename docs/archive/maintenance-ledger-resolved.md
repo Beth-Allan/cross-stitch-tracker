@@ -6,6 +6,15 @@
 
 Rows that have been closed. Kept verbatim; never deleted.
 
+**Closed 2026-12-24 by item F-25** (three rows; D-130). Both columns of the size table round up, so they
+differ by the 6" margin. A thread is refused, by name, on a brand that is not a thread brand: new, quick-added
+or moved between brands (`resolveThreadLine`); the bead and specialty halves are an Open row, 2026-12-24. The
+Need box shows what is typed, empty included, until it is left; left empty it counts as 1.
+
+- 2026-10-24 · `src/components/features/charts/fabric-requirements-tab.tsx` — `SizeReferenceTable`, Design Size vs With Margins · **The size reference's two columns round differently, so they can look like bad arithmetic.** Design Size uses `toFixed(1)` (nearest tenth) while With Margins uses `formatRequiredInches` (rounded **up**, deliberately — a minimum must never read smaller than the check enforces). At 36 count over 1, a 300-stitch side shows 8.3" design and 14.4" with margins — 8.3 + 6 reads as 14.3. Neither figure is wrong; the pair just disagrees on its face, and the three counts added by the one-count-list `/tweak` show it more often. A display question (round both up, or label the rounding), not a calculator change. **Owner:** unassigned — next `/cleanup`. · one-count-list `/tweak` layer-1 review (Opus 5.5)
+- 2026-10-31 · `src/lib/actions/supply-actions.ts` — `createThread`, `createAndAddThread` (`resolveThreadLine`) · **A thread can be filed under a brand of another type.** Neither action checks that the chosen brand is a `THREAD` brand, so a thread can land under a bead or specialty brand (pre-existing); since F-16a the same path also gives that brand a blank thread line, length unknown — exactly what the migration does for a bead brand already holding threads. Harmless today, because the forms offer only thread brands. Fix: one `supplyType` check in `resolveThreadLine`, refusing with a plain message, with a test. · `/review F-16a` (Fable 5.1), checklist pass
+- 2026-11-01 · `src/components/features/supply-table/supply-table-add-row.tsx` — the Need box's `onChange` · **The add row's Need box can't be emptied.** `Number(e.target.value) \|\| 1` puts a 1 straight back, so pressing Backspace and typing 3 gives 13, on every supply type. Typing straight over the pre-filled 1 works, since `/broken bead need not saving` selects it on arrival. Seen in WebKit and Chromium on a rebuilt copy of the input, not in the app. It matters more now that Need is the first box a bead lands on. **Fix:** let the box be empty while typing and fall back to 1 when the row is added, test-first. Waits for the next `/cleanup`. · `/broken bead need not saving` layer-1 review (Opus 5.5)
+
 **Closed 2026-12-24 by item F-14** (three rows; D-26). A genre already on the list, capitals ignored as in
 D-26's own example, shows "'Animal' is already on the list." under the box without asking the server; any
 other refusal shows its reason. The server still counts capitals (Open row, 2026-12-23). A replaced cover's

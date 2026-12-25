@@ -1029,40 +1029,54 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   Popover and Command mock · the row Resolved · `npm run check:removals` clean · gate green; merges on
   green.
 
-### F-25 Small visible fixes, second batch — **created by Beth's ruling D-87 (2026-12-06 `/cleanup`); ungated; UI-touching; preview before merge; after F-14**
+### F-25 Small visible fixes, second batch: fabric and supplies — **created by Beth's ruling D-87 (2026-12-06 `/cleanup`); split at its size check 2026-12-24, F-25b carrying the chart form and the chart's pages; ungated; UI-touching; preview before merge; after F-14**
 
 - **Objective (D-87, Beth, 2026-12-06: "Yes, as recommended"; A-2a's A2-9):** small things Beth can
   see, each confirmed at its file before it is fixed: ① the fabric form forgets what she typed when
-  she adds a brand from inside it (`fabric-form-modal.tsx:99-131`; likely, not run) · ② a new bead or
-  specialty item can save under a thread brand she did not choose (`supply-form-modal.tsx:118`) · ③
+  she adds a brand from inside it (`fabric-form-modal.tsx`; likely, not run) · ② a new bead or
+  specialty item can save under a thread brand she did not choose (`supply-form-modal.tsx`) · ③
   the fabric tab's "Assigned" mark goes stale and its toast hides the server's reason
-  (`fabric-requirements-tab.tsx:168-181`; from the sweep) · ④ "Save Draft" says "Saved!" when nothing
-  was saved (`chart-merged-form.tsx:383-392`; from the sweep) · ⑤ the focal-point click is measured
-  across the banner, not the picture, for covers narrower than the banner (likely; needs a look in
-  Safari) · ⑥ Escape may still save in a number cell in Safari (unsure; a ten-second check by hand).
-  A2-9's other bullet, deleting a chart file during a database blip, is gated and is F-11's.
-- **Also carries (D-89), ledger rows by date and file:** 12-06 `(dashboard)/error.tsx:13`: the "log
-  in again" branch probably never fires on the live site, **verified first** against a production
-  build · 11-01 `supply-table-add-row.tsx`: the Need box can't be emptied
-  · 10-31 `chart-merged-form.tsx`: the Save Draft timer is never cleared on unmount (the same lines as
-  ④) · 10-31 `supply-actions.ts` `createThread`/`createAndAddThread`: no check that the brand is a
-  thread brand (the server half of ②) · 10-24 `fabric-requirements-tab.tsx` `SizeReferenceTable`: its
-  two columns round two ways · 12-24 `cover-image-upload.tsx`: a cover that cannot be loaded shows as an
-  empty upload box with no message (found by F-24c) · 12-23 `overview-tab.tsx:159`: a stray "0" under Pattern Details.
+  (`fabric-requirements-tab.tsx`; from the sweep).
+- **Also carries (D-89), ledger rows by date and file:** 11-01 `supply-table-add-row.tsx`: the Need box
+  can't be emptied · 10-31 `supply-actions.ts` `createThread`/`createAndAddThread`: no check that the
+  brand is a thread brand (the server half of ②) · 10-24 `fabric-requirements-tab.tsx`
+  `SizeReferenceTable`: its two columns round two ways.
 - **Cited specs:** A2-9 · the rows · F-14's brief (the shape of a batch like this) ·
   `.claude/rules/form-patterns.md` · `.claude/rules/testing-requirements.md`.
 - **Traps:** ① **The size table's rounding is Beth's choice** (round both up, or label the rounding),
-  asked with the row's 300-stitch example; the calculator does not change. ② The "likely" and
-  "unsure" findings are checked in Safari first; one that does not reproduce is dropped with a line in
-  the PR. ③ The brand-type refusal carries a plain message and a test; as a refused write it can be
-  the file's stats negative. ④ The footer's wording for a table with no threads is Beth's, on the
-  preview. ⑤ If the error screen's branch is dead in production, the PR shows it and the fix matches
-  what production delivers or removes the branch, test-first. ⑥ `chart-merged-form.tsx` is also
-  F-21's and F-28's (the unmount draft save there is F-28's); whichever lands second rebases.
+  asked with the row's 300-stitch example; the calculator does not change. **Ruled: both round up
+  (D-130).** ② A "likely" finding that does not reproduce is dropped with a line in the PR. ③ The
+  brand-type refusal carries a plain message and a test; as a refused write it can be the file's stats
+  negative.
 - **Gate changes:** none. Review-gated paths touched: none.
 - **Done-when:** test-first, per fix · each confirmed finding fixed, each unconfirmed one named as such
   · the carried rows Resolved · gate green; Beth has seen the preview (a new brand from the fabric form, a
-  new bead's brand, the size table, the cover box's message); merges on her word.
+  new bead's brand, the size table); merges on her word.
+
+### F-25b Small visible fixes: the chart form and the chart's pages — **split from F-25 at its size check, 2026-12-24; ungated; UI-touching; preview before merge**
+
+- **Objective (D-87; A2-9):** the rest of F-25's list, each confirmed at its file before it is fixed:
+  ① "Save Draft" says "Saved!" when nothing was saved (`chart-merged-form.tsx`, `handleSaveDraft`; from
+  the sweep) · ② the focal-point click is measured across the banner, not the picture, for covers
+  narrower than the banner (`focal-point-editor.tsx`; likely, needs a look in Safari) · ③ Escape may
+  still save in a number cell in Safari (the two `editable-number.tsx`; unsure, a ten-second check by
+  hand).
+- **Also carries (D-89), ledger rows by date and file:** 12-06 `(dashboard)/error.tsx:13`: the "log
+  in again" branch probably never fires on the live site, **verified first** against a production
+  build · 10-31 `chart-merged-form.tsx`: the Save Draft timer is never cleared on unmount (the same
+  lines as ①) · 12-24 `cover-image-upload.tsx`: a cover that cannot be loaded shows as an empty upload
+  box with no message (found by F-24c) · 12-23 `overview-tab.tsx:159`: a stray "0" under Pattern
+  Details.
+- **Cited specs:** as F-25's.
+- **Traps:** ① The "likely" and "unsure" findings are checked in Safari first; one that does not
+  reproduce is dropped with a line in the PR. ② If the error screen's branch is dead in production, the
+  PR shows it and the fix matches what production delivers or removes the branch, test-first. ③ The
+  cover box's message is Beth's wording, on the preview. ④ `chart-merged-form.tsx` is also F-28's (the
+  unmount draft save there is F-28's); whichever lands second rebases.
+- **Gate changes:** none. Review-gated paths touched: none.
+- **Done-when:** test-first, per fix · each confirmed finding fixed, each unconfirmed one named as such
+  · the carried rows Resolved · gate green; Beth has seen the preview (Save Draft, the focal point, the
+  cover box's message, Pattern Details); merges on her word.
 
 ### F-26 Cover storage faults — **created by Beth's ruling D-89 (2026-12-06 `/cleanup`); gated (the storage family); `/review F-26` follows; after F-13**
 
@@ -1137,7 +1151,7 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   and M-1 rejected it. ③ The removal is whole: the `overrides` entry goes, `eslint-config-next` moves
   to match `next`, and its ignore in `.github/dependabot.yml` goes (not a gated path; only
   `.github/workflows/` is). ④ The newer config may raise more than six on the day; each is fixed, or
-  the item stops and says how many. ⑤ `chart-merged-form.tsx` is also F-21's and F-25's.
+  the item stops and says how many. ⑤ `chart-merged-form.tsx` is also F-21's and F-25b's.
 - **Gate changes:** none: the stricter rules arrive with the config's own version, as the row's
   removal condition prescribes. Review-gated paths touched: none.
 - **Done-when:** the unmount-save test passes before and after · `npm run lint` green with
