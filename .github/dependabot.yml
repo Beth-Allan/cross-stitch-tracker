@@ -19,6 +19,7 @@ updates:
       next-react:
         patterns:
           - "next"
+          - "eslint-config-next"
           - "react"
           - "react-dom"
           - "@types/react"
@@ -49,6 +50,9 @@ updates:
     ignore:
       # Bleeding-edge libs — upgrade deliberately, not via bot
       - dependency-name: "next"
+        update-types: ["version-update:semver-major"]
+      # Its lint config stays on its version, so it waits with it.
+      - dependency-name: "eslint-config-next"
         update-types: ["version-update:semver-major"]
       - dependency-name: "prisma"
         update-types: ["version-update:semver-major"]
