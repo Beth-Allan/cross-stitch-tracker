@@ -12,7 +12,7 @@ export function getObjectPositionStyle(
   return { objectPosition: `${focalPointX * 100}% ${focalPointY * 100}%` };
 }
 
-export interface Size {
+interface Size {
   width: number;
   height: number;
 }

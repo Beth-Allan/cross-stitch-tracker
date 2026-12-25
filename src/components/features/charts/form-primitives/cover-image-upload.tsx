@@ -11,8 +11,9 @@ import { cn } from "@/lib/utils";
 
 type UploadState = "idle" | "uploading" | "complete" | "error" | "resolving" | "loadFailed";
 
-const COVER_NOT_SHOWN =
-  "This chart has a cover, but it couldn't be shown just now. Your cover is still saved.";
+const LINK_FAILED =
+  "This chart has a cover, but it couldn't be loaded just now. It hasn't been removed.";
+const PICTURE_FAILED = "The cover picture couldn't be opened. Try again, or choose another.";
 
 /** Check if a URL string looks like an R2 object key (not a displayable URL). */
 function isR2Key(url: string): boolean {
@@ -182,6 +183,8 @@ export function CoverImageUpload({
 
   const coverNotShown = state === "loadFailed" || (state === "complete" && imgError);
 
+  const failure = !coverNotShown ? error : imgError ? PICTURE_FAILED : LINK_FAILED;
+
   function handleTryAgain() {
     setError(null);
     if (!coverNotShown) {
@@ -189,10 +192,14 @@ export function CoverImageUpload({
       return;
     }
     setImgError(false);
-    if (currentImageUrl && isR2Key(currentImageUrl) && currentImageUrl !== uploadedKeyRef.current) {
-      setState("resolving");
-      setLoadAttempt((n) => n + 1);
+    if (!currentImageUrl || !isR2Key(currentImageUrl)) {
+      setState("complete");
+      return;
     }
+    // Ask storage even for a picture just uploaded: the copy in hand is the one that failed
+    uploadedKeyRef.current = null;
+    setState("resolving");
+    setLoadAttempt((n) => n + 1);
   }
 
   const openFilePicker = useCallback(() => {
@@ -255,7 +262,7 @@ export function CoverImageUpload({
         <div
           role="button"
           tabIndex={0}
-          aria-label="Upload cover image"
+          aria-label={failure ? `Upload cover image. ${failure}` : "Upload cover image"}
           onClick={openFilePicker}
           onKeyDown={handleKeyDown}
           onDragOver={(e) => {
@@ -283,7 +290,7 @@ export function CoverImageUpload({
             </>
           ) : state === "error" || coverNotShown ? (
             <div className="px-4 text-center">
-              <p className="text-destructive text-sm">{coverNotShown ? COVER_NOT_SHOWN : error}</p>
+              <p className="text-destructive text-sm">{failure}</p>
               <button
                 type="button"
                 onClick={(e) => {
