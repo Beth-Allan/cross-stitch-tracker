@@ -1,33 +1,61 @@
+import { Skeleton, SkeletonLine } from "@/components/ui/skeleton";
+
 export default function ShoppingLoading() {
   return (
     <div className="space-y-6">
-      {/* Header: title + description */}
+      {/* Title */}
       <div>
-        <div className="bg-muted animate-skeleton-pulse h-8 w-36 rounded-lg" />
-        <div className="bg-muted animate-skeleton-pulse mt-1.5 h-4 w-64 rounded" />
+        <Skeleton className="h-8 w-44 rounded-lg" />
+        <SkeletonLine className="w-72" />
       </div>
 
-      {/* Project cards */}
-      {Array.from({ length: 3 }).map((_, i) => (
-        <div key={i} className="border-border bg-card rounded-xl border p-4">
-          {/* Project header */}
-          <div className="mb-3 flex items-center gap-3">
-            <div className="bg-muted animate-skeleton-pulse h-5 w-5 rounded-full" />
-            <div className="bg-muted animate-skeleton-pulse h-5 w-48 rounded" />
+      <div>
+        {/* What the trip is for + search */}
+        <Skeleton className="h-[57px] w-full rounded-lg sm:h-[37px]" />
+        <Skeleton className="mt-4 h-[38px] w-full rounded-lg" />
+
+        {/* Tabs, half the width each */}
+        <div className="mt-4 grid h-8 grid-cols-2 items-center">
+          <Skeleton className="mx-auto h-4 w-20" />
+          <Skeleton className="mx-auto h-4 w-24" />
+        </div>
+
+        <div className="pt-8 pb-12">
+          {/* By Project / By Supply Type */}
+          <Skeleton className="mb-5 h-10 w-[215px] rounded-lg" />
+
+          <div className="mb-4 flex h-5 items-center justify-between">
+            <Skeleton className="h-3.5 w-36" />
+            <Skeleton className="h-3 w-12" />
           </div>
-          {/* Supply rows */}
-          <div className="space-y-2">
-            {Array.from({ length: 4 }).map((_, j) => (
-              <div key={j} className="flex items-center gap-3 px-2 py-1.5">
-                <div className="bg-muted animate-skeleton-pulse h-6 w-6 rounded-full" />
-                <div className="bg-muted animate-skeleton-pulse h-4 w-32 rounded" />
-                <div className="flex-1" />
-                <div className="bg-muted animate-skeleton-pulse h-7 w-24 rounded-lg" />
+
+          <div className="flex flex-col gap-4">
+            {[3, 6].map((projects) => (
+              <div key={projects}>
+                <div className="flex h-9 items-center justify-between">
+                  <Skeleton className="h-3 w-28" />
+                  <Skeleton className="h-3 w-12" />
+                </div>
+                <div className="flex flex-col gap-2">
+                  {Array.from({ length: projects }).map((_, i) => (
+                    <div
+                      key={i}
+                      className="border-border bg-card flex h-[66px] items-center gap-3 rounded-xl border p-3"
+                    >
+                      <Skeleton className="size-5" />
+                      <Skeleton className="size-10 shrink-0" />
+                      <div>
+                        <SkeletonLine className="w-36" />
+                        <Skeleton className="mt-0.5 h-3 w-28" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             ))}
           </div>
         </div>
-      ))}
+      </div>
     </div>
   );
 }

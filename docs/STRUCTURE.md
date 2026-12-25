@@ -116,21 +116,20 @@ src/
 │   │   ├── login/             # page.tsx, login-form.tsx, actions.ts
 │   │   └── layout.tsx
 │   ├── (dashboard)/
+│   │   ├── (home)/            # Dashboard home: page.tsx, loading.tsx
 │   │   ├── charts/
-│   │   │   ├── [id]/          # page.tsx, edit/{page.tsx, edit-client.tsx}
-│   │   │   ├── new/page.tsx
-│   │   │   └── page.tsx, loading.tsx
-│   │   ├── series/            # page.tsx, [id]/page.tsx, loading.tsx
-│   │   ├── designers/, genres/, fabric/, storage/, apps/
-│   │   │                      #   each: page.tsx, [id]/page.tsx, loading.tsx
-│   │   ├── supplies/          # page.tsx, search-params.ts, brands/page.tsx, loading.tsx
-│   │   ├── sessions/              # page.tsx, search-params.ts, loading.tsx
-│   │   ├── shopping/              # page.tsx, loading.tsx
-│   │   ├── settings/          # page.tsx — the cover-shrinking card (no loading.tsx yet)
+│   │   │   ├── (list)/        # page.tsx, loading.tsx (Pattern Dive)
+│   │   │   ├── [id]/          # (detail)/{page,loading}.tsx, edit/{page,loading,edit-client}.tsx
+│   │   │   └── new/           # page.tsx, loading.tsx
+│   │   ├── series/, designers/, genres/, fabric/, storage/, apps/
+│   │   │                      #   each: (list)/{page,loading}.tsx, [id]/{page,loading}.tsx
+│   │   ├── supplies/          # (list)/{page,loading}.tsx, search-params.ts, brands/{page,loading}.tsx
+│   │   ├── sessions/          # page.tsx, search-params.ts, loading.tsx
+│   │   ├── shopping/          # page.tsx, loading.tsx
+│   │   ├── settings/          # page.tsx, loading.tsx — the cover-shrinking card
 │   │   ├── stats/             # page.tsx, search-params.ts, loading.tsx
 │   │   ├── layout.tsx         # Session redirect + AppShell (proxy.ts gates first)
-│   │   ├── error.tsx, loading.tsx, not-found.tsx
-│   │   └── page.tsx           # Dashboard home
+│   │   └── error.tsx, not-found.tsx
 │   ├── api/auth/[...nextauth]/route.ts
 │   ├── layout.tsx             # Root (fonts, ThemeProvider, NuqsAdapter, Toaster)
 │   ├── global-error.tsx
@@ -185,23 +184,23 @@ src/
 
 ## Where to Add Things
 
-| Adding...                                | Location                                  | Notes                                                                                          |
-| ---------------------------------------- | ----------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| New page                                 | `src/app/(dashboard)/<route>/page.tsx`    | Async Server Component                                                                         |
-| New route skeleton                       | `src/app/(dashboard)/<route>/loading.tsx` | Twelve routes already have one                                                                 |
-| New server action                        | `src/lib/actions/<domain>-actions.ts`     | Add to existing file or create new                                                             |
-| Code that stores or deletes a file in R2 | `src/lib/actions/storage/`                | Review-gated by folder; where Beth keeps projects is `storage-location-actions.ts`, outside it |
-| New feature component                    | `src/components/features/<domain>/`       | `"use client"` only if interactive                                                             |
-| Component used by 2+ domains             | `src/components/features/shared/`         | Not `ui/` — that is primitives only                                                            |
-| New UI primitive                         | `src/components/ui/`                      | Follow shadcn pattern                                                                          |
-| New hook                                 | `features/<domain>/use-*.ts`              | `src/components/hooks/` if no single owner                                                     |
-| New shared type                          | `src/types/<domain>.ts`                   | Compose from Prisma types                                                                      |
-| New Zod schema                           | `src/lib/validations/<domain>.ts`         | Shared between server + client                                                                 |
-| New utility                              | `src/lib/utils/<name>.ts`                 | Pure function, no side effects                                                                 |
-| New cross-module constant                | `src/lib/constants.ts`                    | Only when it belongs to no single utility                                                      |
-| New stats query                          | `src/lib/queries/stats/<name>.ts`         | Add to barrel `index.ts`; helpers in `utils.ts`                                                |
-| New test                                 | Next to source file: `<name>.test.tsx`    | Import from `@/__tests__/test-utils`                                                           |
-| New mock factory                         | `src/__tests__/mocks/factories.ts`        | `Partial<T>` override pattern                                                                  |
+| Adding...                                | Location                                  | Notes                                                                                                    |
+| ---------------------------------------- | ----------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| New page                                 | `src/app/(dashboard)/<route>/page.tsx`    | Async Server Component                                                                                   |
+| New route skeleton                       | `src/app/(dashboard)/<route>/loading.tsx` | Every page needs its own, drawn to its layout; shared pieces are in `features/shared/page-skeletons.tsx` |
+| New server action                        | `src/lib/actions/<domain>-actions.ts`     | Add to existing file or create new                                                                       |
+| Code that stores or deletes a file in R2 | `src/lib/actions/storage/`                | Review-gated by folder; where Beth keeps projects is `storage-location-actions.ts`, outside it           |
+| New feature component                    | `src/components/features/<domain>/`       | `"use client"` only if interactive                                                                       |
+| Component used by 2+ domains             | `src/components/features/shared/`         | Not `ui/` — that is primitives only                                                                      |
+| New UI primitive                         | `src/components/ui/`                      | Follow shadcn pattern                                                                                    |
+| New hook                                 | `features/<domain>/use-*.ts`              | `src/components/hooks/` if no single owner                                                               |
+| New shared type                          | `src/types/<domain>.ts`                   | Compose from Prisma types                                                                                |
+| New Zod schema                           | `src/lib/validations/<domain>.ts`         | Shared between server + client                                                                           |
+| New utility                              | `src/lib/utils/<name>.ts`                 | Pure function, no side effects                                                                           |
+| New cross-module constant                | `src/lib/constants.ts`                    | Only when it belongs to no single utility                                                                |
+| New stats query                          | `src/lib/queries/stats/<name>.ts`         | Add to barrel `index.ts`; helpers in `utils.ts`                                                          |
+| New test                                 | Next to source file: `<name>.test.tsx`    | Import from `@/__tests__/test-utils`                                                                     |
+| New mock factory                         | `src/__tests__/mocks/factories.ts`        | `Partial<T>` override pattern                                                                            |
 
 ## Naming Conventions
 

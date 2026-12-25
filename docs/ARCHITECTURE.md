@@ -53,7 +53,7 @@ Key routes:
 - `/shopping` — Shopping list
 - `/settings` — Settings; today one card, the one-off run that shrinks the covers saved before cover optimization existed (`CoverOptimizationCard`; placed here by Beth's ruling D-21)
 
-Twelve routes carry their own `loading.tsx` skeleton alongside the group-level one.
+Every page carries its own `loading.tsx` placeholder, drawn to that page's layout: Next shows a page without one the placeholder of the page above it, and can flash the one above first even when it has its own. So a page with other pages beneath it sits with its placeholder in a route group (`(home)`, `(list)`, `(detail)`), which changes no address. `src/__tests__/loading-placeholders.test.ts` holds both rules; it cannot see a placeholder that no longer matches its page.
 
 ### Layer 2: Shell (`src/components/shell/`)
 
