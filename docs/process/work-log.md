@@ -48,7 +48,7 @@ The queue is **Beth's to reorder anytime** — say the word in any session, or a
 `/progress` reads this queue and never changes it. Model lanes are not a column: **Opus is the
 default**, and a row says otherwise only when it is otherwise (protocol §1).
 
-1. `/work-item F-25` — **small visible fixes, second batch** (A2-9, D-87). Preview before merge
+1. `/work-item F-25b` — **small visible fixes: the chart form and the chart's pages** (split from F-25; A2-9, D-87). Preview before merge
 2. `/work-item F-27` — **Inputs agree with the server's rules** (D-89) — the wording is Beth's. Preview before merge
 3. `/work-item F-28` — **The lint hold-back** (D-89) — the six React Compiler findings; merges on green
 4. `/broken` — **Beth's visual bugs** — one bug per `/broken`, each previewed before it goes live. Repeat this row until her list is done
@@ -109,7 +109,8 @@ Briefs live in `docs/process/build-plan.md`. Finished lines leave after 30 days 
   - **F-24c** the cover upload box's failure tests, the copied test setup (split from F-24) · built · 2026-12-24 · Opus 5.6 · PR #273
   - **F-30** clean stand-ins (D-122) · queued
   - **F-26** cover storage faults (D-89) · reviewed · 2026-12-24 · Fable 5.2 · PR #280
-  - **F-25**, **F-27** and **F-28**, adopted at the 2026-12-06 `/cleanup` (D-87, D-89): small visible fixes, second batch · inputs and the server's rules · the lint hold-back · all queued
+  - **F-25** small visible fixes: fabric and supplies (F-25b split off; D-87, D-130) · built · 2026-12-24 · Opus 5.6 · PR #284
+  - **F-25b**, **F-27** and **F-28**, adopted at the 2026-12-06 `/cleanup` (D-87, D-89): small visible fixes on the chart form and its pages (split from F-25) · inputs and the server's rules · the lint hold-back · all queued
 - **Stage R — process-enabling fixes** · R-1, R-2 and R-3 finished; their lines have left. Nothing live.
 - **Stage C — the supply catalogues**
   - **C-1** the catalogue loader · reviewed · 2026-12-03 · Opus 5.5 · PR #163

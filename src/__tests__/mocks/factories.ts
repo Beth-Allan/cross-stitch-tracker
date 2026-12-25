@@ -732,6 +732,7 @@ export function createMockPrisma() {
     },
     supplyBrand: {
       create: vi.fn(),
+      findFirst: vi.fn(),
       findMany: vi.fn(),
       findUnique: vi.fn(),
       update: vi.fn(),

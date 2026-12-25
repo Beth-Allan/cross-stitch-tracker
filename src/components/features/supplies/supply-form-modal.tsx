@@ -125,7 +125,11 @@ export function SupplyFormModal({
         ? initialData.productCode
         : ""
     : "";
-  const [brandId, setBrandId] = useState(initialData?.brandId ?? brands[0]?.id ?? "");
+  const supplyTypeValue = SUPPLY_TYPE_BY_MODE[supplyType];
+  // The list holds brands of every type, so a new supply starts on the first of its own
+  const [brandId, setBrandId] = useState(
+    initialData?.brandId ?? brands.find((b) => b.supplyType === supplyTypeValue)?.id ?? "",
+  );
   const savedLineId = initialData && "lineId" in initialData ? (initialData.lineId ?? "") : "";
   const [lineId, setLineId] = useState(savedLineId);
   const [code, setCode] = useState(initCode);
@@ -154,8 +158,6 @@ export function SupplyFormModal({
 
   // Errors
   const [errors, setErrors] = useState<Record<string, string>>({});
-
-  const supplyTypeValue = SUPPLY_TYPE_BY_MODE[supplyType];
 
   const chosenBrand = localBrands.find((b) => b.id === brandId);
   const brandLines = supplyType === "thread" ? (chosenBrand?.threadLines ?? []) : [];

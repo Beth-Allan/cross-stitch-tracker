@@ -234,6 +234,45 @@ describe("SupplyFormModal", () => {
     expect(mockCreateSpecialtyItem).not.toHaveBeenCalled();
   });
 
+  describe("a new supply's brand", () => {
+    const beadBrand = createMockSupplyBrandWithLines({
+      id: "brand-mh",
+      name: "Mill Hill",
+      supplyType: "BEAD",
+    });
+
+    async function fillAndSave(brandList: SupplyBrandWithLines[]) {
+      const user = userEvent.setup();
+      render(
+        <SupplyFormModal
+          open={true}
+          onOpenChange={vi.fn()}
+          mode="create"
+          supplyType="bead"
+          brands={brandList}
+        />,
+      );
+      await user.type(screen.getByLabelText(/Product Code/i), "00123");
+      await user.type(screen.getByLabelText(/Color Name/i), "Cream");
+      await user.click(screen.getByRole("button", { name: "Add Bead" }));
+    }
+
+    it("is the first brand of the supply's own type, not the first in the list", async () => {
+      mockCreateBead.mockResolvedValue({ success: true });
+
+      await fillAndSave([dmcBrand, beadBrand]);
+
+      expect(mockCreateBead).toHaveBeenCalledWith(expect.objectContaining({ brandId: "brand-mh" }));
+    });
+
+    it("is asked for when there is no brand of that type yet", async () => {
+      await fillAndSave([dmcBrand]);
+
+      expect(screen.getByText("Brand is required")).toBeInTheDocument();
+      expect(mockCreateBead).not.toHaveBeenCalled();
+    });
+  });
+
   it("shows Save Changes button in edit mode", () => {
     render(
       <SupplyFormModal

@@ -41,6 +41,22 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-24 · D-130 · The size table rounds both columns up — ruled at F-25
+
+**What contradicted what.** On the Fabric tab's Size Reference table, Design Size rounded to the
+nearest tenth of an inch and With Margins rounded up, so a pair could look like bad arithmetic: a
+300-stitch side on 36 count read 8.3" and 14.4", and 8.3 + 6 is 14.3 (ledger row 2026-10-24).
+
+**Surfaced to Beth** as: round both up, 8.4" and 14.4" (recommended: the columns then always differ by
+exactly 6", a design size can read up to a tenth bigger than it is, and the size to buy does not
+change) · keep both figures and add a line saying sizes with margins are rounded up.
+
+**Her ruling: "Round both up (Recommended)".**
+
+**What it changed.** Design Size goes through the same rounding as With Margins
+(`fabric-requirements-tab.tsx`), and the two tests that pinned the old figures now hold the new ones.
+The calculator is untouched.
+
 ### 2026-12-24 · D-129 · The test of the click-through's address lock is review-gated — ruled at W-17's close
 
 **What contradicted what.** `e2e/` is review-gated (D-75), and it holds the rule for where the

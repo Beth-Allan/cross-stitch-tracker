@@ -83,16 +83,23 @@ type ResolvedThreadLine =
   | { refusal: string };
 
 /**
- * The line a new, re-branded or re-lined thread is filed on. A line chosen must be one of the
- * brand's own. With none chosen, a brand's only line is the answer, and a brand with none gets its
- * one blank line, length, strand structure and cut unknown. A brand with several (Kreinik, DMC) is
- * refused, never guessed: which line a thread belongs to changes its skein count.
+ * The line a new, re-branded or re-lined thread is filed on. The brand must be a thread brand, and
+ * a line chosen one of its own. With none chosen, a brand's only line is the answer, and a brand
+ * with none gets its one blank line, length, strand structure and cut unknown. A brand with several
+ * (Kreinik, DMC) is refused, never guessed: which line a thread belongs to changes its skein count.
  */
 async function resolveThreadLine(
   tx: Prisma.TransactionClient,
   brandId: string,
   chosenLineId: string | null | undefined,
 ): Promise<ResolvedThreadLine> {
+  const otherTypeBrand = await tx.supplyBrand.findFirst({
+    where: { id: brandId, supplyType: { not: "THREAD" } },
+    select: { name: true },
+  });
+  if (otherTypeBrand) {
+    return { refusal: `${otherTypeBrand.name} isn't a thread brand. Choose a thread brand.` };
+  }
   if (chosenLineId) {
     const line = await tx.threadLine.findFirst({
       where: { id: chosenLineId, brandId },

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, waitFor, userEvent } from "@/__tests__/test-utils";
 import { FabricFormModal } from "./fabric-form-modal";
-import { createMockFabricBrand } from "@/__tests__/mocks";
+import { createMockFabric, createMockFabricBrand } from "@/__tests__/mocks";
 import type { FabricBrandWithCounts } from "@/types/fabric";
 
 const mockCreateFabric = vi.fn();
@@ -217,6 +217,30 @@ describe("FabricFormModal", () => {
     });
   });
 
+  it("takes up a saved change that arrives after the form is reopened", () => {
+    const saved = createMockFabric({
+      id: "f1",
+      count: 28,
+      updatedAt: new Date("2026-12-24T10:00:00.000Z"),
+    });
+    const modal = (open: boolean, fabric: typeof saved) => (
+      <FabricFormModal
+        open={open}
+        onOpenChange={vi.fn()}
+        fabric={fabric}
+        fabricBrands={mockBrands}
+        projects={mockProjects}
+      />
+    );
+    const { rerender } = render(modal(true, saved));
+    rerender(modal(false, saved));
+    rerender(modal(true, saved));
+
+    rerender(modal(true, { ...saved, count: 32, updatedAt: new Date("2026-12-24T10:00:00.400Z") }));
+
+    expect(screen.getByLabelText(/Count/i)).toHaveValue("32");
+  });
+
   describe("brand selection via SearchableSelect", () => {
     it("renders a searchable brand selector with brand options", () => {
       render(
@@ -311,6 +335,64 @@ describe("FabricFormModal", () => {
           expect.objectContaining({ name: "Wichelt", website: "" }),
         );
       });
+    });
+
+    it("keeps what was typed, and the new brand, when the refreshed brand list arrives", async () => {
+      const user = userEvent.setup();
+      const newBrand = createMockFabricBrand({ id: "fb-new", name: "Wichelt" });
+      mockCreateFabricBrand.mockResolvedValue({ success: true, brand: newBrand });
+      mockCreateFabric.mockResolvedValue({ success: true, fabric: { id: "new-1" } });
+      const modal = (fabricBrands: FabricBrandWithCounts[]) => (
+        <FabricFormModal
+          open={true}
+          onOpenChange={vi.fn()}
+          fabric={null}
+          fabricBrands={fabricBrands}
+          projects={mockProjects}
+        />
+      );
+      const { rerender } = render(modal(mockBrands));
+
+      await user.type(screen.getByLabelText(/Name/i), "Driftwood Princess");
+      await user.selectOptions(screen.getByLabelText(/Count/i), "28");
+      await user.type(screen.getByLabelText(/Shortest Edge/i), "18");
+      await user.click(screen.getByText("Zweigart"));
+      await user.click(screen.getByText("Add New"));
+      await user.type(await screen.findByPlaceholderText(/Brand name/i), "Wichelt");
+      await user.click(screen.getByRole("button", { name: /Add Brand/i }));
+      await screen.findByText("Wichelt");
+
+      rerender(modal([...mockBrands, { ...newBrand, _count: { fabrics: 0 } }]));
+
+      await user.click(screen.getByRole("button", { name: "Add Fabric" }));
+      expect(mockCreateFabric).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: "Driftwood Princess",
+          brandId: "fb-new",
+          count: 28,
+          shortestEdgeInches: 18,
+        }),
+      );
+    });
+
+    it("starts blank again when it is closed and reopened", async () => {
+      const user = userEvent.setup();
+      const modal = (open: boolean) => (
+        <FabricFormModal
+          open={open}
+          onOpenChange={vi.fn()}
+          fabric={null}
+          fabricBrands={mockBrands}
+          projects={mockProjects}
+        />
+      );
+      const { rerender } = render(modal(true));
+      await user.type(screen.getByLabelText(/Name/i), "Driftwood Princess");
+
+      rerender(modal(false));
+      rerender(modal(true));
+
+      expect(screen.getByLabelText(/Name/i)).toHaveValue("");
     });
   });
 });
