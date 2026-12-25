@@ -36,7 +36,7 @@ export function StickySaveBar({
     <div
       role="toolbar"
       aria-label="Form actions"
-      className="border-border bg-card fixed right-0 bottom-0 left-0 z-100 border-t"
+      className="border-border bg-card fixed right-0 bottom-0 left-[var(--sidebar-width,0px)] z-100 border-t transition-[left] duration-200 ease-out motion-reduce:transition-none"
     >
       <div className="mx-auto flex max-w-[720px] items-center px-4 py-3">
         <p className="text-muted-foreground mr-auto text-xs">{hint}</p>
