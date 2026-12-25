@@ -62,7 +62,7 @@ decimals? Maybe I don't need a whole skein? If that's too difficult, then it sho
 is named "Stitch count" in them, as the session form's already is. ③ A part skein cannot be saved
 without changing a protected database column and every total built on it, so F-27 rounds up, in the add row
 and in the supply list's Stitches and Need cells, which used to drop the part; Have still drops it, so the
-app never says she has more than she typed. Decimals are a wish in `backlog.md`. ④ covers four renamed tests:
+app never says she has more than she typed. Decimals are a wish in `backlog.md`. ④ covers three renamed tests:
 the wording under test is the new one, and none was dropped.
 
 ### 2026-12-24 · D-130 · The size table rounds both columns up — ruled at F-25
