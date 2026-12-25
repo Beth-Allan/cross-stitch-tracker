@@ -41,6 +41,25 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-25 · D-132 · Thirty-one plain faults become six items; the rest of the cleanup is its own session — ruled at `/cleanup`
+
+**What needed a ruling.** 56 Open ledger rows had no plan, and three more had outlived the item that
+owned them. 31 of these (29 of the 56, two of the three) had a fix needing no product choice up front.
+
+**Surfaced to Beth** as: queue all of them, the missing chart pictures first through `/broken` and the
+others as six small sessions with the lost cover at the front (recommended) · only the ones she would
+notice, the rest accepted · go through them singly · skip.
+
+**Her ruling: "Queue all of them, but I'd like to go through them in a separate session so we don't have
+to compact. Please write them in simple, non-technical terms".**
+
+**What it changed.** Items F-31 to F-36 (`build-plan.md`); the ledger's 2026-12-25 triage section says
+which rows each holds. The questions still to ask are written out for her in `notes.md`, "The rest of the
+2026-12-25 cleanup", as the queue's next `/cleanup`. "Them" can mean the 31 or
+the questions, so that note opens with the six items in plain words too. Where the six sit in the queue is
+its last question: until then they follow DS-1, F-15 and F-30, above the two dated rows and C-3. No test removal or on-screen
+wording is approved by this ruling; each item asks for its own.
+
 ### 2026-12-25 · D-131 · What a box says when it refuses, no lower limits, a part number rounds up — ruled at F-27
 
 **What needed a ruling.** F-27's brief leaves the wording and any cap to Beth. Refusals reached her in

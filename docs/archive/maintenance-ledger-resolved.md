@@ -6,6 +6,11 @@
 
 Rows that have been closed. Kept verbatim; never deleted.
 
+**Resolved 2026-12-25 at `/cleanup`** (notes only: the work log points at CLAUDE.md for the close, and `/progress` names a date without moving a row):
+
+- 2026-12-11 · `docs/process/work-log.md` (the Up-next preamble, lines 42-45) · **The work log restates the session close ("closes by telling Beth the new top row") whose one home is CLAUDE.md's "Session discipline" (D-55 ①).** Still true, but already a copy that can fall behind: since W-12 the close also reports a split, which this copy does not say. Fix: cut it to a pointer at CLAUDE.md's close. Notes only; the next work-log reshape, or `/cleanup`. · W-12's layer-1 checklist pass (Opus 5.5)
+- 2026-12-12 · `docs/process/work-log.md` (the Up-next preamble against the Standing-recurrences paragraph) and `docs/process/work-log/notes.md` ("the restore drill") · **The work log says `/progress` reads the queue and never changes it, but the date-driven rows say every `/progress` moves M-D1 up.** Both can't hold; the `/progress` skill promises to change nothing. Found by PR #224's layer 1, which gave M-6 a date check worded as `/progress` naming the date and asking Beth, not moving it. Fix: reword M-D1's clause the same way (`/progress` names, Beth or `/cleanup` moves). Owner: `/cleanup`.
+
 **Closed 2026-12-25 by item F-28** (one row). `eslint-config-next` is at 16.4.6, matching `next`, with
 `eslint-plugin-react-hooks` 7.1.1; the `overrides` entry is gone, and no rule is
 switched off. Dependabot's whole ignore is gone too: the config moves in `next`'s own group, and waits for

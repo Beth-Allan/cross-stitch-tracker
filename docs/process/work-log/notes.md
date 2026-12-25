@@ -75,7 +75,7 @@ session, not to a file pattern. Keep it that way.
 rules present at session start with no file touched, which the decompiled loader did not explain.
 The answer: **`paths:` is the only key Claude Code reads from a rule**, so `globs:` was ignored and
 every rule loaded every session. W-1 renamed the key and proved the scoping with a headless run
-(the W-1 note below). The four unscoped files remain a per-session context tax — keep them dense.
+(2026-12-04; the record is in `docs/archive/notes-retired.md`). The four unscoped files remain a per-session context tax — keep them dense.
 
 ## The two doors that open onto nothing yet — what step 5 owes them
 
@@ -181,161 +181,108 @@ awk '/^\| -+ \|/ { h=prev; gsub(/\\\|/,"",h); gsub(/[^|]/,"",h); d=$0; gsub(/[^|
   if (length(h)!=length(d)) print "MISMATCH at", NR } { prev=$0 }' docs/process/work-log.md
 ```
 
-## R-2 at merge — production's first migration, and how to see it happened
+## The rest of the 2026-12-25 cleanup — the questions, written out for Beth
 
-**Tags:** `/review` · R-2 · P9c · F-16 · migrations · Neon · Vercel · W-15
+**Tags:** `/cleanup` · the queue's second row
 
-The squash-merge of PR #142 is the **first time anything migrates production**. Production's build
-will find the March migration recorded and the baseline not, check the database against
-`schema.prisma`, record `20261026002357_baseline_db_push_era` as applied (never run), then apply
-`20261026010000_pipeline_check`. PR #142's preview did exactly that to the `preview` branch on
-2026-10-26 (00:35 UTC — the evening of the 25th, Mountain time), and the `preview` branch is a copy
-of production with an unchanged schema
-since May — but production itself is unverified until its own build runs.
+Beth asked for these in a session of their own, **in simple, non-technical words** (D-132). Ask one at a
+time, in this order, worded about as below. The ledger is already read: **do not read it again**, only
+the rows named (search the words in brackets), and check each against the code before asking.
+There are no drift rows to rule on, and the look-back is not due until 2027-01-06.
 
-**No session can read production's database** (D-37), **but since W-15 (2026-12-15, D-106) a
-session reads Vercel's build log itself** through Vercel's connector, so after merging:
+**Open with what she has already said yes to**, in these words, in case that is what she wanted to go through:
+
+- Chart pictures that may not show on a series', designer's or genre's page (`/broken`).
+- A cover you just changed can't be lost by an old tab (F-31).
+- "Try again" really tries again, Cancel forgets what you typed, and other small chart fixes (F-32).
+- A slow photo stays with its own stitching session, and other small session fixes (F-33).
+- The shopping bar stops covering the page, and Quick Add's links open their forms (F-34).
+- Deleting a fabric brand tells you the truth, and other small supply fixes (F-35).
+- Tidying behind the scenes that you won't see (F-36).
+
+**Then the ten questions:**
+
+1. **"About" counts.** Some charts (14 in the preview copy) are marked inside the app as having an
+   approximate stitch count, but the app never shows you that. Should it say "about", with a box to tick?
+   _Suggest: yes._ [The "approximate" mark]
+2. **Longest streak.** If you stitch twice in one day, the app can congratulate you twice for the same
+   longest streak. Just once a day? _Suggest: once._ [A second session on the same day]
+3. **Your average by weekday.** If you stitch twice on one Monday, the app counts it as two Mondays, so
+   Monday looks smaller. Should it be one Monday, added together? _Suggest: yes._ Record it through
+   `/stitch-fact`. [Stitching Patterns by Day]
+4. **Average for finished projects.** Finished projects with no stitching logged count as zero and pull
+   the average down. Leave those out? _Suggest: yes._ Through `/stitch-fact`. [Avg Daily Stitches]
+   If 2 to 4 become an item, add [The rolling windows and "this month"]; if not, it joins question 9.
+5. **Capital letters in names.** "Nora Corbett" and "nora corbett" can both be saved as designers. Should
+   the app treat them as the same name, as it does for storage places? _Suggest: yes; look for existing
+   doubles first._ The same item can carry [two file rows naming one stored object].
+   [Six unique names]
+6. **Renaming DMC.** If you rename a brand whose colours came from a ready-made list, the app loses track
+   of which colours are from the list. Should it stop you, or warn you? _Suggest: stop, and say why._
+   Goes with [A list the loader cannot read] and [The seed finds DMC].
+   [Renaming a list brand]
+7. **An old spare copy of your data.** There is a months-old copy that nothing is known to use. Delete it?
+   _Suggest: yes._ Its row wants to know first what `.env.local` points at: never ask her to open the file. [The idle `dev` branch]
+8. **The safety checks.** Three small repairs to the checks that run before a change goes live: one
+   gives a false alarm now and then, one names a version in two places, and three test files could be
+   protected like the files they test. Do them together? _Suggest: yes; the protecting is a gate change
+   for her word._ [The click-through can fail] [CI names its Node itself] [`security-headers.test.ts`]
+9. **Leave these alone.** Little things the app or our checks don't handle perfectly. Leaving them means
+   nobody raises them again. Read her the list, and let her pull any out. _Suggest: leave them all._
+   - A tiny unused picture file is sometimes left in storage. [A replaced cover's thumbnail]
+   - The stitching calendar can miss a brand-new session until the next refresh. [The stitching calendar ignores]
+   - A starting count on a new chart wouldn't show, but no screen lets you type one. [A new chart saved with a starting count]
+   - Six pairs of DMC colours share a name, and we have no official list to check against. [Six pairs of DMC colours]
+   - Someone flooding the sign-in page could slow the app. It would not let them in. [Nothing bounds how much password hashing]
+   - Saving Claude's work sometimes fails once, and trying again works. [could not write index]
+   - The guard that stops Claude skipping checks misses two very unusual commands. The checks still run on
+     GitHub before anything goes live. [Two commands the reader misreads] [Git's own environment variables]
+   - One file about the order of sessions isn't on the protected list, but its test is. [The order both session lists share]
+   - Some set-up code can no longer run. [The baseline-recording branch]
+   - If your database's address ever changed, one safety check would stop working without saying so. Claude
+     compares the address each time a change to the database goes live. [A stale or mistyped production endpoint]
+
+   No question needed for [The "Gallery preview" frame]: file it under D-2, beside the crop guide.
+
+10. **The order.** Where should the new small sessions go in your list? _Suggest: the lost cover first,
+    then the ones you'd notice, then the design session, and the behind-the-scenes ones after it._ Eleven routine update
+    requests are also waiting for M-6 (due 2027-01-24); none was a security one on 2026-12-25.
+
+**Consumed when** that `/cleanup` has ruled on all ten.
+
+## R-2 at merge — the check after any merge that migrates production or loads a catalogue
+
+**Tags:** `/review` · migrations · catalogues · Neon · Vercel · W-15
 
 1. Wait for the production deployment of the squash commit to finish
-   (`gh api repos/Beth-Allan/cross-stitch-tracker/commits/<sha>/status` — the `Vercel` context).
-   A refusal or failed migration fails the deployment; success means the step exited 0.
-2. Read that production deployment's build log through Vercel's connector, by the recipe in
-   `docs/INTEGRATIONS.md` (Monitoring & Observability, "Reading a production build's log"), and
-   quote its `[migrate]` and `[catalogue]` lines on the record, the host cut to its first two
-   words. No screenshot from Beth. **Check the host's first words against `PRODUCTION_ENDPOINT`
-   (`src/lib/utils/migration-baseline.ts`):** a host that no longer begins with it is the silent
-   failure its ledger row describes, and a stop for Beth. _(Until 2026-12-15 this step was a screenshot from her; R-2's
-   expectations below are that first read.)_ For R-2, expect
-   `Vercel environment "production" → database "…" at <host>` with **no `-pooler`** in the host,
-   then `Migration 20261026002357_baseline_db_push_era marked as applied.`, then
-   `Applying migration 20261026010000_pipeline_check`. Record the first two words of the host
-   (`ep-word-word…`, as the preview's is recorded — never the whole endpoint, the repo is public) in
-   `docs/INTEGRATIONS.md` (Migrations) — it was not known until then; Vercel will not reveal the variable.
-3. Load `https://cross-stitch-tracker-adolwyn.vercel.app/login` and one signed-in page.
+   (`gh api repos/Beth-Allan/cross-stitch-tracker/commits/<sha>/status`, the `Vercel` context). A
+   refusal or a failed migration fails the deployment.
+2. Read its build log through Vercel's connector (`docs/INTEGRATIONS.md`, "Reading a production
+   build's log") and quote the `[migrate]` and `[catalogue]` lines on the record, the host cut to its
+   first two words. No screenshot from Beth. The host carries no `-pooler`, and its first words match
+   `PRODUCTION_ENDPOINT` (`src/lib/utils/migration-baseline.ts`): one that no longer does is a stop
+   for Beth.
+3. Load the live `/login` page. It does not read the database, and no session can sign in to the live
+   site, so the app opening for Beth as usual is what covers the signed-in pages.
 
-**If the production deployment fails:** the live site keeps serving the previous deployment. A
-`[migrate]` refusal (pooled host, missing `DIRECT_URL`, schema mismatch) wrote nothing — fix the
-cause and redeploy; a mismatch is a drift row for Beth, never forced. A failure inside
-`migrate deploy` itself needs production's key to recover, which no session holds — stop and ask
-Beth (`docs/INTEGRATIONS.md`, Migrations).
+**If the deployment fails**, the live site keeps serving the previous one. A `[migrate]` refusal wrote
+nothing: fix the cause and redeploy; a schema mismatch is a drift row for Beth, never forced. A failure
+inside `migrate deploy` itself needs production's key, which no session holds (D-37): stop and ask Beth.
 
-**Handy for the reviewer:** the `preview` branch's direct key is in `.env.preview-db.local` on
-Beth's machine (gitignored; D-37) — `set -a; . ./.env.preview-db.local; set +a; npx prisma migrate
-status` reads it. The local rehearsal database was an OrbStack container (`r2-rehearsal`,
-`postgres:17`, port 55432), removed at the end of the R-2 session; the INTEGRATIONS "Writing a
-migration" bullet recreates one.
+R-2's own first run of this, in full, is in `docs/archive/notes-retired.md`. Never consumed.
 
-**Where it stands (2026-10-25, Fable 5.1 — the `/review R-2` session, completed by its follow-up the
-same evening):** step 1 done, step 3 half
-done, both recorded in the work log's session note — the squash commit `ce8acdb` deployed at
-01:17 UTC on 2026-10-26 (Vercel deployment `7SjDiXPmk6RZXsspqytgiMXwey4w`, "Deployment has
-completed", so the migrate step exited 0), and the live `/login` and `/api/auth/session` answer 200
-(neither reads the database; the signed-in page is Beth's, and the app opening for her as usual
-covers it). **2026-10-25, later the same evening (Fable 5.1, PR #144) — step 2 received:** Beth's screenshot of that build's log (19:16
-Mountain time): `[migrate] Vercel environment "production" → database "cross_stitch_tracker" at
-ep-hidden-star…` (the direct host, no `-pooler`), then `This database was built before migrations
-were tracked. Checking it matches schema.prisma before recording: 20261026002357_baseline_db_push_era`.
-The crop ends there — the next line is npm's own `cache-dir` warning, printed by the `npx prisma`
-the runner spawns and caused by Vercel's build environment's npm settings, not this repo — and the
-deployment's exit 0 is what says the check passed, the
-baseline was recorded and `pipeline_check` applied: from that line the runner has no other way to
-exit 0. The host's first two words are in `docs/INTEGRATIONS.md` (Migrations).
+## Reading the preview database without seeing its key
 
-**Done** (2026-10-25): steps 1 and 2 done, step 3 as recorded above. `/cleanup` retires this note.
+**Tags:** `.env` · preview · D-37 · CLAUDE.md, Stack facts
 
-## The thread line as F-16a built it — what F-16b, C-1, C-1b and F-19 inherit
-
-**Tags:** F-16b · F-16c · C-1 · C-1b · F-19 · F-18 · schema · thread line · cut length
-
-F-16a (2026-10-31) added `ThreadLine` (`prisma/schema.prisma`). What the later items need to know
-without re-deriving it:
-
-- **A brand with one kind of thread has one line whose `name` is `""`** — never shown. Anchor,
-  Weeks Dye Works, The Gentle Art and "Custom (Thread)" each have one; DMC's ordinary floss keeps
-  its `""` line beside "Light Effects", its second (C-1i, 2026-12-13). Kreinik has exactly
-  three, named as THR-012 spells them. So C-1's DMC fixture names DMC's line as `""` (or the loader
-  treats "the brand's only line" as that line) — C-1's call, but the line it loads into exists.
-- **Line names are unique per brand by exact text only** (`@@unique([brandId, name])`). "Case
-  aside" (D-42) is not enforced by the database — Prisma 7.10.1 cannot express a `lower()` index
-  without drift. F-16a creates no line from user input, so nothing can collide yet; **F-16b's form
-  must refuse a line name that matches another in the same brand, case aside**, and test it.
-- **A thread's line always belongs to its own brand** — `Thread` keeps `brandId` and a composite
-  foreign key `[lineId, brandId]` → `ThreadLine[id, brandId]` enforces the match. Moving a thread
-  to another brand must move its line in the same write (`updateThread` does).
-- **Thread uniqueness is `@@unique([lineId, colorCode])`**; the old `brandId_colorCode` key is gone.
-- **Length is `skeinLengthMm Int?`** (whole millimetres; 5 yd = 4572) and **structure is
-  `strandStructure StrandStructure?`** (`SIX_STRAND` · `USED_WHOLE`). Either null is unknown, and
-  `calculateSkeins` returns `null`. F-16b's form writes these two fields; metres and yards both
-  convert to whole millimetres.
-- **`ProjectThread.quantityRequired` is `Int?`**; null is "unknown" — shown as "Unknown", still
-  to buy, never in hand. Beads and specialty needs stay non-null.
-- _(Replaced by F-18, 2026-12-23: an unknown line is one of the items and adds nothing, KIT-007.)_ **The kitting percentage is capped at 99 while a project has an unknown line** — F-16a's
-  stand-in so it can never read 100% (D-40 ④). How much an unknown line weighs is F-18's question
-  for Beth; F-18 replaces the cap. **One visible effect while the cap stands** (found at
-  `/review F-16a`): a project whose every thread is on an unknown line, with its fabric in hand,
-  reads **99%** kitted — the known part, fabric alone, is complete — and so ranks above a
-  90%-known project in What's Next. It needs every thread unknown, so a quick-added thread beside
-  DMC rows cannot produce it, and production holds no unknown line at deploy. F-18's brief names it.
-- **F-16b's length form refuses a length shorter than one cut.** `calculateSkeins` returns `null`
-  for a recorded length that yields no whole cut (24 in = 609.6 mm on a floss line, 15 in = 381 mm
-  on Kreinik), so such a line would read "Unknown" exactly like a line with no length — the bad
-  value invisible. The form is the place to refuse it, reading the line's own cut, never retyped. Related: **the server trusts the client about which thread rows may hold a null need**
-  (maintenance ledger, 2026-10-31) — F-16c carries that row (split from F-16b, D-112).
-- **The cut is on the line too** (F-19, D-49 ④): `cutLengthInches Int?`, whole inches, 24 on the
-  floss lines Beth has described and 15 on every Kreinik line. Null is unknown and `calculateSkeins`
-  returns `null`, so any line built for F-16b needs all three fields before it gives a figure. A cut
-  by strand structure was this note's first guess; it would hand 24 inches to a six-strand line she
-  has not described. The 3 inches lost stays a constant, `INCHES_LOST_PER_CUT`.
-
-Consumed when F-16c, C-1 and F-18 have all landed: **they have (2026-12-23); `/cleanup` retires this note.** **F-16b (2026-12-16) built the form:** both refusals above, and the cut box (D-112 ③).
-
----
-
-## W-1's switches — where each one lives, and what it proved
-
-**Tags:** W-1 · W-7 · W-2b · W-4a · `.claude/settings.json` · any session wondering why a tool is missing
-
-- **Rules load by `paths:`** (the eight scoped files). Proved from the branch with a headless
-  `claude -p` run and an `InstructionsLoaded` hook passed by `--settings`: a session that opens
-  nothing loads CLAUDE.md and the four unscoped rules; reading `src/lib/actions/session-actions.ts`
-  brings in `bleeding-edge-libs`, `auth-patterns`, `server-actions` and `form-patterns`, with
-  `load_reason: path_glob_match`. **Always-loaded instruction bytes: 46,791 → 25,816.**
-- **A new `.env.<name>` file needs its own deny entry.** The list names files; `.gitignore`
-  ignores every `.env.*`, so a new name would be ignored by git yet readable by Claude.
-- **Committed, in `.claude/settings.json`:** `"model": "claude-opus-5-5"` (beats Beth's own
-  `/model` default in this repo, so a **Lane: Fable** row starts with `/model`); `Read` denied on
-  `.env`, `.env.local`, `.env.*.local`, `.env.development`, `.env.production`, `.env.test` —
-  `.env.example` stays readable; `i-have-adhd@i-have-adhd: false` (Beth chose "only switch off
-  here" over removing it from her account, so nothing outside the repo changed).
-- **What the `.env` rule does not stop, by design (brief trap ④):** proved on a dummy file, the
-  `Read` tool and `cat` are refused, but sourcing the file in a shell (`set -a; . ./file`) works.
-  That is the preview-reading recipe, which uses the key without printing it. Never echo a
-  variable it loads.
-- **Local only, in `.claude/settings.local.json`** (not committed: the names describe Beth's other
-  work and this repository is public): `deniedMcpServers` for seven claude.ai connectors unrelated
-  to this project; `skillOverrides` turning off nine account skills by plain name (it works on
-  synced account skills: they left the session's skill list); `cowork-plugin-management@synced:
-false`. Claude Docs, `docs`, `pdf`, `deep-research`, `skill-creator` and the browser skills stay.
-  **The harness reports the denied connectors as "blocked by the organization's managed policy".**
-  That message is this setting, not an administrator; delete the entry to bring one back.
-- **Impeccable:** measured from `.impeccable/hook.cache.json`, 8 sessions since 2026-10-31: 89
-  files scanned, 42 edits, **1 finding** (an 11px font size). The all-clear note is ~260 bytes
-  (~60 tokens) per screen-file edit; the start hook adds nothing; the plugin's always-on cost is
-  ~356 tokens. Not worth switching off: `hook.quiet: true` in `.impeccable/config.json`, tracked
-  on purpose (force-added, like `design.json`, because `.impeccable/` is ignored). Proved by
-  feeding the hook a clean file: silent after, the note before.
-- **GitHub:** secret scanning, push protection and code scanning's default setup on (Dependabot
-  security updates left off for W-5; on since W-5a, D-67). First scan, 2026-12-04 (2026-12-05 UTC, GitHub's date): **0 secrets; 8 code alerts** —
-  #2–#4 (`r2.ts` log format) and #1 (`ci.yml` permissions, owner W-5b since the split, D-66) ledgered; #5–#7 (archived
-  sketches) dismissed "won't fix"; #8 (session photo preview, a `blob:` URL) dismissed "false
-  positive". **W-2b's start-of-session brief now prints the open count** (code scanning, Dependabot
-  and secret scanning) every session; a session that sees it rise reports the new alerts to Beth.
-
-**Consumed (W-4b, 2026-12-04):** every switch now has its home. CLAUDE.md carries the rules' `paths:` loading, the starting model and the `.env` refusal; protocol §1, "Switches that shape a session", carries the rest. What is left here is the record of what each was measured to do, and `/cleanup` retires the note.
+The preview copy's direct key is in `.env.preview-db.local` on Beth's machine (gitignored, D-37).
+`set -a; . ./.env.preview-db.local; set +a; npx prisma migrate status` uses it without printing it. The
+`Read` tool and `cat` are refused on the `.env` files; sourcing one in a shell is not. Never print a
+variable it loads. Never consumed.
 
 ## Stage M — the two standing recurrences (moved from the work log's front door at W-2a, 2026-12-04)
 
-**Standing recurrence — the restore drill (quarterly; first run W-7, 2026-12-04; next due 2027-03-04 as M-D1).** It sits at the bottom of the queue because rows run in order, and **a date-driven row sinks**: M-4 went overdue that way. So every `/cleanup`, and every `/progress` from February 2027, names M-D1's date and moves the row up if the date is within a month. Its brief briefs and queues M-D2.
+**Standing recurrence — the restore drill (quarterly; first run W-7, 2026-12-04; next due 2027-03-04 as M-D1).** It sits at the bottom of the queue because rows run in order, and **a date-driven row sinks**: M-4 went overdue that way. So every `/cleanup`, and every `/progress` from February 2027, names M-D1's date; within a month of it, `/cleanup` moves the row up and `/progress` asks Beth to. Its brief briefs and queues M-D2.
 
 **Standing recurrence — dependency maintenance (~monthly; last run M-5, 2026-12-06; next due 2027-01-24 as M-6).** `npm audit` plus a
 dependency review, in **its own session, never as a side effect of other work** (protocol §9).

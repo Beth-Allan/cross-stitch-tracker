@@ -31,7 +31,7 @@ where protocol §5 gates the item) → `accepted` (stage sealed after Beth's `/w
 - **Wishes and ideas** → `docs/process/work-log/backlog.md`. Read at `/cleanup`, `/tweak` and `/plan-feature`.
 - **Pre-existing warts** → `docs/process/maintenance-ledger.md`. A build session searches its Open list for the files its item touches; `/cleanup` is the one door that reads all of it (protocol §9).
 - **The plan** — briefs, objectives, traps, done-whens → `docs/process/build-plan.md`: **that file is the plan, this one is the state.** Finished briefs → `docs/process/build-plan-finished.md`, the spec `/stage-review` checks against.
-- **History** → `docs/archive/` (history, not authority): `work-log-2026-12-04.md` (every stage table with its full notes, before W-2a), `maintenance-ledger-resolved.md`; older history in `docs/process/work-log-archive.md` and git.
+- **History** → `docs/archive/` (history, not authority): `work-log-2026-12-04.md` (every stage table with its full notes, before W-2a), `maintenance-ledger-resolved.md`, `notes-retired.md`; older history in `docs/process/work-log-archive.md` and git.
 
 **Archive by date** (protocol §4): a finished item's line (`built`, `reviewed`, `done`, `accepted`) stays here 30 days after its date (`built, awaiting review`, `in progress` and `blocked` never leave by date). The first session that ends after that moves the line, verbatim, to the foot of the current month's journal, and moves the item's brief to `docs/process/build-plan-finished.md`, leaving its heading as a stub. A stage whose items have all left keeps one line. A handoff or failure note (protocol §9) sits beside its item's line until the resuming session finishes, then moves to the journal.
 
@@ -39,28 +39,33 @@ where protocol §5 gates the item) → `accepted` (stage sealed after Beth's `/w
 
 ## Up next — the running order
 
-The single ordered list of coming sessions: **what Beth types**, and what it is. **Every session
-updates this queue before it ends** (pop the finished row, add rows the session created) **and
-closes by telling Beth the new top row — the literal thing to type.** No session ends without
-telling her the next one.
+The single ordered list of coming sessions: **what Beth types**, and what it is. Every session updates
+it, then closes as CLAUDE.md's "Session discipline" says.
 
 The queue is **Beth's to reorder anytime** — say the word in any session, or at `/cleanup`.
 `/progress` reads this queue and never changes it. Model lanes are not a column: **Opus is the
 default**, and a row says otherwise only when it is otherwise (protocol §1).
 
-1. `/broken` — **Beth's visual bugs** — one bug per `/broken`, each previewed before it goes live. Repeat this row until her list is done
-2. `/design-session` — **DS-1, the foundation session** — palette, type and token direction (D-06); output becomes D-1. **Lane: Fable.** Moved down by Beth on 2026-10-24. Also carries P14's image question and D-23's Safari empty-date-box question (backlog design-track inputs)
-3. `/work-item F-15` — **test-date cleanup** — test fixtures stop using times the app never stores; merges on green
-4. `/work-item F-30` — **Every test starts with clean stand-ins** (D-122) — setup rewritten in 16 test files
-5. `/review F-30` — the fresh review that merges F-30 — **Lane: Fable**
-6. `/work-item M-6` — **Dependency maintenance, January** — **due 2027-01-24**; the monthly security check and the list of majors behind. **Move it up when the date nears**: date-driven rows sink. Moved down by Beth on 2026-12-12
-7. `/work-item M-D1` — **Restore drill, March 2027** — **due 2027-03-04**; the quarterly proof that the database comes back (W-7, D-60). Opens by asking Beth for three screenshots. **Move it up when the date nears**: date-driven rows sink
-8. `/work-item C-3` — **The Anchor catalogue** (D-42) — opens by asking Beth whether the dataset's licence note is basis enough. Merges on her word. Moved to the bottom by Beth on 2026-12-15: she does not stitch with Anchor
+1. `/broken` — **Beth's visual bugs** — first the chart pictures on a series', designer's and genre's page (ledger, 2026-12-24; look on screen first), then hers: one bug per `/broken`, each previewed before it goes live. Repeat this row until her list is done
+2. `/cleanup` — **the second half: ten short questions**, already written out in plain words (`notes.md`, "The rest of the 2026-12-25 cleanup"). The last one is where rows 7 to 12 belong
+3. `/design-session` — **DS-1, the foundation session** — palette, type and token direction (D-06); output becomes D-1. **Lane: Fable.** Moved down by Beth on 2026-10-24. Also carries P14's image question and D-23's Safari empty-date-box question (backlog design-track inputs)
+4. `/work-item F-15` — **test-date cleanup** — test fixtures stop using times the app never stores; merges on green
+5. `/work-item F-30` — **Every test starts with clean stand-ins** (D-122) — setup rewritten in 16 test files
+6. `/review F-30` — the fresh review that merges F-30 — **Lane: Fable**
+7. `/work-item F-31` — **A cover you just changed is never lost** (D-132)
+8. `/work-item F-32` — **Small faults on charts and the error screen**: "Try again" really tries again, and eight more
+9. `/work-item F-33` — **Small faults in stitching sessions**: a slow photo stays with its own session, and four more
+10. `/work-item F-34` — **The shopping bar stops covering the page**, and Quick Add's links open their forms
+11. `/work-item F-35` — **Small faults in supplies and fabric**: six fixes
+12. `/work-item F-36` — **Behind-the-scenes tidying**: nothing changes on screen
+13. `/work-item M-6` — **Dependency maintenance, January** — **due 2027-01-24**; the monthly security check and the list of majors behind. **Move it up when the date nears**: date-driven rows sink. Moved down by Beth on 2026-12-12
+14. `/work-item M-D1` — **Restore drill, March 2027** — **due 2027-03-04**; the quarterly proof that the database comes back (W-7, D-60). Opens by asking Beth for three screenshots. **Move it up when the date nears**: date-driven rows sink
+15. `/work-item C-3` — **The Anchor catalogue** (D-42) — opens by asking Beth whether the dataset's licence note is basis enough. Merges on her word. Moved to the bottom by Beth on 2026-12-15: she does not stitch with Anchor
 
 Gated items each add a `/review` row when they finish — the builder stops at `built, awaiting
 review` and the review session merges.
 
-**Standing recurrences** (detail in `docs/process/work-log/notes.md`, "Stage M — the two standing recurrences"): **dependency maintenance**, about monthly, in its own session, each run briefing the next as `M-<n>` — last M-5 (2026-12-06), next M-6, due 2027-01-24; Beth moved it down the queue on 2026-12-12, so from 2027-01-05 every `/cleanup` and `/progress` names M-6's date and asks her to move it up. **The restore drill**, quarterly — next M-D1, due 2027-03-04; a date-driven row sinks, so from February 2027 every `/cleanup` and `/progress` names M-D1's date and moves the row up within a month of it.
+**Standing recurrences** (detail in `docs/process/work-log/notes.md`, "Stage M — the two standing recurrences"): **dependency maintenance**, about monthly, in its own session, each run briefing the next as `M-<n>` — last M-5 (2026-12-06), next M-6, due 2027-01-24; Beth moved it down the queue on 2026-12-12, so from 2027-01-05 every `/cleanup` and `/progress` names M-6's date and asks her to move it up. **The restore drill**, quarterly — next M-D1, due 2027-03-04; a date-driven row sinks, so from February 2027 every `/cleanup` and `/progress` names M-D1's date, and within a month of it `/cleanup` moves the row up and `/progress` asks her to.
 
 ---
 
@@ -110,6 +115,7 @@ Briefs live in `docs/process/build-plan.md`. Finished lines leave after 30 days 
   - **F-25b** small visible fixes: the chart form and the chart's pages (split from F-25) · built · 2026-12-24 · Opus 5.6 · PR #285
   - **F-27** inputs agree with the server's rules (D-89, D-131) · built · 2026-12-25 · Opus 5.6 · PR #286
   - **F-28** the lint hold-back, adopted at the 2026-12-06 `/cleanup` (D-89) · built · 2026-12-25 · Opus 5.6 · PR #287
+  - **F-31** to **F-36** six small-fault items (D-132) · queued
 - **Stage R — process-enabling fixes** · R-1, R-2 and R-3 finished; their lines have left. Nothing live.
 - **Stage C — the supply catalogues**
   - **C-1** the catalogue loader · reviewed · 2026-12-03 · Opus 5.5 · PR #163
