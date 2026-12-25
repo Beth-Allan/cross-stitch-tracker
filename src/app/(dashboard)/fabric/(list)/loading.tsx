@@ -18,11 +18,7 @@ export default function FabricLoading() {
 
       <div className="space-y-4">
         <SearchBoxSkeleton />
-        <TableSkeleton
-          columns="1.2fr 1.8fr 1fr 1fr 1fr 1.3fr 1.5fr"
-          columnCount={7}
-          cardHeight="h-24"
-        />
+        <TableSkeleton columns={[1.2, 1.8, 1, 1, 1, 1.3, 1.5]} cardHeight="h-24" />
       </div>
     </div>
   );

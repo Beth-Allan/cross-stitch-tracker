@@ -56,12 +56,9 @@ export default function DashboardLoading() {
               <HeadingSkeleton width="w-24" />
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 {Array.from({ length: 2 }).map((_, i) => (
-                  <div
-                    key={i}
-                    className="border-border bg-card h-[438px] overflow-hidden rounded-xl border"
-                  >
+                  <div key={i} className="border-border bg-card overflow-hidden rounded-xl border">
                     <Skeleton className="aspect-[4/3] w-full rounded-none" />
-                    <div className="space-y-2.5 p-4">
+                    <div className="h-[181px] space-y-2.5 p-4">
                       <Skeleton className="h-4 w-40" />
                       <Skeleton className="h-3.5 w-28" />
                       <Skeleton className="h-3 w-24" />
@@ -76,7 +73,7 @@ export default function DashboardLoading() {
           {/* Collection Stats: folded to its title on a phone */}
           <div className="max-lg:mt-12">
             <Card className="gap-0 p-4 md:h-[476px]">
-              <Skeleton className="h-3 w-28 md:mb-5" />
+              <Skeleton className="h-4 w-28 md:mb-5 md:h-3" />
               <div className="hidden flex-col gap-3.5 md:flex">
                 {Array.from({ length: 5 }).map((_, i) => (
                   <div key={i} className="flex h-5 items-center gap-2.5">
@@ -97,7 +94,7 @@ export default function DashboardLoading() {
         </div>
 
         {/* Rediscover This One */}
-        <div className="border-border bg-card grid h-[278px] grid-cols-1 overflow-hidden rounded-2xl border shadow-sm md:grid-cols-[320px_1fr]">
+        <div className="border-border bg-card grid h-[300px] grid-cols-1 overflow-hidden rounded-2xl border shadow-sm md:h-[278px] md:grid-cols-[320px_1fr]">
           <Skeleton className="h-full rounded-none max-md:hidden" />
           <div className="flex flex-col justify-center gap-4 p-7 md:p-8">
             <Skeleton className="h-3 w-36" />

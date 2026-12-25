@@ -11,7 +11,7 @@ export default function GenresLoading() {
         <TitleRowSkeleton title="w-20" button="w-28" />
         <SearchBoxSkeleton />
       </div>
-      <TableSkeleton columns="5fr 4fr" columnCount={2} cardHeight="h-[78px]" />
+      <TableSkeleton columns={[5, 4]} cardHeight="h-[78px]" />
     </div>
   );
 }

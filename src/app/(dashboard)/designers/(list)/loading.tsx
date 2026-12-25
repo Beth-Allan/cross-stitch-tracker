@@ -9,7 +9,7 @@ export default function DesignersLoading() {
     <div className="space-y-6">
       <TitleRowSkeleton title="w-28" button="w-32" />
       <SearchBoxSkeleton />
-      <TableSkeleton columns="1.7fr 1fr 1fr 1fr 1fr 1.2fr" columnCount={6} cardHeight="h-[84px]" />
+      <TableSkeleton columns={[1.7, 1, 1, 1, 1, 1.2]} cardHeight="h-[84px]" />
     </div>
   );
 }

@@ -27,15 +27,14 @@ export function SearchBoxSkeleton() {
 }
 
 interface TableSkeletonProps {
-  /** Column widths as grid tracks; the edit and delete column is added at the end. */
-  columns: string;
-  columnCount: number;
+  /** Each column's share of the width; the edit and delete column is added at the end. */
+  columns: number[];
   cardHeight: string;
 }
 
 /** A reference table: a table from tablet width up, a stack of cards on a phone. */
-export function TableSkeleton({ columns, columnCount, cardHeight }: TableSkeletonProps) {
-  const gridTemplateColumns = `${columns} 88px`;
+export function TableSkeleton({ columns, cardHeight }: TableSkeletonProps) {
+  const gridTemplateColumns = `${columns.map((share) => `${share}fr`).join(" ")} 88px`;
 
   return (
     <>
@@ -44,14 +43,14 @@ export function TableSkeleton({ columns, columnCount, cardHeight }: TableSkeleto
           className="border-border grid h-10 items-center border-b"
           style={{ gridTemplateColumns }}
         >
-          {rows(columnCount).map((i) => (
+          {columns.map((_, i) => (
             <Skeleton key={i} className="mx-4 h-3 w-16" />
           ))}
         </div>
         <div className="divide-border/60 divide-y">
           {rows(8).map((row) => (
             <div key={row} className="grid h-[50px] items-center" style={{ gridTemplateColumns }}>
-              {rows(columnCount).map((i) => (
+              {columns.map((_, i) => (
                 <Skeleton key={i} className={cn("mx-4 h-3.5", i === 0 ? "w-28" : "w-10")} />
               ))}
               <div className="flex justify-end gap-3 pr-4">
