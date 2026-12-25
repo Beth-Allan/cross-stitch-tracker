@@ -37,7 +37,7 @@ export function SummaryBar({
     <div
       role="banner"
       aria-label="Project summary"
-      className="sticky -top-6 z-[90] -mt-6 [border-image:linear-gradient(var(--card)_calc(100%-1px),var(--border)_0)_fill_0//0_100vw]"
+      className="sticky -top-6 z-20 -mt-6 [border-image:linear-gradient(var(--card)_calc(100%-1px),var(--border)_0)_fill_0//0_100vw]"
     >
       <div className="mx-auto flex max-w-[720px] items-center gap-3 px-4 py-3">
         <button

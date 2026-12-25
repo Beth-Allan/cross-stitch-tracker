@@ -18,7 +18,8 @@ interface AppShellProps {
  * clipping, and makes the whole page scroll past the frame into blank space.
  *
  * `--sidebar-width` tells a bar fixed to the window where the content column starts. It is unset
- * on a phone, which has no sidebar, and must match the widths in `Sidebar`.
+ * on a phone, which has no sidebar, and must match the widths in `Sidebar`. Such a bar stays below
+ * `z-50`, the layer menus, dialogs and the phone navigation open on.
  */
 export function AppShell({
   children,
