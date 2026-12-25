@@ -41,6 +41,29 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-25 · D-135 · A formal kit has its fabric and floss already — ruled at `/broken`
+
+**What needed a ruling.** No screen read a chart's formal-kit mark when it decided what a project still
+needs, so a kit read "still needed" for fabric unless a piece from the stash was linked. The plan lists
+the mark and never says what it means for kitting: a gap.
+
+**Beth's report, and the first ruling: "items marked as formal kits should always have fabric checked
+off, even if there's nothing specifically linked to it. Kits are kitted up with fabric and floss
+already."**
+
+**Surfaced to Beth**, because the report named floss as well, and because KIT-004 (2026-08-17) says 0%
+when nothing is listed: (1) is the thread checked off too, or the fabric only? (2) does a kit with
+nothing listed read 100%, or stay at 0%?
+
+**Her rulings, both as recommended:** (1) "Yes, floss too": listed threads stay off the shopping list,
+and she was told the list will not say when a kit colour runs out. (2) "100%": listed beads and
+specialty items still count as missing until bought, and a project that is not a kit keeps KIT-004.
+
+**What it changed.** Recorded as **KIT-008**, with the exception noted on KIT-004. It reached the
+gallery's kitting marks, the chart page's Kitting Checklist, the shopping list, What's Next, Pattern
+Dive's fabric list, and the pages for one storage place and one stitching app. The have and need figures
+on a project's Supplies tab are what she recorded, and are left as they are.
+
 ### 2026-12-25 · D-134 · Clicking a day closes the calendar — ruled at `/broken`
 
 **What needed a ruling.** Every date box is the browser's own (`<input type="date">`), as in DesignOS.

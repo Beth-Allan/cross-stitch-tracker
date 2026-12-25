@@ -22,6 +22,7 @@ function makeChart(
   return {
     id: "chart-1",
     name: "Test Pattern",
+    isFormalKit: false,
     stitchCount: 45000,
     stitchesWide: 300,
     stitchesHigh: 150,
@@ -283,6 +284,27 @@ describe("OverviewTab", () => {
   });
 
   describe("Kitting Checklist", () => {
+    it("KIT-008: a formal kit has its fabric and supplies ready with nothing linked", () => {
+      const chart = makeChart({
+        chart: { isFormalKit: true },
+        project: { status: "KITTING", fabric: null },
+      });
+      render(<OverviewTab chart={chart} supplies={makeSupplies()} sessionCount={0} />);
+
+      expect(screen.getAllByText("Included in the kit")).toHaveLength(2);
+      expect(screen.queryByText("Not assigned")).not.toBeInTheDocument();
+      expect(screen.queryByText("None added")).not.toBeInTheDocument();
+    });
+
+    it("a chart that is not a kit still says its fabric and supplies are missing", () => {
+      const chart = makeChart({ project: { status: "KITTING", fabric: null } });
+      render(<OverviewTab chart={chart} supplies={makeSupplies()} sessionCount={0} />);
+
+      expect(screen.getByText("Not assigned")).toBeInTheDocument();
+      expect(screen.getByText("None added")).toBeInTheDocument();
+      expect(screen.queryByText("Included in the kit")).not.toBeInTheDocument();
+    });
+
     it("shows fabric status for UNSTARTED", () => {
       const chart = makeChart({ project: { status: "UNSTARTED", stitchesCompleted: 0 } });
       render(<OverviewTab chart={chart} supplies={makeSupplies()} sessionCount={0} />);

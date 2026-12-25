@@ -29,6 +29,7 @@ export async function getShoppingCartData(): Promise<ShoppingCartData> {
       chart: {
         select: {
           name: true,
+          isFormalKit: true,
           stitchesWide: true,
           stitchesHigh: true,
           coverImageUrl: true,
@@ -51,6 +52,12 @@ export async function getShoppingCartData(): Promise<ShoppingCartData> {
     },
   });
 
+  // A formal kit comes with its fabric and floss (KIT-008), so neither is ever something to buy.
+  const needsFabric = (p: (typeof projects)[number]) =>
+    !p.chart.isFormalKit && !p.fabric && p.chart.stitchesWide > 0 && p.chart.stitchesHigh > 0;
+  const threadsToGather = (p: (typeof projects)[number]) =>
+    p.chart.isFormalKit ? [] : p.projectThreads;
+
   const cartProjects = projects.map((p) => ({
     projectId: p.id,
     chartId: p.chartId,
@@ -59,14 +66,14 @@ export async function getShoppingCartData(): Promise<ShoppingCartData> {
     coverThumbnailUrl: listCoverKey(p.chart),
     ...mapFocalPoint(p.chart.focalPointX, p.chart.focalPointY),
     status: p.status,
-    threadCount: p.projectThreads.length,
+    threadCount: threadsToGather(p).length,
     beadCount: p.projectBeads.length,
     specialtyCount: p.projectSpecialty.length,
-    fabricNeeded: !p.fabric && p.chart.stitchesWide > 0 && p.chart.stitchesHigh > 0,
+    fabricNeeded: needsFabric(p),
   }));
 
   const threads = projects.flatMap((p) =>
-    p.projectThreads.map((pt) => ({
+    threadsToGather(p).map((pt) => ({
       junctionId: pt.id,
       supplyId: pt.threadId,
       brandName: pt.thread.brand.name,
@@ -120,16 +127,14 @@ export async function getShoppingCartData(): Promise<ShoppingCartData> {
     })),
   );
 
-  const fabrics = projects
-    .filter((p) => !p.fabric && p.chart.stitchesWide > 0 && p.chart.stitchesHigh > 0)
-    .map((p) => ({
-      projectId: p.id,
-      projectName: p.chart.name,
-      stitchesWide: p.chart.stitchesWide,
-      stitchesHigh: p.chart.stitchesHigh,
-      hasFabric: false,
-      fabricName: null,
-    }));
+  const fabrics = projects.filter(needsFabric).map((p) => ({
+    projectId: p.id,
+    projectName: p.chart.name,
+    stitchesWide: p.chart.stitchesWide,
+    stitchesHigh: p.chart.stitchesHigh,
+    hasFabric: false,
+    fabricName: null,
+  }));
 
   return { projects: cartProjects, threads, beads, specialty, fabrics };
 }

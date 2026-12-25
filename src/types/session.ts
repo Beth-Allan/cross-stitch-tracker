@@ -67,6 +67,7 @@ export interface FabricRequirementRow {
   chartId: string;
   projectId: string;
   chartName: string;
+  isFormalKit: boolean; // Comes with its fabric (KIT-008), so it never needs one
   coverThumbnailUrl: string | null;
   designerName: string | null;
   stitchesWide: number;

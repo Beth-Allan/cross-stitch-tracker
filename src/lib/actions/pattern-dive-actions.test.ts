@@ -151,6 +151,7 @@ describe("pattern-dive-actions", () => {
         "dateAdded",
         "designer",
         "id",
+        "isFormalKit",
         "name",
         "project",
         "stitchCount",
@@ -554,6 +555,52 @@ describe("pattern-dive-actions", () => {
       expect(result[0].kittingPercent).toBe(0);
     });
 
+    it("KIT-008: a formal kit with nothing listed reads 100% and ranks above one still gathering", async () => {
+      const chart = {
+        coverThumbnailUrl: null,
+        stitchCount: 1000,
+        dateAdded: new Date("2026-01-01"),
+        designer: null,
+      };
+      const project = {
+        status: "UNSTARTED",
+        wantToStartNext: false,
+        projectThreads: [],
+        projectBeads: [],
+        projectSpecialty: [],
+      };
+      mockWhatsNextCharts([
+        {
+          ...chart,
+          id: "c1",
+          name: "Half Gathered",
+          isFormalKit: false,
+          project: {
+            ...project,
+            id: "p1",
+            fabric: { id: "f1" },
+            projectThreads: [{ quantityRequired: 3, quantityAcquired: 0 }],
+          },
+        },
+        {
+          ...chart,
+          id: "c2",
+          name: "Boxed Kit",
+          isFormalKit: true,
+          project: { ...project, id: "p2", fabric: null },
+        },
+      ]);
+
+      const { getWhatsNextProjects } = await import("./pattern-dive-actions");
+      const result = await getWhatsNextProjects();
+
+      expect(result.map((p) => [p.chartName, p.kittingPercent])).toEqual([
+        ["Boxed Kit", 100],
+        ["Half Gathered", 50],
+      ]);
+      expect(mockPrisma.chart.findMany.mock.calls[0][0].select.isFormalKit).toBe(true);
+    });
+
     it("returns 0% kitting for project with fabric but no supply items tracked", async () => {
       mockWhatsNextCharts([
         {
@@ -894,6 +941,27 @@ describe("pattern-dive-actions", () => {
       const result = await getFabricRequirements();
 
       expect(result[0].projectId).toBe("project-abc");
+    });
+
+    it("carries the chart's formal-kit mark on each row (KIT-008)", async () => {
+      const chart = {
+        coverThumbnailUrl: null,
+        stitchCount: 5000,
+        stitchesWide: 200,
+        stitchesHigh: 300,
+        designer: null,
+        project: { id: "p1", overCount: 1, fabric: null },
+      };
+      mockPrisma.chart.findMany.mockResolvedValue([
+        { ...chart, id: "c1", name: "Boxed Kit", isFormalKit: true },
+        { ...chart, id: "c2", name: "Pattern Only", isFormalKit: false },
+      ]);
+      mockPrisma.fabric.findMany.mockResolvedValue([]);
+
+      const { getFabricRequirements } = await import("./pattern-dive-actions");
+      const result = await getFabricRequirements();
+
+      expect(result.map((r) => r.isFormalKit)).toEqual([true, false]);
     });
 
     it("excludes same-count fabrics that do not fit", async () => {
@@ -1653,6 +1721,7 @@ describe("pattern-dive-actions", () => {
         "coverThumbnailUrl",
         "designer",
         "id",
+        "isFormalKit",
         "name",
         "project",
         "stitchCount",

@@ -37,7 +37,8 @@ recorded" means _not ready — kit list unknown_, never _nothing left to gather_
 the same breath: having the right **fabric alone does not make a project kittable** — supplies
 decide it (fabric is one of KIT-001's conditions, not a substitute for the list). Chosen over the
 alternatives (100%, or a "no kit list" label instead of a percentage) at the 2026-08-17
-`/cleanup`, resolving the drift row of the same date.
+`/cleanup`, resolving the drift row of the same date. **A formal kit is the exception, since
+2026-12-25** (KIT-008): it reads 100% with nothing listed.
 
 [stated by Beth 2026-08-17]
 
@@ -62,6 +63,19 @@ bought. A project with its fabric, three threads fully bought and one unknown th
 four of five. So a project cannot read 100% while one is there.
 
 [stated by Beth 2026-12-23]
+
+### KIT-008 — A formal kit comes with its fabric and its floss
+
+A chart marked **formal kit** always has its **fabric and its thread checked off**, even when no
+fabric is linked and no thread is listed: "Kits are kitted up with fabric and floss already." Any
+thread colours listed for it are never something to buy, bought or not, so they stay off the
+shopping list; the known cost is that the list will not say when a kit colour has run out.
+
+Its kitting percentage (KIT-005) counts the fabric and every listed thread as in hand, even one whose
+need is unknown (KIT-007), and with **nothing listed it reads 100%**, the exception to KIT-004.
+**Beads and specialty items** she lists for a kit still count as missing until they are bought.
+
+[stated by Beth 2026-12-25]
 
 ### KIT-006 — "Kitted" is a status Beth sets; the kitting percentage is a guide
 

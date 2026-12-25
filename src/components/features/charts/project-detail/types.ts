@@ -15,6 +15,7 @@ export interface ProjectDetailProps {
   chart: {
     id: string;
     name: string;
+    isFormalKit: boolean;
     stitchCount: number | null;
     stitchesWide: number | null;
     stitchesHigh: number | null;

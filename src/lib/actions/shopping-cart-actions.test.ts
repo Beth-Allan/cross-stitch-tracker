@@ -84,6 +84,86 @@ describe("shopping-cart-actions", () => {
       );
     });
 
+    it("KIT-008: a formal kit needs no fabric and no threads, and still needs its listed beads", async () => {
+      const project = {
+        userId: "user-1",
+        status: "KITTING",
+        projectThreads: [
+          {
+            id: "pt-1",
+            threadId: "t1",
+            quantityRequired: 3,
+            quantityAcquired: 0,
+            thread: {
+              colorCode: "310",
+              colorName: "Black",
+              hexColor: "#000000",
+              brand: { name: "DMC" },
+              line: { name: "" },
+            },
+          },
+        ],
+        projectBeads: [
+          {
+            id: "pb-1",
+            beadId: "b1",
+            quantityRequired: 1,
+            quantityAcquired: 0,
+            bead: {
+              productCode: "00123",
+              colorName: "Red",
+              hexColor: "#FF0000",
+              brand: { name: "Mill Hill" },
+            },
+          },
+        ],
+        projectSpecialty: [],
+        fabric: null,
+      };
+      const chart = {
+        stitchesWide: 100,
+        stitchesHigh: 100,
+        coverThumbnailUrl: null,
+        designer: null,
+      };
+      mockPrisma.project.findMany.mockResolvedValue([
+        {
+          ...project,
+          id: "kit",
+          chartId: "c1",
+          chart: { ...chart, name: "Boxed Kit", isFormalKit: true },
+        },
+        {
+          ...project,
+          id: "not-kit",
+          chartId: "c2",
+          chart: { ...chart, name: "Pattern Only", isFormalKit: false },
+        },
+      ]);
+
+      const { getShoppingCartData } = await import("./shopping-cart-actions");
+      const result = await getShoppingCartData();
+
+      const args = mockPrisma.project.findMany.mock.calls[0][0];
+      expect(args.include.chart.select.isFormalKit).toBe(true);
+
+      expect(result.projects[0]).toMatchObject({
+        projectId: "kit",
+        threadCount: 0,
+        beadCount: 1,
+        fabricNeeded: false,
+      });
+      expect(result.projects[1]).toMatchObject({
+        projectId: "not-kit",
+        threadCount: 1,
+        beadCount: 1,
+        fabricNeeded: true,
+      });
+      expect(result.threads.map((t) => t.projectId)).toEqual(["not-kit"]);
+      expect(result.fabrics.map((f) => f.projectId)).toEqual(["not-kit"]);
+      expect(result.beads.map((b) => b.projectId)).toEqual(["kit", "not-kit"]);
+    });
+
     it("includes correct threadCount, beadCount, specialtyCount per project", async () => {
       mockPrisma.project.findMany.mockResolvedValue([
         {

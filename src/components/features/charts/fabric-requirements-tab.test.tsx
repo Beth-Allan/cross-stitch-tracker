@@ -33,6 +33,7 @@ function makeRow(overrides: Partial<FabricRequirementRow> = {}): FabricRequireme
     chartId: "chart-1",
     projectId: "project-1",
     chartName: "Test Pattern",
+    isFormalKit: false,
     coverThumbnailUrl: null,
     designerName: "Test Designer",
     stitchesWide: 200,
@@ -59,6 +60,30 @@ describe("FabricRequirementsTab", () => {
 
     expect(screen.getByText("Test Pattern")).toBeInTheDocument();
     expect(screen.getByText("200 x 300 stitches")).toBeInTheDocument();
+  });
+
+  describe("a formal kit with no fabric linked (KIT-008)", () => {
+    const kit = makeRow({ chartName: "Boxed Kit", isFormalKit: true });
+
+    it("is not among the projects that need fabric", () => {
+      render(<FabricRequirementsTab rows={[makeRow(), kit]} imageUrls={{}} />);
+
+      expect(screen.getByText("Test Pattern")).toBeInTheDocument();
+      expect(screen.queryByText("Boxed Kit")).not.toBeInTheDocument();
+      expect(screen.getByText("1 project")).toBeInTheDocument();
+    });
+
+    it("reads as having its fabric under All Projects, and never says what to buy", () => {
+      render(<FabricRequirementsTab rows={[kit]} imageUrls={{}} />);
+      fireEvent.click(screen.getByText("All Projects"));
+
+      expect(screen.getByText("Fabric in the kit")).toBeInTheDocument();
+      expect(screen.queryByText("Needs fabric")).not.toBeInTheDocument();
+
+      fireEvent.click(screen.getByText("Boxed Kit"));
+      expect(screen.getByText("This project's fabric came in its kit.")).toBeInTheDocument();
+      expect(screen.queryByText(/know what to buy/)).not.toBeInTheDocument();
+    });
   });
 
   it("shows the required size per count, margin included, in the row summary", () => {
