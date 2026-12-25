@@ -359,6 +359,22 @@ describe("PortalAutocomplete", () => {
   });
 
   describe("keyboard-gated highlight (UX-01)", () => {
+    it("shades only the row the arrow keys are on, never the one under the mouse", () => {
+      render(
+        <PortalAutocomplete
+          {...defaultProps}
+          highlightIndex={1}
+          hasUsedArrowKeys={true}
+          anchorRef={anchorRef}
+        />,
+      );
+      const options = screen.getAllByRole("option");
+      expect(options[1]).toHaveClass("bg-muted");
+      options.forEach((opt) => {
+        expect(opt.className).not.toMatch(/hover:bg-/);
+      });
+    });
+
     it("renders no highlighted item when hasUsedArrowKeys is false and highlightIndex is 0", () => {
       render(
         <PortalAutocomplete
