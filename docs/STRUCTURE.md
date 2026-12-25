@@ -19,7 +19,7 @@ cross-stitch-tracker/
 │   └── settings.local.json    # Machine-local overrides
 ├── .github/
 │   ├── workflows/ci.yml       # The required check on main
-│   ├── workflows/click-through.yml # After each preview deploys: the click-through test — a report, not required
+│   ├── workflows/click-through.yml # The click-through test, started by the merging session once per change — a report, not required
 │   └── dependabot.yml
 ├── .husky/                    # pre-commit (lint-staged), pre-push (npm run gate, or gate:notes)
 ├── .impeccable/               # design.json sidecar + critique/ — design tool, not authority

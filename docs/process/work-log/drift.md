@@ -30,7 +30,7 @@ words where possible. Rows are never deleted.
 
 ## Open — awaiting Beth's ruling
 
-_(None: the six open rows were ruled at the 2026-12-06 `/cleanup`, D-78 to D-83.)_
+_(None: the last open row, W-17's, was ruled the day it was opened, D-129.)_
 
 ## Also open — the question known to be coming
 
@@ -40,6 +40,23 @@ no assigned fabric — was **answered by Beth on 2026-08-17 inside P7** and is r
 on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; see Ruled below.)_
 
 ## Ruled
+
+### 2026-12-24 · D-129 · The test of the click-through's address lock is review-gated — ruled at W-17's close
+
+**What contradicted what.** `e2e/` is review-gated (D-75), and it holds the rule for where the
+click-through test's password may go. W-17 wrote the first tests of that rule. Vitest runs only
+`src/`, so they sit in `src/__tests__/click-through-target.test.ts`, which was not on the list, while
+the families ruled since gate a test with what it tests (D-71, D-110, D-127). Found by W-17's
+layer-1 review.
+
+**Surfaced to Beth** as: protect the test file too (recommended: the same answer she gave three
+times, and it only matters when someone changes that file) · leave it, since the rule itself stays
+protected either way.
+
+**Her ruling: "Yes, protect the test file too".**
+
+**What it changed.** One line in `.claude/hooks/review-gated-paths.txt` and its case in
+`test-guards.sh`, in W-17's own PR (#283), which had not merged.
 
 ### 2026-12-24 · D-128 · The click-through test runs once per change, just before merging — ruled in a question about a Vercel email
 

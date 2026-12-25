@@ -3,7 +3,7 @@ import { previewUrl } from "./e2e/target";
 
 /**
  * The click-through test: one run in WebKit, Safari's engine, against a deployed
- * preview. `.github/workflows/click-through.yml` runs it after each preview deploys.
+ * preview. `.github/workflows/click-through.yml` runs it, once per change, just before merging.
  *
  * Nothing is kept: no trace, screenshot or video, since any of them could hold the password or
  * Beth's data and this repository's artifacts are public. The reporter prints step titles only.

@@ -1,32 +1,46 @@
 name: Click-through
 
-# After each preview deploys, one run signs in with the preview-only test login and clicks
-# through the app in WebKit, Safari's engine, which Beth uses. It catches what the gate cannot: a
-# preview broken while every check is green.
+# Once per change, just before merging, the merging session starts this on the pull request's branch
+# (`gh workflow run click-through.yml --ref <branch>`). It finds that commit's own preview, signs in
+# with the preview-only test login and clicks through the app in WebKit, Safari's engine, which Beth
+# uses. It catches what the gate cannot: a preview broken while every check is green.
+#
+# Started by hand, not by each preview, because every run spends the free plan's Active CPU, and
+# going over it can pause the live site (docs/INTEGRATIONS.md, CI/CD & Deployment).
 #
 # A report, never a blocker: it is not a required check, and making it one is a gate change for
-# Beth. How a merging session reads a red run is in .claude/rules/quality-gates.md.
-on: deployment_status
+# Beth. When to start it and how to read a red run are in .claude/rules/quality-gates.md.
+#
+# No inputs, on purpose: an address typed in would be a new way to send the password somewhere.
+on: workflow_dispatch
 
-permissions:
-  contents: read
+# Each job asks for what it needs, so nothing is granted here.
+permissions: {}
+
+# Every run writes to the one `preview` copy of the database, and its clean-up deletes any test
+# chart it finds, so two runs at once could delete each other's. One runs at a time; the others
+# wait their turn, since each was asked for by a session about to merge. `queue: max` is what keeps
+# them: without it a newer run waiting cancels an older one waiting
+# (docs.github.com, "Control the concurrency of workflows and jobs").
+concurrency:
+  group: click-through
+  queue: max
 
 jobs:
   click-through:
-    # Vercel reports Production deployments here too. The live site refuses the test login
-    # anyway, and the run must never point at it, so only a finished Preview runs.
-    if: github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Preview'
-    # Every run writes to the one `preview` copy of the database, and its clean-up deletes any test
-    # chart it finds, so two runs at once could delete each other's. One runs at a time; a newer
-    # one waiting replaces an older one waiting, which leaves the newest preview tested. Set on the
-    # job, not the workflow, so a skipped Production run never takes a place in the line.
-    concurrency:
-      group: click-through
-      cancel-in-progress: false
+    permissions:
+      contents: read
+      # Reads which preview Vercel reported for the commit.
+      deployments: read
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    # Up to ten minutes waiting for the preview to finish building, then the test's own few.
+    timeout-minutes: 25
 
     steps:
+      # The commit the run was started on: the branch's own copy of this file and of the test, so a
+      # pull request that changes them is tested with its changes. The price is that a branch can
+      # change what runs beside the password; only someone who can write to this repository can
+      # start a run, and only on a branch or tag in it, so a stranger's fork cannot.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -37,15 +51,16 @@ jobs:
           cache: npm
 
       # No install scripts: the test needs none, and the secret below shares this job with
-      # every dependency, a Dependabot pull request's included.
-      #
-      # This file and the test run from the deployed commit, not from main, with the repository's
-      # secrets, so whatever Vercel deploys can change them. Vercel's fork protection, on unless
-      # someone turns it off, holds a fork's pull request back until it is approved in Vercel (a
-      # dashboard setting, not visible from the repository). That was true before this file: any
-      # deployed commit could add a workflow of its own on this event. PREVIEW_TEST_PASSWORD is the
-      # only repository secret.
+      # every dependency, a Dependabot pull request's included. PREVIEW_TEST_PASSWORD is the only
+      # repository secret.
       - run: npm ci --ignore-scripts
+
+      # Before the browser is downloaded, so a commit with no preview is refused first.
+      - name: Find this commit's preview
+        id: preview
+        run: npx tsx e2e/find-preview.ts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
 
       # WebKit is downloaded here, not by `npm ci`: nobody else needs it.
       - run: npx playwright install --with-deps webkit
@@ -55,5 +70,29 @@ jobs:
       - name: Click through the preview
         run: npx playwright test
         env:
-          PREVIEW_URL: ${{ github.event.deployment_status.environment_url }}
+          PREVIEW_URL: ${{ steps.preview.outputs.url }}
           PREVIEW_TEST_PASSWORD: ${{ secrets.PREVIEW_TEST_PASSWORD }}
+
+  # GitHub leaves a run started by hand out of its pull request's checks, so the result is posted to
+  # the commit, where the pull request does show it. A job of its own because this permission can
+  # write any status on a commit: nothing from the repository or from npm runs beside it.
+  report:
+    needs: click-through
+    if: always()
+    permissions:
+      statuses: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+
+    steps:
+      - name: Show the result on the pull request
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" --silent \
+            -f context=click-through \
+            -f state="$STATE" \
+            -f description="The click-through test on this commit's preview: $RESULT" \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULT: ${{ needs.click-through.result }}
+          STATE: ${{ needs.click-through.result == 'success' && 'success' || 'failure' }}

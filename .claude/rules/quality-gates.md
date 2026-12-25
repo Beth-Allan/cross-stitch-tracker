@@ -195,23 +195,45 @@ Beth's rulings, 2026-08-20.
 
 ## The click-through test — a report, never a gate
 
-**After each preview deploys, `.github/workflows/click-through.yml` signs in with the preview-only
-test login and clicks through the app in WebKit** (item W-6b; Beth's rulings D-58 and D-72): opens a
-chart and the stats page, adds a chart with a working-copy file, deletes it through the app, and
-deletes any test chart a failed run left. It shows on the PR as **click-through**, about two minutes
-after Vercel's preview finishes (so often before `build`), and only for a Preview deployment. **It is not a required check** (D-58: blocking is a
-later gate change for Beth), and it is not in `npm run gate`: it needs a deployed preview and the
-GitHub secret, so it never runs locally by default (`e2e/`, `playwright.config.ts`).
+**Once per change, just before merging, the merging session starts it** (item W-17; Beth's ruling
+D-128). Nothing starts it by itself, neither a push nor a finished preview, because each run spends
+the free plan's Active CPU (`docs/INTEGRATIONS.md`, CI/CD & Deployment). When it comes in the merge is
+`git-workflow.md`'s before-merge list. With the last commit pushed:
+
+```bash
+GH_TOKEN=$(gh auth token --user adolwyn) gh workflow run click-through.yml --ref <the PR's branch>
+GH_TOKEN=$(gh auth token --user adolwyn) gh run watch <run id> --exit-status
+```
+
+The first prints the run's address, which ends in its id.
+`.github/workflows/click-through.yml` then finds the preview Vercel built for that branch's newest
+commit, waiting up to ten minutes for it to finish, signs in with the preview-only test login and
+clicks through the app in WebKit (item W-6b; Beth's rulings D-58 and D-72): opens a chart and the
+stats page, adds a chart with a working-copy file, deletes it through the app, and deletes any test
+chart a failed run left. It takes about two minutes once the preview is up. **It is not a
+required check** (D-58: blocking is a later gate change for Beth), and it is not in `npm run gate`: it
+needs a deployed preview and the GitHub secret, so it never runs locally by default (`e2e/`,
+`playwright.config.ts`).
+
+**It vouches for one commit, the one it was started on.** GitHub leaves a run started by hand out of
+a PR's checks, so the run's second job posts the result to the commit when it ends: `gh pr checks
+<n>` then lists **click-through**, linked to the run. No such line means no run has finished on the
+PR's newest commit, because none was started or a push came after it: start it. Nothing else notices a forgotten run; the merge fence does not ask.
+**A branch cut before W-17 merged still carries the old file**: every push to it runs the test by
+itself, and starting one by hand is refused for want of a `workflow_dispatch` trigger. Bring main into
+it first (a Dependabot PR: comment `@dependabot rebase`).
 
 **A merging session reads it before merging, and never merges past red unread.** Its log prints
 each step's title and a one-line reason, and no page text beyond the form's own messages, with
-anything in quotation marks dropped (the repository and its logs are public). Red with "held off by the rate limit" is five sign-ins to the test address
-from the run's own network address within the cooldown, not a broken preview: re-run it. Any other red step is a preview broken in a way the gate
+anything in quotation marks dropped (the repository and its logs are public). Red at "Find this
+commit's preview" is no test at all: the preview did not build, or was not ready in time, or the run
+was started on main, and its one line says which. Red with "held off by the rate limit" is five
+sign-ins to the test address from the run's own network address within the cooldown, not a broken
+preview: re-run it. Any other red step is a preview broken in a way the gate
 missed, the thing it exists to catch: fix it in the PR if the PR caused it, or route it (`/broken`,
 the ledger) if main already fails the same way. A clean-up step that fails means a test chart is
-left in the `preview` copy; the next run deletes it, and says so if it cannot. **Cancelled** means
-a newer preview's run took its place in the line, since one runs at a time: re-run it if this PR's
-own is the one wanted.
+left in the `preview` copy; the next run deletes it, and says so if it cannot. One runs at a time, so
+a run that sits **pending** is waiting its turn behind another PR's.
 
 ## What the gate does not check
 

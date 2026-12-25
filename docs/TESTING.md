@@ -44,8 +44,9 @@ excuse for pushing red.
 suite footer does not. Run `npm test` and read the last line rather than trusting this paragraph.
 
 **One end-to-end test sits outside the suite:** `e2e/click-through.spec.ts`, Playwright in WebKit
-against a deployed preview, run by CI after each preview deploys and never by `npm test` or the
-gate (item W-6b). It is a report, not a gate: `.claude/rules/quality-gates.md`, "The click-through
+against a deployed preview. The merging session starts it on GitHub once per change, just before
+merging (W-17); no push, `npm test` or gate run does (item W-6b). Which address it may be pointed at
+is tested in the suite, `src/__tests__/click-through-target.test.ts`, review-gated like the lock it tests. It is a report, not a gate: `.claude/rules/quality-gates.md`, "The click-through
 test", is its home.
 
 | Area                       | Files   |
