@@ -46,7 +46,7 @@ The queue is **Beth's to reorder anytime** — say the word in any session, or a
 `/progress` reads this queue and never changes it. Model lanes are not a column: **Opus is the
 default**, and a row says otherwise only when it is otherwise (protocol §1).
 
-1. `/broken` — **Beth's visual bugs** — first the chart pictures on a series', designer's and genre's page (ledger, 2026-12-24; look on screen first), then hers: one bug per `/broken`, each previewed before it goes live. Repeat this row until her list is done
+1. `/broken` — **Beth's visual bugs** — the ones on her own list, one bug per `/broken`, each previewed before it goes live. Repeat this row until her list is done
 2. `/cleanup` — **the second half: ten short questions**, already written out in plain words (`notes.md`, "The rest of the 2026-12-25 cleanup"). The last one is where rows 7 to 12 belong
 3. `/design-session` — **DS-1, the foundation session** — palette, type and token direction (D-06); output becomes D-1. **Lane: Fable.** Moved down by Beth on 2026-10-24. Also carries P14's image question and D-23's Safari empty-date-box question (backlog design-track inputs)
 4. `/work-item F-15` — **test-date cleanup** — test fixtures stop using times the app never stores; merges on green
@@ -115,6 +115,7 @@ Briefs live in `docs/process/build-plan.md`. Finished lines leave after 30 days 
   - **F-25b** small visible fixes: the chart form and the chart's pages (split from F-25) · built · 2026-12-24 · Opus 5.6 · PR #285
   - **F-27** inputs agree with the server's rules (D-89, D-131) · built · 2026-12-25 · Opus 5.6 · PR #286
   - **F-28** the lint hold-back, adopted at the 2026-12-06 `/cleanup` (D-89) · built · 2026-12-25 · Opus 5.6 · PR #287
+  - **`/broken`: chart pictures on a series', designer's and genre's page** · built · 2026-12-25 · Opus 5.6 · PR #295
   - **F-31** to **F-36** six small-fault items (D-132) · queued
 - **Stage R — process-enabling fixes** · R-1, R-2 and R-3 finished; their lines have left. Nothing live.
 - **Stage C — the supply catalogues**

@@ -23,6 +23,7 @@ import { deleteDesigner } from "@/lib/actions/designer-actions";
 import { getEffectiveStitchCount } from "@/lib/utils/size-category";
 import { formatNumber } from "@/lib/utils/format-number";
 import { calculateProgressPercent } from "@/lib/utils/progress";
+import { listCoverKey } from "@/lib/utils/cover-keys";
 import { getObjectPositionStyle } from "@/lib/utils/focal-point";
 import type { DesignerDetail as DesignerDetailType, DesignerChart } from "@/types/designer";
 
@@ -41,9 +42,10 @@ const STATUS_ORDER: Record<string, number> = {
 
 interface DesignerDetailProps {
   designer: DesignerDetailType;
+  imageUrls: Record<string, string>;
 }
 
-export function DesignerDetail({ designer }: DesignerDetailProps) {
+export function DesignerDetail({ designer, imageUrls }: DesignerDetailProps) {
   const router = useRouter();
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -214,7 +216,7 @@ export function DesignerDetail({ designer }: DesignerDetailProps) {
         {sortedCharts.length > 0 ? (
           <div className="space-y-2">
             {sortedCharts.map((chart) => (
-              <ChartRow key={chart.id} chart={chart} />
+              <ChartRow key={chart.id} chart={chart} imageUrls={imageUrls} />
             ))}
           </div>
         ) : (
@@ -258,7 +260,13 @@ function StatItem({ label, value, accent }: { label: string; value: number; acce
   );
 }
 
-function ChartRow({ chart }: { chart: DesignerChart }) {
+function ChartRow({
+  chart,
+  imageUrls,
+}: {
+  chart: DesignerChart;
+  imageUrls: Record<string, string>;
+}) {
   const { count: effectiveCount } = getEffectiveStitchCount(
     chart.stitchCount,
     chart.stitchesWide,
@@ -270,7 +278,8 @@ function ChartRow({ chart }: { chart: DesignerChart }) {
       ? calculateProgressPercent(chart.stitchesCompleted, effectiveCount)
       : null;
 
-  const thumbnailSrc = chart.coverThumbnailUrl ?? chart.coverImageUrl;
+  const coverKey = listCoverKey(chart);
+  const thumbnailSrc = coverKey ? imageUrls[coverKey] : null;
 
   return (
     <Link

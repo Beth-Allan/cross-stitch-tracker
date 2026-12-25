@@ -64,19 +64,19 @@ describe("GenreDetail", () => {
   });
 
   it("renders genre name as h1", () => {
-    render(<GenreDetail genre={createGenreDetail()} />);
+    render(<GenreDetail genre={createGenreDetail()} imageUrls={{}} />);
     const heading = screen.getByRole("heading", { level: 1 });
     expect(heading).toHaveTextContent("Fantasy");
   });
 
   it("renders chart count stat", () => {
-    render(<GenreDetail genre={createGenreDetail()} />);
+    render(<GenreDetail genre={createGenreDetail()} imageUrls={{}} />);
     expect(screen.getByText("Charts")).toBeInTheDocument();
     expect(screen.getByText("3")).toBeInTheDocument();
   });
 
   it("renders chart list with chart names linking to /charts/[id]", () => {
-    render(<GenreDetail genre={createGenreDetail()} />);
+    render(<GenreDetail genre={createGenreDetail()} imageUrls={{}} />);
 
     const dragonLink = screen.getByRole("link", { name: /dragon's lair/i });
     expect(dragonLink).toHaveAttribute("href", "/charts/c1");
@@ -91,28 +91,28 @@ describe("GenreDetail", () => {
   });
 
   it('shows "No charts tagged with this genre" when charts array is empty', () => {
-    render(<GenreDetail genre={createGenreDetail({ charts: [], chartCount: 0 })} />);
+    render(<GenreDetail genre={createGenreDetail({ charts: [], chartCount: 0 })} imageUrls={{}} />);
     expect(screen.getByText("No charts tagged with this genre")).toBeInTheDocument();
   });
 
   it("edit button is present with aria-label", () => {
-    render(<GenreDetail genre={createGenreDetail()} />);
+    render(<GenreDetail genre={createGenreDetail()} imageUrls={{}} />);
     expect(screen.getByLabelText("Edit Fantasy")).toBeInTheDocument();
   });
 
   it("delete button is present with aria-label", () => {
-    render(<GenreDetail genre={createGenreDetail()} />);
+    render(<GenreDetail genre={createGenreDetail()} imageUrls={{}} />);
     expect(screen.getByLabelText("Delete Fantasy")).toBeInTheDocument();
   });
 
   it("does NOT contain website or notes fields", () => {
-    const { container } = render(<GenreDetail genre={createGenreDetail()} />);
+    const { container } = render(<GenreDetail genre={createGenreDetail()} imageUrls={{}} />);
     expect(container.textContent).not.toMatch(/website/i);
     expect(container.textContent).not.toMatch(/notes/i);
   });
 
   it("renders Back to Genres link", () => {
-    render(<GenreDetail genre={createGenreDetail()} />);
+    render(<GenreDetail genre={createGenreDetail()} imageUrls={{}} />);
     const backLink = screen.getByRole("link", {
       name: /back to genres/i,
     });
@@ -124,7 +124,7 @@ describe("GenreDetail", () => {
     // Charts: Dragon's Lair (25000), Fairy Forest (12000), Unicorn Meadow (5000)
     // Default sort: name asc -> Dragon's Lair, Fairy Forest, Unicorn Meadow
     // After clicking Stitches asc: Unicorn Meadow(5000), Fairy Forest(12000), Dragon's Lair(25000)
-    render(<GenreDetail genre={createGenreDetail()} />);
+    render(<GenreDetail genre={createGenreDetail()} imageUrls={{}} />);
 
     await user.click(screen.getByRole("button", { name: /^stitches$/i }));
 
@@ -140,7 +140,7 @@ describe("GenreDetail", () => {
 
   it("clicking Stitches sort pill twice reverses chart order to descending stitch count", async () => {
     const user = userEvent.setup();
-    render(<GenreDetail genre={createGenreDetail()} />);
+    render(<GenreDetail genre={createGenreDetail()} imageUrls={{}} />);
 
     await user.click(screen.getByRole("button", { name: /^stitches$/i }));
     await user.click(screen.getByRole("button", { name: /^stitches$/i }));
@@ -170,9 +170,21 @@ describe("GenreDetail", () => {
         }),
       ],
     });
-    render(<GenreDetail genre={genre} />);
+    render(<GenreDetail genre={genre} imageUrls={{}} />);
 
     expect(screen.getByText("100%")).toBeInTheDocument();
     expect(screen.queryByText("137%")).toBeNull();
+  });
+
+  it("shows the placeholder, not a broken picture, when a cover has no signed link", () => {
+    const genre = createGenreDetail({
+      charts: [
+        createMockGenreChart({ name: "Unsigned", coverThumbnailUrl: "covers/c1/thumb-a.webp" }),
+      ],
+    });
+    render(<GenreDetail genre={genre} imageUrls={{}} />);
+
+    expect(screen.getByText("Unsigned")).toBeInTheDocument();
+    expect(screen.queryByRole("img")).not.toBeInTheDocument();
   });
 });

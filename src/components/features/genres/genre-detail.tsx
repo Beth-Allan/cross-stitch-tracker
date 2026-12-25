@@ -40,9 +40,10 @@ const STATUS_ORDER: Record<string, number> = {
 
 interface GenreDetailProps {
   genre: GenreDetailType;
+  imageUrls: Record<string, string>;
 }
 
-export function GenreDetail({ genre }: GenreDetailProps) {
+export function GenreDetail({ genre, imageUrls }: GenreDetailProps) {
   const router = useRouter();
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -184,7 +185,7 @@ export function GenreDetail({ genre }: GenreDetailProps) {
         {sortedCharts.length > 0 ? (
           <div className="space-y-2">
             {sortedCharts.map((chart) => (
-              <ChartRow key={chart.id} chart={chart} />
+              <ChartRow key={chart.id} chart={chart} imageUrls={imageUrls} />
             ))}
           </div>
         ) : (
@@ -215,7 +216,7 @@ export function GenreDetail({ genre }: GenreDetailProps) {
   );
 }
 
-function ChartRow({ chart }: { chart: GenreChart }) {
+function ChartRow({ chart, imageUrls }: { chart: GenreChart; imageUrls: Record<string, string> }) {
   const { count: effectiveCount } = getEffectiveStitchCount(
     chart.stitchCount,
     chart.stitchesWide,
@@ -227,15 +228,17 @@ function ChartRow({ chart }: { chart: GenreChart }) {
       ? calculateProgressPercent(chart.stitchesCompleted, effectiveCount)
       : null;
 
+  const thumbnailSrc = chart.coverThumbnailUrl ? imageUrls[chart.coverThumbnailUrl] : null;
+
   return (
     <Link
       href={`/charts/${chart.id}`}
       className="border-border hover:bg-muted/50 flex items-center gap-3 rounded-lg border p-3 transition-colors"
     >
-      {chart.coverThumbnailUrl ? (
+      {thumbnailSrc ? (
         <div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg">
           <img
-            src={chart.coverThumbnailUrl}
+            src={thumbnailSrc}
             alt={chart.name}
             className="h-full w-full object-cover"
             style={getObjectPositionStyle(chart.focalPointX, chart.focalPointY)}

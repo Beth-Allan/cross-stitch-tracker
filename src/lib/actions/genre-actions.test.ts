@@ -262,6 +262,38 @@ describe("genre-actions", () => {
       expect(result!.charts[0].name).toBe("Dragon Chart");
     });
 
+    it("getGenre hands over the full cover when a chart has no thumbnail", async () => {
+      mockPrisma.genre.findUnique.mockResolvedValueOnce({
+        id: "g1",
+        name: "Fantasy",
+        _count: { charts: 1 },
+        charts: [
+          {
+            id: "c1",
+            name: "Full cover only",
+            coverThumbnailUrl: null,
+            coverImageUrl: "covers/c1/full-a.webp",
+            stitchCount: 5000,
+            stitchesWide: 100,
+            stitchesHigh: 50,
+            project: null,
+          },
+        ],
+      });
+      const { getGenre } = await import("./genre-actions");
+
+      const result = await getGenre("g1");
+
+      expect(result!.charts[0].coverThumbnailUrl).toBe("covers/c1/full-a.webp");
+      expect(mockPrisma.genre.findUnique).toHaveBeenCalledWith(
+        expect.objectContaining({
+          include: expect.objectContaining({
+            charts: { select: expect.objectContaining({ coverImageUrl: true }) },
+          }),
+        }),
+      );
+    });
+
     it("returns null for non-existent ID", async () => {
       mockPrisma.genre.findUnique.mockResolvedValueOnce(null);
       const { getGenre } = await import("./genre-actions");
