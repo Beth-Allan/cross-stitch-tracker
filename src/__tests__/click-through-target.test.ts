@@ -30,6 +30,7 @@ describe("previewUrl", () => {
     ["another owner", "https://cross-stitch-tracker-8khmu42og-someone.vercel.app"],
     ["a host that only starts like one", `${PREVIEW}.example.com`],
     ["a login hidden before another host", `${PREVIEW}@example.com`],
+    ["another host that carries the address after it", `https://example.com/?next=${PREVIEW}`],
     ["an unencrypted address", PREVIEW.replace("https", "http")],
     ["a second line after the address", `${PREVIEW}\nurl=https://example.com`],
     ["an empty address", ""],
