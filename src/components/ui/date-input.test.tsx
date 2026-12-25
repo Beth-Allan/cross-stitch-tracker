@@ -24,7 +24,7 @@ function renderDateInput() {
 }
 
 function stubBrowser(vendor: string, maxTouchPoints: number) {
-  vi.stubGlobal("navigator", { ...window.navigator, vendor, maxTouchPoints });
+  vi.stubGlobal("navigator", { vendor, maxTouchPoints });
 }
 
 function pickDay(input: HTMLElement, value: string) {

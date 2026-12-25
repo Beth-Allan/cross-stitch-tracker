@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
+import { describe, expect, it, vi, beforeEach, afterEach, onTestFinished } from "vitest";
 import { toast } from "sonner";
 import { fireEvent, render, screen, waitFor, userEvent } from "@/__tests__/test-utils";
 import { LogSessionModal } from "./log-session-modal";
@@ -189,10 +189,12 @@ describe("LogSessionModal", () => {
     });
 
     it("clicking a day in the calendar closes the calendar and leaves the form open", () => {
+      vi.stubGlobal("navigator", { vendor: "Apple Computer, Inc.", maxTouchPoints: 0 });
+      onTestFinished(() => void vi.unstubAllGlobals());
       const onOpenChange = vi.fn();
       renderModal({ onOpenChange });
       const dateInput = screen.getByLabelText("Date");
-      // jsdom gives Safari's vendor name. Safari shuts its calendar when the box loses focus
+      // Safari shuts its calendar when the box loses focus
       const calendarCloses = vi.fn();
       dateInput.addEventListener("blur", calendarCloses);
       dateInput.focus();
