@@ -62,7 +62,9 @@ specialty items still count as missing until bought, and a project that is not a
 **What it changed.** Recorded as **KIT-008**, with the exception noted on KIT-004. It reached the
 gallery's kitting marks, the chart page's Kitting Checklist, the shopping list, What's Next, Pattern
 Dive's fabric list, and the pages for one storage place and one stitching app. The have and need figures
-on a project's Supplies tab are what she recorded, and are left as they are.
+on a project's Supplies tab are what she recorded, and are left as they are. The ring beside an
+unbought colour there still reads unfinished on a kit: put to her with the preview, and she said yes to
+leaving it.
 
 ### 2026-12-25 · D-134 · Clicking a day closes the calendar — ruled at `/broken`
 
