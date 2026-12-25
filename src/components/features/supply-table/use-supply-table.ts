@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef, useTransition } from "react";
 import { toast } from "sonner";
+import { tooBigToSave } from "@/lib/validations/fields";
 import { threadNeed } from "./thread-need";
 import { SupplyCreateRefused } from "./supply-create-refused";
 import type {
@@ -176,6 +177,12 @@ export function useSupplyTable(
     const safeStitchCount = Math.max(0, stitchCount);
     // Only a thread's need can be unknown; a bead or specialty item always needs a number
     const effectiveNeed = need !== null && need > 0 ? need : 1;
+
+    // Said here rather than by the server: a new chart sends its supplies only at Create, by
+    // which time nothing would say which row the figure is in
+    const tooBig =
+      tooBigToSave("Stitch count", safeStitchCount) ?? tooBigToSave("Need", effectiveNeed);
+    if (tooBig) return { success: false, focusTarget: "search", error: tooBig };
 
     let result: Result;
 

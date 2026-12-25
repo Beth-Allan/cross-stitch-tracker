@@ -59,6 +59,14 @@ vi.mock("./supply-table-data-row", () => ({
         >
           Update and report
         </button>
+        <button
+          data-testid={`update-qty-too-big-${row.id}`}
+          onClick={async () => {
+            updateOutcomes.push(await onUpdateQuantity(row.type, row.id, "need", 2147483648));
+          }}
+        >
+          Update past the limit
+        </button>
         <button data-testid={`delete-${row.id}`} onClick={() => onDelete(row.type, row.id)}>
           Delete
         </button>
@@ -761,6 +769,20 @@ describe("SupplyTable — reporting save failure back to the row", () => {
     });
 
     await waitFor(() => expect(updateOutcomes).toEqual([false]));
+  });
+
+  it("says a figure is too big without sending it, so the row rolls back", async () => {
+    const { toast } = await import("sonner");
+    render(<SupplyTable threads={[makeThread()]} beads={[]} specialty={[]} adapter={adapter} />);
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("update-qty-too-big-t1"));
+    });
+
+    await waitFor(() => expect(updateOutcomes).toEqual([false]));
+    expect(toast.error).toHaveBeenCalledWith(
+      "Need is too big to save. The largest number it can hold is 2,147,483,647.",
+    );
+    expect(adapter.updateQuantity).not.toHaveBeenCalled();
   });
 
   it("reports failure when the adapter throws", async () => {

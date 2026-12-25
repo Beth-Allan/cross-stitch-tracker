@@ -78,6 +78,19 @@ describe("StitchCountFields", () => {
   });
 });
 
+describe("StitchCountFields — both dimensions refused", () => {
+  it("shows both reasons, since one line serves both boxes", () => {
+    render(
+      <StitchCountFields
+        {...defaultProps}
+        errors={{ stitchesWide: "Width is wrong.", stitchesHigh: "Height is wrong." }}
+      />,
+    );
+
+    expect(screen.getByRole("alert")).toHaveTextContent("Width is wrong. Height is wrong.");
+  });
+});
+
 describe("StitchCountFields — supply total failed to load", () => {
   const props = {
     stitchesWide: 100,

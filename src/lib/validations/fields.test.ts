@@ -5,6 +5,8 @@ import {
   optionalChoice,
   optionalText,
   optionalUrl,
+  tooBigToSave,
+  tooLong,
   wholeNumber,
 } from "./fields";
 
@@ -117,20 +119,55 @@ describe("optionalDateString", () => {
 });
 
 describe("wholeNumber", () => {
-  const schema = wholeNumber();
+  const schema = wholeNumber("Need");
 
   it("accepts a whole number", () => {
     expect(schema.parse(12)).toBe(12);
   });
 
-  it("keeps Zod 3's wording for a fraction, which a number box can send", () => {
-    expect(schema.safeParse(2.5).error?.issues[0].message).toBe("Expected integer, received float");
+  it("names the box when it refuses a fraction", () => {
+    expect(schema.safeParse(2.5).error?.issues[0].message).toBe("Need must be a whole number.");
+  });
+
+  it("accepts the largest number the database can hold", () => {
+    expect(schema.parse(2147483647)).toBe(2147483647);
+  });
+
+  it("names the box and the limit one past the largest number", () => {
+    expect(schema.safeParse(2147483648).error?.issues[0].message).toBe(
+      "Need is too big to save. The largest number it can hold is 2,147,483,647.",
+    );
   });
 
   it("refuses a number too large to hold exactly without calling it a fraction", () => {
     const result = schema.safeParse(1e20);
 
     expect(result.success).toBe(false);
-    expect(result.error?.issues[0].message).not.toBe("Expected integer, received float");
+    expect(result.error?.issues[0].message).toBe(
+      "Need is too big to save. The largest number it can hold is 2,147,483,647.",
+    );
+  });
+});
+
+describe("wholeNumber far below zero", () => {
+  it("is not called too big", () => {
+    expect(wholeNumber("Need").safeParse(-1e20).error?.issues[0].message).not.toContain("too big");
+  });
+});
+
+describe("tooBigToSave", () => {
+  it("answers in the schema's words only past the largest number", () => {
+    expect(tooBigToSave("Stitch count", 2147483647)).toBeNull();
+    expect(tooBigToSave("Stitch count", 2147483648)).toBe(
+      "Stitch count is too big to save. The largest number it can hold is 2,147,483,647.",
+    );
+  });
+});
+
+describe("tooLong", () => {
+  it("names the box and how much it can hold", () => {
+    expect(tooLong("Color code", 50)).toBe(
+      "Color code is too long. It can be up to 50 characters.",
+    );
   });
 });

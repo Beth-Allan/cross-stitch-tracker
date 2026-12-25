@@ -490,3 +490,27 @@ describe("EditableNumber — overlapping saves", () => {
     );
   });
 });
+
+describe("EditableNumber — a part number", () => {
+  function type(value: string, roundUp?: boolean) {
+    const onSave = vi.fn();
+    render(<EditableNumber value={2} onSave={onSave} ariaLabel="Need" roundUp={roundUp} />);
+    fireEvent.click(screen.getByRole("button", { name: "Need" }));
+    const input = screen.getByRole("spinbutton", { name: "Need" });
+    fireEvent.change(input, { target: { value } });
+    fireEvent.blur(input);
+    return onSave;
+  }
+
+  it("saves the next whole number up when asked to round up", () => {
+    expect(type("4.2", true)).toHaveBeenCalledWith(5);
+  });
+
+  it("saves nothing for an emptied box that rounds up", () => {
+    expect(type("", true)).not.toHaveBeenCalled();
+  });
+
+  it("drops the part otherwise", () => {
+    expect(type("4.8")).toHaveBeenCalledWith(4);
+  });
+});

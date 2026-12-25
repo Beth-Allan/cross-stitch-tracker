@@ -26,4 +26,12 @@ describe("fabricSchema", () => {
   it("reads a cleared project link as no link", () => {
     expect(fabricSchema.parse({ ...validFabric, linkedProjectId: "" }).linkedProjectId).toBeNull();
   });
+
+  it("refuses a count past what the database can hold, naming its box", () => {
+    const result = fabricSchema.safeParse({ ...validFabric, count: 2147483648 });
+
+    expect(result.error?.issues[0].message).toBe(
+      "Count is too big to save. The largest number it can hold is 2,147,483,647.",
+    );
+  });
 });

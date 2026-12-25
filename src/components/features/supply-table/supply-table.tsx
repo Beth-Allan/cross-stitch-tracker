@@ -8,6 +8,7 @@ import { SupplyTableDataRow } from "./supply-table-data-row";
 import { SupplyTableSectionDivider } from "./supply-table-section-divider";
 import { SupplyTableFooter } from "./supply-table-footer";
 import { calculatedNeedFor, threadNeed } from "./thread-need";
+import { tooBigToSave } from "@/lib/validations/fields";
 import { EmptyState } from "@/components/ui/empty-state";
 import type { SupplyRow, SupplyTableProps, SupplyType } from "./types";
 import { DEFAULT_CALC_PARAMS } from "./types";
@@ -21,6 +22,8 @@ interface SentStitchCount {
   saved: Promise<boolean>;
   settled: boolean;
 }
+
+const FIELD_LABELS = { stitchCount: "Stitch count", need: "Need", have: "Have" } as const;
 
 const HEADER_CLASS =
   "text-left px-3 py-2 text-[11px] font-semibold text-muted-foreground uppercase tracking-[0.04em] border-b-2 border-border whitespace-nowrap bg-card";
@@ -148,6 +151,12 @@ export function SupplyTable({
       field: "stitchCount" | "need" | "have",
       value: number,
     ): Promise<boolean> => {
+      const tooBig = tooBigToSave(FIELD_LABELS[field], value);
+      if (tooBig) {
+        toast.error(tooBig);
+        return Promise.resolve(false);
+      }
+
       const saved = new Promise<boolean>((resolve) => {
         startTransition(async () => {
           try {

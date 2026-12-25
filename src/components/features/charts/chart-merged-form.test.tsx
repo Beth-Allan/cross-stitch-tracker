@@ -1,6 +1,6 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { toast } from "sonner";
-import { render, screen, waitFor, userEvent } from "@/__tests__/test-utils";
+import { fireEvent, render, screen, waitFor, userEvent } from "@/__tests__/test-utils";
 import { DEFAULT_SUPPLY_HEX } from "@/lib/constants";
 import { calculateSkeins } from "@/lib/utils/skein-calculator";
 import { ChartMergedForm } from "./chart-merged-form";
@@ -1764,6 +1764,45 @@ describe("ChartMergedForm", () => {
         screen.queryByRole("button", { name: /upload working copies/i }),
       ).not.toBeInTheDocument();
       expect(screen.queryByText("Digital Working Copies")).not.toBeInTheDocument();
+    });
+
+    it("says a date is wrong beside that date's own box", async () => {
+      const user = userEvent.setup();
+      render(<ChartMergedForm {...editFormProps} />);
+      const finishDate = screen.getByLabelText("Finish Date");
+
+      fireEvent.change(finishDate, { target: { value: "20266-01-15" } });
+      await user.click(screen.getByRole("button", { name: /save changes/i }));
+
+      expect(await screen.findByText(/Finish date doesn't look right/)).toHaveAttribute(
+        "id",
+        "finish-date-error",
+      );
+      expect(finishDate).toHaveAttribute("aria-describedby", "finish-date-error");
+      expect(mockUpdateChart).not.toHaveBeenCalled();
+    });
+
+    it("says a height is too big beside the dimensions", async () => {
+      const user = userEvent.setup();
+      render(<ChartMergedForm {...editFormProps} />);
+
+      fireEvent.change(screen.getByLabelText("Height (stitches)"), {
+        target: { value: "2147483648" },
+      });
+      await user.click(screen.getByRole("button", { name: /save changes/i }));
+
+      expect(await screen.findByText(/^Height is too big to save/)).toBeInTheDocument();
+      expect(mockUpdateChart).not.toHaveBeenCalled();
+    });
+
+    it("stops typing at the limits the server keeps", () => {
+      render(<ChartMergedForm {...editFormProps} />);
+
+      expect(screen.getByLabelText(/chart name/i)).toHaveAttribute("maxlength", "200");
+      expect(screen.getByLabelText("Notes")).toHaveAttribute("maxlength", "5000");
+      for (const label of ["Start Date", "Finish Date", "FFO Date"]) {
+        expect(screen.getByLabelText(label)).toHaveAttribute("max", "9999-12-31");
+      }
     });
 
     it("an edit save sends the chart's id and lands on the chart's own page", async () => {

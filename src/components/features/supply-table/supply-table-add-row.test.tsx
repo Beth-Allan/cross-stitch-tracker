@@ -1,10 +1,13 @@
 import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from "vitest";
+import { toast } from "sonner";
 import { render, screen, fireEvent, act } from "@/__tests__/test-utils";
 import { DMC_LINE } from "@/__tests__/mocks";
 import { SupplyTableAddRow } from "./supply-table-add-row";
 import type { SupplyTableAdapter, CalcParams, SupplySearchResult } from "./types";
 import { DEFAULT_CALC_PARAMS } from "./types";
 import type { SkeinLine } from "@/types/supply";
+
+vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 // Mock child components to isolate add-row behavior
 vi.mock("./segmented-type-toggle", () => ({
@@ -378,6 +381,78 @@ describe("SupplyTableAddRow", () => {
       fireEvent.blur(needInput);
 
       expect(needInput).toHaveValue(1);
+    });
+  });
+
+  describe("a figure the server would refuse", () => {
+    async function openThread() {
+      vi.mocked(adapter.searchSupplies).mockResolvedValue([makeSearchResult()]);
+      renderAddRow();
+      fireEvent.change(screen.getByPlaceholderText("Search by code or name..."), {
+        target: { value: "310" },
+      });
+      await act(async () => {
+        vi.advanceTimersByTime(150);
+      });
+      fireEvent.click(screen.getByTestId("autocomplete-item-sr-1"));
+      return {
+        stitches: screen.getByLabelText("Stitch count for thread"),
+        need: screen.getByLabelText("Need"),
+      };
+    }
+
+    async function pressEnter(input: HTMLElement) {
+      await act(async () => {
+        fireEvent.keyDown(input, { key: "Enter" });
+      });
+    }
+
+    it("rounds a part skein up, and shows it once the box is left", async () => {
+      const { need } = await openThread();
+
+      fireEvent.change(need, { target: { value: "2.1" } });
+      expect(need).toHaveValue(2.1);
+      fireEvent.blur(need);
+      expect(need).toHaveValue(3);
+      await pressEnter(need);
+
+      expect(adapter.addThread).toHaveBeenCalledWith("sr-1", 0, 3, true);
+    });
+
+    it("rounds a stitch count up without rewriting it mid-typing", async () => {
+      const { stitches } = await openThread();
+
+      fireEvent.change(stitches, { target: { value: "12.2" } });
+      fireEvent.change(stitches, { target: { value: "12.25" } });
+      expect(stitches).toHaveValue(12.25);
+      await pressEnter(stitches);
+
+      expect(adapter.addThread).toHaveBeenCalledWith("sr-1", 13, 1, false);
+    });
+
+    it("says a stitch count is too big, adding nothing and keeping what was typed", async () => {
+      const { stitches } = await openThread();
+
+      fireEvent.change(stitches, { target: { value: "2147483648" } });
+      await pressEnter(stitches);
+
+      expect(toast.error).toHaveBeenCalledWith(
+        "Stitch count is too big to save. The largest number it can hold is 2,147,483,647.",
+      );
+      expect(adapter.addThread).not.toHaveBeenCalled();
+      expect(stitches).toHaveValue(2147483648);
+    });
+
+    it("says a need is too big, adding nothing", async () => {
+      const { need } = await openThread();
+
+      fireEvent.change(need, { target: { value: "2147483648" } });
+      await pressEnter(need);
+
+      expect(toast.error).toHaveBeenCalledWith(
+        "Need is too big to save. The largest number it can hold is 2,147,483,647.",
+      );
+      expect(adapter.addThread).not.toHaveBeenCalled();
     });
   });
 

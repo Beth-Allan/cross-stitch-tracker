@@ -152,10 +152,12 @@ describe("uploadRequestSchema projectId", () => {
     expect(uploadRequestSchema.safeParse({ ...base, projectId: "../covers" }).success).toBe(false);
   });
 
-  it("keeps Zod 3's wording for an empty file, which the cover and file pickers show", () => {
+  it("says in plain words that a file is empty", () => {
     const result = uploadRequestSchema.safeParse({ ...base, fileSize: 0, projectId: "cml0k9x1" });
 
-    expect(result.error?.issues[0].message).toBe("Number must be greater than 0");
+    expect(result.error?.issues[0].message).toBe(
+      "That file is empty, so there's nothing to upload. Choose another.",
+    );
   });
 
   it("rejects a projectId long enough to pollute the key namespace", () => {

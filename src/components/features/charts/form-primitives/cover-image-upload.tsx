@@ -6,7 +6,12 @@ import {
   getPresignedUploadUrl,
   getPresignedDownloadUrl,
 } from "@/lib/actions/storage/upload-actions";
-import { ALLOWED_IMAGE_TYPES, MAX_FILE_SIZE, MAX_FILE_SIZE_LABEL } from "@/lib/validations/upload";
+import {
+  ALLOWED_IMAGE_TYPES,
+  EMPTY_FILE,
+  MAX_FILE_SIZE,
+  MAX_FILE_SIZE_LABEL,
+} from "@/lib/validations/upload";
 import { cn } from "@/lib/utils";
 
 type UploadState = "idle" | "uploading" | "complete" | "error" | "resolving" | "loadFailed";
@@ -81,6 +86,7 @@ export function CoverImageUpload({
     if (!ALLOWED_IMAGE_TYPES.includes(file.type as (typeof ALLOWED_IMAGE_TYPES)[number])) {
       return "Invalid file type. Please upload a PNG, JPG, or WebP image.";
     }
+    if (file.size === 0) return EMPTY_FILE;
     if (file.size > MAX_FILE_SIZE) {
       return `File is too large. Maximum size is ${MAX_FILE_SIZE_LABEL}.`;
     }

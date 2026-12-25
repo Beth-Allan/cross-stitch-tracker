@@ -10,6 +10,7 @@ import { ColorSwatch } from "@/components/features/supplies/color-swatch";
 import { AutoCalcSparkle } from "./auto-calc-sparkle";
 import { useSupplyTable, MAX_DISPLAY_ITEMS } from "./use-supply-table";
 import type { SupplyTableAdapter, CalcParams } from "./types";
+import { roundedUp } from "@/lib/utils/rounded-up";
 import { brandWithLine } from "@/lib/utils/supply-label";
 import { DiscontinuedLine } from "@/components/features/supplies/discontinued-mark";
 
@@ -242,15 +243,14 @@ export function SupplyTableAddRow({
 
         <td className="px-2 py-1.5" style={{ width: "14%" }}>
           {selectedItem && supplyType === "THREAD" ? (
-            <input
-              ref={stitchesRef}
-              type="number"
-              min={0}
-              value={stitchCount || ""}
-              onChange={(e) => setStitchCount(Number(e.target.value) || 0)}
+            <DraftNumberInput
+              inputRef={stitchesRef}
+              value={stitchCount || null}
+              onTyped={(typed) => setStitchCount(roundedUp(typed) || 0)}
               onKeyDown={handleFieldKeyDown}
+              min={0}
               placeholder="Stitches"
-              aria-label="Stitch count for thread"
+              label="Stitch count for thread"
               className={inputClassName}
             />
           ) : selectedItem ? (
@@ -267,11 +267,15 @@ export function SupplyTableAddRow({
         <td className="px-2 py-1.5" style={{ width: "16%" }}>
           {selectedItem ? (
             <div className="flex items-center gap-1">
-              <NeedInput
+              <DraftNumberInput
                 inputRef={needRef}
-                need={need}
-                onNeedChange={setNeedManual}
+                value={need}
+                // An empty box counts as 1, which is what it then shows
+                onTyped={(typed) => setNeedManual(roundedUp(typed) || 1)}
                 onKeyDown={handleFieldKeyDown}
+                min={1}
+                placeholder={need === null ? "Unknown" : undefined}
+                label="Need"
                 className={inputClassName}
               />
               <span className="text-muted-foreground shrink-0 text-xs">
@@ -315,21 +319,27 @@ export function SupplyTableAddRow({
 }
 
 /**
- * The add row's Need box. It shows what is being typed, an empty box included, until it is left;
- * an empty box counts as 1, which is what it then shows.
+ * One of the add row's number boxes. It shows what is being typed, an empty box or a part number
+ * included, until it is left; then it shows the figure that was read from it.
  */
-function NeedInput({
+function DraftNumberInput({
   inputRef,
-  need,
-  onNeedChange,
+  value,
+  onTyped,
   onKeyDown,
+  min,
+  placeholder,
+  label,
   className,
 }: {
   inputRef: React.RefObject<HTMLInputElement | null>;
-  /** null is a need nobody can work out yet, not an empty box */
-  need: number | null;
-  onNeedChange: (need: number) => void;
+  /** null shows the placeholder */
+  value: number | null;
+  onTyped: (typed: string) => void;
   onKeyDown: (e: React.KeyboardEvent) => void;
+  min: number;
+  placeholder?: string;
+  label: string;
   className: string;
 }) {
   const [draft, setDraft] = useState<string | null>(null);
@@ -338,17 +348,17 @@ function NeedInput({
     <input
       ref={inputRef}
       type="number"
-      min={1}
-      value={draft ?? need ?? ""}
-      placeholder={need === null ? "Unknown" : undefined}
+      min={min}
+      value={draft ?? value ?? ""}
+      placeholder={placeholder}
       onChange={(e) => {
         setDraft(e.target.value);
-        onNeedChange(Number(e.target.value) || 1);
+        onTyped(e.target.value);
       }}
       onBlur={() => setDraft(null)}
       onKeyDown={onKeyDown}
       className={className}
-      aria-label="Need"
+      aria-label={label}
     />
   );
 }

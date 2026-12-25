@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { optionalChoice, optionalUrl } from "@/lib/validations/fields";
+import { optionalChoice, optionalUrl, wholeNumber } from "@/lib/validations/fields";
 import {
   FABRIC_COLOR_FAMILIES,
   FABRIC_COLOR_TYPES,
@@ -23,7 +23,7 @@ export type FabricBrandInput = z.input<typeof fabricBrandSchema>;
 export const fabricSchema = z.object({
   name: z.string().trim().min(1, "Name is required").max(200, "Name too long"),
   brandId: z.string().min(1, "Brand is required"),
-  count: z.number().int().min(1, "Count is required"),
+  count: wholeNumber("Count").min(1, "Count is required"),
   type: z.enum(FABRIC_TYPES),
   colorFamily: z.enum(FABRIC_COLOR_FAMILIES),
   colorType: z.enum(FABRIC_COLOR_TYPES),

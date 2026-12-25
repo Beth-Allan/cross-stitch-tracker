@@ -48,16 +48,15 @@ The queue is **Beth's to reorder anytime** — say the word in any session, or a
 `/progress` reads this queue and never changes it. Model lanes are not a column: **Opus is the
 default**, and a row says otherwise only when it is otherwise (protocol §1).
 
-1. `/work-item F-27` — **Inputs agree with the server's rules** (D-89) — the wording is Beth's. Preview before merge
-2. `/work-item F-28` — **The lint hold-back** (D-89) — the six React Compiler findings; merges on green
-3. `/broken` — **Beth's visual bugs** — one bug per `/broken`, each previewed before it goes live. Repeat this row until her list is done
-4. `/design-session` — **DS-1, the foundation session** — palette, type and token direction (D-06); output becomes D-1. **Lane: Fable.** Moved down by Beth on 2026-10-24. Also carries P14's image question and D-23's Safari empty-date-box question (backlog design-track inputs)
-5. `/work-item F-15` — **test-date cleanup** — test fixtures stop using times the app never stores; merges on green
-6. `/work-item F-30` — **Every test starts with clean stand-ins** (D-122) — setup rewritten in 16 test files
-7. `/review F-30` — the fresh review that merges F-30 — **Lane: Fable**
-8. `/work-item M-6` — **Dependency maintenance, January** — **due 2027-01-24**; the monthly security check and the list of majors behind. **Move it up when the date nears**: date-driven rows sink. Moved down by Beth on 2026-12-12
-9. `/work-item M-D1` — **Restore drill, March 2027** — **due 2027-03-04**; the quarterly proof that the database comes back (W-7, D-60). Opens by asking Beth for three screenshots. **Move it up when the date nears**: date-driven rows sink
-10. `/work-item C-3` — **The Anchor catalogue** (D-42) — opens by asking Beth whether the dataset's licence note is basis enough. Merges on her word. Moved to the bottom by Beth on 2026-12-15: she does not stitch with Anchor
+1. `/work-item F-28` — **The lint hold-back** (D-89) — the six React Compiler findings; merges on green
+2. `/broken` — **Beth's visual bugs** — one bug per `/broken`, each previewed before it goes live. Repeat this row until her list is done
+3. `/design-session` — **DS-1, the foundation session** — palette, type and token direction (D-06); output becomes D-1. **Lane: Fable.** Moved down by Beth on 2026-10-24. Also carries P14's image question and D-23's Safari empty-date-box question (backlog design-track inputs)
+4. `/work-item F-15` — **test-date cleanup** — test fixtures stop using times the app never stores; merges on green
+5. `/work-item F-30` — **Every test starts with clean stand-ins** (D-122) — setup rewritten in 16 test files
+6. `/review F-30` — the fresh review that merges F-30 — **Lane: Fable**
+7. `/work-item M-6` — **Dependency maintenance, January** — **due 2027-01-24**; the monthly security check and the list of majors behind. **Move it up when the date nears**: date-driven rows sink. Moved down by Beth on 2026-12-12
+8. `/work-item M-D1` — **Restore drill, March 2027** — **due 2027-03-04**; the quarterly proof that the database comes back (W-7, D-60). Opens by asking Beth for three screenshots. **Move it up when the date nears**: date-driven rows sink
+9. `/work-item C-3` — **The Anchor catalogue** (D-42) — opens by asking Beth whether the dataset's licence note is basis enough. Merges on her word. Moved to the bottom by Beth on 2026-12-15: she does not stitch with Anchor
 
 Gated items each add a `/review` row when they finish — the builder stops at `built, awaiting
 review` and the review session merges.
@@ -110,7 +109,8 @@ Briefs live in `docs/process/build-plan.md`. Finished lines leave after 30 days 
   - **F-26** cover storage faults (D-89) · reviewed · 2026-12-24 · Fable 5.2 · PR #280
   - **F-25** small visible fixes: fabric and supplies (F-25b split off; D-87, D-130) · built · 2026-12-24 · Opus 5.6 · PR #284
   - **F-25b** small visible fixes: the chart form and the chart's pages (split from F-25) · built · 2026-12-24 · Opus 5.6 · PR #285
-  - **F-27** and **F-28**, adopted at the 2026-12-06 `/cleanup` (D-89): inputs and the server's rules · the lint hold-back · all queued
+  - **F-27** inputs agree with the server's rules (D-89, D-131) · built · 2026-12-25 · Opus 5.6 · PR #286
+  - **F-28** the lint hold-back, adopted at the 2026-12-06 `/cleanup` (D-89) · queued
 - **Stage R — process-enabling fixes** · R-1, R-2 and R-3 finished; their lines have left. Nothing live.
 - **Stage C — the supply catalogues**
   - **C-1** the catalogue loader · reviewed · 2026-12-03 · Opus 5.5 · PR #163

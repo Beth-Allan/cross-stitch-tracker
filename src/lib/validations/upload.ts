@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { optionalText, ZOD3_WORDING } from "./fields";
+import { optionalText } from "./fields";
 
 export const ALLOWED_IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp"] as const;
 
@@ -102,6 +102,9 @@ export const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB
 
 /** The limit as users read it — derived, so a message can never quote a number the code does not enforce. */
 export const MAX_FILE_SIZE_LABEL = `${MAX_FILE_SIZE / (1024 * 1024)}MB`;
+
+/** A file with nothing in it, which a picker refuses before asking for an upload. */
+export const EMPTY_FILE = "That file is empty, so there's nothing to upload. Choose another.";
 
 // Image optimization settings
 export const OPTIMIZED_MAX_WIDTH = 1200;
@@ -208,7 +211,7 @@ export const uploadRequestSchema = z.object({
   fileSize: z
     .number()
     .int()
-    .positive(ZOD3_WORDING.aboveZero)
+    .positive(EMPTY_FILE)
     .max(MAX_FILE_SIZE, `File is too large. Maximum size is ${MAX_FILE_SIZE_LABEL}.`),
   category: z.enum(STORAGE_CATEGORIES),
   projectId: keyOwnerSchema,

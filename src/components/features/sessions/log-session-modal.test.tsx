@@ -1,4 +1,5 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
+import { toast } from "sonner";
 import { fireEvent, render, screen, waitFor, userEvent } from "@/__tests__/test-utils";
 import { LogSessionModal } from "./log-session-modal";
 import type { ActiveProjectForPicker } from "@/types/session";
@@ -497,6 +498,19 @@ describe("LogSessionModal", () => {
           }),
         );
       });
+    });
+
+    it("says an empty photo is empty and asks the server for nothing", () => {
+      renderModal({ lockedProjectId: "proj-1" });
+
+      fireEvent.change(document.querySelector('input[type="file"]')!, {
+        target: { files: [new File([], "photo.jpg", { type: "image/jpeg" })] },
+      });
+
+      expect(toast.error).toHaveBeenCalledWith(
+        "That file is empty, so there's nothing to upload. Choose another.",
+      );
+      expect(mockGetPresignedUploadUrl).not.toHaveBeenCalled();
     });
 
     it("includes photoKey in createSession call after successful upload", async () => {

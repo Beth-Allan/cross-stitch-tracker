@@ -98,3 +98,18 @@ describe("sessionFormSchema", () => {
     expect(result.projectId).toBe("proj-1");
   });
 });
+
+describe("sessionFormSchema past what the database can hold", () => {
+  const session = { projectId: "proj-1", date: "2026-04-10", stitchCount: 100 };
+
+  it.each([
+    ["stitchCount", "Stitch count"],
+    ["timeSpentMinutes", "Time spent"],
+  ])("refuses %s, naming its box", (field, box) => {
+    const result = sessionFormSchema.safeParse({ ...session, [field]: 2147483648 });
+
+    expect(result.error?.issues[0].message).toBe(
+      `${box} is too big to save. The largest number it can hold is 2,147,483,647.`,
+    );
+  });
+});

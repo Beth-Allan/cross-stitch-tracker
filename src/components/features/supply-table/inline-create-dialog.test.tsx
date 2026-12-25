@@ -59,6 +59,13 @@ describe("InlineCreateDialog", () => {
     expect(screen.getByLabelText("Color Code")).toBeInTheDocument();
   });
 
+  it("stops the name and code at the length the server takes", () => {
+    render(<InlineCreateDialog {...defaultProps} />);
+
+    expect(screen.getByLabelText("Color Name")).toHaveAttribute("maxlength", "200");
+    expect(screen.getByLabelText("Color Code")).toHaveAttribute("maxlength", "20");
+  });
+
   it("has 'Create & Add' submit button", () => {
     render(<InlineCreateDialog {...defaultProps} />);
     expect(screen.getByRole("button", { name: "Create & Add" })).toBeInTheDocument();

@@ -616,9 +616,13 @@ describe("project dates", () => {
     expect(mockPrisma.chart.update.mock.calls[0][0].data.project.update).toMatchObject(savedDates);
   });
 
-  it.each(["startDate", "finishDate", "ffoDate"] as const)(
+  it.each([
+    ["startDate", "Start date"],
+    ["finishDate", "Finish date"],
+    ["ffoDate", "FFO date"],
+  ] as const)(
     "createChart refuses a %s that carries a time, which would store the wrong day",
-    async (field) => {
+    async (field, box) => {
       const { createChart } = await import("./chart-actions");
 
       const result = await createChart({
@@ -627,7 +631,7 @@ describe("project dates", () => {
       });
 
       assertFailure(result);
-      expect(result.error).toBe("Invalid date");
+      expect(result.error).toBe(`${box} doesn't look right. Check the year.`);
       expect(mockPrisma.chart.create).not.toHaveBeenCalled();
     },
   );

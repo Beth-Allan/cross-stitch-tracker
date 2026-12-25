@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { SearchableSelect } from "@/components/features/charts/form-primitives/searchable-select";
 import { DEFAULT_SUPPLY_HEX } from "@/lib/constants";
 import { brandWithLine, customBrandName } from "@/lib/utils/supply-label";
+import { SUPPLY_TEXT_LIMITS } from "@/lib/validations/supply";
 import { optionFrom } from "@/lib/utils/select-option";
 import {
   COLOR_FAMILIES,
@@ -269,6 +270,7 @@ export function InlineCreateDialog({
                 if (error?.field === "name") setError(null);
               }}
               placeholder={labels.namePlaceholder}
+              maxLength={SUPPLY_TEXT_LIMITS.name}
               aria-invalid={error?.field === "name"}
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
@@ -294,6 +296,7 @@ export function InlineCreateDialog({
               value={code}
               onChange={(e) => setCode(e.target.value)}
               placeholder={labels.codePlaceholder}
+              maxLength={SUPPLY_TEXT_LIMITS.quickAddCode}
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
                   e.preventDefault();

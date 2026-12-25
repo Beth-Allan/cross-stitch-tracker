@@ -177,3 +177,21 @@ describe("ChartFileList deletes", () => {
     expect(await screen.findByRole("button", { name: "Delete File" })).toBeEnabled();
   });
 });
+
+describe("ChartFileList — an empty file", () => {
+  it("says the file is empty and asks the server for nothing", async () => {
+    vi.clearAllMocks();
+    const { container } = render(<ChartFileList chartId="chart-1" files={[]} />);
+
+    fireEvent.change(container.querySelector('input[type="file"]')!, {
+      target: { files: [new File([], "pattern.pdf", { type: "application/pdf" })] },
+    });
+
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(
+        "That file is empty, so there's nothing to upload. Choose another.",
+      ),
+    );
+    expect(getPresignedUploadUrl).not.toHaveBeenCalled();
+  });
+});

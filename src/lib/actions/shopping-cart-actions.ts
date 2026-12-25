@@ -14,7 +14,7 @@ import { lineNameOf } from "@/lib/utils/supply-label";
 const updateSupplyAcquiredSchema = z.object({
   type: z.enum(["thread", "bead", "specialty"]),
   junctionId: z.string().min(1),
-  acquiredQuantity: wholeNumber().min(0, ZOD3_WORDING.atLeast(0)),
+  acquiredQuantity: wholeNumber("Quantity").min(0, ZOD3_WORDING.atLeast(0)),
 });
 
 export async function getShoppingCartData(): Promise<ShoppingCartData> {

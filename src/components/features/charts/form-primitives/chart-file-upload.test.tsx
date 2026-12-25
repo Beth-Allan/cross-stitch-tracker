@@ -340,3 +340,19 @@ describe("ChartFileUpload", () => {
     });
   });
 });
+
+describe("ChartFileUpload — an empty file", () => {
+  it("says the file is empty and asks the server for nothing", async () => {
+    vi.clearAllMocks();
+    const { container } = render(<ChartFileUpload uploadedFiles={[]} onFilesChange={vi.fn()} />);
+
+    fireEvent.change(container.querySelector('input[type="file"]')!, {
+      target: { files: [new File([], "pattern.pdf", { type: "application/pdf" })] },
+    });
+
+    expect(
+      await screen.findByText("That file is empty, so there's nothing to upload. Choose another."),
+    ).toBeInTheDocument();
+    expect(mockGetPresignedUploadUrl).not.toHaveBeenCalled();
+  });
+});

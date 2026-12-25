@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { wholeNumber } from "@/lib/validations/fields";
 import { isCalendarDate } from "@/lib/utils/calendar-date";
 
 export const sessionFormSchema = z.object({
@@ -7,11 +8,11 @@ export const sessionFormSchema = z.object({
   // "Not in the future" depends on the clock, so it lives in the action and the
   // logging box rather than in this shape check.
   date: z.string().refine(isCalendarDate, "Invalid date"),
-  stitchCount: z
-    .number()
-    .int("Stitch count must be a whole number")
-    .min(1, "Stitch count must be at least 1"),
-  timeSpentMinutes: z.number().int().min(0, "Time cannot be negative").nullable().default(null),
+  stitchCount: wholeNumber("Stitch count").min(1, "Stitch count must be at least 1"),
+  timeSpentMinutes: wholeNumber("Time spent")
+    .min(0, "Time cannot be negative")
+    .nullable()
+    .default(null),
   photoKey: z.string().nullable().default(null),
 });
 

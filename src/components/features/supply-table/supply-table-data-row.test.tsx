@@ -68,6 +68,22 @@ function renderRow(
 }
 
 describe("SupplyTableDataRow", () => {
+  it.each([
+    ["Stitches for 310", "stitchCount", 3],
+    ["Need for 310", "need", 3],
+    ["Have for 310", "have", 2],
+  ])("takes 2.5 typed into %s as a whole %s", (label, field, saved) => {
+    const onUpdateQuantity = vi.fn();
+    renderRow(makeRow({ need: 7 }), { onUpdateQuantity });
+
+    fireEvent.click(screen.getByRole("button", { name: label }));
+    const input = screen.getByRole("spinbutton", { name: label });
+    fireEvent.change(input, { target: { value: "2.5" } });
+    fireEvent.blur(input);
+
+    expect(onUpdateQuantity).toHaveBeenCalledWith("THREAD", "junction-1", field, saved);
+  });
+
   it("renders ColorSwatch with the row's hexColor", () => {
     renderRow(makeRow({ hexColor: "#FF5733" }));
     const swatch = document.querySelector('[aria-hidden="true"]');
