@@ -73,7 +73,7 @@
     "@vitest/coverage-v8": "5.1.2",
     "dotenv": "17.4.2",
     "eslint": "9.39.4",
-    "eslint-config-next": "16.3.1",
+    "eslint-config-next": "16.4.6",
     "husky": "9.1.7",
     "jsdom": "29.0.2",
     "lint-staged": "16.4.0",
@@ -86,11 +86,6 @@
     "tsx": "4.23.15",
     "typescript": "5.9.3",
     "vitest": "5.1.2"
-  },
-  "overrides": {
-    "eslint-config-next": {
-      "eslint-plugin-react-hooks": "7.0.1"
-    }
   },
   "lint-staged": {
     "*.{ts,tsx,js,mjs,json,css,md}": "prettier --write",

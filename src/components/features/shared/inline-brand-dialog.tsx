@@ -30,12 +30,11 @@ export function InlineBrandDialog({
   const [error, setError] = useState<string | null>(null);
   const [isPending, setIsPending] = useState(false);
 
-  // Sync initialName when dialog opens
-  const prevOpenRef = useState({ value: false })[0];
-  if (open && !prevOpenRef.value) {
-    setName(initialName);
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) setName(initialName);
   }
-  prevOpenRef.value = open;
 
   const reset = () => {
     setName("");

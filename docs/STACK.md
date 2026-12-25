@@ -74,11 +74,9 @@ into every session.
 **Build/Dev:**
 
 - @vitejs/plugin-react 4.4.1 - Vite React plugin for Vitest
-- ESLint 9.39.4 + eslint-config-next 16.3.1 - Flat config. **Deliberately one minor behind `next`**, with
-  `eslint-plugin-react-hooks` held at 7.0.1 by the one `overrides` entry in `package.json`, scoped
-  to `eslint-config-next`: 16.4.x brings the 7.1 React
-  Compiler rules, which raise six errors in existing code (maintenance-ledger row, 2026-10-24, carries
-  the removal condition)
+- ESLint 9.39.4 + eslint-config-next 16.4.6 - Flat config, on the same version as `next`. It brings
+  `eslint-plugin-react-hooks` 7.1.1, whose React Compiler rules refuse a ref read or written while
+  a component renders
 - Prettier 3.10.1 + prettier-plugin-tailwindcss 0.8.1 - Formatting and Tailwind class ordering
 - tsx 4.23.15 - TypeScript execution, used by the Prisma seed script and the two runners beside it
   (`prisma/migrate-deploy.ts`, `prisma/check-migrations.ts`)

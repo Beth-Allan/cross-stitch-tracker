@@ -2618,10 +2618,8 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
 ### M-6 Dependency maintenance — January 2027 (due 2027-01-24)
 
 - **Objective, cited specs, traps, done-when:** M-1's, unchanged, for the month since M-5
-  (2026-12-06). Plus: re-check every open dependency row in the maintenance ledger, including the
-  lint hold-back and its removal condition. M-5 found it still needed: `eslint-config-next` 16.5.0
-  requires `eslint-plugin-react-hooks` `^7.1.0`. Its removal needs the six lint findings fixed
-  first, and no item is queued for that, so it ends only when Beth queues one. Confirm
+  (2026-12-06). Plus: re-check every open dependency row in the maintenance ledger. The lint
+  hold-back is over (F-28, 2026-12-25): `eslint-config-next` moves with `next` from here. Confirm
   `agentRules: false` and `experimental.agentUpgrade: false` survive in `next.config.ts` (D-28). If
   M-5b has not landed yet, its versions are already explained: say so, and do not redo them here.
 - **Left by M-3 (2026-12-23), for this run:** `npm audit` then named nine packages, none of them
@@ -2649,7 +2647,7 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   ("Leave them for now (Recommended)"): `dotenv` 18, TypeScript 6, `lint-staged` 17 · **`nanoid` 6**
   (it drops Node 18 and 20 only) is in the same position but was missed from M-5's question, so it
   was left the same way and named to Beth at the close · nothing newer exists for `next` (16.5.0 is a minor), `react`,
-  `next-auth` (5 is still beta.32) or `@base-ui/react` · `eslint-config-next` (the hold-back).
+  `next-auth` (5 is still beta.32) or `@base-ui/react`.
 - **Closing step:** write M-7's brief here, the same shape and due a month on, and queue it, so the recurrence always has its next run briefed and queued.
 
 ### M-D1 Restore drill — March 2027 (due 2027-03-04) — **ungated; notes only; merges on green after layer 1**
