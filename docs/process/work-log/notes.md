@@ -231,7 +231,6 @@ There are no drift rows to rule on, and the look-back is not due until 2027-01-0
    nobody raises them again. Read her the list, and let her pull any out. _Suggest: leave them all._
    - A tiny unused picture file is sometimes left in storage. [A replaced cover's thumbnail]
    - The stitching calendar can miss a brand-new session until the next refresh. [The stitching calendar ignores]
-   - A starting count on a new chart wouldn't show, but no screen lets you type one. [A new chart saved with a starting count]
    - Six pairs of DMC colours share a name, and we have no official list to check against. [Six pairs of DMC colours]
    - Someone flooding the sign-in page could slow the app. It would not let them in. [Nothing bounds how much password hashing]
    - Saving Claude's work sometimes fails once, and trying again works. [could not write index]
@@ -256,9 +255,9 @@ There are no drift rows to rule on, and the look-back is not due until 2027-01-0
 
 **Consumed when** that `/cleanup` has ruled on all eleven.
 
-## Pieces, and sharing: what the two planning sessions start from (2026-12-26)
+## Sharing: what its planning session starts from (2026-12-26)
 
-**Tags:** `/plan-feature pieces` · `/plan-feature sharing` · D-136
+**Tags:** `/plan-feature sharing` · D-136 · D-139
 
 Beth met these adding her first charts, and asked for separate sessions. **D-136 holds her answers in
 her words: do not ask those again.** Two features came out of them:
@@ -284,19 +283,8 @@ her words: do not ask those again.** Two features came out of them:
   nothing for sharing. **So what D-136 asks for goes past the design: settle with her whether that needs
   `/design-session` first** (hard rule 4).
 
-**Still to ask her, for pieces:**
-
-1. When she logs stitching, does she pick the piece, or only mark a piece finished? _Lean: picking is
-   optional._
-2. Does a finished piece count anywhere in her stats, or only the finished project? She was told one
-   project counts once.
-3. Colours for a piece: her answer named two ways, new ones added or ticked from a core list. _Lean: one
-   list for the project, ticked per piece, so a shared colour is counted once._ Does a piece also need
-   its own stitches per colour?
-4. When pieces have stitch counts, do they add up to the project's total by themselves, and what if some
-   are unknown (VOC-004 leaves this open)?
-5. For SALs finished before the app: is a finish date per piece enough, with no sessions?
-6. Does she call them pieces or parts?
+**Pieces are planned** (2026-12-26): Stage S in `build-plan.md`, rulings in D-139. She calls them **parts**.
+The review of that plan found nothing in its tables that gets in sharing's way.
 
 **Still to ask her, for sharing:**
 
@@ -309,7 +297,7 @@ her words: do not ask those again.** Two features came out of them:
 Her answers that are facts of the craft go in through `/stitch-fact`. Both features change the schema, so
 their first items are review-gated; the skein and fabric calculators and the stats queries are too.
 
-**Consumed when** both plans are in `build-plan.md`.
+**Consumed when** the sharing plan is in `build-plan.md`.
 
 ## R-2 at merge — the check after any merge that migrates production or loads a catalogue
 

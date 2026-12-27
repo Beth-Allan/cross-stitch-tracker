@@ -41,6 +41,62 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-26 · D-139 · SALs and sets: how parts work — ruled at `/plan-feature pieces`
+
+**What needed a ruling.** D-136 settled that one project can hold several pieces and what each records. Six
+questions were left (`notes.md`), and the plan's SAL (§4.1) and DesignOS's drawing do not cover them.
+
+**Her rulings, 2026-12-26:**
+
+1. **Logging picks the part, never forced:** "I would for sure like to pick the sub-piece when I stitch - in
+   case I'm doing a couple of them in one go." Told that picking could be skipped per session, she did not
+   object. Doing two at once: "A - one session, split between pieces.", over two separate sessions.
+2. **The project's total:** "my number wins, and the pieces fill in if blank", over always adding up and
+   always typing.
+3. **Colours:** offered ticks alone or ticks with stitches per colour, she said: "We might need a C? Some will
+   share no stitch count on the chart, some will show stitches per part, and others will show total
+   stitches for all the parts, but not the breakdown per section/part." Put back to her as ruling 2's rule
+   for each colour, built ticks first; she went on without objecting.
+4. **Stats:** "give pieces their own number on the Stats page". The finished count still takes one project once.
+5. **Finished before the app:** the finished parts' stitches fill in the project's progress, and her own
+   number wins. "I don't have any pieces in progress like this, so we can go with your recommendation". She
+   was told such a number can be typed "as you do now"; no box for it exists, and she was corrected.
+6. **The word:** "parts, so it doesn't get muddled with fabric".
+7. **The look:** "a short design session first", over building from DesignOS's plain list.
+8. **A review of the plan before any code:** "I'd also like to run a separate Fable adversarial review of the
+   plan before we code, please", usability included.
+
+**The review** found two blockers: a SAL with 3 of 12 parts in would have read as complete, and stitches logged
+before parts were added could count twice. Four questions came out of it, and her answers:
+
+9. **How many parts to expect:** "We can go with A to start - we can tweak it if it doesn't end up working": she types
+   the number, over a "more coming" tick and adding empty parts. Told with it: the parts' sum is used once every
+   part is in and counted, and width × height until then.
+10. **A finished part counts in full:** "Yes, finished means finished." This replaces the separate "finished before
+    the app" mark in ruling 5.
+11. **A part's size:** "yes, same as a chart, count wins if both - and there needs to be an option to add a more precise
+    count when/if I have one (even if that's when I'm done)".
+12. **SALs already entered as separate charts:** "A - almost none (and possibly none entirely). I might have a few
+    12-month unofficial parts, but those are easy enough to re-add if needed." So no conversion is planned.
+
+13. **Those stitches count in her lifetime total:** she was told they would stay out of her stitching totals, and
+    corrected it: "Wait - the top-ups would need to be included in the lifetime stitches, since I stitched them,
+    just forgot to log a session?" They stay out of figures tied to a day, since no day is known.
+
+14. **Untracked stitches are named once:** she asked whether averages should carry them ("Average: 500 stitches (3000
+    untracked stitches)"). "Yes please" to one line under the Stats page's "Stitches logged", "plus 3,000
+    untracked", with the averages left as they are.
+
+**The session's own calls, told to her:** a chart may be saved with no size (S-3); a box for stitches done before the app
+(S-7); where that box says less than the finished parts add up to, the finished parts hold, since ruling 10 came
+after ruling 5. Also this session's, for DS-7 to show her: a "so far" total gives no percentage, warning, estimate or
+size badge; finishing the last part offers to finish the project and never does it; what removing a part keeps and
+drops (S-R2, S-R5, S-R6). She was shown, and did not object, that the Stats page's "Stitches logged" stays sessions
+only.
+
+**What it changed.** Stage S in `build-plan.md`, DS-7 first; the product plan's §4.1 and SAL modelling; VOC-004, VOC-011,
+VOC-012, SES-011, SES-012.
+
 ### 2026-12-26 · D-138 · Weeks Dye Works' list may go in, with empty swatches — ruled at `/work-item C-4a`
 
 **What needed a ruling.** C-4a opened with two questions the plan left to her. The maker's site says

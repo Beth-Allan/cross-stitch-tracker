@@ -163,7 +163,9 @@ The central feature. Every chart/project is a rich record with extensive metadat
 - Must support adding new chart PDFs (parts) to an existing project
 - Stitch count may be updated as new parts are revealed
 - Supply needs may grow as new parts introduce new colors
-- Should track which parts have been released/received
+- Any project can hold parts, not only a SAL: a 12-month set, or a trio on one piece of fabric (D-136)
+- Each part has its own pattern file, size, picture, finish date and colours. No release date is kept (D-136)
+- Stitching can be logged to a part, and one session shared between several (D-139)
 
 **Series Support:**
 
@@ -409,10 +411,10 @@ Each project-supply link carries its own data:
 
 ### SAL-Specific Modeling
 
-A SAL project has additional structure:
+A project with parts, a SAL or not, has additional structure:
 
-- Multiple chart files (parts), each with: part number, file (PDF), date released/received
-- Stitch count is cumulative and may be updated as parts are added
+- Multiple parts, each with: name, order, pattern file, stitch count or width × height, picture, finish date, colours (D-136, D-139; `docs/process/build-plan.md`, Stage S)
+- The project's own stitch count wins; blank, it comes from the parts once all are in, and from width × height until then (D-139)
 - Supply list grows over time as new parts introduce new colors
 
 ### Key Calculated Fields
