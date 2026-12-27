@@ -42,7 +42,7 @@ When a chart has its width and height but no stitch count, **width × height is 
 stitches** wherever progress is measured. She chose it knowing it counts every square in the
 design's rectangle, unstitched ones included, so for a design with open fabric the total is too
 big and the percentage reads low. A low percentage was preferred to a flat 0%, and to showing no
-percentage until a count is entered.
+percentage until a count is entered. A project with parts can take their sum first: D-139 ⑨.
 
 Today the gallery card, the project hero and the catalogue rows already use it, while the
 dashboards, the session picker and the completion estimates use the raw count and read 0%. Fixed by

@@ -411,10 +411,10 @@ Each project-supply link carries its own data:
 
 ### SAL-Specific Modeling
 
-A SAL project has additional structure:
+A project with parts, a SAL or not, has additional structure:
 
 - Multiple parts, each with: name, order, pattern file, stitch count or width × height, picture, finish date, colours (D-136, D-139; `docs/process/build-plan.md`, Stage S)
-- The project's own stitch count wins; blank, it comes from the parts (D-139)
+- The project's own stitch count wins; blank, it comes from the parts once all are in, and from width × height until then (D-139)
 - Supply list grows over time as new parts introduce new colors
 
 ### Key Calculated Fields

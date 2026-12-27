@@ -231,7 +231,6 @@ There are no drift rows to rule on, and the look-back is not due until 2027-01-0
    nobody raises them again. Read her the list, and let her pull any out. _Suggest: leave them all._
    - A tiny unused picture file is sometimes left in storage. [A replaced cover's thumbnail]
    - The stitching calendar can miss a brand-new session until the next refresh. [The stitching calendar ignores]
-   - A starting count on a new chart wouldn't show, but no screen lets you type one. [A new chart saved with a starting count]
    - Six pairs of DMC colours share a name, and we have no official list to check against. [Six pairs of DMC colours]
    - Someone flooding the sign-in page could slow the app. It would not let them in. [Nothing bounds how much password hashing]
    - Saving Claude's work sometimes fails once, and trying again works. [could not write index]

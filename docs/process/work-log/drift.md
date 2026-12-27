@@ -83,11 +83,18 @@ before parts were added could count twice. Four questions came out of it, and he
     corrected it: "Wait - the top-ups would need to be included in the lifetime stitches, since I stitched them,
     just forgot to log a session?" They stay out of figures tied to a day, since no day is known.
 
+14. **Untracked stitches are named once:** she asked whether averages should carry them ("Average: 500 stitches (3000
+    untracked stitches)"). "Yes please" to one line under the Stats page's "Stitches logged", "plus 3,000
+    untracked", with the averages left as they are.
+
 **The session's own calls, told to her:** a chart may be saved with no size (S-3); a box for stitches done before the app
 (S-7); where that box says less than the finished parts add up to, the finished parts hold, since ruling 10 came
-after ruling 5.
+after ruling 5. Also this session's, for DS-7 to show her: a "so far" total gives no percentage, warning, estimate or
+size badge; finishing the last part offers to finish the project and never does it; what removing a part keeps and
+drops (S-R2, S-R5, S-R6). She was shown, and did not object, that the Stats page's "Stitches logged" stays sessions
+only.
 
-**What it changed.** Stage S in `build-plan.md`, DS-7 first; the plan's §4.1 and SAL modelling; VOC-004, VOC-011,
+**What it changed.** Stage S in `build-plan.md`, DS-7 first; the product plan's §4.1 and SAL modelling; VOC-004, VOC-011,
 VOC-012, SES-011, SES-012.
 
 ### 2026-12-26 · D-138 · Weeks Dye Works' list may go in, with empty swatches — ruled at `/work-item C-4a`

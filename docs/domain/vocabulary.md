@@ -39,11 +39,7 @@ states separately.
 project, multiple chart parts arriving progressively. The plan's wording: stitch count and supply
 needs **may** evolve as new parts are released — so a SAL's totals are not necessarily fixed at
 the point of kitting. Whether they always move, and what that should mean for a SAL already
-kitted, is Beth's to say and is not recorded here.
-
-**Beth's own SALs** are of two kinds (2026-12-26): a formal one is mostly a single larger picture that
-comes in pieces, like Stitchrovia's Quotes to Live By, and she also has "lots of 12 months of windows
-or other smaller things" whose pieces she tracks one by one. See **VOC-011**.
+kitted, is Beth's to say and is not recorded here. Her own SALs: **VOC-011**.
 
 [from the project plan 2026-08-16 — CROSS_STITCH_TRACKER_PLAN.md §3, not re-confirmed]
 
@@ -99,6 +95,10 @@ One of the several designs or sections a single project is made of: a month of a
 12-month set, one design of a trio stitched on one piece of fabric. Not only a SAL's. Her word for it
 on screen: _"parts, so it doesn't get muddled with fabric"_, chosen over "pieces", which is what the
 app calls fabric.
+
+**Beth's own SALs** are of two kinds (2026-12-26): a formal one is mostly a single larger picture that
+comes in pieces, like Stitchrovia's Quotes to Live By, and she also has "lots of 12 months of windows
+or other smaller things" whose pieces she tracks one by one.
 
 [stated by Beth 2026-12-26]
 
