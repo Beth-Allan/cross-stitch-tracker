@@ -41,6 +41,22 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-26 · D-137 · Notes-only changes skip the click-through test — ruled in a question from Beth
+
+**What needed a ruling.** D-128 has the test run once before every merge with a preview. Vercel builds a
+preview for notes-only changes too, so they ran it, though a change to notes alone cannot break the app.
+D-128 never said what notes-only changes should do: a gap. PR #302 ran it and Beth asked: "Why are
+notes-only runs doing click through robot runs/tests?"
+
+**Surfaced to Beth:** skip the test on notes-only changes and keep it on everything else (recommended,
+said plainly to be a loosened check), and ask at `/cleanup` whether Vercel should build them at all.
+
+**Her ruling: "yes, skip the robot for notes and add the preview question".**
+
+**What it changed.** Step 4 of `git-workflow.md`'s before-merge list, and `quality-gates.md`. Notes-only
+means what the fast path means by it (D-69), so a change under `.claude/` still runs the test. The
+preview question is the tenth in `notes.md`'s `/cleanup` list.
+
 ### 2026-12-26 · D-136 · SALs, sets and shared supplies — ruled at `/plan-feature`
 
 **What needed a ruling.** The plan (§4.1) and VOC-005 say every chart in a series is its own project. The

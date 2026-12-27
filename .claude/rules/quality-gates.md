@@ -195,8 +195,8 @@ Beth's rulings, 2026-08-20.
 
 ## The click-through test — a report, never a gate
 
-**Once per change, just before merging, the merging session starts it** (item W-17; Beth's ruling
-D-128). Nothing starts it by itself, neither a push nor a finished preview, because each run spends
+**Once per change that is not notes-only (D-137), just before merging, the merging session starts it**
+(item W-17; Beth's ruling D-128). Nothing starts it by itself, neither a push nor a finished preview, because each run spends
 the free plan's Active CPU (`docs/INTEGRATIONS.md`, CI/CD & Deployment). When it comes in the merge is
 `git-workflow.md`'s before-merge list. With the last commit pushed:
 
