@@ -379,7 +379,7 @@ code in the same line under these rules fails the fixture schema.
   repository is public and that the session is not a lawyer. Only numbers and names are taken, no
   picture.
 - **No colour value, so an empty swatch.** The maker publishes none, and Beth ruled the empty swatch
-  right for this hand-dyed thread too (D-138 ②, extending D-42 ③). `hexColor` and `colorFamily` are
+  right for this brand too (D-138 ②, extending D-42 ③). `hexColor` and `colorFamily` are
   `null` on every row, so all of them file under "Unclassified".
 - **Derivation:** `scripts/build-weeks-dye-works-fixture.py`, run with any Python 3 on the seven
   pages saved from a browser or `curl`, in order:
