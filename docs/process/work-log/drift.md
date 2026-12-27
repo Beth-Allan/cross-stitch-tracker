@@ -73,6 +73,14 @@ first look (D-140), and the DS-7 brief's items 6 to 9. Two more were put to her 
 **What it changed.** Nothing in the repo yet beyond this row: the canon and the Stage S brief corrections are the
 next sitting's (`notes.md`, DS-7).
 
+**Written up, 2026-12-27 (the canon's sitting, PR #306).** D-140 and D-141 are the approval that makes
+`docs/design/screens/parts.md` canon, layout only. The file keeps her picks apart from the session's own calls,
+which are not rulings: fourteen of them, four new with the write-up (where "Parts expected" shows, what turns on
+the stitches-per-colour boxes, how long "Keep 10,000" lasts, and which part counts as last stitched after a
+shared session), and seven things no drawing covers. The Stage S briefs were corrected against it, S-1 gained
+one column for "Keep 10,000", and S-13 and S-14 were briefed for the Overview card, the "Last stitched" strip
+and the lines on other screens.
+
 ### 2026-12-27 · D-140 · How parts look and work: Beth's picks from the first look — ruled at `/design-session DS-7`
 
 **What needed a ruling.** DS-7's first sitting (2026-12-26) showed six questions as one private page, "Parts:

@@ -15,67 +15,25 @@ write yours with a clear "this is done when…" so a later session can tell.
 
 ---
 
-## DS-7 · every pick is in (2026-12-27); the canon is not written yet
+## Design drawings · how DS-7's two pages are made, and what is still owed (D-08) — any `/design-session`
 
-**Done when:** DS-7's PR merges. Then move this note to the journal.
+**Done when:** every drawing on both pages is in the "Cross Stitch Tracker" Claude Design project, and a later
+design session has its own pages to copy from. Then retire this note.
 
-**Resume:** `/design-session DS-7`, on branch `design/ds-7-parts`. Nothing to draw and nothing to ask first: write the
-canon from D-140 and D-141 and the two pages, then the rest of the done-when at the foot of this note. The split was
-this session's size check: two sittings of drawing had filled it.
+**Owed.** Every drawing shown at DS-7, picked or not, goes to the "Cross Stitch Tracker" Claude Design project
+(D-08). The `DesignSync` tool was in none of DS-7's four sessions, and Beth has been told each time. The first
+session that has the tool does it: the pages and the address of every drawing are in
+`docs/design/screens/parts.md`, "The drawings".
 
-**Her picks.** D-140, the first look: 1A a Parts tab · 2A rows · 3A a part opens where it is · 4B logging is a box
-beside each part · both starting drawings · names that fill themselves in and finishing several at once. D-141, the
-second look: 7A a Parts card on the Overview, a square per part with its percentage under it · 8B the photo shows
-when the part is open · 9 as drawn · 10B a file beside each part · 11 and 12 as drawn · 13A the gallery card, What's
-Next and the dashboards say it · 14A a fifth "Parts finished" card · the word stays "untracked" · one picture per part.
-
-**The pages.** "Parts: second look", questions 7 to 14: https://claude.ai/artifact/GsKA3u31PfoUH4saupeoGc (slug
-`807f751b-a5a7-42f8-b295-8735e65b8c79`). "Parts: first look", questions 1 to 6:
-https://claude.ai/artifact/VZm9UpWmAjKQRyfsUdtamr (slug `e752e3a1-775d-47e4-b806-7b902f7c4b65`). The drawings she did
-not pick are still on both: the canon names the picked address of each (`mock.html#s=…&v=…`), read from `index.html`
-and `steps-b.js`.
-
-**Calls the drawings make that she was not asked about one by one.** Said back to her in the closing message of
-2026-12-27; anything she corrects arrives with her next `/design-session DS-7`, and silence is not a ruling, so the
-canon marks each as the session's call. From the
-first look: a "Last stitched" strip above the tabs with "Open pattern" and "Log Stitches", left off a project with
-nothing stitched yet; the Parts tab shows only on a project ticked SAL or holding parts, and any other project gets
-"Add parts" in its ⋯ menu; a finished part uses Finished's violet; "9 more to come" under a SAL's list; a finished
-part that fell short reads "2,480 logged in sessions, 220 untracked". From the second: a part's colours open as a box,
-not in place; "Use 12,400" does not say whether it clears her typed count or overwrites it; the "so far" shopping
-figure is never ticked off as bought, like today's "+ unknown" mark; any session can be given to a part, assigned ones
-included, and the whole session goes; the gallery line shows on stitching cards only.
-
-**Where the briefs and the app differ** (read from the code; correct the Stage S briefs with the canon). SAL on the
-chart form is a card in a two-by-two grid beside Kit, not a tick box, and ticking it changes nothing today. The
-project page's tabs are Overview, Supplies, Sessions: there is no Files tab, and pattern files are the "Working
-Copies" card at the foot of Overview. The logging box is a centred dialog at every width, never a sheet. What's Next
-is a tab of Pattern Dive and lists only projects ready or getting ready to stitch, so "7 of 12 finished" cannot show
-there; it can say how many parts exist. "Stitches logged" is on Statistics, Records; the four-wide counters are on
-Statistics, Overview (`grid-cols-2 sm:grid-cols-4`), so a fifth card needs a new grid. The shopping list already has
-a partial mark, "+ unknown" (`quantity-control.tsx`): S-11 must say how "so far" sits beside it. `Project` has a
-`finishPhotoUrl` column that no screen reads or writes.
-
-**What her answers change in the briefs** (write with the canon): S-8's "several files matched to parts in order"
-becomes a file picked beside each part, with a guess from the name; the Overview card (S-2, its percentages S-5, its
-finished count S-6), the finish-with-photo step (S-6 and S-9), the gallery, What's Next and dashboard lines, and the
-fifth Stats card's new grid (S-12) are built by no item's brief yet.
-
-**How the drawings are made.** The page's own files are all there is: `index.html` (the review page and questions 7 to
-10), `steps-b.js` (questions 11 to 14), `mock.html`, and three screen files chosen by the address after `#`:
+**How the drawings are made.** A page's own files are all there is: `index.html` (the review page and questions 7
+to 10), `steps-b.js` (questions 11 to 14), `mock.html`, and three screen files chosen by the address after `#`:
 `mock.js` (the first look's screens and every shared helper, exported as `window.PM`), `mock-a.js` (questions 7 to
 10), `mock-b.js` (11 to 14). `build.mjs` builds `mock.css` and `icons.js` from this repo's `globals.css` and its
-installed Tailwind and lucide, so the drawings carry the app's real tokens: fetch the files to a scratch folder (`read_file` with `paths`), edit,
-run `node build.mjs <path to this repo>`, and send the changed files back to the same page. To look before sending,
-put `mock.html#s=…` in an iframe of the exact width and screenshot that with headless Chrome, which will not go
-narrower than about 500 by itself; the Chrome extension has two browsers connected and would need Beth to choose one.
-
-**Owed.** Every drawing shown, both pages, goes to the "Cross Stitch Tracker" Claude Design project (D-08). The tool
-for it was in neither session, and Beth has been told.
-
-**Then, the done-when:** create `docs/design/screens/` with the canon, marked layout only; record her approval as a
-ruling; correct the two "no canon yet" notes (`CLAUDE.md`; `.claude/rules/ui-design-reference.md`, carrying its
-frontmatter over); re-read every Stage S brief against the canon; brief anything she picks that no item builds.
+installed Tailwind and lucide, so the drawings carry the app's real tokens: fetch the files to a scratch folder
+(`read_file` with `paths`), edit, run `node build.mjs <path to this repo>`, and send the changed files back to the
+same page. To look before sending, put `mock.html#s=…` in an iframe of the exact width and screenshot that with
+headless Chrome, which will not go narrower than about 500 by itself; the Chrome extension has two browsers
+connected and would need Beth to choose one.
 
 ## A test that names the `docs` folder makes every doc code — any session writing a test · W-5b, W-5c
 

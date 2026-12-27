@@ -6,11 +6,11 @@ shopping lists. Single user — Beth. Live at https://cross-stitch-tracker-adolw
 **merging to main deploys production instantly** (Vercel; there is no `/deploy`), which shapes
 the whole merge discipline below.
 
-> **One thing is still unbuilt (2026-08-16):** `docs/design/` holds the DesignOS map but **no
-> screen has canon yet**, and `docs/design/screens/` — where canon lands — arrives with the
-> design track (`WORKFLOW-OVERHAUL-HANDOFF.md` §3.7 step 8, queued as DS-1). Until then every
-> screen follows DesignOS, and `/design-session` says so rather than improvising a home. Delete
-> this note when the design track is scaffolded.
+> **One thing is still mostly unbuilt (2026-12-27):** `docs/design/screens/`, where canon lands,
+> holds **one canon: `parts.md`, layout only** (DS-7; D-140, D-141). The rest of the design
+> track (`WORKFLOW-OVERHAUL-HANDOFF.md` §3.7 step 8: the screens manifest, the palette and type
+> session queued as DS-1) has not run, so **every other screen follows DesignOS**. Delete this
+> note when the design track is scaffolded.
 
 **Each rule has one home** (W-4a, Beth's ruling D-55 ①). This file and the four rule files that
 load beside it every session state a rule once; everywhere else points to it. Adding a rule means
