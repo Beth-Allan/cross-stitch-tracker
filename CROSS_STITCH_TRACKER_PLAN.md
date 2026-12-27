@@ -210,7 +210,7 @@ For each supply item linked to a project, track:
 **Shopping List (Auto-Generated):**
 
 - Shows all supplies across all projects where quantity needed > quantity acquired
-- Grouped by project
+- Grouped by project; shared projects appear as one entry, with one need and one have (D-148; `docs/process/build-plan.md`, Stage G)
 - For each item: supply code, color swatch, quantity still needed, total required, quantity already acquired
 - Should support filtering (e.g., "just show me what I need for Project X" or "show me all DMC I need across everything")
 
@@ -273,7 +273,7 @@ _Calendar / Timeline:_
 - Color type (white, neutrals, brights, black, etc.)
 - Shortest edge (inches)
 - Longest edge (inches)
-- Associated project (relation)
+- Associated project (relation); several, when shared projects sit on one piece (D-148)
 - Need to buy (boolean/checkbox)
 
 **Fabric Brand Database:**
@@ -416,6 +416,14 @@ A project with parts, a SAL or not, has additional structure:
 - Multiple parts, each with: name, order, pattern file, stitch count or width × height, picture, finish date, colours (D-136, D-139; `docs/process/build-plan.md`, Stage S)
 - The project's own stitch count wins; blank, it comes from the parts once all are in, and from width × height until then (D-139)
 - Supply list grows over time as new parts introduce new colors
+
+### Shared-Projects Modeling
+
+Separate projects Beth picks can share supplies (D-136, D-148; `docs/process/build-plan.md`, Stage G):
+
+- Each keeps its own chart, status, sessions and place in the finished count
+- One need and one have per supply for all of them: thread is added before rounding up, and a number she types wins
+- One piece of fabric for all of them, or a piece each; the app gives no verdict on whether several designs fit one piece
 
 ### Key Calculated Fields
 

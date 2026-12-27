@@ -41,6 +41,61 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-27 · D-148 · Shared projects: separate projects, one lot of supplies — ruled at `/plan-feature sharing`
+
+**What needed a ruling.** D-136 ③ settled that a set on one piece of fabric can also be separate projects
+sharing supplies ("I need both"). The app gives a piece of fabric one project and rounds every project's
+thread line up by itself, and neither the plan (§4.2, §4.4) nor DesignOS has anything for sharing. Four
+questions were left in `notes.md`, and four more came up in the session.
+
+**Surfaced to Beth** in eight questions, each with its options and a recommendation. Where she picked an
+option, its label is her ruling and the option's text is what she ruled on.
+
+**Her rulings, 2026-12-27:**
+
+1. **Who shares:** "Any projects I pick (Recommended)" — she chooses the projects one by one, from one
+   series, several or none; a series stays what it is. Over "Only one series".
+2. **One cut off:** "Nothing changes (Recommended)" — the piece stays on record for every project on it,
+   finished ones included; she can edit its size by hand and the app never asks. Over "Ask me the new
+   size" and "I only cut at the end".
+3. **The shopping list:** "One entry for the set (Recommended)" — one line per colour and one need and
+   have for all the projects together, the designs' thread added first and rounded up once; each
+   project's own Supplies tab "would still list its colours, marked as shared with the set". Over "A line per project".
+4. **Does it fit:** "We can go with the first option for now, but I would like to build a feature later
+   that sorts out the best fabric for a project - single piece or shared." The first option was "I
+   choose, app shows sizes (Recommended)": the app lists each design's stitched size at the piece's count
+   beside the piece's own size and gives no verdict. Her later wish is in `backlog.md`.
+5. **Floss shared, fabric a piece each:** "Yes, allow both (Recommended)" — shared projects always share
+   their floss; for fabric, one piece for all of them or a piece each. Over "No, always one piece".
+6. **The need where charts give no stitch counts:** "Add up, my number wins (Recommended)" — the lines
+   are added together and she can type the shared need, which the app keeps; it may ask for more than
+   she needs, never less. Over "Take the largest".
+7. **Beads and specialty items:** "Share everything (Recommended)" — one need and one have for every
+   kind of supply. Over "Floss only".
+8. **The word:** "Shared projects", typed by her over the offered "Set", "Shared set" and "Group".
+
+**The session's own calls, told to her at the close and hers to overturn; DS-8 shows her each:** a project
+is in one group at most, and a group may hold one project; a formal kit cannot be shared (KIT-008); a shared line's have is its projects'
+own haves added up and is kept nowhere else, so joining and leaving lose nothing; a need she typed
+stands until the app's own figure rises past the one it was typed against, and then the line shows both
+and counts the larger; every project in a group counts in a shared line, finished or not, and the group
+leaves the shopping list when all are finished; a piece already on a project is refused to another
+unless the two share, and leaving or ending changes no fabric link; a shared project's kitting figures
+read the shared need and have (KIT-005 otherwise unchanged); a design's stitched size adds no border,
+because FAB-005's 6 inches is unverified (Q-005).
+
+**The review**, by a fresh reviewer before any code, as she asked of Stage S (D-139 ⑧), found three
+blockers and eleven fixes, all worked into the plan: a have kept with the group lost or double-counted
+skeins when a project joined or left; a typed shared need could under-buy after a project joined; and
+purchases ticked between two items would have been ignored. The third and fourth calls above, and the
+sixth's second half, are its fixes.
+
+**What it changed.** Stage G in `build-plan.md`: DS-8, then G-1 to G-14. No screen is built before DS-8
+(hard rule 4): nothing is drawn for sharing. The product plan's §4.2, §4.4 and its modelling section.
+Her word goes into `docs/domain/` as VOC-013 at DS-8, by `/stitch-fact`'s steps, to keep the planning
+PR notes-only. VOC-005
+stands: a series is unchanged.
+
 ### 2026-12-27 · D-147 · A part is moved with a Move button that lists the places — ruled at `/work-item S-2c`
 
 **What needed a ruling.** The parts canon left changing the order undrawn, and nothing in the app reorders a list, so

@@ -33,6 +33,13 @@ into `docs/domain/`; the feature is planned second.** Guessing the constant is t
   whether they are thresholds at all, and what should happen to an existing manual override are
   all Beth's practice. Touches the calculators — review-gated.
 
+- **The best fabric for a project, one piece or shared** · **Beth's wish, 2026-12-27 (D-148 ④): "I would
+  like to build a feature later that sorts out the best fabric for a project - single piece or shared."**
+  For shared projects the app shows sizes and gives no verdict (Stage G, G-7). Judging several designs on
+  one piece needs her facts first: how she lays them out, the gap she leaves to cut between them, and
+  the border round one design, which is still unverified (FAB-005, Q-005). `/stitch-fact`, then
+  `/plan-feature`. Touches `fabric-calculator.ts`, which is review-gated. · —
+
 ## Feature wishes
 
 Ordered roughly by how often the old backlog note suggested Beth ran into them; the order carries
