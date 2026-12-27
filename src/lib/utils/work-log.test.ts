@@ -395,6 +395,21 @@ describe("workLogSlice", () => {
     ]);
   });
 
+  it("keeps a note's own bullets, bold ones too, when they sit deeper than its line", () => {
+    const log = LOG.replace(
+      "    2. **Next:** push.",
+      "    - **Symptom:** upload hangs\n    - **Repro:** add a cover",
+    );
+    const slice = workLogSlice(log, "W-10a", "Stage W — the overhaul", TODAY);
+
+    expect(slice.lines[0]).toContain(
+      "    - **Symptom:** upload hangs\n    - **Repro:** add a cover",
+    );
+    expect(workLogSlice(log, "W-14", "Stage W — the overhaul", TODAY).stage).toBe(
+      "- **Stage W — the overhaul** (D-55 to D-59)",
+    );
+  });
+
   it("does not take W-1's line for W-10a, or W-10a's for W-1", () => {
     expect(workLogSlice(LOG, "W-1", null, TODAY).lines).toEqual([
       "  - **W-1** quick wins · built · 2026-11-03 · Opus 5.5 · PR #165",

@@ -57,7 +57,8 @@ provenance tag says which. An undocumented constant is a **stop-and-ask, never a
    (the running order — the literal thing Beth types next) plus one line per live item;
    `drift.md`, `notes.md`, `backlog.md` and the dated `journal/` beside it in
    `docs/process/work-log/`. The only memory between sessions; where each kind of record goes
-   is its "Where things go" list, and closing it is "Session discipline" below.
+   is protocol §4 (the log's "Where things go" list repeats it), and closing it is "Session
+   discipline" below.
 4. `docs/process/maintenance-ledger.md` — pre-existing warts. Search its Open list for the files
    your item touches; never read it whole (`/cleanup` does that).
 

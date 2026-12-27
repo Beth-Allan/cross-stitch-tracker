@@ -4344,7 +4344,7 @@ awaiting review`; `/review W-17` merges.
   says which door reads what, and trap ①'s five statements agree with it · a build session's
   opening reading is measured before and after · gate green; merges on green.
 
-### W-19b The protocol sections a build session reads lose what an always-loaded file says — **split from W-19 (2026-12-27, the size check); ungated (protocol); no screen changes; notes only, so merges on green after the checklist pass**
+### W-19b The protocol sections a build session reads lose what an always-loaded file says — **split from W-19 (2026-12-27, the size check); ungated (protocol); no screen changes; merges on green after the layer-1 review, which is the checklist pass alone if the diff is notes only (check its kind on the day: a pointer moved into `.claude/` makes it code)**
 
 - **Objective (D-143):** W-19's second half. A build session reads protocol §1, §2 and §9 at its
   start and §5 when it ships: 28,645 bytes after W-19 (§1 5,503 · §2 4,838 · §5 11,622 · §9 6,682,

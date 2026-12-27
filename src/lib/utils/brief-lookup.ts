@@ -98,7 +98,7 @@ function escapeRegExp(text: string): string {
 }
 
 /** `text`'s own spelling of `id` where it names it as a whole id, not the start of a longer one. */
-function findWholeId(text: string, id: string): string | null {
+export function findWholeId(text: string, id: string): string | null {
   const match = new RegExp(`(^|[^\\w-])(${escapeRegExp(id)})(?![\\w]|-\\w)`, "i").exec(text);
   return match ? match[2] : null;
 }

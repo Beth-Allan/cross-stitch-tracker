@@ -100,7 +100,8 @@ adds:
    prints the brief that holds it and says so; a miss names the nearest ids.
    `npm run -s protocol <n>` prints one numbered section of this file. Neither file is searched
    or read whole for a brief or a section. After the brief the same command prints the work log's
-   slice (§4); `npm run -s brief:only <id>` prints the brief alone. §5 is read at step 6, when the
+   slice (§4); `npm run -s brief:only <id>` prints the brief alone, and is what the review doors
+   use (§4). §5 is read at step 6, when the
    session reaches shipping, not here.
 
 3. **Confirm scope.** Restate the brief's done-when in your own words before writing code.
@@ -134,7 +135,8 @@ adds:
    - [ ] Descriptive docs the change makes stale are updated (§6); domain docs untouched
          without Beth's ruling (§7)
    - [ ] Work log updated: status flip on the front door with its date and model, and the
-         journal's one-line note in §4's shape
+         journal's one-line note in §4's shape. §4 is where each record goes, the statuses, and
+         how a line leaves by date: a build session, which reads the slice, reads it here
 6. **Ship.** Push; open the PR. Run the per-PR auto-review and fix or ledger its findings
    (§5 layer 1). UI-touching? → send Beth the Vercel preview link with a plain note of what to
    look at, and wait for her word (§5 layer 2). Review-gated (§5 layer 3)? → stop, set work-log
@@ -167,8 +169,8 @@ after the brief: the Up-next queue, the item's stage line, the lines naming the 
 handoff or failure note beside them, and the finished lines due to leave by date (below). The
 review doors print a brief with `npm run -s brief:only <id>`, the slice being part of what they
 read whole. The slice excuses no session from its close, which still edits the whole file, within
-the limit and in the queue's order. A note beside a line is indented under it and runs to the next
-`- **` line, so it holds no `- **` bullet of its own.
+the limit and in the queue's order. A note beside a line is indented deeper than the line, and
+runs to the next line opening with `- **` no deeper than it, so a note's own bullets are indented.
 
 What lives elsewhere:
 

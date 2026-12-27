@@ -1,3 +1,5 @@
+import { findWholeId } from "./brief-lookup";
+
 /**
  * The decisions behind the work log's three machines: the start-of-session brief
  * (`scripts/session-brief.ts`, a SessionStart hook), the size limit (`scripts/check-work-log.ts`,
@@ -312,13 +314,9 @@ function wholeSection(markdown: string, heading: string): string | null {
   return lines.join("\n");
 }
 
-function escapeRegExp(text: string): string {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
 /** Whether `text` names `id` as a whole id, or by a range such as `W-19 to W-22` that covers it. */
 function namesId(text: string, id: string): boolean {
-  if (new RegExp(`(^|[^\\w-])${escapeRegExp(id)}(?![\\w]|-\\w)`, "i").test(text)) return true;
+  if (findWholeId(text, id) !== null) return true;
   const wanted = /^([A-Z]+)-(\d+)[a-z]?$/i.exec(id);
   if (!wanted) return false;
   const ranges = /\b([A-Z]+)-(\d+)\**\s+to\s+\**([A-Z]+)-(\d+)\b/gi;
@@ -338,8 +336,9 @@ const ITEM_OR_STAGE_LINE = /^\s*- \*\*/;
  * The slice of the front door a build session reads (protocol §4): the queue, the item's stage
  * line, and the lines naming the item with the notes beside them. An item line is one whose bold
  * opening is the id; failing that, any line naming it, a range included; failing that, the stage
- * line of `planStage`, the `## Stage X` heading its brief sits under. A note beside a line runs
- * to the next item or stage line, so its own `- **` bullets would end it early.
+ * line of `planStage`, the `## Stage X` heading its brief sits under. A note beside an item's
+ * line runs to the next line opening with `- **` no deeper than it: a note's own bullets sit
+ * deeper, and a stage's items open lines of their own.
  */
 export function workLogSlice(
   workLog: string,
@@ -349,14 +348,20 @@ export function workLogSlice(
 ): WorkLogSlice {
   const wanted = id.trim();
   const live = section(workLog, "Live stages") ?? [];
-  const blocks: { stage: boolean; text: string }[] = [];
-  live.forEach((line, index) => {
-    if (!ITEM_OR_STAGE_LINE.test(line)) return;
-    const rest = live.slice(index + 1);
-    const end = rest.findIndex((l) => ITEM_OR_STAGE_LINE.test(l) || /^(#|---)/.test(l));
-    const own = [line, ...rest.slice(0, end === -1 ? undefined : end)];
+  const indent = (line: string) => line.length - line.trimStart().length;
+  const open: { stage: boolean; indent: number; lines: string[] }[] = [];
+  for (const line of live) {
+    const last = open[open.length - 1];
+    if (/^(#|---)/.test(line)) break;
+    const opensLine =
+      ITEM_OR_STAGE_LINE.test(line) && (!last || last.stage || indent(line) <= last.indent);
+    if (opensLine) open.push({ stage: indent(line) === 0, indent: indent(line), lines: [line] });
+    else last?.lines.push(line);
+  }
+  const blocks = open.map((b) => {
+    const own = [...b.lines];
     while (own.length > 1 && own[own.length - 1].trim() === "") own.pop();
-    blocks.push({ stage: line.startsWith("- "), text: own.join("\n") });
+    return { stage: b.stage, text: own.join("\n") };
   });
   const stageOf = (block: number) =>
     blocks
