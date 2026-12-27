@@ -9,6 +9,7 @@ Opened 2026-10-25 from Beth's answers to three questions the 2026-10-24 `/cleanu
 SES-004–SES-006 are her answers of 2026-12-10, to the questions the 2026-12-06 `/cleanup` routed here
 (D-83) and the two F-17's brief asked beside them.
 SES-007–SES-010 are her answers of 2026-12-23 at item F-17b, to the edges those left (Q-010, D-116).
+SES-011 and SES-012 are her answers of 2026-12-26, planning parts (VOC-011, D-139).
 
 ---
 
@@ -125,3 +126,28 @@ against in those earlier 30 days, it shows **no arrow** and the rate stands alon
 for the month. Her answer: _"No arrow (Recommended)"_.
 
 [stated by Beth 2026-12-23]
+
+### SES-011 — A finished part counts in full
+
+When a part (VOC-011) is marked finished, all of its stitches count towards the project's progress, even
+if the sessions logged to it add up to less. The example put to her: a part of 1,000 with 850 logged, then
+finished, reads 100%. Her answer: _"Yes, finished means finished."_, chosen over counting only what was
+logged.
+
+The difference **counts in her lifetime stitches**: _"the top-ups would need to be included in the lifetime
+stitches, since I stitched them, just forgot to log a session?"_ It stays out of daily averages, because
+nothing says which day it was stitched, the reasoning of SES-008.
+
+_Not yet true of the app:_ parts are Stage S, and this is item S-6.
+
+[stated by Beth 2026-12-26]
+
+### SES-012 — A part's size is its count, or its width × height
+
+A part is sized as a chart is (SES-003): its stitch count, or width × height when that is all the pattern
+gives, and the count wins when both are there. The count can be added or corrected at any time: _"there
+needs to be an option to add a more precise count when/if I have one (even if that's when I'm done)"_.
+
+_Not yet true of the app:_ item S-2.
+
+[stated by Beth 2026-12-26]

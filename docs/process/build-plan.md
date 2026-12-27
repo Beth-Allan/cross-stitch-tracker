@@ -2581,6 +2581,217 @@ hers to say — the planning session's guess that several are is not a fact. Nee
 
 ---
 
+## Stage S — SALs and sets: one project, several parts (created by the 2026-12-26 `/plan-feature pieces`; Beth's rulings D-136, D-139)
+
+**What Beth gets:** a project can hold several **parts**: the months of a SAL, the windows of a
+12-month set, the designs of a trio on one piece of fabric. Each has its own name, pattern file, size,
+picture, finish date and colours. Any project can have parts, ticked as a SAL or not; one without
+them looks and works exactly as it does today.
+
+**The rules every item here keeps** (D-136 and D-139; an item cites them, never restates them):
+
+- **S-R1 One project.** One status, one fabric, one supply list, and one place in the finished count.
+- **S-R2 The total.** The chart's own count wins. Blank, it is the parts' sum once every expected part is
+  in and has a size; until then it is width × height (SES-003); with neither, it is the parts' sum
+  marked **"so far"**, which gives no percentage, no past-100% warning, no finish estimate and no size
+  badge. No "parts expected" number means the parts entered are all of them. A part's size is its
+  count, or its width × height (SES-012), and can be changed at any time, finished or not.
+- **S-R3 Logging.** Picking a part is never forced: stitches given to no part count for the project only. A
+  session shared between parts stays **one** session, with one date, time, photo and total.
+- **S-R4 Finished means finished** (SES-011). A finished part reads 100%, and what its sessions fall short by
+  is topped up into the project's progress:
+  `top-up = max(0, sum over finished parts of max(0, size − logged to it) − stitches logged to no part − starting stitches)`.
+  She stitched them, so they **count in every lifetime total**; no one knows the day, so they stay out of
+  every figure tied to days: averages, today to this year, streaks, biggest session (D-139 ⑬).
+- **S-R5 Nothing about a part changes the project's status.** Finishing the last expected part offers to finish
+  the project and never does it.
+- **S-R6 Removing a part** keeps its sessions' stitches on the project and its file on the chart. Its picture and
+  colour ticks go, and a total or skein need that came from it changes. The dialog says all of that.
+- **S-R7 The word on screen is "part"**, never "piece", which is fabric's word. No release date.
+
+**Order:** DS-7 → S-1 → S-2, then S-3 to S-12 as numbered. DS-7 goes first because a layout can ask for a
+column, and a second migration is a second `/review`. S-6 needs S-4's splits. Finishing arrives whole in
+S-6, so no part is ever marked finished before that counts for anything.
+
+**Out of scope, and Beth knows:** turning charts already entered into parts. She has almost none and will
+re-add them (D-139 ⑫).
+
+**Reviewed before any code** by a fresh Fable reviewer at Beth's request (D-139 ⑧): two blockers and
+eight fixes, all worked in here.
+
+### DS-7 The parts screens — **`/design-session`; Lane: Fable; layout only, its canon is what the Stage S screens are built from**
+
+- **Objective:** Beth has chosen how parts look and work, in the app's current colours and type. DS-1 has
+  not run, so the canon says it is layout only and DS-1 may recolour it.
+- **Shows her,** at phone, iPad and desktop width, with a set of twelve, a SAL with three parts in, and a trio:
+  1. **Starting:** where "add parts" is, from a saved chart and from ticking SAL, which does nothing today.
+  2. **Twelve without a slog:** names filled in (January to December, Part 1 to 12), several files matched to
+     parts in order, several marked finished in one step, "same colours as the last part", "all colours".
+  3. **One part open,** and what it reads uncounted, sized by width × height, finished, finished with no date.
+  4. **Logging on a tired evening:** one part is one tap with no number typed twice; for two, she types 150 and
+     80 and the 230 adds itself; the last-used part comes first and finished ones are tucked away.
+  5. **Finding the PDF mid-stitch:** the part in hand on top, its file one tap away.
+  6. **Numbers that disagree or are partial:** typed 10,000 while the parts add to 12,400, with one tap to
+     use the parts' sum; "3 of 12 in"; "so far", and its mark on a skein figure in the shopping list.
+  7. **Parts added to a project already under way:** giving earlier sessions to a part, several at once.
+  8. **Elsewhere:** whether the gallery card, dashboards or What's Next say "7 of 12". Decided, not left out.
+  9. **The Stats figure,** all time and this year.
+- **Cited specs:** D-136, D-139 · DesignOS's SAL list (`ChartDetail.tsx`, `FilesTab`), the only drawing.
+- **Done-when:** `docs/design/screens/` created with the approved canon in it, her approval recorded; every
+  Stage S brief re-read against it and corrected in the same PR; anything she picks that no item
+  builds is briefed.
+
+### S-1 The parts tables — **gated (`prisma/schema.prisma`, `prisma/migrations/`); `/review S-1`; nothing visible**
+
+- **Objective:** the database can hold parts, and refuses a split or tick that crosses projects.
+- **Scope:** `Project.partsExpected Int?` · `ProjectPart` (project, name, sort order, `stitchCount Int?`,
+  `stitchesWide Int?`, `stitchesHigh Int?`, finished, `finishDate?`, picture and thumbnail keys) ·
+  `StitchSessionPart` (session, part, stitches; once per pair) · `ProjectPartThread`, `ProjectPartBead`,
+  `ProjectPartSpecialty`, each pointing at the project's supply row, the thread one with `stitchCount Int?`
+  for S-11 · `ChartFile.partId?`. All additive, so the outgoing code runs beside it.
+  Also `docs/domain/README.md`'s manifest line for SES-011 and SES-012, held back to keep the planning PR notes-only.
+- **Traps:** ① Three tick tables, not one polymorphic (CLAUDE.md). ② Splits and ticks share the project's id
+  through composite keys, as `Thread.line` shares its brand's: `@@unique([id, projectId])` on the five
+  tables they point at. ③ **`ChartFile.partId` is a plain single-column key, set null on delete:** a file hangs
+  off the chart, and a composite key with set null would null its required `chartId` too. S-8 checks the
+  project in code. ④ Null is "unknown"; a check refuses 0 and below. ⑤ Sort order is not unique, or
+  reordering fights the database. ⑥ On delete: a part takes its splits and ticks, never the session or
+  the file; a supply row takes its ticks.
+- **Done-when:** `check:migrations` green, migration in one transaction; on the embedded Postgres
+  (`src/__tests__/stats-database.ts` is the precedent) a cross-project split and tick are refused, ⑥
+  holds, and a chart whose part has a file, a split and a tick deletes cleanly; gate green; stops at
+  `built, awaiting review`.
+
+### S-2 Parts on a project — **ungated; UI-touching; preview before merge**
+
+- **Objective:** Beth adds, names, sizes, orders and removes parts on a project's page, and says how many to expect.
+- **Scope:** `part-actions.ts` and its Zod schemas: add several at once, edit, reorder, remove, parts expected.
+  The parts area from DS-7, with "3 of 12 in".
+- **Traps:** ① Every write checks the project is hers **and** the part is that project's. ② Each write has its
+  `revalidateTag("stats")` test. ③ The remove dialog is S-R6, saying only what is true so far; S-9, S-10
+  and S-11 each add their line. ④ Fewer expected than entered is allowed: show it, never refuse.
+- **Done-when:** each action test-first: signed out, not hers, another project's part, invalid, happy path; twelve
+  added in one go; a failed save keeps her typing; a project without parts is unchanged.
+
+### S-3 The parts fill in the total — **gated (`src/lib/queries/stats/`); `/review S-3`; UI-touching**
+
+- **Objective:** a blank total follows S-R2 on every screen alike, and a chart can be saved with no size.
+- **Scope:** one rule in `size-category.ts`; every select that feeds it carries the parts and the expected number;
+  `hero-stats.ts:39` and `dashboard-actions.ts:201`, which bypass it, brought in; the refusal at
+  `validations/chart.ts:84` lifted, since a SAL with nothing printed on it cannot be saved today.
+- **Traps:** ① About 35 call sites in two helpers and three bypasses (`chart-merged-form.tsx:310` is the third):
+  make a missed select a type error. ② `SIZED_BUT_UNCOUNTED` misses a chart whose only sizes are on
+  parts. ③ `calculateSizeCategory(0)` answers "Mini", which every unsized chart would now show. ④ A "so
+  far" total reaching `calculateProgressPercent` reads 100%: pass it as unknown. ⑤ If the sites
+  outgrow one session, the unsized chart splits off first.
+- **Done-when:** test-first on worked figures: typed 10,000 with parts of 12,400 → 10,000; twelve of twelve sized
+  → their sum, over width × height; three of twelve, with width × height → that; three of twelve, without →
+  3,000 "so far", no percentage, warning, estimate or badge; none → unknown. The same answer on the
+  gallery, project page, lists, dashboards, session picker and Stats. An unsized chart saves, reopens and renames.
+
+### S-4 One session, split between parts: the logging box — **ungated; UI-touching; preview before merge**
+
+- **Objective:** Beth logs 150 on March and 80 on April as one session of 230.
+- **Scope:** session schema and actions take an optional list of part and stitches; the box offers parts only on a
+  project that has them, as rows that add up to the session.
+- **Traps:** ① **A list left out keeps the saved split; an empty list clears it** (`optionalChoiceKeptWhenLeftOut`
+  is the precedent). Both callers build the edit shape by hand (`project-sessions-tab.tsx:81`,
+  `sessions-page-client.tsx:35`; ledger, 2026-12), so a missed one would otherwise wipe it. ② The total is the
+  rows' sum, so lowering it is editing a row, never a refusal; a stale form whose total is under a
+  kept split is refused with a reason. ③ Parts reach the box by two routes: the picker's four statuses,
+  and `lockedProjectTotals`. ④ Switching project clears the rows. ⑤ Stats read `StitchSession` alone.
+- **Done-when:** test-first: one part, two, some to no part, none; both edit callers keep a split when only the date
+  changes; edit and delete leave progress right; another project's part refused; a failed save keeps
+  her typing; one split session is one in the sessions count and 230 in the biggest session.
+
+### S-5 A part's progress, and parts in the session lists — **ungated; UI-touching; preview before merge**
+
+- **Objective:** each part shows its stitches and percentage, and the session lists say which parts were worked on.
+- **Scope:** the parts area; `session-table.tsx` and `session-history-table.tsx`, unless DS-7 says otherwise; giving
+  earlier sessions to a part, several at once, as DS-7 draws it.
+- **Traps:** ① An unsized part shows stitches and no percentage. ② Past a part's size warns, never refuses, as the
+  project's does. ③ `session-history` is a gated query: if it must carry parts, that half splits off.
+- **Done-when:** test-first: sized, unsized, past its size, shared session; giving five sessions to a part leaves the
+  project's total and every date unchanged.
+
+### S-6 Finishing a part — **ungated; UI-touching; preview before merge**
+
+- **Objective:** Beth marks a part finished, with a date or without, and it counts in full.
+- **Scope:** finish, undo, change the date, finish several at once; "7 of 12 finished"; S-R4's top-up; S-R5's offer.
+- **Traps:** ① `recalculateProgress` is private to a `"use server"` file: move it to a plain module, since an export
+  there is an endpoint. ② It must run after every write that moves the top-up: finish, undo, a changed size,
+  remove, and every session write. ③ **"Total Stitches" on both dashboards sums
+  `stitchesCompleted`** (`dashboard-actions.ts:193`, `project-dashboard-actions.ts:160`), so it carries the
+  top-ups by itself: keep it so. The Stats page's "Stitches logged" sums sessions, and stays what it says. ④ Completion estimates use it for
+  what remains, which is right, and average sessions only (SES-008). ⑤ An unsized finished part tops up
+  nothing, and does once she gives it a size. ⑥ A date can be blank, never in the future (SES-002).
+- **Done-when:** test-first on worked figures, parts of 1,000: 850 logged then finished → 100%, project +150; 5,000 logged
+  to no part, then five marked finished → still 5,000; twelve finished, none logged → 12,000; a finished part's
+  size changed 1,000 → 1,120 → progress follows; undo restores. Both dashboards' "Total Stitches" rise by the
+  top-up; averages, this month, this year and biggest session do not move.
+
+### S-7 Stitches done before the app — **ungated; UI-touching; preview before merge**
+
+- **Objective:** Beth can type how many stitches a project already had, which no screen lets her do today.
+- **Scope:** a box on the chart form for `startingStitches`, new and edit, for any project.
+- **Traps:** ① Create writes it and leaves `stitchesCompleted` at 0, and edit ignores it (`chart-actions.ts:112`,
+  `:435`; ledger 2026-12, "saved with a starting count"): both recalculate. ② S-R4 already nets it off, so parts
+  and the box never count twice. ③ Use the box DesignOS drew if it drew one; otherwise DS-7 places it.
+- **Done-when:** test-first: new and edited projects show it at once; 3,000 typed with three finished parts of 1,000 →
+  3,000; averages unchanged; the ledger row resolved.
+
+### S-8 A part's pattern file — **ungated, because `src/lib/actions/storage/` is not touched; UI-touching; preview before merge**
+
+- **Objective:** a pattern file belongs to a part, is one tap away there, and is still listed with the chart's files.
+- **Scope:** the file uploads to the chart as today, then an action in `part-actions.ts` gives it to a part; move it;
+  several files matched to parts in order.
+- **Traps:** ① It stays a `ChartFile`, so the digital-copy dot, the kitting line and `deleteChart` keep working.
+  ② Nothing in the database ties a file's part to its chart (S-1 ③): the action checks both. ③ Changing
+  `addChartFile` instead makes this item gated.
+- **Done-when:** test-first: give, move, take away; remove the part and keep the file; another project's file and part
+  refused; an upload that lands but is not given to its part is still on the chart, and says so.
+
+### S-9 A part's picture — **gated (`src/lib/actions/storage/`); `/review S-9`; UI-touching**
+
+- **Objective:** each part has its own picture, shrunk and cleaned up as a cover is.
+- **Traps:** ① `processAndStoreImage` knows only covers and sessions. ② Give parts a category of their own: a key
+  under `covers/` could be claimed as a chart's cover, then deleted. ③ Clean up on replace, on removing the
+  part, and in `deleteChart` before the cascade. ④ Check the key belongs to the part.
+- **Done-when:** test-first: add, replace, remove, remove the part, delete the chart, and no stored object left behind;
+  another project's key refused.
+
+### S-10 A part's colours — **ungated; UI-touching; preview before merge**
+
+- **Objective:** Beth ticks which of the project's threads, beads and specialty items a part uses, and a colour added
+  from a part joins the project's list.
+- **Traps:** ① A colour already on the list is ticked, never added twice. ② Removing one from the project removes its
+  ticks: the dialog names the parts first. ③ Deleting a catalogue colour cascades the same way, and its
+  dialog must say so. ④ The project's search stops at eight matches (queued `/broken`).
+- **Done-when:** test-first: tick, untick, all, same as another part, add new, add existing; a colour in six parts is one
+  shopping line; another project's supply row refused.
+
+### S-11 Stitches per colour, per part — **gated (`src/lib/queries/stats/thread-insights.ts`); `/review S-11`; UI-touching**
+
+- **Objective:** where a pattern gives a colour's stitches part by part (VOC-012), Beth types them there and the skeins
+  follow.
+- **Traps:** ① A colour's own number wins; blank, it is its ticked parts' sum, "so far" until each is counted. ② The
+  need is worked out on the client and saved as sent (`supply-actions.ts:935`), while the reworks skip a count
+  of 0 (`thread-need-rework.ts`): both sides must see the parts' sum. ③ Three readers of the raw
+  count: `thread-insights.ts:24`, `charts/[id]/edit/page.tsx:36`, `supply-actions.ts:284`. ④ A need typed
+  by hand is never recalculated. ⑤ A colour with no count anywhere keeps today's need of 1. ⑥ "So far"
+  reaches the shopping list, or she under-buys.
+- **Done-when:** test-first on worked figures: 420 and 260 give the skeins of 680; a typed 700 wins; one part uncounted
+  reads "so far" on the project and the shopping list; a hand-typed need survives; removing a part reworks
+  the need.
+
+### S-12 Parts finished, on Stats — **gated (`src/lib/queries/stats/`); `/review S-12`; UI-touching**
+
+- **Objective:** the Stats page shows how many parts Beth has finished, all time and this year, apart from finished
+  projects.
+- **Traps:** ① A part with no finish date counts in all time only. ② "Completed" is unchanged. ③ The card row is four
+  wide (`lifetime-counters.tsx`).
+- **Done-when:** test-first: dated, undated, last year's; completed projects unchanged; preview seen.
+
 ## Stage M — maintenance recurrences (created at the 2026-10-24 `/cleanup`)
 
 The work log's standing ~monthly dependency recurrence (protocol §9) had no runnable brief, so it
