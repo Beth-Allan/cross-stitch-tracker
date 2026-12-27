@@ -60,7 +60,7 @@ option, its label is her ruling and the option's text is what she ruled on.
    size" and "I only cut at the end".
 3. **The shopping list:** "One entry for the set (Recommended)" — one line per colour and one need and
    have for all the projects together, the designs' thread added first and rounded up once; each
-   project's own Supplies tab still lists its colours, marked as shared. Over "A line per project".
+   project's own Supplies tab "would still list its colours, marked as shared with the set". Over "A line per project".
 4. **Does it fit:** "We can go with the first option for now, but I would like to build a feature later
    that sorts out the best fabric for a project - single piece or shared." The first option was "I
    choose, app shows sizes (Recommended)": the app lists each design's stitched size at the piece's count
@@ -75,7 +75,7 @@ option, its label is her ruling and the option's text is what she ruled on.
 8. **The word:** "Shared projects", typed by her over the offered "Set", "Shared set" and "Group".
 
 **The session's own calls, told to her at the close and hers to overturn; DS-8 shows her each:** a project
-is in one group at most; a formal kit cannot be shared (KIT-008); a shared line's have is its projects'
+is in one group at most, and a group may hold one project; a formal kit cannot be shared (KIT-008); a shared line's have is its projects'
 own haves added up and is kept nowhere else, so joining and leaving lose nothing; a need she typed
 stands until the app's own figure rises past the one it was typed against, and then the line shows both
 and counts the larger; every project in a group counts in a shared line, finished or not, and the group
@@ -87,12 +87,13 @@ because FAB-005's 6 inches is unverified (Q-005).
 **The review**, by a fresh reviewer before any code, as she asked of Stage S (D-139 ⑧), found three
 blockers and eleven fixes, all worked into the plan: a have kept with the group lost or double-counted
 skeins when a project joined or left; a typed shared need could under-buy after a project joined; and
-purchases ticked between two items would have been ignored. The second, third and fourth calls above
-are its fixes.
+purchases ticked between two items would have been ignored. The third and fourth calls above, and the
+sixth's second half, are its fixes.
 
 **What it changed.** Stage G in `build-plan.md`: DS-8, then G-1 to G-14. No screen is built before DS-8
 (hard rule 4): nothing is drawn for sharing. The product plan's §4.2, §4.4 and its modelling section.
-Her word goes into `docs/domain/` as VOC-013 with G-1, to keep the planning PR notes-only. VOC-005
+Her word goes into `docs/domain/` as VOC-013 at DS-8, by `/stitch-fact`'s steps, to keep the planning
+PR notes-only. VOC-005
 stands: a series is unchanged.
 
 ### 2026-12-27 · D-147 · A part is moved with a Move button that lists the places — ruled at `/work-item S-2c`
