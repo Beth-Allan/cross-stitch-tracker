@@ -112,4 +112,31 @@ describe("ProjectTabs", () => {
     const overviewTab = screen.getByRole("tab", { name: "Overview" });
     expect(overviewTab).toHaveAttribute("data-active");
   });
+
+  it("has no Parts tab for a project without parts, and an address asking for it opens the Overview", () => {
+    render(<ProjectTabs {...defaultProps} />, {
+      wrapper: withNuqsTestingAdapter({ searchParams: "?tab=parts" }),
+    });
+
+    expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
+      "Overview",
+      "Supplies",
+      "Sessions",
+    ]);
+    expect(screen.getByTestId("overview-content")).toBeInTheDocument();
+  });
+
+  it("puts Parts second when given its content, and opens it from the address", () => {
+    render(<ProjectTabs {...defaultProps} partsContent={<p>Parts Content</p>} />, {
+      wrapper: withNuqsTestingAdapter({ searchParams: "?tab=parts" }),
+    });
+
+    expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
+      "Overview",
+      "Parts",
+      "Supplies",
+      "Sessions",
+    ]);
+    expect(screen.getByText("Parts Content")).toBeInTheDocument();
+  });
 });

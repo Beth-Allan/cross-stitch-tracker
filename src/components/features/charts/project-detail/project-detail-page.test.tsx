@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, beforeEach, type Mock } from "vitest";
-import { render, screen, act } from "@/__tests__/test-utils";
+import type { ReactElement } from "react";
+import { withNuqsTestingAdapter } from "nuqs/adapters/testing";
+import { render as baseRender, screen, act } from "@/__tests__/test-utils";
 import { createMockChartWithRelations } from "@/__tests__/mocks/factories";
 import { ProjectDetailPage } from "./project-detail-page";
 import type { ProjectDetailProps } from "./types";
@@ -42,6 +44,9 @@ vi.mock("./overview-tab", () => ({
   OverviewTab: vi.fn(() => <div data-testid="overview-tab" />),
 }));
 
+vi.mock("./add-parts-dialog", () => ({ AddPartsDialog: () => null }));
+vi.mock("./parts-tab", () => ({ PartsTab: () => null }));
+
 vi.mock("./supplies-tab", () => ({
   SuppliesTab: vi.fn(() => <div data-testid="supplies-tab" />),
 }));
@@ -54,6 +59,8 @@ vi.mock("next/navigation", () => ({
 }));
 
 // Helper to build a typed supplies prop
+const render = (ui: ReactElement) => baseRender(ui, { wrapper: withNuqsTestingAdapter() });
+
 function makeSupplies(): NonNullable<ProjectDetailProps["supplies"]> {
   return {
     threads: [],
