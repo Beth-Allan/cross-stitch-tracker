@@ -40,6 +40,18 @@ into `docs/domain/`; the feature is planned second.** Guessing the constant is t
   the border round one design, which is still unverified (FAB-005, Q-005). `/stitch-fact`, then
   `/plan-feature`. Touches `fabric-calculator.ts`, which is review-gated. · —
 
+- **Half stitches and blended threads, then French knots and backstitch** · **Beth's list, 2026-12-27 (her item 9):**
+  _"Better ways to input half stitches, blended stitches, French knots, backstitch?"_ Asked the main trouble:
+  _"Both of the above but mostly if I add half stitches as whole stitches, then the number of stitches the chart
+  creates feels 'wrong'. Blended stitches are really annoying to input now because if a design needs 310 for 300
+  stitches, then has a blended colour that uses 310 (and 3799 for example) with 400 stitches, that's only like
+  half the skein use, but where do I add those? I have to manually add half the stitches to each colour, etc,
+  etc. Mostly half stitches and blended stitches are what are very annoying/frustrating to me."_ Nothing records
+  a kind of stitch today: a project's thread line is one thread and one count, the same thread cannot be on a
+  project twice, and a session is one count. How each kind uses thread, and how each counts toward a chart's
+  total, are her facts and are not in `docs/domain/` (her "like half" is not yet one). `/stitch-fact` first, then
+  `/plan-feature`. Touches the skein calculator, which is review-gated. · —
+
 ## Feature wishes
 
 Ordered roughly by how often the old backlog note suggested Beth ran into them; the order carries
@@ -47,6 +59,10 @@ no commitment.
 
 Each line: wish · what it is · old id (`—` where there was none).
 
+- **Series: several designers, kinds of series, a quick pick of the series' colours** · **Beth's list, 2026-12-27 (her item 5):** _"Series work - multiple designers, shared colours (quick colour select?), different kind of series - freebies vs from one designer?"_ Asked what shared colours means: _"I think we built this already - it's being able to have a quick select of colours already used in the series so I can easily pick repeats. Similar/the same to how SAL colour picking we built works."_ That picking is S-10's, between the parts of one project: designed (DS-7), queued, not yet built. Nothing offers a series' colours to another chart in it. Today a series holds one optional designer and no kind. This is not Stage G, which shares one lot of thread. `/plan-feature`, after S-10 so it can reuse its box. · —
+- **Company and designer as two names** · **Beth's list, 2026-12-27 (her item 10):** _"Designer vs Company name (ie: Unconventional XStitch and the designer would be someone else? Or the artist?)"_ Asked which names a chart should hold, she chose "Company and designer" over a third name for the artist. Today a chart has one designer name, and the designer form's own example is a company. What she calls each and which a chart must have are her vocabulary: `/stitch-fact`, then `/plan-feature`. A schema change. · —
+- **A picture of a chart's colours** · **Beth's list, 2026-12-27 (her item 17):** _"some sort of visual representation of charts and their colours — a heatline or something using the overall stitches and the number of stitches of each colour."_ New. A colour's count exists where she entered one; a colour with no published swatch (D-42 ③, D-138) has nothing to draw. Where it shows (the chart's page, cards, stats) is not asked yet: `/plan-feature`, with a `/design-session` for the look. · —
+- **Genres, tidier** · **Beth's list, 2026-12-27 (her item 18):** _"re-org genre tag structure (nested?)"_ Asked what shape, she chose "Not sure, just tidier". Genres are one flat list of names, a row of pills on the chart form, and Browse has no genre filter. The shape is worked out with her: `/plan-feature`. · —
 - **Kreinik: stay a thread, or go back to a specialty item?** · **Logged by `/tweak`, 2026-12-13, to decide later. Not queued, and it holds up nothing.** Beth asked why Kreinik is a thread. Told it was her ruling D-40 ② (2026-10-25, F-16), she said: _"I'm not sure I fully understood what you were asking. Let's put that into our future list of tweaks - to figure out whether it should remain as thread or go back fully to specialty item."_ D-40 put the question as an option list: three brands, one Kreinik brand with lines inside, or keep it a specialty item. Re-ask it as **what each answer does for her**. **As a thread** (today): the app works out spools needed from each line's own length (THR-010; used whole, THR-013), Kreinik joins the shopping list and the kitting figure the way DMC does, and it carries C-1b's colour list and discontinued marks. **As a specialty item**: she types the count herself, with no spool maths, and it leaves the thread screens. Going back would undo built work: F-16a's Kreinik lines, C-1b's catalogue and the colours on any project lines, so it needs its own `/plan-feature`. The spec's original placement (`CROSS_STITCH_TRACKER_PLAN.md` §4.2, "Kreinik is most common" under Specialty Item Database) is what D-40 withdrew. A ruling either way goes to `drift.md`. · —
 - **Part skeins: a need like 2.5** · **Beth's wish, 2026-12-25 (D-131): "Can't it allow decimals? Maybe I don't need a whole skein?"** Need and Have are whole numbers in the database, so F-27 rounds a part up instead. Doing it changes three supply tables (review-gated), and asks her what a part means for the shopping list (does 2.5 still mean buy 3?), for Have, for beads and specialty items, and for the calculator, which works in whole skeins. · —
 - **Thread and specialty-thread catalogues** · **Planned 2026-10-25 as Stage C — C-1 Kreinik (with the loader), C-2 Mill Hill beads, C-3 Anchor (D-42); the briefs in `docs/process/build-plan.md` are the spec now. Weeks Dye Works is C-4a, briefed 2026-12-26; her other hand-dyed brands are C-4, not yet briefed: "Hand-dyed brands later" — a second `/plan-feature` when she asks.** Beads joined the plan on her word: "and we should build in bead catalogues to the plan too since they're related." Pre-load other brands' catalogues the way DMC's ~500 colours are. Beth's words: "We wanted to bulk add these large thread/specialty thread catalogues, right?" — first Kreinik ("populating the database with the kreinik stock first"). The plan names Mill Hill beads, Kreinik and Anchor (`CROSS_STITCH_TRACKER_PLAN.md` §9) and leaves the data source open (§10 item 4); beads are in, on her word (D-42 ①). A Kreinik catalogue needs F-16a's thread lines to load into (D-40). · —
@@ -61,18 +77,77 @@ Each line: wish · what it is · old id (`—` where there was none).
 - **Bulk supply editor** · edit many supplies at once instead of one at a time. Detail note at `docs/archive/planning/backlog/999.2-bulk-supply-editor.md`. · 999.2 / FEAT-F06
 - **Fabric type hierarchy** · replace the flat fabric-type dropdown with a hierarchy. **Partly a domain question** — what the hierarchy's levels are is Beth's vocabulary, so this needs a `/stitch-fact` pass before planning. Detail note at `docs/archive/planning/backlog/999.3-fabric-type-hierarchy.md`. · 999.3 / FEAT-F07
 - **Auto-status from kitting activity** · auto-move a project to "Kitting" when supplies start being added. **Also domain-gated**: whether Beth wants her status column moving without her is her call, and `/stitch-fact` records what "kitting" means before anything automates it. _2026-10-25: for **Kitted** she has ruled — she sets it herself (KIT-006); whether **Kitting** should move by itself is still hers to say._ · 999.10 / FEAT-F11
-- **Stats from library data, not only from sessions** · thread colours, designer completion, stitched genres and similar sections show nothing until sessions are logged, though the collection itself could populate them. Beth's framing: these should be available on a library basis. Probably the highest-value wish here — it makes the stats page useful on day one instead of after months of logging. · 999.67 / FEAT-F13
+- **Stats from library data, not only from sessions** · thread colours, designer completion, stitched genres and similar sections show nothing until sessions are logged, though the collection itself could populate them. Beth's framing: these should be available on a library basis. Probably the highest-value wish here — it makes the stats page useful on day one instead of after months of logging. _2026-12-27: the opening is out of date. Read from the code at `/tweak`, the thread, designer and genre lists already read the whole library. For genres she has since ruled the other way (D-149 ①): Most Stitched Genres ranks what she has stitched, and the Genre Distribution chart stays the library's view._ · 999.67 / FEAT-F13
 - **Project supplies as a separate tab** · move supplies off the chart detail page into `/charts/[id]/supplies`. Written 2026-04-10 when the page was shorter; **the design track will answer this on its own** at the chart-detail redesign, so it is here as an input rather than a feature to plan separately. Detail note at `docs/archive/planning/backlog/999.4-project-supplies-tab-layout.md`. · 999.4
 - **Collapsible projects in shopping list** · collapsed as the default state. · 999.0.12 / FEAT-F03
 - **SearchToAdd side-by-side layout** · desktop two-column grid while active, mobile overlay fallback. Design-track input as much as a feature. · 999.0.15 / FEAT-F04
 - **Thread detail pages** · `ThreadInsightList` items are not links because there is nowhere to link to — the wish is the destination page, not the link. · 999.43 / FEAT-F15
 - **StatusGroup per-group deselect** · "Select all" is additive-only today; make it a toggle. · 999.59 / FEAT-F14
-- **Visible commit affordance on the supply table's add row** · Enter works, but a mouse-first user has nothing to click. Design-track input. · 999.15
+- **Visible commit affordance on the supply table's add row** · Enter works, but a mouse-first user has nothing to click. Design-track input. _2026-12-27: the add row now has a tick button ("Add supply to table"), so this may be done: for `/cleanup` to say._ · 999.15
 
 **Cross-reference:** old `FEAT-F12` (StorageLocation/StitchingApp multi-user hardening, 999.0.17)
 is **not** in this list. Its access-control half — no ownership validation on writes — is a
 security wart and lives in the maintenance ledger, where the A-1 audit will pick it up. Only the
 multi-user _feature_ would be a wish, and this is a single-user app.
+
+## Beth's tweak list, 2026-12-27 — queued, one per `/tweak`
+
+Beth brought the rest of her notepad list, sixteen items (her numbers are kept). She ruled these eight be built
+"Soon, after the visual bugs" (D-149 ②). **The queue's `/tweak` row takes the top one not yet marked taken**,
+shows it to her on a preview, and marks it taken here with its PR; the row leaves the queue with the last. Each
+is a change to a screen without canon, so it follows what is built there and DesignOS (hard rule 4) and stops for
+her where neither shows the control. The order is the logging session's, most-hit first, and hers to change. The
+rest of her list is in the other sections of this file (9 above; 5, 10, 17 and 18 under Feature wishes; 7, 24 and
+the spacing half of 23 under Design-track inputs), and 25 is a fault (maintenance ledger, 2026-12-27).
+
+1. **Her 14 · A colour just added shows at the top** · _"better way of adding supplies, especially with long lists
+   of colours (scrolls off the bottom of the screen so it's hard to see what colour has been added)"_. Today the
+   search box is the table's first row, a new line lands at the bottom of its section (the project tab sorts by
+   "Added", oldest first; the new-chart step has no sort) and nothing scrolls to it. Offered newest at the top
+   (recommended), a search box that stays in view, or a "just added" line, she chose the first, with: _"for some
+   reason I feel like that's how we tried it once as well and it didn't work? I'm happy to go with newest at the
+   top to see if it can work now though."_ No trace of that try in the records or the commit titles (searched
+   2026-12-27): look once more before building, and tell her what was found.
+2. **Her 12 · Backing out of a colour picked by mistake** · _"Way to cancel out of adding a new supply other than
+   adding it, then deleting it"_. Asked which case, she chose "An existing colour" (picked from the search
+   results by mistake, with no way out before it was added) over the brand-new colour. Read from the code, a
+   picked colour is not saved until Enter or the tick, and X or Esc clears it (`supply-table-add-row.tsx`). So
+   **watch it happen on a preview first**: the way out may be there and not show, or a path may save sooner. If
+   what is built differs from what was meant, it is a `/broken`. The brand-new colour's "Create & Add" saves at
+   once, as built (F-22), and she did not ask to change that.
+3. **Her 3 · The chart's stitch count, from the supplies step of a new chart** · _"Better way to adjust stitch
+   count other than clicking back from supplies"_. Her case: "Adding a new chart". The supplies step shows the
+   total in its bar, read-only, and "← Details" is the only way back to it. Near it: the design input "supply
+   stitch-total hint is visible only in Details mode" (below, DS-2).
+4. **Her 4 · The supply search answers faster** · _"Speed up supply searching?"_ Asked what is slow when adding
+   colours to a project, she chose "Waiting for results" over finding the right colour. Today: a 150 ms wait
+   after typing, then a server call that returns every match, of which eight are shown. **Measure before
+   changing anything** (the wait, the call, the query), and tell her the before and after. The eight-match limit
+   is the queued `/broken`, not this.
+5. **Her 20 · "Want to start next" in one click** · _"quick way to indicate I want to start a chart soon without
+   having to find the pattern, click, edit, etc."_ The tick exists and is set only in the chart form. She wants
+   it in all three places offered: Browse cards and rows, the chart's own page, and the What's Next tab.
+   DesignOS's cards carry an "Up Next" pill for a flagged chart. Ask her in the same session about the ledger
+   row of 2026-12-27 on where a flagged project shows.
+6. **Her 21 · A chart's series, where she looks** · _"put series information on the pattern dive page"_. Pattern
+   Dive has a Series tab and a Series filter already. She wants all three places offered: the chart's own page,
+   Browse cards and rows, and more on the Series tab itself. These are the design inputs already below (the
+   series name under pattern details; on gallery and project cards; cover previews per series), now hers to
+   have sooner. Likely more than one session: size-check it.
+7. **Her 23 · The shopping list shows what a project needs before it is ticked, and its size** · _"shopping list -
+   should be able to expand to see what items are needed before selecting as a chart. ... Should also have the
+   size tag (mini, small, medium, large, etc) on the project details and stitch count."_ Today an unticked
+   project's row opens to "Select this project to see supply details", which a test pins: D-149 ③ is her word
+   for that test's change. Its needs are already loaded. Rows show no stitch count or size tag; the tag exists
+   (`size-category.ts`) and its boundaries are an open question (Q-003), so use it as built. Her size-tag
+   sentence was read as about these rows, since the chart's page already shows the tag: confirm at the
+   preview. Same rows: the ledger row of 2026-12-27 on "N items needed". The spacing half of her item is a
+   design input (below, DS-5).
+8. **Her 16 · Most Stitched Genres counts what she has stitched** · D-149 ①. _"stats page - most stitched genres
+   should have the number of projects (like top thread colours), and most stitched genres is technically wrong?
+   I haven't stitched any of the genres showing up - they're just ones I want to stitch."_ **Review-gated**
+   (`src/lib/queries/stats/`): the builder stops at `built, awaiting review` and a `/review` row follows. Tests
+   pin today's sum, and D-149 ① is the ruling their change cites.
 
 ## Tweaks taken on the spot
 
@@ -199,6 +274,13 @@ leave them behind.
   2026-12-13)_: on Supplies, a card with the badge is taller than its unmarked neighbours in the
   same row (her screenshot: DMC 127, marked, beside two Kreinik 127s). Whatever mark DS-5 lands
   on, the cards in a row keep one height.
+- **The Supplies grid's boxes and swatches do not fit each other** _(Beth's list, 2026-12-27, her item 24)_:
+  _"supplies tab - boxes either need to be smaller to match the colour swatches OR colour swatches need to get
+  more rectangular to take more space."_ The swatch is a fixed 48 px square in a card several times as wide
+  (`color-swatch.tsx`, `supply-grid-view.tsx`). Read as the Supplies page's grid; it goes with "The grid's cards
+  should all be one size" above.
+- **The shopping list wastes space** _(Beth's list, 2026-12-27, the spacing half of her item 23)_: _"there needs
+  to be less padding between the items/more space efficient."_ The rest of that item is queued (tweak list, 7).
 
 - **"No colour" should look like grey with lines through it** _(Beth, `/tweak`, 2026-12-12 —
   logged for the design track on her choice)_. At C-1m's preview she asked for _"No colour" drawn
@@ -233,6 +315,9 @@ leave them behind.
   F-1, 2026-08-18 — F-1's scope was the wrong name, not the missing form field.)_
 - Pattern Dive Series tab should show chart cover-image previews per series, grid or carousel.
   _(999.89, SERIES-03)_
+- **"Series - improve series page"** _(Beth's list, 2026-12-27, her item 7)_: her words in full; what else
+  she has in mind was not asked. The three inputs above are DS-6's to show her. The series name on a chart's
+  page and on cards, and the Series tab's covers, are queued sooner (tweak list, 6).
 
 ## Deferred hardening
 

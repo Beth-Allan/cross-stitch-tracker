@@ -48,23 +48,25 @@ default**, and a row says otherwise only when it is otherwise (protocol §1).
 
 1. `/broken` — **Beth's visual bugs** — her own list, one per `/broken`, each previewed first. Repeat until it is done
 2. `/broken` — **a project's thread search hides matches past the first eight** (ledger, 2026-12-26)
-3. `/work-item S-3` — **parts fill in the total**; S-4 to S-14 follow
-4. `/design-session` — **DS-8, how shared projects look**. **Lane: Fable**
-5. `/work-item G-1` — **the shared-projects tables**; G-2 to G-14 follow
-6. `/cleanup` — **the second half: eleven short questions**, written out (`notes.md`, "The rest of the 2026-12-25 cleanup"). The last one is where F-31 to F-36 belong
-7. `/design-session` — **DS-1, the foundation session** — palette, type and token direction (D-06); output becomes D-1. **Lane: Fable.** Also carries P14's image question and D-23's Safari empty-date-box question (backlog design-track inputs)
-8. `/work-item F-15` — **test-date cleanup** — test fixtures stop using times the app never stores; merges on green
-9. `/work-item F-30` — **Every test starts with clean stand-ins** (D-122) — setup rewritten in 16 test files
-10. `/review F-30` — the fresh review that merges F-30 — **Lane: Fable**
-11. `/work-item F-31` — **A cover you just changed is never lost** (D-132)
-12. `/work-item F-32` — **Small faults on charts and the error screen**: "Try again" really tries again, and eight more
-13. `/work-item F-33` — **Small faults in stitching sessions**: a slow photo stays with its own session, and four more
-14. `/work-item F-34` — **The shopping bar stops covering the page**, and Quick Add's links open their forms
-15. `/work-item F-35` — **Small faults in supplies and fabric**: six fixes
-16. `/work-item F-36` — **Behind-the-scenes tidying**: nothing changes on screen
-17. `/work-item M-6` — **Dependency maintenance, January** — **due 2027-01-24**
-18. `/work-item M-D1` — **Restore drill, March 2027** — **due 2027-03-04**; the quarterly proof that the database comes back (W-7, D-60). Opens by asking Beth for three screenshots.
-19. `/work-item C-3` — **The Anchor catalogue** (D-42) — opens by asking Beth whether the dataset's licence note is basis enough. Merges on her word. Last, by Beth's word: she does not stitch with Anchor
+3. `/broken` — **the kitting checklist's Supplies tick** (ledger, 2026-12-27)
+4. `/tweak` — **Beth's tweak list**, one per `/tweak` (backlog, "Beth's tweak list")
+5. `/work-item S-3` — **parts fill in the total**; S-4 to S-14 follow
+6. `/design-session` — **DS-8, how shared projects look**. **Lane: Fable**
+7. `/work-item G-1` — **the shared-projects tables**; G-2 to G-14 follow
+8. `/cleanup` — **the second half: eleven short questions**, written out (`notes.md`, "The rest of the 2026-12-25 cleanup"). The last one is where F-31 to F-36 belong
+9. `/design-session` — **DS-1, the foundation session** — palette, type and token direction (D-06); output becomes D-1. **Lane: Fable.** Also carries P14's image question and D-23's Safari empty-date-box question (backlog design-track inputs)
+10. `/work-item F-15` — **test-date cleanup** — test fixtures stop using times the app never stores
+11. `/work-item F-30` — **Every test starts with clean stand-ins** (D-122)
+12. `/review F-30` — the fresh review that merges F-30 — **Lane: Fable**
+13. `/work-item F-31` — **A cover you just changed is never lost** (D-132)
+14. `/work-item F-32` — **Small faults on charts and the error screen**: "Try again" really tries again, and eight more
+15. `/work-item F-33` — **Small faults in stitching sessions**: a slow photo stays with its own session, and four more
+16. `/work-item F-34` — **The shopping bar stops covering the page**, and Quick Add's links open their forms
+17. `/work-item F-35` — **Small faults in supplies and fabric**: six fixes
+18. `/work-item F-36` — **Behind-the-scenes tidying**: nothing changes on screen
+19. `/work-item M-6` — **Dependency maintenance, January** — **due 2027-01-24**
+20. `/work-item M-D1` — **Restore drill, March 2027** — **due 2027-03-04**. Opens by asking Beth for three screenshots.
+21. `/work-item C-3` — **The Anchor catalogue** (D-42) — opens by asking Beth whether the dataset's licence note is basis enough. Merges on her word. Last, by Beth's word: she does not stitch with Anchor
 
 Gated items each add a `/review` row when they finish: the builder stops at `built, awaiting
 review`, the review merges.
@@ -164,7 +166,7 @@ Briefs: `docs/process/build-plan.md`. Finished lines leave after 30 days (above)
   - **M-5b** Node 22 → 26, one version everywhere · reviewed · 2026-12-06 · Opus 5.5 · PR #197
   - **M-6** dependency maintenance, January 2027 · queued · due 2027-01-24
   - **M-D1** restore drill, March 2027 · queued
-- **Stage W — the workflow overhaul of December 2026** (D-55 to D-59; runs before any more app work, D-56)
+- **Stage W — the workflow overhaul of December 2026** (D-55 to D-59)
   - **W-1** quick wins · built · 2026-12-04 · Opus 5.5 · PR #165
   - **W-7** data safety · built · 2026-12-04 · Opus 5.5 · PR #166
   - **W-2a** small logs · built · 2026-12-04 · Opus 5.5 · PR #167
@@ -202,4 +204,4 @@ Briefs: `docs/process/build-plan.md`. Finished lines leave after 30 days (above)
   - **W-21b** rules that can go (D-145) · built · 2026-12-27 · Opus 5.5 · PR #314
   - **W-22** cloud sessions and Projects (D-146: wait) · built · 2026-12-27 · Opus 5.5 · PR #315
 - **Stage D — the redesigns** · forward-declared: D-1 to D-6 are in the plan, none briefed before its canon (hard rule 4).
-- **History before this log** — nine milestones and 39 phases, 2026-03-28 to 2026-07-02, under the retired GSD process: `docs/archive/planning/` and `work-log-2026-12-04.md` beside it.
+- **History before this log** — 2026-03-28 to 2026-07-02, under the retired GSD process: `docs/archive/planning/` and `work-log-2026-12-04.md` beside it.
