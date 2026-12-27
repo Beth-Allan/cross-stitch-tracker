@@ -310,6 +310,4 @@ Improvements to how sessions run — nothing contradicts, it could just be bette
   run loads the repo's hooks is not documented (`notes.md`, "W-22"), so it waits with the next wish.
 - **Cloud sessions and Projects, looked at again monthly** _(2026-12-27, W-22, D-146)_: a Project's threads skip
   this repo's hooks and permission rules, so they run without the guard and the review fence, and Beth ruled to wait.
-  Each dependency-maintenance run (M-6, then every `M-<n>`) rereads code.claude.com/docs/en/claude-projects, "What
-  threads pick up from your repositories", and brings it back to Beth once it says repository hooks run there. The
-  rest of what a trial would need is in `notes.md`, "W-22".
+  M-6's brief carries the monthly reread; what a trial would need is in `notes.md`, "W-22".

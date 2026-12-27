@@ -196,6 +196,6 @@ Briefs live in `docs/process/build-plan.md`. Finished lines leave after 30 days 
   - **W-20** reading habits (D-143) · built · 2026-12-27 · Opus 5.5 · PR #312
   - **W-21** a brief's shape (D-144; W-21b split off) · built · 2026-12-27 · Opus 5.5 · PR #313
   - **W-21b** rules that can go (D-145) · built · 2026-12-27 · Opus 5.5 · PR #314
-  - **W-22** cloud sessions and Projects (D-146: wait) · built · 2026-12-27 · Opus 5.5
+  - **W-22** cloud sessions and Projects (D-146: wait) · built · 2026-12-27 · Opus 5.5 · PR #315
 - **Stage D — the redesigns** · forward-declared; a redesign item cannot be briefed before its canon exists (hard rule 4). D-1 to D-6 are listed in the plan; none is briefed yet.
 - **History before this log** — nine milestones and 39 phases, 2026-03-28 to 2026-07-02, under the retired GSD process: `docs/archive/planning/` and `work-log-2026-12-04.md` beside it.

@@ -446,16 +446,19 @@ without". `hooks`: "The $CLAUDE_CODE_REMOTE environment variable is "true" in re
 own commands break there:
 
 - **GitHub:** `env`: "`gh` subcommands that use GraphQL, such as `gh pr` and `gh issue`, get the same 403." So
-  `gh pr create`, `gh pr checks` and `gh pr merge` fail, and every `GH_TOKEN=$(gh auth token --user adolwyn)` prefix
-  fails too (no such login in the VM). The review fence reads the PR through `gh` and refuses when it cannot, so a cloud
+  `gh pr create`, `gh pr checks` and `gh pr merge` fail. The `GH_TOKEN=$(gh auth token --user adolwyn)` prefix most
+  likely finds no such login in the VM (inferred, not documented, not tried); `gh` would then fall back to the VM's
+  own placeholder login. The review fence reads the PR through `gh` and refuses when it cannot, so a cloud
   session cannot merge through it at all: it fails closed. **One gap:** `env` mentions "the built-in GitHub tools",
   whose abilities the pages read do not list (not documented there). The guard watches Bash only, so a merge through
   such a tool would not meet the fence. A trial would have to find that out first.
 - **What else stops a merge:** the push proxy "doesn't limit which branches a push can update" (`env`). GitHub's own
   protection on main, read on the day: the `build` check required and up to date, enforced for admins, no force-push,
   no deletion, **no required review**. So with the fence absent, any PR with green CI, review-gated cores included,
-  merges to production. The fence is the only thing that holds layer 3, layer 2 (Beth's word on a preview) and the
-  click-through.
+  merges to production. The fence is the only thing that holds layers 1 and 3 (it checks their records and nothing
+  else). Layer 2 (Beth's word on a preview) and the click-through rest on instructions everywhere, local sessions
+  included (`quality-gates.md`: "the merge fence does not ask"), so a thread that reads CLAUDE.md keeps them about as
+  well as a local session does.
 - **The gate:** Node "22 (default) and 24" are installed (`env`, "Installed tools"); `.nvmrc` says 26, and pre-push
   refuses a mismatch, so a setup script would have to install 26 ("Setup scripts run as root"). Python 3, `jq`, `gh`,
   PostgreSQL 16 and Chrome are listed; `/usr/bin/python3`, the path the guard calls, is not documented (the guard
@@ -476,11 +479,11 @@ own commands break there:
 limits alongside the rest of your Claude and Claude Code usage, and there's no separate charge for the cloud VM";
 "Running multiple tasks in parallel consumes more rate limits proportionately." `proj`: "You reach your usage limits
 sooner with a project than with a single session". Which plan Beth is on is not recorded in the repo; every paid plan
-has both.
+that the pages list (Pro, Max, Ultra, Team, Enterprise) has both.
 
-**His setting is a team (trap ⑤).** On a team, other engineers' reviews and GitHub's required reviews stand behind
+**Boris Cherny's setting is a team (trap ⑤).** On a team, other engineers' reviews and GitHub's required reviews stand behind
 Claude, so a thread running on instructions alone is caught at review. Here nobody else reads the code and GitHub
-requires no review, so the repo's hooks are the review. That is the whole difference in the advice.
+requires no review, so the repo's hooks are what makes a review happen before a merge. That is the whole difference in the advice.
 
 **A schedule for M-6 and M-D1 (trap ⑥):** scheduled tasks run in the cloud, "more often than once per hour are
 rejected", and "their runs count against your account's usage and limits" (`sched`). Whether a scheduled run loads
@@ -488,6 +491,6 @@ repository hooks is not documented on `sched`; `env`'s carve-out for "the sessio
 same limits apply until that is known.
 
 **Recommendation given to Beth: wait.** Projects are ruled out by trap ③ while their threads skip hooks. A plain cloud
-session keeps the fences but saves nothing Beth wanted (each one still opens fresh), and making the repo work there
+session keeps the fences, unless a built-in GitHub tool can merge (not documented), but saves nothing Beth wanted (each one still opens fresh), and making the repo work there
 means changing the guard and the review fence, which are review-gated. Look again when `proj` says repository hooks run
 in threads.

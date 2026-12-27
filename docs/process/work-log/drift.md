@@ -48,9 +48,10 @@ its page). A Project's cloud threads load CLAUDE.md, the rules, skills and agent
 or `.mcp.json` in `.claude/settings.json` (code.claude.com/docs/en/claude-projects: "Hooks in .claude/settings.json |
 Not run"). So the guard hook and the review fence do not run there, and GitHub's protection on main requires the
 `build` check and no review: a thread could merge any green PR, review-gated ones included, to production. A plain
-single-repository cloud session does run the hooks, but `gh pr` is blocked there, the repo's `adolwyn` prefix fails,
-Node 26 is not installed, and Vercel and Neon are off its default allowlist. It would not save Beth a session start.
-Both are on every paid plan and count toward the plan's usual limits.
+single-repository cloud session does run the hooks, though whether its built-in GitHub tools can merge past them is
+not documented; `gh pr` is blocked there, the repo's `adolwyn` prefix most likely fails (not tried), Node 26 is not
+installed, and Vercel and Neon are off its default allowlist. It would not save Beth a session start.
+Both are on every plan the pages list and count toward the plan's usual limits.
 
 **Surfaced to Beth:** wait (recommended): change nothing, and reread the Projects page at each monthly dependency
 maintenance, bringing it back once threads run the repo's hooks; or queue one plain cloud session as a trial on F-15;
