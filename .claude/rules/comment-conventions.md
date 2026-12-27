@@ -2,9 +2,12 @@
 paths:
   - "src/**/*.ts"
   - "src/**/*.tsx"
-  - "scripts/**/*.ts"
+  - "scripts/**"
   - "prisma/**/*.ts"
   - "e2e/**/*.ts"
+  - ".claude/hooks/**"
+  - "*.config.ts"
+  - "*.config.mjs"
 ---
 
 # Comment Conventions

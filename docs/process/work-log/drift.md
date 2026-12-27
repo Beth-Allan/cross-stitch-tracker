@@ -52,7 +52,9 @@ none in or pointed to by a review-gated file, none tracing to D-01 to D-14:
    Added 2026-04-07, no ruling; `.mcp.json` names only Vercel and no session has used them.
 2. `.claude/rules/comment-conventions.md`, always loaded. Added 2026-05-18, no ruling; older models wrote
    JSX section labels (33 files cleaned 2026-07-01), and the code has none today.
-3. Protocol §9, recovery step 4, "Never push through blind": a restatement of hard rules 2 and 6. Overhaul
+3. Protocol §9, recovery step 4, "Never push through blind": a restatement of hard rules 2 and 6, quoted
+   to her whole, its clause "bypassing a convention to get green is the same move" included, which hard
+   rule 6's "going around it hides the failure" covers. Overhaul
    (2026-08-16), no ruling; nothing on record.
 4. Protocol §2 step 4, "Final quality — no placeholders, no TODOs-instead-of-code". Overhaul, no ruling;
    nothing on record, and the done-when proof and layer 1 catch a stub.
@@ -67,7 +69,8 @@ with code files.
 it" (each her recommended option, chosen 2026-12-27).
 
 **What it changed** (W-21b's PR): the four retired lines are gone, with the protocol's pointer to the first;
-`comment-conventions.md` gains the TypeScript `paths:` that `gate-lint.md` uses, so three rule files now load
+`comment-conventions.md` gains `paths:` covering the code: TypeScript under `src/`, `prisma/` and
+`e2e/`, every file under `scripts/` and `.claude/hooks/`, and the top-level config files, so three rule files now load
 every session and CLAUDE.md, the protocol's opening and `docs/CONVENTIONS.md` say so. The checklist reviewer
 still reads it, because it opens the rule files matching a diff's paths. Nothing was left for a reviewed
 item. Always-loaded text: 27,960 → 26,478 bytes.

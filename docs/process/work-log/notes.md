@@ -78,7 +78,7 @@ works. **Consumed when** someone establishes what actually differs between the t
 
 **Tags:** `.claude/rules/` · step 4 · any session editing a rule file
 
-**Seventeen of the twenty-one rule files start with a YAML `paths:` block (`globs:` until W-1), and you cannot see it in the
+**Eighteen of the twenty-one rule files start with a YAML `paths:` block (`globs:` until W-1), and you cannot see it in the
 copy that is loaded into your context.** The auto-loaded view begins at the `# Heading`, so a
 whole-file rewrite (`cat >`, `Write`) silently deletes the frontmatter and nothing complains —
 step 3 did exactly this to `ui-design-reference.md` and caught it only by diffing against
@@ -87,15 +87,15 @@ and carry the block over.
 
 Which files have it, as of step 3: `ui-design-reference`, `component-implementation`,
 `server-actions`, `base-ui-patterns`, `auth-patterns`, `form-patterns`, `bleeding-edge-libs`,
-`server-client-split`; since W-18 also `testing-requirements` and the eight `gate-*` files. The four
-with **no** frontmatter — `git-workflow`, `quality-gates`, `test-removal`, `comment-conventions` — are
-deliberately unscoped: they apply to every session, not to a file pattern. Keep it that way.
+`server-client-split`; since W-18 also `testing-requirements` and the eight `gate-*` files; since
+W-21b `comment-conventions`, which loads with code only (D-145). The three with **no** frontmatter —
+`git-workflow`, `quality-gates`, `test-removal` — are deliberately unscoped: they apply to every session, not to a file pattern. Keep it that way.
 
 **How loading actually works — the conflict settled at W-1.** The step-3 session saw all twelve
 rules present at session start with no file touched, which the decompiled loader did not explain.
 The answer: **`paths:` is the only key Claude Code reads from a rule**, so `globs:` was ignored and
 every rule loaded every session. W-1 renamed the key and proved the scoping with a headless run
-(2026-12-04; the record is in `docs/archive/notes-retired.md`). The four unscoped files remain a per-session context tax — keep them dense.
+(2026-12-04; the record is in `docs/archive/notes-retired.md`). The three unscoped files remain a per-session context tax — keep them dense.
 
 ## The two doors that open onto nothing yet — what step 5 owes them
 
