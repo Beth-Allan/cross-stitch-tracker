@@ -2526,9 +2526,49 @@ present`; **Beth searched three on the preview (an E-number such as E3821, an ol
   the throwaway Postgres and a second run adds none; the preview build loaded them; **Beth named
   five Anchor skeins she owns and found each on the preview**; gate green; merges on her word.
 
+### C-4a Weeks Dye Works' floss colours — **ungated (data and tests); UI-touching; preview before merge** (split from C-4, 2026-12-26, D-136)
+
+- **Objective:** every Weeks Dye Works six-strand floss colour is in the app under Weeks Dye Works, so
+  one a chart calls for is a search-and-select.
+- **Opens with one question for Beth:** the maker's site says "Copyright © 2026 Weeks Dye Works - All
+  rights reserved." and nothing more specific was found. She ruled DMC's stricter terms basis enough for
+  numbers and names in her own app (D-104 ⑦): is this the same? Recommended: yes. Record her answer in
+  the README.
+- **Cited specs:** D-136 ④ (six-strand only) · THR-007, THR-009 (5 yards, six strands) · THR-016 (her
+  cut) · D-42 ③ (no stand-in swatch) · D-51 (the discontinued mark) · C-1's loader and
+  `prisma/fixtures/README.md` · C-1b and C-2 (the pattern: a committed script builds the file).
+- **The source, read 2026-12-26:** the maker's own shop,
+  `https://weeksdyeworks.com/products/product-category/embroidery-floss/6-strand-floss`, "Showing 1–60 of
+  364 results" over seven pages (`…/6-strand-floss/page/2` onward). Each product is titled number and
+  name: "6-Strand Floss – 1123 Cornsilk". Its filter lists the same 364 numbers. Its `robots.txt` allows
+  these pages. It gives no colour value, no DMC match, no discontinued mark and no date.
+- **Scope:** `prisma/fixtures/weeks-dye-works-threads.json`, built by a committed script beside the
+  Kreinik and Mill Hill ones: number and name under the brand's one line (`""`), `hexColor` and
+  `colorFamily` `null`. The README gets the source, the retrieval date, the rules below and Beth's answer.
+  Fixture tests: shape, the brand block, no number twice, the count, and five entries as the maker prints
+  them (1092 Grits, 1122 Winter Wheat, 1122a Coquina, 1123 Cornsilk, 1181 Cape Cod). **Writes data at
+  deploy:** ask Beth to reset the Neon `preview` branch from production before the preview build (show her
+  the dialog first).
+- **Traps:** ① **The page's description says 358 colours, its list 364**, and only 1083 to 1181 were read
+  by name while planning. Read all seven pages; the names must cover the filter's numbers exactly, and
+  any gap or extra is a stop-and-ask. ② Some titles open "NEW!": drop it, it is not part of the name.
+  ③ **A letter is part of the number:** 1122 and 1122a are two colours. ④ Names carry curly apostrophes
+  ("Queen Anne’s Lace"). Check that the supply search finds one typed with a straight apostrophe and with
+  a curly one; if not, that is a ledger row, not a change here. ⑤ The shop has 2-strand and 3-strand
+  floss, pearl cotton and wool in lists of their own: none is loaded. ⑥ The maker does not say which
+  colours are discontinued, so none is marked; Beth can tick one. ⑦ The brand and its line are F-16a's
+  rows, never created here; a "skipped" in the loader's log is a stop before merge. ⑧ A colour Beth typed
+  under Weeks Dye Works meanwhile is matched by its number and keeps her name; one typed under another
+  brand gets a twin (D-103), which is a stop-and-ask. ⑨ No swatch and no family: every row files under
+  "Unclassified". The project pickers load every match: check their search with the new rows.
+- **Done-when:** Beth's answer recorded; then test-first: the fixture passes its tests; on a throwaway
+  Postgres the loader adds every colour in the fixture and a second run adds none; the reset preview's log
+  shows them added under Weeks Dye Works; **Beth searched three Weeks colours from her own charts on the
+  preview and found each**; gate green; merges on her word.
+
 ### C-4 The rest of the brands she buys — **not briefed; Beth's ruling D-42 ① ("Hand-dyed brands later")**
 
-The remaining THR-007 brands: Weeks Dye Works, The Gentle Art, Classic Colorworks, Rainbow Gallery,
+The remaining THR-007 brands (Weeks Dye Works is C-4a, above): The Gentle Art, Classic Colorworks, Rainbow Gallery,
 The Caron Collection, Gloriana and Au Ver à Soie. Beth's option read "Hand-dyed brands later";
 which of these are hand-dyed, and what a hand-dyed thread's catalogue should show for colour, are
 hers to say — the planning session's guess that several are is not a fact. Needs its own
