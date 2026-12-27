@@ -4,6 +4,12 @@
 
 ## Resolved
 
+**Closed 2026-12-27 by `/broken`** (one row; D-150). Every match is listed, under a heading for each brand, with an
+exact number or name first. A brand typed with the name ("Weeks Navy") still finds nothing: that half is a wish now
+(`backlog.md`, "The supply searches find a brand's or a line's name").
+
+- 2026-12-26 · `src/components/features/supply-table/supply-table-add-row.tsx` (`displayItems`), `use-supply-table.ts` (`MAX_DISPLAY_ITEMS`) · **A project's supply search shows the first eight matches and never says there are more.** They come in number order, so a common name typed exactly can miss its own colour: Weeks Dye Works 1306 Navy is match 14, behind Kreinik's. Run over the four shipped thread lists: 26 DMC and Kreinik colours were cut off this way already; C-4a's list adds 17 of its own (Beige, Gray, Navy, Sky, Emerald, Moss, Chartreuse, Olive, Gold, Copper, Garnet, Mauve, Lavender, Plum, Violet, Sand, Confetti) and DMC E155 Amethyst. The number finds every one; a brand typed with the name ("Weeks Navy") finds nothing. **Fix:** exact names first, or every match in a list that scrolls, or a line saying there are more; which is Beth's to say. Owner: the `/broken` row in the queue. · C-4a's layer-1 review (Opus 5.6)
+
 Rows that have been closed. Kept verbatim; never deleted.
 
 **Closed 2026-12-25 by `/broken`** (one row; PR #295). Beth's screenshot of a designer's page showed every

@@ -2913,7 +2913,7 @@ From D-136 and D-139. An item cites these by number and never restates them.
   "and its colours" in the note after adding, which S-2 left off.
 - **Traps:** ① A colour already on the list is ticked, never added twice. ② Removing one from the project removes its
   ticks: the dialog names the parts first. ③ Deleting a catalogue colour cascades the same way, and its
-  dialog must say so. ④ The project's search stops at eight matches (queued `/broken`).
+  dialog must say so. ④ The project's search lists every match by brand (D-150).
 - **Done-when:** test-first: tick, untick, all, same as another part, add new, add existing; a colour in six parts is one
   shopping line; another project's supply row refused.
 

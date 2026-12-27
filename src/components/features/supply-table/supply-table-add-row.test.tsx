@@ -650,6 +650,27 @@ describe("SupplyTableAddRow", () => {
     expect(screen.getByTestId("portal-autocomplete")).toBeInTheDocument();
   });
 
+  it("lists every match, brand by brand, with an exact name first", async () => {
+    const kreinik = { brandId: "brand-2", brandName: "Kreinik" };
+    vi.mocked(adapter.searchSupplies).mockResolvedValue([
+      ...Array.from({ length: 9 }, (_, i) =>
+        makeSearchResult({ ...kreinik, id: `k-${i}`, code: `00${i}`, name: `Black Shade ${i}` }),
+      ),
+      makeSearchResult({ id: "d-310", code: "310", name: "Black" }),
+    ]);
+
+    renderAddRow();
+    fireEvent.change(screen.getByPlaceholderText("Search by code or name..."), {
+      target: { value: "black" },
+    });
+    await act(async () => {
+      vi.advanceTimersByTime(150);
+    });
+
+    const codes = screen.getAllByTestId(/^autocomplete-item-/).map((row) => row.textContent);
+    expect(codes).toEqual(["310", "000", "001", "002", "003", "004", "005", "006", "007", "008"]);
+  });
+
   it("InlineCreateDialog opens when create is requested from autocomplete", async () => {
     vi.mocked(adapter.searchSupplies).mockResolvedValue([]);
 

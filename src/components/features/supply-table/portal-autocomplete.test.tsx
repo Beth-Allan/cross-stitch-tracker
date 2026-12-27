@@ -1,8 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent } from "@/__tests__/test-utils";
+import { render, screen, fireEvent, within } from "@/__tests__/test-utils";
 import { PortalAutocomplete } from "./portal-autocomplete";
 import type { SupplySearchResult } from "./types";
-import { MAX_DISPLAY_ITEMS } from "./use-supply-table";
 import { beadSearchResult } from "./search-results";
 import { createMockBead, createMockSupplyBrand } from "@/__tests__/mocks";
 import millHillFixture from "../../../../prisma/fixtures/mill-hill-beads.json";
@@ -144,8 +143,9 @@ describe("PortalAutocomplete", () => {
     render(<PortalAutocomplete {...defaultProps} displayItems={braids} anchorRef={anchorRef} />);
 
     const [first, second] = screen.getAllByRole("option");
-    expect(first).toHaveTextContent("Kreinik · Very Fine #4 Braid");
-    expect(second).toHaveTextContent("Kreinik · Fine #8 Braid");
+    expect(screen.getByRole("group", { name: "Kreinik" })).toContainElement(first);
+    expect(first).toHaveTextContent("Very Fine #4 Braid");
+    expect(second).toHaveTextContent("Fine #8 Braid");
   });
 
   it("shows each Mill Hill Royal Blue with its line, so the six of one name read as six beads", () => {
@@ -174,13 +174,14 @@ describe("PortalAutocomplete", () => {
       <PortalAutocomplete {...defaultProps} displayItems={royalBlues} anchorRef={anchorRef} />,
     );
 
-    expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual([
-      expect.stringContaining("Mill Hill · Glass Seed"),
-      expect.stringContaining("Mill Hill · Petite Seed"),
-      expect.stringContaining("Mill Hill · Small Bugle"),
-      expect.stringContaining("Mill Hill · Medium Bugle"),
-      expect.stringContaining("Mill Hill · Large Bugle"),
-      expect.stringContaining("Mill Hill · Magnifica"),
+    const millHillRows = within(screen.getByRole("group", { name: "Mill Hill" }));
+    expect(millHillRows.getAllByRole("option").map((option) => option.textContent)).toEqual([
+      expect.stringContaining("Glass Seed"),
+      expect.stringContaining("Petite Seed"),
+      expect.stringContaining("Small Bugle"),
+      expect.stringContaining("Medium Bugle"),
+      expect.stringContaining("Large Bugle"),
+      expect.stringContaining("Magnifica"),
     ]);
   });
 
@@ -305,35 +306,44 @@ describe("PortalAutocomplete", () => {
     expect(screen.getAllByText("DMC").length).toBeGreaterThan(0);
   });
 
-  it("max 8 items displayed with addable first, then already-added (pre-sorted by parent)", () => {
-    const manyItems = Array.from({ length: 12 }, (_, i) =>
-      makeItem({
-        id: `t-${i}`,
-        code: `${300 + i}`,
-        name: `Color ${i}`,
-        hexColor: "#000000",
-      }),
-    );
-    const existingIds = new Set(["t-0", "t-1"]);
-    // Parent pre-sorts: addable first, then already-added, sliced to 8
-    const addable = manyItems.filter((item) => !existingIds.has(item.id));
-    const alreadyAdded = manyItems.filter((item) => existingIds.has(item.id));
-    const displayItems = [...addable, ...alreadyAdded].slice(0, MAX_DISPLAY_ITEMS);
+  it("lists the results under a heading for each brand, and leaves the brand off the rows", () => {
+    const kreinik = { brandId: "brand-kreinik", brandName: "Kreinik" };
+    const items = [
+      makeItem({ id: "d-310", code: "310" }),
+      makeItem({ id: "d-e310", code: "E310", name: "Ebony", lineName: "Light Effects" }),
+      makeItem({ ...kreinik, id: "k-1", code: "3100", lineName: "Fine #8 Braid" }),
+    ];
+    render(<PortalAutocomplete {...defaultProps} displayItems={items} anchorRef={anchorRef} />);
 
-    render(
-      <PortalAutocomplete
-        {...defaultProps}
-        displayItems={displayItems}
-        existingIds={existingIds}
-        anchorRef={anchorRef}
-      />,
-    );
+    const dmc = within(screen.getByRole("group", { name: "DMC" })).getAllByRole("option");
+    expect(dmc).toHaveLength(2);
+    expect(dmc[0]).toHaveTextContent("310");
+    expect(dmc[1]).toHaveTextContent("Light Effects");
+    expect(dmc[1]).not.toHaveTextContent("DMC");
 
-    const options = screen.getAllByRole("option");
-    expect(options.length).toBe(8);
+    const others = within(screen.getByRole("group", { name: "Kreinik" })).getAllByRole("option");
+    expect(others).toHaveLength(1);
+    expect(others[0]).toHaveTextContent("Fine #8 Braid");
+  });
 
-    // First options should be addable items (not in existingIds)
-    expect(options[0]).not.toHaveAttribute("aria-disabled", "true");
+  it("scrolls the arrow keys' row into view, counting rows across the brands", () => {
+    const scrolled: string[] = [];
+    const spy = vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(function (
+      this: Element,
+    ) {
+      scrolled.push(this.id);
+    });
+    const items = [
+      makeItem({ id: "d-310" }),
+      makeItem({ id: "k-1", brandId: "brand-kreinik", brandName: "Kreinik" }),
+    ];
+    const props = { ...defaultProps, displayItems: items, anchorRef };
+    const { rerender } = render(<PortalAutocomplete {...props} />);
+    expect(scrolled).toEqual([]);
+
+    rerender(<PortalAutocomplete {...props} highlightIndex={1} hasUsedArrowKeys />);
+    expect(scrolled).toEqual(["portal-autocomplete-item-k-1"]);
+    spy.mockRestore();
   });
 
   it("clicking an addable item calls onSelect with that item", () => {
