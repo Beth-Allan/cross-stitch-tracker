@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { MoreHorizontal, Trash2 } from "lucide-react";
+import { Layers, MoreHorizontal, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import {
   DropdownMenu,
@@ -24,14 +24,17 @@ import { deleteChart } from "@/lib/actions/chart-actions";
 interface HeroKebabMenuProps {
   chartId: string;
   chartName: string;
+  /** Left out where the project already has a Parts tab to add them on. */
+  onAddParts?: () => void;
 }
 
 /**
  * Kebab overflow menu for the project detail hero.
- * Contains "Delete Project" action with confirmation dialog.
+ * Contains "Add parts", for a project with no Parts tab, and "Delete Project" with its
+ * confirmation dialog.
  * 44px touch target on trigger per UI-SPEC.
  */
-export function HeroKebabMenu({ chartId, chartName }: HeroKebabMenuProps) {
+export function HeroKebabMenu({ chartId, chartName, onAddParts }: HeroKebabMenuProps) {
   const router = useRouter();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -66,6 +69,12 @@ export function HeroKebabMenu({ chartId, chartName }: HeroKebabMenuProps) {
           <MoreHorizontal className="text-muted-foreground size-5" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" sideOffset={8} className="w-48">
+          {onAddParts && (
+            <DropdownMenuItem onClick={onAddParts}>
+              <Layers className="size-4" />
+              Add parts
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem variant="destructive" onClick={() => setDialogOpen(true)}>
             <Trash2 className="size-4" />
             Delete Project

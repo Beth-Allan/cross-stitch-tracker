@@ -20,7 +20,7 @@ import type {
 } from "@/generated/prisma/client";
 import type { DesignerWithStats, DesignerChart } from "@/types/designer";
 import type { GenreWithStats, GenreChart } from "@/types/genre";
-import type { ChartWithProject, ProjectWithRelations } from "@/types/chart";
+import type { ChartWithProject, PartData, ProjectWithRelations } from "@/types/chart";
 import type { SeriesWithStats, SeriesChart } from "@/types/series";
 import type { GalleryCardData } from "@/components/features/gallery/gallery-types";
 import type { ProjectSupplies, SupplyRollup } from "@/types/supplies";
@@ -225,18 +225,33 @@ export function createMockChart(overrides?: Partial<Chart>): Chart {
   };
 }
 
-export function createMockProjectWithRelations(overrides?: Partial<Project>): ProjectWithRelations {
+export function createMockProjectWithRelations(
+  overrides?: Partial<ProjectWithRelations>,
+): ProjectWithRelations {
   return {
-    ...createMockProject(overrides),
+    ...createMockProject(),
     storageLocation: null,
     stitchingApp: null,
     fabric: null,
+    parts: [],
+    ...overrides,
+  };
+}
+
+export function createMockPart(overrides?: Partial<PartData>): PartData {
+  return {
+    id: "part-1",
+    name: "January",
+    stitchCount: null,
+    stitchesWide: null,
+    stitchesHigh: null,
+    ...overrides,
   };
 }
 
 export function createMockChartWithRelations(
   overrides?: Partial<Chart> & {
-    project?: Partial<Project> | null;
+    project?: Partial<ProjectWithRelations> | null;
     designer?: Partial<Designer> | null;
     genres?: Genre[];
   },
@@ -710,6 +725,13 @@ export function createMockPrisma() {
       updateMany: vi.fn(),
       count: vi.fn(),
       groupBy: vi.fn(),
+    },
+    projectPart: {
+      aggregate: vi.fn(),
+      createMany: vi.fn(),
+      findUnique: vi.fn(),
+      update: vi.fn(),
+      delete: vi.fn(),
     },
     designer: {
       create: vi.fn(),

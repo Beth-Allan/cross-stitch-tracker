@@ -33,6 +33,7 @@ interface ProjectDetailHeroProps {
   chart: ChartWithProject;
   imageUrls: Record<string, string>;
   onStatusChange?: (status: ProjectStatus) => void;
+  onAddParts?: () => void;
 }
 
 /**
@@ -40,7 +41,12 @@ interface ProjectDetailHeroProps {
  * Composes cover banner, metadata, interactive status badge, edit button, and kebab menu.
  * Celebrates FINISHED/FFO with ring accents per UI-SPEC.
  */
-export function ProjectDetailHero({ chart, imageUrls, onStatusChange }: ProjectDetailHeroProps) {
+export function ProjectDetailHero({
+  chart,
+  imageUrls,
+  onStatusChange,
+  onAddParts,
+}: ProjectDetailHeroProps) {
   const project = chart.project;
   const status = project?.status ?? "UNSTARTED";
   const { count: effectiveStitchCount, approximate } = getEffectiveStitchCount(
@@ -74,7 +80,7 @@ export function ProjectDetailHero({ chart, imageUrls, onStatusChange }: ProjectD
             <Pencil className="size-4" data-icon="inline-start" />
             Edit
           </LinkButton>
-          <HeroKebabMenu chartId={chart.id} chartName={chart.name} />
+          <HeroKebabMenu chartId={chart.id} chartName={chart.name} onAddParts={onAddParts} />
         </div>
       </div>
 

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen } from "@/__tests__/test-utils";
+import { render, screen, userEvent } from "@/__tests__/test-utils";
 import { HeroKebabMenu } from "./hero-kebab-menu";
 
 vi.mock("@/lib/actions/chart-actions", () => ({
@@ -34,5 +34,24 @@ describe("HeroKebabMenu", () => {
     const trigger = screen.getByLabelText("Project actions");
     expect(trigger.className).toContain("min-h-11");
     expect(trigger.className).toContain("min-w-11");
+  });
+
+  it("offers Add parts above Delete Project where the project has no Parts tab", async () => {
+    const onAddParts = vi.fn();
+    render(<HeroKebabMenu chartId="c1" chartName="Test Chart" onAddParts={onAddParts} />);
+    await userEvent.click(screen.getByLabelText("Project actions"));
+
+    const items = await screen.findAllByRole("menuitem");
+    expect(items.map((item) => item.textContent)).toEqual(["Add parts", "Delete Project"]);
+    await userEvent.click(items[0]);
+    expect(onAddParts).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves Add parts off where the Parts tab already has it", async () => {
+    render(<HeroKebabMenu chartId="c1" chartName="Test Chart" />);
+    await userEvent.click(screen.getByLabelText("Project actions"));
+
+    const items = await screen.findAllByRole("menuitem");
+    expect(items.map((item) => item.textContent)).toEqual(["Delete Project"]);
   });
 });

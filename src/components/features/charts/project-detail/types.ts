@@ -5,7 +5,7 @@ import type {
   ProjectSpecialtyWithItem,
 } from "@/types/supply";
 
-export const TAB_VALUES = ["overview", "supplies", "sessions"] as const;
+export const TAB_VALUES = ["overview", "parts", "supplies", "sessions"] as const;
 export type TabValue = (typeof TAB_VALUES)[number];
 
 export const SUPPLY_SORT_OPTIONS = ["added", "alpha"] as const;

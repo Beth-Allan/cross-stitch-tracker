@@ -2603,7 +2603,7 @@ hers to say — the planning session's guess that several are is not a fact. Nee
 picture, finish date and colours. Any project can have parts, ticked as a SAL or not; one without
 them looks and works exactly as it does today.
 
-**Order:** DS-7 → S-1 → S-2, then S-3 to S-12 as numbered. DS-7 goes first because a layout can ask for a
+**Order:** DS-7 → S-1 → S-2 → S-2b, then S-3 to S-12 as numbered. DS-7 goes first because a layout can ask for a
 column, and a second migration is a second `/review`. S-6 needs S-4's splits. Finishing arrives whole in
 S-6, so no part is ever marked finished before that counts for anything. S-13 and S-14 came from DS-7's
 canon and run last: S-13 needs S-5, S-6, S-8 and S-9, and S-14 needs S-3 and S-6.
@@ -2707,25 +2707,42 @@ From D-136 and D-139. An item cites these by number and never restates them.
   holds, and a chart whose part has a file, a split and a tick deletes cleanly; gate green; stops at
   `built, awaiting review`.
 
-### S-2 Parts on a project — **ungated; UI-touching; preview before merge**
+### S-2 Parts on a project — **ungated; UI-touching; preview before merge; split 2026-12-27, "Parts expected" and the order are S-2b**
 
-- **Objective:** Beth adds, names, sizes, orders and removes parts on a project's page, and says how many to expect.
-- **Cited specs:** S-0 (S-R6, S-R7, S-R9) · D-139 ⑥, ⑨, ⑪ · D-140 ①, ②, ③, ⑤ · SES-012 · canon §2, §3, §4
-- **Scope:** `part-actions.ts` and its Zod schemas: add several at once, add one, edit, reorder, remove, parts
-  expected. On screen: the Parts tab and the ⋯ menu's "Add parts"; the rows; a part open where it is, with its
-  size; Edit, for name and size; both add boxes and the note after them; "3 of 12 in" and "9 more to come"; and
-  "Parts expected" on the chart form, new and edit.
+- **Objective:** Beth adds, names, sizes and removes parts on a project's page.
+- **Cited specs:** S-0 (S-R6, S-R7, S-R9) · D-139 ⑥, ⑪ · D-140 ①, ②, ③, ⑤ · SES-012 · canon §2, §3, §4
+- **Scope:** `part-actions.ts` and its Zod schemas: add several at once, add one, edit, remove. On screen: the
+  Parts tab and the ⋯ menu's "Add parts"; the rows; a part open where it is, with its size; Edit, for name and
+  size; both add boxes and the note after them.
 - **Traps:** ① Every write checks the project is hers **and** the part is that project's. ② Each write has its
   `revalidateTag("stats")` test. ③ The remove dialog is S-R6, saying only what is true so far; S-9, S-10
-  and S-11 each add their line. ④ Fewer expected than entered is allowed: show it, never refuse. ⑤ SAL is a
-  card on the chart form beside Kit, not a tick box, and ticking it changes nothing today. ⑥ Changing the order
-  is not drawn, and nothing in the app reorders a list: ask Beth before building it. ⑦ The row's file button,
-  the picture, the colours and the finish controls are S-8's, S-9's, S-10's and S-6's: each is left off until
-  then. ⑧ The Parts tab shows on a project ticked SAL or one that has parts, and on no other (canon, call 2).
+  and S-11 each add their line. ④ The row's file button, the picture, the colours and the finish controls are
+  S-8's, S-9's, S-10's and S-6's: each is left off until then, and the words that name them ("Sizes, files and
+  pictures come after", the note after adding) grow back with them. ⑤ The Parts tab shows on a project ticked
+  SAL or one that has parts, and on no other (canon, call 2).
 - **Done-when:** each action test-first: signed out, not hers, another project's part, invalid, happy path; twelve
   added in one go; one added the month after, its name the next in the pattern; a failed save keeps her typing; a
   project ticked SAL with no parts has the Parts tab and its empty state; a project without parts and not ticked
-  is unchanged; "Parts expected" typed on the chart form saves, reopens and can be cleared, new and edit.
+  is unchanged.
+
+### S-2b Parts expected, and the parts' order — **split from S-2 2026-12-27; ungated; UI-touching; preview before merge**
+
+- **Goal:** Beth says how many parts to expect, sees how many are still to come, and can change the parts' order.
+- **Evidence:** D-139 ⑨: "We can go with A to start - we can tweak it if it doesn't end up working": she types the
+  number. D-140 ⑤ (2026-12-27) accepts the chart form's drawing: "5A, but I'm not sure how adding colours and the
+  actual parts after these screens would work?" Canon §4, "From the chart form", with calls 4 and 6, and §2's header and dashed box. S-2 left these off:
+  `parts-tab.tsx` counts "12 parts" only, and `add-part-dialog.tsx` has no "Part 4 of 12". `Project.partsExpected`
+  exists (S-1); a check in the database refuses 0 and below. The form is `chart-merged-form.tsx`,
+  `use-chart-form.ts` and `use-draft-persistence.ts`; the cards are `form-primitives/pattern-type-cards.tsx`.
+- **Standard:** S-0 (S-R7, S-R9), and what S-2 kept for every part write. In it: "Parts expected" on the chart form, new and edit; "3 of 12 in", "9 more to come" and "Part 4 of 12";
+  "Add parts" starting from the number expected; a reorder action and its control.
+- **Traps:** ① Changing the order is not drawn, and nothing in the app reorders a list: ask Beth before building
+  it. ② Fewer expected than entered is allowed: show it, never refuse. ③ SAL is a card on the chart form beside
+  Kit, not a tick box; "Parts expected" shows only while it is ticked (call 6).
+- **Done-when:** "Parts expected" typed on the chart form saves, reopens and can be cleared, new and edit; a project
+  with 3 parts in and 12 expected reads "3 of 12 in" and "9 more to come", and one with more in than expected reads
+  neither; "Add part" there says "Part 4 of 12"; the order, changed as Beth picks, is the same after a reload;
+  the new action is test-first: signed out, not hers, another project's part, invalid, happy path, stats refreshed.
 
 ### S-3 The parts fill in the total — **gated (`src/lib/queries/stats/`); `/review S-3`; UI-touching**
 
@@ -2844,7 +2861,8 @@ From D-136 and D-139. An item cites these by number and never restates them.
 - **Cited specs:** S-0 (S-R6, S-R9) · D-136 ② · D-140 ⑥ · D-141 ④ · CHF-001, CHF-002 · canon §7
 - **Scope:** the file uploads to the chart as today, then an action in `part-actions.ts` gives it to a part; move it;
   the "Add pattern files" box, every file added in one go and one picked beside each part (10B); the row's
-  file button and "+ File"; the Pattern lines of the open part and of Edit; the Pattern box in "Add part".
+  file button and "+ File"; the Pattern lines of the open part and of Edit; the Pattern box in "Add part"; the canon's
+  word for files in the "Add parts" hint and the note after adding, which S-2 left off.
 - **Traps:** ① It stays a `ChartFile`, so the digital-copy dot, the kitting line and `deleteChart` keep working.
   ② Nothing in the database ties a file's part to its chart (S-1 ③): the action checks both. ③ Changing
   `addChartFile` instead makes this item gated. ④ **Files are given by hand** (D-140 ⑥). Where a file's name
@@ -2864,7 +2882,8 @@ From D-136 and D-139. An item cites these by number and never restates them.
 - **Cited specs:** S-0 (S-R6, S-R9) · D-136 ② · D-141 ②, ⑩ · canon §3, §6
 - **Scope:** the picture in the open part, large, with "Change photo" (8B); "Add picture" there and in Edit; the
   "Finished photo" box of S-6's finish step. **One picture per part** (D-141 ⑩): her finished photo replaces the
-  designer's picture. Rows never show it.
+  designer's picture. Rows never show it. The "Add parts" hint gains the
+  canon's word for pictures, which S-2 left off.
 - **Traps:** ① `processAndStoreImage` knows only covers and sessions. ② Give parts a category of their own: a key
   under `covers/` could be claimed as a chart's cover, then deleted. ③ Clean up on replace, on removing the
   part, and in `deleteChart` before the cascade. ④ Check the key belongs to the part. ⑤ `Project.finishPhotoUrl`
@@ -2878,7 +2897,8 @@ From D-136 and D-139. An item cites these by number and never restates them.
   from a part joins the project's list.
 - **Cited specs:** S-0 (S-R1, S-R9) · D-136 ② · D-139 ③ · D-141 ③ · canon §5, §4
 - **Scope:** the colours box, opened by "Choose", with its tick list, its search and "Same as", "All colours" and
-  "None"; the Colours lines of the open part and of Edit; the colours choice in "Add part".
+  "None"; the Colours lines of the open part and of Edit; the colours choice in "Add part"; the canon's
+  "and its colours" in the note after adding, which S-2 left off.
 - **Traps:** ① A colour already on the list is ticked, never added twice. ② Removing one from the project removes its
   ticks: the dialog names the parts first. ③ Deleting a catalogue colour cascades the same way, and its
   dialog must say so. ④ The project's search stops at eight matches (queued `/broken`).

@@ -3,6 +3,7 @@ import type {
   Chart,
   ChartFile,
   Project,
+  ProjectPart,
   ProjectStatus,
   Designer,
   Fabric,
@@ -12,10 +13,16 @@ import type {
   StitchingApp,
 } from "@/generated/prisma/client";
 
+export type PartData = Pick<
+  ProjectPart,
+  "id" | "name" | "stitchCount" | "stitchesWide" | "stitchesHigh"
+>;
+
 export type ProjectWithRelations = Project & {
   storageLocation: Pick<StorageLocation, "id" | "name"> | null;
   stitchingApp: Pick<StitchingApp, "id" | "name"> | null;
   fabric: (Fabric & { brand: FabricBrand }) | null;
+  parts: PartData[];
 };
 
 export type ChartFileData = Pick<

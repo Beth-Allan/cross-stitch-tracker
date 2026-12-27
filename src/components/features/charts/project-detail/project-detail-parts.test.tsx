@@ -1,0 +1,88 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { withNuqsTestingAdapter } from "nuqs/adapters/testing";
+import { render, screen, userEvent } from "@/__tests__/test-utils";
+import { createMockChartWithRelations, createMockPart } from "@/__tests__/mocks";
+import { addParts } from "@/lib/actions/part-actions";
+import type { PartData } from "@/types/chart";
+import { ProjectDetailPage } from "./project-detail-page";
+
+vi.mock("@/lib/actions/part-actions", () => ({
+  addPart: vi.fn(),
+  addParts: vi.fn(),
+  removePart: vi.fn(),
+  updatePart: vi.fn(),
+}));
+vi.mock("@/lib/actions/chart-actions", () => ({
+  deleteChart: vi.fn(),
+  updateChartStatus: vi.fn(),
+}));
+vi.mock("./hero-cover-banner", () => ({ HeroCoverBanner: () => null }));
+vi.mock("./hero-status-badge", () => ({ HeroStatusBadge: () => null }));
+vi.mock("./overview-tab", () => ({ OverviewTab: () => <p>Overview Content</p> }));
+vi.mock("./supplies-tab", () => ({ SuppliesTab: () => null }));
+vi.mock("@/components/features/sessions/project-sessions-tab", () => ({
+  ProjectSessionsTab: () => null,
+}));
+vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
+}));
+
+function page({ isSAL = false, parts = [] as PartData[] }) {
+  return (
+    <ProjectDetailPage
+      chart={createMockChartWithRelations({ isSAL, project: { parts } })}
+      imageUrls={{}}
+      supplies={{ threads: [], beads: [], specialty: [] }}
+      sessions={[]}
+      sessionStats={null}
+      activeProjects={[]}
+    />
+  );
+}
+
+const wrapper = withNuqsTestingAdapter({ hasMemory: true });
+const tabNames = () => screen.getAllByRole("tab").map((tab) => tab.textContent);
+
+beforeEach(() => {
+  vi.clearAllMocks();
+});
+
+describe("parts on a project's page", () => {
+  it("leaves a project that is no SAL and has no parts with its three tabs", () => {
+    render(page({}), { wrapper });
+    expect(tabNames()).toEqual(["Overview", "Supplies", "Sessions"]);
+  });
+
+  it("gives a SAL with no parts the Parts tab and its empty state", async () => {
+    render(page({ isSAL: true }), { wrapper });
+
+    await userEvent.click(screen.getByRole("tab", { name: "Parts" }));
+    expect(screen.getByText("No parts yet")).toBeInTheDocument();
+  });
+
+  it("gives any project with parts the Parts tab, and no Add parts in its menu", async () => {
+    render(page({ parts: [createMockPart()] }), { wrapper });
+    expect(tabNames()).toContain("Parts");
+
+    await userEvent.click(screen.getByLabelText("Project actions"));
+    await screen.findByRole("menuitem", { name: "Delete Project" });
+    expect(screen.queryByRole("menuitem", { name: "Add parts" })).not.toBeInTheDocument();
+  });
+
+  it("adds the first parts from the menu, then shows them with a note", async () => {
+    vi.mocked(addParts).mockResolvedValue({ success: true });
+    const { rerender } = render(page({}), { wrapper });
+
+    await userEvent.click(screen.getByLabelText("Project actions"));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Add parts" }));
+    await userEvent.click(await screen.findByRole("button", { name: /^Add \d+ parts$/ }));
+    rerender(
+      page({ parts: Array.from({ length: 12 }, (_, i) => createMockPart({ id: `part-${i}` })) }),
+    );
+
+    expect(await screen.findByRole("status")).toHaveTextContent("12 parts added.");
+    expect(screen.getByRole("tab", { name: "Parts" })).toHaveAttribute("data-active");
+  });
+});

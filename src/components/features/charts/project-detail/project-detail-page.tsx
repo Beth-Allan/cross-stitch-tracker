@@ -2,10 +2,13 @@
 
 import { useState, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
+import { useQueryState } from "nuqs";
 import { ProjectDetailHero } from "./project-detail-hero";
 import { ProjectTabs } from "./project-tabs";
 import { OverviewTab } from "./overview-tab";
 import { SuppliesTab } from "./supplies-tab";
+import { PartsTab } from "./parts-tab";
+import { AddPartsDialog } from "./add-parts-dialog";
 import { ProjectSessionsTab } from "@/components/features/sessions/project-sessions-tab";
 import { chartTotalStitches } from "@/lib/utils/size-category";
 import type { ProjectDetailProps } from "./types";
@@ -67,11 +70,28 @@ export function ProjectDetailPage({
     [chart.project, currentStatus],
   );
 
+  const [, setTab] = useQueryState("tab");
+  const [addingParts, setAddingParts] = useState(false);
+  const [justAdded, setJustAdded] = useState(0);
+  const parts = project?.parts ?? [];
+  const hasPartsTab = project !== null && (chart.isSAL || parts.length > 0);
+  const openAddParts = () => setAddingParts(true);
+
+  const handlePartsAdded = (count: number) => {
+    setJustAdded(count);
+    void setTab("parts");
+  };
+
   const chartWithCurrentStatus = useMemo(() => ({ ...chart, project }), [chart, project]);
 
   return (
     <div className="space-y-6">
-      <ProjectDetailHero chart={chart} imageUrls={imageUrls} onStatusChange={handleStatusChange} />
+      <ProjectDetailHero
+        chart={chart}
+        imageUrls={imageUrls}
+        onStatusChange={handleStatusChange}
+        onAddParts={project && !hasPartsTab ? openAddParts : undefined}
+      />
 
       <ProjectTabs
         overviewContent={
@@ -80,6 +100,16 @@ export function ProjectDetailPage({
             supplies={supplies}
             sessionCount={sessions?.length ?? null}
           />
+        }
+        partsContent={
+          hasPartsTab ? (
+            <PartsTab
+              projectId={project.id}
+              parts={parts}
+              justAdded={justAdded}
+              onAddParts={openAddParts}
+            />
+          ) : undefined
         }
         suppliesContent={
           project && supplies ? (
@@ -122,6 +152,15 @@ export function ProjectDetailPage({
           )
         }
       />
+
+      {project && (
+        <AddPartsDialog
+          open={addingParts}
+          onOpenChange={setAddingParts}
+          projectId={project.id}
+          onAdded={handlePartsAdded}
+        />
+      )}
     </div>
   );
 }
