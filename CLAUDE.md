@@ -54,10 +54,9 @@ provenance tag says which. An undocumented constant is a **stop-and-ask, never a
    (standing constraints, not a wart list — warts are the ledger).
 3. `docs/process/work-log.md` — the front door, 20 KB or less, read whole by every door but
    `/work-item`, which reads the slice its brief prints (protocol §4): the Up-next queue
-   (the running order — the literal thing Beth types next) plus one line per live item;
+   (the running order: what Beth types next) plus one line per live item;
    `drift.md`, `notes.md`, `backlog.md` and the dated `journal/` beside it in
-   `docs/process/work-log/`. The only memory between sessions; where each kind of record goes
-   is protocol §4 (the log's "Where things go" list repeats it), and closing it is "Session
+   `docs/process/work-log/`. Where each record goes is protocol §4; closing it is "Session
    discipline" below.
 4. `docs/process/maintenance-ledger.md` — pre-existing warts. Search its Open list for the files
    your item touches; never read it whole (`/cleanup` does that).
@@ -86,14 +85,10 @@ provenance tag says which. An undocumented constant is a **stop-and-ask, never a
 ## Conventions
 
 `.claude/rules/` carries the detail and is loaded for you — do not re-derive what it already
-says. Four files have no `paths:` frontmatter and load every session: `git-workflow` (branches,
-the `gh` identity prefix, merging, the guard hook and review fence), `quality-gates` (the gate's
-line, the fast path, the hooks, the click-through run, and an index of where each check's detail
-lives), `test-removal` (removing, renaming or skipping a test) and `comment-conventions`. The
-other seventeen load only when a file their `paths:` names is opened: testing requirements, the
-eight `gate-*` files of single checks, Base UI, server/client split, component implementation,
-auth, forms, server actions, bleeding-edge libs, design reference. **Opening counts** (Claude Code's
-docs, and a probe on 2026-12-27, W-18) as the Read, Edit or Write tool on a matching file, or a shell `cat`, `head`,
+says. Four files have no `paths:` frontmatter and load every session: `git-workflow`,
+`quality-gates` (it indexes the eight `gate-*` files), `test-removal` and `comment-conventions`.
+The other seventeen (testing, the `gate-*` checks, one per code area) load only when a file
+their `paths:` names is opened. **Opening counts** as the Read, Edit or Write tool on a matching file, or a shell `cat`, `head`,
 `sed -n`, `grep` or `rg` naming that one file; **it does not count** for the Grep tool, a folder
 search (`grep -r`), a pipe (`cat f | head`), a command naming two files, or `ls`. Open a rule file
 directly when you need it without its files. **`paths:` is the only key Claude Code reads from a rule** —
@@ -143,11 +138,17 @@ Eight rules, numbered because the protocol, the doors and the briefs cite them b
   branch, opening a PR, running the layer-1 review, and merging an ungated PR with no UI change
   once it is green and reviewed. Stop for Beth where a rule names a stop (protocol §9 lists
   them); asking "shall I?" about work the item already asks for is not one.
-- **Context budget: a conversation targets ≤150–200k tokens.** Fresh session per chunk; heavy
-  reading and reviews are delegated to subagents. A long or compacted session hands off
-  cleanly: WIP commit, work-log handoff note, the one command that resumes fresh.
+- **Context budget: a conversation targets ≤150–200k tokens**, mostly spent reading (D-143).
+  Fresh session per chunk; reviews are delegated to subagents. **Read the part the work
+  needs:** search, then Read with `offset` and `limit` (enough for Edit), never a large file whole.
+  **Hand a broad "where is X" search to a subagent** that returns the answer — never the lines you
+  will change or the tests beside them: read those yourself, as a summary drops detail and states
+  its mistakes confidently. **A brief quotes the rulings it rests on** (`build-plan.md`, its
+  opening). A reviewer checks them by a session's peak, its largest turn in the transcript.
+  A long or compacted session hands off cleanly: WIP commit, work-log handoff note, the one
+  command that resumes fresh.
 - **Update the work log before you finish, every session** (`/progress` alone is exempt: it
-  changes nothing and only reads the queue back) — the status line, the Up-next
+  changes nothing) — the status line, the Up-next
   queue (pop the finished row, add rows the session created) and a one-line note in the journal
   (its shape is protocol §4's) —
   **then close by telling Beth the queue's new top row**, the literal thing she types next, and,
