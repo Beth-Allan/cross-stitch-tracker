@@ -4272,18 +4272,20 @@ gate` (and so in CI) · `quality-gates.md` names it in the gate's line and says 
   PR, about three before, and one after unless a push follows the run · gate green; status `built,
 awaiting review`; `/review W-17` merges.
 
-### W-18 The gate's rule file loads in two parts — **ungated (`.claude/rules/`, which the gate counts as code); no screen changes; merges on green after the layer-1 review**
+### W-18 The always-loaded rule files shrink — **ungated while trap ⑦ holds (`.claude/rules/`, which the gate counts as code); no screen changes; merges on green after the layer-1 review**
 
 - **Objective (D-143, Beth, 2026-12-27: "queue 2, 3, and 4 for sure as well"):** every session opens
   with about 17,000 tokens of standing notes, and `.claude/rules/quality-gates.md` is 16.8 KB of the
   41 KB behind them, most of it detail on single checks that a session needs only when it touches
   that check. Keep a short always-loaded core and move the detail into rule files with `paths:`,
-  which load when a file they name is read. `testing-requirements.md` (5.4 KB) loads only for
-  sessions that touch code or tests. No rule is dropped or reworded, and each still has one home.
+  which load when a file they name is read. `testing-requirements.md` (5.4 KB), which also loads
+  every session today, gains `paths:` so that it loads only for sessions that touch code or tests.
+  No rule is dropped or reworded, and each still has one home.
 - **Cited specs:** drift D-143, D-55 ① (one home) · CLAUDE.md, "Conventions" (which files load every
   session; `paths:` is the only key) · every pointer into the two files: CLAUDE.md,
-  `git-workflow.md`, protocol §3 and §5, `scripts/README.md`, the doors ·
-  code.claude.com/docs/en/memory (how a `paths:` rule loads; read it on the day, hard rule 8).
+  `git-workflow.md`, protocol §3 and §5, `scripts/README.md`, the doors, and two in gated files
+  (trap ⑦) · code.claude.com/docs/en/memory (how a `paths:` rule loads; read it on the day, hard
+  rule 8).
 - **Traps:** ① **What loads a `paths:` rule.** The docs as read on 2026-12-27 say a matching Read,
   Edit, Write, `cat` or `head`; sessions here mostly read with `sed -n` and `grep`. Prove in a
   throwaway session what triggers the load before moving anything a session must not miss, and keep
@@ -4295,9 +4297,16 @@ awaiting review`; `/review W-17` merges.
   (`quality-gates.md`, "The click-through test"); each names the new home in the same PR. ④
   **Frontmatter is invisible in the loaded copy:** carry it over, and check each new file's `paths:`
   against real paths. ⑤ CLAUDE.md's counts ("Four files have no `paths:`", "The other eight") change
-  with the split. ⑥ `.claude/` is code to the gate, so the whole gate runs.
+  with the split. ⑥ `.claude/` is code to the gate, so the whole gate runs. ⑦ **Two pointers sit in
+  review-gated files and must land without editing them:** `.github/workflows/click-through.yml`
+  sends its reader to `quality-gates.md` for when to start the run and how to read a red one, and
+  `.claude/agents/checklist-reviewer.md` sends its reader to `testing-requirements.md` for the
+  stats-invalidation assertion. Keep "The click-through test" whole in `quality-gates.md`, and keep
+  the stats rule in `testing-requirements.md` (a file that gains `paths:` keeps its name, and a
+  reader sent to it by path still finds it). If either has to move, the item is gated: it stops at
+  `built, awaiting review`.
 - **Gate changes:** none: no check is added, removed or loosened, only where its description loads.
-  Review-gated paths touched: none.
+  Review-gated paths touched: none while trap ⑦ holds.
 - **Done-when:** the always-loaded rule text is smaller, with before and after readings in the PR
   (`notes.md`, "measuring a session's opening size") · trap ①'s finding is written where the rule
   about `paths:` lives · every section of the two files exists exactly once, and every pointer to it
@@ -4312,12 +4321,16 @@ awaiting review`; `/review W-17` merges.
   handoff or failure note beside them, and a build session reads that in place of the whole file.
   Protocol sections lose whatever an always-loaded rule already says (one home), and §5 is read when
   the session reaches shipping.
-- **Cited specs:** drift D-143, D-55 ② (the 20 KB limit and "read whole"), D-100 (W-14, the lookup) ·
+- **Cited specs:** drift D-143, D-55 ② (the 20 KB limit), D-100 (W-14, the lookup) ·
   protocol §1, §2, §4, §5, §9 · `src/lib/utils/brief-lookup.ts` and `work-log.ts` with their tests ·
   the doors in `.claude/skills/` · CLAUDE.md, "Where the spec for any work item lives", item 3.
-- **Traps:** ① **D-143 changes "read whole" for build doors only.** `/progress`, `/cleanup`,
-  `/stage-review` and `/walkthrough` still read the whole log; say which door reads what in one
-  place, and correct CLAUDE.md's "read whole". The 20 KB limit stays: changing it is a gate change.
+- **Traps:** ① **D-143 changes what `/work-item` reads, and nothing else.** Every other door reads
+  the work log as it does today. One place says which door reads what, and the doors point to it
+  (one home). **"Read whole" is stated in five places**, and each must agree with that one place
+  afterwards: CLAUDE.md ("Where the spec for any work item lives", item 3), protocol §4, the work
+  log's own opening lines, the `check:work-log` section of the gate's rule file (wherever W-18 left
+  it), where it is the reason given for the limit, and the comment on `WORK_LOG_MAX_BYTES` in
+  `src/lib/utils/work-log.ts`. The 20 KB limit stays: changing it is a gate change.
   ② **Nothing a session needs may fall outside the slice.** The log's opening rules (the drift rule,
   domain facts, where things go) are needed by every session: check each is already in CLAUDE.md or
   the protocol, and print whatever is not. A handoff or failure note sits beside its item's line
@@ -4330,10 +4343,11 @@ awaiting review`; `/review W-17` merges.
   excuses no session from the limit or the queue's order.
 - **Gate changes:** none. Review-gated paths touched: none (check the list on the day).
 - **Done-when:** `npm run -s brief <id>` prints the brief, the queue, and the item's lines and
-  notes, tested · the work-item door and protocol §2 read that and not the whole log, and the other
-  doors say what they read · protocol §1, §2, §5 and §9 are smaller with nothing lost, sizes before
-  and after in the PR · a build session's opening reading is measured before and after · gate
-  green; merges on green.
+  notes, tested · the work-item door and protocol §2 read that and not the whole log · one place
+  says which door reads what, and trap ①'s five statements agree with it · protocol §1, §2, §5 and
+  §9 are smaller, with the PR naming, for each sentence removed, the always-loaded file that states
+  its rule (trap ④), and the sizes before and after · a build session's opening reading is measured
+  before and after · gate green; merges on green.
 
 ### W-20 Reading habits that leave room for the work — **ungated (protocol, CLAUDE.md, the plan-feature door); no screen changes; merges on green after the layer-1 review**
 
@@ -4354,12 +4368,12 @@ awaiting review`; `/review W-17` merges.
   understanding what is about to be changed. ③ **A quoted ruling is a copy:** it carries its `D-`
   number and date, and drift stays the record. Live briefs are not rewritten here, only the rule for
   new ones. ④ A habit nobody can check is a wish: say what a reviewer can see (a session's peak,
-  which its transcript holds). ⑤ Keep it short: this item must not add more standing text than it
-  saves.
+  which its transcript holds). ⑤ Keep it short: the always-loaded text must not grow, so whatever
+  the habits add there is cut from the same file in the same PR.
 - **Gate changes:** none. Review-gated paths touched: none.
 - **Done-when:** the three habits and trap ②'s limit are stated once, in the home trap ① picks ·
-  the plan-feature door and the brief's shape ask for quoted rulings · the always-loaded text grows
-  by no more than 600 bytes · gate green; merges on green.
+  the plan-feature door and the brief's shape ask for quoted rulings · the always-loaded text is no
+  larger than before, sizes in the PR · gate green; merges on green.
 
 ## Stage D — the redesigns (forward-declared, Beth's ruling D-07)
 

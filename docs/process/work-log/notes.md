@@ -389,7 +389,7 @@ mismatch with `.nvmrc`, and pre-push refuses one, naming that prefix.
 place, so the test processes ran with `--no-experimental-webstorage`. Vitest 5.1.2 puts jsdom's over
 it, and all 4334 tests pass on Node 26 without the switch.
 
-## W-18 · W-19 — measuring a session's opening size (2026-12-27, D-143)
+## W-18 · W-19 · any session that changes a local switch — measuring a session's opening size (2026-12-27, D-143)
 
 A session's opening size can be read without opening one. From the repo root:
 
