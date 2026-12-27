@@ -189,6 +189,8 @@ export function createMockProject(overrides?: Partial<Project>): Project {
     overCount: 1,
     wastePercent: 20,
     plannedFabricCount: null,
+    partsExpected: null,
+    partsSumKept: null,
     startingStitches: 0,
     stitchesCompleted: 0,
     createdAt: new Date(),

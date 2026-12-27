@@ -83,8 +83,8 @@ model Chart {
 }
 
 model ChartFile {
-  id        String   @id @default(cuid())
-  chart     Chart    @relation(fields: [chartId], references: [id], onDelete: Cascade)
+  id        String       @id @default(cuid())
+  chart     Chart        @relation(fields: [chartId], references: [id], onDelete: Cascade)
   chartId   String
   url       String
   filename  String
@@ -92,9 +92,15 @@ model ChartFile {
   fileSize  Int
   label     String?
   notes     String?
-  createdAt DateTime @default(now())
+  /// The part this file is the pattern for. A single-column key, so removing the part clears it
+  /// and the file stays on the chart: a composite key would clear the required `chartId` too.
+  /// That the part is this chart's own is for the code that sets it to check.
+  part      ProjectPart? @relation(fields: [partId], references: [id], onDelete: SetNull)
+  partId    String?
+  createdAt DateTime     @default(now())
 
   @@index([chartId])
+  @@index([partId])
 }
 
 model Project {
@@ -123,6 +129,13 @@ model Project {
   // The count Beth settled before picking the fabric: one of FAB-008's ten. A linked fabric's
   // count is used over it, and it comes back when the fabric is unlinked.
   plannedFabricCount   Int?
+  /// How many parts she expects, when the parts entered are not yet all of them. Null: the parts
+  /// entered are all of them. A check refuses 0 and below.
+  partsExpected        Int?
+  /// The parts' sum she last kept her own count against, so the notice stays away until that sum
+  /// changes. A check refuses 0 and below.
+  partsSumKept         Int?
+  parts                ProjectPart[]
   projectThreads       ProjectThread[]
   projectBeads         ProjectBead[]
   projectSpecialty     ProjectSpecialty[]
@@ -138,18 +151,71 @@ model Project {
 // ─── Session Models ─────────────────────────────────────────────────────────
 
 model StitchSession {
-  id               String   @id @default(cuid())
-  project          Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  id               String              @id @default(cuid())
+  project          Project             @relation(fields: [projectId], references: [id], onDelete: Cascade)
   projectId        String
   date             DateTime
   stitchCount      Int
   timeSpentMinutes Int?
   photoKey         String? // R2 storage key, resolved to presigned URL at display time
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  parts            StitchSessionPart[]
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
 
+  @@unique([id, projectId])
   @@index([projectId])
   @@index([date])
+}
+
+// ─── Part Models ────────────────────────────────────────────────────────────
+
+/// One of the designs or sections a project is made of (VOC-011). Every size is null when
+/// unknown, never 0, and a check refuses 0 and below. `sortOrder` is not unique, so reordering
+/// never trips over a row mid-move.
+model ProjectPart {
+  id           String                 @id @default(cuid())
+  project      Project                @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId    String
+  name         String
+  sortOrder    Int
+  stitchCount  Int?
+  stitchesWide Int?
+  stitchesHigh Int?
+  /// When she marked it finished; null while unfinished.
+  finishedAt   DateTime?
+  /// The finish date she gives, a calendar date, which may be left blank.
+  finishDate   DateTime?
+  /// R2 storage keys, resolved to presigned URLs at display time.
+  pictureKey   String?
+  thumbnailKey String?
+  sessions     StitchSessionPart[]
+  threads      ProjectPartThread[]
+  beads        ProjectPartBead[]
+  specialty    ProjectPartSpecialty[]
+  files        ChartFile[]
+  createdAt    DateTime               @default(now())
+  updatedAt    DateTime               @updatedAt
+
+  @@unique([id, projectId])
+  @@index([projectId])
+}
+
+/// The stitches of one session given to one part. Both keys carry `projectId`, so the session and
+/// the part are always the same project's.
+model StitchSessionPart {
+  id        String        @id @default(cuid())
+  projectId String
+  session   StitchSession @relation(fields: [sessionId, projectId], references: [id, projectId], onDelete: Cascade)
+  sessionId String
+  part      ProjectPart   @relation(fields: [partId, projectId], references: [id, projectId], onDelete: Cascade)
+  partId    String
+  /// A check refuses 0 and below.
+  stitches  Int
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@unique([sessionId, partId])
+  @@index([partId])
 }
 
 // ─── Supply Enums ───────────────────────────────────────────────────────────
@@ -290,52 +356,106 @@ model SpecialtyItem {
 // ─── Project-Supply Junction Tables ─────────────────────────────────────────
 
 model ProjectThread {
-  id               String   @id @default(cuid())
-  project          Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  id               String              @id @default(cuid())
+  project          Project             @relation(fields: [projectId], references: [id], onDelete: Cascade)
   projectId        String
-  thread           Thread   @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  thread           Thread              @relation(fields: [threadId], references: [id], onDelete: Cascade)
   threadId         String
-  stitchCount      Int      @default(0)
+  stitchCount      Int                 @default(0)
   /// Null when the calculator cannot work it out: the thread's line has no known length, strand
   /// structure or cut. An unknown need is still to buy, never in hand.
-  quantityRequired Int?     @default(1)
-  quantityAcquired Int      @default(0)
-  isNeedOverridden Boolean  @default(false) // true when user manually edited Need
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  quantityRequired Int?                @default(1)
+  quantityAcquired Int                 @default(0)
+  isNeedOverridden Boolean             @default(false) // true when user manually edited Need
+  parts            ProjectPartThread[]
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
 
+  @@unique([id, projectId])
   @@unique([projectId, threadId])
   @@index([threadId])
 }
 
 model ProjectBead {
-  id               String   @id @default(cuid())
-  project          Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  id               String            @id @default(cuid())
+  project          Project           @relation(fields: [projectId], references: [id], onDelete: Cascade)
   projectId        String
-  bead             Bead     @relation(fields: [beadId], references: [id], onDelete: Cascade)
+  bead             Bead              @relation(fields: [beadId], references: [id], onDelete: Cascade)
   beadId           String
-  quantityRequired Int      @default(1)
-  quantityAcquired Int      @default(0)
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  quantityRequired Int               @default(1)
+  quantityAcquired Int               @default(0)
+  parts            ProjectPartBead[]
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
 
+  @@unique([id, projectId])
   @@unique([projectId, beadId])
   @@index([beadId])
 }
 
 model ProjectSpecialty {
-  id               String        @id @default(cuid())
-  project          Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  id               String                 @id @default(cuid())
+  project          Project                @relation(fields: [projectId], references: [id], onDelete: Cascade)
   projectId        String
-  specialtyItem    SpecialtyItem @relation(fields: [specialtyItemId], references: [id], onDelete: Cascade)
+  specialtyItem    SpecialtyItem          @relation(fields: [specialtyItemId], references: [id], onDelete: Cascade)
   specialtyItemId  String
-  quantityRequired Int           @default(1)
-  quantityAcquired Int           @default(0)
-  createdAt        DateTime      @default(now())
-  updatedAt        DateTime      @updatedAt
+  quantityRequired Int                    @default(1)
+  quantityAcquired Int                    @default(0)
+  parts            ProjectPartSpecialty[]
+  createdAt        DateTime               @default(now())
+  updatedAt        DateTime               @updatedAt
 
+  @@unique([id, projectId])
   @@unique([projectId, specialtyItemId])
   @@index([specialtyItemId])
+}
+
+// ─── Part-Supply Tick Tables ────────────────────────────────────────────────
+
+/// A part uses this colour from the project's list. Both keys carry `projectId`, as on
+/// `StitchSessionPart`.
+model ProjectPartThread {
+  id              String        @id @default(cuid())
+  projectId       String
+  part            ProjectPart   @relation(fields: [partId, projectId], references: [id, projectId], onDelete: Cascade)
+  partId          String
+  projectThread   ProjectThread @relation(fields: [projectThreadId, projectId], references: [id, projectId], onDelete: Cascade)
+  projectThreadId String
+  /// This colour's stitches in this part, when the pattern gives them. A check refuses 0 and below.
+  stitchCount     Int?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@unique([partId, projectThreadId])
+  @@index([projectThreadId])
+}
+
+model ProjectPartBead {
+  id            String      @id @default(cuid())
+  projectId     String
+  part          ProjectPart @relation(fields: [partId, projectId], references: [id, projectId], onDelete: Cascade)
+  partId        String
+  projectBead   ProjectBead @relation(fields: [projectBeadId, projectId], references: [id, projectId], onDelete: Cascade)
+  projectBeadId String
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@unique([partId, projectBeadId])
+  @@index([projectBeadId])
+}
+
+model ProjectPartSpecialty {
+  id                 String           @id @default(cuid())
+  projectId          String
+  part               ProjectPart      @relation(fields: [partId, projectId], references: [id, projectId], onDelete: Cascade)
+  partId             String
+  projectSpecialty   ProjectSpecialty @relation(fields: [projectSpecialtyId, projectId], references: [id, projectId], onDelete: Cascade)
+  projectSpecialtyId String
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  @@unique([partId, projectSpecialtyId])
+  @@index([projectSpecialtyId])
 }
 
 // ─── Fabric Models ──────────────────────────────────────────────────────────

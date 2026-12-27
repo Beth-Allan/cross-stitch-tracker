@@ -144,8 +144,10 @@ deliberately absent.
       `DeleteObjects` per 1000 keys (`discardStoredObjects`, in `src/lib/r2.ts` rather than an
       action file — a bulk delete exported from a `"use server"` module would be a live endpoint
       taking an unbounded key list). The cascade destroys the only record of those keys, so
-      reading them first is the whole game. `Project.finishPhotoUrl` is the one storage column
-      left out, because nothing writes it — maintenance-ledger row
+      reading them first is the whole game. Two kinds of storage column are left out, because
+      nothing writes them yet: `Project.finishPhotoUrl` (maintenance-ledger row), and a part's
+      `ProjectPart.pictureKey` and `thumbnailKey` (S-1), which join the collection with S-9, the
+      item that writes them
     - Saving a cover — adding one, replacing it, or taking it off the chart — removes each old
       object **only once the row has stopped naming it**. One rule covers every case, including
       the raw upload the optimized copy supersedes: on a failed optimization the row still names
