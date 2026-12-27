@@ -7,7 +7,7 @@ this file wins and the disagreement is a bug (fix CLAUDE.md).
 
 **Each rule has one home** (Beth's ruling D-55 ①). The rules every session loads are written once:
 in CLAUDE.md (the eight hard rules, the domain-facts rule, the session-end rule, the context
-budget, the routine steps that need nobody's approval) and in the four always-loaded files of `.claude/rules/` (git, the gate, testing,
+budget, the routine steps that need nobody's approval) and in the four always-loaded files of `.claude/rules/` (git, the gate, test removal,
 comments). This file points to them and does not repeat them, and a pointer states nothing: for a
 rule this file only points to, the home's wording is the rule. Everything else about how a
 session runs is written once here, and those files and the doors point to it. The repo skills
@@ -147,7 +147,9 @@ yourself writing implementation first, the per-mutation stats-invalidation rule 
 `.claude/rules/testing-requirements.md`, which loads with code and test files; removing, renaming or
 skipping a test is `.claude/rules/test-removal.md`, always loaded.
 
-Where a review layer checks test honesty (§5), those two are what it reads the diff against.
+Where a review layer checks test honesty (§5), it reads the diff against hard rule 2 and those two
+files, and **opens `testing-requirements.md` itself**: a diff read with `gh pr diff` opens no code
+file, so the file does not load by itself (CLAUDE.md, "Conventions", says what opening counts).
 
 ## 4. The work log (`docs/process/work-log.md`)
 

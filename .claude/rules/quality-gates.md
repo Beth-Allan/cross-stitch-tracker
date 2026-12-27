@@ -56,16 +56,16 @@ The guard that refuses bypass flags and force-pushes is in `git-workflow.md`.
 Each loads by itself when a session opens one of the check's own files (CLAUDE.md, "Conventions",
 says what opening counts). Open it directly when you need it without them.
 
-| Detail | File in `.claude/rules/` | Loads with |
-| ------ | ------------------------ | ---------- |
-| What `check:work-log` enforces | `gate-work-log.md` | the work log, `check-work-log.ts`, `work-log.ts` |
-| What `check:guards` enforces | `gate-guards.md` | `.claude/hooks/`, `.claude/settings.json` |
-| What `check:scope` enforces | `gate-scope.md` | `change-scope.sh`, its self-test, `vitest.config.ts` |
-| CI's own steps | `gate-ci.md` | `.github/workflows/ci.yml`, `package.json` |
-| The test-removal check — CI only | `gate-test-removals.md` | `check-test-removals.ts`, `test-removals.ts`, `vitest.config.ts` |
-| What `check:migrations` enforces | `gate-migrations.md` | `schema.prisma`, `prisma/migrations/`, the check's files |
-| What `check:proxy` enforces | `gate-proxy.md` | `src/proxy.ts`, the check's files |
-| What lint mechanically enforces | `gate-lint.md` | any `.ts` or `.tsx` under `src/`, `scripts/`, `prisma/`, `e2e/` |
+| Detail | File in `.claude/rules/` |
+| ------ | ------------------------ |
+| What `check:work-log` enforces | `gate-work-log.md` |
+| What `check:guards` enforces | `gate-guards.md` |
+| What `check:scope` enforces | `gate-scope.md` |
+| CI's own steps | `gate-ci.md` |
+| The test-removal check — CI only | `gate-test-removals.md` |
+| What `check:migrations` enforces | `gate-migrations.md` |
+| What `check:proxy` enforces | `gate-proxy.md` |
+| What lint mechanically enforces | `gate-lint.md` |
 
 ## The click-through test — a report, never a gate
 

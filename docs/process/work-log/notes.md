@@ -78,7 +78,7 @@ works. **Consumed when** someone establishes what actually differs between the t
 
 **Tags:** `.claude/rules/` · step 4 · any session editing a rule file
 
-**Eight of the twelve rule files start with a YAML `paths:` block (`globs:` until W-1), and you cannot see it in the
+**Seventeen of the twenty-one rule files start with a YAML `paths:` block (`globs:` until W-1), and you cannot see it in the
 copy that is loaded into your context.** The auto-loaded view begins at the `# Heading`, so a
 whole-file rewrite (`cat >`, `Write`) silently deletes the frontmatter and nothing complains —
 step 3 did exactly this to `ui-design-reference.md` and caught it only by diffing against

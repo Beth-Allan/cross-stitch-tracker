@@ -16,5 +16,5 @@ D-55 ③ and D-57). `.claude/hooks/test-guards.sh` feeds `guard-git.sh` the payl
 carries, with GitHub's answers stubbed, and asserts every refusal and every pass: the bypass and
 force-push forms, prose that merely names them, each class of PR the merge guard sorts, the note of
 who opened a PR, and the hook's wiring in `.claude/settings.json`. Anything that changes a guard
-changes this file in the same PR. It needs `bash`, `git` and `/usr/bin/python3`, all present on
+changes `test-guards.sh` in the same PR. It needs `bash`, `git` and `/usr/bin/python3`, all present on
 CI's image.

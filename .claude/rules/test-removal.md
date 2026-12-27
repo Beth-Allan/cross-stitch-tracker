@@ -7,6 +7,8 @@ Hard rule 2 asks Beth first, and CI holds it: **a pull request that loses a test
 skip fails** unless a commit carries her approval as a trailer (D-71; mechanics in
 `gate-test-removals.md`). A test that only moves keeps its title and needs nothing. Otherwise:
 
+A reviewer of such a PR also reads `gate-test-removals.md`: what the check cannot see is the reviewer's.
+
 1. Ask Beth (a test removal is a wanted stop, protocol §9), or find the ruling that changed the
    behaviour the test pinned.
 2. Record her word in `docs/process/work-log/drift.md` (where test removals go), unless the ruling
