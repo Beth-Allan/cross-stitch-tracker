@@ -10,7 +10,7 @@ Beth's planning door, **Fable lane**. The spec is `docs/process/session-protocol
 staged items in `docs/process/build-plan.md` — objective, cited specs, traps, **literal**
 done-whens.
 
-Three things bind the planning itself:
+Four things bind the planning itself:
 
 - **Domain-fact prerequisites first.** Planning stops where a fact is missing (protocol §7): an
   undocumented constant is a stop-and-ask, and the missing fact becomes a `/stitch-fact` session
@@ -18,6 +18,8 @@ Three things bind the planning itself:
 - **Requirements come from `CROSS_STITCH_TRACKER_PLAN.md`**, cited and never duplicated. If the
   wish contradicts the product spec, that is a drift row and Beth's ruling, not a quiet
   reinterpretation.
+- **Rulings are quoted, not only numbered.** Each brief carries the words of the rulings it
+  rests on, the shape `build-plan.md` states in its opening lines.
 - **UI items cite their canon.** A screen with no canon and no DesignOS reference cannot be
   briefed (hard rule 4) — it needs a `/design-session` first, and the brief says so.
 

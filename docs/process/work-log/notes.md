@@ -418,3 +418,5 @@ Since W-19 a build session reads the slice `npm run -s brief <id>` prints, not t
 11,400 tokens fewer at the start. Its close still edits the file, and reading the whole file to do it spends about
 7,000 of them again. Changing only the lines that move (the queue's row, the item's line, found by searching) keeps the
 saving. W-20 writes the reading habits down; whether a partial read is enough for the Edit tool is for it to check.
+**Checked at W-20:** it is. After a Read with `offset` and `limit` the Edit tool changes the file, even lines outside
+the part read; CLAUDE.md's context budget says so.

@@ -2,7 +2,10 @@
 
 **What this is:** the staged, numbered work-item queue. One item = one session = one branch =
 one squash commit (protocol §1–2). Each item carries a brief: **objective · cited specs · traps ·
-literal done-when**. Statuses live in `docs/process/work-log.md` — **this file is the plan, the
+literal done-when**. **A brief quotes each ruling it rests on** (D-143; for briefs written from
+2026-12-27, live ones are not rewritten): Beth's words with the `D-` number and date, so the build
+session reads the ruling in the brief instead of chasing it through `drift.md` or the plan. The quote
+is a copy; drift stays the record. Statuses live in `docs/process/work-log.md` — **this file is the plan, the
 log is the state.** The **Up-next queue** at the top of the work log holds the running order:
 what Beth types next. **This file keeps the briefs still to be built:** 30 days after an item
 finishes, its brief moves verbatim to `docs/process/build-plan-finished.md` and its heading stays
