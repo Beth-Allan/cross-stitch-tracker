@@ -78,9 +78,11 @@ describe("parts on a project's page", () => {
     await userEvent.click(screen.getByLabelText("Project actions"));
     await userEvent.click(await screen.findByRole("menuitem", { name: "Add parts" }));
     await userEvent.click(await screen.findByRole("button", { name: /^Add \d+ parts$/ }));
-    rerender(page({ parts: [createMockPart()] }));
+    rerender(
+      page({ parts: Array.from({ length: 12 }, (_, i) => createMockPart({ id: `part-${i}` })) }),
+    );
 
-    expect(await screen.findByRole("status")).toHaveTextContent("parts added.");
+    expect(await screen.findByRole("status")).toHaveTextContent("12 parts added.");
     expect(screen.getByRole("tab", { name: "Parts" })).toHaveAttribute("data-active");
   });
 });

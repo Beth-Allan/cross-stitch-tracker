@@ -64,6 +64,11 @@ describe("the list", () => {
     renderTab([JANUARY, FEBRUARY, MARCH], 3);
     expect(screen.getByRole("status")).toHaveTextContent("3 parts added.");
   });
+
+  it("drops the note once the list has changed since", () => {
+    renderTab([JANUARY, FEBRUARY], 3);
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
 });
 
 describe("one part, open", () => {
@@ -130,7 +135,7 @@ describe("one part, open", () => {
       "Something went wrong. Please try again.",
     ],
   ])("keeps her typing when the save is %s", async (_, arrange, message) => {
-    vi.spyOn(console, "error").mockImplementation(() => {});
+    const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
     arrange();
     renderTab([MARCH]);
 
@@ -141,6 +146,7 @@ describe("one part, open", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent(message);
     expect(screen.getByLabelText("Width")).toHaveValue(80);
+    quiet.mockRestore();
   });
 
   it("keeps her typing when the row is folded and opened again", async () => {

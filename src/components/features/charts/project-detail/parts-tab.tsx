@@ -11,7 +11,7 @@ import { PartRow } from "./part-row";
 interface PartsTabProps {
   projectId: string;
   parts: PartData[];
-  /** How many "Add parts" put in since the page opened; 0 shows no note. */
+  /** How many "Add parts" put in since the page opened. The note goes once the list has changed. */
   justAdded: number;
   onAddParts: () => void;
 }
@@ -38,7 +38,7 @@ export function PartsTab({ projectId, parts, justAdded, onAddParts }: PartsTabPr
 
   return (
     <div>
-      {justAdded > 0 && (
+      {justAdded === parts.length && (
         <div
           role="status"
           className="border-border bg-card mb-3 flex items-start gap-3 rounded-lg border p-3"
@@ -71,7 +71,7 @@ export function PartsTab({ projectId, parts, justAdded, onAddParts }: PartsTabPr
         open={adding}
         onOpenChange={setAdding}
         projectId={projectId}
-        lastName={parts.at(-1)?.name}
+        lastName={parts[parts.length - 1].name}
       />
     </div>
   );

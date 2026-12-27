@@ -28,9 +28,7 @@ export function patternName(pattern: NamePattern, index: number, startMonth: Mon
  * The name that carries on from the last part's: the month after, or the number after. Blank when
  * the last name follows no pattern, since any guess would be one she has to clear.
  */
-export function nextPartName(lastName: string | undefined): string {
-  if (lastName === undefined) return "Part 1";
-
+export function nextPartName(lastName: string): string {
   const month = MONTHS.findIndex((name) => name === lastName);
   if (month !== -1) return MONTHS[(month + 1) % MONTHS.length];
 

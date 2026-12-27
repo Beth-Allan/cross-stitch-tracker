@@ -162,7 +162,7 @@ describe("addPart", () => {
   });
 
   it("refuses a project that is not hers", async () => {
-    mockPrisma.project.findUnique.mockResolvedValueOnce(null);
+    mockPrisma.project.findUnique.mockResolvedValueOnce(SOMEONE_ELSES);
     const result = await addPart("proj-9", { name: "April", ...NO_SIZE });
 
     assertFailure(result);

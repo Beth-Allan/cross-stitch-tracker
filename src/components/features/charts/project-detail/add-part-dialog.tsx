@@ -22,7 +22,7 @@ interface AddPartDialogProps {
   onOpenChange: (open: boolean) => void;
   projectId: string;
   /** The last part's name, which the new one's carries on from. */
-  lastName: string | undefined;
+  lastName: string;
 }
 
 export function AddPartDialog({ open, onOpenChange, ...rest }: AddPartDialogProps) {

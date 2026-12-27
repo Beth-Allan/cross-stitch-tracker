@@ -36,8 +36,4 @@ describe("nextPartName", () => {
   ])("after %s comes '%s'", (last, next) => {
     expect(nextPartName(last)).toBe(next);
   });
-
-  it("starts at Part 1 when there are none", () => {
-    expect(nextPartName(undefined)).toBe("Part 1");
-  });
 });

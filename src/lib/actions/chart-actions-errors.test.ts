@@ -190,6 +190,15 @@ describe("chart-actions authenticated error paths", () => {
     expect(result).toEqual({ success: false, error: "Failed to update chart status" });
   });
 
+  it("getChart asks for a project's parts in their own order", async () => {
+    const { getChart } = await import("./chart-actions");
+    mockPrisma.chart.findUnique.mockResolvedValueOnce(null);
+    await getChart("chart-1");
+
+    const { include } = mockPrisma.chart.findUnique.mock.lastCall![0];
+    expect(include.project.include.parts.orderBy[0]).toEqual({ sortOrder: "asc" });
+  });
+
   it("getChart throws on DB error (handled by error boundary)", async () => {
     const { getChart } = await import("./chart-actions");
     mockPrisma.chart.findUnique.mockRejectedValueOnce(new Error("DB connection lost"));
