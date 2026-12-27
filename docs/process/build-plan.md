@@ -2614,13 +2614,17 @@ From D-136 and D-139. An item cites these by number and never restates them.
   topped up into the project's progress, unless stitches given to no part could be that shortfall:
   1. Take the finished parts in the order they were finished: by finish date, or the day she marked it when blank.
   2. A part's shortfall is its size less what was logged to it, never below 0.
-  3. The stitches that may already cover it are: starting stitches, stitches given to no part on or before that
-     day, and whatever any part was logged beyond its size, less what earlier parts used up.
+  3. The stitches that may already cover it are: starting stitches, and, counting only
+     sessions dated on or before that day, stitches given to no part and whatever any part, finished or not, was
+     logged beyond its size; less what earlier parts used up.
   4. The top-up is the shortfall less those, never below 0.
 
   Worked, parts of 1,000 (run 2026-12-26): 850 logged then finished → 1,000; then 150 given to no part the next month →
   1,150; 5,000 given to no part, then five finished → 5,000; those 5,000 all moved to part 1 → still 5,000. **A
-  simpler sum over all parts at once fails the second and the fourth.**
+  simpler sum over all parts at once fails the second and the fourth.** Part A finished in January with nothing
+  logged, part B unfinished with 1,500 logged in March → 2,500. **The lean, on purpose:** stitches given to no part
+  before a finish are taken as that part's, so it can count low when they were another part's, until that one is
+  finished or the session is given to it. It never counts twice.
   She stitched them, so top-ups count in "Total Stitches" on both dashboards, and the Stats page names them once
   as untracked (S-12). No one knows the day, so they stay out of every figure tied to days: averages, today
   to this year, streaks, biggest session (D-139 ⑬, ⑭).
@@ -2652,7 +2656,7 @@ From D-136 and D-139. An item cites these by number and never restates them.
   8. **Elsewhere:** whether the gallery card, dashboards or What's Next say "7 of 12". Decided, not left out.
   9. **The Stats figures:** parts finished, all time and this year; "Stitches logged" with "plus 3,000 untracked".
 - **Cited specs:** D-136, D-139 · DesignOS's SAL list (`ChartDetail.tsx`, `FilesTab`), the only drawing.
-- **Size:** she asked for a short session. Items 1 to 5 come first; if she tires, 6 to 9 are a second sitting,
+- **Size:** she asked for a short session. Items 1 to 5 and item 6's "3 of 12 in" come first; if she tires, the rest is a second sitting,
   and only S-1 and S-2 may start before it.
 - **Done-when:** `docs/design/screens/` created with the approved canon in it, her approval recorded, and the two notes
   that say no canon exists corrected (`CLAUDE.md`, `.claude/rules/ui-design-reference.md`); every
@@ -2751,10 +2755,11 @@ From D-136 and D-139. An item cites these by number and never restates them.
   top-ups by itself: keep it so. The Stats page's "Stitches logged" sums sessions, and stays what it says. ④ Completion estimates use it for
   what remains, which is right, and average sessions only (SES-008). ⑤ An unsized finished part tops up
   nothing, and does once she gives it a size. ⑥ A date can be blank, never in the future (SES-002). ⑦ The
-  remove dialog gains its line: a finished part's untracked stitches go with it.
+  remove dialog gains its line: a finished part's untracked stitches go with it, and progress can drop further, since
+  its sessions now belong to no part. ⑧ `finishedAt` is an instant: compare it as her own calendar date (SES-002).
 - **Done-when:** test-first on worked figures, parts of 1,000: 850 logged then finished → 100%, project +150; 150 more
   to no part the next month → +150 again; 5,000 to no part, then five marked finished → still 5,000, and still 5,000
-  after S-5 gives them all to one part; twelve finished, none logged → 12,000; a finished part's
+  after S-5 gives them all to one part; twelve finished, none logged → 12,000; S-R4's January and March case → 2,500; a finished part's
   size changed 1,000 → 1,120 → progress follows; undo restores. Both dashboards' "Total Stitches" rise by the
   top-up; averages, this month, this year and biggest session do not move.
 
