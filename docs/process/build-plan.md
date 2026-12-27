@@ -4272,6 +4272,95 @@ gate` (and so in CI) · `quality-gates.md` names it in the gate's line and says 
   PR, about three before, and one after unless a push follows the run · gate green; status `built,
 awaiting review`; `/review W-17` merges.
 
+### W-18 The gate's rule file loads in two parts — **ungated (`.claude/rules/`, which the gate counts as code); no screen changes; merges on green after the layer-1 review**
+
+- **Objective (D-143, Beth, 2026-12-27: "queue 2, 3, and 4 for sure as well"):** every session opens
+  with about 17,000 tokens of standing notes, and `.claude/rules/quality-gates.md` is 16.8 KB of the
+  41 KB behind them, most of it detail on single checks that a session needs only when it touches
+  that check. Keep a short always-loaded core and move the detail into rule files with `paths:`,
+  which load when a file they name is read. `testing-requirements.md` (5.4 KB) loads only for
+  sessions that touch code or tests. No rule is dropped or reworded, and each still has one home.
+- **Cited specs:** drift D-143, D-55 ① (one home) · CLAUDE.md, "Conventions" (which files load every
+  session; `paths:` is the only key) · every pointer into the two files: CLAUDE.md,
+  `git-workflow.md`, protocol §3 and §5, `scripts/README.md`, the doors ·
+  code.claude.com/docs/en/memory (how a `paths:` rule loads; read it on the day, hard rule 8).
+- **Traps:** ① **What loads a `paths:` rule.** The docs as read on 2026-12-27 say a matching Read,
+  Edit, Write, `cat` or `head`; sessions here mostly read with `sed -n` and `grep`. Prove in a
+  throwaway session what triggers the load before moving anything a session must not miss, and keep
+  in the core whatever would not load. ② **What stays always-loaded**, because it binds sessions
+  that read none of the named files: the gate's one line and the fast path, that the hooks are live,
+  the click-through run before a merge (the before-merge list points at it), what the gate does not
+  check, and what counts as a gate change; from the testing file, the steps for removing a test (a
+  stop, hard rule 2). ③ **Pointers land.** Other files cite these by file and heading
+  (`quality-gates.md`, "The click-through test"); each names the new home in the same PR. ④
+  **Frontmatter is invisible in the loaded copy:** carry it over, and check each new file's `paths:`
+  against real paths. ⑤ CLAUDE.md's counts ("Four files have no `paths:`", "The other eight") change
+  with the split. ⑥ `.claude/` is code to the gate, so the whole gate runs.
+- **Gate changes:** none: no check is added, removed or loosened, only where its description loads.
+  Review-gated paths touched: none.
+- **Done-when:** the always-loaded rule text is smaller, with before and after readings in the PR
+  (`notes.md`, "measuring a session's opening size") · trap ①'s finding is written where the rule
+  about `paths:` lives · every section of the two files exists exactly once, and every pointer to it
+  lands · gate green; merges on green.
+
+### W-19 A build door reads its own slice of the work log — **ungated (`scripts/lookup.ts`, `src/lib/utils/brief-lookup.ts`, protocol, doors); no screen changes; merges on green after the layer-1 review**
+
+- **Objective (D-143):** a build door's required reading costs about 19,000 tokens before work
+  starts (measured 2026-12-27: the work log whole, protocol §1, §2, §5 and §9, and the brief). Of the
+  work log's 20 KB, 12.8 KB is "Live stages", and a build session needs its own stage's lines. So
+  `npm run -s brief <id>` also prints the Up-next queue and the item's own line and stage, with any
+  handoff or failure note beside them, and a build session reads that in place of the whole file.
+  Protocol sections lose whatever an always-loaded rule already says (one home), and §5 is read when
+  the session reaches shipping.
+- **Cited specs:** drift D-143, D-55 ② (the 20 KB limit and "read whole"), D-100 (W-14, the lookup) ·
+  protocol §1, §2, §4, §5, §9 · `src/lib/utils/brief-lookup.ts` and `work-log.ts` with their tests ·
+  the doors in `.claude/skills/` · CLAUDE.md, "Where the spec for any work item lives", item 3.
+- **Traps:** ① **D-143 changes "read whole" for build doors only.** `/progress`, `/cleanup`,
+  `/stage-review` and `/walkthrough` still read the whole log; say which door reads what in one
+  place, and correct CLAUDE.md's "read whole". The 20 KB limit stays: changing it is a gate change.
+  ② **Nothing a session needs may fall outside the slice.** The log's opening rules (the drift rule,
+  domain facts, where things go) are needed by every session: check each is already in CLAUDE.md or
+  the protocol, and print whatever is not. A handoff or failure note sits beside its item's line
+  (§4) and must print. An item with no line yet prints its stage's heading. ③ The slice is parsed
+  from the real work log, so its shape is tested against the real file (`work-log.test.ts` does
+  this already). The lookup's new output is app behaviour by this repo's test rule: failing test
+  first. ④ **Trimming the protocol is moving, never cutting:** a sentence goes only when an
+  always-loaded file states the same rule, and the protocol then points to it. A rule with no other
+  home stays. ⑤ The update at a session's end still edits the whole file, so reading a slice
+  excuses no session from the limit or the queue's order.
+- **Gate changes:** none. Review-gated paths touched: none (check the list on the day).
+- **Done-when:** `npm run -s brief <id>` prints the brief, the queue, and the item's lines and
+  notes, tested · the work-item door and protocol §2 read that and not the whole log, and the other
+  doors say what they read · protocol §1, §2, §5 and §9 are smaller with nothing lost, sizes before
+  and after in the PR · a build session's opening reading is measured before and after · gate
+  green; merges on green.
+
+### W-20 Reading habits that leave room for the work — **ungated (protocol, CLAUDE.md, the plan-feature door); no screen changes; merges on green after the layer-1 review**
+
+- **Objective (D-143):** after its opening a session grows to 200,000 to 285,000 tokens (the 14
+  sessions before 2026-12-27; one reached 365,000), past the 150,000 to 200,000 target. Most of that
+  is reading: a 900-line form read whole cost about 40,000, one design mock about 19,000, and each
+  hop chasing a ruling through `drift.md` or the plan about 6,000. Write the habits down where every
+  session meets them: read the part of a file the work needs; hand a broad "where is X" search to a
+  helper that returns the answer; a new brief quotes the words of the rulings it depends on, so the
+  build session does not go looking.
+- **Cited specs:** drift D-143 · CLAUDE.md, "Session discipline" (the context budget, the one home
+  of the target) · protocol §2 (reading order, the size check) and §9 ·
+  `.claude/skills/plan-feature/SKILL.md` and wherever a brief's shape is defined.
+- **Traps:** ① **One home.** The budget already has one in CLAUDE.md; the habits join it, or sit in
+  the protocol with a pointer, never both. ② **Do not delegate what the builder must know.** The
+  lines a session edits, and the tests beside them, it reads itself: a helper's summary drops
+  detail and returns its mistakes in a confident voice. The habit is for finding, not for
+  understanding what is about to be changed. ③ **A quoted ruling is a copy:** it carries its `D-`
+  number and date, and drift stays the record. Live briefs are not rewritten here, only the rule for
+  new ones. ④ A habit nobody can check is a wish: say what a reviewer can see (a session's peak,
+  which its transcript holds). ⑤ Keep it short: this item must not add more standing text than it
+  saves.
+- **Gate changes:** none. Review-gated paths touched: none.
+- **Done-when:** the three habits and trap ②'s limit are stated once, in the home trap ① picks ·
+  the plan-feature door and the brief's shape ask for quoted rulings · the always-loaded text grows
+  by no more than 600 bytes · gate green; merges on green.
+
 ## Stage D — the redesigns (forward-declared, Beth's ruling D-07)
 
 **These are not briefs yet, and must not be written as briefs before their canon exists.** The

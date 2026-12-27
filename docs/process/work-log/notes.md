@@ -388,3 +388,26 @@ mismatch with `.nvmrc`, and pre-push refuses one, naming that prefix.
 `localStorage`, undefined without `--localstorage-file`, and Vitest 3's jsdom environment left it in
 place, so the test processes ran with `--no-experimental-webstorage`. Vitest 5.1.2 puts jsdom's over
 it, and all 4334 tests pass on Node 26 without the switch.
+
+## W-18 · W-19 — measuring a session's opening size (2026-12-27, D-143)
+
+A session's opening size can be read without opening one. From the repo root:
+
+```bash
+claude -p "Reply with the single word ok." --model haiku --output-format json </dev/null
+```
+
+Add the result's `input_tokens`, `cache_read_input_tokens` and `cache_creation_input_tokens`. A run costs under a cent
+and repeats to the token, so a before-and-after difference is real. Readings on 2026-12-27: 50,361 as the project
+stood · 42,210 with `--strict-mcp-config` (no Vercel connector) · 25,141 in an empty folder · 44,913 after D-143's
+switch-offs. A real session opens higher (63,000 to 66,000 before D-143): the window it runs in adds the artifacts
+connector, Chrome and more tools, which this reading does not see. That figure is the first turn's usage in a
+session's transcript.
+
+**Two traps.** ① Switching the `workflow-authoring` skill off in `skillOverrides` **adds** 6,481 tokens, because Claude
+Code then carries its text somewhere else: test a switch alone before keeping it. ② `--output-format stream-json
+--verbose` prints an `init` line listing the connectors and skills the session loaded, which shows whether a switch
+took.
+
+D-143's switch-offs are in `.claude/settings.local.json` on Beth's machine, which git ignores: the Claude Docs connector
+under `deniedMcpServers`, and 17 skills under `skillOverrides`.
