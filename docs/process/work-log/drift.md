@@ -41,6 +41,28 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-27 · D-143 · Lighter sessions: unused add-ons off on Beth's machine, and three jobs queued ahead of S-1 — ruled in conversation
+
+**What needed a ruling.** Beth asked why a new session is 20 to 25% of the way to its limit before any work starts.
+Measured the same day: the 14 sessions before it each opened at 63,000 to 66,000 tokens and reached about 83,000 once a
+build door had done its reading. Roughly: Claude Code itself 25,000 · the standing notes (CLAUDE.md, the four
+always-loaded rule files, the door list) 17,000 · Vercel's connector 8,000 · other add-ons from her Claude account
+14,000 (the remainder, so the least certain) · the door's reading 19,000. The memory index is about 1,000. Sessions
+then grew to 200,000 to 285,000, mostly by reading.
+
+**Surfaced to Beth** as five steps in order, each with a recommendation: ① switch off the account add-ons this project
+does not use, in this machine's local settings; ② split `quality-gates.md` so its detail loads only when needed; ③ slim
+the door's reading; ④ write the reading habits down; ⑤ leave Vercel's connector alone for now (D-108 stands; 15 of the
+last 91 sessions used it).
+
+**Her ruling:** "Yes, let's do 1 for sure now, and queue 2, 3, and 4 for sure as well."
+
+**What it changed:** ① was done that session in `.claude/settings.local.json`, which git ignores: the Claude Docs
+connector and 17 unused skills are off for this project on Beth's machine, with artifacts and Chrome kept. The test
+reading fell from 50,361 tokens to 44,913 (`notes.md`, "measuring a session's opening size", which also names the one
+switch that costs more off than on). ②, ③ and ④ are briefed as W-18, W-19 and W-20 and queued ahead of S-1. W-19 changes
+"read whole" for build doors only; D-55 ②'s 20 KB limit stays. ⑤ changed nothing.
+
 ### 2026-12-27 · D-142 · The notice when her count and the parts disagree: what its two buttons do — ruled at `/design-session DS-7`
 
 **What needed a ruling.** Question 11's drawing (D-141 ⑤, "11 looks good") shows a notice with "Keep 10,000" and "Use
