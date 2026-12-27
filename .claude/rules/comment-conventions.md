@@ -1,3 +1,15 @@
+---
+paths:
+  - "src/**/*.ts"
+  - "src/**/*.tsx"
+  - "scripts/**"
+  - "prisma/**/*.ts"
+  - "e2e/**/*.ts"
+  - ".claude/hooks/**"
+  - "*.config.ts"
+  - "*.config.mjs"
+---
+
 # Comment Conventions
 
 Code comments should explain "why", not "what". Remove comments that restate what the code does.

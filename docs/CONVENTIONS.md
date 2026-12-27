@@ -1,7 +1,7 @@
 # Conventions
 
-**The authority is `.claude/rules/`.** Twenty-one rule files — four load into every session
-(git workflow, quality gates, test removal, comments) and seventeen load when a file their `paths:` names is
+**The authority is `.claude/rules/`.** Twenty-one rule files — three load into every session
+(git workflow, quality gates, test removal) and eighteen load when a file their `paths:` names is
 read or edited. Whichever apply are already in front of you, so **this file does not restate
 them.** What follows is the tooling they assume, the conventions no rule file carries, and
 pointers to the ones that do.
