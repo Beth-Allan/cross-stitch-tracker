@@ -28,6 +28,7 @@ interface AddPartsDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   projectId: string;
+  partsExpected: number | null;
   onAdded: (count: number) => void;
 }
 
@@ -54,17 +55,20 @@ export function AddPartsDialog({ open, onOpenChange, ...rest }: AddPartsDialogPr
 
 function AddPartsForm({
   projectId,
+  partsExpected,
   onAdded,
   write,
   onCancel,
   onSaved,
-}: Pick<AddPartsDialogProps, "projectId" | "onAdded"> & {
+}: Pick<AddPartsDialogProps, "projectId" | "partsExpected" | "onAdded"> & {
   write: PartWrite;
   onCancel: () => void;
   onSaved: () => void;
 }) {
   const id = useId();
-  const [howMany, setHowMany] = useState("12");
+  const [howMany, setHowMany] = useState(() =>
+    String(Math.min(partsExpected ?? 12, MAX_PARTS_PER_ADD)),
+  );
   const [pattern, setPattern] = useState<NamePattern>("Months");
   const [startMonth, setStartMonth] = useState<Month>("January");
   // Only the names she changed, by position, so a new number or pattern refills the rest

@@ -101,6 +101,8 @@ export const chartFormSchema = z.object({
       wantToStartNext: z.boolean().default(false),
       preferredStartSeason: optionalChoice(),
       startingStitches: wholeNumber("Starting stitches").min(0).default(0),
+      // Left out, an edit keeps what is saved; null means she expects no particular number.
+      partsExpected: wholeNumber("Parts expected").min(1).nullable().optional(),
     })
     // Left out, a setting keeps what the project already holds — the database default on
     // create, the saved value on edit — so a form that never shows the calculator cannot reset it.

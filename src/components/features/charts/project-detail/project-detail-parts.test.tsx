@@ -29,10 +29,10 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
-function page({ isSAL = false, parts = [] as PartData[] }) {
+function page({ isSAL = false, parts = [] as PartData[], partsExpected = null as number | null }) {
   return (
     <ProjectDetailPage
-      chart={createMockChartWithRelations({ isSAL, project: { parts } })}
+      chart={createMockChartWithRelations({ isSAL, project: { parts, partsExpected } })}
       imageUrls={{}}
       supplies={{ threads: [], beads: [], specialty: [] }}
       sessions={[]}
@@ -69,6 +69,17 @@ describe("parts on a project's page", () => {
     await userEvent.click(screen.getByLabelText("Project actions"));
     await screen.findByRole("menuitem", { name: "Delete Project" });
     expect(screen.queryByRole("menuitem", { name: "Add parts" })).not.toBeInTheDocument();
+  });
+
+  it("carries the number expected to the count and to Add parts", async () => {
+    const { rerender } = render(page({ isSAL: true, partsExpected: 7 }), { wrapper });
+
+    await userEvent.click(screen.getByRole("tab", { name: "Parts" }));
+    await userEvent.click(screen.getByRole("button", { name: "Add parts" }));
+    expect(await screen.findByLabelText("How many")).toHaveValue(7);
+
+    rerender(page({ isSAL: true, partsExpected: 7, parts: [createMockPart()] }));
+    expect(screen.getByText("1 of 7 in")).toBeInTheDocument();
   });
 
   it("adds the first parts from the menu, then shows them with a note", async () => {

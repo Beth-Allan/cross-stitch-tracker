@@ -23,10 +23,19 @@ const FEBRUARY = createMockPart({
 });
 const MARCH = createMockPart({ id: "p3", name: "March" });
 
-function renderTab(parts: PartData[], justAdded = 0) {
+function renderTab(
+  parts: PartData[],
+  { justAdded = 0, partsExpected = null as number | null } = {},
+) {
   const onAddParts = vi.fn();
   render(
-    <PartsTab projectId="proj-1" parts={parts} justAdded={justAdded} onAddParts={onAddParts} />,
+    <PartsTab
+      projectId="proj-1"
+      parts={parts}
+      partsExpected={partsExpected}
+      justAdded={justAdded}
+      onAddParts={onAddParts}
+    />,
   );
   return { onAddParts };
 }
@@ -61,13 +70,42 @@ describe("the list", () => {
   });
 
   it("says how many were just added", () => {
-    renderTab([JANUARY, FEBRUARY, MARCH], 3);
+    renderTab([JANUARY, FEBRUARY, MARCH], { justAdded: 3 });
     expect(screen.getByRole("status")).toHaveTextContent("3 parts added.");
   });
 
   it("drops the note once the list has changed since", () => {
-    renderTab([JANUARY, FEBRUARY], 3);
+    renderTab([JANUARY, FEBRUARY], { justAdded: 3 });
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+});
+
+describe("parts still to come", () => {
+  async function openAddPart() {
+    await userEvent.click(screen.getByRole("button", { name: "Add part" }));
+    return screen.findByRole("dialog");
+  }
+
+  it("says how many are in, how many are to come, and which one the next is", async () => {
+    renderTab([JANUARY, FEBRUARY, MARCH], { partsExpected: 12 });
+
+    expect(screen.getByText("3 of 12 in")).toBeInTheDocument();
+    expect(screen.queryByText("3 parts")).not.toBeInTheDocument();
+    expect(screen.getByText("9 more to come")).toBeInTheDocument();
+    expect(within(await openAddPart()).getByText("Part 4 of 12")).toBeInTheDocument();
+  });
+
+  it.each([
+    { title: "none is expected", partsExpected: null },
+    { title: "all are in", partsExpected: 3 },
+    { title: "more are in than expected", partsExpected: 2 },
+  ])("counts the parts alone when $title", async ({ partsExpected }) => {
+    renderTab([JANUARY, FEBRUARY, MARCH], { partsExpected });
+
+    expect(screen.getByText("3 parts")).toBeInTheDocument();
+    expect(screen.queryByText(/ in$/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/more to come/)).not.toBeInTheDocument();
+    expect(within(await openAddPart()).queryByText(/^Part \d+ of/)).not.toBeInTheDocument();
   });
 });
 

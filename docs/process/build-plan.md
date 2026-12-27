@@ -2603,7 +2603,7 @@ hers to say — the planning session's guess that several are is not a fact. Nee
 picture, finish date and colours. Any project can have parts, ticked as a SAL or not; one without
 them looks and works exactly as it does today.
 
-**Order:** DS-7 → S-1 → S-2 → S-2b, then S-3 to S-12 as numbered. DS-7 goes first because a layout can ask for a
+**Order:** DS-7 → S-1 → S-2 → S-2b → S-2c, then S-3 to S-12 as numbered. DS-7 goes first because a layout can ask for a
 column, and a second migration is a second `/review`. S-6 needs S-4's splits. Finishing arrives whole in
 S-6, so no part is ever marked finished before that counts for anything. S-13 and S-14 came from DS-7's
 canon and run last: S-13 needs S-5, S-6, S-8 and S-9, and S-14 needs S-3 and S-6.
@@ -2707,7 +2707,7 @@ From D-136 and D-139. An item cites these by number and never restates them.
   holds, and a chart whose part has a file, a split and a tick deletes cleanly; gate green; stops at
   `built, awaiting review`.
 
-### S-2 Parts on a project — **ungated; UI-touching; preview before merge; split 2026-12-27, "Parts expected" and the order are S-2b**
+### S-2 Parts on a project — **ungated; UI-touching; preview before merge; split 2026-12-27, "Parts expected" is S-2b and the order S-2c**
 
 - **Objective:** Beth adds, names, sizes and removes parts on a project's page.
 - **Cited specs:** S-0 (S-R6, S-R7, S-R9) · D-139 ⑥, ⑪ · D-140 ①, ②, ③, ⑤ · SES-012 · canon §2, §3, §4
@@ -2725,24 +2725,36 @@ From D-136 and D-139. An item cites these by number and never restates them.
   project ticked SAL with no parts has the Parts tab and its empty state; a project without parts and not ticked
   is unchanged.
 
-### S-2b Parts expected, and the parts' order — **split from S-2 2026-12-27; ungated; UI-touching; preview before merge**
+### S-2b Parts expected — **split from S-2 2026-12-27; ungated; UI-touching; preview before merge; split again the same day, the parts' order is S-2c**
 
-- **Goal:** Beth says how many parts to expect, sees how many are still to come, and can change the parts' order.
+- **Goal:** Beth says how many parts to expect, and sees how many are still to come.
 - **Evidence:** D-139 ⑨: "We can go with A to start - we can tweak it if it doesn't end up working": she types the
   number. D-140 ⑤ (2026-12-27) accepts the chart form's drawing: "5A, but I'm not sure how adding colours and the
   actual parts after these screens would work?" Canon §4, "From the chart form", with calls 4 and 6, and §2's header and dashed box. S-2 left these off:
   `parts-tab.tsx` counts "12 parts" only, and `add-part-dialog.tsx` has no "Part 4 of 12". `Project.partsExpected`
   exists (S-1); a check in the database refuses 0 and below. The form is `chart-merged-form.tsx`,
   `use-chart-form.ts` and `use-draft-persistence.ts`; the cards are `form-primitives/pattern-type-cards.tsx`.
-- **Standard:** S-0 (S-R7, S-R9), and what S-2 kept for every part write. In it: "Parts expected" on the chart form, new and edit; "3 of 12 in", "9 more to come" and "Part 4 of 12";
-  "Add parts" starting from the number expected; a reorder action and its control.
-- **Traps:** ① Changing the order is not drawn, and nothing in the app reorders a list: ask Beth before building
-  it. ② Fewer expected than entered is allowed: show it, never refuse. ③ SAL is a card on the chart form beside
+- **Standard:** S-0 (S-R7, S-R9). In it: "Parts expected" on the chart form, new and edit; "3 of 12 in", "9 more to come" and "Part 4 of 12";
+  "Add parts" starting from the number expected.
+- **Traps:** ① Fewer expected than entered is allowed: show it, never refuse. ② SAL is a card on the chart form beside
   Kit, not a tick box; "Parts expected" shows only while it is ticked (call 6).
 - **Done-when:** "Parts expected" typed on the chart form saves, reopens and can be cleared, new and edit; a project
   with 3 parts in and 12 expected reads "3 of 12 in" and "9 more to come", and one with more in than expected reads
-  neither; "Add part" there says "Part 4 of 12"; the order, changed as Beth picks, is the same after a reload;
-  the new action is test-first: signed out, not hers, another project's part, invalid, happy path, stats refreshed.
+  neither; "Add part" there says "Part 4 of 12".
+
+### S-2c The parts' order — **split from S-2b 2026-12-27; ungated; UI-touching; preview before merge**
+
+- **Goal:** Beth can change the order a project's parts are in.
+- **Evidence:** canon, "Not drawn": "Changing the parts' order (S-2c). Nothing in the app reorders a list today."
+  S-2 built the order parts are added in: `ProjectPart.sortOrder`, written by `appendParts` in `part-actions.ts` and
+  read by `getChart`. The rows are `part-row.tsx` inside `parts-tab.tsx`.
+- **Standard:** S-0 (S-R7, S-R8, S-R9), and what S-2 kept for every part write. In it: a reorder action and its control.
+- **Traps:** ① The control is not drawn: ask Beth before building it, with a recommendation. ② The canon is drawn at
+  phone, iPad and desktop widths: the control works by touch and by keyboard. ③ The number in a row's square,
+  "Part 4 of 12" and the next name "Add part" offers all follow the order. ④ A part added or removed in another tab
+  since the page loaded must not be lost or given two places.
+- **Done-when:** the order, changed as Beth picks, is the same after a reload; the new action is test-first: signed
+  out, not hers, another project's part, invalid, happy path, stats refreshed.
 
 ### S-3 The parts fill in the total — **gated (`src/lib/queries/stats/`); `/review S-3`; UI-touching**
 

@@ -11,6 +11,8 @@ import { PartRow } from "./part-row";
 interface PartsTabProps {
   projectId: string;
   parts: PartData[];
+  /** Null when she has not said how many; the parts entered are then all of them. */
+  partsExpected: number | null;
   /** How many "Add parts" put in since the page opened. The note goes once the list has changed. */
   justAdded: number;
   onAddParts: () => void;
@@ -18,7 +20,13 @@ interface PartsTabProps {
 
 const partCount = (count: number) => (count === 1 ? "1 part" : `${count} parts`);
 
-export function PartsTab({ projectId, parts, justAdded, onAddParts }: PartsTabProps) {
+export function PartsTab({
+  projectId,
+  parts,
+  partsExpected,
+  justAdded,
+  onAddParts,
+}: PartsTabProps) {
   const [adding, setAdding] = useState(false);
 
   if (parts.length === 0) {
@@ -35,6 +43,8 @@ export function PartsTab({ projectId, parts, justAdded, onAddParts }: PartsTabPr
       </EmptyState>
     );
   }
+
+  const toCome = Math.max((partsExpected ?? 0) - parts.length, 0);
 
   return (
     <div>
@@ -54,7 +64,9 @@ export function PartsTab({ projectId, parts, justAdded, onAddParts }: PartsTabPr
       )}
 
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <p className="text-muted-foreground text-sm">{partCount(parts.length)}</p>
+        <p className="text-muted-foreground text-sm">
+          {toCome > 0 ? `${parts.length} of ${partsExpected} in` : partCount(parts.length)}
+        </p>
         <Button size="sm" onClick={() => setAdding(true)} className="min-h-11 md:min-h-0">
           <Plus className="size-3.5" data-icon="inline-start" />
           Add part
@@ -66,12 +78,18 @@ export function PartsTab({ projectId, parts, justAdded, onAddParts }: PartsTabPr
           <PartRow key={part.id} projectId={projectId} part={part} number={index + 1} />
         ))}
       </ol>
+      {toCome > 0 && (
+        <p className="border-border text-muted-foreground mt-3 rounded-lg border border-dashed p-3 text-center text-sm">
+          {toCome} more to come
+        </p>
+      )}
 
       <AddPartDialog
         open={adding}
         onOpenChange={setAdding}
         projectId={projectId}
         lastName={parts[parts.length - 1].name}
+        place={toCome > 0 ? `Part ${parts.length + 1} of ${partsExpected}` : undefined}
       />
     </div>
   );

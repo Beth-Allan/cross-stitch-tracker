@@ -24,7 +24,7 @@ where protocol §5 gates the item) → `accepted` (stage sealed after Beth's `/w
 **Where things go** (protocol §4):
 
 - **A status flip** → the item's line under "Live stages" below: `item · status · date · model · PR`.
-- **A session's dated note**, one line in protocol §4's shape → the foot of `docs/process/work-log/journal/YYYY-MM.md`, the current month, append-only. Never required reading; search it for history.
+- **A session's dated note**, one line in protocol §4's shape → the foot of `docs/process/work-log/journal/YYYY-MM.md`, the current month, append-only. Search it for history.
 - **The long story** — what was measured, tried and ruled → the PR description, which the squash commit links. A record that used to need its own notes-only PR rides on the next real one.
 - **Drift and rulings** → `docs/process/work-log/drift.md`, open rows on top; a ruling is found by searching its `D-` number. Read the open rows that touch your item.
 - **Notes to future sessions** → `docs/process/work-log/notes.md`. Read only the notes whose `## ` header names your item or stage, **never the file whole**.
@@ -39,14 +39,14 @@ where protocol §5 gates the item) → `accepted` (stage sealed after Beth's `/w
 
 ## Up next — the running order
 
-The single ordered list of coming sessions: **what Beth types**, and what it is. Every session updates
-it, then closes as CLAUDE.md's "Session discipline" says.
+The single ordered list of coming sessions: **what Beth types**, and what it is. Closing it is
+CLAUDE.md's "Session discipline".
 
 The queue is **Beth's to reorder anytime** — say the word in any session, or at `/cleanup`.
 `/progress` reads this queue and never changes it. Model lanes are not a column: **Opus is the
 default**, and a row says otherwise only when it is otherwise (protocol §1).
 
-1. `/work-item S-2b` — **parts expected**, and the parts' order
+1. `/work-item S-2c` — **the parts' order** — opens by asking Beth how she wants to change it
 2. `/plan-feature sharing` — **separate projects share fabric and floss** (D-136; `notes.md`). **Lane: Fable**
 3. `/broken` — **Beth's visual bugs** — her own list, one per `/broken`, each previewed first. Repeat until it is done
 4. `/broken` — **a project's thread search hides matches past the first eight** (ledger, 2026-12-26)
@@ -62,7 +62,7 @@ default**, and a row says otherwise only when it is otherwise (protocol §1).
 14. `/work-item F-34` — **The shopping bar stops covering the page**, and Quick Add's links open their forms
 15. `/work-item F-35` — **Small faults in supplies and fabric**: six fixes
 16. `/work-item F-36` — **Behind-the-scenes tidying**: nothing changes on screen
-17. `/work-item M-6` — **Dependency maintenance, January** — **due 2027-01-24**; the monthly security check and the majors behind.
+17. `/work-item M-6` — **Dependency maintenance, January** — **due 2027-01-24**
 18. `/work-item M-D1` — **Restore drill, March 2027** — **due 2027-03-04**; the quarterly proof that the database comes back (W-7, D-60). Opens by asking Beth for three screenshots.
 19. `/work-item C-3` — **The Anchor catalogue** (D-42) — opens by asking Beth whether the dataset's licence note is basis enough. Merges on her word. Last, by Beth's word: she does not stitch with Anchor
 
@@ -149,9 +149,10 @@ Briefs: `docs/process/build-plan.md`. Finished lines leave after 30 days (above)
   - **C-3** the Anchor catalogue · queued
   - **C-4a** Weeks Dye Works' floss (split from C-4; D-138) · built · 2026-12-26 · Opus 5.6 · PR #304
   - **C-4** the rest of the brands she buys · not yet briefed
-- **Stage S — SALs and sets, in parts** (D-139) · S-2b to S-14 queued
+- **Stage S — SALs and sets, in parts** (D-139) · S-2c to S-14 queued
   - **S-1** the parts tables · reviewed · 2026-12-27 · Fable 5.2 · PR #316
   - **S-2** parts on a project · built · 2026-12-27 · Opus 5.6 · PR #317
+  - **S-2b** parts expected (S-2c split off) · built · 2026-12-27 · Opus 5.6 · PR #318
   - **DS-7** the parts canon, layout only (D-140 to D-142) · built · 2026-12-27 · Fable 5.2 · PR #306
 - **Stage M — maintenance recurrences** · M-1 and M-2 finished; their lines have left. Live:
   - **M-3** Vitest 3 → 5 (D-121) · built · 2026-12-23 · Opus 5.6 · PR #269

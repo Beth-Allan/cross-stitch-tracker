@@ -22,6 +22,7 @@ function createDefaultValues(): ChartFormValues {
     isFormalKit: false,
     kitColorCount: null,
     isSAL: false,
+    partsExpected: null,
     notes: "",
     status: "UNSTARTED" as ChartFormValues["status"],
     storageLocationId: null,
