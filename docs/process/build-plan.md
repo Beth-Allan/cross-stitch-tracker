@@ -2708,7 +2708,9 @@ From D-136 and D-139. An item cites these by number and never restates them.
   the picture, the colours and the finish controls are S-8's, S-9's, S-10's and S-6's: each is left off until
   then. ⑧ The Parts tab shows on a project ticked SAL or one that has parts, and on no other (canon, call 2).
 - **Done-when:** each action test-first: signed out, not hers, another project's part, invalid, happy path; twelve
-  added in one go; a failed save keeps her typing; a project without parts is unchanged.
+  added in one go; one added the month after, its name the next in the pattern; a failed save keeps her typing; a
+  project ticked SAL with no parts has the Parts tab and its empty state; a project without parts and not ticked
+  is unchanged; "Parts expected" typed on the chart form saves, reopens and can be cleared, new and edit.
 
 ### S-3 The parts fill in the total — **gated (`src/lib/queries/stats/`); `/review S-3`; UI-touching**
 
@@ -2724,14 +2726,19 @@ From D-136 and D-139. An item cites these by number and never restates them.
   far" total reaching `calculateProgressPercent` reads 100%: pass it as unknown. ⑤ If the sites
   outgrow one session, the unsized chart splits off first. ⑥ **"Use 12,400" clears her typed count**
   (D-142 ①), so the total follows the parts from then on: it never types 12,400 in for her. ⑦ "Keep" writes
-  S-1's `partsSumKept`, and the notice returns when the parts' sum differs from it (D-142 ②).
+  S-1's `partsSumKept`, and the notice returns when the parts' sum differs from it (D-142 ②). ⑧ The notice
+  shows only when S-R2 would use the parts' sum, every expected part in and sized (canon, call 17): 3 of 12 in
+  never offers "Use 3,000". ⑨ "Keep" and "Use" are writes like any other: each checks the project is hers and
+  has its `revalidateTag("stats")` test.
 - **Done-when:** test-first on worked figures, parts of 1,000: typed 10,000 with parts adding to 12,400 → 10,000; twelve of twelve sized
   → their sum, over width × height; three of twelve, with width × height → that; three of twelve, without →
   3,000 "so far", no percentage, warning, estimate or badge; a trio with no expected number → 3,000, final; twelve in with
   one unsized → "so far"; none → unknown. The same answer on the
   gallery, project page, lists, dashboards, session picker and Stats. An unsized chart saves, reopens and renames.
   "Keep" survives a reload and the notice returns when a part's size changes; after "Use", her count is blank,
-  the total is 12,400 and a part resized by 100 makes it 12,500.
+  the total is 12,400 and a part resized by 100 makes it 12,500. Each of the two test-first: signed out, not hers,
+  happy path, and its stats invalidation, with a refused write invalidating nothing. No notice with 3 of 12 parts
+  in, or with twelve in and one unsized.
 
 ### S-4 One session, split between parts: the logging box — **ungated; UI-touching; preview before merge**
 
@@ -2752,7 +2759,11 @@ From D-136 and D-139. An item cites these by number and never restates them.
   no part while an older one names a part, a shared session, and no session naming a part at all.
 - **Done-when:** test-first: one part, two, some to no part, none; both edit callers keep a split when only the date
   changes; edit and delete leave progress right; another project's part refused; a failed save keeps
-  her typing; one split session is one in the sessions count and 230 in the biggest session.
+  her typing; one split session is one in the sessions count and 230 in the biggest session. The box lists three
+  unfinished parts with the last one stitched first, and finished ones only behind its line. The helper, on call
+  14's cases: newest session for no part and an older one for March → March; March then finished → the unfinished
+  part stitched before it; a shared 150 and 80 → the 150; a shared tie → the earlier part; no session names a
+  part → none.
 
 ### S-5 A part's progress, and parts in the session lists — **ungated; UI-touching; preview before merge**
 
@@ -2767,7 +2778,9 @@ From D-136 and D-139. An item cites these by number and never restates them.
   every project and was not drawn: ask Beth before the column shows there. ⑤ Any session can be given to a part,
   one already given to another included, and the whole session goes (canon, call 12).
 - **Done-when:** test-first: sized, unsized, past its size, shared session; giving five sessions to a part leaves the
-  project's total and every date unchanged.
+  project's total and every date unchanged; a session shared 150 and 80 between two parts, given to a third, is
+  one row of 230 for that part; the project's Sessions tab reads "March 150 · April 80" for a shared session and
+  "No part" for one given to none.
 
 ### S-6 Finishing a part — **ungated; UI-touching; preview before merge**
 
@@ -2825,7 +2838,10 @@ From D-136 and D-139. An item cites these by number and never restates them.
   of the Overview, and a part's file stays listed there. ⑥ The button that opens the box is not drawn: ask Beth
   first, recommended beside "Select".
 - **Done-when:** test-first: give, move, take away; remove the part and keep the file; another project's file and part
-  refused; an upload that lands but is not given to its part is still on the chart, and says so.
+  refused; an upload that lands but is not given to its part is still on the chart, and says so. The guess, which
+  compares names ignoring case and everything but letters and digits, and takes a part's name only where no
+  further digit follows it: `february_FINAL.pdf` → February; `chart Part 1 v2.pdf` → Part 1 and `QTLB-part-12.pdf`
+  → Part 12, never Part 1; `scan0043.pdf` → none; two files naming March → neither is guessed.
 
 ### S-9 A part's picture — **gated (`src/lib/actions/storage/`); `/review S-9`; UI-touching**
 
@@ -2902,13 +2918,14 @@ From D-136 and D-139. An item cites these by number and never restates them.
   Stitches".
 - **Traps:** ① "The last part stitched" is S-4's helper, never a second rule. ② No session names a part: no strip,
   and no "Last stitched" line in the card. ③ "To go" counts against the expected number, or against the parts
-  entered where there is none. ④ No percentage under a part with no size or one not out yet. ⑤ "Open pattern"
+  entered where there is none or where more are in than expected: never a negative figure (canon §9). ④ No percentage under a part with no size or one not out yet. ⑤ "Open pattern"
   when that part has no file is not drawn: ask Beth first, recommended left off. ⑥ A project with no parts has
   neither the card nor the strip. ⑦ "Log Stitches" opens S-4's box on this project.
 - **Done-when:** test-first: twelve parts, two finished → "2 of 12 finished · 10 to go"; a SAL with 3 of 12 in and
   two finished → "· 9 not out yet" and nine dashed squares; a trio with no expected number → "0 of 3 finished · 3
   to go"; a part with no size → no percentage; the strip names the part of her newest session and opens its
-  file; no sessions → no strip; a project without parts is unchanged; preview seen at phone width.
+  file; no sessions → no strip; twelve expected with fourteen in and two finished → "2 of 14 finished · 12 to go"
+  and no "not out yet"; a project without parts is unchanged; preview seen at phone width.
 
 ### S-14 Parts on the cards elsewhere — **ungated; UI-touching; preview before merge; from DS-7's canon**
 
@@ -2927,7 +2944,8 @@ From D-136 and D-139. An item cites these by number and never restates them.
   item gated: stop and say so.
 - **Done-when:** test-first: a project being stitched with parts → its line; one without parts → the card
   unchanged; one with parts and not started → no line on the gallery; What's Next for twelve, a SAL with 3 of
-  12 in and a trio; each dashboard card; preview seen.
+  12 in and a trio; twelve expected with fourteen in → "of 14" on the gallery and "14 parts" on What's Next; each
+  dashboard card; preview seen.
 
 ## Stage M — maintenance recurrences (created at the 2026-10-24 `/cleanup`)
 

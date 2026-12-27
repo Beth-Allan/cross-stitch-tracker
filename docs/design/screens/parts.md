@@ -212,7 +212,9 @@ A project with no parts keeps today's single count.
 The first card on the Overview, "Parts", with "See all parts" at its top right, which opens the
 Parts tab:
 
-- a line: "**2** of 12 finished · 10 to go", and for a SAL "· 9 not out yet"
+- a line: "**2** of 12 finished · 10 to go", and for a SAL "· 9 not out yet". The 12 is the number
+  expected, or the number entered where none is expected or more are in than expected, so "to go"
+  and "not out yet" never go below nothing. §12's lines count the same way.
 - a square per part, in order, wrapping:
 
   | The part                 | Its square                                    |
@@ -224,7 +226,7 @@ Parts tab:
   | expected and not out yet | its number, in a dashed outline               |
 
 - under each square, that part's percentage; nothing under a part with no size or one not out yet
-- "Last stitched: March · 62%", left off once that part is finished
+- "Last stitched: March · 62%", left off where there is no such part (call ⑭)
 
 Stitching Progress and Pattern Details follow it, unchanged.
 
@@ -236,7 +238,8 @@ Stitching Progress and Pattern Details follow it, unchanged.
   tab: "The parts add up to 12,400 stitches" · "The project's own stitch count says 10,000, so
   10,000 is the one in use." · "Keep 10,000" · "Use 12,400". Her number stays in use until she taps
   the second. **"Use 12,400" clears the number she typed,** so the total follows the parts from
-  then on and the notice does not come back (D-142 ①). **"Keep 10,000" puts the notice away until
+  then on and the notice does not come back (D-142 ①). The notice shows only once every expected
+  part is in and sized (call ⑰). **"Keep 10,000" puts the notice away until
   the parts add up to a different number,** on every device, and then it asks once more (D-142
   ②).
 - **"So far".** `s=numbers&v=sofar`. The hero reads "Stitch Count: 3,950 so far" and "3 of 12 parts
@@ -289,9 +292,9 @@ Sessions logged before the parts existed are for no part, and leaving them so is
 
 The drawings made these and Beth was not asked about each by itself. Two of them, 9 and 10, she
 has since ruled (D-142), and they keep their numbers here so that references hold. The other
-fourteen are not rulings: build each as written, show it on the preview, and her word there
-rules. She was told all of them on 2026-12-27: 6, 8, 14, 15 and 16 when this file was written, the
-rest when the second look closed.
+fifteen are not rulings: build each as written, show it on the preview, and her word there
+rules. She was told all of them on 2026-12-27: 6, 8, 14, 15, 16 and 17 when this file was written,
+the rest when the second look closed.
 
 1. The "Last stitched" strip exists at all, with its two buttons, and is left off until a session
    names a part (call 14).
@@ -314,13 +317,18 @@ rest when the second look closed.
 12. Any session can be given to a part, one already given to another included, and the whole
     session goes.
 13. The gallery's line shows on cards of projects being stitched, and on no other status.
-14. "The last part stitched" is the part named by the newest session that names any part. Where
-    that session was shared, it is the part with the most stitches in it. Where no session names a
-    part there is none: no strip, no "Last stitched" line on the Overview card, and the logging box
-    lists the unfinished parts in order. The three all use this one answer.
+14. "The last part stitched" is the unfinished part named by the newest session that names one. A
+    session for no part is passed over, and so is a finished part: once March is finished, the
+    answer moves to the unfinished part she stitched most recently before it. Where the session
+    was shared, it is the part with the most stitches in it, and on a tie the earlier in the
+    parts' order. Where no session names an unfinished part there is none: no strip, no "Last
+    stitched" line on the Overview card, and the logging box lists the unfinished parts in order.
+    The three all use this one answer.
 15. The names that fill themselves in, in "Add parts" (§4). Drawn at question 6, where she answered
     about files only.
 16. Finishing several parts in one step from "Select" (§6). Drawn at question 6, the same.
+17. The notice of §10 shows only when the parts' sum is one S-R2 would use: every expected part is
+    in and has a size. A SAL with 3 of 12 in never offers "Use 3,000".
 
 ## Not drawn
 

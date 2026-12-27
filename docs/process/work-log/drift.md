@@ -94,9 +94,9 @@ next sitting's (`notes.md`, DS-7).
 
 **Written up, 2026-12-27 (the canon's sitting, PR #306).** D-140 and D-141 are the approval that makes
 `docs/design/screens/parts.md` canon, layout only. The file keeps her picks apart from the session's own calls,
-which are not rulings: fourteen of them, three new with the write-up (where "Parts expected" shows, what turns on
-the stitches-per-colour boxes, and which part counts as last stitched) and two that rest on her saying nothing
-at question 6 (names that fill themselves in, finishing several at once), and seven things no drawing covers.
+which are not rulings: fifteen of them, four new with the write-up (where "Parts expected" shows, what turns on
+the stitches-per-colour boxes, which part counts as last stitched, and that the disagreeing-numbers notice waits
+until every expected part is in and sized) and two that rest on her saying nothing at question 6 (names that fill themselves in, finishing several at once), and seven things no drawing covers.
 Two more calls became D-142 the same day. The Stage S briefs were corrected against it, S-1 gained one column
 for "Keep 10,000", and S-13 and S-14 were briefed for the Overview card, the "Last stitched" strip and the lines
 on other screens.
