@@ -41,6 +41,29 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-27 · D-144 · What Boris Cherny's December thread changes here: two jobs queued, three wishes logged — ruled in conversation
+
+**What needed a ruling.** After D-143 Beth asked how this repo's way of working compares with the thread that Boris
+Cherny, who created Claude Code, posted on 2026-12-23 (x.com/bcherny/status/2135821781680509089), and pasted its twelve
+tips whole. Read against it, auto mode (tip 3), automated review (tip 9), written principles (tip 8) and connected
+tools (tip 7) are already how this repo works. Three things here are older than his advice: briefs written as step
+lists, where he gives a goal, a source of evidence and a standard (tip 6); one small item per local session, where he
+hands over a whole task and is asked only for decisions (tips 1, 2 and 12); and checking the running app only at merge
+time, where he gives every session a "verify" recipe (tip 4). The thread says nothing on trimming instruction files;
+that idea came from a repository built on it.
+
+**Surfaced to Beth:** keep W-18 to W-20 first; after them W-21 (the shape of a brief, and standing rules that can go,
+each one her decision) and W-22 (a read-only look at whether Projects and cloud sessions are on her plan, what they
+cost, and whether this repo's fences run there); three wishes to the backlog (a verify recipe, a visual explainer for
+`/walkthrough`, the dated recurrences on a schedule). The caution given with it: his setting is a team of engineers and
+hers is one owner with main as production, so asking for more at once holds only if the fences do.
+
+**Her ruling:** "Yes, queue them please."
+
+**What it changed:** W-21 and W-22 are briefed and queued as rows 4 and 5, after W-20, and the three wishes are in
+`backlog.md` under "Process wishes". Nothing else changed. Vercel's connector was no part of what was put to her, and
+stays as D-108 and D-143 ⑤ left it.
+
 ### 2026-12-27 · D-143 · Lighter sessions: unused add-ons off on Beth's machine, and three jobs queued ahead of S-1 — ruled in conversation
 
 **What needed a ruling.** Beth asked why a new session is 20 to 25% of the way to its limit before any work starts.
