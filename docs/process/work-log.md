@@ -46,24 +46,23 @@ The queue is **Beth's to reorder anytime** — say the word in any session, or a
 `/progress` reads this queue and never changes it. Model lanes are not a column: **Opus is the
 default**, and a row says otherwise only when it is otherwise (protocol §1).
 
-1. `/work-item C-4a` — **Weeks Dye Works' floss colours**
-2. `/plan-feature pieces` — **SALs and sets: one project, several pieces** (D-136; `notes.md`). **Lane: Fable**
-3. `/plan-feature sharing` — **separate projects share fabric and floss** (D-136; `notes.md`). **Lane: Fable**
-4. `/broken` — **Beth's visual bugs** — the ones on her own list, one bug per `/broken`, each previewed before it goes live. Repeat this row until her list is done
-5. `/cleanup` — **the second half: eleven short questions**, already written out in plain words (`notes.md`, "The rest of the 2026-12-25 cleanup"). The last one is where rows 10 to 15 belong
-6. `/design-session` — **DS-1, the foundation session** — palette, type and token direction (D-06); output becomes D-1. **Lane: Fable.** Moved down by Beth on 2026-10-24. Also carries P14's image question and D-23's Safari empty-date-box question (backlog design-track inputs)
-7. `/work-item F-15` — **test-date cleanup** — test fixtures stop using times the app never stores; merges on green
-8. `/work-item F-30` — **Every test starts with clean stand-ins** (D-122) — setup rewritten in 16 test files
-9. `/review F-30` — the fresh review that merges F-30 — **Lane: Fable**
-10. `/work-item F-31` — **A cover you just changed is never lost** (D-132)
-11. `/work-item F-32` — **Small faults on charts and the error screen**: "Try again" really tries again, and eight more
-12. `/work-item F-33` — **Small faults in stitching sessions**: a slow photo stays with its own session, and four more
-13. `/work-item F-34` — **The shopping bar stops covering the page**, and Quick Add's links open their forms
-14. `/work-item F-35` — **Small faults in supplies and fabric**: six fixes
-15. `/work-item F-36` — **Behind-the-scenes tidying**: nothing changes on screen
-16. `/work-item M-6` — **Dependency maintenance, January** — **due 2027-01-24**; the monthly security check and the list of majors behind. **Move it up when the date nears**: date-driven rows sink. Moved down by Beth on 2026-12-12
-17. `/work-item M-D1` — **Restore drill, March 2027** — **due 2027-03-04**; the quarterly proof that the database comes back (W-7, D-60). Opens by asking Beth for three screenshots. **Move it up when the date nears**: date-driven rows sink
-18. `/work-item C-3` — **The Anchor catalogue** (D-42) — opens by asking Beth whether the dataset's licence note is basis enough. Merges on her word. Moved to the bottom by Beth on 2026-12-15: she does not stitch with Anchor
+1. `/plan-feature pieces` — **SALs and sets: one project, several pieces** (D-136; `notes.md`). **Lane: Fable**
+2. `/plan-feature sharing` — **separate projects share fabric and floss** (D-136; `notes.md`). **Lane: Fable**
+3. `/broken` — **Beth's visual bugs** — the ones on her own list, one bug per `/broken`, each previewed before it goes live. Repeat this row until her list is done
+4. `/cleanup` — **the second half: eleven short questions**, already written out in plain words (`notes.md`, "The rest of the 2026-12-25 cleanup"). The last one is where rows 9 to 14 belong
+5. `/design-session` — **DS-1, the foundation session** — palette, type and token direction (D-06); output becomes D-1. **Lane: Fable.** Moved down by Beth on 2026-10-24. Also carries P14's image question and D-23's Safari empty-date-box question (backlog design-track inputs)
+6. `/work-item F-15` — **test-date cleanup** — test fixtures stop using times the app never stores; merges on green
+7. `/work-item F-30` — **Every test starts with clean stand-ins** (D-122) — setup rewritten in 16 test files
+8. `/review F-30` — the fresh review that merges F-30 — **Lane: Fable**
+9. `/work-item F-31` — **A cover you just changed is never lost** (D-132)
+10. `/work-item F-32` — **Small faults on charts and the error screen**: "Try again" really tries again, and eight more
+11. `/work-item F-33` — **Small faults in stitching sessions**: a slow photo stays with its own session, and four more
+12. `/work-item F-34` — **The shopping bar stops covering the page**, and Quick Add's links open their forms
+13. `/work-item F-35` — **Small faults in supplies and fabric**: six fixes
+14. `/work-item F-36` — **Behind-the-scenes tidying**: nothing changes on screen
+15. `/work-item M-6` — **Dependency maintenance, January** — **due 2027-01-24**; the monthly security check and the list of majors behind. **Move it up when the date nears**: date-driven rows sink. Moved down by Beth on 2026-12-12
+16. `/work-item M-D1` — **Restore drill, March 2027** — **due 2027-03-04**; the quarterly proof that the database comes back (W-7, D-60). Opens by asking Beth for three screenshots. **Move it up when the date nears**: date-driven rows sink
+17. `/work-item C-3` — **The Anchor catalogue** (D-42) — opens by asking Beth whether the dataset's licence note is basis enough. Merges on her word. Moved to the bottom by Beth on 2026-12-15: she does not stitch with Anchor
 
 Gated items each add a `/review` row when they finish — the builder stops at `built, awaiting
 review` and the review session merges.
@@ -146,7 +145,7 @@ Briefs live in `docs/process/build-plan.md`. Finished lines leave after 30 days 
   - **C-2c** the bead discontinued mark on the Supplies page and its form (split from C-2b) · built · 2026-12-15 · Opus 5.5 · PR #248
   - **C-2d** the bead discontinued mark on a project, in the pickers and on the shopping list (split from C-2c) · built · 2026-12-15 · Opus 5.5 · PR #249
   - **C-3** the Anchor catalogue · queued
-  - **C-4a** Weeks Dye Works' floss (split from C-4) · queued
+  - **C-4a** Weeks Dye Works' floss (split from C-4; D-138) · built · 2026-12-26 · Opus 5.6 · PR #304
   - **C-4** the rest of the brands she buys · not yet briefed
 - **Stage M — maintenance recurrences** · M-1 and M-2 finished; their lines have left. Live:
   - **M-3** Vitest 3 → 5 (D-121) · built · 2026-12-23 · Opus 5.6 · PR #269
