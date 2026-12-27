@@ -144,7 +144,8 @@ adds:
 **The rule is hard rule 2 in CLAUDE.md**, the project's oldest, which survived the process
 change. **How** — what deserves a test and what does not, the test infrastructure, catching
 yourself writing implementation first, the per-mutation stats-invalidation rule — is
-`.claude/rules/testing-requirements.md`, always loaded.
+`.claude/rules/testing-requirements.md`, which loads with code and test files; removing, renaming or
+skipping a test is `.claude/rules/test-removal.md`, always loaded.
 
 Where a review layer checks test honesty (§5), those two are what it reads the diff against.
 

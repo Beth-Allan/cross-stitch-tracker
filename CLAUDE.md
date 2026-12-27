@@ -85,11 +85,16 @@ provenance tag says which. An undocumented constant is a **stop-and-ask, never a
 
 `.claude/rules/` carries the detail and is loaded for you — do not re-derive what it already
 says. Four files have no `paths:` frontmatter and load every session: `git-workflow` (branches,
-the `gh` identity prefix, merging, the guard hook and review fence), `quality-gates` (what
-`npm run gate` runs and what each check enforces), `testing-requirements` and
-`comment-conventions`. The other eight load only when a file their `paths:` names is read or
-edited (Base UI, server/client split, component implementation, auth, forms, server actions,
-bleeding-edge libs, design reference). **`paths:` is the only key Claude Code reads from a rule** —
+the `gh` identity prefix, merging, the guard hook and review fence), `quality-gates` (the gate's
+line, the fast path, the hooks, the click-through run, and an index of where each check's detail
+lives), `test-removal` (removing, renaming or skipping a test) and `comment-conventions`. The
+other seventeen load only when a file their `paths:` names is opened: testing requirements, the
+eight `gate-*` files of single checks, Base UI, server/client split, component implementation,
+auth, forms, server actions, bleeding-edge libs, design reference. **Opening counts** (Claude Code's
+docs, and a probe on 2026-12-27, W-18) as the Read, Edit or Write tool on a matching file, or a shell `cat`, `head`,
+`sed -n`, `grep` or `rg` naming that one file; **it does not count** for the Grep tool, a folder
+search (`grep -r`), a pipe (`cat f | head`), a command naming two files, or `ls`. Open a rule file
+directly when you need it without its files. **`paths:` is the only key Claude Code reads from a rule** —
 any other key, `globs:` included, is silently ignored and the rule loads every session. **Never rewrite a rule file without carrying its frontmatter over** — it is not
 visible in the loaded copy. The always-true core:
 

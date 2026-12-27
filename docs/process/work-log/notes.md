@@ -87,9 +87,9 @@ and carry the block over.
 
 Which files have it, as of step 3: `ui-design-reference`, `component-implementation`,
 `server-actions`, `base-ui-patterns`, `auth-patterns`, `form-patterns`, `bleeding-edge-libs`,
-`server-client-split`. The four with **no** frontmatter — `git-workflow`, `quality-gates`,
-`testing-requirements`, `comment-conventions` — are deliberately unscoped: they apply to every
-session, not to a file pattern. Keep it that way.
+`server-client-split`; since W-18 also `testing-requirements` and the eight `gate-*` files. The four
+with **no** frontmatter — `git-workflow`, `quality-gates`, `test-removal`, `comment-conventions` — are
+deliberately unscoped: they apply to every session, not to a file pattern. Keep it that way.
 
 **How loading actually works — the conflict settled at W-1.** The step-3 session saw all twelve
 rules present at session start with no file touched, which the decompiled loader did not explain.

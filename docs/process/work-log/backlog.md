@@ -285,7 +285,7 @@ Improvements to how sessions run — nothing contradicts, it could just be bette
   cannot count a row taken from a tagged-template table (``it.each`…` ``), from a `describe.each`
   table or from a `.for` table, and a test moved into a group that is already skipped passes,
   because the skip is counted against the group. The repo has none of these today (no such
-  table, no skip anywhere), so nothing can slip yet; `quality-gates.md` lists them under "What it
+  table, no skip anywhere), so nothing can slip yet; `gate-test-removals.md` lists them under "What it
   cannot see". Each is a few lines in `src/lib/utils/test-removals.ts`, which is review-gated, so
   it is a small item with its own `/review`, worth doing the first time one of those forms appears.
 - **The workflows read Node's version from `.nvmrc`** _(noticed 2026-12-06, layer 1 on M-5b's PR
