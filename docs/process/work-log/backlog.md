@@ -306,5 +306,10 @@ Improvements to how sessions run — nothing contradicts, it could just be bette
   walkthrough. The artifacts connector stays on for this project (D-143).
 - **The dated recurrences on a schedule** _(noticed 2026-12-27, D-144; the same thread, tip 5)_: M-6 and M-D1 are
   date-driven rows, and a date-driven row sinks (`notes.md`, "Stage M"). A scheduled run could open the monthly
-  dependency check as a PR for a session to review. It waits on W-22, since the same questions of cost and fences
-  apply.
+  dependency check as a PR for a session to review. W-22 answered it: the same limits apply, and whether a scheduled
+  run loads the repo's hooks is not documented (`notes.md`, "W-22"), so it waits with the next wish.
+- **Cloud sessions and Projects, looked at again monthly** _(2026-12-27, W-22, D-146)_: a Project's threads skip
+  this repo's hooks and permission rules, so they run without the guard and the review fence, and Beth ruled to wait.
+  Each dependency-maintenance run (M-6, then every `M-<n>`) rereads code.claude.com/docs/en/claude-projects, "What
+  threads pick up from your repositories", and brings it back to Beth once it says repository hooks run there. The
+  rest of what a trial would need is in `notes.md`, "W-22".

@@ -3150,6 +3150,10 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   (it drops Node 18 and 20 only) is in the same position but was missed from M-5's question, so it
   was left the same way and named to Beth at the close · nothing newer exists for `next` (16.5.0 is a minor), `react`,
   `next-auth` (5 is still beta.32) or `@base-ui/react`.
+- **Cloud sessions and Projects, again (W-22, D-146):** reread code.claude.com/docs/en/claude-projects, "What threads
+  pick up from your repositories". If it now says a repository's `.claude/settings.json` hooks run in a Project's
+  threads, tell Beth in plain words and queue nothing without her word; if not, say so in one line. `notes.md`, "W-22",
+  has the rest. Carry this bullet into M-7's brief.
 - **Closing step:** write M-7's brief here, the same shape and due a month on, and queue it, so the recurrence always has its next run briefed and queued.
 
 ### M-D1 Restore drill — March 2027 (due 2027-03-04) — **ungated; notes only; merges on green after layer 1**
