@@ -1,0 +1,40 @@
+import { z } from "zod";
+import { tooLong, wholeNumber } from "@/lib/validations/fields";
+
+/** The text limit, exported so a name box stops at the same length its schema does. */
+export const MAX_PART_NAME_LENGTH = 200;
+
+/** A bound on one request, not on a project: more can be added after. */
+export const MAX_PARTS_PER_ADD = 100;
+export const TOO_MANY_PARTS = `You can add up to ${MAX_PARTS_PER_ADD} parts at a time`;
+
+export const partIdSchema = z.string().trim().min(1).max(64);
+
+const partName = z
+  .string()
+  .trim()
+  .min(1, "Every part needs a name")
+  .max(MAX_PART_NAME_LENGTH, tooLong("Name", MAX_PART_NAME_LENGTH));
+
+/** A figure that may be left empty. 0 is no figure either, and the database refuses it. */
+function optionalFigure(box: string) {
+  return wholeNumber(box)
+    .min(0, `${box} can't be below zero.`)
+    .nullable()
+    .default(null)
+    .transform((value) => value || null);
+}
+
+export const partSchema = z.object({
+  name: partName,
+  stitchCount: optionalFigure("Stitch count"),
+  stitchesWide: optionalFigure("Width"),
+  stitchesHigh: optionalFigure("Height"),
+});
+
+export const addPartsSchema = z.object({
+  names: z.array(partName).min(1, "Add at least one part").max(MAX_PARTS_PER_ADD, TOO_MANY_PARTS),
+});
+
+export type PartInput = z.input<typeof partSchema>;
+export type AddPartsInput = z.input<typeof addPartsSchema>;

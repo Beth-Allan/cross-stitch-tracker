@@ -613,6 +613,16 @@ export async function getChart(chartId: string) {
           storageLocation: { select: { id: true, name: true } },
           stitchingApp: { select: { id: true, name: true } },
           fabric: { include: { brand: true } },
+          parts: {
+            orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }, { id: "asc" }],
+            select: {
+              id: true,
+              name: true,
+              stitchCount: true,
+              stitchesWide: true,
+              stitchesHigh: true,
+            },
+          },
         },
       },
       designer: true,
