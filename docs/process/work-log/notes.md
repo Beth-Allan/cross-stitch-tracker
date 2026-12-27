@@ -183,7 +183,7 @@ awk '/^\| -+ \|/ { h=prev; gsub(/\\\|/,"",h); gsub(/[^|]/,"",h); d=$0; gsub(/[^|
 
 ## The rest of the 2026-12-25 cleanup — the questions, written out for Beth
 
-**Tags:** `/cleanup` · the queue's second row
+**Tags:** `/cleanup` · the queue's `/cleanup` row
 
 Beth asked for these in a session of their own, **in simple, non-technical words** (D-132). Ask one at a
 time, in this order, worded about as below. The ledger is already read: **do not read it again**, only
@@ -249,6 +249,61 @@ There are no drift rows to rule on, and the look-back is not due until 2027-01-0
     requests are also waiting for M-6 (due 2027-01-24); none was a security one on 2026-12-25.
 
 **Consumed when** that `/cleanup` has ruled on all ten.
+
+## Pieces, and sharing: what the two planning sessions start from (2026-12-26)
+
+**Tags:** `/plan-feature pieces` · `/plan-feature sharing` · D-136
+
+Beth met these adding her first charts, and asked for separate sessions. **D-136 holds her answers in
+her words: do not ask those again.** Two features came out of them:
+
+- **Pieces:** one project holding several pieces, for a SAL of either kind, a 12-month set, or a trio
+  that stays together.
+- **Sharing:** separate projects that share one piece of fabric and their floss, for a set she cuts
+  apart. It is the larger one, and does not need pieces built first.
+
+**What the app does today** (read 2026-12-26):
+
+- `Chart.isSAL` is a tick on the chart form (`pattern-type-cards.tsx`) that nothing else reads.
+- `Chart.seriesId` puts a chart in one series. The series page counts finished charts and cannot add one.
+- A piece of fabric links to one project at a time (`Fabric.linkedProjectId`), and `@unique` gives a
+  project one piece. The chart form and Pattern Dive refuse a piece already linked; the fabric form moves it.
+- Each project's thread line is rounded up to whole skeins by itself, so three projects sharing a colour
+  can ask for three skeins where one would do.
+- `ChartFile` has a `label`, and belongs to the chart.
+- Progress is `startingStitches` plus the sessions' total (`recalculateProgress`); a session belongs to a
+  project.
+- DesignOS draws SAL parts as a list on the chart's Files tab (part number, file, release date;
+  `ChartDetail.tsx`, `FilesTab`). It has no picture, stitch count, finish date or colours for a part, and
+  nothing for sharing. **So what D-136 asks for goes past the design: settle with her whether that needs
+  `/design-session` first** (hard rule 4).
+
+**Still to ask her, for pieces:**
+
+1. When she logs stitching, does she pick the piece, or only mark a piece finished? _Lean: picking is
+   optional._
+2. Does a finished piece count anywhere in her stats, or only the finished project? She was told one
+   project counts once.
+3. Colours for a piece: her answer named two ways, new ones added or ticked from a core list. _Lean: one
+   list for the project, ticked per piece, so a shared colour is counted once._ Does a piece also need
+   its own stitches per colour?
+4. When pieces have stitch counts, do they add up to the project's total by themselves, and what if some
+   are unknown (VOC-004 leaves this open)?
+5. For SALs finished before the app: is a finish date per piece enough, with no sessions?
+6. Does she call them pieces or parts?
+
+**Still to ask her, for sharing:**
+
+1. When one of the set is finished and cut off, what happens to the fabric record?
+2. Does the shopping list show one shared line for the set, or a line for each with a shared total?
+3. Is a sharing group always a series, or can any projects share?
+4. How is the space worked out for several designs on one piece: side by side, and with what gap
+   (FAB-005's margin is per design)?
+
+Her answers that are facts of the craft go in through `/stitch-fact`. Both features change the schema, so
+their first items are review-gated; the skein and fabric calculators and the stats queries are too.
+
+**Consumed when** both plans are in `build-plan.md`.
 
 ## R-2 at merge — the check after any merge that migrates production or loads a catalogue
 

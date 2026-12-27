@@ -41,6 +41,35 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-26 · D-136 · SALs, sets and shared supplies — ruled at `/plan-feature`
+
+**What needed a ruling.** The plan (§4.1) and VOC-005 say every chart in a series is its own project. The
+plan's SAL is one project whose parts are files, tracked as released or received (§4.1, VOC-004). Beth's own charts do not fit: her Day of the Dead trio
+is three designs with shared colours on one piece of fabric, and she wants her finished SALs' pieces
+tracked "like a series".
+
+**Her rulings, 2026-12-26:**
+
+1. **Her SALs are of both kinds:** "Some of each - my formal SALs are mostly 1 (but they're pieces - like
+   Stitchrovia's Quotes to Live By SAL) larger picture, BUT I have lots of 12 months of windows or other
+   smaller things that I'd also like to be able to separate out to track each piece that's done."
+2. **Each piece records** its pattern file, its stitch count, its own picture, the date it was finished,
+   and its colours: "I don't care really about when the part was released, but I would like to indicate
+   when the part/piece was finished. Also the colours required for that part (either new ones added, or
+   selecting from a core list if not all colours are used?)" **No release date**, which
+   DesignOS has.
+3. **A set on one piece of fabric can go either way:** "I need both". The options were one project with
+   three pieces (one fabric, one floss list, counted once in her stats) and three projects sharing
+   supplies (each with its own status and its own place in the finished count).
+4. **Weeks Dye Works:** "Six-strand floss", picked alone from "Six-strand floss", "Pearl cotton" and
+   "Something else". The maker's 2-strand and 3-strand floss were not named to her.
+5. **Separate sessions:** "We can divide these up into separate sessions too, friend."
+
+**What it changed.** Weeks Dye Works is briefed as **C-4a**. Pieces and sharing each get a
+`/plan-feature`, starting from `notes.md`, "Pieces, and sharing". The three rows went to the top of the
+queue on the session's call, because they stop her adding charts; she was told, and can swap them.
+VOC-004, VOC-005 and the plan are unchanged until those sessions settle the words with her.
+
 ### 2026-12-25 · D-135 · A formal kit has its fabric and floss already — ruled at `/broken`
 
 **What needed a ruling.** No screen read a chart's formal-kit mark when it decided what a project still
