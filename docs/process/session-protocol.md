@@ -7,8 +7,7 @@ this file wins and the disagreement is a bug (fix CLAUDE.md).
 
 **Each rule has one home** (Beth's ruling D-55 ①). The rules every session loads are written once:
 in CLAUDE.md (the eight hard rules, the domain-facts rule, the session-end rule, the context
-budget, the routine steps that need nobody's approval) and in the four always-loaded files of `.claude/rules/` (git, the gate, test removal,
-comments). This file points to them and does not repeat them, and a pointer states nothing: for a
+budget, the routine steps that need nobody's approval) and in the three always-loaded files of `.claude/rules/` (git, the gate, test removal). This file points to them and does not repeat them, and a pointer states nothing: for a
 rule this file only points to, the home's wording is the rule. Everything else about how a
 session runs is written once here, and those files and the doors point to it. The repo skills
 (`.claude/skills/`) — the build doors `/work-item`, `/review`, `/stage-review`, and Beth's doors
@@ -22,7 +21,7 @@ communication contract and §9's session-wide rules.
 The commands and their traps are in the always-loaded files and are not repeated here: branches,
 the `gh` identity prefix, commits, merging and what the guard hook refuses in
 `.claude/rules/git-workflow.md`; the gate and the git hooks in `.claude/rules/quality-gates.md`;
-the stack, the `.env` rules and the Prisma tools in CLAUDE.md, "Stack facts". What this section
+the stack and the `.env` rules in CLAUDE.md, "Stack facts". What this section
 adds:
 
 - **The Up-next queue** (CLAUDE.md, "Where the spec…", item 3). Session start: **the start-of-session
@@ -38,8 +37,7 @@ adds:
   those doors, §5, because that is where it binds). The queue marks lane exceptions only; there
   is no per-row lane column.
 - **The machine.** The second `gh` account `git-workflow.md` warns about is LifeOSIA, another
-  project's. `gh` lives at `/opt/homebrew/bin`; Node and npm come from `fnm` inside this folder (the major `.nvmrc` names, switched by a block in `~/.zshrc`, M-5b) and from Homebrew everywhere else; `npm run dev`
-  starts the Next.js dev server. `DATABASE_URL` is in `.env.local`, and the `\$` escape CLAUDE.md
+  project's. `gh` lives at `/opt/homebrew/bin`; Node and npm come from `fnm` inside this folder (the major `.nvmrc` names, switched by a block in `~/.zshrc`, M-5b) and from Homebrew everywhere else. `DATABASE_URL` is in `.env.local`, and the `\$` escape CLAUDE.md
   asks for there is because Next.js otherwise interpolates a bcrypt hash away.
 - **The guard hook and the review fence.** `guard-git.sh` is wired in `.claude/settings.json`; its
   self-test, `npm run check:guards`, runs inside the gate and again as a CI step of its own
@@ -113,8 +111,7 @@ adds:
    useful. **A split that is not plain still stops for her word:** one that drops scope from the
    brief, changes what Beth gets, or adds a `/review` the item as briefed
    would not have needed (hard rule 3).
-4. **Build, test-first.** TDD per §3. Final quality — no placeholders, no TODOs-instead-of-code.
-   The conventions are CLAUDE.md's "Conventions" and the rule files that load with the files
+4. **Build, test-first.** TDD per §3. The conventions are CLAUDE.md's "Conventions" and the rule files that load with the files
    you open; any UI follows hard rule 4.
 5. **Verify — the definition of done.** All true, and the PR description carries the checklist:
    - [ ] Every done-when clause literally demonstrated (state how, one line each)
@@ -539,8 +536,6 @@ changes a door updates the card in the same PR.
      eliminated, current suspicion. The next session reads it first — that's why it exists.
   3. _Escalate, don't grind._ Stuck twice → surface to Beth with options (re-scope, split, or a
      ruling via the drift rule).
-  4. _Never push through blind_ — hard rules 2 and 6, and bypassing a convention to get green is
-     the same move.
-  5. _Environment breakage_ (Node, Neon, R2, Vercel): stop build work, restore known-good, log
+  4. _Environment breakage_ (Node, Neon, R2, Vercel): stop build work, restore known-good, log
      it. Dependency upgrades are their own maintenance sessions — a recurring ~monthly work-log
      row (`npm audit` + dependency review), never a side effect of other work.
