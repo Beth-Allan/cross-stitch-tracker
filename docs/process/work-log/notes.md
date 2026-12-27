@@ -15,6 +15,62 @@ write yours with a clear "this is done when…" so a later session can tell.
 
 ---
 
+## DS-7 · handed off mid-session 2026-12-26: the drawings are shown, Beth's picks are not in yet
+
+**Done when:** DS-7's PR merges. Then move this note to the journal.
+
+**Resume:** `/design-session DS-7`, on branch `design/ds-7-parts`. Do not redraw. Ask Beth for her labels first.
+
+**Where it stands.** Beth has the first sitting's drawings as one private page, "Parts: first look":
+https://claude.ai/artifact/VZm9UpWmAjKQRyfsUdtamr (slug `e752e3a1-775d-47e4-b806-7b902f7c4b65`). She has not
+answered yet. She asked for the handoff herself, to answer in a fresh session.
+
+**What the page asks.** Six steps, each switchable between three examples (a set of twelve, a SAL with 3 of 12 in,
+a trio) and three widths (phone, iPad, desktop):
+
+1. Where parts live: **1A** a Parts tab beside Overview, Supplies and Sessions · **1B** a card on the Overview.
+2. Rows or pictures: **2A** rows · **2B** picture tiles.
+3. One part open: **3A** the row unfolds in place · **3B** a box, as Log Stitches opens. Four states switchable: sized by
+   width × height, no stitch count, finished, finished with no date.
+4. Logging: **4A** tap the part (chips; a second tap splits the count into a box each) · **4B** a box beside each part.
+   Each drawn for one part and for 150 + 80 = 230.
+5. Starting, one drawing each: ticking SAL on the chart form opens "Parts expected"; a saved project gets "Add parts".
+6. Twelve at once, one drawing each: the Add parts box with names filled in; files matched to parts in name order;
+   "Select" then "Mark 3 finished" with an optional date.
+
+The session's lean, told to her: 1A, 2A, 3A, 4A.
+
+**Calls the drawings make that she has not been asked about one by one.** Say each back when recording canon:
+a "Last stitched" strip above the tabs with "Open pattern" and "Log Stitches" (brief item 5); the Parts tab shows only
+on a project ticked SAL or holding parts, and any other project gets "Add parts" in its ⋯ menu; a finished part uses
+Finished's violet; "9 more to come" under a SAL's list; a finished part that fell short reads "2,480 logged in
+sessions, 220 untracked"; "Same as February", "All colours" and "Choose" on a part's colours.
+
+**Still to show (the second sitting, the brief's items 6 to 9):** the typed total against the parts' sum, and "so far" with
+its mark on a shopping-list skein figure; giving earlier sessions to a part; whether the gallery card, dashboards and
+What's Next say "7 of 12"; the Stats figures. Only S-1 and S-2 may start before it.
+
+**Where the brief and the app differ** (read from the code this session; correct the Stage S briefs with the canon):
+SAL on the chart form is a card in a two-by-two grid beside Kit, not a tick box, and ticking it changes nothing today.
+The project page's tabs are Overview, Supplies, Sessions: there is no Files tab, and pattern files are the "Working
+Copies" card at the foot of Overview. The logging box is a centred dialog at every width, never a sheet. What's Next is
+a tab of Pattern Dive, drawn as cards. "Stitches logged" is on Statistics, Records; the four-wide counters are on
+Statistics, Overview.
+
+**How the drawings are made.** The page's own files are all there is: `index.html` (the review page), `mock.html`,
+`mock.js` (every screen, chosen by the address after `#`), and two built files, `mock.css` and `icons.js`. `build.mjs`
+builds those two from this repo's `globals.css` and its installed Tailwind and lucide, so the drawings carry the app's
+real tokens: fetch the files to a scratch folder, edit `mock.js`, run `node build.mjs <path to this repo>`, and send the
+changed files back to the same page. To look before sending, serve the folder and screenshot `mock.html#s=…` with
+headless Chrome; the Chrome extension has two browsers connected and would need Beth to choose one.
+
+**Owed.** Every drawing shown goes to the "Cross Stitch Tracker" Claude Design project (D-08). The tool for it was not
+in this laptop session, and Beth was told it is owed from the desktop.
+
+**Then, the done-when:** create `docs/design/screens/` with the canon, marked layout only; record her approval as a
+ruling; correct the two "no canon yet" notes (`CLAUDE.md`; `.claude/rules/ui-design-reference.md`, carrying its
+frontmatter over); re-read every Stage S brief against the canon; brief anything she picks that no item builds.
+
 ## A test that names the `docs` folder makes every doc code — any session writing a test · W-5b, W-5c
 
 Found the hard way at W-5c (2026-12-05). `scripts/change-scope.sh` counts a doc under `docs/` as
