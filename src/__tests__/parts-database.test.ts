@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll, beforeEach, afterAll } from "vitest";
 import { startStatsDatabase, type StatsDatabase } from "@/__tests__/stats-database";
 
 /**
- * What the database itself holds for parts (S-1): a split or a colour tick can never cross
+ * What the database itself holds for parts: a split or a colour tick can never cross
  * projects, null sizes mean unknown and 0 is refused, and deleting a part, a session, a supply row
  * or the whole chart takes exactly what it should. A mocked client could not refuse anything.
  */
@@ -156,6 +156,26 @@ describe("a split or a tick never crosses projects", () => {
         },
       }),
     ).rejects.toThrow(/ProjectPartThread_partId_projectId_fkey/);
+
+    await expect(
+      prisma.projectPartBead.create({
+        data: {
+          projectId: theirs.projectId,
+          partId: mine.part.id,
+          projectBeadId: theirs.projectBead.id,
+        },
+      }),
+    ).rejects.toThrow(/ProjectPartBead_partId_projectId_fkey/);
+
+    await expect(
+      prisma.projectPartSpecialty.create({
+        data: {
+          projectId: theirs.projectId,
+          partId: mine.part.id,
+          projectSpecialtyId: theirs.projectSpecialty.id,
+        },
+      }),
+    ).rejects.toThrow(/ProjectPartSpecialty_partId_projectId_fkey/);
   });
 
   it("accepts a split and all three ticks within one project", async () => {
@@ -195,7 +215,7 @@ describe("once per pair", () => {
     await database.prisma.stitchSessionPart.create({ data: split });
 
     await expect(database.prisma.stitchSessionPart.create({ data: split })).rejects.toThrow(
-      /Unique constraint/,
+      /StitchSessionPart_sessionId_partId_key/,
     );
   });
 
@@ -209,7 +229,7 @@ describe("once per pair", () => {
     await database.prisma.projectPartThread.create({ data: tick });
 
     await expect(database.prisma.projectPartThread.create({ data: tick })).rejects.toThrow(
-      /Unique constraint/,
+      /ProjectPartThread_partId_projectThreadId_key/,
     );
   });
 

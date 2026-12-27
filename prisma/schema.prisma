@@ -94,7 +94,7 @@ model ChartFile {
   notes     String?
   /// The part this file is the pattern for. A single-column key, so removing the part clears it
   /// and the file stays on the chart: a composite key would clear the required `chartId` too.
-  /// That the part is this chart's own is checked in code.
+  /// That the part is this chart's own is for the code that sets it to check.
   part      ProjectPart? @relation(fields: [partId], references: [id], onDelete: SetNull)
   partId    String?
   createdAt DateTime     @default(now())
@@ -183,7 +183,7 @@ model ProjectPart {
   stitchesHigh Int?
   /// When she marked it finished; null while unfinished.
   finishedAt   DateTime?
-  /// The finish date she gives, which may be left blank.
+  /// The finish date she gives, a calendar date, which may be left blank.
   finishDate   DateTime?
   /// R2 storage keys, resolved to presigned URLs at display time.
   pictureKey   String?

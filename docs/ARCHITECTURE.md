@@ -132,7 +132,7 @@ Caching: `unstable_cache` keyed per user, tagged `"stats"`, invalidated by `reva
 
 ### Layer 7: Database
 
-- `prisma/schema.prisma` — PostgreSQL via Neon, source of truth. 19 models and 4 enums, including `Series` (unique `name`, optional `totalCount`, optional `Designer` relation) with `Chart.seriesId` as the FK.
+- `prisma/schema.prisma` — PostgreSQL via Neon, source of truth. 24 models and 4 enums, including `Series` (unique `name`, optional `totalCount`, optional `Designer` relation) with `Chart.seriesId` as the FK.
 - `prisma.config.ts` — Prisma 7 config: schema path, migrations path, seed command, and the `DIRECT_URL` datasource
 - `src/lib/db.ts` — Lazy singleton Prisma client via `Proxy` + `globalThis` (survives hot-reload)
 - `src/generated/prisma/` — Generated client (auto-generated, never edit)
@@ -169,8 +169,8 @@ Pure functions, no side effects: `calendar-date.ts`, `skein-calculator.ts`, `fab
 
 ## Calendar dates
 
-Some dates in this app are **calendar dates**, not moments: `StitchSession.date` and a project's
-`startDate` / `finishDate` / `ffoDate`. Both are written, read and displayed under this convention,
+Some dates in this app are **calendar dates**, not moments: `StitchSession.date`, a project's
+`startDate` / `finishDate` / `ffoDate`, and a part's `finishDate` (its `finishedAt` is an instant). Both are written, read and displayed under this convention,
 and a value carrying a time is refused at the boundary (`isCalendarDate`). Beth picks them from a `type="date"` input; they carry no
 time and belong to no timezone. Everything else that is a `DateTime` (`createdAt`, `updatedAt`,
 `dateAdded`) is a real instant and is _not_ covered by this convention.
