@@ -56,6 +56,8 @@ async function findOwnPartsProject(userId: string, projectId: string, partId: st
 /**
  * Makes a second write to the same project's order wait for this one to finish. Without it, two tabs
  * could each read the order before the other's change and give two parts one place.
+ *
+ * Safe as raw SQL: the id is a bound parameter, and every caller has checked the project is hers.
  */
 async function holdPartsOrder(tx: Pick<typeof prisma, "$queryRaw">, projectId: string) {
   await tx.$queryRaw`SELECT "id" FROM "Project" WHERE "id" = ${projectId} FOR NO KEY UPDATE`;
@@ -165,15 +167,25 @@ export async function movePart(projectId: string, partId: string, input: MovePar
 
       const before = await tx.projectPart.findUnique({
         where: { id: afterPartId, projectId: where.projectId },
-        select: { sortOrder: true },
+        select: { id: true, sortOrder: true, createdAt: true },
       });
       if (!before) return false;
 
+      // Two parts can share a number, so "after" is decided as the page orders them, and the gap is
+      // two wide so that one sharing it still ends up past the moved part
+      const { id, sortOrder, createdAt } = before;
       await tx.projectPart.updateMany({
-        where: { projectId: where.projectId, sortOrder: { gt: before.sortOrder } },
-        data: { sortOrder: { increment: 1 } },
+        where: {
+          projectId: where.projectId,
+          OR: [
+            { sortOrder: { gt: sortOrder } },
+            { sortOrder, createdAt: { gt: createdAt } },
+            { sortOrder, createdAt, id: { gt: id } },
+          ],
+        },
+        data: { sortOrder: { increment: 2 } },
       });
-      await tx.projectPart.update({ where, data: { sortOrder: before.sortOrder + 1 } });
+      await tx.projectPart.update({ where, data: { sortOrder: sortOrder + 1 } });
       return true;
     });
     if (!moved) return { success: false as const, error: PLACE_NOT_FOUND };

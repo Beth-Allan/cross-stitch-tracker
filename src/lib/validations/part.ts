@@ -8,7 +8,9 @@ export const MAX_PART_NAME_LENGTH = 200;
 export const MAX_PARTS_PER_ADD = 100;
 export const TOO_MANY_PARTS = `You can add up to ${MAX_PARTS_PER_ADD} parts at a time`;
 
-export const partIdSchema = z.string().trim().min(1).max(64);
+const partId = (message?: string) => z.string(message).trim().min(1, message).max(64, message);
+
+export const partIdSchema = partId();
 
 const partName = z
   .string()
@@ -40,7 +42,7 @@ const PICK_A_PLACE = "Pick where it should go";
 
 /** A part's new place: straight after another part, or null for the front. */
 export const movePartSchema = z.object({
-  afterPartId: z.string(PICK_A_PLACE).trim().min(1, PICK_A_PLACE).max(64, PICK_A_PLACE).nullable(),
+  afterPartId: partId(PICK_A_PLACE).nullable(),
 });
 
 export type PartInput = z.input<typeof partSchema>;

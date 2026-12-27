@@ -110,10 +110,11 @@ size), then five lines:
 Under them: "Mark finished", or "Undo finish" on a finished part; "Edit"; "Move"; and, apart at the
 far end, "Remove part".
 
-**Moving a part (D-147; not drawn, Beth picked it from a description).** "Move" opens a box, "Move
-March", "Where should it go?", listing the places, one to pick: "First", then "After January", "After
-February" and so on, each with the number the part would have there. The place it is already in is
-left out. "Move" saves it; "Cancel". A project's only part has no "Move".
+**Moving a part (D-147; not drawn, Beth picked it from a description).** "Move" opens a box that asks
+where the part goes and lists the places, one to pick: "First", then "After January", "After
+February" and so on. S-2c's own calls, for her to see on its preview: the box's words, "Move March"
+and "Where should it go?"; beside each place, the number the part would have there; the place it is
+already in left out; and no "Move" on a project's only part.
 
 **8B: the finished photo shows here.** `s=photo&v=plain`. An open part's picture is shown large, with
 a "Change photo" link under it. **A part keeps one picture** (D-141 ⑩): the designer's until she

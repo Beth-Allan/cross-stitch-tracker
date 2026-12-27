@@ -85,6 +85,16 @@ describe("the parts' order", () => {
     expect(await order()).toEqual(["C", "A", "Added since"]);
   });
 
+  // Two adds at one moment could save this before a write held the project's order
+  it("goes straight after the part picked when others share its number", async () => {
+    const { projectId, ids, order } = await projectWith(["A", "B", "C", "D"]);
+    await database.prisma.projectPart.updateMany({ where: { projectId }, data: { sortOrder: 0 } });
+    const [first, second, third, last] = await order();
+
+    assertSuccess(await move(projectId, ids[last], ids[first]));
+    expect(await order()).toEqual([first, last, second, third]);
+  });
+
   it("changes nothing when the part to go after is gone", async () => {
     const { projectId, ids, order } = await projectWith(["A", "B", "C"]);
     await removePart(projectId, ids.B);
