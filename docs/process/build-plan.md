@@ -1334,7 +1334,7 @@ Pre-load other makers' colour lists the way DMC's ~500 colours are, so adding "K
 002" or "Mill Hill 42012" is a search-and-select, never a typed entry (`CROSS_STITCH_TRACKER_PLAN.md`
 §4.2's "major UX win", §9 "Additional supply brand pre-seeding", §10 item 4 — the source question,
 answered below). **Beth's rulings (D-42):** ① three catalogues — Kreinik, Mill Hill beads, Anchor —
-and the rest of the brands she buys in a later plan (C-4, not briefed); ② **Kreinik first**,
+and the rest of the brands she buys in a later plan (C-4, not briefed but for Weeks Dye Works, C-4a); ② **Kreinik first**,
 straight after F-16a and its review, because a Kreinik colour belongs to a size and the sizes are
 F-16a's thread lines; ③ **no stand-in swatch** — where a maker publishes no colour value the colour
 shows its code and name with a "no published colour" mark; ④ **the whole Mill Hill sheet**, every
@@ -2530,12 +2530,16 @@ present`; **Beth searched three on the preview (an E-number such as E3821, an ol
 
 - **Objective:** every Weeks Dye Works six-strand floss colour is in the app under Weeks Dye Works, so
   one a chart calls for is a search-and-select.
-- **Opens with one question for Beth:** the maker's site says "Copyright © 2026 Weeks Dye Works - All
-  rights reserved." and nothing more specific was found. She ruled DMC's stricter terms basis enough for
-  numbers and names in her own app (D-104 ⑦): is this the same? Recommended: yes. Record her answer in
-  the README.
+- **Opens with two questions for Beth**, her answers recorded as a ruling in `drift.md` and in the README:
+  1. **May the list go in?** The maker's site says "Copyright © 2026 Weeks Dye Works - All rights
+     reserved." and nothing more specific was found. Tell her what she was told for DMC (D-104 ⑦): the
+     repository is public, and the session is not a lawyer. Recommended: yes, numbers and names only, as
+     for DMC. If no: she adds the colours she needs by hand, and this item closes unbuilt.
+  2. **Is an empty swatch right for a hand-dyed thread?** D-42 ③ (no stand-in colour) was ruled for
+     Kreinik, Mill Hill and Anchor, and C-4 left hand-dyed threads hers to say. Weeks publishes no colour
+     value. Recommended: the same empty swatch.
 - **Cited specs:** D-136 ④ (six-strand only) · THR-007, THR-009 (5 yards, six strands) · THR-016 (her
-  cut) · D-42 ③ (no stand-in swatch) · D-51 (the discontinued mark) · C-1's loader and
+  cut) · D-42 ③ (no stand-in swatch, if question 2 extends it) · D-51 (the discontinued mark) · C-1's loader and
   `prisma/fixtures/README.md` · C-1b and C-2 (the pattern: a committed script builds the file).
 - **The source, read 2026-12-26:** the maker's own shop,
   `https://weeksdyeworks.com/products/product-category/embroidery-floss/6-strand-floss`, "Showing 1–60 of
@@ -2559,7 +2563,8 @@ present`; **Beth searched three on the preview (an E-number such as E3821, an ol
   colours are discontinued, so none is marked; Beth can tick one. ⑦ The brand and its line are F-16a's
   rows, never created here; a "skipped" in the loader's log is a stop before merge. ⑧ A colour Beth typed
   under Weeks Dye Works meanwhile is matched by its number and keeps her name; one typed under another
-  brand gets a twin (D-103), which is a stop-and-ask. ⑨ No swatch and no family: every row files under
+  brand gets a twin (D-103), which is a stop-and-ask. ⑨ Nothing visual is new: C-1 built the empty
+  swatch and its label, so no canon is needed (hard rule 4). With no colour family every row files under
   "Unclassified". The project pickers load every match: check their search with the new rows.
 - **Done-when:** Beth's answer recorded; then test-first: the fixture passes its tests; on a throwaway
   Postgres the loader adds every colour in the fixture and a second run adds none; the reset preview's log
