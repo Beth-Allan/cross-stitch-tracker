@@ -41,6 +41,38 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-27 · D-141 · How parts look and work: Beth's picks from the second look — ruled at `/design-session DS-7`
+
+**What needed a ruling.** The second page, "Parts: second look", asked questions 7 to 14: her four comments on the
+first look (D-140), and the DS-7 brief's items 6 to 9. Two more were put to her as questions in the session.
+
+**Her rulings, 2026-12-27**, labels as the page showed them:
+
+1. **The reminder on the Overview: 7A, a Parts card with a square per part.** "7A (but can there be a line with
+   text underneath each box that shows the stitching percentage completed?)". Drawn and sent back to the same page:
+   each square has its part's percentage under it, and none for a part with no size or one not out yet.
+2. **The finished photo: 8B**, it shows when the part is open and rows keep their numbers. Marking finished asks
+   for the date and the photo together.
+3. **After the first screens:** "9 looks good". The four drawings: parts in and empty, one part edited, the
+   colours tick list with and without stitches per colour, "Add part" the month after.
+4. **Files: 10B**, a file beside each part, the list being the parts.
+5. **Numbers that disagree or are partial:** "11 looks good".
+6. **Earlier sessions:** "12 looks good".
+7. **Elsewhere: 13A**, the gallery card and What's Next say it, and the dashboards' Currently Stitching cards
+   follow, as the page's note said.
+8. **Stats: 14A**, "Parts finished" is a fifth card.
+9. **The word stays "untracked".** She asked: "should the +3000 untracked actually say... unassigned? Clearly
+   they've been tracked because they're in the system, but they haven't been assigned to a part or a project?"
+   Told that they are stitches never logged in a session (a finished part's shortfall, and stitches done before the
+   app), that they do belong to a project, and that stitches logged to no part are a different group already inside
+   "Stitches logged"; offered "never logged" (recommended), "not in a session" and keeping the word. **"Keep
+   "untracked"".** D-139 ⑭ stands.
+10. **A part keeps one picture: "One picture (Recommended)"**, over two. It can be the designer's picture until she
+    swaps it for her finished photo. S-1's one picture key stands.
+
+**What it changed.** Nothing in the repo yet beyond this row: the canon and the Stage S brief corrections are the
+next sitting's (`notes.md`, DS-7).
+
 ### 2026-12-27 · D-140 · How parts look and work: Beth's picks from the first look — ruled at `/design-session DS-7`
 
 **What needed a ruling.** DS-7's first sitting (2026-12-26) showed six questions as one private page, "Parts:

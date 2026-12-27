@@ -15,37 +15,29 @@ write yours with a clear "this is done when…" so a later session can tell.
 
 ---
 
-## DS-7 · the second look is with Beth (2026-12-27); her picks from it are not in yet
+## DS-7 · every pick is in (2026-12-27); the canon is not written yet
 
 **Done when:** DS-7's PR merges. Then move this note to the journal.
 
-**Resume:** `/design-session DS-7`, on branch `design/ds-7-parts`. Do not redraw. Ask Beth for her labels first.
+**Resume:** `/design-session DS-7`, on branch `design/ds-7-parts`. Nothing to draw and nothing to ask first: write the
+canon from D-140 and D-141 and the two pages, then the rest of the done-when at the foot of this note. The split was
+this session's size check: two sittings of drawing had filled it.
 
-**Settled, D-140:** 1A a Parts tab · 2A rows · 3A a part opens where it is · 4B logging is a box beside each part · the
-two starting drawings · names that fill themselves in and finishing several at once. Her four comments became
-questions 7 to 10 below.
+**Her picks.** D-140, the first look: 1A a Parts tab · 2A rows · 3A a part opens where it is · 4B logging is a box
+beside each part · both starting drawings · names that fill themselves in and finishing several at once. D-141, the
+second look: 7A a Parts card on the Overview, a square per part with its percentage under it · 8B the photo shows
+when the part is open · 9 as drawn · 10B a file beside each part · 11 and 12 as drawn · 13A the gallery card, What's
+Next and the dashboards say it · 14A a fifth "Parts finished" card · the word stays "untracked" · one picture per part.
 
-**What she has now.** One private page, "Parts: second look": https://claude.ai/artifact/GsKA3u31PfoUH4saupeoGc (slug
-`807f751b-a5a7-42f8-b295-8735e65b8c79`), questions numbered on from the first page's six. The first page, "Parts:
-first look" (slug `e752e3a1-775d-47e4-b806-7b902f7c4b65`), is left as she answered it.
+**The pages.** "Parts: second look", questions 7 to 14: https://claude.ai/artifact/GsKA3u31PfoUH4saupeoGc (slug
+`807f751b-a5a7-42f8-b295-8735e65b8c79`). "Parts: first look", questions 1 to 6:
+https://claude.ai/artifact/VZm9UpWmAjKQRyfsUdtamr (slug `e752e3a1-775d-47e4-b806-7b902f7c4b65`). The drawings she did
+not pick are still on both: the canon names the picked address of each (`mock.html#s=…&v=…`), read from `index.html`
+and `steps-b.js`.
 
-7. The reminder on the Overview: **7A** a Parts card with a square per part · **7B** a line in Stitching Progress.
-8. The finished photo: **8A** a small photo on the row · **8B** only when the part is open. Unlabelled: marking
-   finished asks for the date and the photo together.
-9. After the first screens, unlabelled, four drawings: parts in and empty; one part being edited; the colours tick
-   list, with and without stitches per colour; "Add part" next month.
-10. Files given to parts by hand: **10A** a part beside each file · **10B** a file beside each part.
-11. Numbers, unlabelled: the typed 10,000 against 12,400 with "Keep" and "Use"; "so far" on the project; "so far" on
-    the shopping list.
-12. Earlier sessions, unlabelled: a Part column on the project's Sessions tab; "Select", then give several to a part.
-13. Elsewhere: **13A** the gallery card and What's Next say it · **13B** they stay quiet. Dashboards follow her pick.
-14. Stats: **14A** a fifth "Parts finished" card · **14B** a line in the Completed card. Unlabelled: "plus 3,000
-    untracked" under "Stitches logged".
-
-**Asked in chat with the link, not on the page:** whether a part keeps one picture (the drawings' assumption, and S-1's
-one picture key) or both a pattern picture and a finished photo. Her answer decides S-1's columns.
-
-**Calls the drawings make that she has not been asked about one by one.** Say each back when recording canon. From the
+**Calls the drawings make that she was not asked about one by one.** Said back to her in the closing message of
+2026-12-27; anything she corrects arrives with her next `/design-session DS-7`, and silence is not a ruling, so the
+canon marks each as the session's call. From the
 first look: a "Last stitched" strip above the tabs with "Open pattern" and "Log Stitches", left off a project with
 nothing stitched yet; the Parts tab shows only on a project ticked SAL or holding parts, and any other project gets
 "Add parts" in its ⋯ menu; a finished part uses Finished's violet; "9 more to come" under a SAL's list; a finished
@@ -64,9 +56,10 @@ Statistics, Overview (`grid-cols-2 sm:grid-cols-4`), so a fifth card needs a new
 a partial mark, "+ unknown" (`quantity-control.tsx`): S-11 must say how "so far" sits beside it. `Project` has a
 `finishPhotoUrl` column that no screen reads or writes.
 
-**What her first answers already change in the briefs** (write with the canon): S-8's "several files matched to parts
-in order" becomes files given by hand, with a guess from the name; the Overview reminder and the finish-with-photo
-step are built by no item yet (S-2 or S-6, and S-9).
+**What her answers change in the briefs** (write with the canon): S-8's "several files matched to parts in order"
+becomes a file picked beside each part, with a guess from the name; the Overview card (S-2, its percentages S-5, its
+finished count S-6), the finish-with-photo step (S-6 and S-9), the gallery, What's Next and dashboard lines, and the
+fifth Stats card's new grid (S-12) are built by no item's brief yet.
 
 **How the drawings are made.** The page's own files are all there is: `index.html` (the review page and questions 7 to
 10), `steps-b.js` (questions 11 to 14), `mock.html`, and three screen files chosen by the address after `#`:

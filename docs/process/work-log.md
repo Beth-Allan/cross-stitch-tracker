@@ -46,7 +46,7 @@ The queue is **Beth's to reorder anytime** — say the word in any session, or a
 `/progress` reads this queue and never changes it. Model lanes are not a column: **Opus is the
 default**, and a row says otherwise only when it is otherwise (protocol §1).
 
-1. `/design-session DS-7` — **how parts look and work** (Stage S, D-139). **Lane: Fable** · resume: `notes.md`, DS-7
+1. `/design-session DS-7` — **parts: your picks written up** (Stage S, D-141). **Lane: Fable** · see `notes.md`, DS-7
 2. `/work-item S-1` — **parts: the storage behind them**, then its `/review`
 3. `/work-item S-2` — **parts on a project**: add, name, size, order
 4. `/plan-feature sharing` — **separate projects share fabric and floss** (D-136; `notes.md`). **Lane: Fable**
