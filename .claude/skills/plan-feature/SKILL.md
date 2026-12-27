@@ -18,8 +18,8 @@ Four things bind the planning itself:
 - **Requirements come from `CROSS_STITCH_TRACKER_PLAN.md`**, cited and never duplicated. If the
   wish contradicts the product spec, that is a drift row and Beth's ruling, not a quiet
   reinterpretation.
-- **A brief is a goal and its evidence, not a list of steps**, and the rulings it rests on are
-  quoted, not only numbered: the shape `build-plan.md` states in its opening lines.
+- **Rulings are quoted, not only numbered.** Each brief carries the words of the rulings it
+  rests on, the shape `build-plan.md` states in its opening lines.
 - **UI items cite their canon.** A screen with no canon and no DesignOS reference cannot be
   briefed (hard rule 4) — it needs a `/design-session` first, and the brief says so.
 

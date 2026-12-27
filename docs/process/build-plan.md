@@ -4423,7 +4423,7 @@ awaiting review`; `/review W-17` merges.
   a trap that records a failure that happened stays a trap. ⑤ Short is not vague: his good example
   still names the evidence, the standard and the scope, and a done-when stays literal. ⑥ Runs after
   W-18 to W-20, so what they saved is known; the size check will likely split the shape from the
-  rules. (Traps ①–③, ⑦ and ⑧ went to W-21b with the rules they guard; their numbers are kept.)
+  rules. (W-21b holds traps ①–③, ⑦ and ⑧, with the rules they guard; ④–⑥ keep their numbers here.)
 - **Gate changes:** none. Review-gated paths touched: none.
 - **Done-when:** a new brief's shape is stated once, in its home, with W-20's quoted rulings kept,
   and this file's opening lines and the plan-feature door agree with it · gate green; merges on
@@ -4439,8 +4439,9 @@ awaiting review`; `/review W-17` merges.
 - **Evidence.** D-144 (Beth, 2026-12-27: "Yes, queue them please.") queued this, after Boris
   Cherny's thread of 2026-12-23 (tip 6: "give Claude a high level prompt the way you would a
   coworker"); D-144 records that the thread "says nothing on trimming instruction files; that idea
-  came from a repository built on it". D-55 ① (each rule has one home) is why a rule lives in one
-  place and every other mention points to it. What W-18 to W-20 saved is in PRs #309, #311 and
+  came from a repository built on it". D-55 ① (Beth, 2026-12-04: "I agree with your recommendations
+  on all 9.") gave each rule one home, so a rule lives in one place and every other mention points
+  to it. What W-18 to W-20 saved is in PRs #309, #311 and
   #312: opening reading 44,951 → 40,471 tokens (W-18), the four always-loaded rule files 15,239
   bytes, CLAUDE.md 12,736 bytes after W-20. A rule's origin is found through its `D-` number in
   `drift.md`, D-01 to D-14 in `WORKFLOW-OVERHAUL-HANDOFF.md` §2, and the incidents in the journal and
