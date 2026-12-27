@@ -92,6 +92,7 @@ describe("ChartFileList uploads", () => {
         fileSize: 5000,
         label: null,
         notes: null,
+        partId: null,
         createdAt: new Date(),
       },
     });
