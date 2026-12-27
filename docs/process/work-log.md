@@ -46,7 +46,7 @@ The queue is **Beth's to reorder anytime** — say the word in any session, or a
 `/progress` reads this queue and never changes it. Model lanes are not a column: **Opus is the
 default**, and a row says otherwise only when it is otherwise (protocol §1).
 
-1. `/work-item W-19` — **a build door reads less of the work log**
+1. `/work-item W-19b` — **the protocol says less of what is said elsewhere**
 2. `/work-item W-20` — **reading habits that save room**
 3. `/work-item W-21` — **shorter briefs, fewer standing rules**: Beth decides
 4. `/work-item W-22` — **could Projects run our work?** Read-only
@@ -195,6 +195,7 @@ Briefs live in `docs/process/build-plan.md`. Finished lines leave after 30 days 
   - **W-16** the build holds the sign-in fence (D-109, D-110) · reviewed · 2026-12-15 · Opus 5.5 · PR #246
   - **W-17** the click-through robot runs once per change (D-128, D-129) · reviewed · 2026-12-24 · Opus 5.6 · PR #283
   - **W-18** less rule text loads · built · 2026-12-27 · Opus 5.5 · PR #309
-  - **W-19 to W-22** process (D-143, D-144) · queued
+  - **W-19** a build session reads its slice of the work log (W-19b split off; D-143) · built · 2026-12-27 · Opus 5.5 · PR #310
+  - **W-19b** and **W-20** to **W-22** process (D-143, D-144) · queued
 - **Stage D — the redesigns** · forward-declared; a redesign item cannot be briefed before its canon exists (hard rule 4). D-1 to D-6 are listed in the plan; none is briefed yet.
 - **History before this log** — nine milestones and 39 phases, 2026-03-28 to 2026-07-02, under the retired GSD process: `docs/archive/planning/` and `work-log-2026-12-04.md` beside it.
