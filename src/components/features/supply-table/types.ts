@@ -85,7 +85,8 @@ export interface SupplySearchResult {
   brandName: string;
   /**
    * The line's name when the brand has several (Kreinik's "Very Fine #4 Braid"), shown after the
-   * brand; null for a one-line brand, whose line has no name. Not `line`, the calculator's view.
+   * brand, or alone under the search list's brand heading; null for a one-line brand, whose line has
+   * no name. Not `line`, the calculator's view.
    */
   lineName: string | null;
   brandId: string;

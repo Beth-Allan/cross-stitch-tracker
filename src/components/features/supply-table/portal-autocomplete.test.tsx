@@ -190,7 +190,8 @@ describe("PortalAutocomplete", () => {
       <PortalAutocomplete {...defaultProps} displayItems={[makeItem()]} anchorRef={anchorRef} />,
     );
 
-    expect(screen.getByText("DMC")).toBeInTheDocument();
+    const dmc = within(screen.getByRole("group", { name: "DMC" }));
+    expect(dmc.getByRole("option").textContent).toBe("310 · Black");
   });
 
   it("marks a discontinued colour with the word and its note", () => {

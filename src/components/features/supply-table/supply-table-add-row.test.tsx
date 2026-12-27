@@ -654,9 +654,10 @@ describe("SupplyTableAddRow", () => {
     const kreinik = { brandId: "brand-2", brandName: "Kreinik" };
     vi.mocked(adapter.searchSupplies).mockResolvedValue([
       ...Array.from({ length: 9 }, (_, i) =>
-        makeSearchResult({ ...kreinik, id: `k-${i}`, code: `00${i}`, name: `Black Shade ${i}` }),
+        makeSearchResult({ id: `d-${i}`, code: `30${i}`, name: `Black Shade ${i}` }),
       ),
-      makeSearchResult({ id: "d-310", code: "310", name: "Black" }),
+      makeSearchResult({ ...kreinik, id: "k-004", code: "004", name: "Black Shade" }),
+      makeSearchResult({ ...kreinik, id: "k-005", code: "005", name: "Black" }),
     ]);
 
     renderAddRow();
@@ -668,7 +669,19 @@ describe("SupplyTableAddRow", () => {
     });
 
     const codes = screen.getAllByTestId(/^autocomplete-item-/).map((row) => row.textContent);
-    expect(codes).toEqual(["310", "000", "001", "002", "003", "004", "005", "006", "007", "008"]);
+    expect(codes).toEqual([
+      "005",
+      "004",
+      "300",
+      "301",
+      "302",
+      "303",
+      "304",
+      "305",
+      "306",
+      "307",
+      "308",
+    ]);
   });
 
   it("InlineCreateDialog opens when create is requested from autocomplete", async () => {
