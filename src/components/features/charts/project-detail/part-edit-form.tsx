@@ -33,7 +33,7 @@ export function PartEditForm({ projectId, part, startIn, onClose, onRemove }: Pa
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate>
+    <form onSubmit={handleSubmit}>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2">
           <FormField label="Name" htmlFor={`${id}-name`}>

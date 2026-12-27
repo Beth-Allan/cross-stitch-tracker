@@ -22,7 +22,7 @@ import {
 import { optionFrom } from "@/lib/utils/select-option";
 import { MAX_PART_NAME_LENGTH, MAX_PARTS_PER_ADD, TOO_MANY_PARTS } from "@/lib/validations/part";
 import { FormField } from "../form-primitives/form-field";
-import { usePartWrite } from "./use-part-write";
+import { usePartWrite, type PartWrite } from "./use-part-write";
 
 interface AddPartsDialogProps {
   open: boolean;
@@ -32,13 +32,21 @@ interface AddPartsDialogProps {
 }
 
 export function AddPartsDialog({ open, onOpenChange, ...rest }: AddPartsDialogProps) {
+  const write = usePartWrite();
+  const handleOpenChange = write.guardClose(onOpenChange);
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Add parts</DialogTitle>
         </DialogHeader>
-        <AddPartsForm {...rest} onClose={() => onOpenChange(false)} />
+        <AddPartsForm
+          {...rest}
+          write={write}
+          onCancel={() => handleOpenChange(false)}
+          onSaved={() => onOpenChange(false)}
+        />
       </DialogContent>
     </Dialog>
   );
@@ -47,15 +55,21 @@ export function AddPartsDialog({ open, onOpenChange, ...rest }: AddPartsDialogPr
 function AddPartsForm({
   projectId,
   onAdded,
-  onClose,
-}: Pick<AddPartsDialogProps, "projectId" | "onAdded"> & { onClose: () => void }) {
+  write,
+  onCancel,
+  onSaved,
+}: Pick<AddPartsDialogProps, "projectId" | "onAdded"> & {
+  write: PartWrite;
+  onCancel: () => void;
+  onSaved: () => void;
+}) {
   const id = useId();
   const [howMany, setHowMany] = useState("12");
   const [pattern, setPattern] = useState<NamePattern>("Months");
   const [startMonth, setStartMonth] = useState<Month>("January");
   // Only the names she changed, by position, so a new number or pattern refills the rest
   const [typed, setTyped] = useState<Record<number, string>>({});
-  const { error, isPending, run } = usePartWrite();
+  const { error, isPending, run } = write;
 
   const wanted = Number(howMany);
   const tooMany = wanted > MAX_PARTS_PER_ADD;
@@ -72,13 +86,13 @@ function AddPartsForm({
       () => addParts(projectId, { names }),
       () => {
         onAdded(count);
-        onClose();
+        onSaved();
       },
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-4">
+    <form onSubmit={handleSubmit} className="space-y-4">
       <FormField
         label="How many"
         htmlFor={`${id}-count`}
@@ -167,7 +181,7 @@ function AddPartsForm({
         <Button
           type="button"
           variant="ghost"
-          onClick={onClose}
+          onClick={onCancel}
           disabled={isPending}
           className="min-h-11 md:min-h-0"
         >

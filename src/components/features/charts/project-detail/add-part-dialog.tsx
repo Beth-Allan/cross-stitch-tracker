@@ -15,7 +15,7 @@ import { nextPartName } from "@/lib/utils/part-names";
 import { MAX_PART_NAME_LENGTH } from "@/lib/validations/part";
 import { FormField } from "../form-primitives/form-field";
 import { NO_SIZE_TEXT, sizeInputOf } from "./part-size";
-import { usePartWrite } from "./use-part-write";
+import { usePartWrite, type PartWrite } from "./use-part-write";
 
 interface AddPartDialogProps {
   open: boolean;
@@ -26,13 +26,21 @@ interface AddPartDialogProps {
 }
 
 export function AddPartDialog({ open, onOpenChange, ...rest }: AddPartDialogProps) {
+  const write = usePartWrite();
+  const handleOpenChange = write.guardClose(onOpenChange);
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Add part</DialogTitle>
         </DialogHeader>
-        <AddPartForm {...rest} onClose={() => onOpenChange(false)} />
+        <AddPartForm
+          {...rest}
+          write={write}
+          onCancel={() => handleOpenChange(false)}
+          onSaved={() => onOpenChange(false)}
+        />
       </DialogContent>
     </Dialog>
   );
@@ -41,20 +49,26 @@ export function AddPartDialog({ open, onOpenChange, ...rest }: AddPartDialogProp
 function AddPartForm({
   projectId,
   lastName,
-  onClose,
-}: Pick<AddPartDialogProps, "projectId" | "lastName"> & { onClose: () => void }) {
+  write,
+  onCancel,
+  onSaved,
+}: Pick<AddPartDialogProps, "projectId" | "lastName"> & {
+  write: PartWrite;
+  onCancel: () => void;
+  onSaved: () => void;
+}) {
   const id = useId();
   const [name, setName] = useState(() => nextPartName(lastName));
   const [size, setSize] = useState(NO_SIZE_TEXT);
-  const { error, isPending, run } = usePartWrite();
+  const { error, isPending, run } = write;
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    run(() => addPart(projectId, { name, ...sizeInputOf(size) }), onClose);
+    run(() => addPart(projectId, { name, ...sizeInputOf(size) }), onSaved);
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-4">
+    <form onSubmit={handleSubmit} className="space-y-4">
       <FormField label="Name" htmlFor={`${id}-name`}>
         <Input
           id={`${id}-name`}
@@ -105,7 +119,7 @@ function AddPartForm({
         <Button
           type="button"
           variant="ghost"
-          onClick={onClose}
+          onClick={onCancel}
           disabled={isPending}
           className="min-h-11 md:min-h-0"
         >

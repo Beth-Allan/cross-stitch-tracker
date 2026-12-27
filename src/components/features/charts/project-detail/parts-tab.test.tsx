@@ -156,6 +156,30 @@ describe("one part, open", () => {
   });
 });
 
+describe("a size the browser cannot take", () => {
+  // Safari hands over "2,750" as an empty box, so without the browser's own check it would save as none
+  it("is stopped at the box when editing, and the saved size is left alone", async () => {
+    renderTab([JANUARY]);
+    await userEvent.click(row("January"));
+    await userEvent.click(screen.getByRole("button", { name: "Edit" }));
+    await userEvent.clear(screen.getByLabelText("Stitch count"));
+    await userEvent.type(screen.getByLabelText("Stitch count"), "-5");
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(updatePart).not.toHaveBeenCalled();
+  });
+
+  it("is stopped at the box when adding one", async () => {
+    renderTab([JANUARY]);
+    await userEvent.click(screen.getByRole("button", { name: "Add part" }));
+    const dialog = await screen.findByRole("dialog");
+    await userEvent.type(within(dialog).getByLabelText("Width"), "-5");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Add part" }));
+
+    expect(addPart).not.toHaveBeenCalled();
+  });
+});
+
 describe("removing a part", () => {
   async function askToRemove() {
     renderTab([JANUARY]);
@@ -180,6 +204,19 @@ describe("removing a part", () => {
 
     await userEvent.click(within(dialog).getByRole("button", { name: "Remove part" }));
     expect(await within(dialog).findByRole("alert")).toHaveTextContent("Failed to remove part");
+  });
+
+  it("opens clean after a failure she backed out of", async () => {
+    vi.mocked(removePart).mockResolvedValue({ success: false, error: "Failed to remove part" });
+    const dialog = await askToRemove();
+    await userEvent.click(within(dialog).getByRole("button", { name: "Remove part" }));
+    await within(dialog).findByRole("alert");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+
+    await userEvent.click(screen.getByRole("button", { name: "Remove part" }));
+    const reopened = await screen.findByRole("dialog");
+    expect(within(reopened).queryByRole("alert")).not.toBeInTheDocument();
   });
 });
 
@@ -214,5 +251,21 @@ describe("one more, the month after", () => {
 
     expect(await within(dialog).findByRole("alert")).toHaveTextContent("Failed to add part");
     expect(within(dialog).getByLabelText("Name")).toHaveValue("April showers");
+  });
+
+  it("opens clean after a failure she cancelled", async () => {
+    vi.mocked(addPart).mockResolvedValue({ success: false, error: "Failed to add part" });
+    renderTab([MARCH]);
+
+    await userEvent.click(screen.getByRole("button", { name: "Add part" }));
+    const dialog = await screen.findByRole("dialog");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Add part" }));
+    await within(dialog).findByRole("alert");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+
+    await userEvent.click(screen.getByRole("button", { name: "Add part" }));
+    const reopened = await screen.findByRole("dialog");
+    expect(within(reopened).queryByRole("alert")).not.toBeInTheDocument();
   });
 });

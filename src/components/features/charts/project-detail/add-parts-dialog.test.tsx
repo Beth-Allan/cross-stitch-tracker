@@ -85,6 +85,24 @@ describe("AddPartsDialog", () => {
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
+  it("stays open while the save is on its way, so a refusal still finds her names", async () => {
+    let answer!: (result: { success: false; error: string }) => void;
+    vi.mocked(addParts).mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    const { onOpenChange } = renderDialog();
+
+    await setHowMany("1");
+    await userEvent.clear(nameOf(1));
+    await userEvent.type(nameOf(1), "Rose");
+    await userEvent.click(screen.getByRole("button", { name: "Add 1 part" }));
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    answer({ success: false, error: "Failed to add parts" });
+    expect(await screen.findByRole("alert")).toHaveTextContent("Failed to add parts");
+    expect(nameOf(1)).toHaveValue("Rose");
+  });
+
   it.each(["", "0", "101"])("cannot add '%s' parts", async (count) => {
     renderDialog();
     const box = screen.getByLabelText("How many");

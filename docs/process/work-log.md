@@ -151,7 +151,7 @@ Briefs: `docs/process/build-plan.md`. Finished lines leave after 30 days (above)
   - **C-4** the rest of the brands she buys · not yet briefed
 - **Stage S — SALs and sets, in parts** (D-139) · S-2b to S-14 queued
   - **S-1** the parts tables · reviewed · 2026-12-27 · Fable 5.2 · PR #316
-  - **S-2** parts on a project · built · 2026-12-27 · Opus 5.6 · PR #NNN
+  - **S-2** parts on a project · built · 2026-12-27 · Opus 5.6 · PR #317
   - **DS-7** the parts canon, layout only (D-140 to D-142) · built · 2026-12-27 · Fable 5.2 · PR #306
 - **Stage M — maintenance recurrences** · M-1 and M-2 finished; their lines have left. Live:
   - **M-3** Vitest 3 → 5 (D-121) · built · 2026-12-23 · Opus 5.6 · PR #269

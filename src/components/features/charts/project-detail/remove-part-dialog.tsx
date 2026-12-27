@@ -21,10 +21,11 @@ interface RemovePartDialogProps {
 }
 
 export function RemovePartDialog({ open, onOpenChange, projectId, part }: RemovePartDialogProps) {
-  const { error, isPending, run } = usePartWrite();
+  const { error, isPending, run, guardClose } = usePartWrite();
+  const handleOpenChange = guardClose(onOpenChange);
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Remove {part.name}?</DialogTitle>
@@ -39,7 +40,7 @@ export function RemovePartDialog({ open, onOpenChange, projectId, part }: Remove
           </p>
         )}
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isPending}>
+          <Button variant="outline" onClick={() => handleOpenChange(false)} disabled={isPending}>
             Cancel
           </Button>
           <Button
