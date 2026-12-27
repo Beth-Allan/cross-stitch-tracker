@@ -420,3 +420,77 @@ Since W-19 a build session reads the slice `npm run -s brief <id>` prints, not t
 saving. W-20 writes the reading habits down; whether a partial read is enough for the Edit tool is for it to check.
 **Checked at W-20:** it is. After a Read with `offset` and `limit` the Edit tool changes the file, even lines outside
 the part read; CLAUDE.md's context budget says so.
+
+## W-22 · any session weighing cloud sessions, Projects or a schedule — what Claude Code's docs say (2026-12-27, D-144)
+
+**Done when:** a later session reads Claude Code's docs again and either a trial is queued on Beth's word or the answer
+below is out of date. Then rewrite or retire this note. Read only; nothing outside the repository was touched. Pages
+read on the day (hard rule 8); quotes are verbatim. **Short URLs:** `web` = code.claude.com/docs/en/claude-code-on-the-web
+· `env` = …/cloud-environments · `proj` = …/claude-projects · `set` = …/settings · `hooks` = …/hooks · `avail` =
+…/feature-availability · `sched` = …/routines.
+
+**The answer that decides it: a Project's threads run without this repo's fences.** `proj`, "What threads pick up from
+your repositories": "A cloud thread starts with each repository's CLAUDE.md instructions, but not the repositories'
+.mcp.json servers or .claude/settings.json hooks, permission rules, and env." Its table: hooks "Not run", permission
+rules "Not applied", `.mcp.json` "Not loaded"; CLAUDE.md, `.claude/rules/`, skills and agents load. `set` and `env` say
+the same. So in a Project the guard hook, the review fence, the `.env` deny rules, the start-of-session brief, the
+commit reminder and Vercel's connector are all absent, and what is left is instructions: `proj` itself says a limit given
+that way is "not enforced settings". This is the claude-ready claim (trap ②), confirmed. By trap ③ a Project is not an
+option for this repo while that holds.
+
+**A single-repository cloud session (not a Project) does load them.** `env`, "What carries over from your setup":
+"Your repo's `.claude/settings.json` hooks, plus `deny` and `ask` permission rules | Yes, if the session started with
+one repository and none was added since, except in Claude Tag sessions and the sessions that load less"; `.mcp.json`
+the same; `allow` rules "No, in an Anthropic-hosted environment … These need workspace trust, which the session starts
+without". `hooks`: "The $CLAUDE_CODE_REMOTE environment variable is "true" in remote web environments". But the repo's
+own commands break there:
+
+- **GitHub:** `env`: "`gh` subcommands that use GraphQL, such as `gh pr` and `gh issue`, get the same 403." So
+  `gh pr create`, `gh pr checks` and `gh pr merge` fail. The `GH_TOKEN=$(gh auth token --user adolwyn)` prefix most
+  likely finds no such login in the VM (inferred, not documented, not tried); `gh` would then fall back to the VM's
+  own placeholder login. The review fence reads the PR through `gh` and refuses when it cannot, so a cloud
+  session cannot merge through it at all: it fails closed. **One gap:** `env` mentions "the built-in GitHub tools",
+  whose abilities the pages read do not list (not documented there). The guard watches Bash only, so a merge through
+  such a tool would not meet the fence. A trial would have to find that out first.
+- **What else stops a merge:** the push proxy "doesn't limit which branches a push can update" (`env`). GitHub's own
+  protection on main, read on the day: the `build` check required and up to date, enforced for admins, no force-push,
+  no deletion, **no required review**. So with the fence absent, any PR with green CI, review-gated cores included,
+  merges to production. The fence is the only thing that holds layers 1 and 3 (it checks their records and nothing
+  else). Layer 2 (Beth's word on a preview) and the click-through rest on instructions everywhere, local sessions
+  included (`quality-gates.md`: "the merge fence does not ask"), so a thread that reads CLAUDE.md keeps them about as
+  well as a local session does.
+- **The gate:** Node "22 (default) and 24" are installed (`env`, "Installed tools"); `.nvmrc` says 26, and pre-push
+  refuses a mismatch, so a setup script would have to install 26 ("Setup scripts run as root"). Python 3, `jq`, `gh`,
+  PostgreSQL 16 and Chrome are listed; `/usr/bin/python3`, the path the guard calls, is not documented (the guard
+  fails closed without it). Whether `npm run gate` passes there is not documented: only a trial would show it.
+- **A preview:** Vercel builds it from the push, not the session. `vercel.com`, `*.vercel.app`, `mcp.vercel.com` and
+  `neon.tech` are not on the default allowlist (`env`, "Default allowed domains"); `registry.npmjs.org`, GitHub and
+  `binaries.prisma.sh` are. Reaching them means adding domains, which is a change to Beth's account. The click-through
+  runs on GitHub Actions; `env` says REST `gh` commands such as `gh workflow list` work, so starting it is likely
+  possible without the `adolwyn` prefix (not tried).
+- **Secrets (trap ④):** the preview test login stays a GitHub secret the workflow reads, so a session never needs it.
+  A key for the database would be an environment variable ("Anyone who uses the environment can read the values") or a
+  network secret ("Sessions can use the key, and read it if the API repeats it"); either undoes what the `.env` deny
+  rules are for. Whether a network secret works for a Postgres connection, which is not an HTTP request, is not
+  documented. The build itself does not need the production key; nothing was moved to find out.
+
+**Plan and cost.** `avail`: cloud sessions and cloud scheduled tasks on Pro, Max, Ultra, Team and Enterprise. `proj`:
+"Projects are in public beta on Pro, Max, Ultra, Team, and Enterprise plans." `web`: "It counts toward your plan's usage
+limits alongside the rest of your Claude and Claude Code usage, and there's no separate charge for the cloud VM";
+"Running multiple tasks in parallel consumes more rate limits proportionately." `proj`: "You reach your usage limits
+sooner with a project than with a single session". Which plan Beth is on is not recorded in the repo; every paid plan
+that the pages list (Pro, Max, Ultra, Team, Enterprise) has both.
+
+**Boris Cherny's setting is a team (trap ⑤).** On a team, other engineers' reviews and GitHub's required reviews stand behind
+Claude, so a thread running on instructions alone is caught at review. Here nobody else reads the code and GitHub
+requires no review, so the repo's hooks are what makes a review happen before a merge. That is the whole difference in the advice.
+
+**A schedule for M-6 and M-D1 (trap ⑥):** scheduled tasks run in the cloud, "more often than once per hour are
+rejected", and "their runs count against your account's usage and limits" (`sched`). Whether a scheduled run loads
+repository hooks is not documented on `sched`; `env`'s carve-out for "the sessions that load less" leaves it open. The
+same limits apply until that is known.
+
+**Recommendation given to Beth: wait.** Projects are ruled out by trap ③ while their threads skip hooks. A plain cloud
+session keeps the fences, unless a built-in GitHub tool can merge (not documented), but saves nothing Beth wanted (each one still opens fresh), and making the repo work there
+means changing the guard and the review fence, which are review-gated. Look again when `proj` says repository hooks run
+in threads.
