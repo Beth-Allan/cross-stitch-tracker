@@ -53,7 +53,8 @@ said plainly to be a loosened check), and ask at `/cleanup` whether Vercel shoul
 
 **Her ruling: "yes, skip the robot for notes and add the preview question".**
 
-**What it changed.** Step 4 of `git-workflow.md`'s before-merge list, and `quality-gates.md`. Notes-only
+**What it changed.** Step 4 of `git-workflow.md`'s before-merge list, with the wording of `quality-gates.md`,
+`INTEGRATIONS.md`, `TESTING.md` and `STRUCTURE.md` to match. Notes-only
 means what the fast path means by it (D-69), so a change under `.claude/` still runs the test. The
 preview question is the tenth in `notes.md`'s `/cleanup` list.
 

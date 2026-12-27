@@ -345,7 +345,8 @@ and D-108):
 - Production URL: `https://cross-stitch-tracker-adolwyn.vercel.app`
 - Pull requests get a Vercel preview deployment
 - **The click-through test runs against a PR's preview once, just before merging, and the merging
-  session starts it; a notes-only PR skips it** (item W-17, D-128, D-137; W-6b built the test). `.github/workflows/click-through.yml`
+  session starts it; a notes-only PR skips it** (item W-17, D-128, D-137; W-6b built the
+  test). `.github/workflows/click-through.yml`
   has one trigger, `workflow_dispatch`: how and when to start it, and how to read it, are in
   `.claude/rules/quality-gates.md`, "The click-through test". It signs in with the preview-only test
   login (Authentication, above) and writes to the `preview` copy and the scratch bucket, deleting

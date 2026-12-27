@@ -61,11 +61,11 @@ in the id's place when there is no item (`fix: …`, `docs: …`).
    means by it (D-69); each case has its own record line (protocol §5).
 2. **UI-touching PRs** — Beth has seen the Vercel preview and given her word.
 3. **Review-gated cores** — hard rule 3: a fresh `/review` session merges, never the builder.
-4. **Every PR with a preview, Dependabot's included** — the merging session, a `/review` one just
+4. **Every PR with a preview, Dependabot's included, except a notes-only one** (D-137; notes as in
+   step 1) — the merging session, a `/review` one just
    before its layer-3 record, starts the click-through run on the branch once the last commit is
    pushed, and reads it: never merge past red unread, and a push after it needs a new one (D-128).
-   Nothing starts it for you. How: `quality-gates.md`, "The click-through test". **A notes-only PR
-   skips this step** (D-137), notes meaning what they mean in step 1.
+   Nothing starts it for you. How: `quality-gates.md`, "The click-through test".
 
 A stage's end adds the fourth review layer, `/stage-review`.
 
