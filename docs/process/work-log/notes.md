@@ -283,6 +283,9 @@ There are no drift rows to rule on, and the look-back is not due until 2027-01-0
 
 **Tags:** `/plan-feature sharing` · D-136 · D-139
 
+**Consumed 2026-12-27:** the plan is Stage G in `build-plan.md` (DS-8, G-1 to G-14) and her answers are
+D-148. `/cleanup` retires this note.
+
 Beth met these adding her first charts, and asked for separate sessions. **D-136 holds her answers in
 her words: do not ask those again.** Two features came out of them:
 
