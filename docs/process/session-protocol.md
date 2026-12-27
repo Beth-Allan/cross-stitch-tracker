@@ -25,15 +25,13 @@ the `gh` identity prefix, commits, merging and what the guard hook refuses in
 the stack, the `.env` rules and the Prisma tools in CLAUDE.md, "Stack facts". What this section
 adds:
 
-- **The Up-next queue.** The queue at the top of `docs/process/work-log.md` is the single
-  running order: what Beth types next and what it is. Session start: **the start-of-session
+- **The Up-next queue** (CLAUDE.md, "Where the spec…", item 3). Session start: **the start-of-session
   brief prints its top row** — a SessionStart hook (`.claude/hooks/session-brief.sh`, W-2b) that
   fires on a new session, `/clear` and compaction and prints about 1 KB: the branch, open PRs with
   their checks, row 1 with its lane, the Node version against `.nvmrc`, open drift rows, open security alerts and the log files'
   sizes. It warns when row 1's lane and the session's model differ (D-59); when Claude Code sends no
   model (after `/clear`, and sometimes at startup) it prints the lane and no warning. Session end
-  is CLAUDE.md's "Session discipline", the one home of that rule: the queue is updated and the
-  closing message names its new top row. What leaves the front door at the same time is §4's
+  is CLAUDE.md's "Session discipline". What leaves the front door at the same time is §4's
   archive-by-date rule.
 - **Model lanes.** **Opus is the default build lane**; Fable keeps the judgment work — design
   sessions, `/plan-feature`, audits, and `/review`/`/stage-review` (the lane is restated inside
@@ -43,14 +41,10 @@ adds:
   project's. `gh` lives at `/opt/homebrew/bin`; Node and npm come from `fnm` inside this folder (the major `.nvmrc` names, switched by a block in `~/.zshrc`, M-5b) and from Homebrew everywhere else; `npm run dev`
   starts the Next.js dev server. `DATABASE_URL` is in `.env.local`, and the `\$` escape CLAUDE.md
   asks for there is because Next.js otherwise interpolates a bcrypt hash away.
-- **The guard hook and the review fence.** `.claude/hooks/guard-git.sh` is wired as a PreToolUse
-  fence in `.claude/settings.json`. What it refuses is listed in `git-workflow.md`, and its
+- **The guard hook and the review fence.** `guard-git.sh` is wired in `.claude/settings.json`; its
   self-test, `npm run check:guards`, runs inside the gate and again as a CI step of its own
-  (D-62), and asserts every refused form, a `+ref` force-push and a `git -C <dir> push` to main among them. Branch protection on main requires a PR as well as the green
-  check, for admins too. **The same hook carries the review fence**, whose rules are §5. D-03 ("no `guard-merge`", August) is
-  **superseded by D-55 ③ and D-57**.
-- **A PR's title** is the future squash commit, and its shape is in `git-workflow.md`, "Merging". The
-  before-merge order is listed there too; its policy is §5.
+  (D-62), and asserts every refused form, a `+ref` force-push and a `git -C <dir> push` to main among them. Branch protection on main also requires a PR, for admins too. The
+  review fence's rules are §5.
 - **Switches that shape a session, and where each lives** (W-1). The committed ones every session
   needs are in CLAUDE.md, "Stack facts" and "Conventions": the starting model, the refusal to
   read `.env` files, and rules loading by `paths:`. The rest have their home here, so a session
@@ -68,8 +62,7 @@ adds:
     `cowork-plugin-management@synced: false`. **The harness reports a denied connector as
     "blocked by the organization's managed policy".** That message is this setting, not an
     administrator; deleting the entry brings the connector back.
-  - **Vercel's connector** (W-15): the server is committed in `.mcp.json` (review-gated, D-108),
-    Beth's approval of it is `enabledMcpjsonServers` in `.claude/settings.local.json`, and her
+  - **Vercel's connector** (W-15; `.mcp.json`, CLAUDE.md "Stack facts"): Beth's approval of it is `enabledMcpjsonServers` in `.claude/settings.local.json`, and her
     sign-in is in Claude Code's credential store on her machine. A session without the `vercel`
     tools needs Claude restarted (it reads `.mcp.json` only at start), then `/mcp` if the
     sign-in lapsed (`docs/INTEGRATIONS.md`, Monitoring & Observability).
@@ -122,7 +115,7 @@ adds:
    would not have needed (hard rule 3).
 4. **Build, test-first.** TDD per §3. Final quality — no placeholders, no TODOs-instead-of-code.
    The conventions are CLAUDE.md's "Conventions" and the rule files that load with the files
-   you open; any UI follows hard rule 4 (canon, then DesignOS, else stop and ask).
+   you open; any UI follows hard rule 4.
 5. **Verify — the definition of done.** All true, and the PR description carries the checklist:
    - [ ] Every done-when clause literally demonstrated (state how, one line each)
    - [ ] `npm run gate` green locally
@@ -137,11 +130,11 @@ adds:
    - [ ] Work log updated: status flip on the front door with its date and model, and the
          journal's one-line note in §4's shape. §4 is where each record goes, the statuses, and
          how a line leaves by date: a build session, which reads the slice, reads it here
-6. **Ship.** Push; open the PR. Run the per-PR auto-review and fix or ledger its findings
-   (§5 layer 1). UI-touching? → send Beth the Vercel preview link with a plain note of what to
-   look at, and wait for her word (§5 layer 2). Review-gated (§5 layer 3)? → stop, set work-log
-   status `built, awaiting review`, and tell Beth a fresh `/review` session is next. Otherwise:
-   CI green → squash-merge, delete the branch, set status `built`.
+6. **Ship.** Push; open the PR; then `git-workflow.md`'s before-merge list, in order. Layer 1's
+   findings are fixed or ledgered (§5); a UI change's preview goes to Beth in §5 layer 2's shape.
+   Review-gated (§5 layer 3)? → stop, set work-log status `built, awaiting review`, and tell Beth
+   a fresh `/review` session is next. Otherwise: merge on green (`git-workflow.md`, "Merging"),
+   set status `built`.
 
 ## 3. TDD + test policy
 
@@ -222,28 +215,24 @@ and D-55 ③ with D-57, which superseded D-03 and built the review fence below).
 consults `docs/process/security-checklist.md` — security review happens
 because the process consults that file, never because Beth remembers to ask.
 
-**Layer 1 — every PR: delegated auto-review.** Before any merge, an independent pass reviews
-the full diff against `security-checklist.md` and the quality bar: DRY/SOLID/YAGNI/KISS, repo
-conventions (`.claude/rules/`), test honesty (§3), and since D-65 the brief's done-when, which
-on an ungated PR no one but the builder had checked. Independent means never the builder
-re-reading its own diff. **On code it is the same two passes every time** (Beth's ruling D-27),
-each run outside the builder's own context — a forked skill or a subagent — which also keeps the
-session lean (§9):
+**Layer 1 — every PR: delegated auto-review.** Which passes a PR takes, and that neither is the
+builder re-reading its own diff, is `git-workflow.md`'s before-merge list, step 1. The quality bar
+is DRY/SOLID/YAGNI/KISS, repo conventions (`.claude/rules/`) and test honesty (§3); the done-when
+joined it in D-65, because on an ungated PR no one but the builder had checked it. The passes are
+the same every time (Beth's ruling D-27), each run outside the builder's own context — a forked
+skill or a subagent — which also keeps the session lean (§9):
 
 1. **`/code-review high`** on the PR — correctness bugs.
-2. **The `checklist-reviewer` agent** (`.claude/agents/checklist-reviewer.md`, W-4a; D-55 ③ as
-   narrowed by D-57) reads
-   the full diff against the brief's done-when, `security-checklist.md`, the quality bar, and
-   test honesty — the parts a bug hunt does not cover. The file fixes its model (Opus 5.5), its effort (high) and its tools
+2. **The `checklist-reviewer` agent** (W-4a; D-55 ③ as narrowed by D-57) — the parts a bug hunt
+   does not cover. Its file fixes its model (Opus 5.5), its effort (high) and its tools
    (read and search only), so this pass is the same every time rather than improvised. Hand it
    the diff as a file (`git diff origin/main...HEAD`) and the item's brief, never the builder's
    own account of the change.
 
-**A notes-only PR takes the second pass alone** (Beth's ruling D-91 ③): on notes the two passes
-largely repeated each other, and the useful finds came from the checklist pass. Notes means what the
-gate's fast path means by it (D-69, whose home is `quality-gates.md`), and the fence asks the
-fast path's own script, `scripts/change-scope.sh`, rather than keep a copy of the rule. An answer it
-cannot work out is code: both passes.
+**A notes-only PR takes the checklist pass alone** (Beth's ruling D-91 ③) because on notes the two
+passes largely repeated each other, and the useful finds came from the checklist pass. The fence
+asks the fast path's own script (`quality-gates.md`); an answer it cannot work out is code: both
+passes.
 
 Each finding is checked against the code before acting on it, then **fixed, ledgered, or
 dismissed with one line saying why it is not real** — the bug hunt at `high` errs toward
@@ -260,8 +249,8 @@ as a heading of its own or a plain line, in the description or a comment. **That
 layer-1 record the review fence looks for**; quoted inside a sentence it does not count, and the
 second form does not count on code.
 
-**Layer 2 — UI-touching PRs: preview before merge.** Beth gets the Vercel preview link with a
-plain-language note of what to look at; her word ships it. **The note has one shape** (W-4a),
+**Layer 2 — UI-touching PRs: preview before merge** (`git-workflow.md`'s before-merge list, step
+2). **The note that sends Beth the link has one shape** (W-4a),
 so she never has to work out what she is being shown: ① the link; ② **where to click** — the
 steps from the page the link opens to the thing that changed; ③ **what to look for** — what is
 different now; ④ **the phone-width check in
@@ -271,8 +260,8 @@ PR grain (stage-level `/walkthrough` still happens at seals, §8) and the safety
 since merge deploys production instantly.
 
 **Layer 3 — review-gated cores: fresh `/review` session, Fable lane, never the builder.**
-The cores are every path in **`.claude/hooks/review-gated-paths.txt` — the one list**, whose
-comments give each family's reason and where it comes from: its ruling, or, for the four
+The cores are hard rule 3's one list, **`.claude/hooks/review-gated-paths.txt`**, whose comments
+also say where each family comes from: its ruling, or, for the four
 families no numbered ruling names (schema, auth, the math, stats), the overhaul's plan
 (`WORKFLOW-OVERHAUL-HANDOFF.md` §3.4) and any unnumbered ruling since. It is not enumerated here or in the `/review`
 door: the summaries kept beside it fell behind (D-55 ①, D-76), and a family added to the list
@@ -298,15 +287,14 @@ reviewed as if gated whenever a diff touches it.
   of both passes.
 - **GitHub cannot say what changed:** refused. The fence never guesses.
 
-**A record counts only from an account with access to the repository** (D-97 ②), which is
-public: GitHub's author association `OWNER`, `MEMBER` or `COLLABORATOR` — a comment's author for a
-comment, the PR's author for its description. Claude's `adolwyn` comments and PRs read `MEMBER`; a
-bot's or a stranger's do not count, so a Dependabot PR's layer-1 record goes in a comment.
+**Which accounts' records count** is `git-workflow.md`'s (D-97 ②). In GitHub's terms it is the
+author association `OWNER`, `MEMBER` or `COLLABORATOR` — a comment's author for a comment, the PR's
+author for its description; `adolwyn` reads `MEMBER`. A bot's does not count, so a Dependabot PR's
+layer-1 record goes in a comment.
 
-So that the PR checked is the PR merged, a merge must name its PR (`gh pr merge <number>`), and a
-merge with `-R`, through `gh api` or with `--auto` (which merges later, whatever the head is then)
-is refused. A sensitive PR's merge also names the reviewed commit with `--match-head-commit`
-(D-98), so GitHub itself refuses it if a push lands between the check and the merge.
+Naming the PR in the merge, the forms refused and `--match-head-commit` (D-98) are
+`git-workflow.md`'s, and make the PR checked the PR merged; `--auto` is refused because it merges
+later, whatever the head is then.
 
 "This session opened the PR" is the test, not "this session committed to the branch", so a
 reviewer may land a trivial fix and still merge. The note of who opened what is local state in
@@ -318,8 +306,8 @@ fake; a session that writes a record for work nobody reviewed has broken hard ru
 sight. Nor does the notes-only answer see a test main gained after the merging checkout was cut: it greps
 that checkout's test files, so such a doc's PR can pass on the checklist record alone, while CI
 still runs the test. Nor does a record say which commits a layer-1 review read; only the layer-3 record is tied
-to a commit, the head it names. A merge run some way the hook cannot read (a script calling `gh`, a `gh`
-alias) is out of its reach: it guards against a session drifting, not one working against Beth.
+to a commit, the head it names. Nor does the fence see a merge the hook cannot read, a `gh` alias say
+(`git-workflow.md`).
 Dependabot's PRs carry no layer-1 record until the session that reviews them adds one, and the
 fence refusing them until then is it working.
 
@@ -338,8 +326,7 @@ commits first); its line reads exactly
 
     Layer-3 review — passed in a fresh `/review` session of commit <that hash>
 
-③ squash-merge (`gh pr merge <number> --squash --delete-branch --match-head-commit <that
-hash>`). The record names a commit so
+③ merge, naming that hash (`git-workflow.md`, "Merging"). The record names a commit so
 that a push after it needs a fresh review (D-97 ②), which is why nothing is committed between ②
 and ③. Never posted from the session that built the item. **Findings:** PR comments + a REVIEW block in the PR, pointed to by a
 dated journal line; fixes land on the same branch
@@ -486,18 +473,15 @@ changes a door updates the card in the same PR.
   each row annotated with the item that will close it or why it waits; **Accepted** — Beth
   ruled it not worth work, so no session re-triages it (a _fresh instance_ is still a new row);
   and resolved, which leaves the file verbatim for `docs/archive/maintenance-ledger-resolved.md`
-  the same session. Rows are never deleted. **A build session searches the Open list for the
-  files and surfaces its item touches** (a path or a component name) and reads the rows that
-  match; `/cleanup` is the one door that reads all of it (§8).
-- **One item per session, one concern per branch** (CLAUDE.md, "Session discipline";
-  `git-workflow.md`). What the branch should not carry has a place: warts to the ledger (above),
-  wishes to the backlog, contradictions to drift (§6).
+  the same session. Rows are never deleted. A build session's search of the Open list is CLAUDE.md's ("Where the spec…", item 4),
+  surfaces included (a path or a component name).
+- **One item per session, one concern per branch** (CLAUDE.md, "Session discipline"); what the
+  branch should not carry is routed in `git-workflow.md`, "Branches".
 - **Context budget (Beth's ruling D-14).** The target and the delegation rule are CLAUDE.md's
   "Session discipline". In practice the layer-1 auto-review is delegated by design, and the audit
   runs as parallel read-only subagent sweeps. At every natural seam, assess: if the session has been
-  compacted/summarized or the remaining work is another session-sized chunk, stop cleanly —
-  commit WIP on the branch, write a handoff note in the work log, and tell Beth the one command
-  that resumes fresh. The handoff note is its own block beside the item's row — the one-line
+  compacted or the remaining work is another session-sized chunk, hand off as CLAUDE.md says.
+  The handoff note is its own block beside the item's row — the one-line
   note format does not apply to it. **It must retain six things** (Beth's ruling D-27):
   1. problems hit and how each was handled;
   2. options tried or set aside, and why;
@@ -520,8 +504,8 @@ changes a door updates the card in the same PR.
     preview before a UI merge, a test removal, a gate change.
   - **The next step is protected from this session:** a review-gated diff waits for a fresh
     `/review`, and a guard-hook refusal is never something to route around.
-  - **The item is finished** — its close-out done (CLAUDE.md, "Session discipline"), the session ends by telling Beth the
-    queue's next row. One item per session: the next row is announced, never started.
+  - **The item is finished** — its close-out done (CLAUDE.md, "Session discipline"); the next row
+    is announced, never started.
   - **The recovery protocol says stop** (below) — the debugging bound is reached, or you are
     stuck twice.
   - **The context budget's seam** (above) — stop by handing off cleanly.
@@ -539,9 +523,6 @@ changes a door updates the card in the same PR.
   nothing (§8). A door that opened itself from her words (a skill matching a passing remark)
   is not that word: confirm she wants it acted on before changing anything.
 
-- **Merges by spoken approval** is §8's contract, its third point.
-- **Bleeding-edge library APIs** are hard rule 8; the known footguns are in
-  `.claude/rules/bleeding-edge-libs.md`.
 - **Recovery protocol (something broke):**
   1. _Git first, debugging second._ Broken working tree → reset to the branch's last good
      commit. Branches are disposable; main is never touched. **A bad merge on main is a
@@ -559,9 +540,8 @@ changes a door updates the card in the same PR.
      eliminated, current suspicion. The next session reads it first — that's why it exists.
   3. _Escalate, don't grind._ Stuck twice → surface to Beth with options (re-scope, split, or a
      ruling via the drift rule).
-  4. _Never push through blind._ Weakening a gate, skipping a test, or bypassing a convention
-     to get green converts a visible failure into an invisible one (hard rules 2 and 6).
-     Gate-config changes are drift and go to Beth.
+  4. _Never push through blind_ — hard rules 2 and 6, and bypassing a convention to get green is
+     the same move.
   5. _Environment breakage_ (Node, Neon, R2, Vercel): stop build work, restore known-good, log
      it. Dependency upgrades are their own maintenance sessions — a recurring ~monthly work-log
      row (`npm audit` + dependency review), never a side effect of other work.
