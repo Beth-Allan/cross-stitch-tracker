@@ -41,6 +41,40 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-27 · D-149 · Beth's tweak list: what Most Stitched Genres counts, and eight small changes queued — ruled at `/tweak`
+
+**What needed a ruling.** Beth brought the rest of her notepad list, sixteen items, to be sorted. Read against the
+code, one is a fault (the kitting checklist's Supplies tick: maintenance ledger, 2026-12-27) and one is a gap: no
+spec and no ruling says what the Stats page's "Most Stitched Genres" counts (the plan's §4.3 lists no genre figure).
+`getGenreInsights` (`queries/stats/genre-insights.ts`) adds the full design size of every project's chart to each of
+its genres, whatever the status, so a genre she has never stitched can lead the list. Her words: "most stitched
+genres should have the number of projects (like top thread colours), and most stitched genres is technically wrong?
+I haven't stitched any of the genres showing up - they're just ones I want to stitch."
+
+**Surfaced to Beth** as three rounds of questions, each with options. ① What the list ranks by: the stitches she has
+done on a genre's projects (recommended: it is what the title says, and an unstarted chart then adds nothing), the
+number of projects started or finished, or finished projects only; each with the number of projects on the row.
+② When the small changes are built: soon, after the visual bugs, one short session each and previewed first
+(recommended: she meets most of them every time she adds a chart, and no design session for those screens is
+queued), after the parts work, or with each screen's design session. The other questions settled what a wish meant,
+and their answers are with the wishes in `backlog.md`.
+
+**Her rulings:**
+
+- ① "Stitches I've done (Recommended)". The row also shows its number of projects.
+- ② "Soon, after the visual bugs (Recommended)".
+- ③ On the shopping list, a project's row opens to show what it needs before she ticks it: "should be able to expand
+  to see what items are needed before selecting as a chart."
+
+**What it changed:** `backlog.md` gained "Beth's tweak list, 2026-12-27" (the eight queued, in her words) and her
+other wishes under their sections; the queue gained a `/broken` row for the kitting tick and a `/tweak` row for the
+list, after the thread-search `/broken`. Nothing in the app changed. For the building sessions: ① is in
+`src/lib/queries/stats/`, review-gated, and its tests pin today's sum ("ranks genres by total stitches from
+chart.stitchCount descending"); ③'s row has a test pinning "Select this project to see supply details". This ruling
+is what each test's change cites (`test-removal.md`, step 1). Under ①, "done" is the progress figure the Stats page
+already totals, not a new sum; a project with several genres still counts under each; and what the status pills
+above the list do once unstarted charts add nothing is the building session's to show her at the preview.
+
 ### 2026-12-27 · D-148 · Shared projects: separate projects, one lot of supplies — ruled at `/plan-feature sharing`
 
 **What needed a ruling.** D-136 ③ settled that a set on one piece of fabric can also be separate projects
