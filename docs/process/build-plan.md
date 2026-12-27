@@ -1,11 +1,23 @@
 # Cross-Stitch Tracker — Build Plan
 
 **What this is:** the staged, numbered work-item queue. One item = one session = one branch =
-one squash commit (protocol §1–2). Each item carries a brief: **objective · cited specs · traps ·
-literal done-when**. **A brief quotes each ruling it rests on** (D-143; for briefs written from
-2026-12-27, live ones are not rewritten): Beth's words with the `D-` number and date, so the build
-session reads the ruling in the brief instead of chasing it through `drift.md` or the plan. The quote
-is a copy; drift stays the record. Statuses live in `docs/process/work-log.md` — **this file is the plan, the
+one squash commit (protocol §1–2). Each item carries a brief. **This is the one home of a brief's
+shape** (D-143, D-144; it binds briefs written from 2026-12-27, and live ones are not rewritten). A
+brief is written the way you would hand a task to a coworker, not as a list of steps: the steps are
+the build session's to choose. It has five parts:
+
+- **Goal** — what the item is for and why it matters, in a few sentences.
+- **Evidence** — where the facts are: the plan's sections, canon, domain facts, the code it starts
+  from, and **each ruling it rests on, quoted**: Beth's words with the `D-` number and date, so the
+  build session reads the ruling in the brief instead of chasing it through `drift.md` or the plan.
+  The quote is a copy; drift stays the record.
+- **Standard** — the bar the work is held to and its edges: what it must match, what it leaves
+  alone, whether it is review-gated or touches the gate.
+- **Traps** — only where a real failure earned one (an incident, a ruling, a guess that went wrong),
+  each saying which. A brief with none has none.
+- **Done-when** — literal: clauses a reviewer can check one at a time.
+
+Short is not vague: the goal still names its evidence, its standard and its scope. Statuses live in `docs/process/work-log.md` — **this file is the plan, the
 log is the state.** The **Up-next queue** at the top of the work log holds the running order:
 what Beth types next. **This file keeps the briefs still to be built:** 30 days after an item
 finishes, its brief moves verbatim to `docs/process/build-plan-finished.md` and its heading stays
@@ -4393,48 +4405,65 @@ awaiting review`; `/review W-17` merges.
   the plan-feature door and the brief's shape ask for quoted rulings · the always-loaded text is no
   larger than before, sizes in the PR · gate green; merges on green.
 
-### W-21 Shorter briefs, and standing rules that can go — **ungated; no screen changes; Beth rules each removal; merges on green after the layer-1 review**
+### W-21 The shape of a new brief — **W-21b split off (2026-12-27, the size check: the standing rules, each Beth's decision); ungated; no screen changes; merges on green after the layer-1 review**
 
 - **Objective (D-144, Beth, 2026-12-27: "Yes, queue them please."):** Boris Cherny's thread of
   2026-12-23 on how he uses Claude Code, which Beth pasted whole, says in its tip 6 that older
   models had to be told "exactly what you want, step by step", and that now one should "give Claude
   a high level prompt the way you would a coworker". His bad example is a step list with a results
   file and a stop to confirm; his good one names the goal, the evidence and the standard. This
-  repo's briefs are nearer the first. Two parts: ① settle the shape of a new brief: the goal, where
+  repo's briefs are nearer the first. Settle the shape of a new brief: the goal, where
   the evidence is, the standard, the literal done-when, a trap only where a real failure earned it,
-  and the quoted rulings W-20 will have added; ② go through the standing rules (CLAUDE.md, the always-loaded rule files, the protocol) for
-  ones a current model follows without being told, and put each candidate to Beth, one decision at
-  a time.
-- **Cited specs:** drift D-144, D-143, D-55 ① · CLAUDE.md · `.claude/rules/` · protocol §2 and §9 ·
+  and the quoted rulings W-20 will have added.
+- **Cited specs:** drift D-144, D-143, D-55 ① · protocol §2 ·
   the opening lines of this file, which state a brief's shape today ("objective · cited specs ·
   traps · literal done-when"), `.claude/skills/plan-feature/SKILL.md`, and wherever W-20 put its
-  rule on quoted rulings · the readings W-18 to W-20 left in their PRs.
-- **Traps:** ① **Nearly every rule here traces to a ruling or an incident.** Removing one retires
-  something Beth ruled, so each candidate goes to her with where it came from and what it has
-  caught, and her word is in drift before the line goes. Nothing is removed on the session's own
-  judgment. ② **Out of scope: the gate, the guards, the review fence, the hard rules, the
-  domain-facts rule and CLAUDE.md's "Process authority".** Loosening any of them is hard rule 6 or
-  beyond it; this item prunes explanation and habit, never protection. A candidate that sits in a
-  review-gated file, or that a review-gated file points to (W-18's trap ⑦ names two such pointers),
-  is listed for Beth and left for its own reviewed item, so this item touches no gated path. ③ **"Delete it, and add it back if the failure
-  recurs" is the test of a repository built on the thread (github.com/shifulegend/claude-ready),
-  not of the thread**, which says nothing on trimming instruction files. It is offered to Beth as
-  an option, never as authority. ④ **Live briefs are not rewritten:** the shape binds new ones, and
+  rule on quoted rulings.
+- **Traps:** ④ **Live briefs are not rewritten:** the shape binds new ones, and
   a trap that records a failure that happened stays a trap. ⑤ Short is not vague: his good example
   still names the evidence, the standard and the scope, and a done-when stays literal. ⑥ Runs after
   W-18 to W-20, so what they saved is known; the size check will likely split the shape from the
-  rules. ⑦ A rule removed is removed in every place that states it or points to it, the records
-  excepted. ⑧ **Records are never edited.** A drift row stays (rows are never deleted), and D-01 to
-  D-14 stay where they live, in `WORKFLOW-OVERHAUL-HANDOFF.md` §2. Retiring a rule that traces to
-  one of D-01 to D-14 adds a line to "Process authority" saying which ruling supersedes it, as D-03
-  has; that is the one edit this item may make there.
-- **Gate changes:** none allowed here (trap ②). Review-gated paths touched: none (trap ②).
+  rules. (W-21b holds traps ①–③, ⑦ and ⑧, with the rules they guard; ④–⑥ keep their numbers here.)
+- **Gate changes:** none. Review-gated paths touched: none.
 - **Done-when:** a new brief's shape is stated once, in its home, with W-20's quoted rulings kept,
-  and this file's opening lines and the plan-feature door agree with it · Beth has ruled on each
-  candidate rule put to her, each ruling in drift · every rule she retired is gone from every place
-  that stated or pointed to it, the records excepted (trap ⑧) and anything trap ② leaves for a
-  reviewed item listed · the always-loaded size before and after is in the PR · gate green; merges
-  on green.
+  and this file's opening lines and the plan-feature door agree with it · gate green; merges on
+  green.
+
+### W-21b Standing rules that can go — **split from W-21 (2026-12-27, the size check); ungated; no screen changes; Beth rules each removal; merges on green after the layer-1 review**
+
+- **Goal.** Some standing rules were written for models that had to be told everything. Go through
+  the standing rules (CLAUDE.md, the four always-loaded rule files, the protocol) for ones a current
+  model follows without being told, and put each candidate to Beth, one decision at a time, with
+  where it came from and what it has caught. Every rule she retires goes; every rule she keeps stays
+  as it is.
+- **Evidence.** D-144 (Beth, 2026-12-27: "Yes, queue them please.") queued this, after Boris
+  Cherny's thread of 2026-12-23 (tip 6: "give Claude a high level prompt the way you would a
+  coworker"); D-144 records that the thread "says nothing on trimming instruction files; that idea
+  came from a repository built on it". D-55 ① (Beth, 2026-12-04: "I agree with your recommendations
+  on all 9.") gave each rule one home, so a rule lives in one place and every other mention points
+  to it. What W-18 to W-20 saved is in PRs #309, #311 and
+  #312: opening reading 44,951 → 40,471 tokens (W-18), the four always-loaded rule files 15,239
+  bytes, CLAUDE.md 12,736 bytes after W-20. A rule's origin is found through its `D-` number in
+  `drift.md`, D-01 to D-14 in `WORKFLOW-OVERHAUL-HANDOFF.md` §2, and the incidents in the journal and
+  the ledger.
+- **Standard.** Nothing is removed on the session's own judgment: nearly every rule here traces to a
+  ruling or an incident, so removing one retires something Beth ruled, and her word is in drift
+  before the line goes. **Out of scope: the gate, the guards, the review fence, the hard rules, the
+  domain-facts rule and CLAUDE.md's "Process authority".** Loosening any of them is hard rule 6 or
+  beyond it; this item prunes explanation and habit, never protection. A candidate that sits in a
+  review-gated file, or that a review-gated file points to (W-18's trap ⑦ names two such pointers),
+  is listed for Beth and left for its own reviewed item, so this item touches no gated path. A rule
+  removed is removed in every place that states it or points to it. **Records are never edited:** a
+  drift row stays, and D-01 to D-14 stay in `WORKFLOW-OVERHAUL-HANDOFF.md` §2; retiring a rule that
+  traces to one of them adds a line to "Process authority" saying which ruling supersedes it, as D-03
+  has, the one edit this item may make there. Gate changes: none. Review-gated paths touched: none.
+- **Traps.** **"Delete it, and add it back if the failure recurs" is the test of a repository built
+  on the thread (github.com/shifulegend/claude-ready), not of the thread** (D-144 caught the mix-up
+  when the thread was read): it is offered to Beth as an option, never as authority.
+- **Done-when:** Beth has ruled on each candidate rule put to her, each ruling in drift · every rule
+  she retired is gone from every place that stated or pointed to it, the records excepted, and
+  anything left for a reviewed item is listed · the always-loaded size before and after is in the
+  PR · gate green; merges on green.
 
 ### W-22 Whether Projects or cloud sessions could run this repo's work — **ungated; a read-only look that ships notes only; no screen changes; merges on green after the checklist pass**
 

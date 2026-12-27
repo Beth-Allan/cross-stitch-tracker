@@ -457,8 +457,8 @@ changes a door updates the card in the same PR.
   is archived to the "Cross Stitch Tracker" Claude Design project. A session that changes
   `DESIGN.md` also refreshes `.impeccable/design.json` before it ends.
 - **`/plan-feature`** — a planning conversation, **Fable lane**: turns a feature wish into
-  staged build-plan items with briefs, cited specs, quoted rulings, traps, literal done-whens,
-  and domain-fact prerequisites.
+  staged build-plan items, each brief in the shape `build-plan.md`'s opening lines state, and
+  domain-fact prerequisites.
 - **`/walkthrough <stage>`** — the stage-seal ritual (§5): after a clean `/stage-review`, walks
   Beth through what the stage built — plain language, one step at a time; her pass seals the
   stage.

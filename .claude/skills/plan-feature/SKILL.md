@@ -7,8 +7,8 @@ description: Beth's feature-planning door — a planning conversation that turns
 
 Beth's planning door, **Fable lane**. The spec is `docs/process/session-protocol.md` §8 → the
 `/plan-feature` bullet, under §8's communication contract: a conversation with Beth that ends in
-staged items in `docs/process/build-plan.md` — objective, cited specs, traps, **literal**
-done-whens.
+staged items in `docs/process/build-plan.md`, each brief in the shape that file's opening lines
+state.
 
 Four things bind the planning itself:
 
