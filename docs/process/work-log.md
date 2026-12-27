@@ -75,7 +75,7 @@ default**, and a row says otherwise only when it is otherwise (protocol §1).
 Gated items each add a `/review` row when they finish — the builder stops at `built, awaiting
 review` and the review session merges.
 
-**Standing recurrences** (detail in `docs/process/work-log/notes.md`, "Stage M — the two standing recurrences"): **dependency maintenance**, about monthly, in its own session, each run briefing the next as `M-<n>` — last M-5 (2026-12-06), next M-6, due 2027-01-24; from 2027-01-05 every `/cleanup` and `/progress` names M-6's date and asks her to move it up. **The restore drill**, quarterly — next M-D1, due 2027-03-04; a date-driven row sinks, so from February 2027 every `/cleanup` and `/progress` names M-D1's date, and within a month of it `/cleanup` moves the row up and `/progress` asks her to.
+**Standing recurrences** (detail in `docs/process/work-log/notes.md`, "Stage M — the two standing recurrences"): **dependency maintenance**, about monthly, in its own session, each run briefing the next as `M-<n>` — last M-5 (2026-12-06), next M-6, due 2027-01-24; from 2027-01-05 every `/cleanup` and `/progress` names M-6's date and asks Beth to move it up. **The restore drill**, quarterly — next M-D1, due 2027-03-04; a date-driven row sinks, so from February 2027 every `/cleanup` and `/progress` names M-D1's date, and within a month of it `/cleanup` moves the row up and `/progress` asks her to.
 
 ---
 
@@ -195,6 +195,6 @@ Briefs live in `docs/process/build-plan.md`. Finished lines leave after 30 days 
   - **`/broken`: the sign-in fence never ran** (D-109) · reviewed · 2026-12-15 · Opus 5.5 · PR #245
   - **W-16** the build holds the sign-in fence (D-109, D-110) · reviewed · 2026-12-15 · Opus 5.5 · PR #246
   - **W-17** the click-through robot runs once per change (D-128, D-129) · reviewed · 2026-12-24 · Opus 5.6 · PR #283
-  - **W-18 to W-22** lighter sessions (D-143, D-144) · queued
+  - **W-18 to W-22** process (D-143, D-144) · queued
 - **Stage D — the redesigns** · forward-declared; a redesign item cannot be briefed before its canon exists (hard rule 4). D-1 to D-6 are listed in the plan; none is briefed yet.
-- **History before this log** — nine milestones and 39 phases, 2026-03-28 to 2026-07-02, under the retired GSD process: `docs/archive/planning/` and the archive file above.
+- **History before this log** — nine milestones and 39 phases, 2026-03-28 to 2026-07-02, under the retired GSD process: `docs/archive/planning/` and `work-log-2026-12-04.md` beside it.

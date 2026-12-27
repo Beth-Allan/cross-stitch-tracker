@@ -61,8 +61,8 @@ hers is one owner with main as production, so asking for more at once holds only
 **Her ruling:** "Yes, queue them please."
 
 **What it changed:** W-21 and W-22 are briefed and queued as rows 4 and 5, after W-20, and the three wishes are in
-`backlog.md` under "Process wishes". Vercel's connector stays as D-108 left it: tip 7 is to connect what Claude could
-not see, not to disconnect. Nothing else changed.
+`backlog.md` under "Process wishes". Nothing else changed. Vercel's connector was no part of what was put to her, and
+stays as D-108 and D-143 ⑤ left it.
 
 ### 2026-12-27 · D-143 · Lighter sessions: unused add-ons off on Beth's machine, and three jobs queued ahead of S-1 — ruled in conversation
 

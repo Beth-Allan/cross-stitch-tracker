@@ -296,8 +296,8 @@ Improvements to how sessions run — nothing contradicts, it could just be bette
   both workflows. Both files are review-gated, so a small item with its own `/review`; the natural
   moment is the next Node move.
 - **A "verify" recipe a build session runs itself** _(noticed 2026-12-27, D-144)_: Boris Cherny's thread of
-  2026-12-23, tip 4, calls a way for Claude to test its work end to end "the one tip that is still as relevant today as
-  it was a year ago", and recommends a skill named `verify` in `.claude/skills/`. Here the running app is checked only
+  2026-12-23, tip 4, says a way for Claude to test its work end to end "might be the one tip that is still as relevant
+  today as it was a year ago", and recommends a skill named `verify` in `.claude/skills/`. Here the running app is checked only
   at merge time, by the click-through test (W-6b, W-17). A recipe for starting the app and looking at the screen just
   built would let a build session catch what Beth now catches on the preview. It needs a decision on the sign-in and
   the data it would use.
