@@ -148,6 +148,4 @@ A part is sized as a chart is (SES-003): its stitch count, or width × height wh
 gives, and the count wins when both are there. The count can be added or corrected at any time: _"there
 needs to be an option to add a more precise count when/if I have one (even if that's when I'm done)"_.
 
-_Not yet true of the app:_ item S-2.
-
 [stated by Beth 2026-12-26]
