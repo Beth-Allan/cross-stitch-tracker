@@ -98,7 +98,7 @@ function escapeRegExp(text: string): string {
 }
 
 /** `text`'s own spelling of `id` where it names it as a whole id, not the start of a longer one. */
-function findWholeId(text: string, id: string): string | null {
+export function findWholeId(text: string, id: string): string | null {
   const match = new RegExp(`(^|[^\\w-])(${escapeRegExp(id)})(?![\\w]|-\\w)`, "i").exec(text);
   return match ? match[2] : null;
 }
@@ -178,6 +178,25 @@ export function lookupBrief(id: string, sources: BriefSource[]): BriefLookup {
     .slice(0, NEAREST_COUNT)
     .map((n) => n.candidate);
   return { found: false, id: id.trim(), nearest };
+}
+
+/**
+ * The `## ` heading an item's brief sits under, such as `Stage W — the workflow overhaul`, for the
+ * work log's slice (`workLogSlice`). A finished brief takes it from the stub its heading left in
+ * the plan, the finished file having no stage headings; an id with no heading of its own takes
+ * its parent's. Null when the id has no brief or its brief sits under no `## ` heading.
+ */
+export function briefStage(id: string, sources: BriefSource[]): string | null {
+  const found = lookupBrief(id, sources);
+  if (!found.found) return null;
+  const ownId = (found.parentId ?? found.id).toUpperCase();
+  const stages = sources.flatMap((source) => {
+    const level2 = sections(source.text, 2, 2);
+    return briefSections([source])
+      .filter((s) => s.id.toUpperCase() === ownId)
+      .map((s) => level2.filter((h) => h.line < s.line).pop()?.heading ?? null);
+  });
+  return stages.filter((stage): stage is string => stage !== null).pop() ?? null;
 }
 
 /** The lookup as printed: a one-line heading naming the place, then the brief verbatim. */

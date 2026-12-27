@@ -18,6 +18,7 @@
     "test:coverage": "vitest run --coverage",
     "typecheck": "tsc --noEmit",
     "brief": "tsx scripts/lookup.ts brief",
+    "brief:only": "tsx scripts/lookup.ts brief-only",
     "protocol": "tsx scripts/lookup.ts protocol",
     "check:guards": "bash .claude/hooks/test-guards.sh",
     "check:migrations": "tsx prisma/check-migrations.ts",

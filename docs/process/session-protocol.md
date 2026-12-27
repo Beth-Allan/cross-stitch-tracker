@@ -88,8 +88,8 @@ adds:
    doc the brief cites
    (`CROSS_STITCH_TRACKER_PLAN.md` sections, design canon in `docs/design/screens/`, the
    codebase docs in `docs/`) · the domain files the item touches (`docs/domain/`) · the
-   work-log front door (`docs/process/work-log.md`) — rules + the live-stage lines · open
-   drift rows that touch this item (`docs/process/work-log/drift.md`) · the maintenance ledger's
+   work log's slice for the item, which the brief's command prints after it, never the whole file
+   (§4 says which door reads what) · open drift rows that touch this item (`docs/process/work-log/drift.md`) · the maintenance ledger's
    Open list, searched for the files your item touches (§9) · only the
    `docs/process/work-log/notes.md` entries whose tags name this item or stage — never the
    file whole.
@@ -99,7 +99,10 @@ adds:
    `build-plan-finished.md`. It matches the whole id, and an id with no heading of its own (W-10a)
    prints the brief that holds it and says so; a miss names the nearest ids.
    `npm run -s protocol <n>` prints one numbered section of this file. Neither file is searched
-   or read whole for a brief or a section.
+   or read whole for a brief or a section. After the brief the same command prints the work log's
+   slice (§4); `npm run -s brief:only <id>` prints the brief alone, and is what the review doors
+   use (§4). §5 is read at step 6, when the
+   session reaches shipping, not here.
 
 3. **Confirm scope.** Restate the brief's done-when in your own words before writing code.
    Ambiguity, contradiction, or a missing domain fact = stop and surface to Beth (§8 frame);
@@ -132,7 +135,8 @@ adds:
    - [ ] Descriptive docs the change makes stale are updated (§6); domain docs untouched
          without Beth's ruling (§7)
    - [ ] Work log updated: status flip on the front door with its date and model, and the
-         journal's one-line note in §4's shape
+         journal's one-line note in §4's shape. §4 is where each record goes, the statuses, and
+         how a line leaves by date: a build session, which reads the slice, reads it here
 6. **Ship.** Push; open the PR. Run the per-PR auto-review and fix or ledger its findings
    (§5 layer 1). UI-touching? → send Beth the Vercel preview link with a plain note of what to
    look at, and wait for her word (§5 layer 2). Review-gated (§5 layer 3)? → stop, set work-log
@@ -157,7 +161,18 @@ The project's only memory between sessions. **The front door is small enough to 
 20 KB or less (D-55 ②), which `npm run gate` enforces since W-2b (`check:work-log`):** the
 rules, the Up-next queue (§1), and one line per live item (`item · status · date · model · PR`),
 grouped by stage. Everything else lives where a search
-finds it and nothing is told to read it whole:
+finds it and nothing is told to read it whole.
+
+**Which door reads what** (D-143, W-19), the one home of it: every door reads the front door whole
+but `/work-item`. A build session reads its slice instead, which `npm run -s brief <id>` prints
+after the brief: the Up-next queue, the item's stage line, the lines naming the item with any
+handoff or failure note beside them, and the finished lines due to leave by date (below). The
+review doors print a brief with `npm run -s brief:only <id>`, the slice being part of what they
+read whole. The slice excuses no session from its close, which still edits the whole file, within
+the limit and in the queue's order. A note beside a line is indented deeper than the line, and
+runs to the next line opening with `- **` no deeper than it, so a note's own bullets are indented.
+
+What lives elsewhere:
 
 - **A session's dated note is one line** (D-91 ①), at the foot of
   `docs/process/work-log/journal/YYYY-MM.md`, the current month — append-only, never required

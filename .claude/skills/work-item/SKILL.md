@@ -19,6 +19,8 @@ Ship by §2 step 6 and the before-merge list (§5). A review-gated diff does not
 all — it stops at `built, awaiting review` for a fresh `/review`.
 
 The brief and a protocol section print with `npm run -s brief <id>` and `npm run -s protocol <n>` (§2).
+The brief's command also prints the work log's slice for the item, which this door reads in place
+of the whole work log (§4 says which door reads what).
 
 This file is deliberately thin. It contains no process detail, and the protocol always wins.
 One item per session, on its own `item/<id>-<slug>` branch. The session's close is in CLAUDE.md,

@@ -411,3 +411,10 @@ took.
 
 D-143's switch-offs are in `.claude/settings.local.json` on Beth's machine, which git ignores: the Claude Docs connector
 under `deniedMcpServers`, and 17 skills under `skillOverrides`.
+
+## W-20 · any build session — the close can give back what the slice saved (2026-12-27, W-19)
+
+Since W-19 a build session reads the slice `npm run -s brief <id>` prints, not the whole work log (protocol §4): about
+11,400 tokens fewer at the start. Its close still edits the file, and reading the whole file to do it spends about
+7,000 of them again. Changing only the lines that move (the queue's row, the item's line, found by searching) keeps the
+saving. W-20 writes the reading habits down; whether a partial read is enough for the Edit tool is for it to check.

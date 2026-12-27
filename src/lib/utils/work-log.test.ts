@@ -11,8 +11,10 @@ import {
   formatAlerts,
   formatLogSizes,
   formatPr,
+  formatWorkLogSlice,
   parseQueueTop,
   summarizeChecks,
+  workLogSlice,
 } from "./work-log";
 
 const QUEUE = `# Cross-Stitch Tracker — Work Log
@@ -319,5 +321,205 @@ describe("archiveCandidates", () => {
       "- **B** two · accepted · 2026-11-03 · Opus · PR #2",
       "- **D** four · done · 2026-10-01",
     ]);
+  });
+});
+
+const LOG = `# Work Log
+
+**What this is:** the front door.
+
+---
+
+## Up next — the running order
+
+The single ordered list.
+
+1. \`/work-item W-19\` — **a build door reads less**
+2. \`/work-item S-3\` — **parts fill in the total**
+
+**Standing recurrences:** monthly.
+
+---
+
+## Live stages — one line per item
+
+Briefs live in the plan.
+
+- **Stage S — parts** (D-139) · S-1 to S-14 queued
+  - **DS-7** the parts canon · built · 2026-12-27 · Fable 5.2 · PR #306
+- **Stage M — recurrences** · M-1 and M-2 finished; their lines have left. Live:
+  - **M-6** dependency maintenance · queued · due 2027-01-24
+- **Stage W — the overhaul** (D-55 to D-59)
+  - **W-1** quick wins · built · 2026-11-03 · Opus 5.5 · PR #165
+  - **W-10a** the protected list · in progress · 2026-12-27 · Opus 5.5
+
+    **Handoff, 2026-12-27 (context budget).** Resume with \`/work-item W-10a\`.
+    1. **Problems:** none open.
+       - a nested point
+    2. **Next:** push.
+
+  - **W-14** the lookup · built · 2026-12-12 · Opus 5.5 · PR #227
+  - **W-19 to W-22** process (D-143) · queued
+- **Stage D — the redesigns** · none is briefed yet.
+`;
+
+const TODAY = new Date("2026-12-27T12:00:00");
+
+describe("workLogSlice", () => {
+  it("returns the Up-next section verbatim, its heading kept and the trailing rule dropped", () => {
+    expect(workLogSlice(LOG, "W-14", "Stage W — the overhaul", TODAY).queue).toBe(
+      "## Up next — the running order\n\n" +
+        "The single ordered list.\n\n" +
+        "1. `/work-item W-19` — **a build door reads less**\n" +
+        "2. `/work-item S-3` — **parts fill in the total**\n\n" +
+        "**Standing recurrences:** monthly.",
+    );
+  });
+
+  it("returns the item's own line and its stage's line, and no other item's", () => {
+    const slice = workLogSlice(LOG, "W-14", "Stage W — the overhaul", TODAY);
+
+    expect(slice.stage).toBe("- **Stage W — the overhaul** (D-55 to D-59)");
+    expect(slice.lines).toEqual([
+      "  - **W-14** the lookup · built · 2026-12-12 · Opus 5.5 · PR #227",
+    ]);
+  });
+
+  it("keeps a handoff note beside its line, through to the next item's line", () => {
+    expect(workLogSlice(LOG, "w-10a", null, TODAY).lines).toEqual([
+      "  - **W-10a** the protected list · in progress · 2026-12-27 · Opus 5.5\n\n" +
+        "    **Handoff, 2026-12-27 (context budget).** Resume with `/work-item W-10a`.\n" +
+        "    1. **Problems:** none open.\n" +
+        "       - a nested point\n" +
+        "    2. **Next:** push.",
+    ]);
+  });
+
+  it("keeps a note's own bullets, bold ones too, when they sit deeper than its line", () => {
+    const log = LOG.replace(
+      "    2. **Next:** push.",
+      "    - **Symptom:** upload hangs\n    - **Repro:** add a cover",
+    );
+    const slice = workLogSlice(log, "W-10a", "Stage W — the overhaul", TODAY);
+
+    expect(slice.lines[0]).toContain(
+      "    - **Symptom:** upload hangs\n    - **Repro:** add a cover",
+    );
+    expect(workLogSlice(log, "W-14", "Stage W — the overhaul", TODAY).stage).toBe(
+      "- **Stage W — the overhaul** (D-55 to D-59)",
+    );
+  });
+
+  it("does not take W-1's line for W-10a, or W-10a's for W-1", () => {
+    expect(workLogSlice(LOG, "W-1", null, TODAY).lines).toEqual([
+      "  - **W-1** quick wins · built · 2026-11-03 · Opus 5.5 · PR #165",
+    ]);
+  });
+
+  it("takes the line whose range names an item with no line of its own", () => {
+    const slice = workLogSlice(LOG, "W-20", "Stage W — the overhaul", TODAY);
+
+    expect(slice.lines).toEqual(["  - **W-19 to W-22** process (D-143) · queued"]);
+    expect(slice.stage).toBe("- **Stage W — the overhaul** (D-55 to D-59)");
+  });
+
+  it("takes the stage's own line, without its items, when that is the line naming the item", () => {
+    const ranged = workLogSlice(LOG, "S-3", "Stage S — parts", TODAY);
+    expect(ranged.stage).toBe("- **Stage S — parts** (D-139) · S-1 to S-14 queued");
+    expect(ranged.lines).toEqual([]);
+
+    expect(workLogSlice(LOG, "M-2", null, TODAY).stage).toBe(
+      "- **Stage M — recurrences** · M-1 and M-2 finished; their lines have left. Live:",
+    );
+  });
+
+  it("takes the stage's line from the plan's stage when nothing on the front door names the item", () => {
+    const slice = workLogSlice(LOG, "D-2", "Stage D — the redesigns (forward-declared)", TODAY);
+
+    expect(slice.stage).toBe("- **Stage D — the redesigns** · none is briefed yet.");
+    expect(slice.lines).toEqual([]);
+  });
+
+  it("is empty but for the queue when neither the item nor its stage has a line", () => {
+    const slice = workLogSlice(LOG, "Q-1", "Stage Q — unknown", TODAY);
+
+    expect(slice.stage).toBeNull();
+    expect(slice.lines).toEqual([]);
+    expect(slice.queue).toContain("## Up next");
+  });
+
+  it("does not read a range across prefixes, or a drift range as an item's", () => {
+    expect(workLogSlice(LOG, "W-57", null, TODAY).lines).toEqual([]);
+    expect(workLogSlice(LOG, "W-57", null, TODAY).stage).toBeNull();
+  });
+
+  it("lists the finished lines due to leave by date, the duty a session's close carries", () => {
+    expect(workLogSlice(LOG, "W-14", null, TODAY).dueToLeave).toEqual([
+      "- **W-1** quick wins · built · 2026-11-03 · Opus 5.5 · PR #165",
+    ]);
+  });
+
+  it("slices the real work log: the queue holds row 1, and every item line comes back for its id", () => {
+    const live = readFileSync(resolve(__dirname, "../../../docs/process/work-log.md"), "utf8");
+    const ids = [...live.matchAll(/^ {2}- \*\*([A-Z]+-?\d+[a-z]?)\*\* /gm)].map((m) => m[1]);
+    expect(ids.length).toBeGreaterThan(0);
+
+    for (const id of ids) {
+      const slice = workLogSlice(live, id, null, TODAY);
+      expect(
+        slice.lines.some((line) => line.startsWith(`  - **${id}** `)),
+        id,
+      ).toBe(true);
+      expect(slice.stage, id).toMatch(/^- \*\*Stage /);
+    }
+    const queue = workLogSlice(live, ids[0], null, TODAY).queue ?? "";
+    expect(queue).toMatch(/^## Up next/);
+    expect(queue).toContain(`1. \`${parseQueueTop(live)?.command}\``);
+    expect(queue).not.toContain("## Live stages");
+  });
+});
+
+describe("formatWorkLogSlice", () => {
+  it("prints the queue, then the stage and the item's lines, then what is due to leave", () => {
+    const out = formatWorkLogSlice(
+      workLogSlice(LOG, "W-14", "Stage W — the overhaul", TODAY),
+      "W-14",
+      "log/work-log.md",
+    );
+
+    expect(out).toBe(
+      "── the work log's slice for W-14 · log/work-log.md — read in place of the whole file (protocol §4) ──\n" +
+        "## Up next — the running order\n\n" +
+        "The single ordered list.\n\n" +
+        "1. `/work-item W-19` — **a build door reads less**\n" +
+        "2. `/work-item S-3` — **parts fill in the total**\n\n" +
+        "**Standing recurrences:** monthly.\n\n" +
+        "── W-14 on the front door ──\n" +
+        "- **Stage W — the overhaul** (D-55 to D-59)\n" +
+        "  - **W-14** the lookup · built · 2026-12-12 · Opus 5.5 · PR #227\n\n" +
+        "── due to leave the front door by date (protocol §4) ──\n" +
+        "- **W-1** quick wins · built · 2026-11-03 · Opus 5.5 · PR #165\n",
+    );
+  });
+
+  it("says when nothing on the front door names the item or its stage, and when nothing is due", () => {
+    const out = formatWorkLogSlice(
+      workLogSlice(LOG.replace(" · built · 2026-11-03", " · queued"), "Q-1", null, TODAY),
+      "Q-1",
+      "log/work-log.md",
+    );
+
+    expect(out).toContain("── Q-1 on the front door ──\nNo line names Q-1 or its stage.\n");
+    expect(out).toContain("── due to leave the front door by date (protocol §4) ──\nNone.\n");
+  });
+
+  it("says when the queue is missing", () => {
+    const out = formatWorkLogSlice(
+      workLogSlice(LOG.replace("## Up next", "## Coming up"), "W-14", null, TODAY),
+      "W-14",
+      "log/work-log.md",
+    );
+
+    expect(out.split("\n")[1]).toBe("No Up-next section found.");
   });
 });

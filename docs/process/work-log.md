@@ -1,10 +1,10 @@
 # Cross-Stitch Tracker — Work Log
 
 **What this is:** the front door of the build — **the only memory that survives between
-sessions**, kept small enough to read whole: the rules, the Up-next queue, one line per live item.
-Every Claude Code session updates this file before it ends. No exceptions. A session that cannot
-finish honestly finishes by documenting (protocol §9). **It stays at 20 KB or less** (D-55 ②),
-and `npm run gate` refuses more (W-2b): history goes where a search finds it, never here.
+sessions**: the rules, the Up-next queue, one line per live item. Every door reads it whole but
+`/work-item`, which reads the slice its brief prints (protocol §4). Every session updates it before
+it ends, no exceptions; one that cannot finish honestly finishes by documenting (§9). **It stays at
+20 KB or less** (D-55 ②), as `npm run gate` enforces: history goes where a search finds it.
 
 **THE DRIFT RULE (read first, every session).** Contradictions found mid-session — doc vs code,
 doc vs doc, a spec gap, a wrong assumption — route per protocol §6: product / domain / calculation
@@ -23,7 +23,7 @@ where protocol §5 gates the item) → `accepted` (stage sealed after Beth's `/w
 
 **Where things go** (protocol §4):
 
-- **A status flip** → the item's line under "Live stages" below: `item · status · date · model · PR`. Always read (this file).
+- **A status flip** → the item's line under "Live stages" below: `item · status · date · model · PR`.
 - **A session's dated note**, one line in protocol §4's shape → the foot of `docs/process/work-log/journal/YYYY-MM.md`, the current month, append-only. Never required reading; search it for history.
 - **The long story** — what was measured, tried and ruled → the PR description, which the squash commit links. A record that used to need its own notes-only PR rides on the next real one.
 - **Drift and rulings** → `docs/process/work-log/drift.md`, open rows on top; a ruling is found by searching its `D-` number. Read the open rows that touch your item.
@@ -33,7 +33,7 @@ where protocol §5 gates the item) → `accepted` (stage sealed after Beth's `/w
 - **The plan** — briefs, objectives, traps, done-whens → `docs/process/build-plan.md`: **that file is the plan, this one is the state.** Finished briefs → `docs/process/build-plan-finished.md`, the spec `/stage-review` checks against.
 - **History** → `docs/archive/` (history, not authority): `work-log-2026-12-04.md` (every stage table with its full notes, before W-2a), `maintenance-ledger-resolved.md`, `notes-retired.md`; older history in `docs/process/work-log-archive.md` and git.
 
-**Archive by date** (protocol §4): a finished item's line (`built`, `reviewed`, `done`, `accepted`) stays here 30 days after its date (`built, awaiting review`, `in progress` and `blocked` never leave by date). The first session that ends after that moves the line, verbatim, to the foot of the current month's journal, and moves the item's brief to `docs/process/build-plan-finished.md`, leaving its heading as a stub. A stage whose items have all left keeps one line. A handoff or failure note (protocol §9) sits beside its item's line until the resuming session finishes, then moves to the journal.
+**Archive by date** (protocol §4, its home): a finished line (`built`, `reviewed`, `done`, `accepted`) stays 30 days after its date; the first session that ends after that moves it, verbatim, to the foot of the month's journal, and its brief to `build-plan-finished.md`, leaving a stub. `npm run -s brief <id>` lists the lines due. A handoff or failure note (§9) sits indented under its item's line until the resuming session finishes.
 
 ---
 
@@ -46,7 +46,7 @@ The queue is **Beth's to reorder anytime** — say the word in any session, or a
 `/progress` reads this queue and never changes it. Model lanes are not a column: **Opus is the
 default**, and a row says otherwise only when it is otherwise (protocol §1).
 
-1. `/work-item W-19` — **a build door reads less of the work log**
+1. `/work-item W-19b` — **the protocol says less of what is said elsewhere**
 2. `/work-item W-20` — **reading habits that save room**
 3. `/work-item W-21` — **shorter briefs, fewer standing rules**: Beth decides
 4. `/work-item W-22` — **could Projects run our work?** Read-only
@@ -195,6 +195,7 @@ Briefs live in `docs/process/build-plan.md`. Finished lines leave after 30 days 
   - **W-16** the build holds the sign-in fence (D-109, D-110) · reviewed · 2026-12-15 · Opus 5.5 · PR #246
   - **W-17** the click-through robot runs once per change (D-128, D-129) · reviewed · 2026-12-24 · Opus 5.6 · PR #283
   - **W-18** less rule text loads · built · 2026-12-27 · Opus 5.5 · PR #309
-  - **W-19 to W-22** process (D-143, D-144) · queued
+  - **W-19** a build session reads its slice of the work log (W-19b split off; D-143) · built · 2026-12-27 · Opus 5.5 · PR #310
+  - **W-19b** and **W-20** to **W-22** process (D-143, D-144) · queued
 - **Stage D — the redesigns** · forward-declared; a redesign item cannot be briefed before its canon exists (hard rule 4). D-1 to D-6 are listed in the plan; none is briefed yet.
 - **History before this log** — nine milestones and 39 phases, 2026-03-28 to 2026-07-02, under the retired GSD process: `docs/archive/planning/` and `work-log-2026-12-04.md` beside it.
