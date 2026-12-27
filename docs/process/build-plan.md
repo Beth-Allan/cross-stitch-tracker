@@ -4312,15 +4312,14 @@ awaiting review`; `/review W-17` merges.
   about `paths:` lives · every section of the two files exists exactly once, and every pointer to it
   lands · gate green; merges on green.
 
-### W-19 A build door reads its own slice of the work log — **ungated (`scripts/lookup.ts`, `src/lib/utils/brief-lookup.ts`, protocol, doors); no screen changes; merges on green after the layer-1 review**
+### W-19 A build door reads its own slice of the work log — **W-19b split off (2026-12-27, the size check); ungated (`scripts/lookup.ts`, `src/lib/utils/brief-lookup.ts`, `work-log.ts`, protocol, doors); no screen changes; merges on green after the layer-1 review**
 
 - **Objective (D-143):** a build door's required reading costs about 19,000 tokens before work
   starts (measured 2026-12-27: the work log whole, protocol §1, §2, §5 and §9, and the brief). Of the
   work log's 20 KB, 12.8 KB is "Live stages", and a build session needs its own stage's lines. So
   `npm run -s brief <id>` also prints the Up-next queue and the item's own line and stage, with any
   handoff or failure note beside them, and a build session reads that in place of the whole file.
-  Protocol sections lose whatever an always-loaded rule already says (one home), and §5 is read when
-  the session reaches shipping.
+  §5 is read when the session reaches shipping. Trimming the protocol sections is W-19b.
 - **Cited specs:** drift D-143, D-55 ② (the 20 KB limit), D-100 (W-14, the lookup) ·
   protocol §1, §2, §4, §5, §9 · `src/lib/utils/brief-lookup.ts` and `work-log.ts` with their tests ·
   the doors in `.claude/skills/` · CLAUDE.md, "Where the spec for any work item lives", item 3.
@@ -4337,17 +4336,33 @@ awaiting review`; `/review W-17` merges.
   (§4) and must print. An item with no line yet prints its stage's heading. ③ The slice is parsed
   from the real work log, so its shape is tested against the real file (`work-log.test.ts` does
   this already). The lookup's new output is app behaviour by this repo's test rule: failing test
-  first. ④ **Trimming the protocol is moving, never cutting:** a sentence goes only when an
-  always-loaded file states the same rule, and the protocol then points to it. A rule with no other
-  home stays. ⑤ The update at a session's end still edits the whole file, so reading a slice
+  first. ④ The update at a session's end still edits the whole file, so reading a slice
   excuses no session from the limit or the queue's order.
 - **Gate changes:** none. Review-gated paths touched: none (check the list on the day).
 - **Done-when:** `npm run -s brief <id>` prints the brief, the queue, and the item's lines and
   notes, tested · the work-item door and protocol §2 read that and not the whole log · one place
-  says which door reads what, and trap ①'s five statements agree with it · protocol §1, §2, §5 and
-  §9 are smaller, with the PR naming, for each sentence removed, the always-loaded file that states
-  its rule (trap ④), and the sizes before and after · a build session's opening reading is measured
-  before and after · gate green; merges on green.
+  says which door reads what, and trap ①'s five statements agree with it · a build session's
+  opening reading is measured before and after · gate green; merges on green.
+
+### W-19b The protocol sections a build session reads lose what an always-loaded file says — **split from W-19 (2026-12-27, the size check); ungated (protocol); no screen changes; notes only, so merges on green after the checklist pass**
+
+- **Objective (D-143):** W-19's second half. A build session reads protocol §1, §2 and §9 at its
+  start and §5 when it ships: 28,645 bytes after W-19 (§1 5,503 · §2 4,838 · §5 11,622 · §9 6,682,
+  each as `npm run -s protocol <n>` prints it). Each loses the sentences whose rule an always-loaded
+  file already states (CLAUDE.md and the four rule files without `paths:`: `git-workflow.md`,
+  `quality-gates.md`, `test-removal.md`, `comment-conventions.md`), and points there instead.
+- **Cited specs:** drift D-143, D-55 ① (one home per rule) · protocol §1, §2, §5, §9 · CLAUDE.md
+  and the four always-loaded rule files.
+- **Traps:** ① **Trimming the protocol is moving, never cutting:** a sentence goes only when an
+  always-loaded file states the same rule, and the protocol then points to it. A rule with no other
+  home stays. ② Two copies that differ are not a duplicate: that is drift (hard rule 5), routed,
+  never settled by deleting one. `git-workflow.md` says the protocol wins where they disagree.
+  ③ Briefs, doors and rule files cite these sections by number and sometimes by wording ("§5's
+  before-merge list"): a sentence that moves leaves a pointer that still lands.
+- **Gate changes:** none. Review-gated paths touched: none (check the list on the day).
+- **Done-when:** protocol §1, §2, §5 and §9 are smaller, with the PR naming, for each sentence
+  removed, the always-loaded file that states its rule, and the sizes before and after · a build
+  session's opening reading is measured before and after · gate green; merges on green.
 
 ### W-20 Reading habits that leave room for the work — **ungated (protocol, CLAUDE.md, the plan-feature door); no screen changes; merges on green after the layer-1 review**
 

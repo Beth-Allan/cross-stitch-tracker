@@ -52,7 +52,8 @@ provenance tag says which. An undocumented constant is a **stop-and-ask, never a
    · `docs/domain/` (how cross-stitch works) · the codebase docs in `docs/` —
    `ARCHITECTURE`, `STRUCTURE`, `CONVENTIONS`, `TESTING`, `STACK`, `INTEGRATIONS`, `CONCERNS`
    (standing constraints, not a wart list — warts are the ledger).
-3. `docs/process/work-log.md` — the front door, 20 KB or less and read whole: the Up-next queue
+3. `docs/process/work-log.md` — the front door, 20 KB or less, read whole by every door but
+   `/work-item`, which reads the slice its brief prints (protocol §4): the Up-next queue
    (the running order — the literal thing Beth types next) plus one line per live item;
    `drift.md`, `notes.md`, `backlog.md` and the dated `journal/` beside it in
    `docs/process/work-log/`. The only memory between sessions; where each kind of record goes
