@@ -41,6 +41,27 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-26 · D-138 · Weeks Dye Works' list may go in, with empty swatches — ruled at `/work-item C-4a`
+
+**What needed a ruling.** C-4a opened with two questions the plan left to her. The maker's site says
+"Copyright © 2026 Weeks Dye Works - All rights reserved." and nothing more specific was found. D-42 ③
+(no stand-in colour) was ruled for Kreinik, Mill Hill and Anchor, and C-4 left hand-dyed threads hers to
+say.
+
+**Surfaced to Beth** in two questions, option labels as she saw them:
+
+1. **May the list go in?** "Go ahead (Recommended)" — numbers and names only, as for DMC, the notes
+   beside the list saying where it came from and quoting the copyright line · "Don't load it" — she adds
+   the colours she needs by hand. She was told the code is public, so anyone could see the list, and
+   that the session is not a lawyer.
+2. **What should the colour square show?** "Empty swatch (Recommended)" — the same as Kreinik and Mill
+   Hill · "Something else".
+
+**Her rulings:** ① **"Go ahead (Recommended)".** ② **"Empty swatch (Recommended)".**
+
+**What it changed.** `prisma/fixtures/weeks-dye-works-threads.json`, 364 colours, and its section in the
+fixtures' README. Ruling ② covers Weeks Dye Works; the other brands of C-4 are still hers to say.
+
 ### 2026-12-26 · D-137 · Notes-only changes skip the click-through test — ruled in a question from Beth
 
 **What needed a ruling.** D-128 has the test run once before every merge with a preview. Vercel builds a

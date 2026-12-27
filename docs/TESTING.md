@@ -123,8 +123,8 @@ the place to add theme/auth context when a test needs one. It re-exports everyth
 `@testing-library/react` and overrides `render`. Import from here, always.
 
 **`fixtures/`** is not infrastructure — it holds tests that assert on shipped _data_. Today those
-are the three thread catalogues (`dmc-threads.json`, `dmc-light-effects-threads.json` and
-`kreinik-threads.json` in `prisma/fixtures/`) and the Mill Hill bead catalogue
+are the four thread catalogues (`dmc-threads.json`, `dmc-light-effects-threads.json`,
+`kreinik-threads.json` and `weeks-dye-works-threads.json` in `prisma/fixtures/`) and the Mill Hill bead catalogue
 (`mill-hill-beads.json`): that each passes the loader's own fixture schema, its brand block (name,
 type, lines), known codes, and, for the threads, its discontinued marks and notes.
 Every catalogue fixture added to `prisma/fixtures/` gets a test here, not in a feature directory. **`catalogues/`** tests the loader itself with the repo's Prisma mock: it lives in

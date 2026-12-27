@@ -364,6 +364,42 @@ code in the same line under these rules fails the fixture schema.
   is matched or doubled. One she types by hand under "Custom (Thread)" later would get DMC's beside
   it (D-103); hand-typing a DMC colour in the full form was paused until F-16c's line picker (D-104 ②), which lifted it on 2026-12-16.
 
+### `weeks-dye-works-threads.json` — Weeks Dye Works six-strand floss, 364 colours
+
+- **Brand, type, line:** `Weeks Dye Works` · `THREAD` · `""` (the brand's one, unnamed line: a 5-yard
+  skein of six strands, cut at 24 inches — THR-009, THR-016). The brand and its line came with
+  item F-16a's migration, so nothing is created for it.
+- **Source:** `[from a cited source 2026-12-26 — Weeks Dye Works' own shop, not confirmed by Beth]`.
+  `https://weeksdyeworks.com/products/product-category/embroidery-floss/6-strand-floss` and its
+  pages 2 to 7 (`…/6-strand-floss/page/2` onward), "Showing 1–60 of 364 results", retrieved
+  2026-12-26. The site's `robots.txt` allows these pages. **The page's own description says "358
+  colors"; its list and its number filter both hold 364**, so the list is what is used.
+- **Licence basis:** the site says "Copyright © 2026 Weeks Dye Works - All rights reserved." and
+  nothing more specific was found. **Beth ruled the basis enough** (D-138 ①), told that the
+  repository is public and that the session is not a lawyer. Only numbers and names are taken, no
+  picture.
+- **No colour value, so an empty swatch.** The maker publishes none, and Beth ruled the empty swatch
+  right for this brand too (D-138 ②, extending D-42 ③). `hexColor` and `colorFamily` are
+  `null` on every row, so all of them file under "Unclassified".
+- **Derivation:** `scripts/build-weeks-dye-works-fixture.py`, run with any Python 3 on the seven
+  pages saved from a browser or `curl`, in order:
+  `python3 -I scripts/build-weeks-dye-works-fixture.py PAGE_1.html … PAGE_7.html`, then
+  `npx prettier --write prisma/fixtures/weeks-dye-works-threads.json`. The shop's pages differ on
+  every load, so no file hash is pinned: the script holds the list to 364 results, each page to the
+  range it says it shows, and the numbers to the shop's own filter, and stops on any gap, extra or
+  repeat. Its rules:
+  - **A product's title is its number and name:** "6-Strand Floss – 1123 Cornsilk". The "NEW!" that
+    opens some titles is the shop's and is dropped.
+  - **A letter is part of the number:** 1122 Winter Wheat and 1122a Coquina are two colours.
+  - **Names as printed**, curly apostrophes included ("Queen Anne’s Lace"), and the maker's own
+    spelling ("Shepard’s Blue").
+- **None is marked discontinued**, since the maker does not say which are (D-51). Beth can tick one.
+- **Left out:** the shop's 2-strand and 3-strand floss, pearl cotton and wool, each a list of its own
+  (D-136 ④: six-strand floss only).
+- **On an existing database** the loader adds the colours that are missing. One Beth typed under
+  Weeks Dye Works herself is matched by its number and keeps her name; one she typed under another
+  brand would get the maker's beside it (D-103).
+
 ### `mill-hill-beads.json` — Mill Hill's beads, 540 rows in thirteen lines
 
 - **Brand, type, lines:** `Mill Hill` · `BEAD` · each bead's `line` is its heading on the sheet, in
