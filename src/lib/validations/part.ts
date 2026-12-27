@@ -36,5 +36,13 @@ export const addPartsSchema = z.object({
   names: z.array(partName).min(1, "Add at least one part").max(MAX_PARTS_PER_ADD, TOO_MANY_PARTS),
 });
 
+const PICK_A_PLACE = "Pick where it should go";
+
+/** A part's new place: straight after another part, or null for the front. */
+export const movePartSchema = z.object({
+  afterPartId: z.string(PICK_A_PLACE).trim().min(1, PICK_A_PLACE).max(64, PICK_A_PLACE).nullable(),
+});
+
 export type PartInput = z.input<typeof partSchema>;
 export type AddPartsInput = z.input<typeof addPartsSchema>;
+export type MovePartInput = z.input<typeof movePartSchema>;

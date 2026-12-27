@@ -19,7 +19,7 @@ vi.mock("next/cache", () => ({
   revalidateTag: mockRevalidateTag,
 }));
 
-const { addPart, addParts, removePart, updatePart } = await import("./part-actions");
+const { addPart, addParts, movePart, removePart, updatePart } = await import("./part-actions");
 
 const HERS = { userId: "user-1", chartId: "chart-1" };
 const SOMEONE_ELSES = { userId: "user-2", chartId: "chart-9" };
@@ -42,6 +42,7 @@ const NO_SIZE = { stitchCount: null, stitchesWide: null, stitchesHigh: null };
 function expectNothingWritten() {
   expect(mockPrisma.projectPart.createMany).not.toHaveBeenCalled();
   expect(mockPrisma.projectPart.update).not.toHaveBeenCalled();
+  expect(mockPrisma.projectPart.updateMany).not.toHaveBeenCalled();
   expect(mockPrisma.projectPart.delete).not.toHaveBeenCalled();
   expect(mockRevalidateTag).not.toHaveBeenCalled();
 }
@@ -86,6 +87,14 @@ describe("addParts", () => {
 
     const { data } = mockPrisma.projectPart.createMany.mock.calls[0][0];
     expect(data.map((p: { sortOrder: number }) => p.sortOrder)).toEqual([5, 6]);
+  });
+
+  it("holds the project's order before reading its end", async () => {
+    await addParts("proj-1", { names: ["Border"] });
+
+    const [held] = mockPrisma.$queryRaw.mock.invocationCallOrder;
+    const [read] = mockPrisma.projectPart.aggregate.mock.invocationCallOrder;
+    expect(held).toBeLessThan(read);
   });
 
   it("refuses a project that is not hers", async () => {
@@ -281,5 +290,68 @@ describe("removePart", () => {
   it("removePart calls revalidateTag('stats') after removing", async () => {
     await removePart("proj-1", "part-1");
     expectRefreshed();
+  });
+});
+
+// Where the parts end up is proved on a real database, in `src/__tests__/parts-order.test.ts`
+describe("movePart", () => {
+  const toFirst = { afterPartId: null };
+
+  beforeEach(() => {
+    mockPrisma.projectPart.aggregate.mockResolvedValue({ _min: { sortOrder: 0 } });
+  });
+
+  it("refuses when signed out", async () => {
+    mockAuth.mockResolvedValueOnce(null);
+    await expect(movePart("proj-1", "part-1", toFirst)).rejects.toThrow("Unauthorized");
+    expectNothingWritten();
+  });
+
+  it.each([
+    ["a part that is gone", null],
+    ["another project's part", { projectId: "proj-2", project: HERS }],
+    ["a part of someone else's project", { projectId: "proj-1", project: SOMEONE_ELSES }],
+  ])("refuses to move %s", async (_, found) => {
+    mockPrisma.projectPart.findUnique.mockResolvedValueOnce(found);
+    const result = await movePart("proj-1", "part-1", toFirst);
+
+    assertFailure(result);
+    expect(result.error).toBe("Part not found");
+    expectNothingWritten();
+  });
+
+  it.each([
+    ["no place at all", {}],
+    ["a place that is not text", { afterPartId: 3 }],
+    ["a blank place", { afterPartId: " " }],
+  ])("refuses %s", async (_, input) => {
+    const result = await movePart("proj-1", "part-1", unvalidatedPayload(input));
+
+    assertFailure(result);
+    expect(result.error).toBe("Pick where it should go");
+    expectNothingWritten();
+  });
+
+  it("holds the project's order before reading it, so two tabs cannot give one place twice", async () => {
+    assertSuccess(await movePart("proj-1", "part-1", toFirst));
+
+    const [held] = mockPrisma.$queryRaw.mock.invocationCallOrder;
+    const [read] = mockPrisma.projectPart.aggregate.mock.invocationCallOrder;
+    expect(held).toBeLessThan(read);
+  });
+
+  it("movePart calls revalidateTag('stats') after moving", async () => {
+    await movePart("proj-1", "part-1", toFirst);
+    expectRefreshed();
+  });
+
+  it("says so when the save fails", async () => {
+    vi.spyOn(console, "error").mockImplementationOnce(() => {});
+    mockPrisma.projectPart.update.mockRejectedValueOnce(new Error("down"));
+    const result = await movePart("proj-1", "part-1", toFirst);
+
+    assertFailure(result);
+    expect(result.error).toBe("Failed to move part");
+    expect(mockRevalidateTag).not.toHaveBeenCalled();
   });
 });

@@ -75,7 +75,13 @@ export function PartsTab({
 
       <ol className="bg-card border-border divide-border divide-y rounded-xl border px-4">
         {parts.map((part, index) => (
-          <PartRow key={part.id} projectId={projectId} part={part} number={index + 1} />
+          <PartRow
+            key={part.id}
+            projectId={projectId}
+            part={part}
+            number={index + 1}
+            parts={parts}
+          />
         ))}
       </ol>
       {toCome > 0 && (

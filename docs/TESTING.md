@@ -138,7 +138,8 @@ builds it from the real migrations and seeds sessions (about two seconds a file,
 Use it where the arithmetic happens in the database: a mocked `$queryRaw` hands back whatever the
 test wrote, so it could never disagree with the SQL. `largestRead()` is the most rows any one query
 returned, which is how a test holds a query to a bounded read. It also tests what the database
-itself refuses and what a delete takes with it (`parts-database.test.ts`), which a mock cannot.
+itself refuses and what a delete takes with it (`parts-database.test.ts`), and the order
+parts end up in after a move (`parts-order.test.ts`), which a mock cannot.
 Everything else keeps the mock.
 
 ### Factories

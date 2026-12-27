@@ -1,13 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, userEvent, waitFor, within } from "@/__tests__/test-utils";
 import { createMockPart } from "@/__tests__/mocks";
-import { addPart, removePart, updatePart } from "@/lib/actions/part-actions";
+import { addPart, movePart, removePart, updatePart } from "@/lib/actions/part-actions";
 import type { PartData } from "@/types/chart";
 import { PartsTab } from "./parts-tab";
 
 vi.mock("@/lib/actions/part-actions", () => ({
   addPart: vi.fn(),
   addParts: vi.fn(),
+  movePart: vi.fn(),
   removePart: vi.fn(),
   updatePart: vi.fn(),
 }));
@@ -221,6 +222,70 @@ describe("a size the browser cannot take", () => {
     await userEvent.click(within(dialog).getByRole("button", { name: "Add part" }));
 
     expect(addPart).not.toHaveBeenCalled();
+  });
+});
+
+describe("moving a part", () => {
+  const PARTS = [JANUARY, FEBRUARY, MARCH];
+
+  async function askToMove(name: string) {
+    await userEvent.click(row(name));
+    await userEvent.click(screen.getByRole("button", { name: "Move" }));
+    return screen.findByRole("dialog");
+  }
+  const places = (dialog: HTMLElement) =>
+    within(dialog)
+      .getAllByRole("radio")
+      .map((radio) => (radio as HTMLInputElement).labels![0].textContent);
+
+  it.each([
+    { name: "January", offered: ["2After February", "3After March"] },
+    { name: "February", offered: ["1First", "3After March"] },
+    { name: "March", offered: ["1First", "2After January"] },
+  ])("offers $name every place but its own, with the number it would have", async (each) => {
+    renderTab(PARTS);
+    expect(places(await askToMove(each.name))).toEqual(each.offered);
+  });
+
+  it("moves it after the part she picks", async () => {
+    vi.mocked(movePart).mockResolvedValue({ success: true });
+    renderTab(PARTS);
+    const dialog = await askToMove("March");
+
+    expect(within(dialog).getByRole("button", { name: "Move" })).toBeDisabled();
+    await userEvent.click(within(dialog).getByRole("radio", { name: /After January/ }));
+    await userEvent.click(within(dialog).getByRole("button", { name: "Move" }));
+
+    expect(movePart).toHaveBeenCalledWith("proj-1", "p3", { afterPartId: "p1" });
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("moves it to the front by keyboard alone", async () => {
+    vi.mocked(movePart).mockResolvedValue({ success: true });
+    renderTab(PARTS);
+    const dialog = await askToMove("March");
+
+    within(dialog).getByRole("radio", { name: /First/ }).focus();
+    await userEvent.keyboard(" {Enter}");
+
+    expect(movePart).toHaveBeenCalledWith("proj-1", "p3", { afterPartId: null });
+  });
+
+  it("stays open and says so when it fails", async () => {
+    vi.mocked(movePart).mockResolvedValue({ success: false, error: "Failed to move part" });
+    renderTab(PARTS);
+    const dialog = await askToMove("March");
+    await userEvent.click(within(dialog).getByRole("radio", { name: /First/ }));
+    await userEvent.click(within(dialog).getByRole("button", { name: "Move" }));
+
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent("Failed to move part");
+    expect(within(dialog).getByRole("radio", { name: /First/ })).toBeChecked();
+  });
+
+  it("is not offered for a project's only part", async () => {
+    renderTab([JANUARY]);
+    await userEvent.click(row("January"));
+    expect(screen.queryByRole("button", { name: "Move" })).not.toBeInTheDocument();
   });
 });
 

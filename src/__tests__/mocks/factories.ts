@@ -731,6 +731,7 @@ export function createMockPrisma() {
       createMany: vi.fn(),
       findUnique: vi.fn(),
       update: vi.fn(),
+      updateMany: vi.fn(),
       delete: vi.fn(),
     },
     designer: {
@@ -900,6 +901,7 @@ export function createMockPrisma() {
       delete: vi.fn(),
     },
     $transaction: vi.fn(),
+    $queryRaw: vi.fn(),
   };
 
   // Default $transaction handles both callback and array forms

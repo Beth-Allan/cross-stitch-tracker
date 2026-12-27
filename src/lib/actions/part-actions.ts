@@ -7,14 +7,17 @@ import { prisma } from "@/lib/db";
 import { firstValidationMessage, isNoMatchingRowError } from "@/lib/utils/action-errors";
 import {
   addPartsSchema,
+  movePartSchema,
   partIdSchema,
   partSchema,
   type AddPartsInput,
+  type MovePartInput,
   type PartInput,
 } from "@/lib/validations/part";
 
 const PROJECT_NOT_FOUND = "Project not found";
 const PART_NOT_FOUND = "Part not found";
+const PLACE_NOT_FOUND = "That place is gone. Reload the page and pick again.";
 
 type NewPart = z.output<typeof partSchema> | { name: string };
 
@@ -50,8 +53,17 @@ async function findOwnPartsProject(userId: string, projectId: string, partId: st
   return part?.projectId === projectId && part.project.userId === userId ? part.project : null;
 }
 
+/**
+ * Makes a second write to the same project's order wait for this one to finish. Without it, two tabs
+ * could each read the order before the other's change and give two parts one place.
+ */
+async function holdPartsOrder(tx: Pick<typeof prisma, "$queryRaw">, projectId: string) {
+  await tx.$queryRaw`SELECT "id" FROM "Project" WHERE "id" = ${projectId} FOR NO KEY UPDATE`;
+}
+
 async function appendParts(projectId: string, parts: NewPart[]) {
   await prisma.$transaction(async (tx) => {
+    await holdPartsOrder(tx, projectId);
     const { _max } = await tx.projectPart.aggregate({
       where: { projectId },
       _max: { sortOrder: true },
@@ -122,6 +134,54 @@ export async function updatePart(projectId: string, partId: string, input: PartI
     return { success: true as const };
   } catch (error) {
     return failure("updatePart", error, "Failed to save part");
+  }
+}
+
+/**
+ * Moves a part straight after another one, or to the front. The place is named by the part before it,
+ * never by a number, so a list that has changed since the page loaded cannot send it somewhere else.
+ */
+export async function movePart(projectId: string, partId: string, input: MovePartInput) {
+  const user = await requireAuth();
+
+  try {
+    const where = { id: partIdSchema.parse(partId), projectId: partIdSchema.parse(projectId) };
+    const { afterPartId } = movePartSchema.parse(input);
+
+    const project = await findOwnPartsProject(user.id, where.projectId, where.id);
+    if (!project) return { success: false as const, error: PART_NOT_FOUND };
+
+    const moved = await prisma.$transaction(async (tx) => {
+      await holdPartsOrder(tx, where.projectId);
+
+      if (afterPartId === null) {
+        const { _min } = await tx.projectPart.aggregate({
+          where: { projectId: where.projectId },
+          _min: { sortOrder: true },
+        });
+        await tx.projectPart.update({ where, data: { sortOrder: (_min.sortOrder ?? 0) - 1 } });
+        return true;
+      }
+
+      const before = await tx.projectPart.findUnique({
+        where: { id: afterPartId, projectId: where.projectId },
+        select: { sortOrder: true },
+      });
+      if (!before) return false;
+
+      await tx.projectPart.updateMany({
+        where: { projectId: where.projectId, sortOrder: { gt: before.sortOrder } },
+        data: { sortOrder: { increment: 1 } },
+      });
+      await tx.projectPart.update({ where, data: { sortOrder: before.sortOrder + 1 } });
+      return true;
+    });
+    if (!moved) return { success: false as const, error: PLACE_NOT_FOUND };
+
+    refreshProject(project.chartId);
+    return { success: true as const };
+  } catch (error) {
+    return failure("movePart", error, "Failed to move part");
   }
 }
 
