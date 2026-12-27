@@ -15,57 +15,70 @@ write yours with a clear "this is done when…" so a later session can tell.
 
 ---
 
-## DS-7 · handed off mid-session 2026-12-26: the drawings are shown, Beth's picks are not in yet
+## DS-7 · the second look is with Beth (2026-12-27); her picks from it are not in yet
 
 **Done when:** DS-7's PR merges. Then move this note to the journal.
 
 **Resume:** `/design-session DS-7`, on branch `design/ds-7-parts`. Do not redraw. Ask Beth for her labels first.
 
-**Where it stands.** Beth has the first sitting's drawings as one private page, "Parts: first look":
-https://claude.ai/artifact/VZm9UpWmAjKQRyfsUdtamr (slug `e752e3a1-775d-47e4-b806-7b902f7c4b65`). She has not
-answered yet. She asked for the handoff herself, to answer in a fresh session.
+**Settled, D-140:** 1A a Parts tab · 2A rows · 3A a part opens where it is · 4B logging is a box beside each part · the
+two starting drawings · names that fill themselves in and finishing several at once. Her four comments became
+questions 7 to 10 below.
 
-**What the page asks.** Six steps, each switchable between three examples (a set of twelve, a SAL with 3 of 12 in,
-a trio) and three widths (phone, iPad, desktop):
+**What she has now.** One private page, "Parts: second look": https://claude.ai/artifact/GsKA3u31PfoUH4saupeoGc (slug
+`807f751b-a5a7-42f8-b295-8735e65b8c79`), questions numbered on from the first page's six. The first page, "Parts:
+first look" (slug `e752e3a1-775d-47e4-b806-7b902f7c4b65`), is left as she answered it.
 
-1. Where parts live: **1A** a Parts tab beside Overview, Supplies and Sessions · **1B** a card on the Overview.
-2. Rows or pictures: **2A** rows · **2B** picture tiles.
-3. One part open: **3A** the row unfolds in place · **3B** a box, as Log Stitches opens. Four states switchable: sized by
-   width × height, no stitch count, finished, finished with no date.
-4. Logging: **4A** tap the part (chips; a second tap splits the count into a box each) · **4B** a box beside each part.
-   Each drawn for one part and for 150 + 80 = 230.
-5. Starting, one drawing each: ticking SAL on the chart form opens "Parts expected"; a saved project gets "Add parts".
-6. Twelve at once, one drawing each: the Add parts box with names filled in; files matched to parts in name order;
-   "Select" then "Mark 3 finished" with an optional date.
+7. The reminder on the Overview: **7A** a Parts card with a square per part · **7B** a line in Stitching Progress.
+8. The finished photo: **8A** a small photo on the row · **8B** only when the part is open. Unlabelled: marking
+   finished asks for the date and the photo together.
+9. After the first screens, unlabelled, four drawings: parts in and empty; one part being edited; the colours tick
+   list, with and without stitches per colour; "Add part" next month.
+10. Files given to parts by hand: **10A** a part beside each file · **10B** a file beside each part.
+11. Numbers, unlabelled: the typed 10,000 against 12,400 with "Keep" and "Use"; "so far" on the project; "so far" on
+    the shopping list.
+12. Earlier sessions, unlabelled: a Part column on the project's Sessions tab; "Select", then give several to a part.
+13. Elsewhere: **13A** the gallery card and What's Next say it · **13B** they stay quiet. Dashboards follow her pick.
+14. Stats: **14A** a fifth "Parts finished" card · **14B** a line in the Completed card. Unlabelled: "plus 3,000
+    untracked" under "Stitches logged".
 
-The session's lean, told to her: 1A, 2A, 3A, 4A.
+**Asked in chat with the link, not on the page:** whether a part keeps one picture (the drawings' assumption, and S-1's
+one picture key) or both a pattern picture and a finished photo. Her answer decides S-1's columns.
 
-**Calls the drawings make that she has not been asked about one by one.** Say each back when recording canon:
-a "Last stitched" strip above the tabs with "Open pattern" and "Log Stitches" (brief item 5); the Parts tab shows only
-on a project ticked SAL or holding parts, and any other project gets "Add parts" in its ⋯ menu; a finished part uses
-Finished's violet; "9 more to come" under a SAL's list; a finished part that fell short reads "2,480 logged in
-sessions, 220 untracked"; "Same as February", "All colours" and "Choose" on a part's colours.
+**Calls the drawings make that she has not been asked about one by one.** Say each back when recording canon. From the
+first look: a "Last stitched" strip above the tabs with "Open pattern" and "Log Stitches", left off a project with
+nothing stitched yet; the Parts tab shows only on a project ticked SAL or holding parts, and any other project gets
+"Add parts" in its ⋯ menu; a finished part uses Finished's violet; "9 more to come" under a SAL's list; a finished
+part that fell short reads "2,480 logged in sessions, 220 untracked". From the second: a part's colours open as a box,
+not in place; "Use 12,400" does not say whether it clears her typed count or overwrites it; the "so far" shopping
+figure is never ticked off as bought, like today's "+ unknown" mark; any session can be given to a part, assigned ones
+included, and the whole session goes; the gallery line shows on stitching cards only.
 
-**Still to show (the second sitting, the brief's items 6 to 9):** the typed total against the parts' sum, and "so far" with
-its mark on a shopping-list skein figure; giving earlier sessions to a part; whether the gallery card, dashboards and
-What's Next say "7 of 12"; the Stats figures. Only S-1 and S-2 may start before it.
+**Where the briefs and the app differ** (read from the code; correct the Stage S briefs with the canon). SAL on the
+chart form is a card in a two-by-two grid beside Kit, not a tick box, and ticking it changes nothing today. The
+project page's tabs are Overview, Supplies, Sessions: there is no Files tab, and pattern files are the "Working
+Copies" card at the foot of Overview. The logging box is a centred dialog at every width, never a sheet. What's Next
+is a tab of Pattern Dive and lists only projects ready or getting ready to stitch, so "7 of 12 finished" cannot show
+there; it can say how many parts exist. "Stitches logged" is on Statistics, Records; the four-wide counters are on
+Statistics, Overview (`grid-cols-2 sm:grid-cols-4`), so a fifth card needs a new grid. The shopping list already has
+a partial mark, "+ unknown" (`quantity-control.tsx`): S-11 must say how "so far" sits beside it. `Project` has a
+`finishPhotoUrl` column that no screen reads or writes.
 
-**Where the brief and the app differ** (read from the code this session; correct the Stage S briefs with the canon):
-SAL on the chart form is a card in a two-by-two grid beside Kit, not a tick box, and ticking it changes nothing today.
-The project page's tabs are Overview, Supplies, Sessions: there is no Files tab, and pattern files are the "Working
-Copies" card at the foot of Overview. The logging box is a centred dialog at every width, never a sheet. What's Next is
-a tab of Pattern Dive, drawn as cards. "Stitches logged" is on Statistics, Records; the four-wide counters are on
-Statistics, Overview.
+**What her first answers already change in the briefs** (write with the canon): S-8's "several files matched to parts
+in order" becomes files given by hand, with a guess from the name; the Overview reminder and the finish-with-photo
+step are built by no item yet (S-2 or S-6, and S-9).
 
-**How the drawings are made.** The page's own files are all there is: `index.html` (the review page), `mock.html`,
-`mock.js` (every screen, chosen by the address after `#`), and two built files, `mock.css` and `icons.js`. `build.mjs`
-builds those two from this repo's `globals.css` and its installed Tailwind and lucide, so the drawings carry the app's
-real tokens: fetch the files to a scratch folder, edit `mock.js`, run `node build.mjs <path to this repo>`, and send the
-changed files back to the same page. To look before sending, serve the folder and screenshot `mock.html#s=…` with
-headless Chrome; the Chrome extension has two browsers connected and would need Beth to choose one.
+**How the drawings are made.** The page's own files are all there is: `index.html` (the review page and questions 7 to
+10), `steps-b.js` (questions 11 to 14), `mock.html`, and three screen files chosen by the address after `#`:
+`mock.js` (the first look's screens and every shared helper, exported as `window.PM`), `mock-a.js` (questions 7 to
+10), `mock-b.js` (11 to 14). `build.mjs` builds `mock.css` and `icons.js` from this repo's `globals.css` and its
+installed Tailwind and lucide, so the drawings carry the app's real tokens: fetch the files to a scratch folder (`read_file` with `paths`), edit,
+run `node build.mjs <path to this repo>`, and send the changed files back to the same page. To look before sending,
+put `mock.html#s=…` in an iframe of the exact width and screenshot that with headless Chrome, which will not go
+narrower than about 500 by itself; the Chrome extension has two browsers connected and would need Beth to choose one.
 
-**Owed.** Every drawing shown goes to the "Cross Stitch Tracker" Claude Design project (D-08). The tool for it was not
-in this laptop session, and Beth was told it is owed from the desktop.
+**Owed.** Every drawing shown, both pages, goes to the "Cross Stitch Tracker" Claude Design project (D-08). The tool
+for it was in neither session, and Beth has been told.
 
 **Then, the done-when:** create `docs/design/screens/` with the canon, marked layout only; record her approval as a
 ruling; correct the two "no canon yet" notes (`CLAUDE.md`; `.claude/rules/ui-design-reference.md`, carrying its

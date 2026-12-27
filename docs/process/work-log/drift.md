@@ -41,6 +41,30 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-27 · D-140 · How parts look and work: Beth's picks from the first look — ruled at `/design-session DS-7`
+
+**What needed a ruling.** DS-7's first sitting (2026-12-26) showed six questions as one private page, "Parts:
+first look". These are her answers, given at the start of the second sitting.
+
+**Her rulings, 2026-12-27**, labels as the page showed them:
+
+1. **Where parts live: 1A, a tab of their own.** "1A, but a card on the overview with an indication of how many
+   parts are done/remaining would be a helpful reminder."
+2. **Rows or pictures: 2A, rows.** "2A, but it would be nice to be able to add a finished photo that shows up
+   somewhere?"
+3. **One part open: 3A**, the row unfolds where it is.
+4. **Logging: 4B**, a box beside each part, over tapping the part. The session had leaned 4A.
+5. **Starting:** "5A, but I'm not sure how adding colours and the actual parts after these screens would work?"
+   The step had no labels and two drawings, the chart form and a saved project; read as both accepted, with the
+   question owed an answer in drawings.
+6. **Twelve at once:** "can I upload all the parts I have and then assign them to the part, rather than needing
+   to rename them?" So files are given to parts by hand; matching by file name alone is out. She said nothing
+   against the names filling themselves in or finishing several in one step.
+
+**What it changed.** Nothing in the repo yet: the canon is written when the second look is answered. The second
+page, "Parts: second look", draws her four comments as questions 7 to 10 and the brief's items 6 to 9 as
+questions 11 to 14 (`notes.md`, DS-7).
+
 ### 2026-12-26 · D-139 · SALs and sets: how parts work — ruled at `/plan-feature pieces`
 
 **What needed a ruling.** D-136 settled that one project can hold several pieces and what each records. Six
