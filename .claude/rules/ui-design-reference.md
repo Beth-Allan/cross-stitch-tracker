@@ -22,10 +22,12 @@ move — there is always a reference, and this file says which one.
 3. **Nothing?** Flag it before building — a screen with no reference is a stop-and-ask, not a
    licence to invent.
 
-> **Where things stand, 2026-08-16:** the DesignOS map is live at
-> `docs/design/DESIGN-REFERENCE.md`. **No screen has canon yet** — `docs/design/screens/` arrives
-> with the design track (overhaul step 8), and DS-1 is the first session that produces any.
-> Until then, every screen follows DesignOS.
+> **Where things stand, 2026-12-27:** the DesignOS map is live at
+> `docs/design/DESIGN-REFERENCE.md`. **One screen family has canon: parts**
+> (`docs/design/screens/parts.md`, from DS-7), and it is **layout only**: its colours and type
+> are the app's as built, and DS-1, the palette and type session, has not run. Every other
+> screen follows DesignOS. A canon file says at its top what it covers, what in it Beth ruled,
+> and what was the session's call.
 
 ## Reading a DesignOS reference
 

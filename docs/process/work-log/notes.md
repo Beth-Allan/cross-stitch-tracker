@@ -15,6 +15,26 @@ write yours with a clear "this is done when…" so a later session can tell.
 
 ---
 
+## Design drawings · how DS-7's two pages are made, and what is still owed (D-08) — any `/design-session`
+
+**Done when:** every drawing on both pages is in the "Cross Stitch Tracker" Claude Design project, and a later
+design session has its own pages to copy from. Then retire this note.
+
+**Owed.** Every drawing shown at DS-7, picked or not, goes to the "Cross Stitch Tracker" Claude Design project
+(D-08). The `DesignSync` tool was in none of DS-7's four sessions, and Beth has been told each time. The first
+session that has the tool does it: the pages and the address of every drawing are in
+`docs/design/screens/parts.md`, "The drawings".
+
+**How the drawings are made.** A page's own files are all there is: `index.html` (the review page and questions 7
+to 10), `steps-b.js` (questions 11 to 14), `mock.html`, and three screen files chosen by the address after `#`:
+`mock.js` (the first look's screens and every shared helper, exported as `window.PM`), `mock-a.js` (questions 7 to
+10), `mock-b.js` (11 to 14). `build.mjs` builds `mock.css` and `icons.js` from this repo's `globals.css` and its
+installed Tailwind and lucide, so the drawings carry the app's real tokens: fetch the files to a scratch folder
+(`read_file` with `paths`), edit, run `node build.mjs <path to this repo>`, and send the changed files back to the
+same page. To look before sending, put `mock.html#s=…` in an iframe of the exact width and screenshot that with
+headless Chrome, which will not go narrower than about 500 by itself; the Chrome extension has two browsers
+connected and would need Beth to choose one.
+
 ## A test that names the `docs` folder makes every doc code — any session writing a test · W-5b, W-5c
 
 Found the hard way at W-5c (2026-12-05). `scripts/change-scope.sh` counts a doc under `docs/` as
@@ -104,6 +124,10 @@ plan rather than from Beth. **`/design-session`'s paragraph deliberately stays**
 directory exists and holds the DesignOS map, but canon still has nowhere to land until step 8
 creates `docs/design/screens/`, and the note's own instruction was to delete it only then.
 **Consumed when** step 8 has built the canon home.
+
+**The other half, 2026-12-27 (DS-7).** `docs/design/screens/` exists and holds its first canon,
+`parts.md`, and the door's paragraph now says so. Step 8's manifest (`screens.md`) and the move of
+the backlog's "Design-track inputs" are still owed, so this note stays for that sentence alone.
 
 ## `D-NN` means three different things — check the shape before you follow one
 

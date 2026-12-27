@@ -41,6 +41,90 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-27 · D-142 · The notice when her count and the parts disagree: what its two buttons do — ruled at `/design-session DS-7`
+
+**What needed a ruling.** Question 11's drawing (D-141 ⑤, "11 looks good") shows a notice with "Keep 10,000" and "Use
+12,400" and does not say what either does afterwards. The canon's write-up had made both the session's call; its
+checklist review pointed out that S-1, which nobody sees, would add a column on the strength of one of them.
+
+**Surfaced to Beth** in two questions, option labels as she saw them:
+
+1. **What "Use 12,400" does to the number she typed:** "Follow the parts (Recommended)", which clears her number so
+   the total follows the parts from then on and the notice never returns · "Type 12,400 in for me", which makes
+   12,400 her own typed number, so the notice returns when a part's size changes.
+2. **How long "Keep 10,000" keeps the notice away:** "Until the parts change (Recommended)", on every device, with
+   one small field in the database to remember it · "For good on that project" · "Only for that visit".
+
+**Her rulings:** ① **"Follow the parts (Recommended)".** ② **"Until the parts change (Recommended)".**
+
+**What it changed.** `docs/design/screens/parts.md` §10; S-3's traps and done-when; S-1's `Project.partsSumKept`
+now rests on ② and not on a session's call.
+
+### 2026-12-27 · D-141 · How parts look and work: Beth's picks from the second look — ruled at `/design-session DS-7`
+
+**What needed a ruling.** The second page, "Parts: second look", asked questions 7 to 14: her four comments on the
+first look (D-140), and the DS-7 brief's items 6 to 9. Two more were put to her as questions in the session.
+
+**Her rulings, 2026-12-27**, labels as the page showed them:
+
+1. **The reminder on the Overview: 7A, a Parts card with a square per part.** "7A (but can there be a line with
+   text underneath each box that shows the stitching percentage completed?)". Drawn and sent back to the same page:
+   each square has its part's percentage under it, and none for a part with no size or one not out yet.
+2. **The finished photo: 8B**, it shows when the part is open and rows keep their numbers. Marking finished asks
+   for the date and the photo together.
+3. **After the first screens:** "9 looks good". The four drawings: parts in and empty, one part edited, the
+   colours tick list with and without stitches per colour, "Add part" the month after.
+4. **Files: 10B**, a file beside each part, the list being the parts.
+5. **Numbers that disagree or are partial:** "11 looks good".
+6. **Earlier sessions:** "12 looks good".
+7. **Elsewhere: 13A**, the gallery card and What's Next say it, and the dashboards' Currently Stitching cards
+   follow, as the page's note said.
+8. **Stats: 14A**, "Parts finished" is a fifth card.
+9. **The word stays "untracked".** She asked: "should the +3000 untracked actually say... unassigned? Clearly
+   they've been tracked because they're in the system, but they haven't been assigned to a part or a project?"
+   Told that they are stitches never logged in a session (a finished part's shortfall, and stitches done before the
+   app), that they do belong to a project, and that stitches logged to no part are a different group already inside
+   "Stitches logged"; offered "never logged" (recommended), "not in a session" and keeping the word. **"Keep
+   "untracked"".** D-139 ⑭ stands.
+10. **A part keeps one picture: "One picture (Recommended)"**, over two. It can be the designer's picture until she
+    swaps it for her finished photo. S-1's one picture key stands.
+
+**What it changed.** Nothing in the repo yet beyond this row: the canon and the Stage S brief corrections are the
+next sitting's (`notes.md`, DS-7).
+
+**Written up, 2026-12-27 (the canon's sitting, PR #306).** D-140 and D-141 are the approval that makes
+`docs/design/screens/parts.md` canon, layout only. The file keeps her picks apart from the session's own calls,
+which are not rulings: fifteen of them, four new with the write-up (where "Parts expected" shows, what turns on
+the stitches-per-colour boxes, which part counts as last stitched, and that the disagreeing-numbers notice waits
+until every expected part is in and sized) and two that rest on her saying nothing at question 6 (names that fill themselves in, finishing several at once), and seven things no drawing covers.
+Two more calls became D-142 the same day. The Stage S briefs were corrected against it, S-1 gained one column
+for "Keep 10,000", and S-13 and S-14 were briefed for the Overview card, the "Last stitched" strip and the lines
+on other screens.
+
+### 2026-12-27 · D-140 · How parts look and work: Beth's picks from the first look — ruled at `/design-session DS-7`
+
+**What needed a ruling.** DS-7's first sitting (2026-12-26) showed six questions as one private page, "Parts:
+first look". These are her answers, given at the start of the second sitting.
+
+**Her rulings, 2026-12-27**, labels as the page showed them:
+
+1. **Where parts live: 1A, a tab of their own.** "1A, but a card on the overview with an indication of how many
+   parts are done/remaining would be a helpful reminder."
+2. **Rows or pictures: 2A, rows.** "2A, but it would be nice to be able to add a finished photo that shows up
+   somewhere?"
+3. **One part open: 3A**, the row unfolds where it is.
+4. **Logging: 4B**, a box beside each part, over tapping the part. The session had leaned 4A.
+5. **Starting:** "5A, but I'm not sure how adding colours and the actual parts after these screens would work?"
+   The step had no labels and two drawings, the chart form and a saved project; read as both accepted, with the
+   question owed an answer in drawings.
+6. **Twelve at once:** "can I upload all the parts I have and then assign them to the part, rather than needing
+   to rename them?" So files are given to parts by hand; matching by file name alone is out. She said nothing
+   against the names filling themselves in or finishing several in one step.
+
+**What it changed.** Nothing in the repo yet: the canon is written when the second look is answered. The second
+page, "Parts: second look", draws her four comments as questions 7 to 10 and the brief's items 6 to 9 as
+questions 11 to 14 (`notes.md`, DS-7). Written up on 2026-12-27: D-141's last paragraph says where.
+
 ### 2026-12-26 · D-139 · SALs and sets: how parts work — ruled at `/plan-feature pieces`
 
 **What needed a ruling.** D-136 settled that one project can hold several pieces and what each records. Six

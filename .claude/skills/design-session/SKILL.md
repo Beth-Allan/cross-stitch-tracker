@@ -17,10 +17,9 @@ is for components. Every variant shown is archived to the "Cross Stitch Tracker"
 project (ruling D-08) via the `DesignSync` tool; the `/design-sync` skill is not installed here
 and is not needed. How Impeccable is invoked is in CLAUDE.md, "Process authority".
 
-**Canon has nowhere to land yet.** `docs/design/` exists and holds the DesignOS map, but
-`docs/design/screens/` and the design-track scaffolding arrive with overhaul step 8, and **no
-screen has canon today**. Until step 8 lands, say so plainly and offer to create the canon home
-as part of this session, rather than improvising one.
+**Canon lands in `docs/design/screens/<slug>.md`.** One file is there, `parts.md` (DS-7): read
+it before writing the next, and keep its shape. The rest of the design-track scaffolding (the screens manifest, DS-1's palette and type)
+arrives with overhaul step 8: until DS-1 has run, a canon says it is layout only.
 
 The design-track inputs each surface inherits — Beth's earlier polish wishes, routed here by her
 ruling D-10 — are in `docs/process/work-log/backlog.md` under "Design-track inputs". Read the
