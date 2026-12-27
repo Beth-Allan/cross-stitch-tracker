@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -23,9 +24,11 @@ interface AddPartDialogProps {
   projectId: string;
   /** The last part's name, which the new one's carries on from. */
   lastName: string;
+  /** Which part this will be, "Part 4 of 12", while more are expected. */
+  place?: string;
 }
 
-export function AddPartDialog({ open, onOpenChange, ...rest }: AddPartDialogProps) {
+export function AddPartDialog({ open, onOpenChange, place, ...rest }: AddPartDialogProps) {
   const write = usePartWrite();
   const handleOpenChange = write.guardClose(onOpenChange);
 
@@ -34,6 +37,7 @@ export function AddPartDialog({ open, onOpenChange, ...rest }: AddPartDialogProp
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Add part</DialogTitle>
+          {place && <DialogDescription>{place}</DialogDescription>}
         </DialogHeader>
         <AddPartForm
           {...rest}

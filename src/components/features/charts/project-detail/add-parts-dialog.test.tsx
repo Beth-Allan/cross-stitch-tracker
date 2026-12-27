@@ -5,10 +5,18 @@ import { AddPartsDialog } from "./add-parts-dialog";
 
 vi.mock("@/lib/actions/part-actions", () => ({ addParts: vi.fn() }));
 
-function renderDialog() {
+function renderDialog(partsExpected: number | null = null) {
   const onOpenChange = vi.fn();
   const onAdded = vi.fn();
-  render(<AddPartsDialog open onOpenChange={onOpenChange} projectId="proj-1" onAdded={onAdded} />);
+  render(
+    <AddPartsDialog
+      open
+      onOpenChange={onOpenChange}
+      projectId="proj-1"
+      partsExpected={partsExpected}
+      onAdded={onAdded}
+    />,
+  );
   return { onOpenChange, onAdded };
 }
 
@@ -39,6 +47,17 @@ describe("AddPartsDialog", () => {
     expect([names[0], names[11]]).toEqual(["January", "December"]);
     expect(onAdded).toHaveBeenCalledWith(12);
     expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it.each([
+    { expected: null, startsAt: 12 },
+    { expected: 7, startsAt: 7 },
+    { expected: 150, startsAt: 100 },
+  ])("starts at $startsAt with $expected expected", ({ expected, startsAt }) => {
+    renderDialog(expected);
+
+    expect(screen.getByLabelText("How many")).toHaveValue(startsAt);
+    expect(screen.getByRole("button", { name: `Add ${startsAt} parts` })).toBeEnabled();
   });
 
   it("starts the months where she says, and numbers parts instead", async () => {

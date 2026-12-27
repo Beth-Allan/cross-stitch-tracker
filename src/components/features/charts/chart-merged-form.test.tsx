@@ -252,6 +252,77 @@ describe("ChartMergedForm", () => {
     });
   });
 
+  describe("parts expected", () => {
+    const partsBox = () => screen.queryByLabelText("Parts expected");
+
+    async function fillNewSal(user: ReturnType<typeof userEvent.setup>, partsExpected: string) {
+      mockCreateChart.mockResolvedValue({ success: true, chartId: "new-id" });
+      render(<ChartMergedForm {...defaultFormProps} />);
+      await user.type(screen.getByLabelText(/chart name/i), "Year of Cats");
+      await user.type(screen.getByLabelText(/total stitch count/i), "10000");
+      expect(partsBox()).not.toBeInTheDocument();
+      await user.click(screen.getByRole("checkbox", { name: "SAL" }));
+      if (partsExpected) await user.type(partsBox()!, partsExpected);
+    }
+
+    const sentProject = async () => {
+      await waitFor(() => expect(mockCreateChart).toHaveBeenCalledTimes(1));
+      return mockCreateChart.mock.calls[0][0].project;
+    };
+
+    it("is asked once SAL is ticked, and saved with the new chart", async () => {
+      const user = userEvent.setup();
+      await fillNewSal(user, "12");
+      await user.click(screen.getByRole("button", { name: "Create" }));
+
+      expect(await sentProject()).toMatchObject({ partsExpected: 12 });
+    });
+
+    it("can be left empty", async () => {
+      const user = userEvent.setup();
+      await fillNewSal(user, "");
+      await user.click(screen.getByRole("button", { name: "Create" }));
+
+      expect(await sentProject()).toMatchObject({ partsExpected: null });
+    });
+
+    it("is not saved for a chart that is no SAL after all", async () => {
+      const user = userEvent.setup();
+      await fillNewSal(user, "12");
+      await user.click(screen.getByRole("checkbox", { name: "SAL" }));
+      expect(partsBox()).not.toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "Create" }));
+
+      expect(await sentProject()).toMatchObject({ partsExpected: null });
+    });
+
+    it("says beside the box that a number below 1 won't do", async () => {
+      const user = userEvent.setup();
+      await fillNewSal(user, "-3");
+      await user.click(screen.getByRole("button", { name: "Create" }));
+
+      expect(
+        await screen.findByText("Parts expected must be 1 or more, or left empty"),
+      ).toHaveAttribute("id", "parts-expected-error");
+      expect(partsBox()).toHaveAttribute("aria-describedby", "parts-expected-error");
+      expect(mockCreateChart).not.toHaveBeenCalled();
+    });
+
+    it("reopens on the edit screen, where it can be cleared", async () => {
+      mockUpdateChart.mockResolvedValue({ success: true });
+      const user = userEvent.setup();
+      const sal = createMockChartWithRelations({ isSAL: true, project: { partsExpected: 12 } });
+      render(<ChartMergedForm {...defaultFormProps} mode="edit" initialData={sal} />);
+      expect(partsBox()).toHaveValue(12);
+
+      await user.clear(partsBox()!);
+      await user.click(screen.getByRole("button", { name: /save changes/i }));
+
+      await waitFor(() => expect(mockUpdateChart).toHaveBeenCalledTimes(1));
+      expect(mockUpdateChart.mock.calls[0][1].project).toMatchObject({ partsExpected: null });
+    });
+  });
+
   it("shows the server's refusal while the supplies view is showing", async () => {
     mockCreateChart.mockResolvedValue({ success: false, error: "Failed to create chart" });
     const user = userEvent.setup();
@@ -1874,6 +1945,20 @@ describe("ChartMergedForm", () => {
       await waitFor(() => expect(nameBox).toHaveValue("Winter Sampler"));
 
       await user.click(screen.getByText("Want to start next"));
+      await user.clear(nameBox);
+
+      expect(localStorage.getItem(DRAFT_KEY)).toBeNull();
+    });
+
+    it("counts a form as emptied when only a hidden parts expected is left", async () => {
+      const user = userEvent.setup();
+      keepDraft({ name: "Winter Sampler", isSAL: true, partsExpected: 12 });
+      render(<ChartMergedForm {...defaultFormProps} />);
+      const nameBox = screen.getByLabelText(/chart name/i);
+      await waitFor(() => expect(nameBox).toHaveValue("Winter Sampler"));
+      expect(screen.getByLabelText("Parts expected")).toHaveValue(12);
+
+      await user.click(screen.getByRole("checkbox", { name: "SAL" }));
       await user.clear(nameBox);
 
       expect(localStorage.getItem(DRAFT_KEY)).toBeNull();

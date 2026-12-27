@@ -508,6 +508,23 @@ describe("batchSupplySchema", () => {
   });
 });
 
+describe("parts expected", () => {
+  const parse = (project: object) => chartFormSchema.safeParse({ chart: validChartBase, project });
+
+  it("keeps a number, and an emptied box as none", () => {
+    expect(parse({ partsExpected: 12 }).data?.project.partsExpected).toBe(12);
+    expect(parse({ partsExpected: null }).data?.project.partsExpected).toBeNull();
+  });
+
+  it("stays unsaid when left out, so an edit without it keeps what is saved", () => {
+    expect(parse({}).data?.project.partsExpected).toBeUndefined();
+  });
+
+  it.each([0, -3, 2.5])("refuses %s", (partsExpected) => {
+    expect(parse({ partsExpected }).success).toBe(false);
+  });
+});
+
 describe("a figure or date the database cannot hold", () => {
   const tooBig = (box: string) =>
     `${box} is too big to save. The largest number it can hold is 2,147,483,647.`;
@@ -533,6 +550,15 @@ describe("a figure or date the database cannot hold", () => {
     });
 
     expect(result.error?.issues[0].message).toBe(tooBig("Starting stitches"));
+  });
+
+  it("refuses parts expected past the limit", () => {
+    const result = chartFormSchema.safeParse({
+      chart: validChartBase,
+      project: { partsExpected: 2147483648 },
+    });
+
+    expect(result.error?.issues[0].message).toBe(tooBig("Parts expected"));
   });
 
   it.each([

@@ -348,6 +348,7 @@ export function ChartMergedForm({
       isFormalKit: false,
       kitColorCount: null,
       isSAL: false,
+      partsExpected: null,
       notes: "",
       status: "UNSTARTED" as ProjectStatus,
       storageLocationId: null,
@@ -639,6 +640,33 @@ export function ChartMergedForm({
               }
               errors={{ kitColorCount: form.errors["chart.kitColorCount"] }}
             />
+
+            {form.values.isSAL && (
+              <div className="animate-slide-in">
+                <FormField
+                  label="Parts expected"
+                  htmlFor="parts-expected"
+                  hint="How many parts it will have when it is all released. Leave empty if you don't know. You add the parts themselves on the project's page, after saving."
+                  error={form.errors["project.partsExpected"]}
+                >
+                  <Input
+                    id="parts-expected"
+                    type="number"
+                    min={1}
+                    value={form.values.partsExpected ?? ""}
+                    onChange={(e) =>
+                      form.setField("partsExpected", parseInt(e.target.value) || null)
+                    }
+                    aria-describedby={
+                      form.errors["project.partsExpected"]
+                        ? "parts-expected-error"
+                        : "parts-expected-hint"
+                    }
+                    className="w-24 font-mono tabular-nums"
+                  />
+                </FormField>
+              </div>
+            )}
 
             <StyledCheckbox
               checked={form.values.needsOnionSkinning}

@@ -335,7 +335,7 @@ the rest when the second look closed.
 No drawing covers these. Each is met by the item named, which asks Beth before it builds one (hard
 rule 4), with the recommendation given here where there is one.
 
-- **Changing the parts' order** (S-2b). Nothing in the app reorders a list today.
+- **Changing the parts' order** (S-2c). Nothing in the app reorders a list today.
 - **The box for stitches done before the app** (S-7). DesignOS drew a "Starting stitches" line on
   the project's page and no box to type it in. Recommended: on the chart form, under Total Stitch
   Count.
@@ -358,6 +358,7 @@ today.
 | ------------------------------------------------------------------------------- | ---- |
 | §2 rows, §3 the open part and Edit (name, size), §4                             | S-2  |
 | §2 "3 of 12 in" and "9 more to come", §4 "Part 4 of 12" and "Parts expected"    | S-2b |
+| The parts' order (not drawn)                                                    | S-2c |
 | §10 the notice and "so far" on the project's page                               | S-3  |
 | §8                                                                              | S-4  |
 | §2 and §3 progress, §11                                                         | S-5  |

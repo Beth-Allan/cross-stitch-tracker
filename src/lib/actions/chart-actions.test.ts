@@ -524,6 +524,36 @@ describe("calculator settings", () => {
     expect(written.plannedFabricCount).toBeUndefined();
   });
 
+  it("createChart saves the parts expected", async () => {
+    mockCreateTransaction();
+    const { createChart } = await import("./chart-actions");
+
+    const result = await createChart({ ...validChartInput, project: { partsExpected: 12 } });
+
+    assertSuccess(result);
+    expect(projectWrite(mockPrisma.chart.create.mock.calls[0][0], "create")).toMatchObject({
+      partsExpected: 12,
+    });
+  });
+
+  it.each([
+    { does: "changes", partsExpected: 13 },
+    { does: "clears", partsExpected: null },
+    { does: "keeps, when the form leaves it out,", partsExpected: undefined },
+  ])("updateChart $does the parts expected", async ({ partsExpected }) => {
+    mockUpdateTransaction();
+    const { updateChart } = await import("./chart-actions");
+
+    const result = await updateChart("chart-1", {
+      ...validChartInput,
+      project: { ...validChartInput.project, partsExpected },
+    });
+
+    assertSuccess(result);
+    const written = projectWrite(mockPrisma.chart.update.mock.calls[0][0], "update");
+    expect(written.partsExpected).toBe(partsExpected);
+  });
+
   it("updateChart never writes the starting count, which the progress total is worked out from", async () => {
     mockUpdateTransaction();
     const { updateChart } = await import("./chart-actions");

@@ -106,6 +106,7 @@ export function ProjectDetailPage({
             <PartsTab
               projectId={project.id}
               parts={parts}
+              partsExpected={project.partsExpected}
               justAdded={justAdded}
               onAddParts={openAddParts}
             />
@@ -158,6 +159,7 @@ export function ProjectDetailPage({
           open={addingParts}
           onOpenChange={setAddingParts}
           projectId={project.id}
+          partsExpected={project.partsExpected}
           onAdded={handlePartsAdded}
         />
       )}

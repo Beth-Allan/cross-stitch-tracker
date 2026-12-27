@@ -36,6 +36,8 @@ export interface ChartFormValues {
   isFormalKit: boolean;
   kitColorCount: number | null;
   isSAL: boolean;
+  /** How many parts she expects, asked only while SAL is ticked. */
+  partsExpected: number | null;
   notes: string;
   status: ProjectStatus;
   storageLocationId: string | null;
@@ -74,6 +76,7 @@ const ERROR_MAP: Record<string, string> = {
   "chart.stitchCount": "Enter a stitch count or both width and height",
   "chart.kitColorCount": "Kit color count must be a positive number",
   "project.status": "Please select a status",
+  "project.partsExpected": "Parts expected must be 1 or more, or left empty",
 };
 
 const STILL_UPLOADING = "A working copy is still uploading. Save once it has finished.";
@@ -121,6 +124,7 @@ function buildInitialValues(data?: ChartWithProject): ChartFormValues {
       isFormalKit: false,
       kitColorCount: null,
       isSAL: false,
+      partsExpected: null,
       notes: "",
       status: "UNSTARTED" as ProjectStatus,
       storageLocationId: null,
@@ -167,19 +171,21 @@ function buildInitialValues(data?: ChartWithProject): ChartFormValues {
     wantToStartNext: project?.wantToStartNext ?? false,
     preferredStartSeason: project?.preferredStartSeason ?? null,
     startingStitches: project?.startingStitches ?? 0,
+    partsExpected: project?.partsExpected ?? null,
   };
 }
 
 /**
- * True when anything a new chart's form shows has been filled in. A season or color count whose
- * checkbox was unticked is hidden but still held, and a fabric count is a calculator setting that
- * cannot be emptied, so none of them keeps a form from counting as empty.
+ * True when anything a new chart's form shows has been filled in. A season, color count or parts
+ * expected whose checkbox was unticked is hidden but still held, and a fabric count is a calculator
+ * setting that cannot be emptied, so none of them keeps a form from counting as empty.
  */
 function hasVisibleEntries(values: ChartFormValues): boolean {
   const shown: ChartFormValues = {
     ...values,
     preferredStartSeason: values.wantToStartNext ? values.preferredStartSeason : null,
     kitColorCount: values.isFormalKit ? values.kitColorCount : null,
+    partsExpected: values.isSAL ? values.partsExpected : null,
     plannedFabricCount: null,
   };
   return JSON.stringify(shown) !== JSON.stringify(buildInitialValues());
@@ -288,6 +294,7 @@ export function useChartForm({
         wantToStartNext: values.wantToStartNext,
         preferredStartSeason: values.preferredStartSeason,
         startingStitches: values.startingStitches,
+        partsExpected: values.isSAL ? values.partsExpected : null,
         ...(calcParams && {
           strandCount: calcParams.strandCount,
           overCount: calcParams.overCount,
