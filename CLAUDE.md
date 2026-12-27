@@ -144,7 +144,7 @@ Eight rules, numbered because the protocol, the doors and the briefs cite them b
   **Hand a broad "where is X" search to a subagent** that returns the answer — never the lines you
   will change or the tests beside them: read those yourself, as a summary drops detail and states
   its mistakes confidently. **A brief quotes the rulings it rests on** (`build-plan.md`, its
-  opening). A reviewer checks them by a session's peak, its largest turn in the transcript.
+  opening). A reviewer checks the habits by a session's peak, its largest turn in the transcript.
   A long or compacted session hands off cleanly: WIP commit, work-log handoff note, the one
   command that resumes fresh.
 - **Update the work log before you finish, every session** (`/progress` alone is exempt: it

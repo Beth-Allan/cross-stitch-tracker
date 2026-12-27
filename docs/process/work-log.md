@@ -54,7 +54,7 @@ default**, and a row says otherwise only when it is otherwise (protocol §1).
 6. `/broken` — **Beth's visual bugs** — her own list, one per `/broken`, each previewed first. Repeat until it is done
 7. `/broken` — **a project's thread search hides matches past the first eight** (ledger, 2026-12-26)
 8. `/work-item S-3` — **parts fill in the total**; S-4 to S-14 follow
-9. `/cleanup` — **the second half: eleven short questions**, already written out in plain words (`notes.md`, "The rest of the 2026-12-25 cleanup"). The last one is where rows 15 to 20 belong
+9. `/cleanup` — **the second half: eleven short questions**, already written out in plain words (`notes.md`, "The rest of the 2026-12-25 cleanup"). The last one is where F-31 to F-36 belong
 10. `/design-session` — **DS-1, the foundation session** — palette, type and token direction (D-06); output becomes D-1. **Lane: Fable.** Also carries P14's image question and D-23's Safari empty-date-box question (backlog design-track inputs)
 11. `/work-item F-15` — **test-date cleanup** — test fixtures stop using times the app never stores; merges on green
 12. `/work-item F-30` — **Every test starts with clean stand-ins** (D-122) — setup rewritten in 16 test files
