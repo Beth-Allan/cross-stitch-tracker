@@ -200,7 +200,7 @@ There are no drift rows to rule on, and the look-back is not due until 2027-01-0
 - Deleting a fabric brand tells you the truth, and other small supply fixes (F-35).
 - Tidying behind the scenes that you won't see (F-36).
 
-**Then the ten questions:**
+**Then the eleven questions:**
 
 1. **"About" counts.** Some charts (14 in the preview copy) are marked inside the app as having an
    approximate stitch count, but the app never shows you that. Should it say "about", with a box to tick?
@@ -244,11 +244,17 @@ There are no drift rows to rule on, and the look-back is not due until 2027-01-0
 
    No question needed for [The "Gallery preview" frame]: file it under D-2, beside the crop guide.
 
-10. **The order.** Where should the new small sessions go in your list? _Suggest: the lost cover first,
+10. **Previews for notes.** Every change makes Vercel build a preview, and then the live site again, even
+    when only Claude's notes changed. Building may use some of your free allowance. Should notes-only
+    changes skip both? _Suggest: yes, if Vercel's docs say a skipped build costs less; read them first._
+    It changes `vercel.json`, a protected file, so it needs a session and a `/review`. [D-137, in
+    `drift.md`; no ledger row]
+
+11. **The order.** Where should the new small sessions go in your list? _Suggest: the lost cover first,
     then the ones you'd notice, then the design session, and the behind-the-scenes ones after it._ Eleven routine update
     requests are also waiting for M-6 (due 2027-01-24); none was a security one on 2026-12-25.
 
-**Consumed when** that `/cleanup` has ruled on all ten.
+**Consumed when** that `/cleanup` has ruled on all eleven.
 
 ## Pieces, and sharing: what the two planning sessions start from (2026-12-26)
 
