@@ -1,10 +1,11 @@
 "use client";
 
 import { useId, useState } from "react";
-import { ChevronDown, ChevronRight, Pencil } from "lucide-react";
+import { ArrowUpDown, ChevronDown, ChevronRight, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DetailRow } from "../detail-row";
 import type { PartData } from "@/types/chart";
+import { MovePartDialog } from "./move-part-dialog";
 import { PartEditForm, RemovePartButton, type PartField } from "./part-edit-form";
 import { partSize, partSizeText } from "./part-size";
 import { RemovePartDialog } from "./remove-part-dialog";
@@ -13,12 +14,15 @@ interface PartRowProps {
   projectId: string;
   part: PartData;
   number: number;
+  /** Every part of the project, in order: the places this one can move to. */
+  parts: PartData[];
 }
 
-export function PartRow({ projectId, part, number }: PartRowProps) {
+export function PartRow({ projectId, part, number, parts }: PartRowProps) {
   const panelId = useId();
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<PartField | null>(null);
+  const [moving, setMoving] = useState(false);
   const [removing, setRemoving] = useState(false);
   const Chevron = open ? ChevronDown : ChevronRight;
 
@@ -63,12 +67,29 @@ export function PartRow({ projectId, part, number }: PartRowProps) {
                 <Pencil className="size-4" data-icon="inline-start" />
                 Edit
               </Button>
+              {parts.length > 1 && (
+                <Button
+                  variant="outline"
+                  onClick={() => setMoving(true)}
+                  className="min-h-11 md:min-h-0"
+                >
+                  <ArrowUpDown className="size-4" data-icon="inline-start" />
+                  Move
+                </Button>
+              )}
               <RemovePartButton onClick={() => setRemoving(true)} />
             </div>
           </>
         )}
       </div>
 
+      <MovePartDialog
+        open={moving}
+        onOpenChange={setMoving}
+        projectId={projectId}
+        part={part}
+        parts={parts}
+      />
       <RemovePartDialog
         open={removing}
         onOpenChange={setRemoving}

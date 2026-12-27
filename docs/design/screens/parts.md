@@ -107,8 +107,14 @@ size), then five lines:
 | Pattern  | the file's name, which opens it, or an "Add file" link.                                                                                                                                                        |
 | Colours  | "9 of the project's 24", and three links: "Same as February" (the part before; absent on the first), "All colours", "Choose".                                                                                  |
 
-Under them: "Mark finished", or "Undo finish" on a finished part; "Edit"; and, apart at the far
-end, "Remove part".
+Under them: "Mark finished", or "Undo finish" on a finished part; "Edit"; "Move"; and, apart at the
+far end, "Remove part".
+
+**Moving a part (D-147; not drawn, Beth picked it from a description).** "Move" opens a box that asks
+where the part goes and lists the places, one to pick: "First", then "After January", "After
+February" and so on. S-2c's own calls, for her to see on its preview: the box's words, "Move March"
+and "Where should it go?"; beside each place, the number the part would have there; the place it is
+already in left out; and no "Move" on a project's only part.
 
 **8B: the finished photo shows here.** `s=photo&v=plain`. An open part's picture is shown large, with
 a "Change photo" link under it. **A part keeps one picture** (D-141 ⑩): the designer's until she
@@ -335,7 +341,6 @@ the rest when the second look closed.
 No drawing covers these. Each is met by the item named, which asks Beth before it builds one (hard
 rule 4), with the recommendation given here where there is one.
 
-- **Changing the parts' order** (S-2c). Nothing in the app reorders a list today.
 - **The box for stitches done before the app** (S-7). DesignOS drew a "Starting stitches" line on
   the project's page and no box to type it in. Recommended: on the chart form, under Total Stitch
   Count.
@@ -358,7 +363,7 @@ today.
 | ------------------------------------------------------------------------------- | ---- |
 | §2 rows, §3 the open part and Edit (name, size), §4                             | S-2  |
 | §2 "3 of 12 in" and "9 more to come", §4 "Part 4 of 12" and "Parts expected"    | S-2b |
-| The parts' order (not drawn)                                                    | S-2c |
+| §3 "Move"                                                                       | S-2c |
 | §10 the notice and "so far" on the project's page                               | S-3  |
 | §8                                                                              | S-4  |
 | §2 and §3 progress, §11                                                         | S-5  |

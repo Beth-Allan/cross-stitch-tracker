@@ -41,6 +41,20 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-27 · D-147 · A part is moved with a Move button that lists the places — ruled at `/work-item S-2c`
+
+**What needed a ruling.** The parts canon left changing the order undrawn, and nothing in the app reorders a list, so
+the control was a stop-and-ask (hard rule 4).
+
+**Surfaced to Beth:** a "Move" button beside "Edit" on an open part, whose box lists "First", "After January", "After
+February" and so on (recommended: the likeliest reason to reorder is one part in the wrong place, and it gets there in
+one go); or "Change order" with up and down arrows on every row, one place a tap; or dragging, awkward on a phone and
+still needing something for the keyboard.
+
+**Her ruling:** "A Move button (Recommended)".
+
+**What it changed:** canon §3 of `docs/design/screens/parts.md`, and S-2c is built to it.
+
 ### 2026-12-27 · D-146 · Projects run without this repo's fences, so wait: looked at again each month — ruled in conversation (W-22)
 
 **What needed a ruling.** W-22 (D-144) read Claude Code's own docs on the day (`notes.md`, "W-22", has every quote and
