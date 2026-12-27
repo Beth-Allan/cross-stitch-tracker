@@ -44,8 +44,7 @@ provenance tag says which. An undocumented constant is a **stop-and-ask, never a
 
 ## Where the spec for any work item lives
 
-1. `docs/process/build-plan.md` — your item's brief: objective, cited specs, traps, literal
-   done-when.
+1. `docs/process/build-plan.md` — your item's brief, in the shape its opening lines state.
 2. The docs the brief cites: `CROSS_STITCH_TRACKER_PLAN.md` (the product spec — source of
    truth for requirements, never duplicated) · `docs/design/` (design canon; its
    `DESIGN-REFERENCE.md` maps DesignOS in `product-plan/sections/` for screens without canon)

@@ -76,7 +76,7 @@ docs/
 ├── design-context.md          # Users, tone, visual context for UI work
 ├── process/                   # The live process surface
 │   ├── session-protocol.md    # The playbook — the process authority
-│   ├── build-plan.md          # Per-item briefs: objective, specs, traps, done-when
+│   ├── build-plan.md          # Per-item briefs, their shape in its opening lines
 │   ├── work-log.md            # Front door: Up-next queue, built, in flight, awaiting review
 │   ├── work-log/              # drift.md, notes.md, backlog.md
 │   ├── work-log-archive.md    # Sealed stages, moved verbatim; history, not authority

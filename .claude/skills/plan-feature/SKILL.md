@@ -7,8 +7,8 @@ description: Beth's feature-planning door — a planning conversation that turns
 
 Beth's planning door, **Fable lane**. The spec is `docs/process/session-protocol.md` §8 → the
 `/plan-feature` bullet, under §8's communication contract: a conversation with Beth that ends in
-staged items in `docs/process/build-plan.md` — objective, cited specs, traps, **literal**
-done-whens.
+staged items in `docs/process/build-plan.md`, each brief in the shape that file's opening lines
+state.
 
 Four things bind the planning itself:
 
@@ -18,8 +18,8 @@ Four things bind the planning itself:
 - **Requirements come from `CROSS_STITCH_TRACKER_PLAN.md`**, cited and never duplicated. If the
   wish contradicts the product spec, that is a drift row and Beth's ruling, not a quiet
   reinterpretation.
-- **Rulings are quoted, not only numbered.** Each brief carries the words of the rulings it
-  rests on, the shape `build-plan.md` states in its opening lines.
+- **A brief is a goal and its evidence, not a list of steps**, and the rulings it rests on are
+  quoted, not only numbered: the shape `build-plan.md` states in its opening lines.
 - **UI items cite their canon.** A screen with no canon and no DesignOS reference cannot be
   briefed (hard rule 4) — it needs a `/design-session` first, and the brief says so.
 
