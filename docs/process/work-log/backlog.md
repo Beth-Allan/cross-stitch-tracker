@@ -295,3 +295,16 @@ Improvements to how sessions run — nothing contradicts, it could just be bette
   `.nvmrc` and `engines` as the only two. Not done at M-5b because its brief names `node-version` in
   both workflows. Both files are review-gated, so a small item with its own `/review`; the natural
   moment is the next Node move.
+- **A "verify" recipe a build session runs itself** _(noticed 2026-12-27, D-144)_: Boris Cherny's thread of
+  2026-12-23, tip 4, calls a way for Claude to test its work end to end "the one tip that is still as relevant today as
+  it was a year ago", and recommends a skill named `verify` in `.claude/skills/`. Here the running app is checked only
+  at merge time, by the click-through test (W-6b, W-17). A recipe for starting the app and looking at the screen just
+  built would let a build session catch what Beth now catches on the preview. It needs a decision on the sign-in and
+  the data it would use.
+- **A visual explainer at `/walkthrough`** _(noticed 2026-12-27, D-144; the same thread, tip 11)_: he asks for
+  interactive pages that explain what was built. A page showing what a stage changed, in pictures, could open Beth's
+  walkthrough. The artifacts connector stays on for this project (D-143).
+- **The dated recurrences on a schedule** _(noticed 2026-12-27, D-144; the same thread, tip 5)_: M-6 and M-D1 are
+  date-driven rows, and a date-driven row sinks (`notes.md`, "Stage M"). A scheduled run could open the monthly
+  dependency check as a PR for a session to review. It waits on W-22, since the same questions of cost and fences
+  apply.

@@ -4375,6 +4375,75 @@ awaiting review`; `/review W-17` merges.
   the plan-feature door and the brief's shape ask for quoted rulings · the always-loaded text is no
   larger than before, sizes in the PR · gate green; merges on green.
 
+### W-21 Shorter briefs, and standing rules that can go — **ungated unless a rule it would remove sits in a gated file (trap ②); no screen changes; Beth rules each removal; merges on green after the layer-1 review**
+
+- **Objective (D-144, Beth, 2026-12-27: "Yes, queue them please."):** Boris Cherny's thread of
+  2026-12-23 on how he uses Claude Code, which Beth pasted whole, says in its tip 6 that older
+  models had to be told "exactly what you want, step by step", and that now one should "give Claude
+  a high level prompt the way you would a coworker". His bad example is a step list with a results
+  file and a stop to confirm; his good one names the goal, the evidence and the standard. This
+  repo's briefs are nearer the first. Two parts: ① settle the shape of a new brief: the goal, where
+  the evidence is, the standard, the literal done-when, and a trap only where a real failure earned
+  it; ② go through the standing rules (CLAUDE.md, the always-loaded rule files, the protocol) for
+  ones a current model follows without being told, and put each candidate to Beth, one decision at
+  a time.
+- **Cited specs:** drift D-144, D-143, D-55 ① · CLAUDE.md · `.claude/rules/` · protocol §2 and §9 ·
+  `.claude/skills/plan-feature/SKILL.md` and wherever a brief's shape is defined (W-20 will have
+  touched it) · the readings W-18 to W-20 left in their PRs.
+- **Traps:** ① **Nearly every rule here traces to a ruling or an incident.** Removing one retires
+  something Beth ruled, so each candidate goes to her with where it came from and what it has
+  caught, and her word is in drift before the line goes. Nothing is removed on the session's own
+  judgment. ② **Out of scope: the gate, the guards, the review fence, the hard rules and the
+  domain-facts rule.** Loosening any of them is hard rule 6 or beyond it; this item prunes
+  explanation and habit, never protection. A candidate that sits in a review-gated file is listed
+  for Beth and left for its own reviewed item. ③ **"Delete it, and add it back if the failure
+  recurs" is the test of a repository built on the thread (github.com/shifulegend/claude-ready),
+  not of the thread**, which says nothing on trimming instruction files. It is offered to Beth as
+  an option, never as authority. ④ **Live briefs are not rewritten:** the shape binds new ones, and
+  a trap that records a failure that happened stays a trap. ⑤ Short is not vague: his good example
+  still names the evidence, the standard and the scope, and a done-when stays literal. ⑥ Runs after
+  W-18 to W-20, so what they saved is known; the size check will likely split the shape from the
+  rules. ⑦ A rule removed is removed in every place that states it or points to it.
+- **Gate changes:** none allowed here (trap ②). Review-gated paths touched: none (trap ②).
+- **Done-when:** a new brief's shape is stated once, in its home, and the plan-feature door follows
+  it · Beth has ruled on each candidate rule put to her, each ruling in drift · every rule she
+  retired is gone from every place that stated or pointed to it · the always-loaded size before and
+  after is in the PR · gate green; merges on green.
+
+### W-22 Whether Projects or cloud sessions could run this repo's work — **a read-only look: no code and no setting changes; ends with a recommendation for Beth**
+
+- **Objective (D-144):** in the same thread (tips 1, 2 and 12) he hands a whole task to a Project
+  that runs in the cloud, where Claude directs helpers and comes back only for decisions. This repo
+  runs one small item per local session, each started by Beth and each paying its opening again.
+  Before anyone weighs a change, find out from Claude Code's own docs: whether Projects and cloud
+  sessions are on Beth's plan, and what they cost against it; whether this repo's guard hook,
+  review fence, `.claude/settings.json` deny rules, `.mcp.json` and start-of-session brief load
+  there; how such a session would run `npm run gate`, reach a preview and merge; and what could
+  reach production if a fence did not load. End with one plain recommendation: try it on a named
+  low-risk item, wait, or leave it.
+- **Cited specs:** drift D-144 · CLAUDE.md (merging to main deploys production; hard rules 1, 3
+  and 6) · `.claude/settings.json`, `.claude/hooks/`, `.mcp.json` · protocol §1 and §5 ·
+  code.claude.com/docs (cloud sessions, Projects, settings, hooks, scheduled tasks; read on the
+  day, hard rule 8).
+- **Traps:** ① **Read-only means it.** Starting a cloud session, creating a Project, installing or
+  changing the GitHub App, or connecting anything spends Beth's plan or reaches outside the repo:
+  none of it happens unless Beth asks for that act in that session. ② **The docs, first-hand.** The
+  claude-ready repository says a cloud session skips some of a repo's `.claude/settings.json` and
+  hooks in some cases. That is unverified and it decides the answer, so find the docs page that
+  states it and quote it. What the docs do not say is written "not documented", never guessed. ③
+  **The fences are the question, not the convenience.** Main is production and nobody else reads
+  the code, so a way of working in which the guard or the review fence does not run is not offered
+  as an option, whatever it saves. ④ Where such a session would get the secrets a build needs (the
+  preview test login, the database) is part of the answer; no secret is moved to find out. ⑤ His
+  setting is a team of engineers: say plainly where that changes the advice. ⑥ A schedule for the
+  dated recurrences (M-6, M-D1) is a backlog wish, in scope only as one line on whether the same
+  limits apply.
+- **Gate changes:** none. Review-gated paths touched: none.
+- **Done-when:** each question in the objective is answered with the docs page it came from, or
+  marked not documented · the findings are in `notes.md` under a header naming W-22 · Beth has the
+  recommendation in plain words, and her answer, if it is a decision, is in drift · nothing outside
+  the repository was changed.
+
 ## Stage D — the redesigns (forward-declared, Beth's ruling D-07)
 
 **These are not briefs yet, and must not be written as briefs before their canon exists.** The
