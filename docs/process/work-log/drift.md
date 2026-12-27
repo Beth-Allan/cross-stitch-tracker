@@ -41,6 +41,25 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-27 · D-142 · The notice when her count and the parts disagree: what its two buttons do — ruled at `/design-session DS-7`
+
+**What needed a ruling.** Question 11's drawing (D-141 ⑤, "11 looks good") shows a notice with "Keep 10,000" and "Use
+12,400" and does not say what either does afterwards. The canon's write-up had made both the session's call; its
+checklist review pointed out that S-1, which nobody sees, would add a column on the strength of one of them.
+
+**Surfaced to Beth** in two questions, option labels as she saw them:
+
+1. **What "Use 12,400" does to the number she typed:** "Follow the parts (Recommended)", which clears her number so
+   the total follows the parts from then on and the notice never returns · "Type 12,400 in for me", which makes
+   12,400 her own typed number, so the notice returns when a part's size changes.
+2. **How long "Keep 10,000" keeps the notice away:** "Until the parts change (Recommended)", on every device, with
+   one small field in the database to remember it · "For good on that project" · "Only for that visit".
+
+**Her rulings:** ① **"Follow the parts (Recommended)".** ② **"Until the parts change (Recommended)".**
+
+**What it changed.** `docs/design/screens/parts.md` §10; S-3's traps and done-when; S-1's `Project.partsSumKept`
+now rests on ② and not on a session's call.
+
 ### 2026-12-27 · D-141 · How parts look and work: Beth's picks from the second look — ruled at `/design-session DS-7`
 
 **What needed a ruling.** The second page, "Parts: second look", asked questions 7 to 14: her four comments on the
@@ -75,11 +94,12 @@ next sitting's (`notes.md`, DS-7).
 
 **Written up, 2026-12-27 (the canon's sitting, PR #306).** D-140 and D-141 are the approval that makes
 `docs/design/screens/parts.md` canon, layout only. The file keeps her picks apart from the session's own calls,
-which are not rulings: fourteen of them, four new with the write-up (where "Parts expected" shows, what turns on
-the stitches-per-colour boxes, how long "Keep 10,000" lasts, and which part counts as last stitched after a
-shared session), and seven things no drawing covers. The Stage S briefs were corrected against it, S-1 gained
-one column for "Keep 10,000", and S-13 and S-14 were briefed for the Overview card, the "Last stitched" strip
-and the lines on other screens.
+which are not rulings: fourteen of them, three new with the write-up (where "Parts expected" shows, what turns on
+the stitches-per-colour boxes, and which part counts as last stitched) and two that rest on her saying nothing
+at question 6 (names that fill themselves in, finishing several at once), and seven things no drawing covers.
+Two more calls became D-142 the same day. The Stage S briefs were corrected against it, S-1 gained one column
+for "Keep 10,000", and S-13 and S-14 were briefed for the Overview card, the "Last stitched" strip and the lines
+on other screens.
 
 ### 2026-12-27 · D-140 · How parts look and work: Beth's picks from the first look — ruled at `/design-session DS-7`
 
@@ -103,7 +123,7 @@ first look". These are her answers, given at the start of the second sitting.
 
 **What it changed.** Nothing in the repo yet: the canon is written when the second look is answered. The second
 page, "Parts: second look", draws her four comments as questions 7 to 10 and the brief's items 6 to 9 as
-questions 11 to 14 (`notes.md`, DS-7).
+questions 11 to 14 (`notes.md`, DS-7). Written up on 2026-12-27: D-141's last paragraph says where.
 
 ### 2026-12-26 · D-139 · SALs and sets: how parts work — ruled at `/plan-feature pieces`
 

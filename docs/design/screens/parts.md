@@ -1,7 +1,7 @@
 # Parts — design canon (layout only)
 
 **What this is:** how a project's parts look and work, as Beth picked them at `/design-session DS-7`
-(rulings **D-140** and **D-141**, 2026-12-27). It is the spec the Stage S screens are built from
+(rulings **D-140**, **D-141** and **D-142**, 2026-12-27). It is the spec the Stage S screens are built from
 (hard rule 4) and it supersedes DesignOS's SAL list (`ChartDetail.tsx`, `FilesTab`).
 
 **Layout only.** The drawings use the app's colours and type as they stood in December 2026. DS-1
@@ -9,9 +9,12 @@ has not run, so a colour or a typeface named here is today's, and DS-1 may chang
 sit, what they say and what they do are canon.
 
 **What is ruled and what is not.** A heading that carries a label (1A, 8B) is Beth's pick. "As
-drawn" means she saw that one drawing and accepted it ("9 looks good"). Anything under "The
-session's calls" or "Not drawn" was never put to her by itself: build the call as written, show it
-on the preview, and treat her word there as the ruling. The rules behind the numbers (which total
+drawn" means she saw that one drawing and accepted it ("9 looks good"). A bare question number,
+(5) or (8), is a drawing with no label that her answer to that question accepted: D-140 ⑤ and
+D-141 ② say how. **Question 6 is the exception:** she answered about files only and said nothing
+of its other two drawings, and silence is not a ruling, so both are calls 15 and 16. Anything
+under "The session's calls" or "Not drawn" was never put to her by itself: build the call as
+written, show it on the preview, and treat her word there as the ruling. The rules behind the numbers (which total
 wins, what "so far" means, how a finish tops up) are S-0's in `docs/process/build-plan.md`, never
 restated here.
 
@@ -123,7 +126,7 @@ chart's files" · Picture (optional): "Add picture" · Colours: "Same as January
 - **From a saved project (5).** `s=project&v=empty`. A project ticked SAL has the Parts tab from the
   start, showing the empty state. Any other project has "Add parts" in its ⋯ menu, above "Delete
   Project", and looks exactly as it does today until she uses it. Call ②.
-- **Several at once (6).** `s=add`. A box, "Add parts": "How many" · "Name them", one of "Months"
+- **Several at once (6; call ⑮).** `s=add`. A box, "Add parts": "How many" · "Name them", one of "Months"
   (with "Starting with" and a month), "Part 1, 2, 3" or "My own" · "Names", a numbered box per part,
   filled in from the pattern and each one changeable, with "Change any name here. Sizes, files and
   pictures come after." The button counts: "Add 12 parts".
@@ -160,7 +163,7 @@ chart's files" · Picture (optional): "Add picture" · Colours: "Same as January
   "Finish date (optional)", filled in with today, "Clear it if you don't remember the day." ·
   "Finished photo (optional)", "Add finished photo", "You can add or change it later." Then "Mark
   finished" and "Cancel". The date and the photo are asked together and either can be skipped.
-- **Several in one step (6).** `s=project&v=select`. "Select" puts a tick box on every row and
+- **Several in one step (6; call ⑯).** `s=project&v=select`. "Select" puts a tick box on every row and
   takes away the file buttons and chevrons. The header becomes a bar: "3 selected" · "Finish date
   (optional)" · "Cancel" · "Mark 3 finished".
 - **Undo:** "Undo finish" on the open part (§3). A finished part with no date reads so, with "Add
@@ -174,7 +177,8 @@ She adds every file she has in one go and points each at its part; nothing is re
 "Add pattern files": "Pick each part's file from the ones you just added." · "Add more files" ·
 the parts as a list, each with a picker of the files just added, reading "Choose a file" and
 standing out until one is picked. **Where a file's name says which part it is, that part's picker
-is filled in as a guess she can change** (D-140 ⑥: by hand, never by name alone). Under the list:
+is filled in as a guess she can change**, as 10B drew it and its question said. Nothing is matched
+for her: D-140 ⑥ ruled matching by name alone out. Under the list:
 "5 files added, 3 not given to a part yet. A file you give to no part stays with the chart's other
 files." Then "Cancel" and "Save".
 
@@ -231,7 +235,10 @@ Stitching Progress and Pattern Details follow it, unchanged.
 - **Her count and the parts disagree.** `s=numbers&v=disagree`. A notice at the top of the Parts
   tab: "The parts add up to 12,400 stitches" · "The project's own stitch count says 10,000, so
   10,000 is the one in use." · "Keep 10,000" · "Use 12,400". Her number stays in use until she taps
-  the second; "Keep" puts the notice away. Calls ⑨ and ⑩.
+  the second. **"Use 12,400" clears the number she typed,** so the total follows the parts from
+  then on and the notice does not come back (D-142 ①). **"Keep 10,000" puts the notice away until
+  the parts add up to a different number,** on every device, and then it asks once more (D-142
+  ②).
 - **"So far".** `s=numbers&v=sofar`. The hero reads "Stitch Count: 3,950 so far" and "3 of 12 parts
   in", with no size label and no percentage. Stitching Progress has no bar: "Completed 3,420
   stitches", "Stitch Count 3,950 so far" over "3 of 12 parts in", and "No percentage yet. It shows
@@ -280,33 +287,40 @@ Sessions logged before the parts existed are for no part, and leaving them so is
 
 ## The session's calls
 
-The drawings made these and Beth was not asked about each by itself. She was told all but 6, 8, 10
-and 14 on 2026-12-27; those four came with this write-up and were told to her when it was done.
-None is a ruling: build as written, show it on the preview, and her word there rules.
+The drawings made these and Beth was not asked about each by itself. Two of them, 9 and 10, she
+has since ruled (D-142), and they keep their numbers here so that references hold. The other
+fourteen are not rulings: build each as written, show it on the preview, and her word there
+rules. She was told all of them on 2026-12-27: 6, 8, 14, 15 and 16 when this file was written, the
+rest when the second look closed.
 
-1. The "Last stitched" strip exists at all, with its two buttons, and is left off a project with
-   nothing stitched yet.
+1. The "Last stitched" strip exists at all, with its two buttons, and is left off until a session
+   names a part (call 14).
 2. The Parts tab shows only on a project ticked SAL or one that has parts. Any other project gets
    "Add parts" in its ⋯ menu.
 3. A finished part is marked in the Finished status's violet.
 4. "9 more to come" under a SAL's list.
-5. A finished part that fell short reads "2,480 logged in sessions, 220 untracked".
+5. A finished part that fell short reads "2,480 logged in sessions, 220 untracked". The 220 is what
+   S-R4 topped the project up by for that part, never the bare shortfall, so the parts' figures add
+   up to the Stats page's line. Where stitches given to no part already cover the shortfall, the
+   top-up is nothing and the line is "2,480 logged in sessions" alone.
 6. "Parts expected" shows on the chart form only while SAL is ticked.
 7. A part's colours open as a box, not in place.
 8. The stitches boxes in the colours box: the drawing does not say what turns them on. The call:
    once S-11 lands, every ticked colour has one, and it can always be left empty.
-9. **"Use 12,400" does not say what it does to her typed count.** The recommendation, for S-3 to put
-   to her before building: it clears her number, so the total follows the parts from then on. The
-   other reading types 12,400 in for her, and the notice comes back the day a part's size changes.
-10. "Keep 10,000" puts the notice away. The drawing does not say for how long. The call: until the
-    parts' sum next changes, on every device, which is why S-1 keeps the sum she said it against.
+9. **Ruled, D-142 ①.** "Use 12,400" clears her typed count (§10).
+10. **Ruled, D-142 ②.** "Keep 10,000" lasts until the parts' sum next changes, which is why S-1 keeps
+    the sum she said it against (§10).
 11. A "so far" skein figure is never ticked off as bought, as today's "+ unknown" mark is not.
 12. Any session can be given to a part, one already given to another included, and the whole
     session goes.
 13. The gallery's line shows on cards of projects being stitched, and on no other status.
-14. "The last part stitched" is the part her newest session names. Where that session was shared,
-    it is the part with the most stitches in it. The strip, the logging box and the Overview card
-    all use this one answer.
+14. "The last part stitched" is the part named by the newest session that names any part. Where
+    that session was shared, it is the part with the most stitches in it. Where no session names a
+    part there is none: no strip, no "Last stitched" line on the Overview card, and the logging box
+    lists the unfinished parts in order. The three all use this one answer.
+15. The names that fill themselves in, in "Add parts" (§4). Drawn at question 6, where she answered
+    about files only.
+16. Finishing several parts in one step from "Select" (§6). Drawn at question 6, the same.
 
 ## Not drawn
 
@@ -332,19 +346,19 @@ today.
 
 ## Which item builds what
 
-| Section                                                 | Item |
-| ------------------------------------------------------- | ---- |
-| §2 rows, §3 the open part and Edit (name, size), §4     | S-2  |
-| §10 the notice and "so far" on the project's page       | S-3  |
-| §8                                                      | S-4  |
-| §2 and §3 progress, §11                                 | S-5  |
-| §6, the "· 2 finished" count, "Undo finish", "Add date" | S-6  |
-| §7, the file button, "+ File", the Pattern lines        | S-8  |
-| §3 the picture, "Change photo", §6's photo box          | S-9  |
-| §5 ticks, §4's colours choices, the Colours lines       | S-10 |
-| §5 stitches per colour, §10 the shopping list           | S-11 |
-| §13                                                     | S-12 |
-| §1 the "Last stitched" strip, §9                        | S-13 |
-| §12                                                     | S-14 |
+| Section                                                                         | Item |
+| ------------------------------------------------------------------------------- | ---- |
+| §2 rows, §3 the open part and Edit (name, size), §4                             | S-2  |
+| §10 the notice and "so far" on the project's page                               | S-3  |
+| §8                                                                              | S-4  |
+| §2 and §3 progress, §11                                                         | S-5  |
+| §6, the "· 2 finished" count, "Undo finish", "Add date"                         | S-6  |
+| §7, the file button, "+ File", the Pattern lines, the Pattern box in "Add part" | S-8  |
+| §3 the picture, "Change photo", §6's photo box                                  | S-9  |
+| §5 ticks, §4's colours choices, the Colours lines                               | S-10 |
+| §5 stitches per colour, §10 the shopping list                                   | S-11 |
+| §13                                                                             | S-12 |
+| §1 the "Last stitched" strip, §9                                                | S-13 |
+| §12                                                                             | S-14 |
 
 A control whose item has not landed is left off, never shown doing nothing.

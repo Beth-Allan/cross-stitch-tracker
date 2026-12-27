@@ -125,6 +125,10 @@ directory exists and holds the DesignOS map, but canon still has nowhere to land
 creates `docs/design/screens/`, and the note's own instruction was to delete it only then.
 **Consumed when** step 8 has built the canon home.
 
+**The other half, 2026-12-27 (DS-7).** `docs/design/screens/` exists and holds its first canon,
+`parts.md`, and the door's paragraph now says so. Step 8's manifest (`screens.md`) and the move of
+the backlog's "Design-track inputs" are still owed, so this note stays for that sentence alone.
+
 ## `D-NN` means three different things — check the shape before you follow one
 
 **Tags:** drift · build-plan · design track · any session citing a `D-` id

@@ -7,7 +7,7 @@ shopping lists. Single user — Beth. Live at https://cross-stitch-tracker-adolw
 the whole merge discipline below.
 
 > **One thing is still mostly unbuilt (2026-12-27):** `docs/design/screens/`, where canon lands,
-> holds **one canon: `parts.md`, layout only** (DS-7; D-140, D-141). The rest of the design
+> holds **one canon: `parts.md`, layout only** (DS-7; D-140 to D-142). The rest of the design
 > track (`WORKFLOW-OVERHAUL-HANDOFF.md` §3.7 step 8: the screens manifest, the palette and type
 > session queued as DS-1) has not run, so **every other screen follows DesignOS**. Delete this
 > note when the design track is scaffolded.
