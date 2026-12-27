@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+  briefStage,
   formatBriefLookup,
   formatSectionLookup,
   lookupBrief,
@@ -225,6 +226,34 @@ describe("lookupBrief", () => {
     const sources = [{ path: "p.md", text }];
     expect(lookupBrief("X-2", sources)).toMatchObject({ found: false });
     expect(lookupBrief("X-1", sources)).toMatchObject({ found: true, text: text.trimEnd() });
+  });
+});
+
+describe("briefStage", () => {
+  it("names the ## heading a brief sits under", () => {
+    expect(briefStage("W-14", SOURCES)).toBe("Stage W");
+    expect(briefStage("c-1a", SOURCES)).toBe("Stage C");
+  });
+
+  it("takes a finished brief's stage from the stub its heading left in the plan", () => {
+    expect(briefStage("W-1", SOURCES)).toBe("Stage W");
+    expect(briefStage("P9a", SOURCES)).toBe("Stage C");
+  });
+
+  it("takes the parent's stage for an id with no heading of its own", () => {
+    expect(briefStage("W-10a", SOURCES)).toBe("Stage W");
+  });
+
+  it("is null for an id with no brief, or a brief under no ## heading", () => {
+    expect(briefStage("W-15", SOURCES)).toBeNull();
+    expect(
+      briefStage("X-1", [{ path: "x.md", text: "# Plan\n\n### X-1 Alone\n\nBody.\n" }]),
+    ).toBeNull();
+  });
+
+  it("ignores a ## heading inside a fenced code block", () => {
+    const text = "## Stage Q\n\n```\n## Stage Z\n```\n\n### Q-1 Fenced\n\nBody.\n";
+    expect(briefStage("Q-1", [{ path: "q.md", text }])).toBe("Stage Q");
   });
 });
 

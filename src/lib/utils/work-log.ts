@@ -1,11 +1,15 @@
 /**
- * The decisions behind the work log's two machines: the start-of-session brief
- * (`scripts/session-brief.ts`, a SessionStart hook) and the size limit (`scripts/check-work-log.ts`,
- * a step of `npm run gate`). Pure functions over the log's text, so a change to the queue's shape
- * fails a test here instead of printing nonsense to every session. The two scripts are I/O.
+ * The decisions behind the work log's three machines: the start-of-session brief
+ * (`scripts/session-brief.ts`, a SessionStart hook), the size limit (`scripts/check-work-log.ts`,
+ * a step of `npm run gate`) and the build session's slice of it (`scripts/lookup.ts`). Pure
+ * functions over the log's text, so a change to its shape fails a test here instead of printing
+ * nonsense to every session. The scripts are I/O.
  */
 
-/** The front door is read whole by every session, so its size is paid every session. */
+/**
+ * Every door but `/work-item` reads the front door whole, and every session's close edits it, so
+ * its size is paid nearly every session (protocol §4 says which door reads what).
+ */
 export const WORK_LOG_MAX_BYTES = 20 * 1024;
 
 /** Protocol §4: a finished item's line stays on the front door this many days after its date. */
@@ -281,5 +285,120 @@ export function checkWorkLogSize(bytes: number, workLog: string, today: Date): s
     "    description or docs/process/work-log/notes.md, with a pointer.",
     `  • Any other history — a dated note, a story — goes to ${journal} or the PR description.`,
     "Raising the limit is a gate change: it needs Beth's ruling (hard rule 6).",
+  ].join("\n");
+}
+
+/** What a build session reads of the front door in place of the whole file (protocol §4). */
+export interface WorkLogSlice {
+  /** The Up-next section verbatim, its heading kept; null when the log has none. */
+  queue: string | null;
+  /** The item's stage's own line, without the stage's items; null when no stage line is found. */
+  stage: string | null;
+  /** Each item line that names the id, verbatim, with the note beside it (protocol §4). */
+  lines: string[];
+  /** The finished lines due to leave by date, which the session's close moves (protocol §4). */
+  dueToLeave: string[];
+}
+
+/** A `## ` section verbatim, heading kept, with trailing blank lines and a trailing rule dropped. */
+function wholeSection(markdown: string, heading: string): string | null {
+  const body = section(markdown, heading);
+  if (!body) return null;
+  const lines = [
+    markdown.split("\n").find((line) => line.startsWith(`## ${heading}`)) ?? "",
+    ...body,
+  ];
+  while (lines.length > 1 && /^\s*(---)?\s*$/.test(lines[lines.length - 1])) lines.pop();
+  return lines.join("\n");
+}
+
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/** Whether `text` names `id` as a whole id, or by a range such as `W-19 to W-22` that covers it. */
+function namesId(text: string, id: string): boolean {
+  if (new RegExp(`(^|[^\\w-])${escapeRegExp(id)}(?![\\w]|-\\w)`, "i").test(text)) return true;
+  const wanted = /^([A-Z]+)-(\d+)[a-z]?$/i.exec(id);
+  if (!wanted) return false;
+  const ranges = /\b([A-Z]+)-(\d+)\**\s+to\s+\**([A-Z]+)-(\d+)\b/gi;
+  for (const [, from, low, to, high] of text.matchAll(ranges)) {
+    const prefix = wanted[1].toUpperCase();
+    const number = Number(wanted[2]);
+    if (from.toUpperCase() === prefix && to.toUpperCase() === prefix) {
+      if (number >= Number(low) && number <= Number(high)) return true;
+    }
+  }
+  return false;
+}
+
+const ITEM_OR_STAGE_LINE = /^\s*- \*\*/;
+
+/**
+ * The slice of the front door a build session reads (protocol §4): the queue, the item's stage
+ * line, and the lines naming the item with the notes beside them. An item line is one whose bold
+ * opening is the id; failing that, any line naming it, a range included; failing that, the stage
+ * line of `planStage`, the `## Stage X` heading its brief sits under. A note beside a line runs
+ * to the next item or stage line, so its own `- **` bullets would end it early.
+ */
+export function workLogSlice(
+  workLog: string,
+  id: string,
+  planStage: string | null,
+  today: Date,
+): WorkLogSlice {
+  const wanted = id.trim();
+  const live = section(workLog, "Live stages") ?? [];
+  const blocks: { stage: boolean; text: string }[] = [];
+  live.forEach((line, index) => {
+    if (!ITEM_OR_STAGE_LINE.test(line)) return;
+    const rest = live.slice(index + 1);
+    const end = rest.findIndex((l) => ITEM_OR_STAGE_LINE.test(l) || /^(#|---)/.test(l));
+    const own = [line, ...rest.slice(0, end === -1 ? undefined : end)];
+    while (own.length > 1 && own[own.length - 1].trim() === "") own.pop();
+    blocks.push({ stage: line.startsWith("- "), text: own.join("\n") });
+  });
+  const stageOf = (block: number) =>
+    blocks
+      .slice(0, block + 1)
+      .reverse()
+      .find((b) => b.stage)
+      ?.text.split("\n")[0] ?? null;
+
+  const bold = (text: string) => /^\s*- \*\*(.+?)\*\*/.exec(text)?.[1] ?? "";
+  let matched = blocks.flatMap((b, i) =>
+    bold(b.text).toUpperCase() === wanted.toUpperCase() ? [i] : [],
+  );
+  if (matched.length === 0) {
+    matched = blocks.flatMap((b, i) => (namesId(b.text.split("\n")[0], wanted) ? [i] : []));
+  }
+
+  const planLetter = planStage ? /^Stage (\S+)/.exec(planStage)?.[1] : undefined;
+  const planStageLine =
+    blocks
+      .find((b) => b.stage && planLetter && bold(b.text).startsWith(`Stage ${planLetter} `))
+      ?.text.split("\n")[0] ?? null;
+
+  return {
+    queue: wholeSection(workLog, "Up next"),
+    stage: matched.length > 0 ? stageOf(matched[0]) : planStageLine,
+    lines: matched.filter((i) => !blocks[i].stage).map((i) => blocks[i].text),
+    dueToLeave: archiveCandidates(workLog, today),
+  };
+}
+
+/** The slice as printed after the brief, each part under a one-line heading. */
+export function formatWorkLogSlice(slice: WorkLogSlice, id: string, path: string): string {
+  const place = [slice.stage, ...slice.lines].filter((part): part is string => part !== null);
+  return [
+    `── the work log's slice for ${id} · ${path} — read in place of the whole file (protocol §4) ──`,
+    slice.queue ?? "No Up-next section found.",
+    "",
+    `── ${id} on the front door ──`,
+    place.length > 0 ? place.join("\n") : `No line names ${id} or its stage.`,
+    "",
+    "── due to leave the front door by date (protocol §4) ──",
+    slice.dueToLeave.length > 0 ? slice.dueToLeave.join("\n") : "None.",
+    "",
   ].join("\n");
 }
