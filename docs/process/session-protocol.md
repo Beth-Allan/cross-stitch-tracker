@@ -218,8 +218,8 @@ because the process consults that file, never because Beth remembers to ask.
 **Layer 1 — every PR: delegated auto-review.** Which passes a PR takes, and that neither is the
 builder re-reading its own diff, is `git-workflow.md`'s before-merge list, step 1. The quality bar
 is DRY/SOLID/YAGNI/KISS, repo conventions (`.claude/rules/`) and test honesty (§3); the done-when
-joined it in D-65, because on an ungated PR no one but the builder had checked it. The passes are
-the same every time (Beth's ruling D-27), each run outside the builder's own context — a forked
+joined it in D-65, because on an ungated PR no one but the builder had checked it. On code the two passes
+are the same every time (Beth's ruling D-27), each run outside the builder's own context — a forked
 skill or a subagent — which also keeps the session lean (§9):
 
 1. **`/code-review high`** on the PR — correctness bugs.
@@ -306,8 +306,7 @@ fake; a session that writes a record for work nobody reviewed has broken hard ru
 sight. Nor does the notes-only answer see a test main gained after the merging checkout was cut: it greps
 that checkout's test files, so such a doc's PR can pass on the checklist record alone, while CI
 still runs the test. Nor does a record say which commits a layer-1 review read; only the layer-3 record is tied
-to a commit, the head it names. Nor does the fence see a merge the hook cannot read, a `gh` alias say
-(`git-workflow.md`).
+to a commit, the head it names. Nor does the fence see a merge run some way the hook cannot read, a script calling `gh` or a `gh` alias: `git-workflow.md` says why that is by design.
 Dependabot's PRs carry no layer-1 record until the session that reviews them adds one, and the
 fence refusing them until then is it working.
 
