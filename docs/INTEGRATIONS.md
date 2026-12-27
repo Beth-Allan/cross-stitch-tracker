@@ -602,7 +602,8 @@ March reached Neon by an out-of-band `prisma db push`.
     `npm run gate`. The checkout fetches the whole history, which the check needs for the PR's
     own commits. Since P14 (2026-08-20) CI invokes the gate scripts
     rather than re-listing their steps, so CI and the `pre-push` hook cannot drift apart; both are
-    listed in `.claude/rules/quality-gates.md`, the one home of the gate. The
+    listed in `.claude/rules/quality-gates.md`, the one home of the gate, and CI's own steps in
+    `.claude/rules/gate-ci.md` beside it. The
     workflow has no database service on purpose: `check:migrations` brings its own embedded
     Postgres (see Migrations, above), which is what lets the hook run the same step
   - Concurrency: cancels in-progress runs on the same ref
