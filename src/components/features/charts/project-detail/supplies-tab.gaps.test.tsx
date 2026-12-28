@@ -1,6 +1,6 @@
 /**
- * The adapter must be the same object across re-renders. Its identity resets the debounce timer in
- * useSupplyTable, so one rebuilt on every render drops keystrokes; supplies-tab.test.tsx covers
+ * The adapter must be the same object across re-renders. It holds the supply search's list, so one
+ * rebuilt on every render downloads the whole list each time; supplies-tab.test.tsx covers
  * rendering and data and cannot see that. A rebuilt adapter leaves the same DOM behind, so these
  * tests count constructions rather than only comparing nodes.
  */

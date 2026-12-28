@@ -174,11 +174,6 @@ describe("SupplyTableAddRow", () => {
       fireEvent.change(searchInput, { target: { value: "310" } });
     });
 
-    // Wait for debounce
-    await act(async () => {
-      vi.advanceTimersByTime(150);
-    });
-
     // Select item from autocomplete
     const selectBtn = screen.getByTestId("autocomplete-item-t1");
     await act(async () => {
@@ -209,9 +204,6 @@ describe("SupplyTableAddRow", () => {
       });
     });
     await act(async () => {
-      vi.advanceTimersByTime(150);
-    });
-    await act(async () => {
       fireEvent.click(screen.getByTestId("autocomplete-item-k-vf4"));
     });
 
@@ -236,9 +228,6 @@ describe("SupplyTableAddRow", () => {
       });
     });
     await act(async () => {
-      vi.advanceTimersByTime(150);
-    });
-    await act(async () => {
       fireEvent.click(screen.getByTestId("autocomplete-item-t-3887"));
     });
 
@@ -256,9 +245,6 @@ describe("SupplyTableAddRow", () => {
     const searchInput = screen.getByPlaceholderText("Search by code or name...");
     await act(async () => {
       fireEvent.change(searchInput, { target: { value: "310" } });
-    });
-    await act(async () => {
-      vi.advanceTimersByTime(150);
     });
     await act(async () => {
       fireEvent.click(screen.getByTestId("autocomplete-item-t1"));
@@ -293,9 +279,6 @@ describe("SupplyTableAddRow", () => {
       fireEvent.change(searchInput, { target: { value: "00123" } });
     });
     await act(async () => {
-      vi.advanceTimersByTime(150);
-    });
-    await act(async () => {
       fireEvent.click(screen.getByTestId("autocomplete-item-b1"));
     });
 
@@ -317,9 +300,6 @@ describe("SupplyTableAddRow", () => {
     const searchInput = screen.getByPlaceholderText("Search by code or name...");
     await act(async () => {
       fireEvent.change(searchInput, { target: { value: "00123" } });
-    });
-    await act(async () => {
-      vi.advanceTimersByTime(150);
     });
     await act(async () => {
       fireEvent.click(screen.getByTestId("autocomplete-item-b1"));
@@ -344,9 +324,7 @@ describe("SupplyTableAddRow", () => {
       fireEvent.change(screen.getByPlaceholderText("Search by code or name..."), {
         target: { value: "00123" },
       });
-      await act(async () => {
-        vi.advanceTimersByTime(150);
-      });
+      await act(async () => {});
       fireEvent.click(screen.getByTestId("autocomplete-item-b1"));
       return screen.getByLabelText("Need");
     }
@@ -392,9 +370,7 @@ describe("SupplyTableAddRow", () => {
       fireEvent.change(screen.getByPlaceholderText("Search by code or name..."), {
         target: { value: "310" },
       });
-      await act(async () => {
-        vi.advanceTimersByTime(150);
-      });
+      await act(async () => {});
       fireEvent.click(screen.getByTestId("autocomplete-item-sr-1"));
       return {
         stitches: screen.getByLabelText("Stitch count for thread"),
@@ -480,9 +456,6 @@ describe("SupplyTableAddRow", () => {
       fireEvent.change(searchInput, { target: { value: "K001" } });
     });
     await act(async () => {
-      vi.advanceTimersByTime(150);
-    });
-    await act(async () => {
       fireEvent.click(screen.getByTestId("autocomplete-item-s1"));
     });
 
@@ -500,9 +473,6 @@ describe("SupplyTableAddRow", () => {
     const searchInput = screen.getByPlaceholderText("Search by code or name...");
     await act(async () => {
       fireEvent.change(searchInput, { target: { value: "310" } });
-    });
-    await act(async () => {
-      vi.advanceTimersByTime(150);
     });
     await act(async () => {
       fireEvent.click(screen.getByTestId("autocomplete-item-t1"));
@@ -537,9 +507,6 @@ describe("SupplyTableAddRow", () => {
       fireEvent.change(searchInput, { target: { value: "002" } });
     });
     await act(async () => {
-      vi.advanceTimersByTime(150);
-    });
-    await act(async () => {
       fireEvent.click(screen.getByTestId("autocomplete-item-t1"));
     });
     await act(async () => {
@@ -562,9 +529,6 @@ describe("SupplyTableAddRow", () => {
       fireEvent.change(searchInput, { target: { value: "310" } });
     });
     await act(async () => {
-      vi.advanceTimersByTime(150);
-    });
-    await act(async () => {
       fireEvent.click(screen.getByTestId("autocomplete-item-t1"));
     });
 
@@ -584,9 +548,6 @@ describe("SupplyTableAddRow", () => {
     const searchInput = screen.getByPlaceholderText("Search by code or name...");
     await act(async () => {
       fireEvent.change(searchInput, { target: { value: "310" } });
-    });
-    await act(async () => {
-      vi.advanceTimersByTime(150);
     });
     await act(async () => {
       fireEvent.click(screen.getByTestId("autocomplete-item-t1"));
@@ -615,9 +576,6 @@ describe("SupplyTableAddRow", () => {
       fireEvent.change(searchInput, { target: { value: "310" } });
     });
     await act(async () => {
-      vi.advanceTimersByTime(150);
-    });
-    await act(async () => {
       fireEvent.click(screen.getByTestId("autocomplete-item-t1"));
     });
 
@@ -644,9 +602,6 @@ describe("SupplyTableAddRow", () => {
     await act(async () => {
       fireEvent.change(searchInput, { target: { value: "310" } });
     });
-    await act(async () => {
-      vi.advanceTimersByTime(150);
-    });
 
     expect(screen.getByTestId("portal-autocomplete")).toBeInTheDocument();
   });
@@ -665,9 +620,7 @@ describe("SupplyTableAddRow", () => {
     fireEvent.change(screen.getByPlaceholderText("Search by code or name..."), {
       target: { value: "black" },
     });
-    await act(async () => {
-      vi.advanceTimersByTime(150);
-    });
+    await act(async () => {});
 
     const codes = screen.getAllByTestId(/^autocomplete-item-/).map((row) => row.textContent);
     expect(codes).toEqual([
@@ -693,9 +646,6 @@ describe("SupplyTableAddRow", () => {
     const searchInput = screen.getByPlaceholderText("Search by code or name...");
     await act(async () => {
       fireEvent.change(searchInput, { target: { value: "custom" } });
-    });
-    await act(async () => {
-      vi.advanceTimersByTime(150);
     });
 
     // The PortalAutocomplete mock shows create button when items is empty
@@ -739,9 +689,6 @@ describe("SupplyTableAddRow", () => {
       });
     });
     await act(async () => {
-      vi.advanceTimersByTime(150);
-    });
-    await act(async () => {
       fireEvent.click(screen.getByTestId("create-request"));
     });
     await act(async () => {
@@ -774,9 +721,6 @@ describe("SupplyTableAddRow", () => {
       fireEvent.change(searchInput, { target: { value: "310" } });
     });
     await act(async () => {
-      vi.advanceTimersByTime(150);
-    });
-    await act(async () => {
       fireEvent.click(screen.getByTestId("autocomplete-item-t1"));
     });
 
@@ -796,9 +740,6 @@ describe("SupplyTableAddRow", () => {
     const searchInput = screen.getByPlaceholderText("Search by code or name...");
     await act(async () => {
       fireEvent.change(searchInput, { target: { value: "310" } });
-    });
-    await act(async () => {
-      vi.advanceTimersByTime(150);
     });
     await act(async () => {
       fireEvent.click(screen.getByTestId("autocomplete-item-t1"));
@@ -824,9 +765,6 @@ describe("SupplyTableAddRow", () => {
     const searchInput = screen.getByPlaceholderText("Search by code or name...");
     await act(async () => {
       fireEvent.change(searchInput, { target: { value: "310" } });
-    });
-    await act(async () => {
-      vi.advanceTimersByTime(150);
     });
     await act(async () => {
       fireEvent.click(screen.getByTestId("autocomplete-item-t1"));
@@ -863,9 +801,6 @@ describe("SupplyTableAddRow", () => {
     await act(async () => {
       fireEvent.change(searchInput, { target: { value: "310" } });
     });
-    await act(async () => {
-      vi.advanceTimersByTime(150);
-    });
 
     // Now open
     expect(searchInput).toHaveAttribute("aria-expanded", "true");
@@ -893,9 +828,6 @@ describe("SupplyTableAddRow", () => {
     await act(async () => {
       fireEvent.change(searchInput, { target: { value: "310" } });
     });
-    await act(async () => {
-      vi.advanceTimersByTime(150);
-    });
 
     // ArrowDown should not cause focus loss from search input
     await act(async () => {
@@ -915,9 +847,6 @@ describe("SupplyTableAddRow", () => {
     const searchInput = screen.getByPlaceholderText("Search by code or name...");
     await act(async () => {
       fireEvent.change(searchInput, { target: { value: "310" } });
-    });
-    await act(async () => {
-      vi.advanceTimersByTime(150);
     });
 
     // ArrowDown to highlight first item
@@ -943,9 +872,6 @@ describe("SupplyTableAddRow", () => {
     await act(async () => {
       fireEvent.change(searchInput, { target: { value: "310" } });
     });
-    await act(async () => {
-      vi.advanceTimersByTime(150);
-    });
 
     expect(screen.getByText("Search failed. Try again.")).toBeInTheDocument();
   });
@@ -959,9 +885,6 @@ describe("SupplyTableAddRow", () => {
     const searchInput = screen.getByPlaceholderText("Search by code or name...");
     await act(async () => {
       fireEvent.change(searchInput, { target: { value: "310" } });
-    });
-    await act(async () => {
-      vi.advanceTimersByTime(150);
     });
 
     // Escape should reset
@@ -984,9 +907,6 @@ describe("SupplyTableAddRow", () => {
       await act(async () => {
         fireEvent.change(searchInput, { target: { value: "310" } });
       });
-      await act(async () => {
-        vi.advanceTimersByTime(150);
-      });
 
       // Before any arrow key usage, aria-activedescendant should not be set
       expect(searchInput).not.toHaveAttribute("aria-activedescendant");
@@ -1001,9 +921,6 @@ describe("SupplyTableAddRow", () => {
       const searchInput = screen.getByPlaceholderText("Search by code or name...");
       await act(async () => {
         fireEvent.change(searchInput, { target: { value: "310" } });
-      });
-      await act(async () => {
-        vi.advanceTimersByTime(150);
       });
 
       // Press ArrowDown to activate keyboard navigation
@@ -1025,9 +942,6 @@ describe("SupplyTableAddRow", () => {
       await act(async () => {
         fireEvent.change(searchInput, { target: { value: "310" } });
       });
-      await act(async () => {
-        vi.advanceTimersByTime(150);
-      });
 
       // Press ArrowDown
       await act(async () => {
@@ -1040,9 +954,6 @@ describe("SupplyTableAddRow", () => {
 
       await act(async () => {
         fireEvent.change(searchInput, { target: { value: "321" } });
-      });
-      await act(async () => {
-        vi.advanceTimersByTime(150);
       });
 
       // After results change, aria-activedescendant should be unset again
@@ -1067,9 +978,6 @@ describe("SupplyTableAddRow", () => {
         fireEvent.change(searchInput, { target: { value: "310" } });
       });
       await act(async () => {
-        vi.advanceTimersByTime(150);
-      });
-      await act(async () => {
         fireEvent.click(screen.getByTestId("autocomplete-item-t1"));
       });
 
@@ -1085,9 +993,6 @@ describe("SupplyTableAddRow", () => {
       const searchInput = screen.getByPlaceholderText("Search by code or name...");
       await act(async () => {
         fireEvent.change(searchInput, { target: { value: "310" } });
-      });
-      await act(async () => {
-        vi.advanceTimersByTime(150);
       });
       await act(async () => {
         fireEvent.click(screen.getByTestId("autocomplete-item-t1"));
@@ -1118,9 +1023,6 @@ describe("SupplyTableAddRow", () => {
 
       await act(async () => {
         fireEvent.change(searchInput, { target: { value: "3" } });
-      });
-      await act(async () => {
-        vi.advanceTimersByTime(150);
       });
 
       await act(async () => {
@@ -1156,9 +1058,6 @@ describe("SupplyTableAddRow", () => {
       await act(async () => {
         fireEvent.change(searchInput, { target: { value: "310" } });
       });
-      await act(async () => {
-        vi.advanceTimersByTime(150);
-      });
 
       await act(async () => {
         fireEvent.keyDown(searchInput, { key: "ArrowDown" });
@@ -1190,9 +1089,6 @@ describe("SupplyTableAddRow", () => {
       await act(async () => {
         fireEvent.change(searchInput, { target: { value: "310" } });
       });
-      await act(async () => {
-        vi.advanceTimersByTime(150);
-      });
 
       // No arrow key pressed yet — highlightIndex should be -1, no activedescendant
       expect(searchInput).not.toHaveAttribute("aria-activedescendant");
@@ -1208,9 +1104,6 @@ describe("SupplyTableAddRow", () => {
 
       await act(async () => {
         fireEvent.change(searchInput, { target: { value: "310" } });
-      });
-      await act(async () => {
-        vi.advanceTimersByTime(150);
       });
 
       await act(async () => {
@@ -1233,9 +1126,6 @@ describe("SupplyTableAddRow", () => {
 
       await act(async () => {
         fireEvent.change(searchInput, { target: { value: "3" } });
-      });
-      await act(async () => {
-        vi.advanceTimersByTime(150);
       });
 
       await act(async () => {
@@ -1260,9 +1150,6 @@ describe("SupplyTableAddRow", () => {
       await act(async () => {
         fireEvent.change(searchInput, { target: { value: "310" } });
       });
-      await act(async () => {
-        vi.advanceTimersByTime(150);
-      });
 
       await act(async () => {
         fireEvent.keyDown(searchInput, { key: "ArrowDown" });
@@ -1273,9 +1160,6 @@ describe("SupplyTableAddRow", () => {
       vi.mocked(adapter.searchSupplies).mockResolvedValueOnce(results2);
       await act(async () => {
         fireEvent.change(searchInput, { target: { value: "321" } });
-      });
-      await act(async () => {
-        vi.advanceTimersByTime(150);
       });
 
       expect(searchInput).not.toHaveAttribute("aria-activedescendant");

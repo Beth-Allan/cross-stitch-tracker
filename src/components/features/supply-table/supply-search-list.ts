@@ -33,18 +33,18 @@ export class SupplySearchList {
    * search to meet, which it does only when there is no older list to answer from.
    */
   prepare(): void {
-    if (!this.isFresh()) this.load().catch(() => {});
+    if (!this.isFresh()) this.load().catch(logLoadFailure);
   }
 
-  /** The matches, by number. Rejects when the list is needed and cannot be loaded. */
+  /** The matches, by number. Rejects only when no list has ever loaded and this load fails. */
   async search(type: SupplyType, query: string): Promise<SupplySearchResult[]> {
     if (!this.supplies) await this.load();
     // A newer list is on its way: wait for it, and make do with this one if it does not come
-    else if (this.loading) await this.loading.catch(() => {});
+    else if (this.loading) await this.loading.catch(logLoadFailure);
     const found = this.find(type, query);
     if (found.length > 0 || this.isFresh()) return found;
 
-    await this.load();
+    await this.load().catch(logLoadFailure);
     return this.find(type, query);
   }
 
@@ -90,6 +90,10 @@ export class SupplySearchList {
         : ofType.filter(({ everything }) => words.every((word) => everything.includes(word)));
     return found.map(({ item }) => item);
   }
+}
+
+function logLoadFailure(error: unknown): void {
+  console.error("Supply list load failed:", error);
 }
 
 async function fetchSearchList(): Promise<SupplySearchResult[]> {

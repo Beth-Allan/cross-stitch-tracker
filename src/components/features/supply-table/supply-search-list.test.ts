@@ -204,6 +204,14 @@ describe("SupplySearchList", () => {
       expect(await idsFor("310")).toEqual(["t-310"]);
     });
 
+    it("answers from the list it has when loading again for a search with no match fails", async () => {
+      await list.search("THREAD", "navy");
+      vi.advanceTimersByTime(60_000);
+      fetchMock.mockRejectedValueOnce(new Error("offline"));
+
+      expect(await idsFor("zzz")).toEqual([]);
+    });
+
     it("does not load again for each letter of a search with no match", async () => {
       await list.search("THREAD", "310");
       vi.advanceTimersByTime(60_000);
