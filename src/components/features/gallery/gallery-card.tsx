@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { FileText, Sparkles } from "lucide-react";
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
+import { KitUpFirstBag } from "@/components/features/charts/kit-up-first-bag";
 import { StartNextStar } from "@/components/features/charts/start-next-star";
 import { StatusBadge } from "@/components/features/charts/status-badge";
 import { useSteadyImageUrl } from "@/components/hooks/use-steady-image-url";
@@ -191,15 +192,24 @@ export function GalleryCard({ card }: GalleryCardProps) {
             </div>
           </div>
         </Link>
-        {canStartNext(card) && (
-          <StartNextStar
-            chartId={card.chartId}
-            chartName={card.name}
-            marked={card.wantToStartNext}
-            variant="cover"
-            className="absolute bottom-1.5 left-1.5"
-          />
-        )}
+        <div className="absolute bottom-1.5 left-1.5 flex">
+          {canStartNext(card) && (
+            <StartNextStar
+              chartId={card.chartId}
+              chartName={card.name}
+              marked={card.wantToStartNext}
+              variant="cover"
+            />
+          )}
+          {card.canKitUpFirst && (
+            <KitUpFirstBag
+              chartId={card.chartId}
+              chartName={card.name}
+              marked={card.kitUpFirst}
+              variant="cover"
+            />
+          )}
+        </div>
       </div>
 
       <div className="bg-card flex flex-1 flex-col gap-1.5 p-4">

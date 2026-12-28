@@ -118,7 +118,10 @@ describe("pattern-dive-actions", () => {
             where: {
               project: {
                 userId: "user-1",
-                status: { in: ["UNSTARTED", "KITTING", "KITTED"] },
+                OR: [
+                  { status: { in: ["UNSTARTED", "KITTING", "KITTED"] } },
+                  { kitUpFirst: true, status: { notIn: ["FINISHED", "FFO"] } },
+                ],
               },
             },
           }),
@@ -144,6 +147,44 @@ describe("pattern-dive-actions", () => {
         ]);
 
         expect(await listedNames()).toEqual([]);
+      });
+
+      it("lists a chart marked to kit up first on its own list, unless it is starred or 90% kitted", async () => {
+        const marked = (name: string, project: Record<string, unknown>) =>
+          chartWith(name, { kitUpFirst: true, projectThreads: [inHand, toBuy], ...project });
+        mockWhatsNextCharts([
+          marked("Half kitted", {}),
+          marked("Starred too", { wantToStartNext: true }),
+          // Nine threads and the fabric: 9 of 10 items in hand is 90%
+          marked("At 90", { projectThreads: [...Array(8).fill(inHand), toBuy] }),
+          marked("Stitching, once starred", {
+            status: "IN_PROGRESS",
+            wantToStartNext: true,
+            projectThreads: [inHand, toBuy, toBuy, toBuy],
+          }),
+          marked("Stitching at 90", {
+            status: "ON_HOLD",
+            projectThreads: [...Array(8).fill(inHand), toBuy],
+          }),
+          marked("Stitching, all in hand", { status: "IN_PROGRESS", projectThreads: [inHand] }),
+        ]);
+
+        const { getWhatsNextProjects } = await import("./pattern-dive-actions");
+        const listed = await getWhatsNextProjects();
+
+        const namesOn = (list: string) =>
+          listed.filter((p) => p.list === list).map((p) => p.chartName);
+        expect(namesOn("start")).toEqual(["Starred too", "At 90"]);
+        // Most kitted first: a star left from before stitching began does not count.
+        expect(namesOn("kit")).toEqual([
+          "Stitching at 90",
+          "Half kitted",
+          "Stitching, once starred",
+        ]);
+        expect(listed.filter((p) => p.wantToStartNext).map((p) => p.chartName)).toEqual([
+          "Starred too",
+        ]);
+        expect(listed.every((p) => p.kitUpFirst && p.canKitUpFirst)).toBe(true);
       });
     });
 
@@ -671,6 +712,9 @@ describe("pattern-dive-actions", () => {
         designerName: "Jane Doe",
         status: "KITTED",
         wantToStartNext: true,
+        kitUpFirst: false,
+        canKitUpFirst: false,
+        list: "start",
         kittingPercent: 100,
         dateAdded,
         totalStitches: 8000,

@@ -2,6 +2,7 @@ import type { ProjectStatus } from "@/generated/prisma/client";
 import type { SizeCategory } from "@/lib/utils/size-category";
 import { calculateSizeCategory, getEffectiveStitchCount } from "@/lib/utils/size-category";
 import { NOT_STARTED_STATUSES } from "@/lib/utils/status";
+import { canKitUpFirst } from "@/lib/utils/kitting";
 import { calculateProgressPercent } from "@/lib/utils/progress";
 import { mapFocalPoint } from "@/types/focal-point";
 import type { GalleryChartData } from "@/types/chart";
@@ -96,6 +97,15 @@ export function transformToGalleryCard(
     specialtyStatus = dots.specialtyStatus;
   }
 
+  const somethingToKit =
+    chart.project !== null &&
+    canKitUpFirst({
+      status,
+      isFormalKit: chart.isFormalKit,
+      hasFabric: chart.project.fabric !== null,
+      supplies: chart.project.supplies,
+    });
+
   return {
     chartId: chart.id,
     projectId: chart.project?.id ?? null,
@@ -109,6 +119,8 @@ export function transformToGalleryCard(
     status,
     statusGroup,
     wantToStartNext: chart.project?.wantToStartNext ?? false,
+    canKitUpFirst: somethingToKit,
+    kitUpFirst: somethingToKit && (chart.project?.kitUpFirst ?? false),
     genres: chart.genres.map((g) => g.name),
     sizeCategory,
     stitchCount,

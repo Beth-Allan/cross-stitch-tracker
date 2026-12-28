@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent } from "@/__tests__/test-utils";
+import { render, screen, fireEvent, within } from "@/__tests__/test-utils";
 import type { WhatsNextProject } from "@/types/session";
 import { WhatsNextTab } from "./whats-next-tab";
 
@@ -20,7 +20,10 @@ vi.mock("next/link", () => ({
   ),
 }));
 
-vi.mock("@/lib/actions/chart-actions", () => ({ setWantToStartNext: vi.fn() }));
+vi.mock("@/lib/actions/chart-actions", () => ({
+  setWantToStartNext: vi.fn(),
+  setKitUpFirst: vi.fn(),
+}));
 
 function makeProject(overrides: Partial<WhatsNextProject> = {}): WhatsNextProject {
   return {
@@ -30,6 +33,9 @@ function makeProject(overrides: Partial<WhatsNextProject> = {}): WhatsNextProjec
     designerName: "Test Designer",
     status: "UNSTARTED",
     wantToStartNext: false,
+    kitUpFirst: false,
+    canKitUpFirst: true,
+    list: "start",
     kittingPercent: 50,
     dateAdded: new Date("2026-01-01"),
     totalStitches: 10000,
@@ -71,6 +77,65 @@ describe("WhatsNextTab", () => {
     expect(screen.getByRole("button", { name: "Want to start Kitted next" })).toHaveAttribute(
       "aria-pressed",
       "false",
+    );
+  });
+
+  it("gathers the charts to kit up first under their own heading, below the rest", () => {
+    render(
+      <WhatsNextTab
+        projects={[
+          makeProject({ chartId: "c1", chartName: "To Kit", list: "kit", kitUpFirst: true }),
+          makeProject({ chartId: "c2", chartName: "To Start" }),
+        ]}
+        imageUrls={{}}
+      />,
+    );
+
+    const section = screen.getByRole("region", { name: "Kit up first" });
+    expect(within(section).getByText("To Kit")).toBeInTheDocument();
+    expect(within(section).queryByText("To Start")).toBeNull();
+    expect(screen.getByText("1 project ready or getting ready to stitch")).toBeInTheDocument();
+    expect(
+      screen.getByText("To Start").compareDocumentPosition(section) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("does not count zero projects above charts that are all to kit up first", () => {
+    render(<WhatsNextTab projects={[makeProject({ list: "kit" })]} imageUrls={{}} />);
+
+    expect(screen.getByRole("region", { name: "Kit up first" })).toBeInTheDocument();
+    expect(screen.queryByText(/ready or getting ready to stitch/)).toBeNull();
+  });
+
+  it("has no kit-up-first heading when no chart is marked", () => {
+    render(<WhatsNextTab projects={[makeProject()]} imageUrls={{}} />);
+    expect(screen.queryByRole("region", { name: "Kit up first" })).toBeNull();
+  });
+
+  it("offers each mark only where it means something", () => {
+    render(
+      <WhatsNextTab
+        projects={[
+          makeProject({ chartId: "c1", chartName: "Kitted", canKitUpFirst: false }),
+          makeProject({
+            chartId: "c2",
+            chartName: "Stitching",
+            status: "IN_PROGRESS",
+            list: "kit",
+            kitUpFirst: true,
+          }),
+        ]}
+        imageUrls={{}}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "Want to start Kitted next" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Kit up Kitted first" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Want to start Stitching next" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Kit up Stitching first" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
     );
   });
 

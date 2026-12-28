@@ -6,6 +6,7 @@ import { Scissors, ChevronUp, ChevronDown } from "lucide-react";
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "@/components/ui/tooltip";
 import { LinkButton } from "@/components/ui/link-button";
 import { ListRowKebabMenu } from "@/components/features/charts/list-row-kebab-menu";
+import { KitUpFirstBag } from "@/components/features/charts/kit-up-first-bag";
 import { StartNextStar } from "@/components/features/charts/start-next-star";
 import { StatusBadge } from "@/components/features/charts/status-badge";
 import { useSteadyImageUrl } from "@/components/hooks/use-steady-image-url";
@@ -62,11 +63,30 @@ function SmallThumbnail({ card }: { card: GalleryCardData }) {
   );
 }
 
-/** At the start of a row, where a narrow window never cuts it off. */
-function RowStar({ card }: { card: GalleryCardData }) {
-  if (!canStartNext(card)) return null;
+/**
+ * At the start of a row, where a narrow window never cuts them off. Each keeps its own place when
+ * the other is not offered, so they line up down the page.
+ */
+function RowMarks({ card }: { card: GalleryCardData }) {
   return (
-    <StartNextStar chartId={card.chartId} chartName={card.name} marked={card.wantToStartNext} />
+    <div className="grid w-18 shrink-0 grid-cols-2">
+      {canStartNext(card) && (
+        <StartNextStar
+          chartId={card.chartId}
+          chartName={card.name}
+          marked={card.wantToStartNext}
+          className="min-w-9"
+        />
+      )}
+      {card.canKitUpFirst && (
+        <KitUpFirstBag
+          chartId={card.chartId}
+          chartName={card.name}
+          marked={card.kitUpFirst}
+          className="col-start-2 min-w-9"
+        />
+      )}
+    </div>
   );
 }
 
@@ -265,11 +285,11 @@ function ListView({ cards }: { cards: GalleryCardData[] }) {
         <div
           key={card.chartId}
           role="listitem"
-          className="group bg-card border-border hover:bg-muted/50 grid grid-cols-[40px_8px_1fr_auto_44px] items-center gap-x-4 border-b px-4 py-2 transition-colors sm:grid-cols-[80px_8px_minmax(140px,2fr)_minmax(120px,1fr)_minmax(100px,120px)_64px_56px_44px]"
+          className="group bg-card border-border hover:bg-muted/50 grid grid-cols-[40px_8px_1fr_auto_44px] items-center gap-x-4 border-b px-4 py-2 transition-colors sm:grid-cols-[108px_8px_minmax(140px,2fr)_minmax(120px,1fr)_minmax(100px,120px)_64px_56px_44px] sm:gap-x-3"
         >
           <div className="flex items-center">
-            <div className="-ml-1 hidden w-11 shrink-0 sm:block">
-              <RowStar card={card} />
+            <div className="-ml-1 hidden sm:block">
+              <RowMarks card={card} />
             </div>
             <SmallThumbnail card={card} />
           </div>
@@ -289,7 +309,7 @@ function ListView({ cards }: { cards: GalleryCardData[] }) {
 
           <div className="flex flex-col items-end sm:hidden">
             <StatusBadge status={card.status} />
-            <RowStar card={card} />
+            <RowMarks card={card} />
           </div>
           <div className="hidden min-w-0 sm:block">
             <ListContextStats card={card} />
@@ -418,8 +438,8 @@ function TableView({
             >
               <td className="px-4 py-2.5">
                 <div className="flex items-center gap-3">
-                  <div className="-mr-3 -ml-1 w-11 shrink-0">
-                    <RowStar card={card} />
+                  <div className="-mr-3 -ml-1">
+                    <RowMarks card={card} />
                   </div>
                   <SmallThumbnail card={card} />
                   <div className="max-w-80 min-w-0 2xl:max-w-none">

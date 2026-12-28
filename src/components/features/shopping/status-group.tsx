@@ -1,6 +1,7 @@
 "use client";
 
-import { ChevronDown, ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronRight, ShoppingBag } from "lucide-react";
+import { FILLED_BAG } from "@/components/features/charts/chart-mark-button";
 import { cn } from "@/lib/utils";
 import { STATUS_CONFIG } from "@/lib/utils/status";
 import type { ProjectStatus } from "@/generated/prisma/client";
@@ -13,8 +14,13 @@ export const STATUS_GROUP_ORDER: ProjectStatus[] = [
   "KITTED",
 ];
 
+/** A project marked "Kit up first" is under that heading, whatever its status. */
+export type ShoppingGroup = ProjectStatus | "KIT_UP_FIRST";
+
+export const SHOPPING_GROUP_ORDER: ShoppingGroup[] = ["KIT_UP_FIRST", ...STATUS_GROUP_ORDER];
+
 interface StatusGroupProps {
-  status: ProjectStatus;
+  group: ShoppingGroup;
   count: number;
   isExpanded: boolean;
   onToggle: () => void;
@@ -23,32 +29,46 @@ interface StatusGroupProps {
 }
 
 export function StatusGroup({
-  status,
+  group,
   count,
   isExpanded,
   onToggle,
   onSelectAll,
   children,
 }: StatusGroupProps) {
-  const config = STATUS_CONFIG[status];
+  const label = group === "KIT_UP_FIRST" ? "Kit up first" : STATUS_CONFIG[group].label;
 
   return (
-    <div role="group" aria-labelledby={`group-${status}`}>
+    <div role="group" aria-labelledby={`group-${group}`}>
       <div className="flex items-center justify-between py-2">
         <button
           type="button"
           onClick={onToggle}
           aria-expanded={isExpanded}
           className="flex items-center gap-2"
-          id={`group-${status}`}
+          id={`group-${group}`}
         >
           {isExpanded ? (
             <ChevronDown className="text-muted-foreground h-4 w-4" />
           ) : (
             <ChevronRight className="text-muted-foreground h-4 w-4" />
           )}
-          <span aria-hidden="true" className={cn("h-2 w-2 rounded-full", config.dotClass)} />
-          <span className="text-[11px] font-semibold tracking-wider uppercase">{config.label}</span>
+          {group === "KIT_UP_FIRST" ? (
+            <ShoppingBag
+              aria-hidden="true"
+              strokeWidth={1.75}
+              className={cn(
+                "size-4 fill-[var(--status-kitting-dot)] text-[var(--status-kitting-text)]",
+                FILLED_BAG,
+              )}
+            />
+          ) : (
+            <span
+              aria-hidden="true"
+              className={cn("h-2 w-2 rounded-full", STATUS_CONFIG[group].dotClass)}
+            />
+          )}
+          <span className="text-[11px] font-semibold tracking-wider uppercase">{label}</span>
           <span className="bg-muted text-muted-foreground rounded-full px-1.5 py-0.5 font-mono text-[11px] font-semibold">
             {count}
           </span>
@@ -57,7 +77,7 @@ export function StatusGroup({
           type="button"
           onClick={onSelectAll}
           className="text-progress-foreground hover:text-selected-foreground text-xs font-medium transition-colors"
-          aria-label={`Select all ${config.label} projects`}
+          aria-label={`Select all ${label} projects`}
         >
           Select all
         </button>

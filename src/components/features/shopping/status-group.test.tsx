@@ -4,7 +4,7 @@ import { StatusGroup, STATUS_GROUP_ORDER } from "./status-group";
 
 describe("StatusGroup", () => {
   const defaultProps = {
-    status: "KITTING" as const,
+    group: "KITTING" as const,
     count: 12,
     isExpanded: true,
     onToggle: vi.fn(),
@@ -97,7 +97,7 @@ describe("StatusGroup", () => {
 
   it("'Select all' button has aria-label 'Select all {StatusLabel} projects'", () => {
     render(
-      <StatusGroup {...defaultProps} status="IN_PROGRESS">
+      <StatusGroup {...defaultProps} group="IN_PROGRESS">
         <div>children</div>
       </StatusGroup>,
     );

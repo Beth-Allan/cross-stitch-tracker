@@ -8,10 +8,11 @@ import { getObjectPositionStyle } from "@/lib/utils/focal-point";
 import { formatNumber } from "@/lib/utils/format-number";
 import { isStillToBuy } from "@/lib/utils/kitting";
 import { getEffectiveStitchCount } from "@/lib/utils/size-category";
+import { KitUpFirstBag } from "@/components/features/charts/kit-up-first-bag";
 import { SizeBadge } from "@/components/features/charts/size-badge";
 import { StatusBadge } from "@/components/features/charts/status-badge";
 import { ColorSwatch } from "@/components/features/supplies/color-swatch";
-import { StatusGroup, STATUS_GROUP_ORDER } from "./status-group";
+import { StatusGroup, SHOPPING_GROUP_ORDER, type ShoppingGroup } from "./status-group";
 import { SelectionCounter } from "./selection-counter";
 import { EmptyState } from "@/components/ui/empty-state";
 import { QuantityControl } from "./quantity-control";
@@ -21,7 +22,6 @@ import type {
   ShoppingFabricNeed,
 } from "@/types/dashboard";
 import type { OnUpdateAcquired } from "@/types/shopping";
-import type { ProjectStatus } from "@/generated/prisma/client";
 import { brandWithLine } from "@/lib/utils/supply-label";
 import { DiscontinuedLine } from "@/components/features/supplies/discontinued-mark";
 
@@ -63,8 +63,8 @@ interface ProjectAccordionProps {
   onUpdateAcquired: OnUpdateAcquired;
   pendingIds: Set<string>;
   failedIds: Set<string>;
-  collapsedGroups: Set<ProjectStatus>;
-  onToggleGroup: (status: ProjectStatus) => void;
+  collapsedGroups: Set<ShoppingGroup>;
+  onToggleGroup: (group: ShoppingGroup) => void;
   isSearchActive: boolean;
   selectedCount: number;
   totalCount: number;
@@ -107,11 +107,10 @@ export function ProjectAccordion({
   }, []);
 
   const groupedProjects = useMemo(() => {
-    const map = new Map<ProjectStatus, ShoppingCartProject[]>();
+    const map = new Map<ShoppingGroup, ShoppingCartProject[]>();
     for (const project of projects) {
-      const group = map.get(project.status) ?? [];
-      group.push(project);
-      map.set(project.status, group);
+      const group = project.kitUpFirst ? "KIT_UP_FIRST" : project.status;
+      map.set(group, [...(map.get(group) ?? []), project]);
     }
     return map;
   }, [projects]);
@@ -162,17 +161,17 @@ export function ProjectAccordion({
       {counterHeader}
 
       <div className="flex flex-col gap-4">
-        {STATUS_GROUP_ORDER.map((status) => {
-          const groupProjects = groupedProjects.get(status);
+        {SHOPPING_GROUP_ORDER.map((group) => {
+          const groupProjects = groupedProjects.get(group);
           if (!groupProjects || groupProjects.length === 0) return null;
 
           return (
             <StatusGroup
-              key={status}
-              status={status}
+              key={group}
+              group={group}
               count={groupProjects.length}
-              isExpanded={!collapsedGroups.has(status)}
-              onToggle={() => onToggleGroup(status)}
+              isExpanded={!collapsedGroups.has(group)}
+              onToggle={() => onToggleGroup(group)}
               onSelectAll={() => onSelectGroup(groupProjects.map((p) => p.projectId))}
             >
               <div className="flex flex-col gap-2">
@@ -284,6 +283,16 @@ export function ProjectAccordion({
                             )}
                           />
                         </button>
+
+                        <div className="-my-1 -mr-1 w-11 shrink-0">
+                          {project.canKitUpFirst && (
+                            <KitUpFirstBag
+                              chartId={project.chartId}
+                              chartName={project.projectName}
+                              marked={project.kitUpFirst}
+                            />
+                          )}
+                        </div>
                       </div>
 
                       {isExpanded && (

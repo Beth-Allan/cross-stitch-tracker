@@ -4,7 +4,12 @@ import type { Prisma } from "@/generated/prisma/client";
 import { requireAuth } from "@/lib/auth-guard";
 import { listCoverKey } from "@/lib/utils/cover-keys";
 import { FABRIC_ALREADY_LINKED } from "@/lib/utils/action-errors";
-import { calculateFormalKitPercent, calculateKittingPercent } from "@/lib/utils/kitting";
+import {
+  calculateFormalKitPercent,
+  calculateKittingPercent,
+  canKitUpFirst,
+} from "@/lib/utils/kitting";
+import { FINISHED_STATUSES } from "@/lib/utils/series-progress";
 import { chartTotalStitches } from "@/lib/utils/size-category";
 import { reworkCalculatedNeeds } from "@/lib/actions/thread-need-rework";
 import { countFor } from "@/components/features/supply-table/thread-need";
@@ -32,7 +37,9 @@ function leadWith<T extends { count: number }>(count: number | null, pieces: T[]
 const KITTED_ENOUGH_PERCENT = 90;
 
 /**
- * The projects not yet started that are flagged wantToStartNext or kitted enough to start.
+ * What's Next's two lists. `start` is the projects not yet started that are flagged wantToStartNext
+ * or kitted enough to start. `kit` is the rest of those marked "Kit up first" that still need
+ * something, started or not.
  * Ranked by (1) wantToStartNext, (2) kitting %, (3) dateAdded.
  */
 export async function getWhatsNextProjects(): Promise<WhatsNextProject[]> {
@@ -40,7 +47,10 @@ export async function getWhatsNextProjects(): Promise<WhatsNextProject[]> {
 
   const project = {
     userId: user.id,
-    status: { in: NOT_STARTED_STATUSES },
+    OR: [
+      { status: { in: NOT_STARTED_STATUSES } },
+      { kitUpFirst: true, status: { notIn: [...FINISHED_STATUSES] } },
+    ],
   } satisfies Prisma.ProjectWhereInput;
 
   // The kitting figure needs a few totals per project, not the rows behind them, so the junction
@@ -64,6 +74,7 @@ export async function getWhatsNextProjects(): Promise<WhatsNextProject[]> {
             id: true,
             status: true,
             wantToStartNext: true,
+            kitUpFirst: true,
             fabric: { select: { id: true } },
           },
         },
@@ -77,6 +88,20 @@ export async function getWhatsNextProjects(): Promise<WhatsNextProject[]> {
     .map((c) => {
       const p = c.project!;
       const projectSupplies = supplies.get(p.id) ?? EMPTY_PROJECT_SUPPLIES;
+      const kittingPercent = c.isFormalKit
+        ? calculateFormalKitPercent(projectSupplies)
+        : calculateKittingPercent(totalSupplyRollup(projectSupplies), p.fabric !== null);
+      const somethingToKit = canKitUpFirst({
+        status: p.status,
+        isFormalKit: c.isFormalKit,
+        hasFabric: p.fabric !== null,
+        supplies: projectSupplies,
+      });
+      const notStarted = NOT_STARTED_STATUSES.includes(p.status);
+      // Starting a chart leaves its star saved, where no screen shows it or lets it be cleared.
+      const wantToStartNext = notStarted && p.wantToStartNext;
+      const readyToStart =
+        wantToStartNext || (notStarted && kittingPercent >= KITTED_ENOUGH_PERCENT);
 
       return {
         chartId: c.id,
@@ -84,15 +109,16 @@ export async function getWhatsNextProjects(): Promise<WhatsNextProject[]> {
         coverThumbnailUrl: listCoverKey(c),
         designerName: c.designer?.name ?? null,
         status: p.status,
-        wantToStartNext: p.wantToStartNext,
-        kittingPercent: c.isFormalKit
-          ? calculateFormalKitPercent(projectSupplies)
-          : calculateKittingPercent(totalSupplyRollup(projectSupplies), p.fabric !== null),
+        wantToStartNext,
+        kitUpFirst: somethingToKit && p.kitUpFirst,
+        canKitUpFirst: somethingToKit,
+        list: readyToStart ? ("start" as const) : ("kit" as const),
+        kittingPercent,
         dateAdded: c.dateAdded,
         totalStitches: chartTotalStitches(c),
       };
     })
-    .filter((p) => p.wantToStartNext || p.kittingPercent >= KITTED_ENOUGH_PERCENT);
+    .filter((p) => p.list === "start" || p.kitUpFirst);
 
   // Ranking: wantToStartNext first, then kitting % desc, then dateAdded asc
   projects.sort((a, b) => {

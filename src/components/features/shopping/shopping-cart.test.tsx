@@ -5,6 +5,8 @@ import { updateSupplyAcquired } from "@/lib/actions/shopping-cart-actions";
 import { toast } from "sonner";
 import type { ShoppingCartData } from "@/types/dashboard";
 
+vi.mock("@/lib/actions/chart-actions", () => ({ setKitUpFirst: vi.fn() }));
+
 vi.mock("@/lib/actions/shopping-cart-actions", () => ({
   updateSupplyAcquired: vi.fn().mockResolvedValue({ success: true }),
 }));
@@ -54,6 +56,8 @@ const mockData: ShoppingCartData = {
       beadCount: 2,
       specialtyCount: 1,
       fabricNeeded: true,
+      kitUpFirst: false,
+      canKitUpFirst: true,
       hasFabric: false,
       stitchCount: 0,
       stitchesWide: 0,
@@ -72,6 +76,8 @@ const mockData: ShoppingCartData = {
       beadCount: 0,
       specialtyCount: 0,
       fabricNeeded: false,
+      kitUpFirst: false,
+      canKitUpFirst: true,
       hasFabric: true,
       stitchCount: 0,
       stitchesWide: 0,
@@ -90,6 +96,8 @@ const mockData: ShoppingCartData = {
       beadCount: 0,
       specialtyCount: 0,
       fabricNeeded: true,
+      kitUpFirst: false,
+      canKitUpFirst: true,
       hasFabric: false,
       stitchCount: 0,
       stitchesWide: 0,
@@ -108,6 +116,8 @@ const mockData: ShoppingCartData = {
       beadCount: 0,
       specialtyCount: 0,
       fabricNeeded: false,
+      kitUpFirst: false,
+      canKitUpFirst: true,
       hasFabric: true,
       stitchCount: 0,
       stitchesWide: 0,
@@ -458,6 +468,8 @@ describe("ShoppingCart", () => {
           beadCount: 0,
           specialtyCount: 0,
           fabricNeeded: false,
+          kitUpFirst: false,
+          canKitUpFirst: true,
           hasFabric: true,
           stitchCount: 0,
           stitchesWide: 0,

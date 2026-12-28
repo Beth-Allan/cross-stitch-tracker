@@ -42,15 +42,14 @@ The single ordered list of coming sessions: **what Beth types**, and what it is.
 CLAUDE.md's "Session discipline".
 
 The queue is **Beth's to reorder anytime** — say the word in any session, or at `/cleanup`.
-`/progress` reads this queue and never changes it. Model lanes are not a column: **Opus is the
-default**, and a row says otherwise only when it is otherwise (protocol §1).
+`/progress` reads this queue and never changes it. **Opus is the default** lane; a row says when it is another (protocol §1).
 
-1. `/tweak` — **Beth's tweak list**, one per `/tweak` (backlog, "Beth's tweak list"): next, charts to kit up first (9)
+1. `/tweak` — **Beth's tweak list** (backlog): next, how many of a series you own (10)
 2. `/work-item S-3` — **parts fill in the total**; S-4 to S-14 follow
 3. `/design-session` — **DS-8, how shared projects look**. **Lane: Fable**
 4. `/work-item G-1` — **the shared-projects tables**; G-2 to G-14 follow
 5. `/cleanup` — **the second half: eleven short questions**, written out (`notes.md`, "The rest of the 2026-12-25 cleanup"). The last is where F-31 to F-36 belong
-6. `/design-session` — **DS-1, the foundation session** — palette, type and token direction (D-06); output becomes D-1. **Lane: Fable.** Also carries P14's image question and D-23's Safari empty-date-box question (backlog design-track inputs)
+6. `/design-session` — **DS-1, the foundation session** — palette, type and token direction (D-06); output becomes D-1. **Lane: Fable.** Also carries P14's image question and D-23's Safari date-box question (backlog)
 7. `/work-item F-15` — **test-date cleanup** — test fixtures stop using times the app never stores
 8. `/work-item F-30` — **Every test starts with clean stand-ins** (D-122)
 9. `/review F-30` — merges F-30 — **Lane: Fable**
@@ -126,6 +125,7 @@ Briefs: `docs/process/build-plan.md`. Finished lines leave after 30 days (above)
   - **`/tweak`: the app runs beside its database** (D-154) · reviewed · 2026-12-28 · Opus 5.6 · PR #337
   - **`/tweak`: count from the colours, instant supply search, the start-next star, series, covers, shopping rows** (D-153 to D-156) · built · 2026-12-28 · Opus 5.6 · PR #336, #338 to #342
   - **`/tweak`: Most Stitched Genres counts stitches done** (D-149, D-157) · reviewed · 2026-12-28 · Opus 5.6 · PR #343
+  - **`/tweak`: kit up first** (D-158) · reviewed · 2026-12-28 · Opus 5.6 · PR #344
   - **F-31** to **F-36** six small-fault items (D-132) · queued
 - **Stage R — process-enabling fixes** · R-1, R-2 and R-3 finished; their lines have left. Nothing live.
 - **Stage C — the supply catalogues**

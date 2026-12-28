@@ -167,4 +167,18 @@ describe("ProjectDetailHero", () => {
     render(<ProjectDetailHero chart={defaultChart} imageUrls={{}} />);
     expect(screen.queryByRole("button", { name: "Want to start next" })).toBeNull();
   });
+
+  it("offers the kit-up-first bag only while something is left to kit", () => {
+    const chart = createMockChartWithRelations({
+      project: { status: "IN_PROGRESS", kitUpFirst: true },
+    });
+    const { rerender } = render(<ProjectDetailHero chart={chart} imageUrls={{}} canKitUpFirst />);
+    expect(screen.getByRole("button", { name: "Kit up first" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+
+    rerender(<ProjectDetailHero chart={chart} imageUrls={{}} canKitUpFirst={false} />);
+    expect(screen.queryByRole("button", { name: "Kit up first" })).toBeNull();
+  });
 });

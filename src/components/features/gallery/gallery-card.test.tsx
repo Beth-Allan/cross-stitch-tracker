@@ -398,4 +398,40 @@ describe("GalleryCard — calendar-date convention", () => {
       expect(screen.queryByRole("button", { name: /want to start/i })).toBeNull();
     });
   });
+
+  describe("kit-up-first bag", () => {
+    it.each([true, false])(
+      "shows whether the chart is marked (%s), outside the card's links",
+      (marked) => {
+        render(
+          <GalleryCard card={createMockGalleryCard({ canKitUpFirst: true, kitUpFirst: marked })} />,
+        );
+
+        const bag = screen.getByRole("button", { name: "Kit up Test Project first" });
+        expect(bag).toHaveAttribute("aria-pressed", String(marked));
+        expect(bag.closest("a")).toBeNull();
+      },
+    );
+
+    it("is offered on a chart being stitched, where the star is not", () => {
+      render(
+        <GalleryCard
+          card={createMockGalleryCard({
+            status: "IN_PROGRESS",
+            statusGroup: "wip",
+            canKitUpFirst: true,
+          })}
+        />,
+      );
+
+      expect(screen.getByRole("button", { name: "Kit up Test Project first" })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /want to start/i })).toBeNull();
+    });
+
+    it("is not offered on a chart with nothing left to kit", () => {
+      render(<GalleryCard card={createMockGalleryCard({ canKitUpFirst: false })} />);
+
+      expect(screen.queryByRole("button", { name: /kit up/i })).toBeNull();
+    });
+  });
 });

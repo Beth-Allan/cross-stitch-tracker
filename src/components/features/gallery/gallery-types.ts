@@ -39,6 +39,9 @@ export type GalleryCardData = OptionalFocalPoint & {
   status: ProjectStatus;
   statusGroup: StatusGroup;
   wantToStartNext: boolean;
+  /** Marked, and something is still missing. */
+  kitUpFirst: boolean;
+  canKitUpFirst: boolean;
   genres: string[];
   sizeCategory: SizeCategory;
   stitchCount: number;

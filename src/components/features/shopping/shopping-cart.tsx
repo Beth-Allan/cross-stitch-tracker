@@ -19,7 +19,7 @@ import { SearchInput } from "./search-input";
 import { updateSupplyAcquired } from "@/lib/actions/shopping-cart-actions";
 import { isStillToBuy } from "@/lib/utils/kitting";
 import type { ShoppingCartData } from "@/types/dashboard";
-import type { ProjectStatus } from "@/generated/prisma/client";
+import type { ShoppingGroup } from "./status-group";
 import { cn } from "@/lib/utils";
 
 const STORAGE_KEY = "shopping-cart-selected-projects";
@@ -127,7 +127,7 @@ export function ShoppingCart({ data, imageUrls }: ShoppingCartProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const deferredSearch = useDeferredValue(searchQuery);
   const [supplySearchQuery, setSupplySearchQuery] = useState("");
-  const [collapsedGroups, setCollapsedGroups] = useState<Set<ProjectStatus>>(new Set());
+  const [collapsedGroups, setCollapsedGroups] = useState<Set<ShoppingGroup>>(new Set());
   const filteredProjects = useMemo(() => {
     if (!deferredSearch) return projectsWithNeeds;
     const lower = deferredSearch.toLowerCase();
@@ -194,11 +194,11 @@ export function ShoppingCart({ data, imageUrls }: ShoppingCartProps) {
     [setSelectedIds],
   );
 
-  const toggleGroup = useCallback((status: ProjectStatus) => {
+  const toggleGroup = useCallback((group: ShoppingGroup) => {
     setCollapsedGroups((prev) => {
       const next = new Set(prev);
-      if (next.has(status)) next.delete(status);
-      else next.add(status);
+      if (next.has(group)) next.delete(group);
+      else next.add(group);
       return next;
     });
   }, []);

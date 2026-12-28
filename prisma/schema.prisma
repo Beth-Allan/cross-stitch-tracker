@@ -121,6 +121,9 @@ model Project {
   stitchingAppId       String?
   needsOnionSkinning   Boolean            @default(false)
   wantToStartNext      Boolean            @default(false)
+  /// Marked to be kitted ahead of the others. It says nothing once the project is fully kitted or
+  /// finished, and is left as it was, so it counts again if a supply is added.
+  kitUpFirst           Boolean            @default(false)
   preferredStartSeason String?
   // What the skein and fabric calculators work from.
   strandCount          Int                @default(2) // 1-6, default 2

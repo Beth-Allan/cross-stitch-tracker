@@ -3,6 +3,7 @@
 import { HeroCoverBanner } from "./hero-cover-banner";
 import { HeroStatusBadge } from "./hero-status-badge";
 import { HeroKebabMenu } from "./hero-kebab-menu";
+import { KitUpFirstBag } from "@/components/features/charts/kit-up-first-bag";
 import { StartNextStar } from "@/components/features/charts/start-next-star";
 import { SizeBadge } from "@/components/features/charts/size-badge";
 import { BackToGalleryLink } from "@/components/features/charts/back-to-gallery-link";
@@ -35,6 +36,8 @@ function getCelebrationClasses(status: ProjectStatus): string {
 interface ProjectDetailHeroProps {
   chart: ChartWithProject;
   imageUrls: Record<string, string>;
+  /** Something it needs is not in hand yet. False when its supplies could not be read. */
+  canKitUpFirst?: boolean;
   onStatusChange?: (status: ProjectStatus) => void;
   onAddParts?: () => void;
 }
@@ -47,6 +50,7 @@ interface ProjectDetailHeroProps {
 export function ProjectDetailHero({
   chart,
   imageUrls,
+  canKitUpFirst = false,
   onStatusChange,
   onAddParts,
 }: ProjectDetailHeroProps) {
@@ -114,6 +118,15 @@ export function ProjectDetailHero({
             chartId={chart.id}
             chartName={chart.name}
             marked={project.wantToStartNext}
+            variant="labelled"
+          />
+        )}
+
+        {project && canKitUpFirst && (
+          <KitUpFirstBag
+            chartId={chart.id}
+            chartName={chart.name}
+            marked={project.kitUpFirst}
             variant="labelled"
           />
         )}

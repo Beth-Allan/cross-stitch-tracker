@@ -148,10 +148,10 @@ the spacing half of 23 under Design-track inputs), and 25 is a fault (maintenanc
    I haven't stitched any of the genres showing up - they're just ones I want to stitch."_ Each genre
    shows its stitches done and the number of projects they came from; a chart with nothing logged adds nothing, and a
    finished one adds only what was logged.
-9. **New 2026-12-28, at her 20 · Charts to kit up first** · _"It might be helpful to do a separate tweak for indicating
-   charts that I'd like to focus on kitting up with priority as a separate tweak though."_ Nothing marks one today: the
-   star means "start next". Ask her what the mark is and where it should show (Browse, What's Next, the shopping list,
-   which is where kitting up is bought for). A new saved mark is a schema change, so review-gated.
+9. **Taken 2026-12-28, D-158, PR #344 · New, at her 20 · Charts to kit up first** · _"It might be helpful to do a separate tweak for indicating
+   charts that I'd like to focus on kitting up with priority as a separate tweak though."_ A shopping bag beside the
+   star marks a chart. Marked charts lead the shopping list and have their own list on What's Next, until fully kitted.
+   Where it should live for good is a design input (below, "Whole-app").
 
 10 to 14 are what she picked or typed on 2026-12-28, asked what else about series she would like soon:
 
@@ -194,6 +194,14 @@ reaches. Nothing was dropped.
 **These move to `docs/design/screens.md` (the manifest **file** — not `docs/design/screens/`, the directory canon lands in)** when that manifest is scaffolded at overhaul step 8,
 filed against the screen each belongs to. Until then this is their only home — do not let step 8
 leave them behind.
+
+**Whole-app, "Kit up first":**
+
+- **Where the kit-up-first mark belongs** _(Beth, `/tweak`, 2026-12-28, D-158)_: _"Add a note for our redesign (when
+  we get there) to think carefully about where this should go properly."_ Today a bag sits beside the star on Browse,
+  on a chart's page, on What's Next and on the shopping list, and the marked charts gather at the top of the shopping
+  list and under a heading on What's Next. The Dashboard and a Browse filter were offered and not taken. Weigh the star
+  and the bag together, on every screen that carries them.
 
 **Whole-app, every date field:**
 

@@ -84,6 +84,59 @@ describe("shopping-cart-actions", () => {
       );
     });
 
+    it("reads projects in an order that marking one cannot change", async () => {
+      mockPrisma.project.findMany.mockResolvedValue([]);
+
+      const { getShoppingCartData } = await import("./shopping-cart-actions");
+      await getShoppingCartData();
+
+      expect(mockPrisma.project.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ orderBy: [{ createdAt: "asc" }, { id: "asc" }] }),
+      );
+    });
+
+    it("carries the kit-up-first mark only while something is left to buy", async () => {
+      const line = {
+        id: "pt-1",
+        threadId: "t1",
+        quantityRequired: 3,
+        quantityAcquired: 3,
+        thread: {
+          colorCode: "310",
+          colorName: "Black",
+          hexColor: "#000000",
+          brand: { name: "DMC" },
+          line: { name: "" },
+        },
+      };
+      const project = {
+        userId: "user-1",
+        status: "IN_PROGRESS",
+        kitUpFirst: true,
+        chart: { name: "A Chart", isFormalKit: false, stitchesWide: 10, stitchesHigh: 10 },
+        projectThreads: [line],
+        projectBeads: [],
+        projectSpecialty: [],
+        fabric: { name: "Aida" },
+      };
+      mockPrisma.project.findMany.mockResolvedValue([
+        { ...project, id: "kitted" },
+        { ...project, id: "short", projectThreads: [{ ...line, quantityAcquired: 2 }] },
+        { ...project, id: "no-fabric", fabric: null },
+        { ...project, id: "unmarked", kitUpFirst: false, fabric: null },
+      ]);
+
+      const { getShoppingCartData } = await import("./shopping-cart-actions");
+      const { projects } = await getShoppingCartData();
+
+      expect(projects.map((p) => [p.projectId, p.canKitUpFirst, p.kitUpFirst])).toEqual([
+        ["kitted", false, false],
+        ["short", true, true],
+        ["no-fabric", true, true],
+        ["unmarked", true, false],
+      ]);
+    });
+
     it("reads each chart's size, and whether its fabric is in hand", async () => {
       const project = {
         userId: "user-1",
