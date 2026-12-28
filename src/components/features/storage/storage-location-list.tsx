@@ -78,7 +78,7 @@ export function StorageLocationList({ locations }: StorageLocationListProps) {
   }
 
   return (
-    <div className="px-6 pt-6 pb-4">
+    <div>
       <div className="mb-5 flex items-center justify-between">
         <h1 className="font-heading text-2xl font-semibold">Storage Locations</h1>
         <Button onClick={() => setIsAdding(true)}>

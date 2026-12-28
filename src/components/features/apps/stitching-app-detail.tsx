@@ -51,7 +51,7 @@ export function StitchingAppDetail({ app }: StitchingAppDetailProps) {
   }
 
   return (
-    <div className="px-6 pt-6 pb-4">
+    <div>
       <Link
         href="/apps"
         className="text-muted-foreground hover:text-foreground mb-4 inline-flex items-center gap-1.5 text-sm transition-colors"

@@ -28,7 +28,7 @@ function EmptySection({ message }: { message: string }) {
  */
 export function MainDashboard({ data, startNextCards, imageUrls }: MainDashboardProps) {
   return (
-    <div className="mx-auto max-w-[1100px] space-y-16">
+    <div className="space-y-16">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="font-heading text-2xl font-semibold">Your Library</h1>
@@ -65,7 +65,7 @@ export function MainDashboard({ data, startNextCards, imageUrls }: MainDashboard
             <SectionHeading title="Start Next" />
             <div className="mt-4">
               {startNextCards.length > 0 ? (
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-[repeat(auto-fill,minmax(280px,1fr))]">
                   {startNextCards.slice(0, 2).map((card) => (
                     <GalleryCard key={card.chartId} card={card} />
                   ))}

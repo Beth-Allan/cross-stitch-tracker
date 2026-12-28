@@ -127,6 +127,7 @@ Briefs: `docs/process/build-plan.md`. Finished lines leave after 30 days (above)
   - **`/broken`: clicking a day closes the calendar** (D-134) · built · 2026-12-25 · Opus 5.6 · PR #300
   - **`/broken`: a formal kit has its fabric and floss** (D-135) · built · 2026-12-25 · Opus 5.6 · PR #301
   - **`/broken`: the supply search lists every match, by brand** (D-150) · built · 2026-12-27 · Opus 5.6 · PR #323
+  - **`/broken`: pages use the full width** (D-151) · built · 2026-12-27 · Opus 5.6 · PR #324
   - **F-31** to **F-36** six small-fault items (D-132) · queued
 - **Stage R — process-enabling fixes** · R-1, R-2 and R-3 finished; their lines have left. Nothing live.
 - **Stage C — the supply catalogues**
