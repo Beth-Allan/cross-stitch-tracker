@@ -1,5 +1,14 @@
-import { describe, expect, it, vi, beforeEach } from "vitest";
-import { act, render, screen, waitFor, within, userEvent } from "@/__tests__/test-utils";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  act,
+  configure,
+  getConfig,
+  render,
+  screen,
+  userEvent,
+  waitFor,
+  within,
+} from "@/__tests__/test-utils";
 import { useQueryStates } from "nuqs";
 import { NuqsTestingAdapter, type UrlUpdateEvent } from "nuqs/adapters/testing";
 import { suppliesSearchParams } from "@/app/(dashboard)/supplies/search-params";
@@ -292,7 +301,14 @@ describe("SupplyCatalog", () => {
     expect(screen.queryByText(/brands like Mill Hill/)).not.toBeInTheDocument();
   });
 
-  describe("page by page", () => {
+  describe("page by page", { timeout: 10_000 }, () => {
+    // Each look that finds nothing formats all sixty rows for its error, which on CI's slower
+    // machine can use up the default one-second wait before the redraw lands. The group's own limit
+    // is longer than the wait, so a redraw that never comes still fails by naming what was missing.
+    const { asyncUtilTimeout } = getConfig();
+    beforeAll(() => configure({ asyncUtilTimeout: 4000 }));
+    afterAll(() => configure({ asyncUtilTimeout }));
+
     const manyThreads: ThreadWithBrand[] = Array.from({ length: 130 }, (_, i) => ({
       ...createMockThread({
         id: `many-${i + 1}`,

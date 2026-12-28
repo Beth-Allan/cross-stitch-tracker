@@ -45,7 +45,7 @@ The queue is **Beth's to reorder anytime** — say the word in any session, or a
 `/progress` reads this queue and never changes it. Model lanes are not a column: **Opus is the
 default**, and a row says otherwise only when it is otherwise (protocol §1).
 
-1. `/broken` — **the slow test that fails by itself**: a longer wait (ledger, 2026-12-24)
+1. `/broken` — **the monthly chart can miss a session** (ledger, 2026-12-27)
 2. `/tweak` — **Beth's tweak list**, one per `/tweak` (backlog, "Beth's tweak list")
 3. `/work-item S-3` — **parts fill in the total**; S-4 to S-14 follow
 4. `/design-session` — **DS-8, how shared projects look**. **Lane: Fable**
@@ -63,7 +63,7 @@ default**, and a row says otherwise only when it is otherwise (protocol §1).
 16. `/work-item F-36` — **Behind-the-scenes tidying**: nothing changes on screen
 17. `/work-item M-6` — **Dependency maintenance, January** — **due 2027-01-24**
 18. `/work-item M-D1` — **Restore drill, March 2027** — **due 2027-03-04**. Opens by asking Beth for three screenshots.
-19. `/work-item C-3` — **The Anchor catalogue** (D-42) — opens by asking Beth whether the dataset's licence note is basis enough. Merges on her word. Last, by Beth's word: she does not stitch with Anchor
+19. `/work-item C-3` — **The Anchor catalogue** (D-42) — opens with one licence question for Beth. Merges on her word. Last, by Beth's word
 
 Gated items each add a `/review` row when they finish: the builder stops at `built, awaiting
 review`, the review merges.
@@ -131,6 +131,7 @@ Briefs: `docs/process/build-plan.md`. Finished lines leave after 30 days (above)
   - **`/broken`: a new chart keeps what you have** · built · 2026-12-27 · Opus 5.6 · PR #328
   - **`/tweak`: 30 count** (D-152) · built · 2026-12-27 · Opus 5.6 · PR #329
   - **`/tweak`: newest colour on top** (D-149) · built · 2026-12-27 · Opus 5.6 · PR #330
+  - **`/broken`: the slow Supplies test** · built · 2026-12-27 · Opus 5.6 · PR #332
   - **F-31** to **F-36** six small-fault items (D-132) · queued
 - **Stage R — process-enabling fixes** · R-1, R-2 and R-3 finished; their lines have left. Nothing live.
 - **Stage C — the supply catalogues**

@@ -1264,14 +1264,13 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
 
 ### F-36 Behind-the-scenes tidying — **created by Beth's ruling D-132; nothing visible; merges on green after layer 1, once Beth has approved the test titles**
 
-- **Objective:** six ledger rows: 12-24 the slow Supplies page test · 12-24 two pairs of tests with the
-  same body · 12-24 two test group titles with a retired number · 12-15 a test title that says beads
+- **Objective:** five ledger rows (a sixth, the slow Supplies page test, closed by `/broken`, PR #332):
+  12-24 two pairs of tests with the same body · 12-24 two test group titles with a retired number · 12-15 a test title that says beads
   never carry a mark · 12-24 the layout's signed-in check · 12-23 counts written two ways.
 - **Traps:** ① D-132 approves no test removal: put the duplicate pairs and the retitles to Beth as
-  one plain question, record it, and use the trailer. ② The slow test gets a longer wait or fewer rows;
-  what it asserts stays. ③ A changed test file may be review-gated: check the list first.
+  one plain question, record it, and use the trailer. ② A changed test file may be review-gated: check the list first.
 - **Gate changes:** none. Review-gated paths touched: none expected.
-- **Done-when:** all six rows Resolved; every removal and retitle approved on the record; gate green, layer 1 passed.
+- **Done-when:** all five rows Resolved; every removal and retitle approved on the record; gate green, layer 1 passed.
 
 ### F-29 Housekeeping batch two — **created by Beth's ruling D-89 (2026-12-06 `/cleanup`); its header row split off 2026-12-23 as F-29b, because that row alone is review-gated (trap ④); one rare visible swatch, so UI-touching: Beth gives her word before merge**
 
