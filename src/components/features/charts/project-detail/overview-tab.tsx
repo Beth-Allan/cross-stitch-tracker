@@ -16,6 +16,7 @@ import { getEffectiveStitchCount } from "@/lib/utils/size-category";
 import { formatTimestamp } from "@/components/features/gallery/gallery-format";
 import { formatNumber } from "@/lib/utils/format-number";
 import { formatCalendarDate } from "@/lib/utils/calendar-date";
+import { areSuppliesReady } from "@/lib/utils/kitting";
 import { SECTION_ORDER, type OverviewSection } from "./types";
 import type { ProjectDetailProps } from "./types";
 import { ChartFileList } from "./chart-file-list";
@@ -120,7 +121,7 @@ export function OverviewTab({ chart, supplies, sessionCount }: OverviewTabProps)
           />
           <KittingItem
             label="Supplies"
-            ready={chart.isFormalKit || supplyCount > 0}
+            ready={supplies !== null && areSuppliesReady(supplies, chart.isFormalKit)}
             detail={
               supplyCount > 0
                 ? `${supplyCount} item${supplyCount !== 1 ? "s" : ""} linked`

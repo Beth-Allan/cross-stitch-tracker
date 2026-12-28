@@ -415,6 +415,11 @@ took.
 D-143's switch-offs are in `.claude/settings.local.json` on Beth's machine, which git ignores: the Claude Docs connector
 under `deniedMcpServers`, and 17 skills under `skillOverrides`.
 
+**They are on one machine only** (found 2026-12-27, when Beth asked why a session filled so fast). The computer named
+WanderPro has a `settings.local.json` without them, and also loads 67 `gsd-*` skills and 33 `gsd-*` agents from
+`~/.claude`, which CLAUDE.md says do not exist. A session there opened at 76,679 tokens. The 17 skills are not named
+anywhere in the repo, so the list has to come from the machine that has it.
+
 ## W-20 · any build session — the close can give back what the slice saved (2026-12-27, W-19)
 
 Since W-19 a build session reads the slice `npm run -s brief <id>` prints, not the whole work log (protocol §4): about
