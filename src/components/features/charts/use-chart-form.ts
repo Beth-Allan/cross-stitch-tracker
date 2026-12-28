@@ -341,6 +341,7 @@ export function useChartForm({
                 supplyId: r.supplyId,
                 stitchCount: r.stitchCount,
                 need: r.need,
+                have: r.have,
                 isNeedOverridden: r.isNeedOverridden,
               })),
             beads: supplyRows
@@ -349,6 +350,7 @@ export function useChartForm({
               .map((r) => ({
                 supplyId: r.supplyId,
                 need: r.need,
+                have: r.have,
               })),
             specialty: supplyRows
               .filter((r) => r.type === "SPECIALTY")
@@ -356,6 +358,7 @@ export function useChartForm({
               .map((r) => ({
                 supplyId: r.supplyId,
                 need: r.need,
+                have: r.have,
               })),
           };
           response = await createChartWithSupplies(formData, supplyPayload);

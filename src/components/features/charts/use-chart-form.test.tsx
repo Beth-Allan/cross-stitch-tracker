@@ -463,9 +463,56 @@ describe("useChartForm inline entity creation", () => {
       expect(createChartWithSupplies).toHaveBeenCalledWith(
         expect.anything(),
         expect.objectContaining({
-          threads: [{ supplyId: "t-002", stitchCount: 5000, need: null, isNeedOverridden: false }],
+          threads: [
+            {
+              supplyId: "t-002",
+              stitchCount: 5000,
+              need: null,
+              have: 0,
+              isNeedOverridden: false,
+            },
+          ],
         }),
       );
+    });
+
+    it("sends how many she already has of each supply", async () => {
+      vi.mocked(createChartWithSupplies).mockResolvedValueOnce({
+        success: true,
+        chartId: "chart-1",
+      } as never);
+      const row = {
+        code: "223",
+        name: "Light Shell Pink",
+        brandName: "DMC",
+        lineName: null,
+        hexColor: "#CC9999",
+        stitchCount: 0,
+        need: 4,
+        isNeedOverridden: false,
+        line: null,
+      };
+      const getSupplyRows = () => [
+        { ...row, id: "row-1", supplyId: "t1", type: "THREAD" as const, have: 1 },
+        { ...row, id: "row-2", supplyId: "b1", type: "BEAD" as const, have: 2 },
+        { ...row, id: "row-3", supplyId: "s1", type: "SPECIALTY" as const, have: 3 },
+      ];
+      const { result } = renderHook(() => useChartForm({ ...defaultProps, getSupplyRows }));
+
+      act(() => {
+        result.current.setField("name", "Autumn Sampler");
+        result.current.setField("stitchCount", 5000);
+      });
+
+      await act(async () => {
+        await result.current.submitForm();
+      });
+
+      expect(createChartWithSupplies).toHaveBeenCalledWith(expect.anything(), {
+        threads: [expect.objectContaining({ supplyId: "t1", have: 1 })],
+        beads: [expect.objectContaining({ supplyId: "b1", have: 2 })],
+        specialty: [expect.objectContaining({ supplyId: "s1", have: 3 })],
+      });
     });
 
     it("falls back to the supply's name when it has no brand or code", async () => {
