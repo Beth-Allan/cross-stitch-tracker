@@ -41,6 +41,23 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-27 · D-151 · Pages use the window's full width — ruled at `/broken`
+
+**What contradicts what.** Beth, with screenshots from her laptop: "On most if not all pages, have this GIANT gap
+between the left side of the patterns and the right menu bar. Is there any way it can be less huge?" The app was built
+as designed, so it is a wish by the taxonomy, taken in the same session. DesignOS centres the main dashboard at 1100px,
+the project dashboard and Pattern Dive at 1200px and other pages at 1280px, and caps gallery cards at 340px.
+
+**Surfaced to Beth** on the preview: every page starts 24px from the menu, and cards fill their row and add columns as
+the window widens (Browse, What's Next, Series, Supplies). Named to her: the chart forms stay a centred column, the
+Dashboard's two Start Next cards leave space beside them rather than growing, and lists and tables stretch right
+across a big monitor, which she has not looked at yet. A limit there is hers to ask for.
+
+**Her ruling, 2026-12-27: "Yes, make it live please"**.
+
+**What it changed.** Those DesignOS page widths and the gallery card's 340px are superseded. `app-shell.tsx` sets no
+width; a page that needs a narrower column sets its own, as the chart form does.
+
 ### 2026-12-27 · D-150 · The supply search lists every match, under a heading for each brand — ruled at `/broken`
 
 **What needed a ruling.** Adding a supply to a project listed the first eight matches in number order and never said
