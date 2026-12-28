@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { Plus } from "lucide-react";
 import { ColorSwatch } from "@/components/features/supplies/color-swatch";
 import { DiscontinuedLine } from "@/components/features/supplies/discontinued-mark";
+import { numberOrNameHolds } from "@/lib/utils/search-text";
 import type { SupplySearchResult } from "./types";
 
 interface PortalAutocompleteProps {
@@ -109,7 +110,22 @@ export function PortalAutocomplete({
   if (!isOpen) return null;
 
   const hasSearchText = searchText.trim().length > 0;
-  const showCreateOption = displayItems.length === 0 && hasSearchText && !isLoading;
+  // Matches found word by word may not be the colour meant, so making a new one stays on offer
+  const showCreateOption =
+    hasSearchText &&
+    !isLoading &&
+    !displayItems.some((item) => numberOrNameHolds(item, searchText));
+
+  const createOption = showCreateOption && (
+    <button
+      type="button"
+      onClick={() => onCreateRequest(searchText.trim())}
+      className="text-primary hover:bg-muted flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium transition-colors"
+    >
+      <Plus className="h-4 w-4" />
+      Create &quot;{searchText.trim()}&quot;
+    </button>
+  );
 
   const dropdown = (
     <div
@@ -126,41 +142,33 @@ export function PortalAutocomplete({
       <div id="portal-autocomplete-listbox" role="listbox" className="max-h-60 overflow-y-auto">
         {isLoading ? (
           <p className="text-muted-foreground px-3 py-4 text-center text-sm">Searching...</p>
-        ) : displayItems.length > 0 ? (
-          groups.map((group) => {
-            const headingId = `portal-autocomplete-brand-${group.brandId}`;
-            return (
-              <div key={group.brandId} role="group" aria-labelledby={headingId}>
-                <div
-                  id={headingId}
-                  className="bg-card text-muted-foreground sticky top-0 z-10 px-3 pt-2 pb-1 text-[11px] font-semibold tracking-wider uppercase"
-                >
-                  {group.brandName}
+        ) : (
+          <>
+            {groups.map((group) => {
+              const headingId = `portal-autocomplete-brand-${group.brandId}`;
+              return (
+                <div key={group.brandId} role="group" aria-labelledby={headingId}>
+                  <div
+                    id={headingId}
+                    className="bg-card text-muted-foreground sticky top-0 z-10 px-3 pt-2 pb-1 text-[11px] font-semibold tracking-wider uppercase"
+                  >
+                    {group.brandName}
+                  </div>
+                  {group.items.map((item) => (
+                    <ResultRow
+                      key={item.id}
+                      item={item}
+                      added={existingIds.has(item.id)}
+                      highlighted={item.id === highlightedId}
+                      onSelect={onSelect}
+                    />
+                  ))}
                 </div>
-                {group.items.map((item) => (
-                  <ResultRow
-                    key={item.id}
-                    item={item}
-                    added={existingIds.has(item.id)}
-                    highlighted={item.id === highlightedId}
-                    onSelect={onSelect}
-                  />
-                ))}
-              </div>
-            );
-          })
-        ) : showCreateOption ? (
-          <button
-            type="button"
-            onClick={() => onCreateRequest(searchText.trim())}
-            className="text-primary hover:bg-muted flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium transition-colors"
-          >
-            <Plus className="h-4 w-4" />
-            Create &quot;{searchText.trim()}&quot;
-          </button>
-        ) : hasSearchText ? (
-          <p className="text-muted-foreground px-3 py-4 text-center text-sm">No matches found</p>
-        ) : null}
+              );
+            })}
+            {createOption}
+          </>
+        )}
       </div>
     </div>
   );

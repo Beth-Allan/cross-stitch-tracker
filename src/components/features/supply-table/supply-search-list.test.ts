@@ -178,6 +178,32 @@ describe("SupplySearchList", () => {
       expect(fetchMock).toHaveBeenCalledTimes(2);
     });
 
+    it("is found among other matches, once the page is prepared again", async () => {
+      await list.search("THREAD", "navy");
+      serverHas(NAVY, supply({ id: "t-harbour", code: "9001", name: "Harbour Navy" }));
+      vi.advanceTimersByTime(60_000);
+      list.prepare();
+
+      expect(await idsFor("navy")).toEqual(["t-336", "t-harbour"]);
+    });
+
+    it("is not looked for when the list has only just been loaded", async () => {
+      await list.search("THREAD", "navy");
+      list.prepare();
+      await list.search("THREAD", "navy");
+
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
+    it("leaves the search working from the list it has when loading again fails", async () => {
+      await list.search("THREAD", "navy");
+      vi.advanceTimersByTime(60_000);
+      fetchMock.mockRejectedValueOnce(new Error("offline"));
+      list.prepare();
+
+      expect(await idsFor("310")).toEqual(["t-310"]);
+    });
+
     it("does not load again for each letter of a search with no match", async () => {
       await list.search("THREAD", "310");
       vi.advanceTimersByTime(60_000);

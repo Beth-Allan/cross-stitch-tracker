@@ -79,6 +79,21 @@ describe("useSupplyTable", () => {
     expect(adapter.prepareSearch).toHaveBeenCalledTimes(1);
   });
 
+  it("asks for a fresh list on coming back to the window, and stops when the row goes", () => {
+    const { unmount } = renderSupplyTableHook();
+    vi.mocked(adapter.prepareSearch).mockClear();
+
+    window.dispatchEvent(new Event("focus"));
+    expect(adapter.prepareSearch).toHaveBeenCalledTimes(1);
+    document.dispatchEvent(new Event("visibilitychange"));
+    expect(adapter.prepareSearch).toHaveBeenCalledTimes(2);
+
+    unmount();
+    window.dispatchEvent(new Event("focus"));
+    document.dispatchEvent(new Event("visibilitychange"));
+    expect(adapter.prepareSearch).toHaveBeenCalledTimes(2);
+  });
+
   it("searches as each letter is typed, with no wait", async () => {
     const results = [makeSearchResult({ id: "t1", code: "310", name: "Black" })];
     vi.mocked(adapter.searchSupplies).mockResolvedValue(results);

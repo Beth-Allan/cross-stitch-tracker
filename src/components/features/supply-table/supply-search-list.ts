@@ -2,7 +2,7 @@ import { naturalSortByCode } from "@/lib/utils/natural-sort";
 import { searchText } from "@/lib/utils/search-text";
 import type { SupplySearchResult, SupplyType } from "./types";
 
-/** How old the list may be when a search finds nothing in it before it is loaded again. */
+/** How old the list may be before `prepare`, or a search with no match, loads it again. */
 const TRUSTED_FOR_MS = 10_000;
 
 interface SearchableSupply {
@@ -17,8 +17,9 @@ interface SearchableSupply {
  * Every supply, loaded once and searched in the browser, so the matches follow the typing with no
  * wait for the server. Each supply table's adapter holds one for as long as its page is open.
  *
- * A supply made on the page joins the list through `add`. One made elsewhere (another tab, another
- * computer) is found because a search with no match loads the list again before saying so.
+ * A supply made on the page joins the list through `add`. A change made elsewhere (another tab,
+ * another computer) arrives with the next load: `prepare` is called again on coming back to the
+ * page, and a search with no match loads the list again before saying so.
  */
 export class SupplySearchList {
   private supplies: SearchableSupply[] | null = null;
@@ -27,16 +28,21 @@ export class SupplySearchList {
   /** Made on this page and not yet in a list the server has sent, keyed by id. */
   private made = new Map<string, SupplySearchResult>();
 
-  /** Loads the list ahead of the first search. A failure is left for that search to meet. */
+  /**
+   * Loads the list ahead of a search, unless the one held is fresh. A failure is left for the
+   * search to meet, which it does only when there is no older list to answer from.
+   */
   prepare(): void {
-    if (!this.supplies) this.load().catch(() => {});
+    if (!this.isFresh()) this.load().catch(() => {});
   }
 
   /** The matches, by number. Rejects when the list is needed and cannot be loaded. */
   async search(type: SupplyType, query: string): Promise<SupplySearchResult[]> {
     if (!this.supplies) await this.load();
+    // A newer list is on its way: wait for it, and make do with this one if it does not come
+    else if (this.loading) await this.loading.catch(() => {});
     const found = this.find(type, query);
-    if (found.length > 0 || Date.now() - this.loadedAt < TRUSTED_FOR_MS) return found;
+    if (found.length > 0 || this.isFresh()) return found;
 
     await this.load();
     return this.find(type, query);
@@ -45,6 +51,10 @@ export class SupplySearchList {
   add(item: SupplySearchResult): void {
     this.made.set(item.id, item);
     if (this.supplies) this.setSupplies(this.supplies.map((supply) => supply.item));
+  }
+
+  private isFresh(): boolean {
+    return this.supplies !== null && Date.now() - this.loadedAt < TRUSTED_FOR_MS;
   }
 
   private load(): Promise<void> {

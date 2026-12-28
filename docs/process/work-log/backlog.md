@@ -116,24 +116,14 @@ the spacing half of 23 under Design-track inputs), and 25 is a fault (maintenanc
    count other than clicking back from supplies"_. Her case: "Adding a new chart". The supplies step shows the
    total in its bar, read-only, and "← Details" is the only way back to it. Her reason, at `/tweak`: the count is
    an estimate from width × height, and her colours' exact stitches are "the number I usually want to use".
-4. **Her 4 · The supply search answers faster** · _"Speed up supply searching?"_ Asked what is slow when adding
-   colours to a project, she chose "Waiting for results" over finding the right colour. Two jobs, both on her word
-   (D-154): _"Yes, let's move to Oregon and queue the instant search thing."_
-   - **The move, built 2026-12-28, PR #337.** The app ran in Virginia and its database is in Oregon.
-   - **Instant search, next.** Load the colour list once and search it in the browser, in place of a server call per
-     pause in typing. **Why the move is not enough:** Next.js sends server actions one at a time
-     (`app-router-instance.js`), so a search waits for the one before it ("3" matches about 570 threads), and after a
-     colour is added it waits for the project page to refresh. **Her question:** _"Will the instant search option add a
-     large memory overhead or anything to my browser?"_ She was told no: about 55 KB to download and a megabyte or two of
-     memory while the page is open. Check both when it is built. **Sizes, worked out from the fixtures:** 1,609
-     threads and 540 beads; trimmed to what the list shows, about 190 KB, 55 KB compressed, against 1 MB for the threads
-     alone as `getThreads` returns them today. Load it outside the server-action queue, or it waits in the same line.
-     A colour made with Create & Add must be findable at once. Both places search: a project's Supplies tab
-     (`server-action-adapter.ts`) and a new chart's supplies step (`chart-merged-form.tsx`). **She was told it could
-     also fix three search faults**, each in the project's search only: a brand typed with the name ("Weeks Navy";
-     Feature wishes, above), a space before or after the text, and a curly apostrophe (maintenance ledger, 2026-12-27
-     and 2026-12-26). The 150 ms wait after typing goes with it. Drawing the list is not the slow part: 1,072 rows
-     took under 50 ms in Safari's engine (2026-12-27).
+4. **Taken 2026-12-28, D-154, PR #337 and #338 · Her 4 · The supply search answers faster** · _"Speed up supply searching?"_
+   Asked what is slow when adding colours to a project, she chose "Waiting for results" over finding the right
+   colour. Two jobs, both on her word: _"Yes, let's move to Oregon and queue the instant search thing."_ The app moved
+   from Virginia to Oregon, beside its database (#337); then the colour list is loaded once and searched in the browser,
+   on a project's Supplies tab and in a new chart's supplies step (#338). **Her question:** _"Will the instant search
+   option add a large memory overhead or anything to my browser?"_ Checked when built: about 60 KB to download, for 635 KB
+   of list. The same search now finds a brand typed with the name, and ignores a space round the text and the shape of
+   an apostrophe.
 5. **Her 20 · "Want to start next" in one click** · _"quick way to indicate I want to start a chart soon without
    having to find the pattern, click, edit, etc."_ The tick exists and is set only in the chart form. She wants
    it in all three places offered: Browse cards and rows, the chart's own page, and the What's Next tab.

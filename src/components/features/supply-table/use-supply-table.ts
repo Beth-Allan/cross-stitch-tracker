@@ -44,7 +44,15 @@ export function useSupplyTable(
   const [, startTransition] = useTransition();
 
   useEffect(() => {
-    adapter.prepareSearch();
+    const prepare = () => adapter.prepareSearch();
+    prepare();
+    // A supply may have been added or changed in another tab in the meantime
+    window.addEventListener("focus", prepare);
+    document.addEventListener("visibilitychange", prepare);
+    return () => {
+      window.removeEventListener("focus", prepare);
+      document.removeEventListener("visibilitychange", prepare);
+    };
   }, [adapter]);
 
   useEffect(() => {
