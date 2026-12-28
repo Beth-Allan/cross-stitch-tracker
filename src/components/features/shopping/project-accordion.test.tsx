@@ -713,7 +713,7 @@ describe("ProjectAccordion", () => {
         />,
       );
 
-      expect(screen.getByText("30,000 stitches")).toBeInTheDocument();
+      expect(screen.getByText("30,000 stitches (approx.)")).toBeInTheDocument();
       expect(screen.getByText("Large")).toBeInTheDocument();
     });
 

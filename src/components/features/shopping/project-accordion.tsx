@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { getObjectPositionStyle } from "@/lib/utils/focal-point";
 import { formatNumber } from "@/lib/utils/format-number";
 import { isStillToBuy } from "@/lib/utils/kitting";
-import { chartTotalStitches } from "@/lib/utils/size-category";
+import { getEffectiveStitchCount } from "@/lib/utils/size-category";
 import { SizeBadge } from "@/components/features/charts/size-badge";
 import { StatusBadge } from "@/components/features/charts/status-badge";
 import { ColorSwatch } from "@/components/features/supplies/color-swatch";
@@ -186,7 +186,11 @@ export function ProjectAccordion({
                   const projectSpecialty = specialtyByProject.get(project.projectId) ?? [];
                   const projectFabric = fabricsByProject.get(project.projectId)?.[0];
 
-                  const totalStitches = chartTotalStitches(project);
+                  const { count: totalStitches, approximate } = getEffectiveStitchCount(
+                    project.stitchCount,
+                    project.stitchesWide,
+                    project.stitchesHigh,
+                  );
                   const details = [
                     project.designerName,
                     leftToBuyLabel(project, [
@@ -194,7 +198,9 @@ export function ProjectAccordion({
                       ...projectBeads,
                       ...projectSpecialty,
                     ]),
-                    totalStitches > 0 ? `${formatNumber(totalStitches)} stitches` : null,
+                    totalStitches > 0
+                      ? `${formatNumber(totalStitches)} stitches${approximate ? " (approx.)" : ""}`
+                      : null,
                   ].filter((detail) => detail !== null);
 
                   return (
