@@ -604,6 +604,36 @@ export async function updateChartStatus(chartId: string, status: string) {
   }
 }
 
+/** Marks a chart "Want to start next", or clears the mark, without touching anything else on it. */
+export async function setWantToStartNext(chartId: string, want: boolean) {
+  const user = await requireAuth();
+
+  try {
+    const wantToStartNext = z.boolean().parse(want);
+
+    const project = await prisma.project.findUnique({
+      where: { chartId },
+      select: { userId: true },
+    });
+    if (!project || project.userId !== user.id) {
+      return { success: false as const, error: "Chart not found" };
+    }
+
+    await prisma.project.update({ where: { chartId }, data: { wantToStartNext } });
+
+    revalidatePath("/");
+    revalidatePath("/charts");
+    revalidatePath(`/charts/${chartId}`);
+    return { success: true as const };
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return { success: false as const, error: "Invalid value" };
+    }
+    console.error("setWantToStartNext error:", error);
+    return { success: false as const, error: "Failed to update chart" };
+  }
+}
+
 export async function getChart(chartId: string) {
   const user = await requireAuth();
 
@@ -692,6 +722,7 @@ export async function getChartsForGallery() {
           select: {
             id: true,
             status: true,
+            wantToStartNext: true,
             stitchesCompleted: true,
             startDate: true,
             finishDate: true,

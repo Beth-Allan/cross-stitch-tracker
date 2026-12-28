@@ -25,6 +25,8 @@ vi.mock("@/components/features/charts/list-row-kebab-menu", () => ({
   ),
 }));
 
+vi.mock("@/lib/actions/chart-actions", () => ({ setWantToStartNext: vi.fn() }));
+
 const defaultProps = {
   cards: [
     createMockGalleryCard({ chartId: "c1", name: "Project Alpha" }),
@@ -81,7 +83,7 @@ describe("GalleryGrid", () => {
 
     it("renders sortable column headers as buttons", () => {
       render(<GalleryGrid {...defaultProps} view="table" />);
-      const projectButton = screen.getByRole("button", { name: /Project/i });
+      const projectButton = screen.getByRole("button", { name: /^Project/i });
       expect(projectButton).toBeInTheDocument();
     });
 
@@ -95,7 +97,7 @@ describe("GalleryGrid", () => {
 
     it("shows aria-sort on active sort column", () => {
       render(<GalleryGrid {...defaultProps} view="table" sort="name" dir="asc" />);
-      const projectHeader = screen.getByRole("button", { name: /Project/i }).closest("th");
+      const projectHeader = screen.getByRole("button", { name: /^Project/i }).closest("th");
       expect(projectHeader).toHaveAttribute("aria-sort", "ascending");
     });
 
@@ -117,6 +119,30 @@ describe("GalleryGrid", () => {
       expect(screen.getByText("No projects yet")).toBeInTheDocument();
       const addLink = screen.getByRole("link", { name: /Add Project/i });
       expect(addLink).toHaveAttribute("href", "/charts/new");
+    });
+  });
+
+  describe.each(["list", "table"] as const)("Start-next star in the %s view", (view) => {
+    it("is on a chart not yet started and on no other", () => {
+      render(
+        <GalleryGrid
+          {...defaultProps}
+          view={view}
+          cards={[
+            createMockGalleryCard({ chartId: "c1", name: "Waiting", wantToStartNext: true }),
+            createMockGalleryCard({
+              chartId: "c2",
+              name: "Stitching",
+              status: "IN_PROGRESS",
+              statusGroup: "wip",
+            }),
+          ]}
+        />,
+      );
+
+      const stars = screen.getAllByRole("button", { name: "Want to start Waiting next" });
+      expect(stars[0]).toHaveAttribute("aria-pressed", "true");
+      expect(screen.queryByRole("button", { name: "Want to start Stitching next" })).toBeNull();
     });
   });
 });

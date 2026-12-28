@@ -84,6 +84,7 @@ function createMockGalleryChartData(overrides?: Partial<GalleryChartData>): Gall
     project: {
       id: "proj-1",
       status: "UNSTARTED",
+      wantToStartNext: false,
       stitchesCompleted: 0,
       startDate: null,
       finishDate: null,

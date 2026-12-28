@@ -55,6 +55,11 @@ export function computeKittingDots(project: {
   };
 }
 
+/** The star is saved on the project, and says nothing once the chart has been started. */
+export function canStartNext(card: Pick<GalleryCardData, "projectId" | "statusGroup">): boolean {
+  return card.projectId !== null && card.statusGroup === "unstarted";
+}
+
 export function transformToGalleryCard(
   chart: GalleryChartData,
   imageUrls: Record<string, string>,
@@ -102,6 +107,7 @@ export function transformToGalleryCard(
     ...mapFocalPoint(chart.focalPointX, chart.focalPointY),
     status,
     statusGroup,
+    wantToStartNext: chart.project?.wantToStartNext ?? false,
     genres: chart.genres.map((g) => g.name),
     sizeCategory,
     stitchCount,

@@ -287,8 +287,8 @@ describe("dashboard-actions", () => {
       expect(normal.progressPercent).toBe(25); // 2500/10000 = 25%
     });
 
-    // Test 5: startNextProjects returns only wantToStartNext=true with UNSTARTED or KITTED
-    it("startNextProjects returns only projects with wantToStartNext=true and status UNSTARTED or KITTED", async () => {
+    // Test 5: startNextProjects returns every wantToStartNext=true project not yet started
+    it("startNextProjects returns every starred project that is UNSTARTED, KITTING or KITTED", async () => {
       mockPrisma.project.findMany.mockResolvedValue([]); // currently stitching
       mockPrisma.chart.findMany.mockImplementation(
         async (args: { where?: { project?: { wantToStartNext?: boolean } }; take?: number }) => {
@@ -344,11 +344,15 @@ describe("dashboard-actions", () => {
             project: {
               userId: "user-1",
               wantToStartNext: true,
-              status: { in: ["UNSTARTED", "KITTED"] },
+              status: { in: ["UNSTARTED", "KITTING", "KITTED"] },
             },
           },
         }),
       );
+      const startNextQuery = mockPrisma.chart.findMany.mock.calls
+        .map(([args]) => args)
+        .find((args) => args.where?.project?.wantToStartNext === true);
+      expect(startNextQuery).not.toHaveProperty("take");
     });
 
     // Test 6: buriedTreasures returns oldest 10% of UNSTARTED, max 5, sorted oldest-first

@@ -249,6 +249,7 @@ describe("transformToGalleryCard", () => {
     project: {
       id: "proj-1",
       status: "IN_PROGRESS",
+      wantToStartNext: true,
       stitchesCompleted: 2500,
       startDate: new Date("2026-02-01"),
       finishDate: null,
@@ -280,6 +281,7 @@ describe("transformToGalleryCard", () => {
     expect(card.coverThumbnailUrl).toBe("https://r2.example.com/covers/thumb.jpg?signed");
     expect(card.status).toBe("IN_PROGRESS");
     expect(card.statusGroup).toBe("wip");
+    expect(card.wantToStartNext).toBe(true);
     expect(card.genres).toEqual(["Sampler", "Floral"]);
     expect(card.sizeCategory).toBe("Medium");
     expect(card.stitchCount).toBe(10000);

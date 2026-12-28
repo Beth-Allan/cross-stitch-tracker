@@ -2,8 +2,9 @@
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
-import { Star, ArrowUpDown } from "lucide-react";
+import { ArrowUpDown } from "lucide-react";
 import type { WhatsNextProject } from "@/types/session";
+import { StartNextStar } from "@/components/features/charts/start-next-star";
 import { StatusBadge } from "@/components/features/charts/status-badge";
 import { CoverPlaceholder } from "@/components/features/gallery/cover-placeholder";
 
@@ -56,8 +57,8 @@ export function WhatsNextTab({ projects, imageUrls }: WhatsNextTabProps) {
   if (projects.length === 0) {
     return (
       <div className="text-muted-foreground py-12 text-center text-sm">
-        No projects queued up. Flag a project as &quot;Start Next&quot; or start kitting to see it
-        here.
+        No projects queued up. Star a chart you want to start next to see it here. Charts at least
+        90% kitted show up on their own.
       </div>
     );
   }
@@ -104,40 +105,38 @@ export function WhatsNextTab({ projects, imageUrls }: WhatsNextTabProps) {
               key={project.chartId}
               className="border-border bg-card group overflow-hidden rounded-lg border transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-md"
             >
-              <Link
-                href={`/charts/${project.chartId}`}
-                className="block"
-                tabIndex={-1}
-                aria-hidden="true"
-              >
-                <div className="relative aspect-[4/3] overflow-hidden">
-                  {thumbnailUrl ? (
-                    <img
-                      src={thumbnailUrl}
-                      alt={project.chartName}
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                      loading="lazy"
-                    />
-                  ) : (
-                    <CoverPlaceholder status={project.status} />
-                  )}
-
-                  {project.wantToStartNext && (
-                    <div className="absolute top-3 left-3">
-                      <Star
-                        data-testid={`star-icon-${project.chartId}`}
-                        className="h-5 w-5 text-[var(--status-kitting)] drop-shadow-sm"
-                        fill="currentColor"
-                        strokeWidth={0}
+              <div className="relative">
+                <Link
+                  href={`/charts/${project.chartId}`}
+                  className="block"
+                  tabIndex={-1}
+                  aria-hidden="true"
+                >
+                  <div className="relative aspect-[4/3] overflow-hidden">
+                    {thumbnailUrl ? (
+                      <img
+                        src={thumbnailUrl}
+                        alt={project.chartName}
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                        loading="lazy"
                       />
-                    </div>
-                  )}
+                    ) : (
+                      <CoverPlaceholder status={project.status} />
+                    )}
 
-                  <div className="absolute top-3 right-3">
-                    <StatusBadge status={project.status} />
+                    <div className="absolute top-3 right-3">
+                      <StatusBadge status={project.status} />
+                    </div>
                   </div>
-                </div>
-              </Link>
+                </Link>
+                <StartNextStar
+                  chartId={project.chartId}
+                  chartName={project.chartName}
+                  marked={project.wantToStartNext}
+                  variant="cover"
+                  className="absolute top-1.5 left-1.5"
+                />
+              </div>
 
               <div className="flex flex-col gap-1.5 p-4">
                 <Link

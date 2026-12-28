@@ -6,10 +6,11 @@ import { Scissors, ChevronUp, ChevronDown } from "lucide-react";
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "@/components/ui/tooltip";
 import { LinkButton } from "@/components/ui/link-button";
 import { ListRowKebabMenu } from "@/components/features/charts/list-row-kebab-menu";
+import { StartNextStar } from "@/components/features/charts/start-next-star";
 import { StatusBadge } from "@/components/features/charts/status-badge";
 import { STATUS_CONFIG } from "@/lib/utils/status";
 import { SIZE_COLORS } from "@/lib/utils/size-category";
-import { STATUS_GRADIENT_CLASSES } from "./gallery-utils";
+import { STATUS_GRADIENT_CLASSES, canStartNext } from "./gallery-utils";
 import { KittingDotIcon, getKittingTooltipText } from "./kitting-dots";
 import { GalleryCard } from "./gallery-card";
 import { formatNumber } from "@/lib/utils/format-number";
@@ -56,6 +57,13 @@ function SmallThumbnail({ card }: { card: GalleryCardData }) {
     >
       <Scissors className="text-muted-foreground/15 h-4 w-4" strokeWidth={1} />
     </div>
+  );
+}
+
+function RowStar({ card }: { card: GalleryCardData }) {
+  if (!canStartNext(card)) return null;
+  return (
+    <StartNextStar chartId={card.chartId} chartName={card.name} marked={card.wantToStartNext} />
   );
 }
 
@@ -237,7 +245,7 @@ function ListView({ cards }: { cards: GalleryCardData[] }) {
         <div
           key={card.chartId}
           role="listitem"
-          className="group bg-card border-border hover:bg-muted/50 grid grid-cols-[40px_8px_1fr_auto_44px] items-center gap-x-4 border-b px-4 py-2 transition-colors sm:grid-cols-[40px_8px_minmax(180px,2fr)_minmax(120px,1fr)_minmax(100px,120px)_64px_56px_44px]"
+          className="group bg-card border-border hover:bg-muted/50 grid grid-cols-[40px_8px_1fr_auto_44px] items-center gap-x-4 border-b px-4 py-2 transition-colors sm:grid-cols-[40px_8px_minmax(136px,2fr)_minmax(120px,1fr)_minmax(100px,120px)_64px_56px_88px]"
         >
           <SmallThumbnail card={card} />
 
@@ -254,8 +262,9 @@ function ListView({ cards }: { cards: GalleryCardData[] }) {
             <ListMobileStat card={card} />
           </div>
 
-          <div className="sm:hidden">
+          <div className="flex flex-col items-end sm:hidden">
             <StatusBadge status={card.status} />
+            <RowStar card={card} />
           </div>
           <div className="hidden min-w-0 sm:block">
             <ListContextStats card={card} />
@@ -281,8 +290,13 @@ function ListView({ cards }: { cards: GalleryCardData[] }) {
             </Tooltip>
           </div>
 
-          <div className="flex items-center justify-end transition-opacity group-focus-within:opacity-100 sm:opacity-40 sm:group-hover:opacity-100">
-            <ListRowKebabMenu chartId={card.chartId} chartName={card.name} />
+          <div className="flex items-center justify-end">
+            <div className="hidden sm:block">
+              <RowStar card={card} />
+            </div>
+            <div className="transition-opacity group-focus-within:opacity-100 sm:opacity-40 sm:group-hover:opacity-100">
+              <ListRowKebabMenu chartId={card.chartId} chartName={card.name} />
+            </div>
           </div>
         </div>
       ))}
@@ -373,7 +387,7 @@ function TableView({
                 </th>
               );
             })}
-            <th className="w-12" />
+            <th className="w-26" />
           </tr>
         </thead>
         <tbody>
@@ -453,8 +467,11 @@ function TableView({
                 </span>
               </td>
               <td className="px-2 py-2.5">
-                <div className="flex items-center justify-end opacity-40 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
-                  <ListRowKebabMenu chartId={card.chartId} chartName={card.name} />
+                <div className="flex items-center justify-end">
+                  <RowStar card={card} />
+                  <div className="opacity-40 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
+                    <ListRowKebabMenu chartId={card.chartId} chartName={card.name} />
+                  </div>
                 </div>
               </td>
             </tr>

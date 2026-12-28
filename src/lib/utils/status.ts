@@ -53,4 +53,7 @@ export const STATUS_CONFIG: Record<
   },
 };
 
+/** The statuses a chart has before its first stitch, when "Want to start next" still means something. */
+export const NOT_STARTED_STATUSES: ProjectStatus[] = ["UNSTARTED", "KITTING", "KITTED"];
+
 export const PROJECT_STATUSES = Object.keys(STATUS_CONFIG) as ProjectStatus[];

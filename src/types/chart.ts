@@ -42,6 +42,7 @@ export type ChartWithProject = Chart & {
 export type GalleryProjectData = {
   id: string;
   status: ProjectStatus;
+  wantToStartNext: boolean;
   stitchesCompleted: number;
   startDate: Date | null;
   finishDate: Date | null;

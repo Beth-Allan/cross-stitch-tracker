@@ -20,6 +20,8 @@ vi.mock("next/link", () => ({
   ),
 }));
 
+vi.mock("@/lib/actions/chart-actions", () => ({ setWantToStartNext: vi.fn() }));
+
 function makeProject(overrides: Partial<WhatsNextProject> = {}): WhatsNextProject {
   return {
     chartId: "chart-1",
@@ -57,11 +59,19 @@ describe("WhatsNextTab", () => {
   });
 
   it("shows star icon for wantToStartNext projects", () => {
-    const projects = [makeProject({ wantToStartNext: true })];
-    const { container } = render(<WhatsNextTab projects={projects} imageUrls={{}} />);
+    const projects = [
+      makeProject({ chartName: "Starred", wantToStartNext: true }),
+      makeProject({ chartId: "chart-2", chartName: "Kitted" }),
+    ];
+    render(<WhatsNextTab projects={projects} imageUrls={{}} />);
 
-    const starIcon = container.querySelector('[data-testid="star-icon-chart-1"]');
-    expect(starIcon).toBeInTheDocument();
+    const star = screen.getByRole("button", { name: "Want to start Starred next" });
+    expect(star).toHaveAttribute("aria-pressed", "true");
+    expect(star.closest("a")).toBeNull();
+    expect(screen.getByRole("button", { name: "Want to start Kitted next" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
   });
 
   it("renders sort dropdown with 5 options", () => {
@@ -101,6 +111,7 @@ describe("WhatsNextTab", () => {
     render(<WhatsNextTab projects={[]} imageUrls={{}} />);
 
     expect(screen.getByText(/No projects queued up/)).toBeInTheDocument();
+    expect(screen.getByText(/at least 90% kitted/)).toBeInTheDocument();
   });
 
   it("card links to /charts/{chartId}", () => {

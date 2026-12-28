@@ -36,7 +36,7 @@ function projectRow(status: string) {
     stitchesCompleted: 500,
     startDate: null,
     finishDate: null,
-    wantToStartNext: false,
+    wantToStartNext: true,
     overCount: 1,
     plannedFabricCount: null,
     storageLocationId: null,
