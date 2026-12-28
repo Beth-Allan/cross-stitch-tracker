@@ -34,6 +34,7 @@ export interface ProjectDetailProps {
     notes: string | null;
     dateAdded: Date;
     designer: { id: string; name: string } | null;
+    series: { id: string; name: string; totalCount: number | null } | null;
     genres: { id: string; name: string }[];
     project: {
       id: string;

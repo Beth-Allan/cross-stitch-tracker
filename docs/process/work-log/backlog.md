@@ -128,11 +128,15 @@ the spacing half of 23 under Design-track inputs), and 25 is a fault (maintenanc
    to start a chart soon without having to find the pattern, click, edit, etc."_; at `/tweak`: _"marking a chart want to
    start in one click/step"_. A star on Browse cards and rows, What's Next cards and the chart's own page. What's Next
    now lists the starred charts, then those at least 90% kitted; the Dashboard shows six, then a link.
-6. **Her 21 · A chart's series, where she looks** · _"put series information on the pattern dive page"_. Pattern
+6. **First half taken 2026-12-28, PR #340; the Series tab is next · Her 21 · A chart's series, where she looks** · _"put series information on the pattern dive page"_. Pattern
    Dive has a Series tab and a Series filter already. She wants all three places offered: the chart's own page,
    Browse cards and rows, and more on the Series tab itself. These are the design inputs already below (the
    series name under pattern details; on gallery and project cards; cover previews per series), now hers to
-   have sooner. Likely more than one session: size-check it.
+   have sooner. At `/tweak`, 2026-12-28: _"showing a series in more places"_. **Built (#340), in DesignOS's
+   wording:** the series beside the designer on Browse cards, list rows and the table, and under the title on
+   the chart's own page, whose Pattern Details also links to the series and says how many are in it.
+   **Still to build:** the Series tab's cover previews ("grid or carousel", 999.89). Ask her which, and what else
+   she wants that tab to tell her.
 7. **Her 23 · The shopping list shows what a project needs before it is ticked, and its size** · _"shopping list -
    should be able to expand to see what items are needed before selecting as a chart. ... Should also have the
    size tag (mini, small, medium, large, etc) on the project details and stitch count."_ Today an unticked
@@ -224,7 +228,7 @@ leave them behind.
 - Focal-point action bar overlaps the hero image in edit mode, making the bottom ~25% of the
   image unreachable for focal-point placement. Needs the controls moved off the image or floated.
   _(999.20, POLISH-03)_
-- Series name should appear under pattern details on `/charts/[id]`. _(999.87, SERIES-02)_
+- Series name should appear under pattern details on `/charts/[id]`. _(999.87, SERIES-02; built, PR #340)_
 - Cover image preview aspect ratio — `object-contain` or a dynamic ratio instead of the current
   crop. _(999.6, FEAT-F16)_
 - The supply stitch-total hint is invisible outside Details mode — **this one also exists as
@@ -242,7 +246,7 @@ leave them behind.
 
 - Shopping-for bar pills should be squared-off chips with borders in a contained card-like bar,
   matching the mockup, instead of full-round pills. _(999.12, POLISH-02)_
-- Series name on gallery and project cards. _(999.88, SERIES-02)_
+- Series name on gallery and project cards. _(999.88, SERIES-02; built, PR #340)_
 
 **Dashboard + stats** — redesign #3, DS-4 → D-4:
 

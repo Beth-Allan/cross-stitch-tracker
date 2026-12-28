@@ -1,3 +1,5 @@
+import { seriesLabel } from "@/lib/utils/series-label";
+import type { GalleryCardData } from "./gallery-types";
 import type { SizeCategory } from "@/lib/utils/size-category";
 
 export const SIZE_TOOLTIP_TEXT: Record<SizeCategory, string> = {
@@ -19,4 +21,13 @@ export function formatTimestamp(date: Date | string): string {
     day: "numeric",
     year: "numeric",
   });
+}
+
+/** Who a chart is by and the series it belongs to: "Jane Designer (Mini Bottles series)". */
+export function formatDesignerAndSeries(
+  card: Pick<GalleryCardData, "designerName" | "seriesName">,
+): string {
+  return card.seriesName
+    ? `${card.designerName} (${seriesLabel(card.seriesName)})`
+    : card.designerName;
 }

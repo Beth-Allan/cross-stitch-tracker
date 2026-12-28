@@ -39,6 +39,11 @@ const defaultProps = {
   hasProjects: true,
 };
 
+const oneInASeries = [
+  createMockGalleryCard({ chartId: "c1", seriesId: "series-1", seriesName: "Mini Bottles" }),
+  createMockGalleryCard({ chartId: "c2" }),
+];
+
 describe("GalleryGrid", () => {
   describe("Gallery view", () => {
     it("renders cards in a grid layout with role='list'", () => {
@@ -68,6 +73,12 @@ describe("GalleryGrid", () => {
       render(<GalleryGrid {...defaultProps} view="list" />);
       expect(screen.getAllByText("Test Designer")).toHaveLength(2);
     });
+
+    it("names the series on the row of the chart that has one", () => {
+      render(<GalleryGrid {...defaultProps} cards={oneInASeries} view="list" />);
+      expect(screen.getAllByText("Test Designer (Mini Bottles series)")).toHaveLength(1);
+      expect(screen.getAllByText("Test Designer")).toHaveLength(1);
+    });
   });
 
   describe("Table view", () => {
@@ -79,6 +90,13 @@ describe("GalleryGrid", () => {
       // Check for key column headers
       expect(screen.getByText("Project")).toBeInTheDocument();
       expect(screen.getByText("Status")).toBeInTheDocument();
+    });
+
+    it("names the series in the Designer column and in the phone's line under the name", () => {
+      render(<GalleryGrid {...defaultProps} cards={oneInASeries} view="table" />);
+      const named = screen.getAllByText("Test Designer (Mini Bottles series)");
+      expect(named).toHaveLength(2);
+      expect(named.map((el) => el.closest("td")?.cellIndex)).toEqual([0, 2]);
     });
 
     it("renders sortable column headers as buttons", () => {

@@ -14,7 +14,7 @@ import { KittingDots } from "./kitting-dots";
 import { getObjectPositionStyle } from "@/lib/utils/focal-point";
 import { canStartNext, getCelebrationClasses } from "./gallery-utils";
 import { SIZE_COLORS } from "@/lib/utils/size-category";
-import { SIZE_TOOLTIP_TEXT } from "./gallery-format";
+import { SIZE_TOOLTIP_TEXT, formatDesignerAndSeries } from "./gallery-format";
 import { formatNumber } from "@/lib/utils/format-number";
 import { formatCalendarDate } from "@/lib/utils/calendar-date";
 import type { GalleryCardData } from "./gallery-types";
@@ -210,7 +210,9 @@ export function GalleryCard({ card }: GalleryCardProps) {
           {card.name}
         </Link>
 
-        <p className="text-muted-foreground truncate text-sm">{card.designerName}</p>
+        <p className="text-muted-foreground line-clamp-2 text-sm">
+          {formatDesignerAndSeries(card)}
+        </p>
 
         {card.statusGroup !== "wip" && (
           <p className="text-muted-foreground text-xs">

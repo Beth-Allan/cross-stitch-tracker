@@ -15,7 +15,7 @@ import { STATUS_GRADIENT_CLASSES, canStartNext } from "./gallery-utils";
 import { KittingDotIcon, getKittingTooltipText } from "./kitting-dots";
 import { GalleryCard } from "./gallery-card";
 import { formatNumber } from "@/lib/utils/format-number";
-import { SIZE_TOOLTIP_TEXT } from "./gallery-format";
+import { SIZE_TOOLTIP_TEXT, formatDesignerAndSeries } from "./gallery-format";
 import { formatCalendarDate } from "@/lib/utils/calendar-date";
 import type {
   GalleryCardData,
@@ -265,7 +265,9 @@ function ListView({ cards }: { cards: GalleryCardData[] }) {
             >
               {card.name}
             </Link>
-            <p className="text-muted-foreground truncate text-xs">{card.designerName}</p>
+            <p className="text-muted-foreground line-clamp-2 text-xs">
+              {formatDesignerAndSeries(card)}
+            </p>
             <ListMobileStat card={card} />
           </div>
 
@@ -411,8 +413,8 @@ function TableView({
                     >
                       {card.name}
                     </Link>
-                    <p className="text-muted-foreground truncate text-[11px] md:hidden">
-                      {card.designerName}
+                    <p className="text-muted-foreground line-clamp-2 text-[11px] md:hidden">
+                      {formatDesignerAndSeries(card)}
                     </p>
                   </div>
                 </div>
@@ -421,7 +423,9 @@ function TableView({
                 <StatusBadge status={card.status} />
               </td>
               <td className="px-4 py-2.5 max-md:hidden">
-                <span className="text-muted-foreground text-sm">{card.designerName}</span>
+                <span className="text-muted-foreground text-sm">
+                  {formatDesignerAndSeries(card)}
+                </span>
               </td>
               <td className="px-4 py-2.5 max-sm:hidden">
                 <Tooltip>

@@ -658,6 +658,7 @@ export async function getChart(chartId: string) {
         },
       },
       designer: true,
+      series: { select: { id: true, name: true, totalCount: true } },
       genres: true,
       files: {
         orderBy: { createdAt: "desc" },

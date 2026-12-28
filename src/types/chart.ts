@@ -33,6 +33,7 @@ export type ChartFileData = Pick<
 export type ChartWithProject = Chart & {
   project: ProjectWithRelations | null;
   designer: Designer | null;
+  series: { id: string; name: string; totalCount: number | null } | null;
   genres: Genre[];
   files: ChartFileData[];
 };
