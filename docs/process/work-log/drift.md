@@ -41,6 +41,20 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-28 · D-159 · A series is edited in one box, and typing over its title goes — ruled at `/tweak`
+
+**What needed a ruling.** Her wish (tweak list, 11) is to edit a series' designer, total and notes, not its name
+alone. DesignOS draws only a rename in place (`SeriesDetail.tsx`), and two tests held that rename.
+
+**Surfaced to Beth:** the pencil opens an "Edit Series" box with all four, as a designer's pencil does, and the rename
+in place goes "along with the two automatic checks that only covered it (new checks for the box replace them)"
+(recommended); keep the rename and add a second button; or later.
+**Her ruling, 2026-12-28:** "Yes, one box (Recommended)".
+
+**What it changed.** The box is "Add Series"' own form, which gains the designer picker; the notes show on the series'
+page. Tests removed: "inline name edit: clicking pencil shows input, Enter saves with updateSeries call" and "inline
+name edit: Escape cancels without saving".
+
 ### 2026-12-28 · D-158 · A bag marks "Kit up first", where it gathers charts, and when it stops counting — ruled at `/tweak`
 
 **What needed a ruling.** Her wish (tweak list, 9) names no control and no place, and DesignOS draws neither (its

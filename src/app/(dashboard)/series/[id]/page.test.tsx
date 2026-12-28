@@ -1,9 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@/__tests__/test-utils";
-import { createMockSeriesChart, createMockSeriesWithStats } from "@/__tests__/mocks";
+import { render, screen, userEvent } from "@/__tests__/test-utils";
+import {
+  createMockDesigner,
+  createMockSeriesChart,
+  createMockSeriesWithStats,
+} from "@/__tests__/mocks";
 
 const mockGetSeriesDetail = vi.fn();
 const mockGetPresignedImageUrls = vi.fn();
+const mockGetDesigners = vi.fn();
 
 vi.mock("@/lib/actions/series-actions", () => ({
   getSeriesDetail: (...args: unknown[]) => mockGetSeriesDetail(...args),
@@ -12,6 +17,10 @@ vi.mock("@/lib/actions/series-actions", () => ({
 }));
 vi.mock("@/lib/actions/storage/upload-actions", () => ({
   getPresignedImageUrls: (...args: unknown[]) => mockGetPresignedImageUrls(...args),
+}));
+vi.mock("@/lib/actions/designer-actions", () => ({
+  getDesigners: (...args: unknown[]) => mockGetDesigners(...args),
+  createDesigner: vi.fn(),
 }));
 vi.mock("next/navigation", () => ({
   notFound: vi.fn(),
@@ -26,6 +35,7 @@ const SIGNED_LINKS: Record<string, string> = {
 describe("SeriesDetailPage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockGetDesigners.mockResolvedValue([]);
     mockGetPresignedImageUrls.mockImplementation(async (keys: string[]) =>
       Object.fromEntries(keys.filter((k) => k in SIGNED_LINKS).map((k) => [k, SIGNED_LINKS[k]])),
     );
@@ -59,5 +69,18 @@ describe("SeriesDetailPage", () => {
       "src",
       "https://r2.example.com/full-b.webp?signed",
     );
+  });
+
+  it("offers her designers when the series is edited", async () => {
+    mockGetSeriesDetail.mockResolvedValue({ ...createMockSeriesWithStats(), charts: [] });
+    mockGetDesigners.mockResolvedValue([createMockDesigner({ id: "d1", name: "Nora Corbett" })]);
+    const { default: SeriesDetailPage } = await import("./page");
+    const user = userEvent.setup();
+
+    render(await SeriesDetailPage({ params: Promise.resolve({ id: "x1" }) }));
+    await user.click(screen.getByRole("button", { name: "Edit series" }));
+    await user.click(await screen.findByRole("combobox"));
+
+    expect(await screen.findByRole("option", { name: "Nora Corbett" })).toBeInTheDocument();
   });
 });

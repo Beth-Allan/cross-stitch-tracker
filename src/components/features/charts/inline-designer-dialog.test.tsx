@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen, userEvent } from "@/__tests__/test-utils";
+import { render, screen, userEvent, waitFor } from "@/__tests__/test-utils";
 import { InlineDesignerDialog } from "./inline-designer-dialog";
 
 describe("InlineDesignerDialog", () => {
@@ -35,5 +35,28 @@ describe("InlineDesignerDialog", () => {
 
     expect(screen.getByText(/name is required/i)).toBeInTheDocument();
     expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("stays open while it adds, so a designer backed out of cannot arrive late", async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    let finish: () => void = () => {};
+    const onSubmit = vi.fn(() => new Promise<void>((resolve) => (finish = resolve)));
+    render(
+      <InlineDesignerDialog
+        open
+        onOpenChange={onOpenChange}
+        initialName="Jane Doe"
+        onSubmit={onSubmit}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Add Designer" }));
+    await screen.findByRole("button", { name: "Adding..." });
+    await user.keyboard("{Escape}");
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    finish();
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
   });
 });

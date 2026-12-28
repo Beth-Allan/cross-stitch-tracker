@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useRef, useEffect } from "react";
+import { useState, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -10,21 +10,20 @@ import {
   Image as ImageIcon,
   Pencil,
   Trash2,
-  Check,
-  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { EmptyState } from "@/components/ui/empty-state";
 import { StatusBadge } from "@/components/features/charts/status-badge";
 import { SizeBadge } from "@/components/features/charts/size-badge";
+import { SeriesFormModal } from "./series-form-modal";
 import { DeleteConfirmationDialog } from "../designers/delete-confirmation-dialog";
-import { updateSeries, deleteSeries } from "@/lib/actions/series-actions";
+import { deleteSeries } from "@/lib/actions/series-actions";
 import { getEffectiveStitchCount } from "@/lib/utils/size-category";
 import { formatNumber } from "@/lib/utils/format-number";
 import { calculateProgressPercent } from "@/lib/utils/progress";
 import { listCoverKey } from "@/lib/utils/cover-keys";
 import { getObjectPositionStyle } from "@/lib/utils/focal-point";
-import type { SeriesDetail as SeriesDetailType, SeriesChart } from "@/types/series";
+import type { SeriesDetail as SeriesDetailType, SeriesChart, SeriesDesigner } from "@/types/series";
 
 type ChartSortKey = "name" | "stitchCount" | "status";
 type SortDir = "asc" | "desc";
@@ -41,28 +40,19 @@ const STATUS_ORDER: Record<string, number> = {
 
 interface SeriesDetailProps {
   series: SeriesDetailType;
+  designers: SeriesDesigner[];
   imageUrls: Record<string, string>;
 }
 
-export function SeriesDetail({ series, imageUrls }: SeriesDetailProps) {
+export function SeriesDetail({ series, designers, imageUrls }: SeriesDetailProps) {
   const router = useRouter();
 
-  const [isEditingName, setIsEditingName] = useState(false);
-  const [editName, setEditName] = useState(series.name);
+  const [editModalOpen, setEditModalOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [chartSort, setChartSort] = useState<{ key: ChartSortKey; dir: SortDir }>({
     key: "name",
     dir: "asc",
   });
-  const nameInputRef = useRef<HTMLInputElement>(null);
-  const isSavingRef = useRef(false);
-
-  useEffect(() => {
-    if (isEditingName && nameInputRef.current) {
-      nameInputRef.current.focus();
-      nameInputRef.current.select();
-    }
-  }, [isEditingName]);
 
   function handleSort(key: ChartSortKey) {
     setChartSort((prev) =>
@@ -102,52 +92,6 @@ export function SeriesDetail({ series, imageUrls }: SeriesDetailProps) {
     return result;
   }, [series.charts, chartSort]);
 
-  async function handleSaveName() {
-    if (isSavingRef.current) return;
-    const trimmed = editName.trim();
-    if (!trimmed || trimmed === series.name) {
-      setIsEditingName(false);
-      setEditName(series.name);
-      return;
-    }
-
-    isSavingRef.current = true;
-    try {
-      const result = await updateSeries(series.id, {
-        name: trimmed,
-        totalCount: series.totalCount,
-        designerId: series.designerId,
-        notes: series.notes,
-      });
-      if (result.success) {
-        toast.success("Series updated");
-        router.refresh();
-      } else {
-        toast.error(result.error ?? "Couldn't update series. Please try again.");
-      }
-    } catch (error) {
-      console.error("SeriesDetail name update failed:", error);
-      toast.error("Couldn't update series. Please try again.");
-    }
-    setIsEditingName(false);
-    isSavingRef.current = false;
-  }
-
-  function handleCancelEdit() {
-    setIsEditingName(false);
-    setEditName(series.name);
-  }
-
-  function handleNameKeyDown(e: React.KeyboardEvent) {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      handleSaveName();
-    } else if (e.key === "Escape") {
-      e.preventDefault();
-      handleCancelEdit();
-    }
-  }
-
   async function handleDelete() {
     try {
       const result = await deleteSeries(series.id);
@@ -179,38 +123,7 @@ export function SeriesDetail({ series, imageUrls }: SeriesDetailProps) {
 
       <div className="flex items-start justify-between">
         <div className="min-w-0 flex-1">
-          {isEditingName ? (
-            <div className="flex items-center gap-2">
-              <input
-                ref={nameInputRef}
-                type="text"
-                value={editName}
-                onChange={(e) => setEditName(e.target.value)}
-                onKeyDown={handleNameKeyDown}
-                onBlur={handleSaveName}
-                className="font-heading border-primary border-b-2 bg-transparent text-xl font-semibold focus:outline-none"
-                aria-label="Series name"
-              />
-              <button
-                type="button"
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={handleSaveName}
-                className="text-primary hover:text-primary/80 rounded-md p-1 transition-colors"
-              >
-                <Check className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={handleCancelEdit}
-                className="text-muted-foreground hover:text-foreground rounded-md p-1 transition-colors"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-          ) : (
-            <h1 className="font-heading text-2xl font-semibold">{series.name}</h1>
-          )}
+          <h1 className="font-heading text-2xl font-semibold">{series.name}</h1>
 
           {series.designerId && series.designerName && (
             <p className="text-muted-foreground mt-0.5 text-sm">
@@ -223,17 +136,21 @@ export function SeriesDetail({ series, imageUrls }: SeriesDetailProps) {
               </Link>
             </p>
           )}
+
+          {series.notes && (
+            <p className="text-muted-foreground mt-2 text-sm">
+              <span className="font-semibold">Notes: </span>
+              <span className="whitespace-pre-line">{series.notes}</span>
+            </p>
+          )}
         </div>
 
         <div className="ml-4 flex shrink-0 items-center gap-1">
           <button
             type="button"
-            onClick={() => {
-              setEditName(series.name);
-              setIsEditingName(true);
-            }}
+            onClick={() => setEditModalOpen(true)}
             className="text-muted-foreground hover:text-foreground hover:bg-muted rounded-md p-1.5 transition-colors"
-            aria-label="Edit series name"
+            aria-label="Edit series"
           >
             <Pencil className="h-4 w-4" />
           </button>
@@ -316,6 +233,13 @@ export function SeriesDetail({ series, imageUrls }: SeriesDetailProps) {
           />
         )}
       </div>
+
+      <SeriesFormModal
+        open={editModalOpen}
+        onOpenChange={setEditModalOpen}
+        designers={designers}
+        series={series}
+      />
 
       <DeleteConfirmationDialog
         open={deleteDialogOpen}

@@ -1,5 +1,7 @@
-import type { ProjectStatus } from "@/generated/prisma/client";
+import type { Designer, ProjectStatus } from "@/generated/prisma/client";
 import type { OptionalFocalPoint } from "@/types/focal-point";
+
+export type SeriesDesigner = Pick<Designer, "id" | "name">;
 
 export type SeriesProgress = {
   ownedCount: number;
