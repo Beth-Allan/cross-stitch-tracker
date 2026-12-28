@@ -112,10 +112,10 @@ the spacing half of 23 under Design-track inputs), and 25 is a fault (maintenanc
    Safari's engine: a picked colour is not saved, and the small X beside the Stitches box, or Esc while typing in
    Stitches or Need, clears it. Offered a "Cancel" by the tick or a bigger X, she said: _"I hadn't noticed the x, but
    now that I see it, it should work. We don't need to change anything."_
-3. **Her 3 · The chart's stitch count, from the supplies step of a new chart** · _"Better way to adjust stitch
+3. **Taken 2026-12-28, D-153, PR #336 · Her 3 · The chart's stitch count, from the supplies step of a new chart** · _"Better way to adjust stitch
    count other than clicking back from supplies"_. Her case: "Adding a new chart". The supplies step shows the
-   total in its bar, read-only, and "← Details" is the only way back to it. Near it: the design input "supply
-   stitch-total hint is visible only in Details mode" (below, DS-2).
+   total in its bar, read-only, and "← Details" is the only way back to it. Her reason, at `/tweak`: the count is
+   an estimate from width × height, and her colours' exact stitches are "the number I usually want to use".
 4. **Her 4 · The supply search answers faster** · _"Speed up supply searching?"_ Asked what is slow when adding
    colours to a project, she chose "Waiting for results" over finding the right colour. Today: a 150 ms wait
    after typing, then a server call that returns every match, all of which are listed since D-150. **Measure
@@ -207,7 +207,8 @@ leave them behind.
   working in supplies, that the stitch count is missing or stale. Was build item **F-3**;
   rerouted here by Beth at the 2026-08-17 `/cleanup` (fixing placement on a screen about to be
   redesigned is work done twice). The redesign owns where the hint lives; smallest honest
-  surface, not a new layout region. _(old 999.73, FIX-02)_
+  surface, not a new layout region. _(old 999.73, FIX-02)_ **A new chart's supplies step has it since D-153**; an
+  existing project's Supplies tab still does not.
 
 - Chart form has an unexplained gap above the breadcrumb/SummaryBar in supply mode. Not a Phase
   27 regression — the Activity component predates it. _(old 999.74, POLISH-05)_

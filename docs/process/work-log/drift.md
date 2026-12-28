@@ -41,6 +41,22 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-28 · D-153 · A new chart's stitch count can come from its colours, on the supplies step — ruled at `/tweak`
+
+**What needed a ruling.** No design draws a way to change the count on the supplies step (hard rule 4), and her tweak
+(her 3) turned out to be about the colours' total, not only the box: "The issue I have is that the stitch count is the
+estimated count based on the width x height. When I add supplies, sometimes I have exact stitches per colour. That's
+the number I usually want to use, and to _change_ it, I have to do that by clicking back from supplies."
+
+**Surfaced to Beth:** the colours' total becomes the count when she clicks a button (recommended: the app cannot tell
+when she has finished, or whether every colour has its stitches), or automatically as she adds.
+
+**Her ruling, 2026-12-28:** "When I click a button is fine, but it has to be on the supplies tab. I don't want to have
+to remember to go backwards from supplies."
+
+**What it changed.** The bar at the top of the supplies step keeps the count in view, marks a width × height one
+"(estimated)", offers "Use colours' total" whenever that differs, and takes a typed number. New charts only.
+
 ### 2026-12-27 · D-152 · 30 count joins the fabric counts — ruled at `/tweak`
 
 **What contradicts what.** Beth: "we need to add 30 count to the list of possible fabrics (or an "other" option where

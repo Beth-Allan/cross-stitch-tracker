@@ -128,10 +128,9 @@ Briefs: `docs/process/build-plan.md`. Finished lines leave after 30 days (above)
   - **`/broken`: pages use the full width** (D-151) · built · 2026-12-27 · Opus 5.6 · PR #324
   - **`/broken`: the Supplies tick waits for them all** · built · 2026-12-27 · Opus 5.6 · PR #326
   - **`/broken`: a new chart keeps what you have** · built · 2026-12-27 · Opus 5.6 · PR #328
-  - **`/tweak`: 30 count** (D-152) · built · 2026-12-27 · Opus 5.6 · PR #329
-  - **`/tweak`: newest colour on top** (D-149) · built · 2026-12-27 · Opus 5.6 · PR #330
-  - **`/broken`: the slow Supplies test** · built · 2026-12-27 · Opus 5.6 · PR #332
-  - **`/broken`: the monthly chart, the calendar** · built · 2026-12-27 · Opus 5.6 · PR #333, #334
+  - **`/tweak`: 30 count, newest colour on top** (D-152, D-149) · built · 2026-12-27 · Opus 5.6 · PR #329, #330
+  - **`/broken`: the slow Supplies test, the monthly chart, the calendar** · built · 2026-12-27 · Opus 5.6 · PR #332 to #334
+  - **`/tweak`: count from the colours** (D-153) · built · 2026-12-28 · Opus 5.6 · PR #336
   - **F-31** to **F-36** six small-fault items (D-132) · queued
 - **Stage R — process-enabling fixes** · R-1, R-2 and R-3 finished; their lines have left. Nothing live.
 - **Stage C — the supply catalogues**
