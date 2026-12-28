@@ -62,6 +62,7 @@ export function StitchingCalendar({
   const [year, setYear] = useState(initialYear);
   const [calendarData, setCalendarData] = useState<CalendarDayData[]>(data);
   const [isPending, startTransition] = useTransition();
+  const missedRefresh = useRef(false);
 
   const projectColorMap = useMemo(() => getProjectColorMap(calendarData), [calendarData]);
   const projectNameMap = useMemo(() => getProjectNameMap(calendarData), [calendarData]);
@@ -104,6 +105,7 @@ export function StitchingCalendar({
   }
 
   function loadMonth(newMonth: number, newYear: number) {
+    missedRefresh.current = false;
     startTransition(async () => {
       try {
         const result = await fetchCalendarMonth(newMonth, newYear);
@@ -123,22 +125,33 @@ export function StitchingCalendar({
 
   // Every refresh of the page re-sends the opening month, turning a session-history page included.
   // Only a change to it goes back there; otherwise the month on screen stays, and is asked for again
-  // because a session may have been logged to it.
+  // because a session may have been logged to it. A refresh that arrives during a load is remembered
+  // and asked for when the load ends, because the load may have read the month before that session.
   const openingKey = JSON.stringify([data, initialMonth, initialYear]);
   const lastOpeningKey = useRef(openingKey);
   const handlePageSent = useEffectEvent(() => {
     if (openingKey !== lastOpeningKey.current) {
       lastOpeningKey.current = openingKey;
+      missedRefresh.current = isPending;
       setMonth(initialMonth);
       setYear(initialYear);
       setCalendarData(data);
-    } else if (!isPending && (month !== initialMonth || year !== initialYear)) {
+    } else if (isPending) {
+      missedRefresh.current = true;
+    } else if (month !== initialMonth || year !== initialYear) {
       loadMonth(month, year);
     }
   });
   useEffect(() => {
     handlePageSent();
   }, [data, initialMonth, initialYear]);
+
+  const handleLoadEnded = useEffectEvent(() => {
+    if (missedRefresh.current) loadMonth(month, year);
+  });
+  useEffect(() => {
+    if (!isPending) handleLoadEnded();
+  }, [isPending]);
 
   const monthLabel = format(new Date(year, month - 1), "MMMM yyyy");
   const isEmpty = calendarData.length === 0;

@@ -1,5 +1,6 @@
 import { render, screen, fireEvent, waitFor } from "@/__tests__/test-utils";
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { startTransition } from "react";
 import { StitchingCalendar } from "./stitching-calendar";
 import type { CalendarDayData } from "@/types/stats";
 
@@ -294,11 +295,6 @@ describe("StitchingCalendar", () => {
     const { rerender } = render(calendar());
     fireEvent.click(screen.getByRole("button", { name: "Previous month" }));
     expect(await screen.findByText("No sessions this month")).toBeInTheDocument();
-    // The month shows a moment before its load counts as finished, and the calendar ignores a page
-    // sent in between, so the test sends it only once the button works again.
-    await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Previous month" })).toBeEnabled(),
-    );
 
     vi.mocked(fetchCalendarMonth).mockResolvedValue({
       success: true,
@@ -332,5 +328,119 @@ describe("StitchingCalendar", () => {
     rerender(calendar());
 
     expect(fetchCalendarMonth).not.toHaveBeenCalled();
+  });
+
+  describe("when the page is sent again during a load", () => {
+    type MonthResult = { success: true; data: CalendarDayData[] };
+    const none: MonthResult = { success: true, data: [] };
+    const dayWith = (date: string, projectName: string): CalendarDayData[] => [
+      { date, sessions: [{ projectId: "p3", chartId: "c3", projectName, stitchCount: 80 }] },
+    ];
+    const calendar = (data: CalendarDayData[]) => (
+      <StitchingCalendar data={data} initialMonth={5} initialYear={2026} {...OPEN_RANGE} />
+    );
+
+    async function holdNextLoad() {
+      const { fetchCalendarMonth } = await import("@/lib/actions/stats-actions");
+      const mockFetch = vi.mocked(fetchCalendarMonth);
+      let finishLoading!: (result: MonthResult) => void;
+      mockFetch.mockReturnValueOnce(
+        new Promise((resolve) => {
+          finishLoading = resolve;
+        }),
+      );
+      return { mockFetch, finishLoading };
+    }
+
+    beforeEach(async () => {
+      const { fetchCalendarMonth } = await import("@/lib/actions/stats-actions");
+      vi.mocked(fetchCalendarMonth).mockReset();
+    });
+
+    it("asks for the new month again once it has loaded", async () => {
+      const { mockFetch, finishLoading } = await holdNextLoad();
+      mockFetch.mockResolvedValue({
+        success: true,
+        data: dayWith("2026-04-12", "Backdated Rose"),
+      });
+      const { rerender } = render(calendar([]));
+      fireEvent.click(screen.getByRole("button", { name: "Previous month" }));
+
+      rerender(calendar([]));
+      expect(mockFetch).toHaveBeenCalledTimes(1);
+      finishLoading(none);
+
+      expect((await screen.findAllByText(/Backdated Rose/)).length).toBeGreaterThan(0);
+      expect(screen.getByText("April 2026")).toBeInTheDocument();
+      expect(mockFetch.mock.calls).toEqual([
+        [4, 2026],
+        [4, 2026],
+      ]);
+    });
+
+    it("keeps a new session in the opening month when an older load of it finishes after", async () => {
+      const { fetchCalendarMonth } = await import("@/lib/actions/stats-actions");
+      vi.mocked(fetchCalendarMonth).mockResolvedValueOnce(none);
+      const { mockFetch, finishLoading } = await holdNextLoad();
+      const withNewSession = dayWith("2026-05-12", "Fresh Fern");
+      mockFetch.mockResolvedValue({ success: true, data: withNewSession });
+      const { rerender } = render(calendar([]));
+      fireEvent.click(screen.getByRole("button", { name: "Previous month" }));
+      await screen.findByText("April 2026");
+      await waitFor(() => expect(screen.getByRole("button", { name: "Next month" })).toBeEnabled());
+      fireEvent.click(screen.getByRole("button", { name: "Next month" }));
+
+      rerender(calendar(withNewSession));
+      finishLoading(none);
+
+      await waitFor(() =>
+        expect(mockFetch.mock.calls).toEqual([
+          [4, 2026],
+          [5, 2026],
+          [5, 2026],
+        ]),
+      );
+      expect((await screen.findAllByText(/Fresh Fern/)).length).toBeGreaterThan(0);
+      expect(screen.getByText("May 2026")).toBeInTheDocument();
+    });
+
+    it("keeps that new session when the page is sent once more just as the load ends", async () => {
+      const { fetchCalendarMonth } = await import("@/lib/actions/stats-actions");
+      vi.mocked(fetchCalendarMonth).mockResolvedValueOnce(none);
+      const { mockFetch, finishLoading } = await holdNextLoad();
+      const withNewSession = () => dayWith("2026-05-12", "Fresh Fern");
+      mockFetch.mockResolvedValue({ success: true, data: withNewSession() });
+      const { rerender } = render(calendar([]));
+      fireEvent.click(screen.getByRole("button", { name: "Previous month" }));
+      await screen.findByText("April 2026");
+      await waitFor(() => expect(screen.getByRole("button", { name: "Next month" })).toBeEnabled());
+      fireEvent.click(screen.getByRole("button", { name: "Next month" }));
+
+      rerender(calendar(withNewSession()));
+      // React holds a transition started during a load and shows it as the load ends
+      startTransition(() => rerender(calendar(withNewSession())));
+      finishLoading(none);
+
+      await waitFor(() => expect(mockFetch).toHaveBeenCalledTimes(3));
+      expect((await screen.findAllByText(/Fresh Fern/)).length).toBeGreaterThan(0);
+    });
+
+    it("stays on the opening month when a new session in it arrives just as another month loads", async () => {
+      const { mockFetch, finishLoading } = await holdNextLoad();
+      mockFetch.mockResolvedValue(none);
+      const { rerender } = render(calendar([]));
+      fireEvent.click(screen.getByRole("button", { name: "Previous month" }));
+
+      rerender(calendar([]));
+      startTransition(() => rerender(calendar(dayWith("2026-05-12", "Fresh Fern"))));
+      finishLoading(none);
+
+      expect((await screen.findAllByText(/Fresh Fern/)).length).toBeGreaterThan(0);
+      await waitFor(() =>
+        expect(screen.getByRole("button", { name: "Previous month" })).toBeEnabled(),
+      );
+      expect(screen.getByText("May 2026")).toBeInTheDocument();
+      expect(mockFetch.mock.calls).toEqual([[4, 2026]]);
+    });
   });
 });

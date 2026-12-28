@@ -53,7 +53,7 @@ default**, and a row says otherwise only when it is otherwise (protocol §1).
 6. `/design-session` — **DS-1, the foundation session** — palette, type and token direction (D-06); output becomes D-1. **Lane: Fable.** Also carries P14's image question and D-23's Safari empty-date-box question (backlog design-track inputs)
 7. `/work-item F-15` — **test-date cleanup** — test fixtures stop using times the app never stores
 8. `/work-item F-30` — **Every test starts with clean stand-ins** (D-122)
-9. `/review F-30` — the fresh review that merges F-30 — **Lane: Fable**
+9. `/review F-30` — merges F-30 — **Lane: Fable**
 10. `/work-item F-31` — **A cover you just changed is never lost** (D-132)
 11. `/work-item F-32` — **Small faults on charts and the error screen**: nine fixes
 12. `/work-item F-33` — **Small faults in stitching sessions**: five fixes
@@ -131,7 +131,7 @@ Briefs: `docs/process/build-plan.md`. Finished lines leave after 30 days (above)
   - **`/tweak`: 30 count** (D-152) · built · 2026-12-27 · Opus 5.6 · PR #329
   - **`/tweak`: newest colour on top** (D-149) · built · 2026-12-27 · Opus 5.6 · PR #330
   - **`/broken`: the slow Supplies test** · built · 2026-12-27 · Opus 5.6 · PR #332
-  - **`/broken`: the monthly chart** · built · 2026-12-27 · Opus 5.6 · PR #333
+  - **`/broken`: the monthly chart, the calendar** · built · 2026-12-27 · Opus 5.6 · PR #333, #334
   - **F-31** to **F-36** six small-fault items (D-132) · queued
 - **Stage R — process-enabling fixes** · R-1, R-2 and R-3 finished; their lines have left. Nothing live.
 - **Stage C — the supply catalogues**
