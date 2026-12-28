@@ -353,6 +353,15 @@ and D-108):
   header (`/api/auth/csrf`, say; a cached page's leaves it out) names the edge it came through and then
   the region that ran it (`pdx1::pdx1::…`), and the database's region is in its host name, on the build
   log's `[migrate]` line
+- **Beth's preview link never changes: `https://cross-stitch-tracker-preview-adolwyn.vercel.app`**
+  (D-161). Each branch's own address is a new site to Safari and 1Password, so she signed in by hand
+  every time. **Before sending her a link**, once the PR's newest preview is `READY`: find it with the
+  connector's `list_deployments` (`projectId` `cross-stitch-tracker`, `slug` `adolwyn`, `sha` the PR's
+  head commit), **check its `target` is null, never `production`**, then `assign_alias` with its `id`,
+  the same `slug` and `requestBody` `{"alias": "cross-stitch-tracker-preview-adolwyn.vercel.app"}`.
+  That moves the address from whatever it showed before. It stays on that one deployment: a later push
+  needs it done again. Previews share one cookie key (D-74), so a sign-in there should last from one
+  preview to the next, for 30 days after her last visit
 - **The click-through test runs against a PR's preview once, just before merging, and the merging
   session starts it; a notes-only PR skips it** (item W-17, D-128, D-137; W-6b built the
   test). `.github/workflows/click-through.yml`

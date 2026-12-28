@@ -248,7 +248,9 @@ second form does not count on code.
 
 **Layer 2 — UI-touching PRs: preview before merge** (`git-workflow.md`'s before-merge list, step
 2). **The note that sends Beth the link has one shape** (W-4a),
-so she never has to work out what she is being shown: ① the link; ② **where to click** — the
+so she never has to work out what she is being shown: ① the link, always the fixed preview
+address, pointed at this PR's preview first (D-161; how: `docs/INTEGRATIONS.md`, CI/CD &
+Deployment); ② **where to click** — the
 steps from the page the link opens to the thing that changed; ③ **what to look for** — what is
 different now; ④ **the phone-width check in
 Safari** — the one thing to look at with the page narrow, on her phone or with the Safari
