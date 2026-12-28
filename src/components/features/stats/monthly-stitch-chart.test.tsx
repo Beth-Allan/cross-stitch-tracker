@@ -1,6 +1,6 @@
 import { render, screen, fireEvent, waitFor } from "@/__tests__/test-utils";
 import { describe, it, expect, vi } from "vitest";
-import type { ReactNode } from "react";
+import { startTransition, type ReactNode } from "react";
 import type { MonthlyTotal } from "@/types/stats";
 
 // Mock recharts
@@ -510,5 +510,34 @@ describe("MonthlyStitchChart", () => {
     );
     expect(await screen.findByTestId("bar-chart")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /2026/ })).toBeInTheDocument();
+  });
+
+  it("keeps those new totals when the page is sent once more just as the load ends", async () => {
+    let finishLoading!: (result: { success: true; data: MonthlyTotal[] }) => void;
+    mockFetchMonthlyTotals.mockReset();
+    mockFetchMonthlyTotals.mockResolvedValueOnce({ success: true, data: emptyMonthlyData });
+    mockFetchMonthlyTotals.mockReturnValueOnce(
+      new Promise((resolve) => {
+        finishLoading = resolve;
+      }),
+    );
+    mockFetchMonthlyTotals.mockResolvedValue({ success: true, data: mockMonthlyData });
+    const chart = (data: MonthlyTotal[]) => (
+      <MonthlyStitchChart data={data} initialYear={2026} firstYear={2024} lastYear={2026} />
+    );
+    const newTotals = () => mockMonthlyData.map((month) => ({ ...month }));
+    const { rerender } = render(chart(emptyMonthlyData));
+    fireEvent.click(screen.getByLabelText("Previous year"));
+    await screen.findByText("No stitching data for 2025");
+    await waitFor(() => expect(screen.getByLabelText("Next year")).toBeEnabled());
+    fireEvent.click(screen.getByLabelText("Next year"));
+
+    rerender(chart(newTotals()));
+    // React holds a transition started during a load and shows it as the load ends
+    startTransition(() => rerender(chart(newTotals())));
+    finishLoading({ success: true, data: emptyMonthlyData });
+
+    await waitFor(() => expect(mockFetchMonthlyTotals).toHaveBeenCalledTimes(3));
+    expect(await screen.findByTestId("bar-chart")).toBeInTheDocument();
   });
 });

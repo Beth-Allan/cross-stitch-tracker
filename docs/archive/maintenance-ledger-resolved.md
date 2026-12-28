@@ -6,6 +6,12 @@
 
 Rows that have been closed. Kept verbatim; never deleted.
 
+**Closed 2026-12-27 by `/broken`, the stitching calendar** (one row; PR #334, on Beth's word). The calendar now
+remembers a refresh that arrives during a load, as the monthly chart does. Its review found that a second refresh,
+shown just as the load ended, erased the memory of the first, in the chart too: fixed in both.
+
+- 2026-12-23 · `src/components/features/stats/stitching-calendar.tsx:135` (`handlePageSent`) · **The stitching calendar ignores a refresh that arrives while a month is loading.** The reload is skipped while `isPending` and nothing remembers it, so a session logged after that load read the database stays off the calendar until the next refresh or change of month. Narrow: it needs both at the same moment, and nobody has reported it. The code gives no reason for the skip, and no record does. Fix: note that a page arrived and ask again when the load ends, with a test that sends the page mid-load. The monthly chart had the same fault, reproduced and fixed in PR #333: the same few lines and tests fit here. · M-3 layer-1 review (Opus 5.6)
+
 **Closed 2026-12-27 by `/broken`, the monthly chart** (one row; PR #333). A refresh sent while a load was held open
 was dropped, and a throwaway probe showed the new year on screen for a moment while the chart was still loading, the
 gap the CI failures fit. The chart now remembers a refresh that arrives during a load and asks again when it ends.

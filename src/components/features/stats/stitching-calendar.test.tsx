@@ -1,5 +1,6 @@
 import { render, screen, fireEvent, waitFor } from "@/__tests__/test-utils";
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { startTransition } from "react";
 import { StitchingCalendar } from "./stitching-calendar";
 import type { CalendarDayData } from "@/types/stats";
 
@@ -401,6 +402,27 @@ describe("StitchingCalendar", () => {
       );
       expect((await screen.findAllByText(/Fresh Fern/)).length).toBeGreaterThan(0);
       expect(screen.getByText("May 2026")).toBeInTheDocument();
+    });
+
+    it("keeps that new session when the page is sent once more just as the load ends", async () => {
+      const { fetchCalendarMonth } = await import("@/lib/actions/stats-actions");
+      vi.mocked(fetchCalendarMonth).mockResolvedValueOnce(none);
+      const { mockFetch, finishLoading } = await holdNextLoad();
+      const withNewSession = () => dayWith("2026-05-12", "Fresh Fern");
+      mockFetch.mockResolvedValue({ success: true, data: withNewSession() });
+      const { rerender } = render(calendar([]));
+      fireEvent.click(screen.getByRole("button", { name: "Previous month" }));
+      await screen.findByText("April 2026");
+      await waitFor(() => expect(screen.getByRole("button", { name: "Next month" })).toBeEnabled());
+      fireEvent.click(screen.getByRole("button", { name: "Next month" }));
+
+      rerender(calendar(withNewSession()));
+      // React holds a transition started during a load and shows it as the load ends
+      startTransition(() => rerender(calendar(withNewSession())));
+      finishLoading(none);
+
+      await waitFor(() => expect(mockFetch).toHaveBeenCalledTimes(3));
+      expect((await screen.findAllByText(/Fresh Fern/)).length).toBeGreaterThan(0);
     });
   });
 });
