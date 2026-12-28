@@ -6,6 +6,7 @@ import { ArrowUpDown } from "lucide-react";
 import type { WhatsNextProject } from "@/types/session";
 import { StartNextStar } from "@/components/features/charts/start-next-star";
 import { StatusBadge } from "@/components/features/charts/status-badge";
+import { useSteadyImageUrl } from "@/components/hooks/use-steady-image-url";
 import { CoverPlaceholder } from "@/components/features/gallery/cover-placeholder";
 
 type WhatsNextSort = "kitting" | "oldest" | "newest" | "largest" | "smallest";
@@ -43,6 +44,19 @@ function sortProjects(projects: WhatsNextProject[], sort: WhatsNextSort): WhatsN
       break;
   }
   return sorted;
+}
+
+function CardCover({ project, url }: { project: WhatsNextProject; url: string | null }) {
+  const src = useSteadyImageUrl(url);
+  if (!src) return <CoverPlaceholder status={project.status} />;
+  return (
+    <img
+      src={src}
+      alt={project.chartName}
+      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+      loading="lazy"
+    />
+  );
 }
 
 interface WhatsNextTabProps {
@@ -90,7 +104,7 @@ export function WhatsNextTab({ projects, imageUrls }: WhatsNextTabProps) {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[repeat(auto-fill,minmax(280px,1fr))]">
         {sorted.map((project) => {
           const thumbnailUrl = project.coverThumbnailUrl
-            ? imageUrls[project.coverThumbnailUrl]
+            ? (imageUrls[project.coverThumbnailUrl] ?? null)
             : null;
 
           const kittingLabel =
@@ -113,16 +127,7 @@ export function WhatsNextTab({ projects, imageUrls }: WhatsNextTabProps) {
                   aria-hidden="true"
                 >
                   <div className="relative aspect-[4/3] overflow-hidden">
-                    {thumbnailUrl ? (
-                      <img
-                        src={thumbnailUrl}
-                        alt={project.chartName}
-                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                        loading="lazy"
-                      />
-                    ) : (
-                      <CoverPlaceholder status={project.status} />
-                    )}
+                    <CardCover project={project} url={thumbnailUrl} />
 
                     <div className="absolute top-3 right-3">
                       <StatusBadge status={project.status} />

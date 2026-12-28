@@ -15,7 +15,7 @@ export function StartNextSection({ cards }: { cards: GalleryCardData[] }) {
         action={
           cards.length > SHOWN && (
             <LinkButton href="/charts?tab=whats-next" variant="ghost" size="sm">
-              See all {cards.length}
+              See all {cards.length} starred
             </LinkButton>
           )
         }

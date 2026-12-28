@@ -58,8 +58,9 @@ Start Next stopped at the two flagged charts added longest ago.
 3. **The Dashboard's Start Next:** "Six, then a link".
 
 **What it changed.** Both lists read Unstarted, Kitting and Ready charts. What's Next keeps the starred ones and those
-the app reads as 90% kitted or more (KIT-005); **a chart whose status is Ready but which reads under 90% is left off
-too**, since the percentage is the line she was asked about. The kitting-priority wish is in the backlog ("Beth's tweak
+the app reads as 90% kitted or more (KIT-005, KIT-008). **A chart set to Ready by hand but reading under 90% is left
+off too**, asked apart after the review named it (KIT-006 makes the status her call): "No, ready should be things that
+are truly ready. So anything that's a formal kit, or things that actually have the supplies." The kitting-priority wish is in the backlog ("Beth's tweak
 list", 9). Two tests pinned the old lists and went: "returns only UNSTARTED and KITTED projects" and "startNextProjects
 returns only projects with wantToStartNext=true and status UNSTARTED or KITTED".
 

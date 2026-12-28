@@ -24,7 +24,7 @@ describe("StartNextSection", () => {
 
     expect(screen.getAllByRole("button", { name: /^Want to start/ })).toHaveLength(6);
     expect(screen.queryByRole("link", { name: "Chart 7" })).toBeNull();
-    expect(screen.getByRole("link", { name: "See all 7" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "See all 7 starred" })).toHaveAttribute(
       "href",
       "/charts?tab=whats-next",
     );

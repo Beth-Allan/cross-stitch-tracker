@@ -7,6 +7,7 @@ import { FileText, Sparkles } from "lucide-react";
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import { StartNextStar } from "@/components/features/charts/start-next-star";
 import { StatusBadge } from "@/components/features/charts/status-badge";
+import { useSteadyImageUrl } from "@/components/hooks/use-steady-image-url";
 import { STATUS_CONFIG } from "@/lib/utils/status";
 import { CoverPlaceholder } from "./cover-placeholder";
 import { KittingDots } from "./kitting-dots";
@@ -142,7 +143,8 @@ interface GalleryCardProps {
 export function GalleryCard({ card }: GalleryCardProps) {
   const [imgFailed, setImgFailed] = useState(false);
 
-  const hasRealImage = !!card.coverImageUrl && !imgFailed;
+  const coverUrl = useSteadyImageUrl(card.coverImageUrl);
+  const hasRealImage = !!coverUrl && !imgFailed;
   const celebrationClasses = getCelebrationClasses(card.status);
 
   return (
@@ -156,7 +158,7 @@ export function GalleryCard({ card }: GalleryCardProps) {
           <div className="relative aspect-[4/3] overflow-hidden">
             {hasRealImage ? (
               <Image
-                src={card.coverImageUrl!}
+                src={coverUrl}
                 alt={card.name}
                 fill
                 className="object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transform-none"

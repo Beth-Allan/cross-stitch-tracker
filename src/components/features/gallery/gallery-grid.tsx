@@ -8,6 +8,7 @@ import { LinkButton } from "@/components/ui/link-button";
 import { ListRowKebabMenu } from "@/components/features/charts/list-row-kebab-menu";
 import { StartNextStar } from "@/components/features/charts/start-next-star";
 import { StatusBadge } from "@/components/features/charts/status-badge";
+import { useSteadyImageUrl } from "@/components/hooks/use-steady-image-url";
 import { STATUS_CONFIG } from "@/lib/utils/status";
 import { SIZE_COLORS } from "@/lib/utils/size-category";
 import { STATUS_GRADIENT_CLASSES, canStartNext } from "./gallery-utils";
@@ -36,7 +37,7 @@ interface GalleryGridProps {
 
 function SmallThumbnail({ card }: { card: GalleryCardData }) {
   const [imgFailed, setImgFailed] = useState(false);
-  const url = card.coverThumbnailUrl ?? card.coverImageUrl;
+  const url = useSteadyImageUrl(card.coverThumbnailUrl ?? card.coverImageUrl);
 
   if (url && !imgFailed) {
     return (
