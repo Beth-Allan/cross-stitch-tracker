@@ -10,6 +10,7 @@ import { SuppliesTab } from "./supplies-tab";
 import { PartsTab } from "./parts-tab";
 import { AddPartsDialog } from "./add-parts-dialog";
 import { ProjectSessionsTab } from "@/components/features/sessions/project-sessions-tab";
+import { canKitUpFirst } from "@/lib/utils/kitting";
 import { chartTotalStitches } from "@/lib/utils/size-category";
 import type { ProjectDetailProps } from "./types";
 import type { ChartWithProject } from "@/types/chart";
@@ -89,6 +90,16 @@ export function ProjectDetailPage({
       <ProjectDetailHero
         chart={chart}
         imageUrls={imageUrls}
+        canKitUpFirst={
+          chart.project !== null &&
+          supplies !== null &&
+          canKitUpFirst({
+            status: chart.project.status,
+            isFormalKit: chart.isFormalKit,
+            hasFabric: chart.project.fabric !== null,
+            supplies,
+          })
+        }
         onStatusChange={handleStatusChange}
         onAddParts={project && !hasPartsTab ? openAddParts : undefined}
       />

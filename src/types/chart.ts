@@ -44,6 +44,7 @@ export type GalleryProjectData = {
   id: string;
   status: ProjectStatus;
   wantToStartNext: boolean;
+  kitUpFirst: boolean;
   stitchesCompleted: number;
   startDate: Date | null;
   finishDate: Date | null;

@@ -41,6 +41,27 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-28 · D-158 · A bag marks "Kit up first", where it gathers charts, and when it stops counting — ruled at `/tweak`
+
+**What needed a ruling.** Her wish (tweak list, 9) names no control and no place, and DesignOS draws neither (its
+What's Next has a numbered priority nothing in the app sets).
+
+**Surfaced to Beth, and her rulings, 2026-12-28:**
+
+1. **The mark:** "A second one-click mark", a shopping bag near the star, over a numbered order or the star doing both.
+2. **Where marked charts gather:** "Top of the Shopping list" and "The What's Next tab", not the Dashboard or a Browse
+   filter; and "Add a note for our redesign (when we get there) to think carefully about where this should go properly."
+3. **When it ends:** "By itself, once fully kitted", fabric included, and it comes back if a colour she lacks is added.
+4. **Charts already started:** "Yes, any chart still missing something".
+
+**What it changed.** A saved mark on the project (`kitUpFirst`), read only while the chart is unfinished and its kitting
+percentage is under 100% (KIT-004, KIT-005, KIT-008); it is never cleared by the app. What's Next's query now takes in
+started charts that are marked, so the test "asks for UNSTARTED, KITTING and KITTED projects of the signed-in user"
+expects both halves. **This session's calls, not hers:** the bag is also on each Shopping row and What's Next card, so
+a mark can be cleared where it shows; a marked chart that is also starred or 90% kitted stays in What's Next's first
+list, so no chart shows twice; a marked chart with nothing left on its shopping list (no supplies entered, fabric in
+hand) is on What's Next only.
+
 ### 2026-12-28 · D-157 · A finished chart adds only its logged stitches to Most Stitched Genres — ruled at `/tweak`
 
 **What needed a ruling.** D-149 ① ranks the list by the stitches she has done, and did not say what a chart marked

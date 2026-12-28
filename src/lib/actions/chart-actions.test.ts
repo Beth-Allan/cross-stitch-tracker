@@ -919,3 +919,65 @@ describe("setWantToStartNext", () => {
     assertFailure(await setWantToStartNext("chart-1", true));
   });
 });
+
+describe("setKitUpFirst", () => {
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    const { auth } = await import("@/lib/auth");
+    (auth as unknown as ReturnType<typeof vi.fn>).mockResolvedValue({ user: { id: "user-1" } });
+  });
+
+  it.each([true, false])("saves the kit-up-first mark as %s and nothing else", async (want) => {
+    mockPrisma.project.findUnique.mockResolvedValueOnce({ userId: "user-1" });
+    mockPrisma.project.update.mockResolvedValueOnce({ id: "p1" });
+    const { setKitUpFirst } = await import("./chart-actions");
+
+    assertSuccess(await setKitUpFirst("chart-1", want));
+
+    expect(mockPrisma.project.update).toHaveBeenCalledWith({
+      where: { chartId: "chart-1" },
+      data: { kitUpFirst: want },
+    });
+  });
+
+  it("refreshes every page that shows the mark", async () => {
+    mockPrisma.project.findUnique.mockResolvedValueOnce({ userId: "user-1" });
+    mockPrisma.project.update.mockResolvedValueOnce({ id: "p1" });
+    const { setKitUpFirst } = await import("./chart-actions");
+    const { revalidatePath } = await import("next/cache");
+
+    await setKitUpFirst("chart-1", true);
+
+    const refreshed = vi.mocked(revalidatePath).mock.calls.map(([path]) => path);
+    expect(refreshed.sort()).toEqual(["/", "/charts", "/charts/chart-1", "/shopping"]);
+  });
+
+  it.each([
+    ["belongs to someone else", { userId: "someone-else" }],
+    ["does not exist", null],
+  ])("changes nothing when the chart %s", async (_case, project) => {
+    mockPrisma.project.findUnique.mockResolvedValueOnce(project);
+    const { setKitUpFirst } = await import("./chart-actions");
+
+    assertFailure(await setKitUpFirst("chart-1", true));
+
+    expect(mockPrisma.project.update).not.toHaveBeenCalled();
+  });
+
+  it("refuses anything but true or false", async () => {
+    const { setKitUpFirst } = await import("./chart-actions");
+
+    assertFailure(await setKitUpFirst("chart-1", unvalidatedPayload("yes")));
+
+    expect(mockPrisma.project.update).not.toHaveBeenCalled();
+  });
+
+  it("reports a failed save", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    mockPrisma.project.findUnique.mockResolvedValueOnce({ userId: "user-1" });
+    mockPrisma.project.update.mockRejectedValueOnce(new Error("database away"));
+    const { setKitUpFirst } = await import("./chart-actions");
+
+    assertFailure(await setKitUpFirst("chart-1", true));
+  });
+});

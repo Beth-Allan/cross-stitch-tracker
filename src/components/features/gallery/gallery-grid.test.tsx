@@ -171,4 +171,28 @@ describe("GalleryGrid", () => {
       expect(screen.queryByRole("button", { name: "Want to start Stitching next" })).toBeNull();
     });
   });
+
+  describe.each(["list", "table"] as const)("Kit-up-first bag in the %s view", (view) => {
+    it("is on a chart with something left to kit and on no other", () => {
+      render(
+        <GalleryGrid
+          {...defaultProps}
+          view={view}
+          cards={[
+            createMockGalleryCard({
+              chartId: "c1",
+              name: "Short",
+              canKitUpFirst: true,
+              kitUpFirst: true,
+            }),
+            createMockGalleryCard({ chartId: "c2", name: "Complete" }),
+          ]}
+        />,
+      );
+
+      const bags = screen.getAllByRole("button", { name: "Kit up Short first" });
+      expect(bags[0]).toHaveAttribute("aria-pressed", "true");
+      expect(screen.queryByRole("button", { name: "Kit up Complete first" })).toBeNull();
+    });
+  });
 });

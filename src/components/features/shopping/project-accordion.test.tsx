@@ -1,8 +1,8 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, userEvent } from "@/__tests__/test-utils";
+import { render, screen, userEvent, within } from "@/__tests__/test-utils";
 import { ProjectAccordion } from "./project-accordion";
 import type { ShoppingCartProject, ShoppingSupplyNeed } from "@/types/dashboard";
-import type { ProjectStatus } from "@/generated/prisma/client";
+import type { ShoppingGroup } from "./status-group";
 
 vi.mock("next/image", () => ({
   default: ({ unoptimized, alt, ...props }: Record<string, unknown>) => (
@@ -22,6 +22,8 @@ vi.mock("@/components/features/supplies/color-swatch", () => ({
   ColorSwatch: () => <span data-testid="swatch" />,
 }));
 
+vi.mock("@/lib/actions/chart-actions", () => ({ setKitUpFirst: vi.fn() }));
+
 function makeProject(overrides?: Partial<ShoppingCartProject>): ShoppingCartProject {
   return {
     projectId: "p1",
@@ -37,6 +39,8 @@ function makeProject(overrides?: Partial<ShoppingCartProject>): ShoppingCartProj
     specialtyCount: 0,
     fabricNeeded: false,
     hasFabric: true,
+    kitUpFirst: false,
+    canKitUpFirst: true,
     stitchCount: 0,
     stitchesWide: 0,
     stitchesHigh: 0,
@@ -72,7 +76,7 @@ const defaultProps = {
   onSelectAll: vi.fn(),
   selectAllLabel: "Select all",
   onSelectGroup: vi.fn(),
-  collapsedGroups: new Set<ProjectStatus>(),
+  collapsedGroups: new Set<ShoppingGroup>(),
   onToggleGroup: vi.fn(),
   isSearchActive: false,
   selectedCount: 0,
@@ -85,6 +89,62 @@ const defaultProps = {
 };
 
 describe("ProjectAccordion", () => {
+  describe("Kit up first", () => {
+    const projects = [
+      makeProject({ projectId: "p1", projectName: "Plain", status: "KITTING" }),
+      makeProject({ projectId: "p2", projectName: "Marked", status: "KITTING", kitUpFirst: true }),
+      makeProject({ projectId: "p3", projectName: "Ran Short", kitUpFirst: true }),
+    ];
+
+    it("gathers the marked projects at the top, out of their status groups", () => {
+      render(<ProjectAccordion {...defaultProps} projects={projects} imageUrls={{}} />);
+
+      const groups = screen.getAllByRole("group");
+      expect(within(groups[0]).getByText("Kit up first")).toBeInTheDocument();
+      expect(within(groups[0]).getByText("Marked")).toBeInTheDocument();
+      expect(within(groups[0]).getByText("Ran Short")).toBeInTheDocument();
+      expect(within(groups[0]).queryByText("Plain")).toBeNull();
+      expect(groups).toHaveLength(2);
+      expect(within(groups[1]).getByText("Plain")).toBeInTheDocument();
+      expect(screen.getAllByText("Marked")).toHaveLength(1);
+    });
+
+    it("ticks every marked project at once", async () => {
+      const onSelectGroup = vi.fn();
+      render(
+        <ProjectAccordion
+          {...defaultProps}
+          onSelectGroup={onSelectGroup}
+          projects={projects}
+          imageUrls={{}}
+        />,
+      );
+
+      await userEvent.click(
+        screen.getByRole("button", { name: "Select all Kit up first projects" }),
+      );
+
+      expect(onSelectGroup).toHaveBeenCalledExactlyOnceWith(["p2", "p3"]);
+    });
+
+    it("has no group when nothing is marked, and no bag on a project fully kitted", () => {
+      render(
+        <ProjectAccordion
+          {...defaultProps}
+          projects={[
+            projects[0],
+            makeProject({ projectId: "p4", projectName: "Complete", canKitUpFirst: false }),
+          ]}
+          imageUrls={{}}
+        />,
+      );
+
+      expect(screen.queryByText("Kit up first")).toBeNull();
+      expect(screen.getByRole("button", { name: "Kit up Plain first" })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Kit up Complete first" })).toBeNull();
+    });
+  });
+
   it("renders project thumbnail with unoptimized prop for presigned URLs", () => {
     const project = makeProject({ coverThumbnailUrl: "thumb-key" });
     render(

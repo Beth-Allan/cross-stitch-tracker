@@ -634,6 +634,37 @@ export async function setWantToStartNext(chartId: string, want: boolean) {
   }
 }
 
+/** Marks a chart "Kit up first", or clears the mark, without touching anything else on it. */
+export async function setKitUpFirst(chartId: string, want: boolean) {
+  const user = await requireAuth();
+
+  try {
+    const kitUpFirst = z.boolean().parse(want);
+
+    const project = await prisma.project.findUnique({
+      where: { chartId },
+      select: { userId: true },
+    });
+    if (!project || project.userId !== user.id) {
+      return { success: false as const, error: "Chart not found" };
+    }
+
+    await prisma.project.update({ where: { chartId }, data: { kitUpFirst } });
+
+    revalidatePath("/");
+    revalidatePath("/charts");
+    revalidatePath(`/charts/${chartId}`);
+    revalidatePath("/shopping");
+    return { success: true as const };
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return { success: false as const, error: "Invalid value" };
+    }
+    console.error("setKitUpFirst error:", error);
+    return { success: false as const, error: "Failed to update chart" };
+  }
+}
+
 export async function getChart(chartId: string) {
   const user = await requireAuth();
 
@@ -724,6 +755,7 @@ export async function getChartsForGallery() {
             id: true,
             status: true,
             wantToStartNext: true,
+            kitUpFirst: true,
             stitchesCompleted: true,
             startDate: true,
             finishDate: true,

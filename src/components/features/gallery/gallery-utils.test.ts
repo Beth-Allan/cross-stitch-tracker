@@ -250,6 +250,7 @@ describe("transformToGalleryCard", () => {
       id: "proj-1",
       status: "IN_PROGRESS",
       wantToStartNext: true,
+      kitUpFirst: true,
       stitchesCompleted: 2500,
       startDate: new Date("2026-02-01"),
       finishDate: null,
@@ -287,6 +288,21 @@ describe("transformToGalleryCard", () => {
     expect(card.stitchCount).toBe(10000);
     expect(card.stitchCountApproximate).toBe(false);
     expect(card.dateAdded).toEqual(new Date("2026-01-15"));
+  });
+
+  it("carries the kit-up-first mark only while something is left to kit", () => {
+    const kitted = transformToGalleryCard(baseChart, imageUrls);
+    expect([kitted.canKitUpFirst, kitted.kitUpFirst]).toEqual([false, false]);
+
+    const noFabric = { ...baseChart, project: { ...baseChart.project!, fabric: null } };
+    const short = transformToGalleryCard(noFabric, imageUrls);
+    expect([short.canKitUpFirst, short.kitUpFirst]).toEqual([true, true]);
+
+    const unmarked = { ...noFabric, project: { ...noFabric.project, kitUpFirst: false } };
+    expect(transformToGalleryCard(unmarked, imageUrls).kitUpFirst).toBe(false);
+
+    const noProject = transformToGalleryCard({ ...baseChart, project: null }, imageUrls);
+    expect([noProject.canKitUpFirst, noProject.kitUpFirst]).toEqual([false, false]);
   });
 
   it("computes progressPercent correctly", () => {

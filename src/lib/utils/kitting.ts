@@ -1,4 +1,6 @@
+import type { ProjectStatus } from "@/generated/prisma/client";
 import { calculateProgressPercent } from "@/lib/utils/progress";
+import { FINISHED_STATUSES } from "@/lib/utils/series-progress";
 import type { ProjectSupplies, SupplyRollup } from "@/types/supplies";
 
 /** What a project needs of one supply and what is in hand, whichever junction table it is in. */
@@ -19,20 +21,49 @@ export function isStillToBuy(line: SupplyLine): boolean {
   return line.quantityRequired === null || line.quantityAcquired < line.quantityRequired;
 }
 
+/** One junction's lines, or the figures already rolled up from them. */
+type ListedSupplies = SupplyLine[] | Pick<SupplyRollup, "count" | "allFulfilled">;
+
+function readiness(listed: ListedSupplies) {
+  if (!Array.isArray(listed)) return listed;
+  return { count: listed.length, allFulfilled: !listed.some(isStillToBuy) };
+}
+
 /**
  * Whether nothing on a project's supply list is still to buy. An empty list is not ready: it means
  * the list is unknown, not that nothing is needed (KIT-004). A formal kit comes with its floss, so
  * only its beads and specialty items can hold it back (KIT-008).
  */
 export function areSuppliesReady(
-  supplies: Record<keyof ProjectSupplies, SupplyLine[]>,
+  supplies: Record<keyof ProjectSupplies, ListedSupplies>,
   isFormalKit: boolean,
 ): boolean {
-  const beadsAndSpecialty = [...supplies.beads, ...supplies.specialty];
-  if (isFormalKit) return !beadsAndSpecialty.some(isStillToBuy);
+  const threads = readiness(supplies.threads);
+  const beads = readiness(supplies.beads);
+  const specialty = readiness(supplies.specialty);
 
-  const lines = [...supplies.threads, ...beadsAndSpecialty];
-  return lines.length > 0 && !lines.some(isStillToBuy);
+  const beadsAndSpecialtyReady = beads.allFulfilled && specialty.allFulfilled;
+  if (isFormalKit) return beadsAndSpecialtyReady;
+
+  const listed = threads.count + beads.count + specialty.count;
+  return listed > 0 && threads.allFulfilled && beadsAndSpecialtyReady;
+}
+
+/**
+ * Whether "Kit up first" means anything on a project: it is not finished, and something it needs is
+ * not in hand, by the same rules that make the kitting percentage read 100% (KIT-004, KIT-005,
+ * KIT-008). The saved mark is ignored otherwise, never cleared, so it counts again if a supply is
+ * added.
+ */
+export function canKitUpFirst(project: {
+  status: ProjectStatus;
+  isFormalKit: boolean;
+  hasFabric: boolean;
+  supplies: Record<keyof ProjectSupplies, ListedSupplies>;
+}): boolean {
+  if (FINISHED_STATUSES.has(project.status)) return false;
+  const fabricReady = project.isFormalKit || project.hasFabric;
+  return !(fabricReady && areSuppliesReady(project.supplies, project.isFormalKit));
 }
 
 /**

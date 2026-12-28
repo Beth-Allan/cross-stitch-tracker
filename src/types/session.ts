@@ -58,6 +58,11 @@ export interface WhatsNextProject {
   designerName: string | null;
   status: ProjectStatus;
   wantToStartNext: boolean;
+  /** Marked, and something is still missing. */
+  kitUpFirst: boolean;
+  canKitUpFirst: boolean;
+  /** Ready to start or starred, or waiting to be kitted. A chart is on one list only. */
+  list: "start" | "kit";
   kittingPercent: number; // 0-100
   dateAdded: Date;
   totalStitches: number;

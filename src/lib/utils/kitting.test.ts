@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { createProjectSupplies, createSupplyRollup } from "@/__tests__/mocks";
-import { calculateFormalKitPercent, calculateKittingPercent, isStillToBuy } from "./kitting";
+import {
+  calculateFormalKitPercent,
+  calculateKittingPercent,
+  canKitUpFirst,
+  isStillToBuy,
+} from "./kitting";
 
 describe("isStillToBuy", () => {
   it("is true while less is in hand than the line needs", () => {
@@ -89,5 +94,58 @@ describe("calculateFormalKitPercent", () => {
     expect(
       calculateFormalKitPercent(createProjectSupplies({ beads: [bought], specialty: [bought] })),
     ).toBe(100);
+  });
+});
+
+describe("canKitUpFirst", () => {
+  const bought = { quantityRequired: 2, quantityAcquired: 2 };
+  const short = { quantityRequired: 2, quantityAcquired: 1 };
+  const none = { threads: [], beads: [], specialty: [] };
+  const base = { status: "KITTING", isFormalKit: false, hasFabric: true } as const;
+
+  it.each([
+    ["a thread is short", { supplies: { ...none, threads: [bought, short] } }],
+    ["a bead is short", { supplies: { ...none, threads: [bought], beads: [short] } }],
+    ["a specialty item is short", { supplies: { ...none, threads: [bought], specialty: [short] } }],
+    ["only the fabric is missing", { hasFabric: false, supplies: { ...none, threads: [bought] } }],
+    ["nothing is listed", { supplies: none }],
+    [
+      "a need is unknown",
+      { supplies: { ...none, threads: [{ quantityRequired: null, quantityAcquired: 5 }] } },
+    ],
+    ["a formal kit's bead is short", { isFormalKit: true, supplies: { ...none, beads: [short] } }],
+  ])("is true while %s", (_case, project) => {
+    expect(canKitUpFirst({ ...base, ...project })).toBe(true);
+  });
+
+  it.each([
+    ["everything listed and the fabric are in hand", {}],
+    ["it is a formal kit with no fabric recorded", { isFormalKit: true, hasFabric: false }],
+  ])("is false once %s", (_case, project) => {
+    const supplies = { ...none, threads: [bought] };
+    expect(canKitUpFirst({ ...base, supplies, ...project })).toBe(false);
+  });
+
+  it.each([
+    ["UNSTARTED", true],
+    ["KITTING", true],
+    ["KITTED", true],
+    ["IN_PROGRESS", true],
+    ["ON_HOLD", true],
+    ["FINISHED", false],
+    ["FFO", false],
+  ] as const)("on a %s project missing something is %s", (status, expected) => {
+    const supplies = { ...none, threads: [short] };
+    expect(canKitUpFirst({ ...base, status, supplies })).toBe(expected);
+  });
+
+  it("gives the same answer from a project's rolled-up figures", () => {
+    const from = (threads: (typeof bought)[]) => ({
+      ...base,
+      supplies: createProjectSupplies({ threads }),
+    });
+    expect(canKitUpFirst(from([bought, short]))).toBe(true);
+    expect(canKitUpFirst(from([bought]))).toBe(false);
+    expect(canKitUpFirst(from([]))).toBe(true);
   });
 });

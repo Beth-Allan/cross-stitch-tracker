@@ -4,6 +4,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import { requireAuth } from "@/lib/auth-guard";
 import { listCoverKey } from "@/lib/utils/cover-keys";
+import { canKitUpFirst } from "@/lib/utils/kitting";
 import { prisma } from "@/lib/db";
 import { mapFocalPoint } from "@/types/focal-point";
 import type { ShoppingCartData } from "@/types/dashboard";
@@ -60,6 +61,14 @@ export async function getShoppingCartData(): Promise<ShoppingCartData> {
   const threadsToGather = (p: (typeof projects)[number]) =>
     p.chart.isFormalKit ? [] : p.projectThreads;
 
+  const somethingToKit = (p: (typeof projects)[number]) =>
+    canKitUpFirst({
+      status: p.status,
+      isFormalKit: p.chart.isFormalKit,
+      hasFabric: hasFabric(p),
+      supplies: { threads: p.projectThreads, beads: p.projectBeads, specialty: p.projectSpecialty },
+    });
+
   const cartProjects = projects.map((p) => ({
     projectId: p.id,
     chartId: p.chartId,
@@ -73,6 +82,8 @@ export async function getShoppingCartData(): Promise<ShoppingCartData> {
     specialtyCount: p.projectSpecialty.length,
     fabricNeeded: needsFabric(p),
     hasFabric: hasFabric(p),
+    canKitUpFirst: somethingToKit(p),
+    kitUpFirst: p.kitUpFirst && somethingToKit(p),
     stitchCount: p.chart.stitchCount,
     stitchesWide: p.chart.stitchesWide,
     stitchesHigh: p.chart.stitchesHigh,

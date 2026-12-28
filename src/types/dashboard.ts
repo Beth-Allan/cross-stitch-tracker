@@ -169,6 +169,9 @@ export type ShoppingCartProject = OptionalFocalPoint &
     fabricNeeded: boolean;
     /** Fabric is assigned, or the chart is a formal kit, which comes with it. */
     hasFabric: boolean;
+    /** Marked, and something is still missing. */
+    kitUpFirst: boolean;
+    canKitUpFirst: boolean;
   };
 
 export interface ShoppingSupplyNeed {
