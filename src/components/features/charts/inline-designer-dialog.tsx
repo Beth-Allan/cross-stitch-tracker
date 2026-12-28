@@ -70,6 +70,7 @@ export function InlineDesignerDialog({
     <Dialog
       open={open}
       onOpenChange={(isOpen) => {
+        if (isPending) return;
         onOpenChange(isOpen);
         if (!isOpen) reset();
       }}

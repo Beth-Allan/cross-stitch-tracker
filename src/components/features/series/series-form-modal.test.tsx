@@ -270,6 +270,25 @@ describe("SeriesFormModal", () => {
       expect(mockOnOpenChange).not.toHaveBeenCalled();
     });
 
+    it("stays open while it saves, so a refusal is never missed", async () => {
+      let answer: (result: { success: false; error: string }) => void = () => {};
+      mockUpdateSeries.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+      const user = userEvent.setup();
+      render(editModal());
+
+      await user.click(screen.getByRole("button", { name: "Save Changes" }));
+      await screen.findByRole("button", { name: "Saving..." });
+      await user.keyboard("{Escape}");
+      expect(mockOnOpenChange).not.toHaveBeenCalled();
+
+      answer({ success: false, error: "A series with that name already exists" });
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        "A series with that name already exists",
+      );
+      await user.keyboard("{Escape}");
+      expect(mockOnOpenChange).toHaveBeenCalledWith(false);
+    });
+
     it("adds a designer from inside the box, keeping what was typed when the page refreshes", async () => {
       const added = createMockDesigner({ id: "d3", name: "Teresa Wentzler" });
       mockCreateDesigner.mockResolvedValue({ success: true, designer: added });

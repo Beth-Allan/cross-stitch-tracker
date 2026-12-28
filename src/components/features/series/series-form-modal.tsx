@@ -129,7 +129,12 @@ export function SeriesFormModal({ open, onOpenChange, designers, series }: Serie
   const pendingLabel = series ? "Saving..." : "Creating...";
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(isOpen) => {
+        if (!isPending) onOpenChange(isOpen);
+      }}
+    >
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="font-heading text-lg font-semibold">
