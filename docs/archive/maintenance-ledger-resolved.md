@@ -6,6 +6,10 @@
 
 Rows that have been closed. Kept verbatim; never deleted.
 
+**Closed 2026-12-27 by `/broken`, the Supplies tick** (one row). The tick now needs every listed supply in hand.
+
+- 2026-12-27 · `src/components/features/charts/project-detail/overview-tab.tsx` (the kitting checklist's "Supplies" item) · **The Supplies tick is on as soon as one supply line exists, bought or not** (`ready={chart.isFormalKit || supplyCount > 0}`, beside "N items linked"). Beth, her list's item 25: "supplies shouldn't be checked off unless all the supplies are confirmed ready. Right now looks like it's showing checked if there are just items on the list? Whether or not they're collected?" The gallery's kitting marks (`gallery-utils.ts`) and the kitting percentage (`utils/kitting.ts`) already read need and have (KIT-004, KIT-005, KIT-007), and KIT-008 (D-135) keeps a formal kit's listed beads and specialty items missing until bought, which this tick also ignores. No test covers a project with unbought lines, so nothing pins it. **Fix:** the tick reads the same need-and-have rule, test-first; and G-12's brief (`build-plan.md`: "the chart page's checklist only asks whether any line exists, so it does not change") is corrected in the same PR. Owner: the `/broken` row in the queue. · `/tweak`, Beth's list (Fable 5.2)
+
 **Closed 2026-12-27 by `/broken`** (one row; D-150). Every match is listed, under a heading for each brand, with an
 exact number or name first. A brand typed with the name ("Weeks Navy") still finds nothing: that half is a wish now
 (`backlog.md`, "The supply searches find a brand's or a line's name").

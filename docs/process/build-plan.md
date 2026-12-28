@@ -3384,15 +3384,16 @@ ruling it says so, and DS-8 puts it to her.
 - **Evidence:** G-R8 · KIT-004, KIT-005, KIT-007 · `calculateKittingPercent` (`utils/kitting.ts`) fed by
   `summariseProjectSupplies` (`queries/project-supplies.ts`), which groups in SQL and cannot hold a
   shared need worked out in code: expect to rewrite how a shared project's lines reach it · What's
-  Next reads it; the gallery's `computeKittingDots` (`gallery-utils.ts`) · the chart page's checklist
-  only asks whether any line exists, so it does not change.
+  Next reads it; the gallery's `computeKittingDots` (`gallery-utils.ts`) · the chart page's checklist:
+  its Supplies tick reads need and have from the project's own lines (`areSuppliesReady`,
+  `utils/kitting.ts`, since 2026-12-27), so a shared project's must be handed the shared ones.
 - **Standard:** KIT-005's weighting is unchanged; only where a line's need and have come from changes.
   An unshared project's figures are unchanged.
 - **Done-when:** test-first on hand-worked figures, a shared project with its fabric and four lines:
   two fully in hand for the group and two with nothing reads 60% (3 of 5); with one of the empty two
   swapped for a line of unknown need holding 2 bought, still 60% (KIT-007); a line with 3 in hand
-  against a shared need of 1 counts as one; the gallery's marks agree; an unshared project's tests pass
-  unchanged; she has seen the preview and said yes.
+  against a shared need of 1 counts as one; the gallery's marks and the chart page's Supplies tick agree; an unshared
+  project's tests pass unchanged; she has seen the preview and said yes.
 
 ### G-13 The shopping list's data: shared projects as one entry — **ungated; nothing visible; runs after G-9 and S-11**
 

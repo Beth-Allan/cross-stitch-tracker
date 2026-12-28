@@ -20,6 +20,22 @@ export function isStillToBuy(line: SupplyLine): boolean {
 }
 
 /**
+ * Whether nothing on a project's supply list is still to buy. An empty list is not ready: it means
+ * the list is unknown, not that nothing is needed (KIT-004). A formal kit comes with its floss, so
+ * only its beads and specialty items can hold it back (KIT-008).
+ */
+export function areSuppliesReady(
+  supplies: Record<keyof ProjectSupplies, SupplyLine[]>,
+  isFormalKit: boolean,
+): boolean {
+  const beadsAndSpecialty = [...supplies.beads, ...supplies.specialty];
+  if (isFormalKit) return !beadsAndSpecialty.some(isStillToBuy);
+
+  const lines = [...supplies.threads, ...beadsAndSpecialty];
+  return lines.length > 0 && !lines.some(isStillToBuy);
+}
+
+/**
  * How kitted a project is, as a whole-number percentage (KIT-005): every supply line and the
  * fabric are one item of equal weight, and a part-bought line counts in proportion.
  *

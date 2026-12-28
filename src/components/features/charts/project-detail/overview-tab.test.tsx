@@ -1,5 +1,16 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@/__tests__/test-utils";
+import {
+  createMockBead,
+  createMockProjectBead,
+  createMockProjectSpecialty,
+  createMockProjectThread,
+  createMockSpecialtyItem,
+  createMockSupplyBrand,
+  createMockThread,
+  createMockThreadLine,
+} from "@/__tests__/mocks";
+import type { SupplyLine } from "@/lib/utils/kitting";
 import { OverviewTab } from "./overview-tab";
 import type { ProjectDetailProps } from "./types";
 
@@ -61,6 +72,33 @@ function makeSupplies(overrides: Partial<NonNullable<SuppliesProp>> = {}): Suppl
     beads: [],
     specialty: [],
     ...overrides,
+  };
+}
+
+type KnownLine = { quantityRequired: number; quantityAcquired: number };
+
+function threadLine(line: SupplyLine): NonNullable<SuppliesProp>["threads"][number] {
+  return {
+    ...createMockProjectThread(line),
+    thread: {
+      ...createMockThread(),
+      line: createMockThreadLine(),
+      brand: createMockSupplyBrand(),
+    },
+  };
+}
+
+function beadLine(line: KnownLine): NonNullable<SuppliesProp>["beads"][number] {
+  return {
+    ...createMockProjectBead(line),
+    bead: { ...createMockBead(), brand: createMockSupplyBrand() },
+  };
+}
+
+function specialtyLine(line: KnownLine): NonNullable<SuppliesProp>["specialty"][number] {
+  return {
+    ...createMockProjectSpecialty(line),
+    specialtyItem: { ...createMockSpecialtyItem(), brand: createMockSupplyBrand() },
   };
 }
 
@@ -303,6 +341,69 @@ describe("OverviewTab", () => {
       expect(screen.getByText("Not assigned")).toBeInTheDocument();
       expect(screen.getByText("None added")).toBeInTheDocument();
       expect(screen.queryByText("Included in the kit")).not.toBeInTheDocument();
+    });
+
+    describe("the Supplies tick", () => {
+      const BOUGHT = { quantityRequired: 2, quantityAcquired: 2 };
+      const PART_BOUGHT = { quantityRequired: 2, quantityAcquired: 1 };
+      const NOT_BOUGHT = { quantityRequired: 2, quantityAcquired: 0 };
+
+      function isSuppliesTicked(supplies: SuppliesProp, isFormalKit = false): boolean {
+        const chart = makeChart({ chart: { isFormalKit }, project: { status: "KITTING" } });
+        render(<OverviewTab chart={chart} supplies={supplies} sessionCount={0} />);
+        const item = screen.getByText("Supplies").parentElement;
+        return item?.querySelector(".lucide-check") != null;
+      }
+
+      it("is on when every listed supply is in hand", () => {
+        const supplies = makeSupplies({
+          threads: [threadLine(BOUGHT)],
+          beads: [beadLine(BOUGHT)],
+          specialty: [specialtyLine({ quantityRequired: 1, quantityAcquired: 3 })],
+        });
+
+        expect(isSuppliesTicked(supplies)).toBe(true);
+      });
+
+      it.each([
+        { missing: "a thread not bought", supplies: { threads: [threadLine(NOT_BOUGHT)] } },
+        { missing: "a thread part bought", supplies: { threads: [threadLine(PART_BOUGHT)] } },
+        { missing: "a bead", supplies: { beads: [beadLine(NOT_BOUGHT)] } },
+        { missing: "a specialty item", supplies: { specialty: [specialtyLine(NOT_BOUGHT)] } },
+        {
+          missing: "a thread whose need is unknown (KIT-007)",
+          supplies: { threads: [threadLine({ quantityRequired: null, quantityAcquired: 5 })] },
+        },
+      ])("is off while the one thing missing is $missing", ({ supplies }) => {
+        const bought = threadLine(BOUGHT);
+        const listed = makeSupplies({
+          ...supplies,
+          threads: [bought, ...(supplies.threads ?? [])],
+        });
+
+        expect(isSuppliesTicked(listed)).toBe(false);
+      });
+
+      it("is off with nothing listed", () => {
+        expect(isSuppliesTicked(makeSupplies())).toBe(false);
+      });
+
+      it("KIT-008: a formal kit's threads never hold it back", () => {
+        const supplies = makeSupplies({ threads: [threadLine(NOT_BOUGHT)] });
+
+        expect(isSuppliesTicked(supplies, true)).toBe(true);
+      });
+
+      it("KIT-008: a formal kit with nothing listed is ticked", () => {
+        expect(isSuppliesTicked(makeSupplies(), true)).toBe(true);
+      });
+
+      it.each([
+        { listed: "bead", supplies: { beads: [beadLine(NOT_BOUGHT)] } },
+        { listed: "specialty item", supplies: { specialty: [specialtyLine(NOT_BOUGHT)] } },
+      ])("KIT-008: a formal kit's unbought $listed keeps it off", ({ supplies }) => {
+        expect(isSuppliesTicked(makeSupplies(supplies), true)).toBe(false);
+      });
     });
 
     it("shows fabric status for UNSTARTED", () => {
