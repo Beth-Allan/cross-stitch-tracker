@@ -6,9 +6,9 @@
 
 Rows that have been closed. Kept verbatim; never deleted.
 
-**Closed 2026-12-27 by `/broken`, the monthly chart** (one row; PR #333). Reproduced with a held load: the new
-year is on screen for a moment while the chart is still loading, and a refresh landing then, or at any time
-during a load, was dropped. The chart now remembers it and asks again when the load ends.
+**Closed 2026-12-27 by `/broken`, the monthly chart** (one row; PR #333). A refresh sent while a load was held open
+was dropped, and a throwaway probe showed the new year on screen for a moment while the chart was still loading, the
+gap the CI failures fit. The chart now remembers a refresh that arrives during a load and asks again when it ends.
 
 - 2026-12-27 · `src/components/features/stats/monthly-stitch-chart.tsx` (`handlePageSent`), `monthly-stitch-chart.test.tsx` ("adds a session logged to the year on screen when the page is sent again") · **The monthly chart can skip a refresh that arrives just as a year finishes loading, and its test then turns the gate red.** On CI (run 52208377849, first attempt, PR #324, which does not touch it) the test waited its full second for the chart; the screen still read "No stitching data for 2025" and neither year button was disabled, so nothing was loading. Passed on the re-run and eight times of eight alone. **Suspected, read from the code and not reproduced:** `loadYear` sets the year after an `await`, so the new year can be on screen while `isPending` is still true, and `handlePageSent` drops a refresh that lands then (`!isPending`). For Beth: a session just logged to an earlier year could be missing from that chart until the page is opened again. **Fix:** reproduce it with a held promise first; remember the skipped refresh and run it when the load ends. A longer wait in the test would hide it. **Owner:** `/cleanup` · `/broken`, the gap beside the menu (Opus 5.6) **Seen again on PR #332 (CI run 52221987612, 2026-12-28 04:15 UTC)**, the same screen with nothing loading; nothing there touches the chart. Also found in an earlier run, on main (52042333949, 2026-12-27 02:08 UTC): three times in two days. **Queued at the top on Beth's word, 2026-12-27**, in place of `/cleanup`. · `/broken`, the slow Supplies test (Opus 5.6)
 

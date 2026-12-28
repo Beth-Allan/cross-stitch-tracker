@@ -94,7 +94,7 @@ export function MonthlyStitchChart({
   }, [data, initialYear]);
 
   const handleLoadEnded = useEffectEvent(() => {
-    if (missedRefresh.current && year !== initialYear) loadYear(year);
+    if (missedRefresh.current) loadYear(year);
   });
   useEffect(() => {
     if (!isPending) handleLoadEnded();

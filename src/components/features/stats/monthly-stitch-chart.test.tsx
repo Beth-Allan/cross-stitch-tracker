@@ -482,4 +482,33 @@ describe("MonthlyStitchChart", () => {
     expect(await screen.findByRole("heading", { name: /2025/ })).toBeInTheDocument();
     expect(await screen.findByTestId("bar-chart")).toBeInTheDocument();
   });
+
+  it("keeps new totals for the opening year when an older load of it finishes after them", async () => {
+    let finishLoading!: (result: { success: true; data: MonthlyTotal[] }) => void;
+    mockFetchMonthlyTotals.mockReset();
+    mockFetchMonthlyTotals.mockResolvedValueOnce({ success: true, data: emptyMonthlyData });
+    mockFetchMonthlyTotals.mockReturnValueOnce(
+      new Promise((resolve) => {
+        finishLoading = resolve;
+      }),
+    );
+    mockFetchMonthlyTotals.mockResolvedValue({ success: true, data: mockMonthlyData });
+    const chart = (data: MonthlyTotal[]) => (
+      <MonthlyStitchChart data={data} initialYear={2026} firstYear={2024} lastYear={2026} />
+    );
+    const { rerender } = render(chart(emptyMonthlyData));
+    fireEvent.click(screen.getByLabelText("Previous year"));
+    await screen.findByText("No stitching data for 2025");
+    await waitFor(() => expect(screen.getByLabelText("Next year")).toBeEnabled());
+    fireEvent.click(screen.getByLabelText("Next year"));
+
+    rerender(chart(mockMonthlyData));
+    finishLoading({ success: true, data: emptyMonthlyData });
+
+    await waitFor(() =>
+      expect(mockFetchMonthlyTotals.mock.calls).toEqual([[2025], [2026], [2026]]),
+    );
+    expect(await screen.findByTestId("bar-chart")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /2026/ })).toBeInTheDocument();
+  });
 });
