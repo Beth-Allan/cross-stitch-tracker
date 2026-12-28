@@ -45,10 +45,12 @@ export function MonthlyStitchChart({
   const [activeMonth, setActiveMonth] = useState<number | null>(null);
   const [drillDownData, setDrillDownData] = useState<DailyBreakdownEntry[]>([]);
   const [isPending, startTransition] = useTransition();
+  const missedRefresh = useRef(false);
 
   const isEmpty = chartData.every((item) => item.totalStitches === 0);
 
   function loadYear(newYear: number) {
+    missedRefresh.current = false;
     startTransition(async () => {
       try {
         const result = await fetchMonthlyTotals(newYear);
@@ -71,10 +73,12 @@ export function MonthlyStitchChart({
 
   // Every refresh of the page re-sends the opening year, turning a session-history page included.
   // Only a change to it goes back there; otherwise the year on screen stays, and is asked for again
-  // because a session may have been logged to it.
+  // because a session may have been logged to it. A refresh that arrives during a load is remembered
+  // and asked for when the load ends, because the load may have read the totals before that session.
   const openingKey = JSON.stringify([data, initialYear]);
   const lastOpeningKey = useRef(openingKey);
   const handlePageSent = useEffectEvent(() => {
+    missedRefresh.current = isPending;
     if (openingKey !== lastOpeningKey.current) {
       lastOpeningKey.current = openingKey;
       setChartData(data);
@@ -88,6 +92,13 @@ export function MonthlyStitchChart({
   useEffect(() => {
     handlePageSent();
   }, [data, initialYear]);
+
+  const handleLoadEnded = useEffectEvent(() => {
+    if (missedRefresh.current) loadYear(year);
+  });
+  useEffect(() => {
+    if (!isPending) handleLoadEnded();
+  }, [isPending]);
 
   function handleBarClick(data: MonthlyTotal, index: number) {
     if (data.totalStitches === 0) return;
