@@ -35,6 +35,27 @@ describe("SeriesCard", () => {
     expect(screen.getByText("3 of 8 finished")).toBeInTheDocument();
   });
 
+  it("says how many of the series are owned when its total is known", () => {
+    const series = createMockSeriesWithStats({
+      totalCount: 12,
+      progress: { ownedCount: 7, finishedCount: 3, totalCount: 12 },
+    });
+    render(<SeriesCard series={series} imageUrls={{}} />);
+
+    expect(screen.getByText("3 of 7 finished")).toBeInTheDocument();
+    expect(screen.getByText("7 of 12 owned")).toBeInTheDocument();
+  });
+
+  it("says nothing about owning when the series has no total", () => {
+    const series = createMockSeriesWithStats({
+      totalCount: null,
+      progress: { ownedCount: 5, finishedCount: 2, totalCount: null },
+    });
+    render(<SeriesCard series={series} imageUrls={{}} />);
+
+    expect(screen.queryByText(/owned/)).not.toBeInTheDocument();
+  });
+
   it("renders stats row with 'X finished . Y charts' when totalCount is null", () => {
     const series = createMockSeriesWithStats({
       totalCount: null,

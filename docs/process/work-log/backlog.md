@@ -155,8 +155,9 @@ the spacing half of 23 under Design-track inputs), and 25 is a fault (maintenanc
 
 10 to 14 are what she picked or typed on 2026-12-28, asked what else about series she would like soon:
 
-10. **Show how many you own** · on a series' box, where its total was entered: "7 of 12 owned". Only the series' own
-    page says so today; the data is already on the box.
+10. **Taken 2026-12-28, PR #345 · Show how many you own** · on a series' box, where its total was entered: "3 of 7
+    finished · 7 of 12 owned", on Pattern Dive's Series tab and the Series page both. A series with no total still
+    reads "3 finished · 7 charts", and 11 is what lets her enter one afterwards.
 11. **Edit a series properly** · once a series exists only its name can be changed. Its designer, how many charts it
     has in total and its notes too. (`updateSeries` takes all four already; the page offers one. "Add Series" offers
     no designer either: Design-track inputs, reference data.)
