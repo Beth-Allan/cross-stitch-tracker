@@ -59,9 +59,15 @@ export function SeriesCard({ series, imageUrls, onDelete }: SeriesCardProps) {
       <div className="mt-2 flex items-center justify-between">
         <div className="text-muted-foreground text-xs">
           {totalCount !== null ? (
-            <span>
-              {finishedCount} of {ownedCount} finished
-            </span>
+            <>
+              <span className="whitespace-nowrap">
+                {finishedCount} of {ownedCount} finished
+              </span>{" "}
+              <span aria-hidden="true">&middot;</span>{" "}
+              <span className="whitespace-nowrap">
+                {ownedCount} of {totalCount} owned
+              </span>
+            </>
           ) : (
             <span>
               {finishedCount} finished <span aria-hidden="true">&middot;</span> {ownedCount} charts
