@@ -346,6 +346,12 @@ and D-108):
 - Vercel — auto-deploys the `main` branch; merging to `main` is deploying
 - Production URL: `https://cross-stitch-tracker-adolwyn.vercel.app`
 - Pull requests get a Vercel preview deployment
+- **The app runs beside its database** (Beth's ruling D-154, 2026-12-28): `regions` in `vercel.json` is
+  `pdx1`, Portland, Oregon, because the Neon databases are in `us-west-2`, Oregon. Vercel's default is
+  `iad1`, in Virginia, where the app ran until then, and every database query crossed the country. If Neon ever
+  moves, this moves with it. The free plan takes one region. A response's `x-vercel-id` header names the
+  edge it came through and then the region that ran it (`pdx1::pdx1::…`), and the build log's
+  `[migrate]` line names the database's
 - **The click-through test runs against a PR's preview once, just before merging, and the merging
   session starts it; a notes-only PR skips it** (item W-17, D-128, D-137; W-6b built the
   test). `.github/workflows/click-through.yml`

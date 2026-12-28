@@ -41,6 +41,21 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-28 · D-154 · The app runs in Oregon, beside its database — ruled at `/tweak`
+
+**What needed a ruling.** Her tweak "Speed up supply searching?" (her 4), measured first as its entry asks. The app ran
+in Virginia (`iad1`, Vercel's default, with no record of anyone choosing it) and its database is in Oregon
+(`us-west-2`), so every query on every page crossed the country. The setting is in `vercel.json`, which is
+review-gated, and it moves where the whole live app runs.
+
+**Surfaced to Beth:** move the app to Oregon, and load the colour list once so it is searched in her browser. Both
+recommended, the move first; or leave it for later with the findings saved.
+
+**Her ruling, 2026-12-28:** "Yes, let's move to Oregon and queue the instant search thing."
+
+**What it changed.** `regions` in `vercel.json` is `pdx1`, for previews and the live site. The instant search is queued
+as its own `/tweak` (backlog, "Beth's tweak list", 4).
+
 ### 2026-12-28 · D-153 · A new chart's stitch count can come from its colours, on the supplies step — ruled at `/tweak`
 
 **What needed a ruling.** No design draws a way to change the count on the supplies step (hard rule 4), and her tweak
