@@ -124,7 +124,7 @@ Briefs: `docs/process/build-plan.md`. Finished lines leave after 30 days (above)
   - **`/broken`: loading placeholders match their pages** · built · 2026-12-25 · Opus 5.6 · PR #299
   - **`/broken`: clicking a day closes the calendar** (D-134) · built · 2026-12-25 · Opus 5.6 · PR #300
   - **`/broken`: a formal kit has its fabric and floss** (D-135) · built · 2026-12-25 · Opus 5.6 · PR #301
-  - **`/broken`: the supply search by brand, the full width, the Supplies tick, a new chart keeps what you have** (D-150, D-151) · built · 2026-12-27 · Opus 5.6 · PR #323, #324, #326, #328
+  - **`/broken`: the supply search lists every match, by brand (D-150); full-width pages (D-151); the Supplies tick waits for all; a new chart keeps what you have** · built · 2026-12-27 · Opus 5.6 · PR #323, #324, #326, #328
   - **`/tweak`: 30 count, newest colour on top** (D-152, D-149) · built · 2026-12-27 · Opus 5.6 · PR #329, #330
   - **`/broken`: the slow Supplies test, the monthly chart, the calendar** · built · 2026-12-27 · Opus 5.6 · PR #332 to #334
   - **`/tweak`: count from the colours** (D-153) · built · 2026-12-28 · Opus 5.6 · PR #336
