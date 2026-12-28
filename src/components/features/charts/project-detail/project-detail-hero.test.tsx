@@ -5,6 +5,7 @@ import { ProjectDetailHero } from "./project-detail-hero";
 
 vi.mock("@/lib/actions/chart-actions", () => ({
   updateChartStatus: vi.fn(),
+  setWantToStartNext: vi.fn(),
   deleteChart: vi.fn(),
 }));
 
@@ -130,5 +131,22 @@ describe("ProjectDetailHero", () => {
     });
     render(<ProjectDetailHero chart={unstartedChart} imageUrls={{}} />);
     expect(screen.queryByText("%")).toBeNull();
+  });
+
+  it.each(["UNSTARTED", "KITTING", "KITTED"] as const)(
+    "offers the start-next star while the project is %s",
+    (status) => {
+      const chart = createMockChartWithRelations({ project: { status, wantToStartNext: true } });
+      render(<ProjectDetailHero chart={chart} imageUrls={{}} />);
+      expect(screen.getByRole("button", { name: "Want to start next" })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+    },
+  );
+
+  it("does not offer the start-next star once stitching has started", () => {
+    render(<ProjectDetailHero chart={defaultChart} imageUrls={{}} />);
+    expect(screen.queryByRole("button", { name: "Want to start next" })).toBeNull();
   });
 });

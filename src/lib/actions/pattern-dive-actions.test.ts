@@ -78,63 +78,73 @@ describe("pattern-dive-actions", () => {
       await expect(getWhatsNextProjects()).rejects.toThrow("Unauthorized");
     });
 
-    it("returns only UNSTARTED and KITTED projects", async () => {
-      mockWhatsNextCharts([
-        {
-          id: "c1",
-          name: "Unstarted Chart",
+    describe("which projects it lists", () => {
+      const inHand = { quantityRequired: 1, quantityAcquired: 1 };
+      const toBuy = { quantityRequired: 1, quantityAcquired: 0 };
+
+      function chartWith(name: string, project: Record<string, unknown>): WhatsNextFixture {
+        return {
+          id: name,
+          name,
           coverThumbnailUrl: null,
           stitchCount: 5000,
           dateAdded: new Date("2026-01-01"),
           designer: null,
           project: {
-            id: "p1",
+            id: `project-${name}`,
             status: "UNSTARTED",
-            wantToStartNext: false,
-            fabric: null,
-            projectThreads: [],
-            projectBeads: [],
-            projectSpecialty: [],
-          },
-        },
-        {
-          id: "c2",
-          name: "Kitted Chart",
-          coverThumbnailUrl: null,
-          stitchCount: 3000,
-          dateAdded: new Date("2026-02-01"),
-          designer: { name: "Designer A" },
-          project: {
-            id: "p2",
-            status: "KITTED",
             wantToStartNext: false,
             fabric: { id: "f1" },
             projectThreads: [],
             projectBeads: [],
             projectSpecialty: [],
+            ...project,
           },
-        },
-      ]);
+        };
+      }
 
-      const { getWhatsNextProjects } = await import("./pattern-dive-actions");
-      const result = await getWhatsNextProjects();
+      async function listedNames() {
+        const { getWhatsNextProjects } = await import("./pattern-dive-actions");
+        return (await getWhatsNextProjects()).map((p) => p.chartName);
+      }
 
-      expect(result).toHaveLength(2);
-      const statuses = result.map((r) => r.status);
-      expect(statuses).toContain("UNSTARTED");
-      expect(statuses).toContain("KITTED");
+      it("asks for UNSTARTED, KITTING and KITTED projects of the signed-in user", async () => {
+        mockWhatsNextCharts([]);
 
-      // Verify the prisma query filters correctly
-      expect(mockPrisma.chart.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: expect.objectContaining({
-            project: expect.objectContaining({
-              userId: "user-1",
-              status: { in: ["UNSTARTED", "KITTED"] },
-            }),
+        await listedNames();
+
+        expect(mockPrisma.chart.findMany).toHaveBeenCalledWith(
+          expect.objectContaining({
+            where: {
+              project: {
+                userId: "user-1",
+                status: { in: ["UNSTARTED", "KITTING", "KITTED"] },
+              },
+            },
           }),
-        }),
-      );
+        );
+      });
+
+      it("lists starred projects however little is kitted, then those at least 90% kitted", async () => {
+        mockWhatsNextCharts([
+          // Nine threads and the fabric: 9 of 10 items in hand is 90%
+          chartWith("At 90", { projectThreads: [...Array(8).fill(inHand), toBuy] }),
+          chartWith("At 100", { status: "KITTING", projectThreads: [inHand] }),
+          chartWith("Starred at 0", { status: "KITTING", wantToStartNext: true }),
+        ]);
+
+        expect(await listedNames()).toEqual(["Starred at 0", "At 100", "At 90"]);
+      });
+
+      it("leaves off an unstarred project below 90%, whatever its status", async () => {
+        mockWhatsNextCharts([
+          // Eight threads and the fabric: 8 of 9 items in hand is 89%
+          chartWith("At 89", { projectThreads: [...Array(7).fill(inHand), toBuy] }),
+          chartWith("Ready, nothing recorded", { status: "KITTED" }),
+        ]);
+
+        expect(await listedNames()).toEqual([]);
+      });
     });
 
     it("reads only the chart columns the list shows", async () => {
@@ -173,8 +183,8 @@ describe("pattern-dive-actions", () => {
             id: "p1",
             status: "UNSTARTED",
             wantToStartNext: false,
-            fabric: null,
-            projectThreads: [],
+            fabric: { id: "f1" },
+            projectThreads: [{ quantityRequired: 1, quantityAcquired: 1 }],
             projectBeads: [],
             projectSpecialty: [],
           },
@@ -219,7 +229,7 @@ describe("pattern-dive-actions", () => {
           project: {
             id: "p1",
             status: "UNSTARTED",
-            wantToStartNext: false,
+            wantToStartNext: true,
             fabric: null,
             projectThreads: [{ quantityRequired: 5, quantityAcquired: 1 }],
             projectBeads: [],
@@ -236,7 +246,7 @@ describe("pattern-dive-actions", () => {
           project: {
             id: "p2",
             status: "UNSTARTED",
-            wantToStartNext: false,
+            wantToStartNext: true,
             fabric: { id: "f1" },
             projectThreads: [{ quantityRequired: 5, quantityAcquired: 5 }],
             projectBeads: [],
@@ -264,7 +274,7 @@ describe("pattern-dive-actions", () => {
           project: {
             id: "p1",
             status: "UNSTARTED",
-            wantToStartNext: false,
+            wantToStartNext: true,
             fabric: null,
             projectThreads: [],
             projectBeads: [],
@@ -281,7 +291,7 @@ describe("pattern-dive-actions", () => {
           project: {
             id: "p2",
             status: "UNSTARTED",
-            wantToStartNext: false,
+            wantToStartNext: true,
             fabric: null,
             projectThreads: [],
             projectBeads: [],
@@ -310,7 +320,7 @@ describe("pattern-dive-actions", () => {
           project: {
             id: "p1",
             status: "UNSTARTED",
-            wantToStartNext: false,
+            wantToStartNext: true,
             fabric: { id: "f1" }, // fabric acquired = 1
             projectThreads: [
               { quantityRequired: 4, quantityAcquired: 3 }, // three quarters of a line
@@ -341,7 +351,7 @@ describe("pattern-dive-actions", () => {
           project: {
             id: "p1",
             status: "UNSTARTED",
-            wantToStartNext: false,
+            wantToStartNext: true,
             fabric: { id: "f1" },
             projectThreads: [{ quantityRequired: 30, quantityAcquired: 0 }],
             projectBeads: [],
@@ -368,7 +378,7 @@ describe("pattern-dive-actions", () => {
           project: {
             id: "p1",
             status: "UNSTARTED",
-            wantToStartNext: false,
+            wantToStartNext: true,
             fabric: { id: "f1" },
             projectThreads: [
               ...Array.from({ length: 198 }, () => ({ quantityRequired: 1, quantityAcquired: 1 })),
@@ -399,7 +409,7 @@ describe("pattern-dive-actions", () => {
           project: {
             id: "p1",
             status: "UNSTARTED",
-            wantToStartNext: false,
+            wantToStartNext: true,
             fabric: null, // No fabric linked
             projectThreads: [{ quantityRequired: 2, quantityAcquired: 2 }],
             projectBeads: [],
@@ -416,7 +426,7 @@ describe("pattern-dive-actions", () => {
           project: {
             id: "p2",
             status: "UNSTARTED",
-            wantToStartNext: false,
+            wantToStartNext: true,
             fabric: { id: "f1" }, // Fabric linked
             projectThreads: [{ quantityRequired: 2, quantityAcquired: 2 }],
             projectBeads: [],
@@ -448,7 +458,7 @@ describe("pattern-dive-actions", () => {
           project: {
             id: "p1",
             status: "KITTED",
-            wantToStartNext: false,
+            wantToStartNext: true,
             fabric: { id: "f1" },
             projectThreads: [
               { quantityRequired: 2, quantityAcquired: 2 },
@@ -480,7 +490,7 @@ describe("pattern-dive-actions", () => {
           project: {
             id: "p1",
             status: "UNSTARTED",
-            wantToStartNext: false,
+            wantToStartNext: true,
             fabric: { id: "f1" },
             projectThreads: [{ quantityRequired: null, quantityAcquired: 3 }],
             projectBeads: [],
@@ -507,7 +517,7 @@ describe("pattern-dive-actions", () => {
           project: {
             id: "p1",
             status: "UNSTARTED",
-            wantToStartNext: false,
+            wantToStartNext: true,
             fabric: null,
             projectThreads: [
               { quantityRequired: 3, quantityAcquired: 1 },
@@ -538,7 +548,7 @@ describe("pattern-dive-actions", () => {
           project: {
             id: "p1",
             status: "UNSTARTED",
-            wantToStartNext: false,
+            wantToStartNext: true,
             fabric: null,
             projectThreads: [],
             projectBeads: [],
@@ -564,7 +574,7 @@ describe("pattern-dive-actions", () => {
       };
       const project = {
         status: "UNSTARTED",
-        wantToStartNext: false,
+        wantToStartNext: true,
         projectThreads: [],
         projectBeads: [],
         projectSpecialty: [],
@@ -613,7 +623,7 @@ describe("pattern-dive-actions", () => {
           project: {
             id: "p1",
             status: "KITTED",
-            wantToStartNext: false,
+            wantToStartNext: true,
             fabric: { id: "f1" },
             projectThreads: [],
             projectBeads: [],
@@ -683,7 +693,7 @@ describe("pattern-dive-actions", () => {
           project: {
             id: "p1",
             status: "UNSTARTED",
-            wantToStartNext: false,
+            wantToStartNext: true,
             fabric: null,
             projectThreads: [],
             projectBeads: [],

@@ -3,6 +3,7 @@
 import { requireAuth } from "@/lib/auth-guard";
 import { listCoverKey } from "@/lib/utils/cover-keys";
 import { prisma } from "@/lib/db";
+import { NOT_STARTED_STATUSES } from "@/lib/utils/status";
 import type { Prisma } from "@/generated/prisma/client";
 import { summariseSessionDays } from "@/lib/utils/session-days";
 import { mapFocalPoint } from "@/types/focal-point";
@@ -90,21 +91,17 @@ async function getCurrentlyStitchingProjects(userId: string): Promise<CurrentlyS
     });
 }
 
-/**
- * Start Next: Projects flagged as wantToStartNext with UNSTARTED or KITTED status.
- * Returns top 2.
- */
+/** Start Next: every project flagged wantToStartNext that has not been started, oldest first. */
 async function getStartNextProjects(userId: string): Promise<StartNextProject[]> {
   const charts = await prisma.chart.findMany({
     where: {
       project: {
         userId,
         wantToStartNext: true,
-        status: { in: ["UNSTARTED", "KITTED"] },
+        status: { in: NOT_STARTED_STATUSES },
       },
     },
     orderBy: { dateAdded: "asc" },
-    take: 2,
     include: {
       designer: { select: { name: true } },
       genres: { select: { name: true } },

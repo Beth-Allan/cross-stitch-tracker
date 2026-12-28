@@ -2,9 +2,11 @@
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
-import { Star, ArrowUpDown } from "lucide-react";
+import { ArrowUpDown } from "lucide-react";
 import type { WhatsNextProject } from "@/types/session";
+import { StartNextStar } from "@/components/features/charts/start-next-star";
 import { StatusBadge } from "@/components/features/charts/status-badge";
+import { useSteadyImageUrl } from "@/components/hooks/use-steady-image-url";
 import { CoverPlaceholder } from "@/components/features/gallery/cover-placeholder";
 
 type WhatsNextSort = "kitting" | "oldest" | "newest" | "largest" | "smallest";
@@ -44,6 +46,19 @@ function sortProjects(projects: WhatsNextProject[], sort: WhatsNextSort): WhatsN
   return sorted;
 }
 
+function CardCover({ project, url }: { project: WhatsNextProject; url: string | null }) {
+  const src = useSteadyImageUrl(url);
+  if (!src) return <CoverPlaceholder status={project.status} />;
+  return (
+    <img
+      src={src}
+      alt={project.chartName}
+      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+      loading="lazy"
+    />
+  );
+}
+
 interface WhatsNextTabProps {
   projects: WhatsNextProject[];
   imageUrls: Record<string, string>;
@@ -56,8 +71,8 @@ export function WhatsNextTab({ projects, imageUrls }: WhatsNextTabProps) {
   if (projects.length === 0) {
     return (
       <div className="text-muted-foreground py-12 text-center text-sm">
-        No projects queued up. Flag a project as &quot;Start Next&quot; or start kitting to see it
-        here.
+        No projects queued up. Star a chart you want to start next to see it here. Charts at least
+        90% kitted show up on their own.
       </div>
     );
   }
@@ -89,7 +104,7 @@ export function WhatsNextTab({ projects, imageUrls }: WhatsNextTabProps) {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[repeat(auto-fill,minmax(280px,1fr))]">
         {sorted.map((project) => {
           const thumbnailUrl = project.coverThumbnailUrl
-            ? imageUrls[project.coverThumbnailUrl]
+            ? (imageUrls[project.coverThumbnailUrl] ?? null)
             : null;
 
           const kittingLabel =
@@ -104,40 +119,29 @@ export function WhatsNextTab({ projects, imageUrls }: WhatsNextTabProps) {
               key={project.chartId}
               className="border-border bg-card group overflow-hidden rounded-lg border transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-md"
             >
-              <Link
-                href={`/charts/${project.chartId}`}
-                className="block"
-                tabIndex={-1}
-                aria-hidden="true"
-              >
-                <div className="relative aspect-[4/3] overflow-hidden">
-                  {thumbnailUrl ? (
-                    <img
-                      src={thumbnailUrl}
-                      alt={project.chartName}
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                      loading="lazy"
-                    />
-                  ) : (
-                    <CoverPlaceholder status={project.status} />
-                  )}
+              <div className="relative">
+                <Link
+                  href={`/charts/${project.chartId}`}
+                  className="block"
+                  tabIndex={-1}
+                  aria-hidden="true"
+                >
+                  <div className="relative aspect-[4/3] overflow-hidden">
+                    <CardCover project={project} url={thumbnailUrl} />
 
-                  {project.wantToStartNext && (
-                    <div className="absolute top-3 left-3">
-                      <Star
-                        data-testid={`star-icon-${project.chartId}`}
-                        className="h-5 w-5 text-[var(--status-kitting)] drop-shadow-sm"
-                        fill="currentColor"
-                        strokeWidth={0}
-                      />
+                    <div className="absolute top-3 right-3">
+                      <StatusBadge status={project.status} />
                     </div>
-                  )}
-
-                  <div className="absolute top-3 right-3">
-                    <StatusBadge status={project.status} />
                   </div>
-                </div>
-              </Link>
+                </Link>
+                <StartNextStar
+                  chartId={project.chartId}
+                  chartName={project.chartName}
+                  marked={project.wantToStartNext}
+                  variant="cover"
+                  className="absolute top-1.5 left-1.5"
+                />
+              </div>
 
               <div className="flex flex-col gap-1.5 p-4">
                 <Link

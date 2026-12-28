@@ -45,7 +45,7 @@ The queue is **Beth's to reorder anytime** — say the word in any session, or a
 `/progress` reads this queue and never changes it. Model lanes are not a column: **Opus is the
 default**, and a row says otherwise only when it is otherwise (protocol §1).
 
-1. `/tweak` — **Beth's tweak list**, one per `/tweak` (backlog, "Beth's tweak list"): next, "want to start next" in one click
+1. `/tweak` — **Beth's tweak list**, one per `/tweak` (backlog, "Beth's tweak list"): next, a chart's series, where she looks
 2. `/work-item S-3` — **parts fill in the total**; S-4 to S-14 follow
 3. `/design-session` — **DS-8, how shared projects look**. **Lane: Fable**
 4. `/work-item G-1` — **the shared-projects tables**; G-2 to G-14 follow
@@ -126,9 +126,8 @@ Briefs: `docs/process/build-plan.md`. Finished lines leave after 30 days (above)
   - **`/broken`: the supply search lists every match, by brand (D-150); full-width pages (D-151); the Supplies tick waits for all; a new chart keeps what you have** · built · 2026-12-27 · Opus 5.6 · PR #323, #324, #326, #328
   - **`/tweak`: 30 count, newest colour on top** (D-152, D-149) · built · 2026-12-27 · Opus 5.6 · PR #329, #330
   - **`/broken`: the slow Supplies test, the monthly chart, the calendar** · built · 2026-12-27 · Opus 5.6 · PR #332 to #334
-  - **`/tweak`: count from the colours** (D-153) · built · 2026-12-28 · Opus 5.6 · PR #336
   - **`/tweak`: the app runs beside its database** (D-154) · reviewed · 2026-12-28 · Opus 5.6 · PR #337
-  - **`/tweak`: instant supply search** (D-154) · built · 2026-12-28 · Opus 5.6 · PR #338
+  - **`/tweak`: count from the colours, instant supply search, the start-next star** (D-153 to D-155) · built · 2026-12-28 · Opus 5.6 · PR #336, #338, #339
   - **F-31** to **F-36** six small-fault items (D-132) · queued
 - **Stage R — process-enabling fixes** · R-1, R-2 and R-3 finished; their lines have left. Nothing live.
 - **Stage C — the supply catalogues**

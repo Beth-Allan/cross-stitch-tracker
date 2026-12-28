@@ -22,6 +22,8 @@ vi.mock("next/link", () => ({
   ),
 }));
 
+vi.mock("@/lib/actions/chart-actions", () => ({ setWantToStartNext: vi.fn() }));
+
 describe("GalleryCard", () => {
   describe("WIP card", () => {
     it("renders progress bar with correct width style", () => {
@@ -362,5 +364,28 @@ describe("GalleryCard — calendar-date convention", () => {
     render(<GalleryCard card={card} />);
 
     expect(screen.getByText(/FFO Apr 1, 2026/)).toBeInTheDocument();
+  });
+
+  describe("start-next star", () => {
+    it.each([true, false])(
+      "shows whether the chart is marked (%s), outside the card's links",
+      (marked) => {
+        render(<GalleryCard card={createMockGalleryCard({ wantToStartNext: marked })} />);
+
+        const star = screen.getByRole("button", { name: "Want to start Test Project next" });
+        expect(star).toHaveAttribute("aria-pressed", String(marked));
+        expect(star.closest("a")).toBeNull();
+      },
+    );
+
+    it.each([
+      ["being stitched", { status: "IN_PROGRESS", statusGroup: "wip" }],
+      ["finished", { status: "FINISHED", statusGroup: "finished" }],
+      ["without a project", { projectId: null }],
+    ] as const)("is not offered on a chart %s", (_case, overrides) => {
+      render(<GalleryCard card={createMockGalleryCard({ ...overrides, wantToStartNext: true })} />);
+
+      expect(screen.queryByRole("button", { name: /want to start/i })).toBeNull();
+    });
   });
 });

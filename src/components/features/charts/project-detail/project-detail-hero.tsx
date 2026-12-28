@@ -3,11 +3,13 @@
 import { HeroCoverBanner } from "./hero-cover-banner";
 import { HeroStatusBadge } from "./hero-status-badge";
 import { HeroKebabMenu } from "./hero-kebab-menu";
+import { StartNextStar } from "@/components/features/charts/start-next-star";
 import { SizeBadge } from "@/components/features/charts/size-badge";
 import { BackToGalleryLink } from "@/components/features/charts/back-to-gallery-link";
 import { LinkButton } from "@/components/ui/link-button";
 import { Pencil } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { NOT_STARTED_STATUSES } from "@/lib/utils/status";
 import { getEffectiveStitchCount } from "@/lib/utils/size-category";
 import { formatNumber } from "@/lib/utils/format-number";
 import { calculateProgressPercent } from "@/lib/utils/progress";
@@ -98,6 +100,15 @@ export function ProjectDetailHero({
             chartId={chart.id}
             currentStatus={status}
             onStatusChange={onStatusChange}
+          />
+        )}
+
+        {project && NOT_STARTED_STATUSES.includes(status) && (
+          <StartNextStar
+            chartId={chart.id}
+            chartName={chart.name}
+            marked={project.wantToStartNext}
+            variant="labelled"
           />
         )}
 

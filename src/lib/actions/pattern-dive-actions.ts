@@ -8,6 +8,7 @@ import { calculateFormalKitPercent, calculateKittingPercent } from "@/lib/utils/
 import { chartTotalStitches } from "@/lib/utils/size-category";
 import { reworkCalculatedNeeds } from "@/lib/actions/thread-need-rework";
 import { countFor } from "@/components/features/supply-table/thread-need";
+import { NOT_STARTED_STATUSES } from "@/lib/utils/status";
 import { prisma } from "@/lib/db";
 import {
   EMPTY_PROJECT_SUPPLIES,
@@ -27,8 +28,11 @@ function leadWith<T extends { count: number }>(count: number | null, pieces: T[]
   return [...pieces.filter((f) => f.count === count), ...pieces.filter((f) => f.count !== count)];
 }
 
+/** Beth's line for "kitted enough to start": a last thread or two may still be to buy. */
+const KITTED_ENOUGH_PERCENT = 90;
+
 /**
- * Only UNSTARTED and KITTED projects.
+ * The projects not yet started that are flagged wantToStartNext or kitted enough to start.
  * Ranked by (1) wantToStartNext, (2) kitting %, (3) dateAdded.
  */
 export async function getWhatsNextProjects(): Promise<WhatsNextProject[]> {
@@ -36,7 +40,7 @@ export async function getWhatsNextProjects(): Promise<WhatsNextProject[]> {
 
   const project = {
     userId: user.id,
-    status: { in: ["UNSTARTED", "KITTED"] },
+    status: { in: NOT_STARTED_STATUSES },
   } satisfies Prisma.ProjectWhereInput;
 
   // The kitting figure needs a few totals per project, not the rows behind them, so the junction
@@ -87,7 +91,8 @@ export async function getWhatsNextProjects(): Promise<WhatsNextProject[]> {
         dateAdded: c.dateAdded,
         totalStitches: chartTotalStitches(c),
       };
-    });
+    })
+    .filter((p) => p.wantToStartNext || p.kittingPercent >= KITTED_ENOUGH_PERCENT);
 
   // Ranking: wantToStartNext first, then kitting % desc, then dateAdded asc
   projects.sort((a, b) => {

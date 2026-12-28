@@ -41,6 +41,29 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-28 · D-155 · A star marks "Want to start next", and what What's Next lists — ruled at `/tweak`
+
+**What needed a ruling.** Her tweak (her 20) asks for one click. DesignOS draws a label on a flagged chart and no
+control to set it (hard rule 4). With it, two contradictions from the ledger (2026-12-27): What's Next said "start
+kitting to see it here" and left every chart in Kitting out, flagged or not, as did the Dashboard's Start Next; and
+Start Next stopped at the two flagged charts added longest ago.
+
+**Surfaced to Beth, and her rulings, 2026-12-28:**
+
+1. **The control:** "A star you click", over a line in the ••• menu. It is offered until a chart is started.
+2. **What's Next:** "Starred charts should be first, and then charts that are 100% (or 90%?) kitted. It might be
+   helpful to do a separate tweak for indicating charts that I'd like to focus on kitting up with priority as a separate
+   tweak though." Asked the line, shown that a 20-colour chart missing only its fabric reads 95%: "90% and up". Asked
+   about every other chart: "Leave them off".
+3. **The Dashboard's Start Next:** "Six, then a link".
+
+**What it changed.** Both lists read Unstarted, Kitting and Ready charts. What's Next keeps the starred ones and those
+the app reads as 90% kitted or more (KIT-005, KIT-008). **A chart set to Ready by hand but reading under 90% is left
+off too**, asked apart after the review named it (KIT-006 makes the status her call): "No, ready should be things that
+are truly ready. So anything that's a formal kit, or things that actually have the supplies." The kitting-priority wish is in the backlog ("Beth's tweak
+list", 9). Two tests pinned the old lists and went: "returns only UNSTARTED and KITTED projects" and "startNextProjects
+returns only projects with wantToStartNext=true and status UNSTARTED or KITTED".
+
 ### 2026-12-28 · D-154 · The app runs in Oregon, beside its database — ruled at `/tweak`
 
 **What needed a ruling.** Her tweak "Speed up supply searching?" (her 4), measured first as its entry asks. The app ran

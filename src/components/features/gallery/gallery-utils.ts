@@ -1,6 +1,7 @@
 import type { ProjectStatus } from "@/generated/prisma/client";
 import type { SizeCategory } from "@/lib/utils/size-category";
 import { calculateSizeCategory, getEffectiveStitchCount } from "@/lib/utils/size-category";
+import { NOT_STARTED_STATUSES } from "@/lib/utils/status";
 import { calculateProgressPercent } from "@/lib/utils/progress";
 import { mapFocalPoint } from "@/types/focal-point";
 import type { GalleryChartData } from "@/types/chart";
@@ -55,6 +56,11 @@ export function computeKittingDots(project: {
   };
 }
 
+/** The star is saved on the project, and says nothing once the chart has been started. */
+export function canStartNext(card: Pick<GalleryCardData, "projectId" | "status">): boolean {
+  return card.projectId !== null && NOT_STARTED_STATUSES.includes(card.status);
+}
+
 export function transformToGalleryCard(
   chart: GalleryChartData,
   imageUrls: Record<string, string>,
@@ -102,6 +108,7 @@ export function transformToGalleryCard(
     ...mapFocalPoint(chart.focalPointX, chart.focalPointY),
     status,
     statusGroup,
+    wantToStartNext: chart.project?.wantToStartNext ?? false,
     genres: chart.genres.map((g) => g.name),
     sizeCategory,
     stitchCount,

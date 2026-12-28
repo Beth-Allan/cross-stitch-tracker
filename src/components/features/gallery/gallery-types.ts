@@ -38,6 +38,7 @@ export type GalleryCardData = OptionalFocalPoint & {
   coverThumbnailUrl: string | null;
   status: ProjectStatus;
   statusGroup: StatusGroup;
+  wantToStartNext: boolean;
   genres: string[];
   sizeCategory: SizeCategory;
   stitchCount: number;

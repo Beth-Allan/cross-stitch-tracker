@@ -6,10 +6,12 @@ import { Scissors, ChevronUp, ChevronDown } from "lucide-react";
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "@/components/ui/tooltip";
 import { LinkButton } from "@/components/ui/link-button";
 import { ListRowKebabMenu } from "@/components/features/charts/list-row-kebab-menu";
+import { StartNextStar } from "@/components/features/charts/start-next-star";
 import { StatusBadge } from "@/components/features/charts/status-badge";
+import { useSteadyImageUrl } from "@/components/hooks/use-steady-image-url";
 import { STATUS_CONFIG } from "@/lib/utils/status";
 import { SIZE_COLORS } from "@/lib/utils/size-category";
-import { STATUS_GRADIENT_CLASSES } from "./gallery-utils";
+import { STATUS_GRADIENT_CLASSES, canStartNext } from "./gallery-utils";
 import { KittingDotIcon, getKittingTooltipText } from "./kitting-dots";
 import { GalleryCard } from "./gallery-card";
 import { formatNumber } from "@/lib/utils/format-number";
@@ -35,7 +37,7 @@ interface GalleryGridProps {
 
 function SmallThumbnail({ card }: { card: GalleryCardData }) {
   const [imgFailed, setImgFailed] = useState(false);
-  const url = card.coverThumbnailUrl ?? card.coverImageUrl;
+  const url = useSteadyImageUrl(card.coverThumbnailUrl ?? card.coverImageUrl);
 
   if (url && !imgFailed) {
     return (
@@ -56,6 +58,14 @@ function SmallThumbnail({ card }: { card: GalleryCardData }) {
     >
       <Scissors className="text-muted-foreground/15 h-4 w-4" strokeWidth={1} />
     </div>
+  );
+}
+
+/** At the start of a row, where a narrow window never cuts it off. */
+function RowStar({ card }: { card: GalleryCardData }) {
+  if (!canStartNext(card)) return null;
+  return (
+    <StartNextStar chartId={card.chartId} chartName={card.name} marked={card.wantToStartNext} />
   );
 }
 
@@ -237,9 +247,14 @@ function ListView({ cards }: { cards: GalleryCardData[] }) {
         <div
           key={card.chartId}
           role="listitem"
-          className="group bg-card border-border hover:bg-muted/50 grid grid-cols-[40px_8px_1fr_auto_44px] items-center gap-x-4 border-b px-4 py-2 transition-colors sm:grid-cols-[40px_8px_minmax(180px,2fr)_minmax(120px,1fr)_minmax(100px,120px)_64px_56px_44px]"
+          className="group bg-card border-border hover:bg-muted/50 grid grid-cols-[40px_8px_1fr_auto_44px] items-center gap-x-4 border-b px-4 py-2 transition-colors sm:grid-cols-[80px_8px_minmax(140px,2fr)_minmax(120px,1fr)_minmax(100px,120px)_64px_56px_44px]"
         >
-          <SmallThumbnail card={card} />
+          <div className="flex items-center">
+            <div className="-ml-1 hidden w-11 shrink-0 sm:block">
+              <RowStar card={card} />
+            </div>
+            <SmallThumbnail card={card} />
+          </div>
 
           <span className={`h-2 w-2 rounded-full ${STATUS_CONFIG[card.status].dotClass}`} />
 
@@ -254,8 +269,9 @@ function ListView({ cards }: { cards: GalleryCardData[] }) {
             <ListMobileStat card={card} />
           </div>
 
-          <div className="sm:hidden">
+          <div className="flex flex-col items-end sm:hidden">
             <StatusBadge status={card.status} />
+            <RowStar card={card} />
           </div>
           <div className="hidden min-w-0 sm:block">
             <ListContextStats card={card} />
@@ -384,8 +400,11 @@ function TableView({
             >
               <td className="px-4 py-2.5">
                 <div className="flex items-center gap-3">
+                  <div className="-mr-3 -ml-1 w-11 shrink-0">
+                    <RowStar card={card} />
+                  </div>
                   <SmallThumbnail card={card} />
-                  <div className="min-w-0">
+                  <div className="max-w-80 min-w-0 2xl:max-w-none">
                     <Link
                       href={`/charts/${card.chartId}`}
                       className="font-heading text-foreground decoration-border hover:text-selected-foreground hover:decoration-progress block truncate text-sm font-semibold underline underline-offset-2 transition-colors"

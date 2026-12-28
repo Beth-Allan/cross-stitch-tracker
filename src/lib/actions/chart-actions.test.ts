@@ -46,6 +46,11 @@ describe("chart-actions auth guard", () => {
     await expect(updateChartStatus("some-id", "IN_PROGRESS")).rejects.toThrow("Unauthorized");
   });
 
+  it("setWantToStartNext throws Unauthorized when no session", async () => {
+    const { setWantToStartNext } = await import("./chart-actions");
+    await expect(setWantToStartNext("some-id", true)).rejects.toThrow("Unauthorized");
+  });
+
   it("getChart throws Unauthorized when no session", async () => {
     const { getChart } = await import("./chart-actions");
     await expect(getChart("some-id")).rejects.toThrow("Unauthorized");
@@ -850,5 +855,67 @@ describe("chart-actions cache invalidation", () => {
 
     assertFailure(result);
     expect(vi.mocked(revalidateTag)).not.toHaveBeenCalled();
+  });
+});
+
+describe("setWantToStartNext", () => {
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    const { auth } = await import("@/lib/auth");
+    (auth as unknown as ReturnType<typeof vi.fn>).mockResolvedValue({ user: { id: "user-1" } });
+  });
+
+  it.each([true, false])("saves the star as %s and nothing else", async (want) => {
+    mockPrisma.project.findUnique.mockResolvedValueOnce({ userId: "user-1" });
+    mockPrisma.project.update.mockResolvedValueOnce({ id: "p1" });
+    const { setWantToStartNext } = await import("./chart-actions");
+
+    assertSuccess(await setWantToStartNext("chart-1", want));
+
+    expect(mockPrisma.project.update).toHaveBeenCalledWith({
+      where: { chartId: "chart-1" },
+      data: { wantToStartNext: want },
+    });
+  });
+
+  it("refreshes every page that shows the star", async () => {
+    mockPrisma.project.findUnique.mockResolvedValueOnce({ userId: "user-1" });
+    mockPrisma.project.update.mockResolvedValueOnce({ id: "p1" });
+    const { setWantToStartNext } = await import("./chart-actions");
+    const { revalidatePath } = await import("next/cache");
+
+    await setWantToStartNext("chart-1", true);
+
+    const refreshed = vi.mocked(revalidatePath).mock.calls.map(([path]) => path);
+    expect(refreshed.sort()).toEqual(["/", "/charts", "/charts/chart-1"]);
+  });
+
+  it.each([
+    ["belongs to someone else", { userId: "someone-else" }],
+    ["does not exist", null],
+  ])("changes nothing when the chart %s", async (_case, project) => {
+    mockPrisma.project.findUnique.mockResolvedValueOnce(project);
+    const { setWantToStartNext } = await import("./chart-actions");
+
+    assertFailure(await setWantToStartNext("chart-1", true));
+
+    expect(mockPrisma.project.update).not.toHaveBeenCalled();
+  });
+
+  it("refuses anything but true or false", async () => {
+    const { setWantToStartNext } = await import("./chart-actions");
+
+    assertFailure(await setWantToStartNext("chart-1", unvalidatedPayload("yes")));
+
+    expect(mockPrisma.project.update).not.toHaveBeenCalled();
+  });
+
+  it("reports a failed save", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    mockPrisma.project.findUnique.mockResolvedValueOnce({ userId: "user-1" });
+    mockPrisma.project.update.mockRejectedValueOnce(new Error("database away"));
+    const { setWantToStartNext } = await import("./chart-actions");
+
+    assertFailure(await setWantToStartNext("chart-1", true));
   });
 });

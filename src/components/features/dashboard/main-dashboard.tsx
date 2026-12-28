@@ -2,10 +2,10 @@
 
 import type { MainDashboardData } from "@/types/dashboard";
 import type { GalleryCardData } from "@/components/features/gallery/gallery-types";
-import { GalleryCard } from "@/components/features/gallery/gallery-card";
 import { SectionHeading } from "./section-heading";
 import { ScrollableRow } from "./scrollable-row";
 import { CurrentlyStitchingCard } from "./currently-stitching-card";
+import { StartNextSection } from "./start-next-section";
 import { CollectionStatsSidebar } from "./collection-stats-sidebar";
 import { SpotlightCard } from "./spotlight-card";
 import { BuriedTreasuresSection } from "./buried-treasures-section";
@@ -61,20 +61,7 @@ export function MainDashboard({ data, startNextCards, imageUrls }: MainDashboard
             </div>
           </section>
 
-          <section>
-            <SectionHeading title="Start Next" />
-            <div className="mt-4">
-              {startNextCards.length > 0 ? (
-                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-[repeat(auto-fill,minmax(280px,1fr))]">
-                  {startNextCards.slice(0, 2).map((card) => (
-                    <GalleryCard key={card.chartId} card={card} />
-                  ))}
-                </div>
-              ) : (
-                <EmptySection message='Flag a project as "Start Next" to see it here.' />
-              )}
-            </div>
-          </section>
+          <StartNextSection cards={startNextCards} />
         </div>
 
         <div className="max-lg:mt-12">

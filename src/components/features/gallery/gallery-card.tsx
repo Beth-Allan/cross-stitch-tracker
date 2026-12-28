@@ -5,12 +5,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { FileText, Sparkles } from "lucide-react";
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
+import { StartNextStar } from "@/components/features/charts/start-next-star";
 import { StatusBadge } from "@/components/features/charts/status-badge";
+import { useSteadyImageUrl } from "@/components/hooks/use-steady-image-url";
 import { STATUS_CONFIG } from "@/lib/utils/status";
 import { CoverPlaceholder } from "./cover-placeholder";
 import { KittingDots } from "./kitting-dots";
 import { getObjectPositionStyle } from "@/lib/utils/focal-point";
-import { getCelebrationClasses } from "./gallery-utils";
+import { canStartNext, getCelebrationClasses } from "./gallery-utils";
 import { SIZE_COLORS } from "@/lib/utils/size-category";
 import { SIZE_TOOLTIP_TEXT } from "./gallery-format";
 import { formatNumber } from "@/lib/utils/format-number";
@@ -141,7 +143,8 @@ interface GalleryCardProps {
 export function GalleryCard({ card }: GalleryCardProps) {
   const [imgFailed, setImgFailed] = useState(false);
 
-  const hasRealImage = !!card.coverImageUrl && !imgFailed;
+  const coverUrl = useSteadyImageUrl(card.coverImageUrl);
+  const hasRealImage = !!coverUrl && !imgFailed;
   const celebrationClasses = getCelebrationClasses(card.status);
 
   return (
@@ -150,43 +153,54 @@ export function GalleryCard({ card }: GalleryCardProps) {
         celebrationClasses ?? "border-border border"
       }`}
     >
-      <Link href={`/charts/${card.chartId}`} className="block" tabIndex={-1} aria-hidden="true">
-        <div className="relative aspect-[4/3] overflow-hidden">
-          {hasRealImage ? (
-            <Image
-              src={card.coverImageUrl!}
-              alt={card.name}
-              fill
-              className="object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transform-none"
-              style={getObjectPositionStyle(card.focalPointX, card.focalPointY)}
-              onError={() => setImgFailed(true)}
-              unoptimized
-            />
-          ) : (
-            <CoverPlaceholder status={card.status} />
-          )}
+      <div className="relative">
+        <Link href={`/charts/${card.chartId}`} className="block" tabIndex={-1} aria-hidden="true">
+          <div className="relative aspect-[4/3] overflow-hidden">
+            {hasRealImage ? (
+              <Image
+                src={coverUrl}
+                alt={card.name}
+                fill
+                className="object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transform-none"
+                style={getObjectPositionStyle(card.focalPointX, card.focalPointY)}
+                onError={() => setImgFailed(true)}
+                unoptimized
+              />
+            ) : (
+              <CoverPlaceholder status={card.status} />
+            )}
 
-          {hasRealImage && (
-            <div className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-black/20 to-transparent" />
-          )}
+            {hasRealImage && (
+              <div className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-black/20 to-transparent" />
+            )}
 
-          <div className="absolute top-3 left-3">
-            <StatusBadge status={card.status} />
+            <div className="absolute top-3 left-3">
+              <StatusBadge status={card.status} />
+            </div>
+
+            <div className="absolute top-3 right-3">
+              <Tooltip>
+                <TooltipTrigger
+                  render={<span />}
+                  className={`${SIZE_COLORS[card.sizeCategory].bg} ${SIZE_COLORS[card.sizeCategory].text} cursor-default rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-widest uppercase`}
+                >
+                  {card.sizeCategory}
+                </TooltipTrigger>
+                <TooltipContent>{SIZE_TOOLTIP_TEXT[card.sizeCategory]}</TooltipContent>
+              </Tooltip>
+            </div>
           </div>
-
-          <div className="absolute top-3 right-3">
-            <Tooltip>
-              <TooltipTrigger
-                render={<span />}
-                className={`${SIZE_COLORS[card.sizeCategory].bg} ${SIZE_COLORS[card.sizeCategory].text} cursor-default rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-widest uppercase`}
-              >
-                {card.sizeCategory}
-              </TooltipTrigger>
-              <TooltipContent>{SIZE_TOOLTIP_TEXT[card.sizeCategory]}</TooltipContent>
-            </Tooltip>
-          </div>
-        </div>
-      </Link>
+        </Link>
+        {canStartNext(card) && (
+          <StartNextStar
+            chartId={card.chartId}
+            chartName={card.name}
+            marked={card.wantToStartNext}
+            variant="cover"
+            className="absolute bottom-1.5 left-1.5"
+          />
+        )}
+      </div>
 
       <div className="bg-card flex flex-1 flex-col gap-1.5 p-4">
         <Link

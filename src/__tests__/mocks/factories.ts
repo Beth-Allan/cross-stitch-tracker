@@ -544,6 +544,7 @@ export function createMockGalleryCard(
     focalPointY: null,
     status: "UNSTARTED",
     statusGroup: "unstarted",
+    wantToStartNext: false,
     genres: [],
     sizeCategory: "Medium",
     stitchCount: 10000,
