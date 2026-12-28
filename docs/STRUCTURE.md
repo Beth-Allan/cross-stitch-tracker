@@ -50,7 +50,7 @@ cross-stitch-tracker/
 ├── PRODUCT.md, SECURITY.md, README.md
 ├── next.config.ts             # Security headers, CSP
 ├── prisma.config.ts           # Prisma 7 config (schema, migrations, seed, datasource)
-├── vercel.json                # Vercel build command: build, then migrate (R-2)
+├── vercel.json                # Vercel build command: build, then migrate (R-2); the region the app runs in (D-154)
 ├── postcss.config.mjs         # Tailwind v4 entry — there is no tailwind.config.ts
 ├── components.json            # shadcn CLI config
 ├── vitest.config.ts           # Vitest test config
