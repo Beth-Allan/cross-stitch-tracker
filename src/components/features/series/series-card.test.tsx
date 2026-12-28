@@ -135,6 +135,22 @@ describe("SeriesCard covers", () => {
     expect(screen.getAllByTestId("cover-placeholder")).toHaveLength(2);
   });
 
+  it("shows the placeholder for a picture that will not load, and tries again at a new address", () => {
+    const series = createMockSeriesWithStats({
+      progress: { ownedCount: 1, finishedCount: 0, totalCount: null },
+      coverCharts: [coverChart(1)],
+    });
+    const { container, rerender } = render(<SeriesCard series={series} imageUrls={imageUrls} />);
+
+    fireEvent.error(container.querySelector("img")!);
+    expect(screen.getByTestId("cover-placeholder")).toBeInTheDocument();
+
+    rerender(
+      <SeriesCard series={series} imageUrls={{ "covers/c1/thumb.webp": "https://r2.test/new" }} />,
+    );
+    expect(pictures(container)).toEqual(["https://r2.test/new"]);
+  });
+
   it("frames a cover on its focal point", () => {
     const series = createMockSeriesWithStats({
       progress: { ownedCount: 1, finishedCount: 0, totalCount: null },

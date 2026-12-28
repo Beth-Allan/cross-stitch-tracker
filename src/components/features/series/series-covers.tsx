@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import { Image as ImageIcon } from "lucide-react";
 import { useSteadyImageUrl } from "@/components/hooks/use-steady-image-url";
 import { getObjectPositionStyle } from "@/lib/utils/focal-point";
@@ -5,7 +8,9 @@ import type { SeriesCoverChart } from "@/types/series";
 
 function Cover({ chart, url }: { chart: SeriesCoverChart; url: string | null }) {
   const src = useSteadyImageUrl(url);
-  if (!src) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+
+  if (!src || src === failedSrc) {
     return (
       <div
         data-testid="cover-placeholder"
@@ -20,6 +25,7 @@ function Cover({ chart, url }: { chart: SeriesCoverChart; url: string | null }) 
       src={src}
       alt=""
       loading="lazy"
+      onError={() => setFailedSrc(src)}
       className="h-full w-full object-cover"
       style={getObjectPositionStyle(chart.focalPointX, chart.focalPointY)}
     />

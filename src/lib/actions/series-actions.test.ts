@@ -333,6 +333,9 @@ describe("series-actions", () => {
         coverCharts: [],
       });
 
+      const { include } = mockPrisma.series.findMany.mock.calls[0][0];
+      expect(include.charts.orderBy).toEqual({ name: "asc" });
+
       expect(mockComputeSeriesProgress).toHaveBeenCalledTimes(2);
       expect(mockComputeSeriesProgress).toHaveBeenCalledWith(seriesData[0].charts, 10);
       expect(mockComputeSeriesProgress).toHaveBeenCalledWith(seriesData[1].charts, null);
