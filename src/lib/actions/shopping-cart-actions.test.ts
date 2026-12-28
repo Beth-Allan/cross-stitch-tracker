@@ -84,6 +84,17 @@ describe("shopping-cart-actions", () => {
       );
     });
 
+    it("reads projects in an order that marking one cannot change", async () => {
+      mockPrisma.project.findMany.mockResolvedValue([]);
+
+      const { getShoppingCartData } = await import("./shopping-cart-actions");
+      await getShoppingCartData();
+
+      expect(mockPrisma.project.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ orderBy: [{ createdAt: "asc" }, { id: "asc" }] }),
+      );
+    });
+
     it("carries the kit-up-first mark only while something is left to buy", async () => {
       const line = {
         id: "pt-1",

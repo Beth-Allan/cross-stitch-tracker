@@ -184,10 +184,13 @@ export function WhatsNextTab({ projects, imageUrls }: WhatsNextTabProps) {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-muted-foreground text-sm">
-          {toStart.length} project{toStart.length !== 1 ? "s" : ""} ready or getting ready to stitch
-        </p>
-        <div className="flex items-center gap-2">
+        {toStart.length > 0 && (
+          <p className="text-muted-foreground text-sm">
+            {toStart.length} project{toStart.length !== 1 ? "s" : ""} ready or getting ready to
+            stitch
+          </p>
+        )}
+        <div className="ml-auto flex items-center gap-2">
           <ArrowUpDown className="text-muted-foreground h-4 w-4" strokeWidth={1.5} />
           <select
             value={sort}

@@ -2,7 +2,15 @@ import { describe, it, expect, vi, beforeEach, type Mock } from "vitest";
 import type { ReactElement } from "react";
 import { withNuqsTestingAdapter } from "nuqs/adapters/testing";
 import { render as baseRender, screen, act } from "@/__tests__/test-utils";
-import { createMockChartWithRelations } from "@/__tests__/mocks/factories";
+import {
+  createMockChartWithRelations,
+  createMockFabric,
+  createMockFabricBrand,
+  createMockProjectThread,
+  createMockSupplyBrand,
+  createMockThread,
+  createMockThreadLine,
+} from "@/__tests__/mocks/factories";
 import { ProjectDetailPage } from "./project-detail-page";
 import type { ProjectDetailProps } from "./types";
 
@@ -299,5 +307,59 @@ describe("ProjectDetailPage", () => {
     const overviewCalls = (OverviewTab as Mock).mock.calls;
     const lastCall = overviewCalls[overviewCalls.length - 1][0];
     expect(lastCall.chart.project.status).toBe("FINISHED");
+  });
+
+  describe("whether the hero offers the kit-up-first bag", () => {
+    const fabric = { ...createMockFabric(), brand: createMockFabricBrand() };
+    const threadWith = (quantityAcquired: number) => ({
+      ...makeSupplies(),
+      threads: [
+        {
+          ...createMockProjectThread({ quantityRequired: 2, quantityAcquired }),
+          thread: {
+            ...createMockThread(),
+            brand: createMockSupplyBrand(),
+            line: createMockThreadLine(),
+          },
+        },
+      ],
+    });
+
+    it.each<
+      [
+        string,
+        boolean,
+        {
+          isFormalKit?: boolean;
+          fabric: typeof fabric | null;
+          supplies: ProjectDetailProps["supplies"];
+        },
+      ]
+    >([
+      ["a thread is short", true, { fabric, supplies: threadWith(1) }],
+      ["only the fabric is missing", true, { fabric: null, supplies: threadWith(2) }],
+      ["everything is in hand", false, { fabric, supplies: threadWith(2) }],
+      ["it is a formal kit", false, { isFormalKit: true, fabric: null, supplies: threadWith(0) }],
+      ["its supplies could not be read", false, { fabric, supplies: null }],
+    ])("when %s: %s", (_case, offered, { isFormalKit = false, fabric, supplies }) => {
+      const chart = createMockChartWithRelations({
+        isFormalKit,
+        project: { status: "IN_PROGRESS", fabric },
+      });
+
+      render(
+        <ProjectDetailPage
+          chart={chart}
+          imageUrls={{}}
+          supplies={supplies}
+          {...defaultSessionProps}
+        />,
+      );
+
+      expect(ProjectDetailHero).toHaveBeenCalledWith(
+        expect.objectContaining({ canKitUpFirst: offered }),
+        undefined,
+      );
+    });
   });
 });

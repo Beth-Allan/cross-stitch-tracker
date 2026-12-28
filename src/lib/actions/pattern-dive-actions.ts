@@ -97,9 +97,11 @@ export async function getWhatsNextProjects(): Promise<WhatsNextProject[]> {
         hasFabric: p.fabric !== null,
         supplies: projectSupplies,
       });
+      const notStarted = NOT_STARTED_STATUSES.includes(p.status);
+      // Starting a chart leaves its star saved, where no screen shows it or lets it be cleared.
+      const wantToStartNext = notStarted && p.wantToStartNext;
       const readyToStart =
-        NOT_STARTED_STATUSES.includes(p.status) &&
-        (p.wantToStartNext || kittingPercent >= KITTED_ENOUGH_PERCENT);
+        wantToStartNext || (notStarted && kittingPercent >= KITTED_ENOUGH_PERCENT);
 
       return {
         chartId: c.id,
@@ -107,7 +109,7 @@ export async function getWhatsNextProjects(): Promise<WhatsNextProject[]> {
         coverThumbnailUrl: listCoverKey(c),
         designerName: c.designer?.name ?? null,
         status: p.status,
-        wantToStartNext: p.wantToStartNext,
+        wantToStartNext,
         kitUpFirst: somethingToKit && p.kitUpFirst,
         canKitUpFirst: somethingToKit,
         list: readyToStart ? ("start" as const) : ("kit" as const),

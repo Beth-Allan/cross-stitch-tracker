@@ -26,6 +26,8 @@ export async function getShoppingCartData(): Promise<ShoppingCartData> {
       userId: user.id,
       status: { notIn: ["FINISHED", "FFO"] },
     },
+    // Unordered, a project could move within its group each time its mark was clicked.
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
     include: {
       chart: {
         select: {

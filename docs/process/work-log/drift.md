@@ -60,7 +60,8 @@ started charts that are marked, so the test "asks for UNSTARTED, KITTING and KIT
 expects both halves. **This session's calls, not hers:** the bag is also on each Shopping row and What's Next card, so
 a mark can be cleared where it shows; a marked chart that is also starred or 90% kitted stays in What's Next's first
 list, so no chart shows twice; a marked chart with nothing left on its shopping list (no supplies entered, fabric in
-hand) is on What's Next only.
+hand) is on What's Next only; and the shopping list now reads projects oldest first, having had no set order, so a click
+on a bag cannot shuffle a group.
 
 ### 2026-12-28 · D-157 · A finished chart adds only its logged stitches to Most Stitched Genres — ruled at `/tweak`
 

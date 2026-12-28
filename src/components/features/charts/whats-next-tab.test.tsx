@@ -101,6 +101,13 @@ describe("WhatsNextTab", () => {
     ).toBeTruthy();
   });
 
+  it("does not count zero projects above charts that are all to kit up first", () => {
+    render(<WhatsNextTab projects={[makeProject({ list: "kit" })]} imageUrls={{}} />);
+
+    expect(screen.getByRole("region", { name: "Kit up first" })).toBeInTheDocument();
+    expect(screen.queryByText(/ready or getting ready to stitch/)).toBeNull();
+  });
+
   it("has no kit-up-first heading when no chart is marked", () => {
     render(<WhatsNextTab projects={[makeProject()]} imageUrls={{}} />);
     expect(screen.queryByRole("region", { name: "Kit up first" })).toBeNull();
