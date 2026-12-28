@@ -60,6 +60,7 @@ function SmallThumbnail({ card }: { card: GalleryCardData }) {
   );
 }
 
+/** At the start of a row, where a narrow window never cuts it off. */
 function RowStar({ card }: { card: GalleryCardData }) {
   if (!canStartNext(card)) return null;
   return (
@@ -245,9 +246,14 @@ function ListView({ cards }: { cards: GalleryCardData[] }) {
         <div
           key={card.chartId}
           role="listitem"
-          className="group bg-card border-border hover:bg-muted/50 grid grid-cols-[40px_8px_1fr_auto_44px] items-center gap-x-4 border-b px-4 py-2 transition-colors sm:grid-cols-[40px_8px_minmax(136px,2fr)_minmax(120px,1fr)_minmax(100px,120px)_64px_56px_88px]"
+          className="group bg-card border-border hover:bg-muted/50 grid grid-cols-[40px_8px_1fr_auto_44px] items-center gap-x-4 border-b px-4 py-2 transition-colors sm:grid-cols-[80px_8px_minmax(140px,2fr)_minmax(120px,1fr)_minmax(100px,120px)_64px_56px_44px]"
         >
-          <SmallThumbnail card={card} />
+          <div className="flex items-center">
+            <div className="-ml-1 hidden w-11 shrink-0 sm:block">
+              <RowStar card={card} />
+            </div>
+            <SmallThumbnail card={card} />
+          </div>
 
           <span className={`h-2 w-2 rounded-full ${STATUS_CONFIG[card.status].dotClass}`} />
 
@@ -290,13 +296,8 @@ function ListView({ cards }: { cards: GalleryCardData[] }) {
             </Tooltip>
           </div>
 
-          <div className="flex items-center justify-end">
-            <div className="hidden sm:block">
-              <RowStar card={card} />
-            </div>
-            <div className="transition-opacity group-focus-within:opacity-100 sm:opacity-40 sm:group-hover:opacity-100">
-              <ListRowKebabMenu chartId={card.chartId} chartName={card.name} />
-            </div>
+          <div className="flex items-center justify-end transition-opacity group-focus-within:opacity-100 sm:opacity-40 sm:group-hover:opacity-100">
+            <ListRowKebabMenu chartId={card.chartId} chartName={card.name} />
           </div>
         </div>
       ))}
@@ -387,7 +388,7 @@ function TableView({
                 </th>
               );
             })}
-            <th className="w-26" />
+            <th className="w-12" />
           </tr>
         </thead>
         <tbody>
@@ -398,8 +399,11 @@ function TableView({
             >
               <td className="px-4 py-2.5">
                 <div className="flex items-center gap-3">
+                  <div className="-mr-3 -ml-1 w-11 shrink-0">
+                    <RowStar card={card} />
+                  </div>
                   <SmallThumbnail card={card} />
-                  <div className="min-w-0">
+                  <div className="max-w-80 min-w-0 2xl:max-w-none">
                     <Link
                       href={`/charts/${card.chartId}`}
                       className="font-heading text-foreground decoration-border hover:text-selected-foreground hover:decoration-progress block truncate text-sm font-semibold underline underline-offset-2 transition-colors"
@@ -467,11 +471,8 @@ function TableView({
                 </span>
               </td>
               <td className="px-2 py-2.5">
-                <div className="flex items-center justify-end">
-                  <RowStar card={card} />
-                  <div className="opacity-40 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
-                    <ListRowKebabMenu chartId={card.chartId} chartName={card.name} />
-                  </div>
+                <div className="flex items-center justify-end opacity-40 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
+                  <ListRowKebabMenu chartId={card.chartId} chartName={card.name} />
                 </div>
               </td>
             </tr>

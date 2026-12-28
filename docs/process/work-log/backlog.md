@@ -124,11 +124,10 @@ the spacing half of 23 under Design-track inputs), and 25 is a fault (maintenanc
    option add a large memory overhead or anything to my browser?"_ Checked when built: about 60 KB to download, for 635 KB
    of list. The same search now finds a brand typed with the name, and ignores a space round the text and the shape of
    an apostrophe.
-5. **Her 20 · "Want to start next" in one click** · _"quick way to indicate I want to start a chart soon without
-   having to find the pattern, click, edit, etc."_ The tick exists and is set only in the chart form. She wants
-   it in all three places offered: Browse cards and rows, the chart's own page, and the What's Next tab.
-   DesignOS's cards carry an "Up Next" pill for a flagged chart. Ask her in the same session about the ledger
-   row of 2026-12-27 on where a flagged project shows.
+5. **Taken 2026-12-28, D-155, PR #339 · Her 20 · "Want to start next" in one click** · _"quick way to indicate I want
+   to start a chart soon without having to find the pattern, click, edit, etc."_; at `/tweak`: _"marking a chart want to
+   start in one click/step"_. A star on Browse cards and rows, What's Next cards and the chart's own page. What's Next
+   now lists the starred charts, then those at least 90% kitted; the Dashboard shows six, then a link.
 6. **Her 21 · A chart's series, where she looks** · _"put series information on the pattern dive page"_. Pattern
    Dive has a Series tab and a Series filter already. She wants all three places offered: the chart's own page,
    Browse cards and rows, and more on the Series tab itself. These are the design inputs already below (the
@@ -148,6 +147,10 @@ the spacing half of 23 under Design-track inputs), and 25 is a fault (maintenanc
    I haven't stitched any of the genres showing up - they're just ones I want to stitch."_ **Review-gated**
    (`src/lib/queries/stats/`): the builder stops at `built, awaiting review` and a `/review` row follows. Tests
    pin today's sum, and D-149 ① is the ruling their change cites.
+9. **New 2026-12-28, at her 20 · Charts to kit up first** · _"It might be helpful to do a separate tweak for indicating
+   charts that I'd like to focus on kitting up with priority as a separate tweak though."_ Nothing marks one today: the
+   star means "start next". Ask her what the mark is and where it should show (Browse, What's Next, the shopping list,
+   which is where kitting up is bought for). A new saved mark is a schema change, so review-gated.
 
 ## Tweaks taken on the spot
 
