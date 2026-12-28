@@ -131,6 +131,7 @@ src/
 │   │   ├── layout.tsx         # Session redirect + AppShell (proxy.ts gates first)
 │   │   └── error.tsx, not-found.tsx
 │   ├── api/auth/[...nextauth]/route.ts
+│   ├── api/supplies/search-list/route.ts  # Every supply, for the supply search
 │   ├── layout.tsx             # Root (fonts, ThemeProvider, NuqsAdapter, Toaster)
 │   ├── global-error.tsx
 │   ├── globals.css            # Token set + Tailwind v4 config (@theme, @custom-variant)

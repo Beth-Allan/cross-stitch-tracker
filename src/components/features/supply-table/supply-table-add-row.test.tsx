@@ -105,6 +105,7 @@ function createMockAdapter(): SupplyTableAdapter {
     updateQuantity: vi.fn().mockResolvedValue({ success: true }),
     backToCalculated: vi.fn().mockResolvedValue({ success: true }),
     remove: vi.fn().mockResolvedValue({ success: true }),
+    prepareSearch: vi.fn(),
     searchSupplies: vi.fn().mockResolvedValue([]),
     createSupply: vi.fn().mockResolvedValue(makeSearchResult({ id: "new-1", code: "999" })),
     loadThreadBrands: vi.fn().mockResolvedValue([]),
@@ -706,6 +707,26 @@ describe("SupplyTableAddRow", () => {
     });
 
     expect(screen.getByTestId("inline-create-dialog")).toBeInTheDocument();
+  });
+
+  it("offers to create only once the search has answered", async () => {
+    let answer: (results: SupplySearchResult[]) => void = () => {};
+    vi.mocked(adapter.searchSupplies).mockImplementation(
+      () => new Promise((resolve) => (answer = resolve)),
+    );
+    renderAddRow();
+
+    fireEvent.change(screen.getByPlaceholderText("Search by code or name..."), {
+      target: { value: "custom" },
+    });
+    expect(screen.queryByTestId("create-request")).not.toBeInTheDocument();
+    await act(async () => {});
+    expect(screen.queryByTestId("create-request")).not.toBeInTheDocument();
+
+    await act(async () => {
+      answer([]);
+    });
+    expect(screen.getByTestId("create-request")).toBeInTheDocument();
   });
 
   it("hands the create dialog the adapter's thread brands", async () => {

@@ -29,6 +29,7 @@ function makeSearchResult(overrides: Partial<SupplySearchResult> = {}): SupplySe
 describe("CreationFlowAdapter", () => {
   let onRowsChange: Mock;
   let searchFn: Mock;
+  let searchList: { prepare: Mock; search: Mock; add: Mock };
   let createFn: Mock;
   let brandsFn: Mock;
   let adapter: CreationFlowAdapter;
@@ -38,7 +39,8 @@ describe("CreationFlowAdapter", () => {
     searchFn = vi.fn();
     createFn = vi.fn();
     brandsFn = vi.fn();
-    adapter = new CreationFlowAdapter(onRowsChange, searchFn, createFn, brandsFn);
+    searchList = { prepare: vi.fn(), search: searchFn, add: vi.fn() };
+    adapter = new CreationFlowAdapter(onRowsChange, searchList, createFn, brandsFn);
   });
 
   describe("loadThreadBrands", () => {
@@ -366,6 +368,12 @@ describe("CreationFlowAdapter", () => {
       expect(searchFn).toHaveBeenCalledWith("THREAD", "310");
       expect(returned).toEqual(results);
     });
+
+    it("loads the search list ahead when asked to prepare", () => {
+      adapter.prepareSearch();
+
+      expect(searchList.prepare).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe("createSupply", () => {
@@ -383,6 +391,20 @@ describe("CreationFlowAdapter", () => {
 
       expect(createFn).toHaveBeenCalledWith("THREAD", data);
       expect(result).toEqual(created);
+    });
+
+    it("adds what it made to the search list, so the next search finds it", async () => {
+      const created = makeSearchResult({ id: "new-1", code: "CT1", name: "Custom Thread" });
+      createFn.mockResolvedValueOnce(created);
+
+      await adapter.createSupply("THREAD", {
+        name: "Custom Thread",
+        code: "CT1",
+        brandId: "brand-1",
+        brandName: "DMC",
+      });
+
+      expect(searchList.add).toHaveBeenCalledWith(created);
     });
 
     it("populates supply cache so addThread can resolve metadata", async () => {

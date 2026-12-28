@@ -1,0 +1,109 @@
+import { naturalSortByCode } from "@/lib/utils/natural-sort";
+import { searchText } from "@/lib/utils/search-text";
+import type { SupplySearchResult, SupplyType } from "./types";
+
+/** How old the list may be when a search finds nothing in it before it is loaded again. */
+const TRUSTED_FOR_MS = 10_000;
+
+interface SearchableSupply {
+  item: SupplySearchResult;
+  code: string;
+  name: string;
+  /** The number, name, brand and line together, for a search that names more than one of them. */
+  everything: string;
+}
+
+/**
+ * Every supply, loaded once and searched in the browser, so the matches follow the typing with no
+ * wait for the server. Each supply table's adapter holds one for as long as its page is open.
+ *
+ * A supply made on the page joins the list through `add`. One made elsewhere (another tab, another
+ * computer) is found because a search with no match loads the list again before saying so.
+ */
+export class SupplySearchList {
+  private supplies: SearchableSupply[] | null = null;
+  private loadedAt = 0;
+  private loading: Promise<void> | null = null;
+  /** Made on this page and not yet in a list the server has sent, keyed by id. */
+  private made = new Map<string, SupplySearchResult>();
+
+  /** Loads the list ahead of the first search. A failure is left for that search to meet. */
+  prepare(): void {
+    if (!this.supplies) this.load().catch(() => {});
+  }
+
+  /** The matches, by number. Rejects when the list is needed and cannot be loaded. */
+  async search(type: SupplyType, query: string): Promise<SupplySearchResult[]> {
+    if (!this.supplies) await this.load();
+    const found = this.find(type, query);
+    if (found.length > 0 || Date.now() - this.loadedAt < TRUSTED_FOR_MS) return found;
+
+    await this.load();
+    return this.find(type, query);
+  }
+
+  add(item: SupplySearchResult): void {
+    this.made.set(item.id, item);
+    if (this.supplies) this.setSupplies(this.supplies.map((supply) => supply.item));
+  }
+
+  private load(): Promise<void> {
+    this.loading ??= fetchSearchList()
+      .then((items) => {
+        this.loadedAt = Date.now();
+        this.setSupplies(items);
+      })
+      .finally(() => {
+        this.loading = null;
+      });
+    return this.loading;
+  }
+
+  private setSupplies(items: SupplySearchResult[]): void {
+    for (const item of items) this.made.delete(item.id);
+    this.supplies = [...items, ...this.made.values()].sort(byNumber).map(searchable);
+  }
+
+  /**
+   * A supply whose number or name holds the text as typed. Only when there is none are the words
+   * looked for one by one, in the brand and line as well ("Weeks Navy"), so that "or", on the way
+   * to "orange", does not bring all of Weeks Dye Works with it.
+   */
+  private find(type: SupplyType, query: string): SupplySearchResult[] {
+    const text = searchText(query);
+    const words = text.split(/\s+/);
+    const ofType = (this.supplies ?? []).filter(({ item }) => item.type === type);
+    const direct = ofType.filter(({ code, name }) => code.includes(text) || name.includes(text));
+    const found =
+      direct.length > 0
+        ? direct
+        : ofType.filter(({ everything }) => words.every((word) => everything.includes(word)));
+    return found.map(({ item }) => item);
+  }
+}
+
+async function fetchSearchList(): Promise<SupplySearchResult[]> {
+  const response = await fetch("/api/supplies/search-list", { cache: "no-store" });
+  if (!response.ok) throw new Error(`The supply list answered ${response.status}`);
+  return response.json();
+}
+
+function searchable(item: SupplySearchResult): SearchableSupply {
+  return {
+    item,
+    code: searchText(item.code),
+    name: searchText(item.name),
+    everything: searchText(
+      [item.code, item.name, item.brandName, item.lineName].filter(Boolean).join(" "),
+    ),
+  };
+}
+
+function byNumber(a: SupplySearchResult, b: SupplySearchResult): number {
+  return (
+    naturalSortByCode(a.code, b.code) ||
+    naturalSortByCode(a.brandName, b.brandName) ||
+    naturalSortByCode(a.lineName ?? "", b.lineName ?? "") ||
+    (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
+  );
+}

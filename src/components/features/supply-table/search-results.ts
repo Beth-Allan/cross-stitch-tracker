@@ -4,8 +4,7 @@ import { skeinLineOf } from "./thread-need";
 import type { SupplySearchResult } from "./types";
 
 /**
- * A catalogue row as the pickers show it. Shared by the project tab's adapter and the chart form,
- * which search the same three actions, so a field added here reaches both pickers at once.
+ * A catalogue row as the pickers show it: what the search list's route sends for each supply.
  */
 export function threadSearchResult(t: ThreadWithBrand): SupplySearchResult {
   return {

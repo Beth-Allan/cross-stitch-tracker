@@ -38,9 +38,6 @@ vi.mock("@/lib/actions/chart-actions", () => ({
 }));
 
 vi.mock("@/lib/actions/supply-actions", () => ({
-  getThreads: vi.fn().mockResolvedValue([]),
-  getBeads: vi.fn().mockResolvedValue([]),
-  getSpecialtyItems: vi.fn().mockResolvedValue([]),
   getSupplyBrands: vi.fn().mockResolvedValue([]),
   createThread: vi.fn(),
   createBead: vi.fn(),

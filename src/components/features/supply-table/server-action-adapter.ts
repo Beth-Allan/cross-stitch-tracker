@@ -10,7 +10,7 @@ import type {
   Result,
 } from "./types";
 import { skeinLineOf, threadNeed } from "./thread-need";
-import { beadSearchResult, specialtySearchResult, threadSearchResult } from "./search-results";
+import { SupplySearchList } from "./supply-search-list";
 import { lineNameOf } from "@/lib/utils/supply-label";
 import { SupplyCreateRefused } from "./supply-create-refused";
 import { loadThreadBrands } from "./thread-brands";
@@ -24,9 +24,6 @@ import {
   removeProjectThread,
   removeProjectBead,
   removeProjectSpecialty,
-  getThreads,
-  getBeads,
-  getSpecialtyItems,
   createAndAddThread,
   createAndAddBead,
   createAndAddSpecialty,
@@ -51,6 +48,7 @@ export class ServerActionAdapter implements SupplyTableAdapter {
   private rows: SupplyRow[] = [];
   /** Links made by Create & Add whose figures are still to come, keyed by type and supply id. */
   private createdLinks = new Map<string, string>();
+  private readonly searchList = new SupplySearchList();
 
   constructor(
     private projectId: string,
@@ -238,21 +236,12 @@ export class ServerActionAdapter implements SupplyTableAdapter {
     return { success: false, error: result.error };
   }
 
-  async searchSupplies(type: SupplyType, query: string): Promise<SupplySearchResult[]> {
-    switch (type) {
-      case "THREAD": {
-        const threads = await getThreads(undefined, undefined, query);
-        return threads.map(threadSearchResult);
-      }
-      case "BEAD": {
-        const beads = await getBeads(query);
-        return beads.map(beadSearchResult);
-      }
-      case "SPECIALTY": {
-        const items = await getSpecialtyItems(query);
-        return items.map(specialtySearchResult);
-      }
-    }
+  prepareSearch(): void {
+    this.searchList.prepare();
+  }
+
+  searchSupplies(type: SupplyType, query: string): Promise<SupplySearchResult[]> {
+    return this.searchList.search(type, query);
   }
 
   loadThreadBrands(): Promise<SupplyBrandWithLines[]> {
@@ -260,6 +249,15 @@ export class ServerActionAdapter implements SupplyTableAdapter {
   }
 
   async createSupply(type: SupplyType, data: CreateSupplyData): Promise<SupplySearchResult> {
+    const created = await this.createAndLink(type, data);
+    this.searchList.add(created);
+    return created;
+  }
+
+  private async createAndLink(
+    type: SupplyType,
+    data: CreateSupplyData,
+  ): Promise<SupplySearchResult> {
     switch (type) {
       case "THREAD": {
         if (!data.colorFamily) throw new Error("Color family is required");

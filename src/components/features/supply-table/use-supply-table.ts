@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef, useTransition } from "react";
+import { useState, useEffect, useCallback, useTransition } from "react";
 import { toast } from "sonner";
 import { tooBigToSave } from "@/lib/validations/fields";
 import { threadNeed } from "./thread-need";
@@ -12,12 +12,10 @@ import type {
   Result,
 } from "./types";
 
-const DEBOUNCE_MS = 150;
-
 /**
  * Custom hook managing the add-row state machine for the supply table.
  *
- * Handles: type selection, debounced search, item selection with focus hints,
+ * Handles: type selection, search as each letter is typed, item selection with focus hints,
  * auto-calculation from the selected thread's own line, commit with correct adapter call,
  * and reset with sticky type toggle.
  */
@@ -45,56 +43,45 @@ export function useSupplyTable(
   // useTransition for non-blocking search state updates
   const [, startTransition] = useTransition();
 
-  // Refs for debounce cleanup
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const cancelledRef = useRef(false);
-
-  // Using useEffect with searchText + supplyType as dependencies.
-  // The 150ms debounce prevents excessive adapter.searchSupplies calls.
   useEffect(() => {
-    // Clear previous timer
-    if (debounceRef.current) {
-      clearTimeout(debounceRef.current);
-    }
+    adapter.prepareSearch();
+  }, [adapter]);
 
+  useEffect(() => {
     // Empty search text clears results immediately
     if (!searchText.trim()) {
       setSearchResults([]);
+      setSearchedFor("");
       setIsSearching(false);
       return;
     }
 
-    cancelledRef.current = false;
+    // Each search has its own flag: a slow answer must not land over a later search's
+    let cancelled = false;
     setIsSearchError(false);
     startTransition(() => {
       setIsSearching(true);
     });
 
-    debounceRef.current = setTimeout(async () => {
+    async function search() {
+      let results: SupplySearchResult[] = [];
+      let failed = false;
       try {
-        const results = await adapter.searchSupplies(supplyType, searchText);
-        if (!cancelledRef.current) {
-          setSearchResults(results);
-          setSearchedFor(searchText);
-        }
+        results = await adapter.searchSupplies(supplyType, searchText);
       } catch (error) {
-        if (!cancelledRef.current) {
-          console.error("Supply search failed:", error);
-          setSearchResults([]);
-          setIsSearchError(true);
-        }
-      } finally {
-        if (!cancelledRef.current) {
-          setIsSearching(false);
-        }
+        if (!cancelled) console.error("Supply search failed:", error);
+        failed = true;
       }
-    }, DEBOUNCE_MS);
+      if (cancelled) return;
+      setSearchResults(results);
+      setSearchedFor(searchText);
+      setIsSearchError(failed);
+      setIsSearching(false);
+    }
+    void search();
 
     return () => {
-      cancelledRef.current = true;
-      if (debounceRef.current) {
-        clearTimeout(debounceRef.current);
-      }
+      cancelled = true;
     };
   }, [searchText, supplyType, adapter]);
 

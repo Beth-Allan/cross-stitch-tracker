@@ -157,7 +157,10 @@ export function SupplyTableAddRow({
   }
 
   const isAutocompleteOpen =
-    !selectedItem && searchText.trim().length > 0 && (searchResults.length > 0 || !isSearching);
+    !selectedItem &&
+    searchText.trim().length > 0 &&
+    // An empty list offers to create the colour, so it waits for the answer to what is typed
+    (searchResults.length > 0 || (searchedFor === searchText && !isSearching));
 
   const inputClassName =
     "w-full border border-border rounded px-2 py-1 text-sm bg-card text-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none transition-colors";

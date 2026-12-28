@@ -331,18 +331,12 @@ export async function deleteThread(id: string) {
   }
 }
 
-export async function getThreads(brandId?: string, colorFamily?: string, search?: string) {
+export async function getThreads(brandId?: string, colorFamily?: string) {
   await requireAuth();
 
   const where: Record<string, unknown> = {};
   if (brandId) where.brandId = brandId;
   if (colorFamily) where.colorFamily = colorFamily;
-  if (search) {
-    where.OR = [
-      { colorCode: { contains: search, mode: "insensitive" } },
-      { colorName: { contains: search, mode: "insensitive" } },
-    ];
-  }
 
   const threads = await prisma.thread.findMany({
     where,
@@ -454,19 +448,10 @@ export async function deleteBead(id: string) {
   }
 }
 
-export async function getBeads(search?: string) {
+export async function getBeads() {
   await requireAuth();
 
-  const where: Record<string, unknown> = {};
-  if (search) {
-    where.OR = [
-      { productCode: { contains: search, mode: "insensitive" } },
-      { colorName: { contains: search, mode: "insensitive" } },
-    ];
-  }
-
   return prisma.bead.findMany({
-    where,
     include: { brand: true },
     orderBy: { productCode: "asc" },
   });
@@ -552,19 +537,10 @@ export async function deleteSpecialtyItem(id: string) {
   }
 }
 
-export async function getSpecialtyItems(search?: string) {
+export async function getSpecialtyItems() {
   await requireAuth();
 
-  const where: Record<string, unknown> = {};
-  if (search) {
-    where.OR = [
-      { productCode: { contains: search, mode: "insensitive" } },
-      { colorName: { contains: search, mode: "insensitive" } },
-    ];
-  }
-
   return prisma.specialtyItem.findMany({
-    where,
     include: { brand: true },
     orderBy: { productCode: "asc" },
   });

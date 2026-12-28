@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi, type Mock } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi, type Mock } from "vitest";
 import { DEFAULT_SUPPLY_HEX } from "@/lib/constants";
 import { ServerActionAdapter } from "./server-action-adapter";
 import { threadNeed } from "./thread-need";
@@ -8,7 +8,6 @@ import {
   DMC_LINE,
   UNKNOWN_LINE,
   USED_WHOLE_10M_LINE,
-  createMockBead,
   createMockSupplyBrandWithLines,
   createMockThreadLine,
 } from "@/__tests__/mocks";
@@ -27,9 +26,6 @@ vi.mock("@/lib/actions/supply-actions", () => ({
   removeProjectThread: vi.fn(),
   removeProjectBead: vi.fn(),
   removeProjectSpecialty: vi.fn(),
-  getThreads: vi.fn(),
-  getBeads: vi.fn(),
-  getSpecialtyItems: vi.fn(),
   createAndAddThread: vi.fn(),
   createAndAddBead: vi.fn(),
   createAndAddSpecialty: vi.fn(),
@@ -44,9 +40,6 @@ import {
   removeProjectThread,
   removeProjectBead,
   removeProjectSpecialty,
-  getThreads,
-  getBeads,
-  getSpecialtyItems,
   createAndAddThread,
   createAndAddBead,
   createAndAddSpecialty,
@@ -60,9 +53,6 @@ const mockUpdateQuantity = vi.mocked(updateProjectSupplyQuantity);
 const mockRemoveThread = vi.mocked(removeProjectThread);
 const mockRemoveBead = vi.mocked(removeProjectBead);
 const mockRemoveSpecialty = vi.mocked(removeProjectSpecialty);
-const mockGetThreads = vi.mocked(getThreads);
-const mockGetBeads = vi.mocked(getBeads);
-const mockGetSpecialtyItems = vi.mocked(getSpecialtyItems);
 const mockCreateAndAddThread = vi.mocked(createAndAddThread);
 const mockCreateAndAddBead = vi.mocked(createAndAddBead);
 const mockCreateAndAddSpecialty = vi.mocked(createAndAddSpecialty);
@@ -587,225 +577,69 @@ describe("ServerActionAdapter", () => {
   });
 
   describe("searchSupplies", () => {
-    it("calls getThreads for THREAD type", async () => {
-      mockGetThreads.mockResolvedValue([]);
+    const BLACK: SupplySearchResult = {
+      id: "t-1",
+      type: "THREAD",
+      code: "310",
+      name: "Black",
+      brandName: "DMC",
+      lineName: null,
+      brandId: "brand-1",
+      hexColor: "#000000",
+      line: DMC_LINE,
+    };
 
-      await adapter.searchSupplies("THREAD", "310");
-
-      expect(mockGetThreads).toHaveBeenCalledWith(undefined, undefined, "310");
+    beforeEach(() => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async () => Response.json([BLACK])),
+      );
     });
 
-    it("keeps a colour with no published value as null, never a blank string", async () => {
-      mockGetThreads.mockResolvedValue([
-        {
-          id: "t-k",
-          colorCode: "002",
-          colorName: "Gold",
-          hexColor: null,
-          brandId: "brand-k",
-          brand: { id: "brand-k", name: "Kreinik" },
-          line: createMockThreadLine(),
-        },
-      ] as never);
-
-      const [result] = await adapter.searchSupplies("THREAD", "002");
-
-      expect(result.hexColor).toBeNull();
+    afterEach(() => {
+      vi.unstubAllGlobals();
     });
 
-    it("carries a discontinued thread's mark and note into its result", async () => {
-      mockGetThreads.mockResolvedValue([
-        {
-          id: "t-3887",
-          colorCode: "3887",
-          colorName: "Ultra Light Lavender",
-          hexColor: "#C8C8F0",
-          discontinued: true,
-          substituteNote: "Usual swap: 3837 or 208",
-          brandId: "brand-1",
-          brand: { id: "brand-1", name: "DMC" },
-          line: createMockThreadLine(),
+    it("searches the list prepareSearch loaded, with no further call to the server", async () => {
+      adapter.prepareSearch();
+
+      expect(await adapter.searchSupplies("THREAD", "310")).toEqual([BLACK]);
+      expect(await adapter.searchSupplies("THREAD", "bla")).toEqual([BLACK]);
+      expect(fetch).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([
+      ["THREAD", mockCreateAndAddThread, "thread", { colorCode: "CT1" }],
+      ["BEAD", mockCreateAndAddBead, "bead", { productCode: "CT1" }],
+      ["SPECIALTY", mockCreateAndAddSpecialty, "item", { productCode: "CT1" }],
+    ] as const)("finds a %s made with Create & Add at once", async (type, create, key, code) => {
+      await adapter.searchSupplies(type, "bla");
+      create.mockResolvedValue({
+        success: true,
+        record: {
+          [key]: {
+            id: "new-1",
+            ...code,
+            colorName: "Custom Blue",
+            hexColor: "#0000FF",
+            brandId: "brand-1",
+            brand: { id: "brand-1", name: "DMC" },
+            line: type === "THREAD" ? createMockThreadLine() : null,
+          },
+          link: { id: "link-1" },
         },
-      ] as never);
+      } as never);
 
-      const [result] = await adapter.searchSupplies("THREAD", "3887");
-
-      expect(result).toMatchObject({
-        discontinued: true,
-        substituteNote: "Usual swap: 3837 or 208",
+      await adapter.createSupply(type, {
+        name: "Custom Blue",
+        code: "CT1",
+        brandId: "brand-1",
+        brandName: "DMC",
+        colorFamily: "BLUE",
       });
-    });
 
-    it("carries a discontinued bead's mark and note into its result", async () => {
-      mockGetBeads.mockResolvedValue([
-        {
-          ...createMockBead({ id: "b-02044", productCode: "02044", colorName: "Allspice" }),
-          discontinued: true,
-          substituteNote: "Try 02038",
-          brand: { id: "brand-2", name: "Mill Hill" },
-        },
-      ] as never);
-
-      const [result] = await adapter.searchSupplies("BEAD", "02044");
-
-      expect(result).toMatchObject({ discontinued: true, substituteNote: "Try 02038" });
-    });
-
-    it("calls getBeads for BEAD type", async () => {
-      mockGetBeads.mockResolvedValue([]);
-
-      await adapter.searchSupplies("BEAD", "Mill");
-
-      expect(mockGetBeads).toHaveBeenCalledWith("Mill");
-    });
-
-    it("calls getSpecialtyItems for SPECIALTY type", async () => {
-      mockGetSpecialtyItems.mockResolvedValue([]);
-
-      await adapter.searchSupplies("SPECIALTY", "Gold");
-
-      expect(mockGetSpecialtyItems).toHaveBeenCalledWith("Gold");
-    });
-
-    it("transforms ThreadWithBrand to SupplySearchResult", async () => {
-      mockGetThreads.mockResolvedValue([
-        {
-          id: "t-1",
-          colorCode: "310",
-          colorName: "Black",
-          hexColor: "#000000",
-          brandId: "brand-1",
-          brand: { id: "brand-1", name: "DMC" },
-          line: createMockThreadLine(),
-        },
-      ] as never);
-
-      const results = await adapter.searchSupplies("THREAD", "310");
-
-      expect(results).toEqual<SupplySearchResult[]>([
-        {
-          id: "t-1",
-          type: "THREAD",
-          code: "310",
-          name: "Black",
-          brandName: "DMC",
-          lineName: null,
-          brandId: "brand-1",
-          hexColor: "#000000",
-          line: DMC_LINE,
-        },
-      ]);
-    });
-
-    it("transforms BeadWithBrand to SupplySearchResult", async () => {
-      mockGetBeads.mockResolvedValue([
-        {
-          id: "b-1",
-          productCode: "00123",
-          colorName: "Red",
-          hexColor: "#FF0000",
-          brandId: "brand-2",
-          brand: { id: "brand-2", name: "Mill Hill" },
-        },
-      ] as never);
-
-      const results = await adapter.searchSupplies("BEAD", "Red");
-
-      expect(results).toEqual<SupplySearchResult[]>([
-        {
-          id: "b-1",
-          type: "BEAD",
-          code: "00123",
-          name: "Red",
-          brandName: "Mill Hill",
-          lineName: null,
-          brandId: "brand-2",
-          hexColor: "#FF0000",
-          line: null,
-        },
-      ]);
-    });
-
-    it("transforms SpecialtyItemWithBrand to SupplySearchResult", async () => {
-      mockGetSpecialtyItems.mockResolvedValue([
-        {
-          id: "s-1",
-          productCode: "K001",
-          colorName: "Gold Braid",
-          hexColor: "#FFD700",
-          brandId: "brand-3",
-          brand: { id: "brand-3", name: "Kreinik" },
-        },
-      ] as never);
-
-      const results = await adapter.searchSupplies("SPECIALTY", "Gold");
-
-      expect(results).toEqual<SupplySearchResult[]>([
-        {
-          id: "s-1",
-          type: "SPECIALTY",
-          code: "K001",
-          name: "Gold Braid",
-          brandName: "Kreinik",
-          lineName: null,
-          brandId: "brand-3",
-          hexColor: "#FFD700",
-          line: null,
-        },
-      ]);
-    });
-
-    it("names the line of a thread in a several-line brand, so two 002s can be told apart", async () => {
-      mockGetThreads.mockResolvedValue([
-        {
-          id: "t-vf4",
-          colorCode: "002",
-          colorName: "Gold",
-          hexColor: "#C9A43A",
-          brandId: "brand-k",
-          brand: { id: "brand-k", name: "Kreinik" },
-          line: createMockThreadLine({ name: "Very Fine #4 Braid" }),
-        },
-        {
-          id: "t-f8",
-          colorCode: "002",
-          colorName: "Gold",
-          hexColor: "#C9A43A",
-          brandId: "brand-k",
-          brand: { id: "brand-k", name: "Kreinik" },
-          line: createMockThreadLine({ name: "Fine #8 Braid" }),
-        },
-      ] as never);
-
-      const results = await adapter.searchSupplies("THREAD", "002");
-
-      expect(results.map((r) => r.lineName)).toEqual(["Very Fine #4 Braid", "Fine #8 Braid"]);
-    });
-
-    it("names a bead's line from the bead itself", async () => {
-      mockGetBeads.mockResolvedValue([
-        {
-          id: "b-557",
-          productCode: "00557",
-          colorName: "Gold",
-          hexColor: "#C9A43A",
-          brandId: "brand-2",
-          brand: { id: "brand-2", name: "Mill Hill" },
-          line: "Glass Seed",
-        },
-      ] as never);
-
-      const [result] = await adapter.searchSupplies("BEAD", "557");
-
-      expect(result.lineName).toBe("Glass Seed");
-    });
-
-    it("returns empty array when server action returns empty array", async () => {
-      mockGetThreads.mockResolvedValue([]);
-
-      const results = await adapter.searchSupplies("THREAD", "nonexistent");
-
-      expect(results).toEqual([]);
+      const found = await adapter.searchSupplies(type, "custom blue");
+      expect(found.map((item) => item.id)).toEqual(["new-1"]);
     });
   });
 
