@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Trash2 } from "lucide-react";
+import { SeriesCovers } from "./series-covers";
 import type { SeriesWithStats } from "@/types/series";
 
 export function getCompletionPercent(series: SeriesWithStats): number {
@@ -11,10 +12,11 @@ export function getCompletionPercent(series: SeriesWithStats): number {
 
 interface SeriesCardProps {
   series: SeriesWithStats;
+  imageUrls: Record<string, string>;
   onDelete?: () => void;
 }
 
-export function SeriesCard({ series, onDelete }: SeriesCardProps) {
+export function SeriesCard({ series, imageUrls, onDelete }: SeriesCardProps) {
   const percent = getCompletionPercent(series);
   const { ownedCount, finishedCount, totalCount } = series.progress;
 
@@ -23,7 +25,9 @@ export function SeriesCard({ series, onDelete }: SeriesCardProps) {
       href={`/series/${series.id}`}
       className="border-border bg-card hover:border-border/80 block rounded-xl border p-5 transition-all hover:shadow-md"
     >
-      <div className="flex items-start justify-between">
+      <SeriesCovers charts={series.coverCharts} ownedCount={ownedCount} imageUrls={imageUrls} />
+
+      <div className="mt-4 flex items-start justify-between">
         <div className="min-w-0 flex-1">
           <p className="font-heading text-foreground text-sm font-semibold">{series.name}</p>
           {series.designerName && (

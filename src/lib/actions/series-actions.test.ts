@@ -259,9 +259,33 @@ describe("series-actions", () => {
           notes: "A great series",
           designer: { name: "Shannon Christine" },
           charts: [
-            { project: { status: "FINISHED" } },
-            { project: { status: "IN_PROGRESS" } },
-            { project: null },
+            {
+              id: "c1",
+              name: "Dragon",
+              coverThumbnailUrl: "covers/c1/thumb.webp",
+              coverImageUrl: "covers/c1/full.webp",
+              focalPointX: 0.5,
+              focalPointY: 0.2,
+              project: { status: "FINISHED" },
+            },
+            {
+              id: "c2",
+              name: "Griffin",
+              coverThumbnailUrl: null,
+              coverImageUrl: null,
+              focalPointX: null,
+              focalPointY: null,
+              project: { status: "IN_PROGRESS" },
+            },
+            {
+              id: "c3",
+              name: "Unicorn",
+              coverThumbnailUrl: null,
+              coverImageUrl: "covers/c3/full.webp",
+              focalPointX: null,
+              focalPointY: null,
+              project: null,
+            },
           ],
         },
         {
@@ -292,6 +316,11 @@ describe("series-actions", () => {
         designerName: "Shannon Christine",
         notes: "A great series",
         progress: { ownedCount: 3, finishedCount: 1, totalCount: 10 },
+        coverCharts: [
+          { id: "c1", coverKey: "covers/c1/thumb.webp", focalPointX: 0.5, focalPointY: 0.2 },
+          { id: "c3", coverKey: "covers/c3/full.webp", focalPointX: null, focalPointY: null },
+          { id: "c2", coverKey: null, focalPointX: null, focalPointY: null },
+        ],
       });
       expect(result[1]).toEqual({
         id: "s2",
@@ -301,6 +330,7 @@ describe("series-actions", () => {
         designerName: null,
         notes: null,
         progress: { ownedCount: 0, finishedCount: 0, totalCount: null },
+        coverCharts: [],
       });
 
       expect(mockComputeSeriesProgress).toHaveBeenCalledTimes(2);

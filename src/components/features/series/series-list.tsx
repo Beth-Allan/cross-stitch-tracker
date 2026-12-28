@@ -14,7 +14,12 @@ import { DeleteConfirmationDialog } from "../designers/delete-confirmation-dialo
 import { deleteSeries } from "@/lib/actions/series-actions";
 import type { SeriesWithStats } from "@/types/series";
 
-export function SeriesList({ series }: { series: SeriesWithStats[] }) {
+interface SeriesListProps {
+  series: SeriesWithStats[];
+  imageUrls: Record<string, string>;
+}
+
+export function SeriesList({ series, imageUrls }: SeriesListProps) {
   const router = useRouter();
   const { sort, handleSort, sortedSeries } = useSeriesSort(series);
   const [createModalOpen, setCreateModalOpen] = useState(false);
@@ -72,7 +77,12 @@ export function SeriesList({ series }: { series: SeriesWithStats[] }) {
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[repeat(auto-fill,minmax(280px,1fr))]">
         {sortedSeries.map((s) => (
-          <SeriesCard key={s.id} series={s} onDelete={() => setDeletingSeries(s)} />
+          <SeriesCard
+            key={s.id}
+            series={s}
+            imageUrls={imageUrls}
+            onDelete={() => setDeletingSeries(s)}
+          />
         ))}
       </div>
 

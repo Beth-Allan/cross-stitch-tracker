@@ -7,6 +7,11 @@ export type SeriesProgress = {
   totalCount: number | null;
 };
 
+export type SeriesCoverChart = OptionalFocalPoint & {
+  id: string;
+  coverKey: string | null;
+};
+
 export type SeriesWithStats = {
   id: string;
   name: string;
@@ -15,6 +20,7 @@ export type SeriesWithStats = {
   designerName: string | null;
   notes: string | null;
   progress: SeriesProgress;
+  coverCharts: SeriesCoverChart[];
 };
 
 export type SeriesChart = OptionalFocalPoint & {
@@ -29,6 +35,6 @@ export type SeriesChart = OptionalFocalPoint & {
   stitchesCompleted: number;
 };
 
-export type SeriesDetail = SeriesWithStats & {
+export type SeriesDetail = Omit<SeriesWithStats, "coverCharts"> & {
   charts: SeriesChart[];
 };

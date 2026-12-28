@@ -51,6 +51,7 @@ export default async function ChartsPage() {
     ...(whatsNextProjects ?? []).map((p) => p.coverThumbnailUrl),
     ...(fabricRequirements ?? []).map((r) => r.coverThumbnailUrl),
     ...(storageGroups ?? []).flatMap((g) => g.items.map((i) => i.coverThumbnailUrl)),
+    ...(seriesData ?? []).flatMap((s) => s.coverCharts.map((c) => c.coverKey)),
   ];
   const imageUrls = await getPresignedImageUrls(imageKeys);
 
@@ -80,7 +81,7 @@ export default async function ChartsPage() {
         }
         seriesContent={
           seriesData !== null ? (
-            <SeriesTabContent series={seriesData} />
+            <SeriesTabContent series={seriesData} imageUrls={imageUrls} />
           ) : (
             <DataUnavailable label="Series" />
           )

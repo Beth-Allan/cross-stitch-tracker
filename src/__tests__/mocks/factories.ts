@@ -79,6 +79,7 @@ export function createMockSeriesWithStats(overrides?: Partial<SeriesWithStats>):
     designerName: null,
     notes: null,
     progress: { ownedCount: 0, finishedCount: 0, totalCount: null },
+    coverCharts: [],
     ...overrides,
   };
 }
