@@ -41,6 +41,21 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-28 · D-157 · A finished chart adds only its logged stitches to Most Stitched Genres — ruled at `/tweak`
+
+**What needed a ruling.** D-149 ① ranks the list by the stitches she has done, and did not say what a chart marked
+Finished or FFO adds when its sessions fall short of its size, or there are none. No screen can yet enter stitches
+done before the app (item S-7).
+
+**Surfaced to Beth:** a finished chart counts in full, as a finished part does (SES-011; recommended), with the catch
+that the app's other totals still count logged stitches only; or only what its sessions add up to, with the catch that
+genres finished before she used the app stay low or missing until S-7's box.
+**Her ruling, 2026-12-28:** "Only logged stitches".
+
+**What it changed.** The list adds up each project's `stitchesCompleted`, the figure the Dashboard totals, so S-7's
+starting stitches will count here with nothing more to build. Under D-149 ①, the test "counts a chart with no stitch
+count as width × height (SES-003)" went from this list's tests, a design's size no longer counting there, and three were renamed.
+
 ### 2026-12-28 · D-156 · "N items needed" on the shopping list counts what is left to buy — ruled at `/tweak`
 
 **What needed a ruling.** A project's row counted every supply line, bought or not, so a project bought for in full

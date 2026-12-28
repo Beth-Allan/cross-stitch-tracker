@@ -200,6 +200,9 @@ export interface DesignerInsight {
 export interface GenreInsight {
   genreId: string;
   name: string;
+  /** Projects with stitches done, not every project in the genre. */
+  projectCount: number;
+  /** Stitches done, not the size of the designs. */
   totalStitches: number;
 }
 

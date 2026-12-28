@@ -141,6 +141,7 @@ const mockGenreInsights: GenreInsight[] = [
   {
     genreId: "g1",
     name: "Fantasy",
+    projectCount: 1,
     totalStitches: 50000,
   },
 ];
