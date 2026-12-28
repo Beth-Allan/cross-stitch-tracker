@@ -97,10 +97,7 @@ function GalleryView({ cards }: { cards: GalleryCardData[] }) {
   return (
     <div
       role="list"
-      className="grid justify-center gap-6"
-      style={{
-        gridTemplateColumns: "repeat(auto-fill, minmax(280px, 340px))",
-      }}
+      className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-6 xl:grid-cols-[repeat(auto-fill,minmax(280px,1fr))]"
     >
       {cards.map((card) => (
         <div key={card.chartId} role="listitem">

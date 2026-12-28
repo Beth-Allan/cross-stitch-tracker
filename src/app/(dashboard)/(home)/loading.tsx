@@ -15,7 +15,7 @@ export default function DashboardLoading() {
     <div>
       <SkeletonTabs widths={["w-20", "w-16"]} />
 
-      <div className="mx-auto max-w-[1100px] space-y-16">
+      <div className="space-y-16">
         {/* Title + Quick Add */}
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="w-[257px]">
@@ -54,7 +54,7 @@ export default function DashboardLoading() {
             {/* Start Next */}
             <section>
               <HeadingSkeleton width="w-24" />
-              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-[repeat(auto-fill,minmax(280px,1fr))]">
                 {Array.from({ length: 2 }).map((_, i) => (
                   <div key={i} className="border-border bg-card overflow-hidden rounded-xl border">
                     <Skeleton className="aspect-[4/3] w-full rounded-none" />

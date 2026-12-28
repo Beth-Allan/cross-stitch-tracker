@@ -48,7 +48,7 @@ export function AppShell({
           id="main-content"
           className="relative flex-1 overflow-y-auto p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))]"
         >
-          <div className="mx-auto max-w-7xl">{children}</div>
+          {children}
         </main>
       </div>
     </div>
