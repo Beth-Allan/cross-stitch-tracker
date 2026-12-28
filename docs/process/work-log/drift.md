@@ -54,7 +54,8 @@ preview before sending the link; it shows one preview at a time.
 
 **What it changed.** `cross-stitch-tracker-preview-adolwyn.vercel.app`, first pointed at PR #347's preview. The steps
 are in `docs/INTEGRATIONS.md` (CI/CD & Deployment); protocol §5 layer 2 and CLAUDE.md's connector rule name it. The
-standing yes covers this one address, on previews only.
+standing yes covers this one address, on previews only, and narrows D-108's "no session calls a decrypted-value reader or a changing tool
+unasked" by that much.
 
 ### 2026-12-28 · D-160 · Adding charts from a series: the box stays open, and a chart in another series can be moved — ruled at `/tweak`
 

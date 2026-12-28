@@ -175,6 +175,8 @@ the spacing half of 23 under Design-track inputs), and 25 is a fault (maintenanc
 A `/tweak` Beth chose to have built **now** is logged here in her own words and marked taken, so
 the wish is on paper even though it never waited in the list above.
 
+- **One permanent preview address** _(2026-12-28, D-161, PR #348 — taken now)_: _"I'm not looking at the previews
+  because it's too annoying to log in every time lol"_, and _"is there a way to log into the preview more easily"_.
 - **30 count** _(2026-12-27, D-152 — taken now, `fix/thirty-count-fabric`)_: _"we need to add 30 count to the list
   of possible fabrics (or an "other" option where I can manually enter the count?)"_ Offered both, she chose 30 on
   the list, without the "Other" box.
