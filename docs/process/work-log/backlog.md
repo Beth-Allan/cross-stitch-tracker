@@ -93,7 +93,7 @@ multi-user _feature_ would be a wish, and this is a single-user app.
 ## Beth's tweak list, 2026-12-27 — queued, one per `/tweak`
 
 Beth brought the rest of her notepad list, sixteen items (her numbers are kept). She ruled these eight be built
-"Soon, after the visual bugs" (D-149 ②). **The queue's `/tweak` row takes the top one not yet marked taken**,
+"Soon, after the visual bugs" (D-149 ②). **The queue's `/tweak` row takes the top one not yet marked taken or closed**,
 shows it to her on a preview, and marks it taken here with its PR; the row leaves the queue with the last. Each
 is a change to a screen without canon, so it follows what is built there and DesignOS (hard rule 4) and stops for
 her where neither shows the control. The order is the logging session's, most-hit first, and hers to change. The
@@ -107,13 +107,11 @@ the spacing half of 23 under Design-track inputs), and 25 is a fault (maintenanc
    **The earlier try she remembered:** sketches 001 and 002 (May 2026) and the table's design (`docs/archive/planning/`,
    `10-UI-SPEC.md`, "newest first within section") had it, but the next step kept the older rule, the order added, so
    that a pattern's list can be checked for gaps (D-21 in `07-CONTEXT.md`). It never reached the app, so it was never tried and dropped.
-2. **Her 12 · Backing out of a colour picked by mistake** · _"Way to cancel out of adding a new supply other than
-   adding it, then deleting it"_. Asked which case, she chose "An existing colour" (picked from the search
-   results by mistake, with no way out before it was added) over the brand-new colour. Read from the code, a
-   picked colour is not saved until Enter or the tick, and X or Esc clears it (`supply-table-add-row.tsx`). So
-   **watch it happen on a preview first**: the way out may be there and not show, or a path may save sooner. If
-   what is built differs from what was meant, it is a `/broken`. The brand-new colour's "Create & Add" saves at
-   once, as built (F-22), and she did not ask to change that.
+2. **Closed 2026-12-28, nothing to build · Her 12 · Backing out of a colour picked by mistake** · _"Way to cancel out
+   of adding a new supply other than adding it, then deleting it"_. The way out was there and did not show. Watched in
+   Safari's engine: a picked colour is not saved, and the small X beside the Stitches box, or Esc while typing in
+   Stitches or Need, clears it. Offered a "Cancel" by the tick or a bigger X, she said: _"I hadn't noticed the x, but
+   now that I see it, it should work. We don't need to change anything."_
 3. **Her 3 · The chart's stitch count, from the supplies step of a new chart** · _"Better way to adjust stitch
    count other than clicking back from supplies"_. Her case: "Adding a new chart". The supplies step shows the
    total in its bar, read-only, and "← Details" is the only way back to it. Near it: the design input "supply
