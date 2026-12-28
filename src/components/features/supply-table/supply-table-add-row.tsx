@@ -8,7 +8,8 @@ import { PortalAutocomplete } from "./portal-autocomplete";
 import { InlineCreateDialog } from "./inline-create-dialog";
 import { ColorSwatch } from "@/components/features/supplies/color-swatch";
 import { AutoCalcSparkle } from "./auto-calc-sparkle";
-import { useSupplyTable, MAX_DISPLAY_ITEMS } from "./use-supply-table";
+import { useSupplyTable } from "./use-supply-table";
+import { orderByBrand } from "./search-order";
 import type { SupplyTableAdapter, CalcParams } from "./types";
 import { roundedUp } from "@/lib/utils/rounded-up";
 import { brandWithLine } from "@/lib/utils/supply-label";
@@ -39,6 +40,7 @@ export function SupplyTableAddRow({
     searchText,
     setSearchText,
     searchResults,
+    searchedFor,
     isSearching,
     isSearchError,
     selectedItem,
@@ -118,12 +120,11 @@ export function SupplyTableAddRow({
     }
   }
 
-  // Compute displayItems for keyboard navigation (same sorting as portal)
-  const displayItems = useMemo(() => {
-    const addable = searchResults.filter((item) => !existingSupplyIds.has(item.id));
-    const alreadyAdded = searchResults.filter((item) => existingSupplyIds.has(item.id));
-    return [...addable, ...alreadyAdded].slice(0, MAX_DISPLAY_ITEMS);
-  }, [searchResults, existingSupplyIds]);
+  // The arrow keys and the list on screen share this one order
+  const displayItems = useMemo(
+    () => orderByBrand(searchResults, searchedFor, existingSupplyIds),
+    [searchResults, searchedFor, existingSupplyIds],
+  );
 
   function handleSearchKeyDown(e: React.KeyboardEvent) {
     if (e.key === "ArrowDown") {

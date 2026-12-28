@@ -41,6 +41,29 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-27 · D-150 · The supply search lists every match, under a heading for each brand — ruled at `/broken`
+
+**What needed a ruling.** Adding a supply to a project listed the first eight matches in number order and never said
+there were more, so an exact name could miss its own colour: DMC 310 is match 10 of 19 for "Black". No design shows
+brand headings in this list.
+
+**Surfaced to Beth** as exact names first with every match in a scrolling list (recommended) · exact names first, still
+eight, with a line saying how many more · every match in number order. The question said that any choice also replaces
+the automatic test that says "at most eight, in this order".
+
+**Her ruling, in place of the three: "I tend to search by code first - so I wouldn't search for black, I'd search for 310. [...] I'd love to see the codes/colours organized by brand - so if I searched 310, the DMC would be under the DMC
+heading, the Kreinik, etc."**
+
+**What it changed.** `orderByBrand` (`supply-table/search-order.ts`) and `portal-autocomplete.tsx`, which the project's
+Supplies tab and a new chart's supplies step share, for threads, beads and specialty items. Three details are the
+session's reading of her words, shown to her on the preview: every match is listed, since a brand cut off by a limit
+would lose its heading; a brand holding the exact number or name comes before the others, which are alphabetical; and
+a colour already added goes last within its brand, where it used to go last of all. The rows no longer repeat the brand.
+The test "max 8 items displayed with addable first, then already-added (pre-sorted by parent)" went with the limit.
+
+**Her word on the preview, 2026-12-27: "Yes, make it live please"**, to a note naming the three details and saying the
+"at most eight" test goes.
+
 ### 2026-12-27 · D-149 · Beth's tweak list: what Most Stitched Genres counts, and eight small changes queued — ruled at `/tweak`
 
 **What needed a ruling.** Beth brought the rest of her notepad list, sixteen items, to be sorted. Read against the

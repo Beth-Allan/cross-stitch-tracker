@@ -13,7 +13,6 @@ import type {
 } from "./types";
 
 const DEBOUNCE_MS = 150;
-export const MAX_DISPLAY_ITEMS = 8;
 
 /**
  * Custom hook managing the add-row state machine for the supply table.
@@ -30,6 +29,8 @@ export function useSupplyTable(
   const [supplyType, setSupplyType] = useState<SupplyType>("THREAD");
   const [searchText, setSearchTextRaw] = useState("");
   const [searchResults, setSearchResults] = useState<SupplySearchResult[]>([]);
+  // What the results answer, which the box has moved on from while the next search is on its way
+  const [searchedFor, setSearchedFor] = useState("");
   const [isSearching, setIsSearching] = useState(false);
   const [selectedItem, setSelectedItem] = useState<SupplySearchResult | null>(null);
   const [stitchCount, setStitchCountRaw] = useState(0);
@@ -74,6 +75,7 @@ export function useSupplyTable(
         const results = await adapter.searchSupplies(supplyType, searchText);
         if (!cancelledRef.current) {
           setSearchResults(results);
+          setSearchedFor(searchText);
         }
       } catch (error) {
         if (!cancelledRef.current) {
@@ -256,6 +258,7 @@ export function useSupplyTable(
     searchText,
     setSearchText,
     searchResults,
+    searchedFor,
     isSearching,
     isSearchError,
     // Selection
