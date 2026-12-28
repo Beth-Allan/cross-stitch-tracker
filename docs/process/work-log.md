@@ -129,6 +129,7 @@ Briefs: `docs/process/build-plan.md`. Finished lines leave after 30 days (above)
   - **`/broken`: the Supplies tick waits for them all** · built · 2026-12-27 · Opus 5.6 · PR #326
   - **`/broken`: a new chart keeps what you have** · built · 2026-12-27 · Opus 5.6 · PR #328
   - **`/tweak`: 30 count** (D-152) · built · 2026-12-27 · Opus 5.6 · PR #329
+  - **`/tweak`: newest colour on top** (D-149) · built · 2026-12-27 · Opus 5.6 · PR #330
   - **F-31** to **F-36** six small-fault items (D-132) · queued
 - **Stage R — process-enabling fixes** · R-1, R-2 and R-3 finished; their lines have left. Nothing live.
 - **Stage C — the supply catalogues**
@@ -138,14 +139,14 @@ Briefs: `docs/process/build-plan.md`. Finished lines leave after 30 days (above)
   - **C-1m** the discontinued mark on the Supplies page (C-1n split off) · built · 2026-12-12 · Opus 5.5 · PR #225
   - **C-1n** the discontinued mark on a project, the pickers and the shopping list (split from C-1m) · built · 2026-12-12 · Opus 5.5 · PR #230
   - **C-1c** corrections come from the list: the mark and the loader (C-1f split off; D-85, D-101) · reviewed · 2026-12-12 · Opus 5.5 · PR #231
-  - **C-1f** the list's colours on screen: code and brand locked, two truthful delete dialogs (split from C-1c) · built · 2026-12-12 · Opus 5.5 · PR #232
+  - **C-1f** the list's colours on screen (split from C-1c) · built · 2026-12-12 · Opus 5.5 · PR #232
   - **C-1b** the Kreinik catalogue · built · 2026-12-13 · Opus 5.5 · PR #233
   - **C-1d** DMC's discontinued colours · built · 2026-12-13 · Opus 5.5 · PR #235
   - **C-1g** Beth's own 3884 joins DMC's (from C-1d's preview, D-103) · reviewed · 2026-12-13 · Opus 5.5 · PR #236
   - **C-1h** DMC's variegated and Color Variations colours (D-104) · built · 2026-12-13 · Opus 5.5 · PR #239
   - **C-1i** DMC's Light Effects line (D-104) · reviewed · 2026-12-13 · Opus 5.5 · PR #240
   - **C-1j** DMC's Light Effects colours (D-104, D-105) · built · 2026-12-13 · Opus 5.5 · PR #241
-  - **C-2** the Mill Hill bead catalogue: 540 beads, thirteen lines, from the 2026 sheet (D-107) · built · 2026-12-14 · Opus 5.5 · PR #243
+  - **C-2** the Mill Hill bead catalogue (D-107) · built · 2026-12-14 · Opus 5.5 · PR #243
   - **C-2b** the bead discontinued mark: the schema, the migration and the 22 (D-107, D-111) · reviewed · 2026-12-15 · Opus 5.5 · PR #247
   - **C-2c** the bead discontinued mark on the Supplies page and its form (split from C-2b) · built · 2026-12-15 · Opus 5.5 · PR #248
   - **C-2d** the bead discontinued mark on a project, in the pickers and on the shopping list (split from C-2c) · built · 2026-12-15 · Opus 5.5 · PR #249

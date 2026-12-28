@@ -1940,9 +1940,32 @@ describe("supply-actions", () => {
       // Verify DB query uses createdAt ascending ordering
       expect(mockPrisma.projectThread.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
-          orderBy: { createdAt: "asc" },
+          orderBy: [{ createdAt: "asc" }, { id: "asc" }],
         }),
       );
+    });
+
+    it("settles supplies saved in the same moment by id, in every section", async () => {
+      mockPrisma.project.findUnique.mockResolvedValueOnce({
+        userId: "user-1",
+        chart: { name: "My Pattern" },
+      });
+      mockPrisma.projectThread.findMany.mockResolvedValueOnce([]);
+      mockPrisma.projectBead.findMany.mockResolvedValueOnce([]);
+      mockPrisma.projectSpecialty.findMany.mockResolvedValueOnce([]);
+
+      const { getProjectSupplies } = await import("./supply-actions");
+      await getProjectSupplies("proj-1");
+
+      for (const table of [
+        mockPrisma.projectThread,
+        mockPrisma.projectBead,
+        mockPrisma.projectSpecialty,
+      ]) {
+        expect(table.findMany).toHaveBeenCalledWith(
+          expect.objectContaining({ orderBy: [{ createdAt: "asc" }, { id: "asc" }] }),
+        );
+      }
     });
 
     it("returns empty arrays when project not owned by user", async () => {

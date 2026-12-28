@@ -49,6 +49,7 @@ import {
   SupplyTable,
   CreationFlowAdapter,
   DEFAULT_CALC_PARAMS,
+  newestFirst,
   skeinLineOf,
   SupplyCreateRefused,
 } from "@/components/features/supply-table";
@@ -298,6 +299,8 @@ export function ChartMergedForm({
     if (!form.values.designerId) return null;
     return form.designers.find((d) => d.id === form.values.designerId)?.name ?? null;
   }, [form.values.designerId, form.designers]);
+
+  const shownSupplyRows = useMemo(() => newestFirst(supplyRows), [supplyRows]);
 
   const supplyStitchTotal = useMemo(
     () =>
@@ -894,9 +897,9 @@ export function ChartMergedForm({
             </div>
             <div className="mt-4">
               <SupplyTable
-                threads={supplyRows.filter((r) => r.type === "THREAD")}
-                beads={supplyRows.filter((r) => r.type === "BEAD")}
-                specialty={supplyRows.filter((r) => r.type === "SPECIALTY")}
+                threads={shownSupplyRows.filter((r) => r.type === "THREAD")}
+                beads={shownSupplyRows.filter((r) => r.type === "BEAD")}
+                specialty={shownSupplyRows.filter((r) => r.type === "SPECIALTY")}
                 adapter={adapter}
                 calcParams={calcParams}
                 existingSupplyIds={new Set(supplyRows.map((r) => r.supplyId))}

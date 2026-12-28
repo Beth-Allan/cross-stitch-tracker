@@ -1078,21 +1078,25 @@ export async function getProjectSupplies(projectId: string) {
     return { threads: [], beads: [], specialty: [] };
   }
 
+  // A new chart's supplies are all saved in one moment, so the id, which also counts up, keeps the
+  // order they were added in
+  const orderAdded = [{ createdAt: "asc" as const }, { id: "asc" as const }];
+
   const [threads, beads, specialty] = await Promise.all([
     prisma.projectThread.findMany({
       where: { projectId },
       include: { thread: { include: { brand: true, line: true } } },
-      orderBy: { createdAt: "asc" },
+      orderBy: orderAdded,
     }),
     prisma.projectBead.findMany({
       where: { projectId },
       include: { bead: { include: { brand: true } } },
-      orderBy: { createdAt: "asc" },
+      orderBy: orderAdded,
     }),
     prisma.projectSpecialty.findMany({
       where: { projectId },
       include: { specialtyItem: { include: { brand: true } } },
-      orderBy: { createdAt: "asc" },
+      orderBy: orderAdded,
     }),
   ]);
 
