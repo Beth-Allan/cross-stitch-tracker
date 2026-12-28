@@ -118,6 +118,17 @@ describe("SummaryBar", () => {
       expect(defaultProps.onStitchCountChange).not.toHaveBeenCalled();
     });
 
+    it("takes a typed number that equals the estimate, making it the entered count", async () => {
+      const user = userEvent.setup();
+      render(<SummaryBar {...defaultProps} stitchCount={15000} isEstimated />);
+
+      await user.click(screen.getByRole("button", { name: /^stitch count/i }));
+      await user.clear(screen.getByRole("spinbutton", { name: /stitch count/i }));
+      await user.keyboard("15000{Enter}");
+
+      expect(defaultProps.onStitchCountChange).toHaveBeenCalledExactlyOnceWith(15000);
+    });
+
     it("offers a place to enter a count when there is none", () => {
       render(<SummaryBar {...defaultProps} stitchCount={0} />);
       expect(screen.getByText("Add stitch count")).toBeInTheDocument();

@@ -57,14 +57,12 @@ export function SummaryBar({
         <div className="flex flex-wrap items-center gap-x-2">
           <EditableNumber
             value={stitchCount}
-            // Closing the box untouched must not turn an estimate into an entered count
-            onSave={(count) => {
-              if (count !== stitchCount) onStitchCountChange(count);
-            }}
+            onSave={onStitchCountChange}
             ariaLabel="Stitch count"
             formatDisplay={(count) =>
               count > 0 ? `${count.toLocaleString()} stitches` : "Add stitch count"
             }
+            inputClassName="w-28"
             className="text-foreground min-h-8 font-sans text-sm font-medium underline decoration-dotted underline-offset-4"
           />
           {isEstimated && <span className="text-muted-foreground text-xs">(estimated)</span>}
