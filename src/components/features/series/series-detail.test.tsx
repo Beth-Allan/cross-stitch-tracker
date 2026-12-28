@@ -1,7 +1,11 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, userEvent } from "@/__tests__/test-utils";
 import { SeriesDetail } from "./series-detail";
-import { createMockSeriesWithStats, createMockSeriesChart } from "@/__tests__/mocks";
+import {
+  createMockDesigner,
+  createMockSeriesWithStats,
+  createMockSeriesChart,
+} from "@/__tests__/mocks";
 import type { SeriesDetail as SeriesDetailType } from "@/types/series";
 
 const mockUpdateSeries = vi.fn();
@@ -10,6 +14,10 @@ vi.mock("@/lib/actions/series-actions", () => ({
   updateSeries: (...args: unknown[]) => mockUpdateSeries(...args),
   deleteSeries: (...args: unknown[]) => mockDeleteSeries(...args),
 }));
+
+vi.mock("@/lib/actions/designer-actions", () => ({ createDesigner: vi.fn() }));
+
+const DESIGNERS = [createMockDesigner({ id: "d1", name: "Nora Corbett" })];
 
 const mockPush = vi.fn();
 const mockRefresh = vi.fn();
@@ -71,24 +79,24 @@ describe("SeriesDetail", () => {
   });
 
   it("renders series name in heading", () => {
-    render(<SeriesDetail series={createSeriesDetail()} imageUrls={{}} />);
+    render(<SeriesDetail series={createSeriesDetail()} designers={DESIGNERS} imageUrls={{}} />);
     const heading = screen.getByRole("heading", { level: 1 });
     expect(heading).toHaveTextContent("Mirabilia Fairies");
   });
 
   it('renders "Back to Series" link pointing to /series', () => {
-    render(<SeriesDetail series={createSeriesDetail()} imageUrls={{}} />);
+    render(<SeriesDetail series={createSeriesDetail()} designers={DESIGNERS} imageUrls={{}} />);
     const backLink = screen.getByRole("link", { name: /back to series/i });
     expect(backLink).toHaveAttribute("href", "/series");
   });
 
   it("renders progress bar and completion text", () => {
-    render(<SeriesDetail series={createSeriesDetail()} imageUrls={{}} />);
+    render(<SeriesDetail series={createSeriesDetail()} designers={DESIGNERS} imageUrls={{}} />);
     expect(screen.getByText(/1 of 3 finished/)).toBeInTheDocument();
   });
 
   it("renders designer name as link to /designers/{id} when designerId is set", () => {
-    render(<SeriesDetail series={createSeriesDetail()} imageUrls={{}} />);
+    render(<SeriesDetail series={createSeriesDetail()} designers={DESIGNERS} imageUrls={{}} />);
     const designerLink = screen.getByRole("link", { name: /nora corbett/i });
     expect(designerLink).toHaveAttribute("href", "/designers/d1");
   });
@@ -97,6 +105,7 @@ describe("SeriesDetail", () => {
     render(
       <SeriesDetail
         series={createSeriesDetail({ designerId: null, designerName: null })}
+        designers={DESIGNERS}
         imageUrls={{}}
       />,
     );
@@ -104,7 +113,7 @@ describe("SeriesDetail", () => {
   });
 
   it("renders chart rows with chart name and stitch count", () => {
-    render(<SeriesDetail series={createSeriesDetail()} imageUrls={{}} />);
+    render(<SeriesDetail series={createSeriesDetail()} designers={DESIGNERS} imageUrls={{}} />);
     expect(screen.getByText("Autumn Fairy")).toBeInTheDocument();
     expect(screen.getByText("Spring Garden")).toBeInTheDocument();
     expect(screen.getByText("Winter Cottage")).toBeInTheDocument();
@@ -112,7 +121,7 @@ describe("SeriesDetail", () => {
   });
 
   it("chart rows link to /charts/{chartId}", () => {
-    render(<SeriesDetail series={createSeriesDetail()} imageUrls={{}} />);
+    render(<SeriesDetail series={createSeriesDetail()} designers={DESIGNERS} imageUrls={{}} />);
     const autumnLink = screen.getByRole("link", { name: /autumn fairy/i });
     expect(autumnLink).toHaveAttribute("href", "/charts/c1");
     const springLink = screen.getByRole("link", { name: /spring garden/i });
@@ -120,49 +129,53 @@ describe("SeriesDetail", () => {
   });
 
   it("chart rows show StatusBadge for charts with status", () => {
-    render(<SeriesDetail series={createSeriesDetail()} imageUrls={{}} />);
+    render(<SeriesDetail series={createSeriesDetail()} designers={DESIGNERS} imageUrls={{}} />);
     expect(screen.getByText("Stitching")).toBeInTheDocument();
     const finishedElements = screen.getAllByText("Finished");
     expect(finishedElements.length).toBeGreaterThanOrEqual(1);
   });
 
-  it("inline name edit: clicking pencil shows input, Enter saves with updateSeries call", async () => {
+  it("the pencil opens the series' details to edit, and saves them", async () => {
     const user = userEvent.setup();
     mockUpdateSeries.mockResolvedValue({ success: true, series: {} });
 
-    render(<SeriesDetail series={createSeriesDetail()} imageUrls={{}} />);
+    render(<SeriesDetail series={createSeriesDetail()} designers={DESIGNERS} imageUrls={{}} />);
 
-    await user.click(screen.getByLabelText("Edit series name"));
+    await user.click(screen.getByRole("button", { name: "Edit series" }));
 
-    const input = screen.getByDisplayValue("Mirabilia Fairies");
-    await user.clear(input);
-    await user.type(input, "Mirabilia Mermaids{Enter}");
+    const total = await screen.findByLabelText(/total count/i);
+    expect(total).toHaveValue(15);
+    await user.clear(total);
+    await user.type(total, "20");
+    await user.click(screen.getByRole("button", { name: "Save Changes" }));
 
-    expect(mockUpdateSeries).toHaveBeenCalledWith(
-      "s1",
-      expect.objectContaining({
-        name: "Mirabilia Mermaids",
-      }),
-    );
+    expect(mockUpdateSeries).toHaveBeenCalledWith("s1", {
+      name: "Mirabilia Fairies",
+      totalCount: 20,
+      designerId: "d1",
+      notes: "Beautiful fairy designs",
+    });
   });
 
-  it("inline name edit: Escape cancels without saving", async () => {
-    const user = userEvent.setup();
+  it("shows the series' notes, and no notes line when there are none", () => {
+    const { rerender } = render(
+      <SeriesDetail series={createSeriesDetail()} designers={DESIGNERS} imageUrls={{}} />,
+    );
+    expect(screen.getByText("Beautiful fairy designs")).toBeInTheDocument();
 
-    render(<SeriesDetail series={createSeriesDetail()} imageUrls={{}} />);
-
-    await user.click(screen.getByLabelText("Edit series name"));
-
-    const input = screen.getByDisplayValue("Mirabilia Fairies");
-    await user.clear(input);
-    await user.type(input, "Something Else{Escape}");
-
-    expect(mockUpdateSeries).not.toHaveBeenCalled();
+    rerender(
+      <SeriesDetail
+        series={createSeriesDetail({ notes: null })}
+        designers={DESIGNERS}
+        imageUrls={{}}
+      />,
+    );
+    expect(screen.queryByText("Notes:")).not.toBeInTheDocument();
   });
 
   it("sort pills (Name, Stitches, Status) reorder chart list", async () => {
     const user = userEvent.setup();
-    render(<SeriesDetail series={createSeriesDetail()} imageUrls={{}} />);
+    render(<SeriesDetail series={createSeriesDetail()} designers={DESIGNERS} imageUrls={{}} />);
 
     await user.click(screen.getByRole("button", { name: /^stitches$/i }));
 
@@ -179,7 +192,7 @@ describe("SeriesDetail", () => {
     const user = userEvent.setup();
     mockDeleteSeries.mockResolvedValue({ success: true });
 
-    render(<SeriesDetail series={createSeriesDetail()} imageUrls={{}} />);
+    render(<SeriesDetail series={createSeriesDetail()} designers={DESIGNERS} imageUrls={{}} />);
 
     await user.click(screen.getByLabelText("Delete series"));
 
@@ -198,6 +211,7 @@ describe("SeriesDetail", () => {
           charts: [],
           progress: { ownedCount: 0, finishedCount: 0, totalCount: 15 },
         })}
+        designers={DESIGNERS}
         imageUrls={{}}
       />,
     );
@@ -205,7 +219,7 @@ describe("SeriesDetail", () => {
   });
 
   it('renders "owned" line when totalCount is set', () => {
-    render(<SeriesDetail series={createSeriesDetail()} imageUrls={{}} />);
+    render(<SeriesDetail series={createSeriesDetail()} designers={DESIGNERS} imageUrls={{}} />);
     expect(screen.getByText(/3 of 15 owned/)).toBeInTheDocument();
   });
 
@@ -224,7 +238,7 @@ describe("SeriesDetail", () => {
       ],
       progress: { ownedCount: 1, finishedCount: 0, totalCount: 15 },
     });
-    render(<SeriesDetail series={series} imageUrls={{}} />);
+    render(<SeriesDetail series={series} designers={DESIGNERS} imageUrls={{}} />);
 
     expect(screen.getByText("100%")).toBeInTheDocument();
     expect(screen.queryByText("137%")).toBeNull();
@@ -236,7 +250,7 @@ describe("SeriesDetail", () => {
         createMockSeriesChart({ name: "Unsigned", coverThumbnailUrl: "covers/c1/thumb-a.webp" }),
       ],
     });
-    render(<SeriesDetail series={series} imageUrls={{}} />);
+    render(<SeriesDetail series={series} designers={DESIGNERS} imageUrls={{}} />);
 
     expect(screen.getByText("Unsigned")).toBeInTheDocument();
     expect(screen.queryByRole("img")).not.toBeInTheDocument();

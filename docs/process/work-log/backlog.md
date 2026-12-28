@@ -158,9 +158,9 @@ the spacing half of 23 under Design-track inputs), and 25 is a fault (maintenanc
 10. **Taken 2026-12-28, PR #345 · Show how many you own** · on a series' box, where its total was entered: "3 of 7
     finished · 7 of 12 owned", on Pattern Dive's Series tab and the Series page both. A series with no total still
     reads "3 finished · 7 charts", and 11 is what lets her enter one afterwards.
-11. **Edit a series properly** · once a series exists only its name can be changed. Its designer, how many charts it
-    has in total and its notes too. (`updateSeries` takes all four already; the page offers one. "Add Series" offers
-    no designer either: Design-track inputs, reference data.)
+11. **Taken 2026-12-28, D-159, PR #346 · Edit a series properly** · once a series existed only its name could be
+    changed. At `/tweak`: _"editing a series properly please"_. The pencil on a series' page opens one box with its
+    name, designer, total and notes; the notes show on the page; "Add Series" offers the designer too.
 12. **Add charts from the series** · a button on the series' page to search for charts and add them, and a way to take
     one out. DesignOS has it (`SeriesDetail.tsx`, "Add Chart to Series"); never built.
 13. **Series in the statistics** · _"more series information in statistics"_. Ask her what she wants to see there.
@@ -339,7 +339,7 @@ leave them behind.
 
 - Series detail page `/series/[id]` should use card-style rows rather than the current list.
   _(999.86, SERIES-02)_
-- **A series' designer can only ever be set while adding a chart.** The "Add Series" button on
+- **Built 2026-12-28, PR #346 · A series' designer can only ever be set while adding a chart.** The "Add Series" button on
   the Series page creates the series with no designer and offers no way to pick one, and editing
   a series afterwards keeps whatever designer it already had. The only path that sets one is the
   inline "Add New Series" box inside the chart form, which copies the chart's designer. So a
@@ -349,7 +349,7 @@ leave them behind.
   _(999.89, SERIES-03; built, PR #341)_
 - **"Series - improve series page"** _(Beth's list, 2026-12-27, her item 7)_: her words in full; what else
   she has in mind was not asked. The three inputs above are DS-6's to show her. The series name on a chart's
-  page and on cards, and the Series tab's covers, are built (tweak list, 6); 10 to 14 there are queued sooner.
+  page and on cards, and the Series tab's covers, are built (tweak list, 6), as are 10 and 11 there; 12 to 14 are queued sooner.
 
 ## Deferred hardening
 
