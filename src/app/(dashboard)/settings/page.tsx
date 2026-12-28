@@ -8,7 +8,7 @@ export default async function SettingsPage() {
   if (!result.success) throw new Error(result.error);
 
   return (
-    <div className="px-6 pt-6 pb-4">
+    <div>
       <h1 className="font-heading mb-5 text-2xl font-semibold">Settings</h1>
       <div className="max-w-2xl">
         <CoverOptimizationCard charts={result.charts} />

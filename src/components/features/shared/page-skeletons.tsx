@@ -156,7 +156,7 @@ export function FiguresSkeleton({ count }: { count: number }) {
 /** The list of storage locations, or of stitching apps. */
 export function PlaceListSkeleton({ title, button }: { title: string; button: string }) {
   return (
-    <div className="px-6 pt-6 pb-4">
+    <div>
       <div className="mb-5">
         <TitleRowSkeleton title={title} button={button} />
       </div>
@@ -181,7 +181,7 @@ export function PlaceListSkeleton({ title, button }: { title: string; button: st
 /** One storage location, or one stitching app: its name, then the projects in it. */
 export function PlaceSkeleton() {
   return (
-    <div className="px-6 pt-6 pb-4">
+    <div>
       <div className="mb-4">
         <SkeletonLine className="w-24" />
       </div>

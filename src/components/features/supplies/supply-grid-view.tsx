@@ -26,7 +26,7 @@ interface SupplyGridViewProps {
 
 export function SupplyGridView({ items, onEdit, onDelete }: SupplyGridViewProps) {
   return (
-    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-[repeat(auto-fill,minmax(220px,1fr))]">
       {items.map((item) => {
         const code = item.colorCode ?? item.productCode ?? "";
         const label = `${code ? `${code} — ` : ""}${item.colorName}`;

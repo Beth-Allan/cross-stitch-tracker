@@ -15,7 +15,7 @@ export default function SeriesLoading() {
       </div>
 
       {/* Series cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[repeat(auto-fill,minmax(280px,1fr))]">
         {Array.from({ length: 6 }).map((_, i) => (
           <div key={i} className="border-border bg-card h-32 rounded-xl border p-5">
             <SkeletonLine className="w-36" />

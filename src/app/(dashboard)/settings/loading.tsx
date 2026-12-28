@@ -2,7 +2,7 @@ import { Skeleton, SkeletonLine } from "@/components/ui/skeleton";
 
 export default function SettingsLoading() {
   return (
-    <div className="px-6 pt-6 pb-4">
+    <div>
       <Skeleton className="mb-5 h-8 w-28 rounded-lg" />
 
       {/* Cover photo sizes */}
