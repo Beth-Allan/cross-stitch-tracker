@@ -63,20 +63,9 @@ import type {
 import { MAX_CHART_NAME_LENGTH, MAX_CHART_NOTES_LENGTH } from "@/lib/validations/chart";
 import { LATEST_DATE, tooBigToSave } from "@/lib/validations/fields";
 import { lineNameOf } from "@/lib/utils/supply-label";
-import {
-  beadSearchResult,
-  specialtySearchResult,
-  threadSearchResult,
-} from "@/components/features/supply-table/search-results";
+import { SupplySearchList } from "@/components/features/supply-table/supply-search-list";
 import { loadThreadBrands } from "@/components/features/supply-table/thread-brands";
-import {
-  getThreads,
-  getBeads,
-  getSpecialtyItems,
-  createThread,
-  createBead,
-  createSpecialtyItem,
-} from "@/lib/actions/supply-actions";
+import { createThread, createBead, createSpecialtyItem } from "@/lib/actions/supply-actions";
 import { DEFAULT_SUPPLY_HEX } from "@/lib/constants";
 
 /**
@@ -153,19 +142,6 @@ export function buildCreateFn() {
   };
 }
 
-async function searchSupplies(type: SupplyType, query: string): Promise<SupplySearchResult[]> {
-  if (type === "THREAD") {
-    const threads = await getThreads(undefined, undefined, query);
-    return threads.map(threadSearchResult);
-  }
-  if (type === "BEAD") {
-    const beads = await getBeads(query);
-    return beads.map(beadSearchResult);
-  }
-  const items = await getSpecialtyItems(query);
-  return items.map(specialtySearchResult);
-}
-
 interface ChartMergedFormProps {
   designers: Designer[];
   genres: Genre[];
@@ -202,7 +178,13 @@ export function ChartMergedForm({
   const [calcParams, setCalcParams] = useState<CalcParams>(DEFAULT_CALC_PARAMS);
   const lastFocusedRef = useRef<HTMLElement | null>(null);
   const [adapter] = useState(
-    () => new CreationFlowAdapter(setSupplyRows, searchSupplies, buildCreateFn(), loadThreadBrands),
+    () =>
+      new CreationFlowAdapter(
+        setSupplyRows,
+        new SupplySearchList(),
+        buildCreateFn(),
+        loadThreadBrands,
+      ),
   );
 
   // Set once the chart is created or discarded: leaving must not save a draft of it.

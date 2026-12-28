@@ -199,6 +199,7 @@ function createMockAdapter(): SupplyTableAdapter {
     updateQuantity: vi.fn().mockResolvedValue({ success: true }),
     backToCalculated: vi.fn().mockResolvedValue({ success: true }),
     remove: vi.fn().mockResolvedValue({ success: true }),
+    prepareSearch: vi.fn(),
     searchSupplies: vi.fn().mockResolvedValue([]),
     createSupply: vi.fn().mockResolvedValue({
       id: "new-1",

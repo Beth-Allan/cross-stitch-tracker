@@ -36,6 +36,7 @@ function createMockAdapter(): SupplyTableAdapter {
     updateQuantity: vi.fn().mockResolvedValue({ success: true }),
     backToCalculated: vi.fn().mockResolvedValue({ success: true }),
     remove: vi.fn().mockResolvedValue({ success: true }),
+    prepareSearch: vi.fn(),
     searchSupplies: vi.fn().mockResolvedValue([]),
     createSupply: vi.fn().mockResolvedValue(makeSearchResult()),
     loadThreadBrands: vi.fn().mockResolvedValue([]),
@@ -72,26 +73,61 @@ describe("useSupplyTable", () => {
     expect(result.current.isSearching).toBe(false);
   });
 
-  it("triggers debounced adapter.searchSupplies after 150ms", async () => {
+  it("loads the search list as the row appears, before anything is typed", () => {
+    renderSupplyTableHook();
+
+    expect(adapter.prepareSearch).toHaveBeenCalledTimes(1);
+  });
+
+  it("asks for a fresh list on coming back to the window, and stops when the row goes", () => {
+    const { unmount } = renderSupplyTableHook();
+    vi.mocked(adapter.prepareSearch).mockClear();
+
+    window.dispatchEvent(new Event("focus"));
+    expect(adapter.prepareSearch).toHaveBeenCalledTimes(1);
+    document.dispatchEvent(new Event("visibilitychange"));
+    expect(adapter.prepareSearch).toHaveBeenCalledTimes(2);
+
+    unmount();
+    window.dispatchEvent(new Event("focus"));
+    document.dispatchEvent(new Event("visibilitychange"));
+    expect(adapter.prepareSearch).toHaveBeenCalledTimes(2);
+  });
+
+  it("searches as each letter is typed, with no wait", async () => {
     const results = [makeSearchResult({ id: "t1", code: "310", name: "Black" })];
     vi.mocked(adapter.searchSupplies).mockResolvedValue(results);
-
     const { result } = renderSupplyTableHook();
 
-    act(() => {
-      result.current.setSearchText("310");
-    });
-
-    // Not called yet (before debounce)
-    expect(adapter.searchSupplies).not.toHaveBeenCalled();
-
-    // After 150ms debounce
     await act(async () => {
-      vi.advanceTimersByTime(150);
+      result.current.setSearchText("310");
     });
 
     expect(adapter.searchSupplies).toHaveBeenCalledWith("THREAD", "310");
     expect(result.current.searchResults).toEqual(results);
+    expect(result.current.searchedFor).toBe("310");
+  });
+
+  it("drops the answer to an earlier search that arrives after a later one", async () => {
+    let answerSlowly: (results: SupplySearchResult[]) => void = () => {};
+    const latest = [makeSearchResult({ id: "t2", code: "321", name: "Red" })];
+    vi.mocked(adapter.searchSupplies)
+      .mockImplementationOnce(() => new Promise((resolve) => (answerSlowly = resolve)))
+      .mockResolvedValueOnce(latest);
+    const { result } = renderSupplyTableHook();
+
+    await act(async () => {
+      result.current.setSearchText("zzz");
+    });
+    await act(async () => {
+      result.current.setSearchText("321");
+    });
+    await act(async () => {
+      answerSlowly([]);
+    });
+
+    expect(result.current.searchResults).toEqual(latest);
+    expect(result.current.searchedFor).toBe("321");
   });
 
   it("clears items without calling adapter when searchText is empty", async () => {
@@ -100,13 +136,11 @@ describe("useSupplyTable", () => {
 
     const { result } = renderSupplyTableHook();
 
-    // First set non-empty text and let debounce fire
+    // First set non-empty text and let the search answer
     act(() => {
       result.current.setSearchText("310");
     });
-    await act(async () => {
-      vi.advanceTimersByTime(150);
-    });
+    await act(async () => {});
     expect(result.current.searchResults).toEqual(results);
 
     // Now set empty text
@@ -622,9 +656,7 @@ describe("useSupplyTable", () => {
       result.current.setSearchText("mill");
     });
 
-    await act(async () => {
-      vi.advanceTimersByTime(150);
-    });
+    await act(async () => {});
 
     expect(adapter.searchSupplies).toHaveBeenCalledWith("BEAD", "mill");
   });
@@ -660,9 +692,7 @@ describe("useSupplyTable", () => {
     act(() => {
       result.current.setSearchText("310");
     });
-    await act(async () => {
-      vi.advanceTimersByTime(150);
-    });
+    await act(async () => {});
 
     // Manually move highlight
     act(() => {
@@ -675,9 +705,7 @@ describe("useSupplyTable", () => {
     act(() => {
       result.current.setSearchText("321");
     });
-    await act(async () => {
-      vi.advanceTimersByTime(150);
-    });
+    await act(async () => {});
 
     // Highlight should reset
     expect(result.current.highlightIndex).toBe(-1);
@@ -700,9 +728,7 @@ describe("useSupplyTable", () => {
     act(() => {
       result.current.setSearchText("3");
     });
-    await act(async () => {
-      vi.advanceTimersByTime(150);
-    });
+    await act(async () => {});
 
     const displayItems = result.current.searchResults;
     const emptySet = new Set<string>();
@@ -731,9 +757,7 @@ describe("useSupplyTable", () => {
     act(() => {
       result.current.setSearchText("3");
     });
-    await act(async () => {
-      vi.advanceTimersByTime(150);
-    });
+    await act(async () => {});
 
     const displayItems = result.current.searchResults;
     const existingSet = new Set(["t2"]); // t2 is disabled
@@ -762,9 +786,7 @@ describe("useSupplyTable", () => {
     act(() => {
       result.current.setSearchText("3");
     });
-    await act(async () => {
-      vi.advanceTimersByTime(150);
-    });
+    await act(async () => {});
 
     const displayItems = result.current.searchResults;
     const emptySet = new Set<string>();
@@ -796,9 +818,7 @@ describe("useSupplyTable", () => {
     act(() => {
       result.current.setSearchText("3");
     });
-    await act(async () => {
-      vi.advanceTimersByTime(150);
-    });
+    await act(async () => {});
 
     const displayItems = result.current.searchResults;
     const existingSet = new Set(["t2"]); // t2 is disabled
@@ -825,9 +845,7 @@ describe("useSupplyTable", () => {
     act(() => {
       result.current.setSearchText("3");
     });
-    await act(async () => {
-      vi.advanceTimersByTime(150);
-    });
+    await act(async () => {});
 
     const displayItems = result.current.searchResults;
     const existingSet = new Set(["t1"]); // t1 is disabled
@@ -849,9 +867,7 @@ describe("useSupplyTable", () => {
     act(() => {
       result.current.setSearchText("310");
     });
-    await act(async () => {
-      vi.advanceTimersByTime(150);
-    });
+    await act(async () => {});
 
     expect(result.current.isSearchError).toBe(true);
     expect(result.current.searchResults).toEqual([]);
@@ -865,9 +881,7 @@ describe("useSupplyTable", () => {
     act(() => {
       result.current.setSearchText("310");
     });
-    await act(async () => {
-      vi.advanceTimersByTime(150);
-    });
+    await act(async () => {});
     expect(result.current.isSearchError).toBe(true);
 
     // New search succeeds
@@ -877,9 +891,7 @@ describe("useSupplyTable", () => {
     act(() => {
       result.current.setSearchText("321");
     });
-    await act(async () => {
-      vi.advanceTimersByTime(150);
-    });
+    await act(async () => {});
     expect(result.current.isSearchError).toBe(false);
     expect(result.current.searchResults).toEqual(results);
   });
@@ -902,9 +914,7 @@ describe("useSupplyTable", () => {
     // isSearching should be true during search
     expect(result.current.isSearching).toBe(true);
 
-    await act(async () => {
-      vi.advanceTimersByTime(150);
-    });
+    await act(async () => {});
 
     expect(result.current.isSearching).toBe(false);
     expect(result.current.searchResults).toEqual(results);

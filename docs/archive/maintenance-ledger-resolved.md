@@ -6,6 +6,11 @@
 
 Rows that have been closed. Kept verbatim; never deleted.
 
+**Closed 2026-12-28 by `/tweak`, the instant supply search** (one row; PR #338). The search moved into the browser and
+compares text with the space round it dropped (`src/lib/utils/search-text.ts`).
+
+- 2026-12-27 · `src/lib/actions/supply-actions.ts` (`getThreads`, `getBeads`, `getSpecialtyItems`), `supply-table/use-supply-table.ts` · **A space typed before or after a supply search finds nothing.** The project's search sends the box as typed and the three queries match it whole, so "310 " (as a paste leaves it) offers to create a new colour. Read from the code, not watched. **Fix:** trim the text where the hook sends it. Owner: `/cleanup`. · the thread-search `/broken` (Opus 5.6)
+
 **Closed 2026-12-27 by `/broken`, the stitching calendar** (one row; PR #334, on Beth's word). The calendar now
 remembers a refresh that arrives during a load, as the monthly chart does. Its review found that a second refresh,
 shown just as the load ended, erased the memory of the first, in the chart too: fixed in both.

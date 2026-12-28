@@ -75,7 +75,7 @@ Sixteen domain-scoped directories. Most are `"use client"` for interactivity.
 - `gallery/` — Gallery card, filter bar, sort/filter logic (search, status, size, series)
 - `stats/` — Stats page shell, overview/activity/records sections
 - `supplies/` — Supply catalog with grid and table views, supply and brand form modals
-- `supply-table/` — Reusable tabular supply editor (threads, beads, specialty); `index.ts` is its declared public API
+- `supply-table/` — Reusable tabular supply editor (threads, beads, specialty); `index.ts` is its declared public API. Its search runs in the browser (`supply-search-list.ts`) over a list it loads once from `GET /api/supplies/search-list`: a route, because a page's server actions run one at a time
 - `shopping/` — Shopping list with aggregation, project filtering
 - `shared/` — Components used by more than one feature directory
 - `settings/` — The cover-shrinking card, the Settings page's only content today

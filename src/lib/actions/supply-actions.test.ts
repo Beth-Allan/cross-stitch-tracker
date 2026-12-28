@@ -487,24 +487,6 @@ describe("supply-actions", () => {
         }),
       );
     });
-
-    it("filters by search term across colorCode and colorName", async () => {
-      mockPrisma.thread.findMany.mockResolvedValueOnce([]);
-      const { getThreads } = await import("./supply-actions");
-
-      await getThreads(undefined, undefined, "310");
-
-      expect(mockPrisma.thread.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: expect.objectContaining({
-            OR: [
-              { colorCode: { contains: "310", mode: "insensitive" } },
-              { colorName: { contains: "310", mode: "insensitive" } },
-            ],
-          }),
-        }),
-      );
-    });
   });
 
   describe("createBead", () => {

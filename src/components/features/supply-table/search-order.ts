@@ -1,4 +1,5 @@
 import { naturalSortByCode } from "@/lib/utils/natural-sort";
+import { searchText } from "@/lib/utils/search-text";
 import type { SupplySearchResult } from "./types";
 
 /**
@@ -12,9 +13,9 @@ export function orderByBrand(
   searchedFor: string,
   existingIds: Set<string>,
 ): SupplySearchResult[] {
-  const query = searchedFor.trim().toLowerCase();
+  const query = searchText(searchedFor);
   const isExact = (item: SupplySearchResult) =>
-    item.code.toLowerCase() === query || item.name.toLowerCase() === query;
+    searchText(item.code) === query || searchText(item.name) === query;
   const exactBrandIds = new Set(results.filter(isExact).map((item) => item.brandId));
 
   return [...results].sort(

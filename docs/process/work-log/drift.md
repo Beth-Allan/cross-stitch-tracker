@@ -54,7 +54,10 @@ recommended, the move first; or leave it for later with the findings saved.
 **Her ruling, 2026-12-28:** "Yes, let's move to Oregon and queue the instant search thing."
 
 **What it changed.** `regions` in `vercel.json` is `pdx1`, for previews and the live site. The instant search is queued
-as its own `/tweak` (backlog, "Beth's tweak list", 4).
+as its own `/tweak` (backlog, "Beth's tweak list", 4). **Built 2026-12-28 (PR #338).** Six tests went with the server-side
+search and the 150 ms wait they pinned: "filters by search term across colorCode and colorName", "calls getThreads for
+THREAD type", "calls getBeads for BEAD type", "calls getSpecialtyItems for SPECIALTY type", "returns empty array when
+server action returns empty array" and "triggers debounced adapter.searchSupplies after 150ms".
 
 ### 2026-12-28 · D-153 · A new chart's stitch count can come from its colours, on the supplies step — ruled at `/tweak`
 

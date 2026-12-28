@@ -159,6 +159,8 @@ export interface SupplyTableAdapter {
   /** Hands a thread's need back to the calculator: saves `need` and clears the typed mark. */
   backToCalculated(junctionId: string, need: number): Promise<Result>;
   remove(type: SupplyType, junctionId: string): Promise<Result>;
+  /** Loads what `searchSupplies` searches, ahead of the typing; again when it may be out of date. */
+  prepareSearch(): void;
   searchSupplies(type: SupplyType, query: string): Promise<SupplySearchResult[]>;
   createSupply(type: SupplyType, data: CreateSupplyData): Promise<SupplySearchResult>;
   /** The thread brands, with their lines, that quick-add can file a new colour under. */

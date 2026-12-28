@@ -69,6 +69,18 @@ describe("orderByBrand", () => {
     ]);
   });
 
+  it("counts a name printed with a curly apostrophe as exact when a straight one is typed", () => {
+    const results = [
+      result("DMC", "1", "Queen Anne's Lace Made Up"),
+      result("Weeks Dye Works", "1098", "Queen Anne\u2019s Lace"),
+    ];
+
+    expect(ids(orderByBrand(results, "queen anne's lace", NONE))).toEqual([
+      "Weeks Dye Works 1098",
+      "DMC 1",
+    ]);
+  });
+
   it("puts colours already added last within their own brand", () => {
     const results = [
       result("DMC", "310", "Black"),

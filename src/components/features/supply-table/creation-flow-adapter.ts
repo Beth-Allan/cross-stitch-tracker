@@ -8,6 +8,7 @@ import type {
   Result,
 } from "./types";
 import { threadNeed } from "./thread-need";
+import type { SupplySearchList } from "./supply-search-list";
 import type { SupplyBrandWithLines } from "@/types/supply";
 
 /**
@@ -16,9 +17,9 @@ import type { SupplyBrandWithLines } from "@/types/supply";
  * Nothing is persisted until the final Create action calls createChartWithSupplies,
  * which wraps chart + supply creation in a single $transaction.
  *
- * Search, create and brand-listing operations delegate to injected functions (typically wrappers
- * around existing server actions) so the adapter stays testable without mocking
- * server modules directly.
+ * Search, create and brand-listing operations delegate to an injected search list and functions
+ * (typically wrappers around existing server actions) so the adapter stays testable without
+ * mocking server modules directly.
  */
 export class CreationFlowAdapter implements SupplyTableAdapter {
   readonly reworksNeedsOnServer = false;
@@ -28,7 +29,7 @@ export class CreationFlowAdapter implements SupplyTableAdapter {
 
   constructor(
     private onRowsChange: (rows: SupplyRow[]) => void,
-    private searchFn: (type: SupplyType, query: string) => Promise<SupplySearchResult[]>,
+    private searchList: Pick<SupplySearchList, "prepare" | "search" | "add">,
     private createFn: (type: SupplyType, data: CreateSupplyData) => Promise<SupplySearchResult>,
     private brandsFn: () => Promise<SupplyBrandWithLines[]>,
   ) {}
@@ -186,8 +187,12 @@ export class CreationFlowAdapter implements SupplyTableAdapter {
     return { success: true };
   }
 
+  prepareSearch(): void {
+    this.searchList.prepare();
+  }
+
   async searchSupplies(type: SupplyType, query: string): Promise<SupplySearchResult[]> {
-    const results = await this.searchFn(type, query);
+    const results = await this.searchList.search(type, query);
     // Populate cache so add methods can resolve metadata
     for (const r of results) {
       this.supplyCache.set(r.id, r);
@@ -199,6 +204,7 @@ export class CreationFlowAdapter implements SupplyTableAdapter {
     const result = await this.createFn(type, data);
     // Populate cache so the subsequent add call can resolve metadata
     this.supplyCache.set(result.id, result);
+    this.searchList.add(result);
     return result;
   }
 

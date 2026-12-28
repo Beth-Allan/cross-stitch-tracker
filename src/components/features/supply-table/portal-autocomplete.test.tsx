@@ -282,6 +282,28 @@ describe("PortalAutocomplete", () => {
     expect(screen.getByText(/Create "NewThread"/)).toBeInTheDocument();
   });
 
+  it("still offers to create, under the matches, when none holds the text as typed", () => {
+    const words = [makeItem({ id: "t-939", code: "939", name: "Navy Blue Very Dark" })];
+    render(
+      <PortalAutocomplete
+        {...defaultProps}
+        displayItems={words}
+        searchText="Dark Navy"
+        anchorRef={anchorRef}
+      />,
+    );
+
+    expect(screen.getByRole("option")).toHaveTextContent("939");
+    fireEvent.click(screen.getByRole("button", { name: 'Create "Dark Navy"' }));
+    expect(defaultProps.onCreateRequest).toHaveBeenCalledWith("Dark Navy");
+  });
+
+  it.each(["31", " black "])("does not offer to create %j when a match holds it", (searchText) => {
+    render(<PortalAutocomplete {...defaultProps} searchText={searchText} anchorRef={anchorRef} />);
+
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
   it("clicking '+ Create' option calls onCreateRequest with search text", () => {
     render(
       <PortalAutocomplete
