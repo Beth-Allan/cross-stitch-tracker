@@ -15,6 +15,7 @@ import { STATUS_GRADIENT_CLASSES, canStartNext } from "./gallery-utils";
 import { KittingDotIcon, getKittingTooltipText } from "./kitting-dots";
 import { GalleryCard } from "./gallery-card";
 import { formatNumber } from "@/lib/utils/format-number";
+import { seriesLabel } from "@/lib/utils/series-label";
 import { SIZE_TOOLTIP_TEXT, formatDesignerAndSeries } from "./gallery-format";
 import { formatCalendarDate } from "@/lib/utils/calendar-date";
 import type {
@@ -240,6 +241,23 @@ function ListMobileStat({ card }: { card: GalleryCardData }) {
   );
 }
 
+/**
+ * The line under a row's name. A phone's row is too narrow for both, so there the series drops to
+ * its own line instead of vanishing behind the designer's ellipsis.
+ */
+function DesignerAndSeries({ card, className }: { card: GalleryCardData; className: string }) {
+  if (!card.seriesName) {
+    return <p className={`text-muted-foreground truncate ${className}`}>{card.designerName}</p>;
+  }
+
+  return (
+    <p className={`text-muted-foreground sm:line-clamp-2 ${className}`}>
+      <span className="max-sm:block max-sm:truncate">{card.designerName}</span>{" "}
+      <span className="max-sm:line-clamp-2">({seriesLabel(card.seriesName)})</span>
+    </p>
+  );
+}
+
 function ListView({ cards }: { cards: GalleryCardData[] }) {
   return (
     <div role="list" className="border-border overflow-hidden rounded-xl border">
@@ -265,9 +283,7 @@ function ListView({ cards }: { cards: GalleryCardData[] }) {
             >
               {card.name}
             </Link>
-            <p className="text-muted-foreground line-clamp-2 text-xs">
-              {formatDesignerAndSeries(card)}
-            </p>
+            <DesignerAndSeries card={card} className="text-xs" />
             <ListMobileStat card={card} />
           </div>
 
@@ -413,9 +429,7 @@ function TableView({
                     >
                       {card.name}
                     </Link>
-                    <p className="text-muted-foreground line-clamp-2 text-[11px] md:hidden">
-                      {formatDesignerAndSeries(card)}
-                    </p>
+                    <DesignerAndSeries card={card} className="text-[11px] md:hidden" />
                   </div>
                 </div>
               </td>

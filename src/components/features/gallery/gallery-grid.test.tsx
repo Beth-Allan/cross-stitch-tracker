@@ -76,8 +76,16 @@ describe("GalleryGrid", () => {
 
     it("names the series on the row of the chart that has one", () => {
       render(<GalleryGrid {...defaultProps} cards={oneInASeries} view="list" />);
-      expect(screen.getAllByText("Test Designer (Mini Bottles series)")).toHaveLength(1);
-      expect(screen.getAllByText("Test Designer")).toHaveLength(1);
+      const [inSeries, alone] = screen.getAllByRole("listitem");
+      expect(inSeries).toHaveTextContent("Test Designer (Mini Bottles series)");
+      expect(alone).toHaveTextContent("Test Designer");
+      expect(alone).not.toHaveTextContent("series");
+    });
+
+    it("keeps the series out of the designer's cut-off line, so a phone's narrow row shows it", () => {
+      render(<GalleryGrid {...defaultProps} cards={oneInASeries} view="list" />);
+      const series = screen.getByText("(Mini Bottles series)");
+      expect(series).not.toHaveTextContent("Test Designer");
     });
   });
 
@@ -94,9 +102,9 @@ describe("GalleryGrid", () => {
 
     it("names the series in the Designer column and in the phone's line under the name", () => {
       render(<GalleryGrid {...defaultProps} cards={oneInASeries} view="table" />);
-      const named = screen.getAllByText("Test Designer (Mini Bottles series)");
-      expect(named).toHaveLength(2);
-      expect(named.map((el) => el.closest("td")?.cellIndex)).toEqual([0, 2]);
+      const cells = screen.getAllByRole("row")[1].querySelectorAll("td");
+      expect(cells[0]).toHaveTextContent("Test Designer (Mini Bottles series)");
+      expect(cells[2]).toHaveTextContent("Test Designer (Mini Bottles series)");
     });
 
     it("renders sortable column headers as buttons", () => {

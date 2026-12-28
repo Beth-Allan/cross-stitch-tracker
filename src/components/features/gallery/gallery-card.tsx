@@ -210,7 +210,9 @@ export function GalleryCard({ card }: GalleryCardProps) {
           {card.name}
         </Link>
 
-        <p className="text-muted-foreground line-clamp-2 text-sm">
+        <p
+          className={`text-muted-foreground text-sm ${card.seriesName ? "line-clamp-2" : "truncate"}`}
+        >
           {formatDesignerAndSeries(card)}
         </p>
 
