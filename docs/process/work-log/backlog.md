@@ -161,8 +161,9 @@ the spacing half of 23 under Design-track inputs), and 25 is a fault (maintenanc
 11. **Taken 2026-12-28, D-159, PR #346 · Edit a series properly** · once a series existed only its name could be
     changed. At `/tweak`: _"editing a series properly please"_. The pencil on a series' page opens one box with its
     name, designer, total and notes; the notes show on the page; "Add Series" offers the designer too.
-12. **Add charts from the series** · a button on the series' page to search for charts and add them, and a way to take
-    one out. DesignOS has it (`SeriesDetail.tsx`, "Add Chart to Series"); never built.
+12. **Taken 2026-12-28, D-160, PR #347 · Add charts from the series** · "Add Chart" on a series' page opens a search of
+    every chart outside it; a click adds one and the box stays open for the next. A chart in another series says which,
+    and a click moves it. The bin on each row takes a chart out, asking first; the chart is never deleted.
 13. **Series in the statistics** · _"more series information in statistics"_. Ask her what she wants to see there.
     **Review-gated** (`src/lib/queries/stats/`).
 14. **Several designers on one series** · _"Allowing series to have multiple designers"_. Already under Feature wishes

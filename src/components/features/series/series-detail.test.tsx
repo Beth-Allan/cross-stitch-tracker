@@ -1,5 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { render, screen, userEvent } from "@/__tests__/test-utils";
+import { render, screen, userEvent, waitFor, within } from "@/__tests__/test-utils";
+import { toast } from "sonner";
 import { SeriesDetail } from "./series-detail";
 import {
   createMockDesigner,
@@ -10,9 +11,13 @@ import type { SeriesDetail as SeriesDetailType } from "@/types/series";
 
 const mockUpdateSeries = vi.fn();
 const mockDeleteSeries = vi.fn();
+const mockAddChartToSeries = vi.fn();
+const mockRemoveChartFromSeries = vi.fn();
 vi.mock("@/lib/actions/series-actions", () => ({
   updateSeries: (...args: unknown[]) => mockUpdateSeries(...args),
   deleteSeries: (...args: unknown[]) => mockDeleteSeries(...args),
+  addChartToSeries: (...args: unknown[]) => mockAddChartToSeries(...args),
+  removeChartFromSeries: (...args: unknown[]) => mockRemoveChartFromSeries(...args),
 }));
 
 vi.mock("@/lib/actions/designer-actions", () => ({ createDesigner: vi.fn() }));
@@ -79,24 +84,52 @@ describe("SeriesDetail", () => {
   });
 
   it("renders series name in heading", () => {
-    render(<SeriesDetail series={createSeriesDetail()} designers={DESIGNERS} imageUrls={{}} />);
+    render(
+      <SeriesDetail
+        series={createSeriesDetail()}
+        designers={DESIGNERS}
+        chartsToAdd={[]}
+        imageUrls={{}}
+      />,
+    );
     const heading = screen.getByRole("heading", { level: 1 });
     expect(heading).toHaveTextContent("Mirabilia Fairies");
   });
 
   it('renders "Back to Series" link pointing to /series', () => {
-    render(<SeriesDetail series={createSeriesDetail()} designers={DESIGNERS} imageUrls={{}} />);
+    render(
+      <SeriesDetail
+        series={createSeriesDetail()}
+        designers={DESIGNERS}
+        chartsToAdd={[]}
+        imageUrls={{}}
+      />,
+    );
     const backLink = screen.getByRole("link", { name: /back to series/i });
     expect(backLink).toHaveAttribute("href", "/series");
   });
 
   it("renders progress bar and completion text", () => {
-    render(<SeriesDetail series={createSeriesDetail()} designers={DESIGNERS} imageUrls={{}} />);
+    render(
+      <SeriesDetail
+        series={createSeriesDetail()}
+        designers={DESIGNERS}
+        chartsToAdd={[]}
+        imageUrls={{}}
+      />,
+    );
     expect(screen.getByText(/1 of 3 finished/)).toBeInTheDocument();
   });
 
   it("renders designer name as link to /designers/{id} when designerId is set", () => {
-    render(<SeriesDetail series={createSeriesDetail()} designers={DESIGNERS} imageUrls={{}} />);
+    render(
+      <SeriesDetail
+        series={createSeriesDetail()}
+        designers={DESIGNERS}
+        chartsToAdd={[]}
+        imageUrls={{}}
+      />,
+    );
     const designerLink = screen.getByRole("link", { name: /nora corbett/i });
     expect(designerLink).toHaveAttribute("href", "/designers/d1");
   });
@@ -106,6 +139,7 @@ describe("SeriesDetail", () => {
       <SeriesDetail
         series={createSeriesDetail({ designerId: null, designerName: null })}
         designers={DESIGNERS}
+        chartsToAdd={[]}
         imageUrls={{}}
       />,
     );
@@ -113,7 +147,14 @@ describe("SeriesDetail", () => {
   });
 
   it("renders chart rows with chart name and stitch count", () => {
-    render(<SeriesDetail series={createSeriesDetail()} designers={DESIGNERS} imageUrls={{}} />);
+    render(
+      <SeriesDetail
+        series={createSeriesDetail()}
+        designers={DESIGNERS}
+        chartsToAdd={[]}
+        imageUrls={{}}
+      />,
+    );
     expect(screen.getByText("Autumn Fairy")).toBeInTheDocument();
     expect(screen.getByText("Spring Garden")).toBeInTheDocument();
     expect(screen.getByText("Winter Cottage")).toBeInTheDocument();
@@ -121,7 +162,14 @@ describe("SeriesDetail", () => {
   });
 
   it("chart rows link to /charts/{chartId}", () => {
-    render(<SeriesDetail series={createSeriesDetail()} designers={DESIGNERS} imageUrls={{}} />);
+    render(
+      <SeriesDetail
+        series={createSeriesDetail()}
+        designers={DESIGNERS}
+        chartsToAdd={[]}
+        imageUrls={{}}
+      />,
+    );
     const autumnLink = screen.getByRole("link", { name: /autumn fairy/i });
     expect(autumnLink).toHaveAttribute("href", "/charts/c1");
     const springLink = screen.getByRole("link", { name: /spring garden/i });
@@ -129,7 +177,14 @@ describe("SeriesDetail", () => {
   });
 
   it("chart rows show StatusBadge for charts with status", () => {
-    render(<SeriesDetail series={createSeriesDetail()} designers={DESIGNERS} imageUrls={{}} />);
+    render(
+      <SeriesDetail
+        series={createSeriesDetail()}
+        designers={DESIGNERS}
+        chartsToAdd={[]}
+        imageUrls={{}}
+      />,
+    );
     expect(screen.getByText("Stitching")).toBeInTheDocument();
     const finishedElements = screen.getAllByText("Finished");
     expect(finishedElements.length).toBeGreaterThanOrEqual(1);
@@ -139,7 +194,14 @@ describe("SeriesDetail", () => {
     const user = userEvent.setup();
     mockUpdateSeries.mockResolvedValue({ success: true, series: {} });
 
-    render(<SeriesDetail series={createSeriesDetail()} designers={DESIGNERS} imageUrls={{}} />);
+    render(
+      <SeriesDetail
+        series={createSeriesDetail()}
+        designers={DESIGNERS}
+        chartsToAdd={[]}
+        imageUrls={{}}
+      />,
+    );
 
     await user.click(screen.getByRole("button", { name: "Edit series" }));
 
@@ -159,7 +221,12 @@ describe("SeriesDetail", () => {
 
   it("shows the series' notes, and no notes line when there are none", () => {
     const { rerender } = render(
-      <SeriesDetail series={createSeriesDetail()} designers={DESIGNERS} imageUrls={{}} />,
+      <SeriesDetail
+        series={createSeriesDetail()}
+        designers={DESIGNERS}
+        chartsToAdd={[]}
+        imageUrls={{}}
+      />,
     );
     expect(screen.getByText("Beautiful fairy designs")).toBeInTheDocument();
 
@@ -167,6 +234,7 @@ describe("SeriesDetail", () => {
       <SeriesDetail
         series={createSeriesDetail({ notes: null })}
         designers={DESIGNERS}
+        chartsToAdd={[]}
         imageUrls={{}}
       />,
     );
@@ -175,7 +243,14 @@ describe("SeriesDetail", () => {
 
   it("sort pills (Name, Stitches, Status) reorder chart list", async () => {
     const user = userEvent.setup();
-    render(<SeriesDetail series={createSeriesDetail()} designers={DESIGNERS} imageUrls={{}} />);
+    render(
+      <SeriesDetail
+        series={createSeriesDetail()}
+        designers={DESIGNERS}
+        chartsToAdd={[]}
+        imageUrls={{}}
+      />,
+    );
 
     await user.click(screen.getByRole("button", { name: /^stitches$/i }));
 
@@ -192,7 +267,14 @@ describe("SeriesDetail", () => {
     const user = userEvent.setup();
     mockDeleteSeries.mockResolvedValue({ success: true });
 
-    render(<SeriesDetail series={createSeriesDetail()} designers={DESIGNERS} imageUrls={{}} />);
+    render(
+      <SeriesDetail
+        series={createSeriesDetail()}
+        designers={DESIGNERS}
+        chartsToAdd={[]}
+        imageUrls={{}}
+      />,
+    );
 
     await user.click(screen.getByLabelText("Delete series"));
 
@@ -212,6 +294,7 @@ describe("SeriesDetail", () => {
           progress: { ownedCount: 0, finishedCount: 0, totalCount: 15 },
         })}
         designers={DESIGNERS}
+        chartsToAdd={[]}
         imageUrls={{}}
       />,
     );
@@ -219,7 +302,14 @@ describe("SeriesDetail", () => {
   });
 
   it('renders "owned" line when totalCount is set', () => {
-    render(<SeriesDetail series={createSeriesDetail()} designers={DESIGNERS} imageUrls={{}} />);
+    render(
+      <SeriesDetail
+        series={createSeriesDetail()}
+        designers={DESIGNERS}
+        chartsToAdd={[]}
+        imageUrls={{}}
+      />,
+    );
     expect(screen.getByText(/3 of 15 owned/)).toBeInTheDocument();
   });
 
@@ -238,7 +328,7 @@ describe("SeriesDetail", () => {
       ],
       progress: { ownedCount: 1, finishedCount: 0, totalCount: 15 },
     });
-    render(<SeriesDetail series={series} designers={DESIGNERS} imageUrls={{}} />);
+    render(<SeriesDetail series={series} designers={DESIGNERS} chartsToAdd={[]} imageUrls={{}} />);
 
     expect(screen.getByText("100%")).toBeInTheDocument();
     expect(screen.queryByText("137%")).toBeNull();
@@ -250,9 +340,101 @@ describe("SeriesDetail", () => {
         createMockSeriesChart({ name: "Unsigned", coverThumbnailUrl: "covers/c1/thumb-a.webp" }),
       ],
     });
-    render(<SeriesDetail series={series} designers={DESIGNERS} imageUrls={{}} />);
+    render(<SeriesDetail series={series} designers={DESIGNERS} chartsToAdd={[]} imageUrls={{}} />);
 
     expect(screen.getByText("Unsigned")).toBeInTheDocument();
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
+  });
+
+  it("Add Chart opens a search of her other charts, and a click adds one to this series", async () => {
+    mockAddChartToSeries.mockResolvedValue({ success: true });
+    const user = userEvent.setup();
+    render(
+      <SeriesDetail
+        series={createSeriesDetail()}
+        designers={DESIGNERS}
+        chartsToAdd={[{ id: "c9", name: "Summer Queen", seriesName: null }]}
+        imageUrls={{}}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Add Chart" }));
+    const box = await screen.findByRole("dialog", { name: "Add Chart to Series" });
+    await user.click(within(box).getByRole("button", { name: "Summer Queen" }));
+
+    expect(mockAddChartToSeries).toHaveBeenCalledWith("s1", "c9");
+  });
+
+  it("an empty series offers to add its first chart", async () => {
+    const user = userEvent.setup();
+    render(
+      <SeriesDetail
+        series={createSeriesDetail({
+          charts: [],
+          progress: { ownedCount: 0, finishedCount: 0, totalCount: null },
+        })}
+        designers={DESIGNERS}
+        chartsToAdd={[]}
+        imageUrls={{}}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Add your first chart" }));
+
+    expect(await screen.findByRole("dialog", { name: "Add Chart to Series" })).toBeInTheDocument();
+  });
+
+  it("a chart is taken out only after she confirms, and is told apart from deleting it", async () => {
+    mockRemoveChartFromSeries.mockResolvedValue({ success: true });
+    const user = userEvent.setup();
+    render(
+      <SeriesDetail
+        series={createSeriesDetail()}
+        designers={DESIGNERS}
+        chartsToAdd={[]}
+        imageUrls={{}}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Remove Autumn Fairy from this series" }));
+    const box = await screen.findByRole("dialog");
+    expect(within(box).getByText(/chart itself won't be deleted/i)).toBeInTheDocument();
+    expect(mockRemoveChartFromSeries).not.toHaveBeenCalled();
+
+    await user.click(within(box).getByRole("button", { name: "Remove" }));
+
+    expect(mockRemoveChartFromSeries).toHaveBeenCalledWith("s1", "c1");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it.each([
+    [
+      "is refused",
+      () => Promise.resolve({ success: false, error: "Chart not found" }),
+      "Chart not found",
+    ],
+    [
+      "never answers",
+      () => Promise.reject(new Error("offline")),
+      "Couldn't remove the chart. Please try again.",
+    ],
+  ])("the box stays open and says why when a removal %s", async (_case, answer, message) => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    mockRemoveChartFromSeries.mockImplementation(answer);
+    const user = userEvent.setup();
+    render(
+      <SeriesDetail
+        series={createSeriesDetail()}
+        designers={DESIGNERS}
+        chartsToAdd={[]}
+        imageUrls={{}}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Remove Autumn Fairy from this series" }));
+    await user.click(await screen.findByRole("button", { name: "Remove" }));
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(message));
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 });

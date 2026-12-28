@@ -102,7 +102,7 @@ Twenty-two files, one per domain; six of them, the R2 storage family, sit in `st
 Key files:
 
 - `chart-actions.ts` — Chart CRUD + gallery/detail queries
-- `series-actions.ts` — Series CRUD plus `getSeriesWithStats()` and `getSeriesDetail()`
+- `series-actions.ts` — Series CRUD, adding and removing a series' charts, plus `getSeriesWithStats()` and `getSeriesDetail()`
 - `storage/upload-actions.ts` — Presigned URL generation, and nothing else: a test pins its three exports
 - `storage/image-storage.ts` — what happens to an uploaded image: whether a session may record it (`isSessionsOwnPhoto`), the smaller copy (`processAndStoreImage`), its removal (`deleteFile`) (not `"use server"`, see above)
 - `storage/chart-file-verification.ts` — the check a chart file passes before a row records it, shared by `addChartFile` and the two create actions (not `"use server"`, see above)

@@ -7,11 +7,15 @@ import {
 } from "@/__tests__/mocks";
 
 const mockGetSeriesDetail = vi.fn();
+const mockGetChartsOutsideSeries = vi.fn();
 const mockGetPresignedImageUrls = vi.fn();
 const mockGetDesigners = vi.fn();
 
 vi.mock("@/lib/actions/series-actions", () => ({
   getSeriesDetail: (...args: unknown[]) => mockGetSeriesDetail(...args),
+  getChartsOutsideSeries: (...args: unknown[]) => mockGetChartsOutsideSeries(...args),
+  addChartToSeries: vi.fn(),
+  removeChartFromSeries: vi.fn(),
   updateSeries: vi.fn(),
   deleteSeries: vi.fn(),
 }));
@@ -36,6 +40,7 @@ describe("SeriesDetailPage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockGetDesigners.mockResolvedValue([]);
+    mockGetChartsOutsideSeries.mockResolvedValue([]);
     mockGetPresignedImageUrls.mockImplementation(async (keys: string[]) =>
       Object.fromEntries(keys.filter((k) => k in SIGNED_LINKS).map((k) => [k, SIGNED_LINKS[k]])),
     );
@@ -82,5 +87,20 @@ describe("SeriesDetailPage", () => {
     await user.click(await screen.findByRole("combobox"));
 
     expect(await screen.findByRole("option", { name: "Nora Corbett" })).toBeInTheDocument();
+  });
+
+  it("offers the charts outside this series to add", async () => {
+    mockGetSeriesDetail.mockResolvedValue({ ...createMockSeriesWithStats(), charts: [] });
+    mockGetChartsOutsideSeries.mockResolvedValue([
+      { id: "c9", name: "Summer Queen", seriesName: null },
+    ]);
+    const { default: SeriesDetailPage } = await import("./page");
+    const user = userEvent.setup();
+
+    render(await SeriesDetailPage({ params: Promise.resolve({ id: "x1" }) }));
+    await user.click(screen.getByRole("button", { name: "Add Chart" }));
+
+    expect(await screen.findByRole("button", { name: "Summer Queen" })).toBeInTheDocument();
+    expect(mockGetChartsOutsideSeries).toHaveBeenCalledWith("x1");
   });
 });

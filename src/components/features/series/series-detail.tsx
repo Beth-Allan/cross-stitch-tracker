@@ -9,12 +9,16 @@ import {
   ChevronDown,
   Image as ImageIcon,
   Pencil,
+  Plus,
   Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { StatusBadge } from "@/components/features/charts/status-badge";
 import { SizeBadge } from "@/components/features/charts/size-badge";
+import { AddChartDialog } from "./add-chart-dialog";
+import { RemoveChartDialog } from "./remove-chart-dialog";
 import { SeriesFormModal } from "./series-form-modal";
 import { DeleteConfirmationDialog } from "../designers/delete-confirmation-dialog";
 import { deleteSeries } from "@/lib/actions/series-actions";
@@ -23,7 +27,12 @@ import { formatNumber } from "@/lib/utils/format-number";
 import { calculateProgressPercent } from "@/lib/utils/progress";
 import { listCoverKey } from "@/lib/utils/cover-keys";
 import { getObjectPositionStyle } from "@/lib/utils/focal-point";
-import type { SeriesDetail as SeriesDetailType, SeriesChart, SeriesDesigner } from "@/types/series";
+import type {
+  ChartToAdd,
+  SeriesDetail as SeriesDetailType,
+  SeriesChart,
+  SeriesDesigner,
+} from "@/types/series";
 
 type ChartSortKey = "name" | "stitchCount" | "status";
 type SortDir = "asc" | "desc";
@@ -41,14 +50,16 @@ const STATUS_ORDER: Record<string, number> = {
 interface SeriesDetailProps {
   series: SeriesDetailType;
   designers: SeriesDesigner[];
+  chartsToAdd: ChartToAdd[];
   imageUrls: Record<string, string>;
 }
 
-export function SeriesDetail({ series, designers, imageUrls }: SeriesDetailProps) {
+export function SeriesDetail({ series, designers, chartsToAdd, imageUrls }: SeriesDetailProps) {
   const router = useRouter();
 
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [addChartOpen, setAddChartOpen] = useState(false);
   const [chartSort, setChartSort] = useState<{ key: ChartSortKey; dir: SortDir }>({
     key: "name",
     dir: "asc",
@@ -185,7 +196,7 @@ export function SeriesDetail({ series, designers, imageUrls }: SeriesDetailProps
       </div>
 
       <div>
-        <div className="mb-3 flex items-center justify-between">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <span className="text-muted-foreground text-xs font-semibold tracking-widest uppercase">
             Charts ({series.charts.length})
           </span>
@@ -216,21 +227,31 @@ export function SeriesDetail({ series, designers, imageUrls }: SeriesDetailProps
                   ))}
               </button>
             ))}
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="text-primary ml-2"
+              onClick={() => setAddChartOpen(true)}
+            >
+              <Plus />
+              Add Chart
+            </Button>
           </div>
         </div>
 
         {sortedCharts.length > 0 ? (
           <div className="space-y-2">
             {sortedCharts.map((chart) => (
-              <ChartRow key={chart.id} chart={chart} imageUrls={imageUrls} />
+              <ChartRow key={chart.id} chart={chart} seriesId={series.id} imageUrls={imageUrls} />
             ))}
           </div>
         ) : (
-          <EmptyState
-            icon={ImageIcon}
-            title="No charts in this series yet"
-            description="Charts can be assigned from the chart form."
-          />
+          <EmptyState icon={ImageIcon} title="No charts in this series yet">
+            <Button type="button" variant="link" onClick={() => setAddChartOpen(true)}>
+              Add your first chart
+            </Button>
+          </EmptyState>
         )}
       </div>
 
@@ -239,6 +260,13 @@ export function SeriesDetail({ series, designers, imageUrls }: SeriesDetailProps
         onOpenChange={setEditModalOpen}
         designers={designers}
         series={series}
+      />
+
+      <AddChartDialog
+        open={addChartOpen}
+        onOpenChange={setAddChartOpen}
+        seriesId={series.id}
+        charts={chartsToAdd}
       />
 
       <DeleteConfirmationDialog
@@ -254,7 +282,14 @@ export function SeriesDetail({ series, designers, imageUrls }: SeriesDetailProps
   );
 }
 
-function ChartRow({ chart, imageUrls }: { chart: SeriesChart; imageUrls: Record<string, string> }) {
+interface ChartRowProps {
+  chart: SeriesChart;
+  seriesId: string;
+  imageUrls: Record<string, string>;
+}
+
+function ChartRow({ chart, seriesId, imageUrls }: ChartRowProps) {
+  const [removeOpen, setRemoveOpen] = useState(false);
   const { count: effectiveCount } = getEffectiveStitchCount(
     chart.stitchCount,
     chart.stitchesWide,
@@ -270,57 +305,72 @@ function ChartRow({ chart, imageUrls }: { chart: SeriesChart; imageUrls: Record<
   const thumbnailSrc = coverKey ? imageUrls[coverKey] : null;
 
   return (
-    <Link
-      href={`/charts/${chart.id}`}
-      className="border-border hover:bg-muted/50 flex items-center gap-3 rounded-lg border p-3 transition-colors"
-    >
-      {thumbnailSrc ? (
-        <div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg">
-          <img
-            src={thumbnailSrc}
-            alt={chart.name}
-            className="h-full w-full object-cover"
-            style={getObjectPositionStyle(chart.focalPointX, chart.focalPointY)}
-          />
-        </div>
-      ) : (
-        <div className="bg-muted flex h-10 w-10 shrink-0 items-center justify-center rounded-lg">
-          <ImageIcon className="text-muted-foreground/40 h-4 w-4" />
-        </div>
-      )}
-
-      <div className="min-w-0 flex-1">
-        <p className="text-foreground truncate text-sm font-semibold">{chart.name}</p>
-        <div className="text-muted-foreground flex items-center gap-2 text-xs">
-          <span>{formatNumber(effectiveCount)} stitches</span>
-          {effectiveCount > 0 && (
-            <SizeBadge
-              stitchCount={chart.stitchCount}
-              stitchesWide={chart.stitchesWide}
-              stitchesHigh={chart.stitchesHigh}
+    <div className="border-border hover:bg-muted/50 flex items-center rounded-lg border transition-colors">
+      <Link href={`/charts/${chart.id}`} className="flex min-w-0 flex-1 items-center gap-3 p-3">
+        {thumbnailSrc ? (
+          <div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg">
+            <img
+              src={thumbnailSrc}
+              alt={chart.name}
+              className="h-full w-full object-cover"
+              style={getObjectPositionStyle(chart.focalPointX, chart.focalPointY)}
             />
-          )}
-        </div>
-      </div>
-
-      <div className="shrink-0 text-right">
-        {chart.status ? (
-          <StatusBadge status={chart.status} />
+          </div>
         ) : (
-          <span className="text-muted-foreground text-xs">Not started</span>
-        )}
-        {progressPercent !== null && (
-          <div className="mt-1 flex items-center gap-1.5">
-            <div className="bg-muted h-1.5 w-16 overflow-hidden rounded-full">
-              <div
-                className="bg-primary h-full rounded-full"
-                style={{ width: `${progressPercent}%` }}
-              />
-            </div>
-            <span className="text-muted-foreground text-xs">{progressPercent}%</span>
+          <div className="bg-muted flex h-10 w-10 shrink-0 items-center justify-center rounded-lg">
+            <ImageIcon className="text-muted-foreground/40 h-4 w-4" />
           </div>
         )}
-      </div>
-    </Link>
+
+        <div className="min-w-0 flex-1">
+          <p className="text-foreground truncate text-sm font-semibold">{chart.name}</p>
+          <div className="text-muted-foreground flex items-center gap-2 text-xs">
+            <span>{formatNumber(effectiveCount)} stitches</span>
+            {effectiveCount > 0 && (
+              <SizeBadge
+                stitchCount={chart.stitchCount}
+                stitchesWide={chart.stitchesWide}
+                stitchesHigh={chart.stitchesHigh}
+              />
+            )}
+          </div>
+        </div>
+
+        <div className="shrink-0 text-right">
+          {chart.status ? (
+            <StatusBadge status={chart.status} />
+          ) : (
+            <span className="text-muted-foreground text-xs">Not started</span>
+          )}
+          {progressPercent !== null && (
+            <div className="mt-1 flex items-center gap-1.5">
+              <div className="bg-muted h-1.5 w-16 overflow-hidden rounded-full">
+                <div
+                  className="bg-primary h-full rounded-full"
+                  style={{ width: `${progressPercent}%` }}
+                />
+              </div>
+              <span className="text-muted-foreground text-xs">{progressPercent}%</span>
+            </div>
+          )}
+        </div>
+      </Link>
+
+      <button
+        type="button"
+        onClick={() => setRemoveOpen(true)}
+        className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 mr-2 shrink-0 rounded-md p-1.5 transition-colors"
+        aria-label={`Remove ${chart.name} from this series`}
+      >
+        <Trash2 className="h-4 w-4" />
+      </button>
+
+      <RemoveChartDialog
+        open={removeOpen}
+        onOpenChange={setRemoveOpen}
+        seriesId={seriesId}
+        chart={chart}
+      />
+    </div>
   );
 }
