@@ -43,7 +43,8 @@ delicate), `/stage-review` (check a whole finished chunk before your walkthrough
 
 There is **no `/deploy`**. When a piece of work is approved and merged, it is live on the real
 site within a minute or two. That is why you get shown a preview link before anything you look at
-changes. The note with the link always has the same shape: where to click, what to look for, and
+changes. The link is always the same address, so 1Password can fill it in, and you should mostly stay signed in.
+The note with the link always has the same shape: where to click, what to look for, and
 the one thing to check with the page narrow in Safari, on your phone or with the window pulled
 thin.
 

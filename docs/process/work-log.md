@@ -123,7 +123,7 @@ Briefs: `docs/process/build-plan.md`. Finished lines leave after 30 days (above)
   - **`/tweak`: 30 count, newest colour on top** (D-152, D-149) · built · 2026-12-27 · Opus 5.6 · PR #329, #330
   - **`/broken`: the slow Supplies test, the monthly chart, the calendar** · built · 2026-12-27 · Opus 5.6 · PR #332 to #334
   - **`/tweak`: the app runs beside its database** (D-154) · reviewed · 2026-12-28 · Opus 5.6 · PR #337
-  - **`/tweak`: count from the colours, instant supply search, the start-next star, series, covers, shopping rows, series' charts, owned and edit** (D-153 to D-156, D-159, D-160) · built · 2026-12-28 · Opus 5.6 · PR #336, #338 to #342, #345 to #347
+  - **`/tweak`: count from the colours, instant supply search, the start-next star, series, covers, shopping rows, series' charts, owned and edit, preview address** (D-153 to D-156, D-159 to D-161) · built · 2026-12-28 · Opus 5.6 · PR #336, #338 to #342, #345 to #348
   - **`/tweak`: Most Stitched Genres counts stitches done** (D-149, D-157) · reviewed · 2026-12-28 · Opus 5.6 · PR #343
   - **`/tweak`: kit up first** (D-158) · reviewed · 2026-12-28 · Opus 5.6 · PR #344
   - **F-31** to **F-36** six small-fault items (D-132) · queued

@@ -41,6 +41,22 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-28 · D-161 · Previews have one permanent address, and every session may point it — ruled at `/tweak`
+
+**What needed a ruling.** Approving PR #347, Beth said: "to be honest I'm not looking at the previews because it's
+too annoying to log in every time lol". Each branch's preview has its own address, so 1Password never offers the
+password and she copies it over by hand. A fixed address means changing Vercel, which CLAUDE.md allows only when she
+asks for that act in that session.
+
+**Surfaced to Beth:** one permanent address, created in her Vercel account, which each session points at its own
+preview before sending the link; it shows one preview at a time.
+**Her ruling, 2026-12-28:** "yes please, set up the permanent preview address".
+
+**What it changed.** `cross-stitch-tracker-preview-adolwyn.vercel.app`, first pointed at PR #347's preview. The steps
+are in `docs/INTEGRATIONS.md` (CI/CD & Deployment); protocol §5 layer 2 and CLAUDE.md's connector rule name it. The
+standing yes covers this one address, on previews only, and narrows D-108's "no session calls a decrypted-value reader or a changing tool
+unasked" by that much.
+
 ### 2026-12-28 · D-160 · Adding charts from a series: the box stays open, and a chart in another series can be moved — ruled at `/tweak`
 
 **What needed a ruling.** DesignOS (`SeriesDetail.tsx`, "Add Chart to Series") closes its box after each chart, and
