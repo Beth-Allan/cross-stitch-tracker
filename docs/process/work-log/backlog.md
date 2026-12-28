@@ -106,7 +106,7 @@ the spacing half of 23 under Design-track inputs), and 25 is a fault (maintenanc
    first in every section, on a project's Supplies tab and in a new chart's supplies step; A-Z is unchanged.
    **The earlier try she remembered:** sketches 001 and 002 (May 2026) and the table's design (`docs/archive/planning/`,
    `10-UI-SPEC.md`, "newest first within section") had it, but the next step kept the older rule, the order added, so
-   that a pattern's list can be checked for gaps (D-21 there). It never reached the app, so it was never tried and dropped.
+   that a pattern's list can be checked for gaps (D-21 in `07-CONTEXT.md`). It never reached the app, so it was never tried and dropped.
 2. **Her 12 · Backing out of a colour picked by mistake** · _"Way to cancel out of adding a new supply other than
    adding it, then deleting it"_. Asked which case, she chose "An existing colour" (picked from the search
    results by mistake, with no way out before it was added) over the brand-new colour. Read from the code, a

@@ -129,6 +129,8 @@ chart.stitchCount descending"); ③'s row has a test pinning "Select this projec
 is what each test's change cites (`test-removal.md`, step 1). Under ①, "done" is the progress figure the Stats page
 already totals, not a new sum; a project with several genres still counts under each; and what the status pills
 above the list do once unstarted charts add nothing is the building session's to show her at the preview.
+Item 1 of the list, built the same day (PR #330), renamed one test, "clicking Added button returns to insertion
+order", to "newest first": "colors I add show at the top of the list instead of the bottom".
 
 ### 2026-12-27 · D-148 · Shared projects: separate projects, one lot of supplies — ruled at `/plan-feature sharing`
 
