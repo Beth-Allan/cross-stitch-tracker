@@ -967,7 +967,11 @@ describe("setKitUpFirst", () => {
   it("refuses anything but true or false", async () => {
     const { setKitUpFirst } = await import("./chart-actions");
 
-    assertFailure(await setKitUpFirst("chart-1", unvalidatedPayload("yes")));
+    // By its reason: with no chart set up here, a value let through would fail as "Chart not found".
+    expect(await setKitUpFirst("chart-1", unvalidatedPayload("yes"))).toEqual({
+      success: false,
+      error: "Invalid value",
+    });
 
     expect(mockPrisma.project.update).not.toHaveBeenCalled();
   });
