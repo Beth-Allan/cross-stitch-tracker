@@ -154,6 +154,9 @@ the spacing half of 23 under Design-track inputs), and 25 is a fault (maintenanc
 A `/tweak` Beth chose to have built **now** is logged here in her own words and marked taken, so
 the wish is on paper even though it never waited in the list above.
 
+- **30 count** _(2026-12-27, D-152 — taken now, `fix/thirty-count-fabric`)_: _"we need to add 30 count to the list
+  of possible fabrics (or an "other" option where I can manually enter the count?)"_ Offered both, she chose 30 on
+  the list, without the "Other" box.
 - **One count list everywhere** _(2026-10-24, D-29 / D-31 — taken now, `fix/one-count-list`)_:
   _"they should be the same everywhere. The same 10 as the fabric picker."_ Pattern Dive's size
   reference stopped at 28; it now reads the fabric picker's ten. On the closed row's quick look,

@@ -688,7 +688,7 @@ describe("use-draft-persistence", () => {
     });
 
     it("puts a count the box does not offer back to the default and works the lines out again", async () => {
-      const result = await restore({ form: {}, fabricCount: 30, need: 6 });
+      const result = await restore({ form: {}, fabricCount: 15, need: 6 });
 
       expect(result.calcParams.fabricCount).toBe(14);
       expect(result.form.plannedFabricCount).toBeNull();

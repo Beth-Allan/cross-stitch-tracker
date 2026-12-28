@@ -128,6 +128,7 @@ Briefs: `docs/process/build-plan.md`. Finished lines leave after 30 days (above)
   - **`/broken`: pages use the full width** (D-151) · built · 2026-12-27 · Opus 5.6 · PR #324
   - **`/broken`: the Supplies tick waits for them all** · built · 2026-12-27 · Opus 5.6 · PR #326
   - **`/broken`: a new chart keeps what you have** · built · 2026-12-27 · Opus 5.6 · PR #328
+  - **`/tweak`: 30 count** (D-152) · built · 2026-12-27 · Opus 5.6 · PR #329
   - **F-31** to **F-36** six small-fault items (D-132) · queued
 - **Stage R — process-enabling fixes** · R-1, R-2 and R-3 finished; their lines have left. Nothing live.
 - **Stage C — the supply catalogues**
@@ -175,7 +176,7 @@ Briefs: `docs/process/build-plan.md`. Finished lines leave after 30 days (above)
   - **W-4a** one home per rule: CLAUDE.md, the rules, the doors · built · 2026-12-04 · Fable 5.2 · PR #170
   - **W-4b** one home per rule: the protocol · built · 2026-12-04 · Fable 5.2 · PR #171
   - **W-4c** the Prisma skills and the borrowed ideas · built · 2026-12-04 · Fable 5.2 · PR #172
-  - **W-5a** Dependabot: monthly, grouped, a week's wait, the open PRs cleared · built · 2026-12-04 · Opus 5.5 · PR #173
+  - **W-5a** Dependabot: monthly, grouped, a week's wait · built · 2026-12-04 · Opus 5.5 · PR #173
   - **W-5b** the notes-only fast path, pinned Actions, the self-test step · reviewed · 2026-12-05 · Opus 5.5 · PR #187
   - **W-5c** the test-removal check · reviewed · 2026-12-05 · Opus 5.5 · PR #189
   - **W-6a** the preview-only test login · reviewed · 2026-12-05 · Opus 5.5 · PR #190
@@ -184,7 +185,7 @@ Briefs: `docs/process/build-plan.md`. Finished lines leave after 30 days (above)
   - **W-8** one list of what is protected · built · 2026-12-06 · Opus 5.5 · PR #195
   - **A-2a** the review of what changed since August · built · 2026-12-06 · Fable 5.2 · PR #207
   - **A-2b** the three measurements · built · 2026-12-06 · Fable 5.2 · PR #208
-  - **W-9** the preview copy's own password, production protected, `AUTH_SECRET` a Secret, production's password changed (D-78, D-92, D-93) · built · 2026-12-06 · Opus 5.5 · PR #210
+  - **W-9** the preview copy's own password, production protected (D-78, D-92, D-93) · built · 2026-12-06 · Opus 5.5 · PR #210
   - **W-9b** a preview build cannot migrate production (D-87, D-89) · reviewed · 2026-12-06 · Opus 5.5 · PR #211
   - **W-10a** the protected list, its notes, the Node warning (D-80, D-97) · reviewed · 2026-12-10 · Opus 5.5 · PR #217
   - **W-10b** the guards' gaps (D-97, D-98) · reviewed · 2026-12-11 · Opus 5.5 · PR #218

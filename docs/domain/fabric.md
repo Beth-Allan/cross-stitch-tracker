@@ -107,14 +107,18 @@ appears in **both halves** of FAB-006's list — projects with fabric assigned a
 
 [stated by Beth 2026-08-18]
 
-### FAB-008 — The fabric counts the app offers: the same ten everywhere
+### FAB-008 — The fabric counts the app offers: the same list everywhere
 
 Wherever the app lists fabric counts — the fabric picker, the Fabric Requirements size
-reference, any future place — it offers the same ten, from one list:
+reference, any future place — it offers the same eleven, from one list:
 
-**14 · 16 · 18 · 20 · 22 · 25 · 28 · 32 · 36 · 40**
+**14 · 16 · 18 · 20 · 22 · 25 · 28 · 30 · 32 · 36 · 40**
 
-Beth's words: _"they should be the same everywhere. The same 10 as the fabric picker."_ Before
+30 joined on 2026-12-27, in Beth's words: _"we need to add 30 count to the list of possible
+fabrics"_ (D-152). **Until 2026-12-27:** the same list without 30, the ten the rest of this entry
+speaks of.
+
+Beth's words on one list, 2026-10-24: _"they should be the same everywhere. The same 10 as the fabric picker."_ Before
 this the ten were a developer's list with no source (`FABRIC_COUNTS` in `src/types/fabric.ts`),
 and a second, private copy in `fabric-requirements-tab.tsx` stopped at 28 — leaving out 32, 36
 and 40. Ruled as drift **D-29**.
@@ -125,7 +129,7 @@ gone. A closed project row there shows a quick look at three of the ten — 14, 
 project stitched over 1, 28, 32, 36 for one stitched over 2 — held to the same list. Which three
 is Beth's display ruling D-31, not a fact about which counts are stitched over two (Q-002).
 
-[stated by Beth 2026-10-24]
+[stated by Beth 2026-12-27]
 
 ### FAB-009 — A piece exactly the required size fits
 
