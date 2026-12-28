@@ -4,6 +4,7 @@ import {
   createMockSeries,
   assertSuccess,
   assertFailure,
+  unvalidatedPayload,
 } from "@/__tests__/mocks";
 
 const mockAuth = vi.fn();
@@ -703,4 +704,17 @@ describe("series-actions", () => {
       expect(mockPrisma.chart.update).not.toHaveBeenCalled();
     });
   });
+
+  it.each(["addChartToSeries", "removeChartFromSeries"] as const)(
+    "%s refuses a series id that is not text, before reading anything",
+    async (name) => {
+      const actions = await import("./series-actions");
+
+      const result = await actions[name](unvalidatedPayload(null), "c1");
+
+      assertFailure(result);
+      expect(mockPrisma.chart.findUnique).not.toHaveBeenCalled();
+      expect(mockPrisma.chart.update).not.toHaveBeenCalled();
+    },
+  );
 });

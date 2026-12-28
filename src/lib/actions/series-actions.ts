@@ -202,6 +202,8 @@ export async function getChartsOutsideSeries(seriesId: string): Promise<ChartToA
   return charts.map(({ id, name, series }) => ({ id, name, seriesName: series?.name ?? null }));
 }
 
+const idSchema = z.string().trim().min(1);
+
 function refreshAfterSeriesChange(chartId: string, seriesIds: (string | null)[]) {
   revalidatePath("/series");
   for (const id of seriesIds) {
@@ -217,6 +219,9 @@ export async function addChartToSeries(seriesId: string, chartId: string) {
   const user = await requireAuth();
 
   try {
+    idSchema.parse(seriesId);
+    idSchema.parse(chartId);
+
     const chart = await prisma.chart.findUnique({
       where: { id: chartId },
       select: { seriesId: true, project: { select: { userId: true } } },
@@ -243,6 +248,9 @@ export async function removeChartFromSeries(seriesId: string, chartId: string) {
   const user = await requireAuth();
 
   try {
+    idSchema.parse(seriesId);
+    idSchema.parse(chartId);
+
     const chart = await prisma.chart.findUnique({
       where: { id: chartId },
       select: { seriesId: true, project: { select: { userId: true } } },

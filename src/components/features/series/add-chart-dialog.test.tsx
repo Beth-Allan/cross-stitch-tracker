@@ -37,7 +37,7 @@ describe("AddChartDialog", () => {
     expect(screen.queryByRole("button", { name: "Autumn Fairy" })).not.toBeInTheDocument();
   });
 
-  it("stays open with her search kept, and drops the added chart from the list", async () => {
+  it("stays open with her search kept, and marks the added chart where it stands", async () => {
     const { user, onOpenChange } = renderBox();
     const search = screen.getByRole("textbox", { name: "Search charts" });
     await user.type(search, "a");
@@ -46,9 +46,23 @@ describe("AddChartDialog", () => {
 
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Added Autumn Fairy"));
     expect(mockAddChartToSeries).toHaveBeenCalledWith("s1", "c1");
-    expect(screen.queryByRole("button", { name: "Autumn Fairy" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Autumn Fairy Added" })).toBeInTheDocument();
     expect(search).toHaveValue("a");
     expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it("a double-click adds one chart, even once the page's list has dropped it", async () => {
+    const box = (charts: ChartToAdd[]) => (
+      <AddChartDialog open onOpenChange={vi.fn()} seriesId="s1" charts={charts} />
+    );
+    const { rerender } = render(box(CHARTS));
+    const user = userEvent.setup();
+
+    await user.dblClick(screen.getByRole("button", { name: "Autumn Fairy" }));
+    rerender(box(CHARTS.slice(1)));
+
+    expect(mockAddChartToSeries).toHaveBeenCalledTimes(1);
+    expect(screen.getAllByRole("button")[0]).toHaveAccessibleName("Autumn Fairy Added");
   });
 
   it("names the series a chart is in now, and says it moved", async () => {
