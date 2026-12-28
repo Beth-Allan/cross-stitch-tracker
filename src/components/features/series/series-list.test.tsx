@@ -49,7 +49,7 @@ describe("SeriesList", () => {
   });
 
   it("renders series cards with name, designer attribution, and progress bar", () => {
-    render(<SeriesList series={mockSeries} />);
+    render(<SeriesList series={mockSeries} imageUrls={{}} />);
 
     expect(screen.getByText("Mini Bottles")).toBeInTheDocument();
     expect(screen.getByText("by Nora Corbett")).toBeInTheDocument();
@@ -59,13 +59,13 @@ describe("SeriesList", () => {
   });
 
   it("renders stat text for totalCount series: finishedCount of ownedCount finished", () => {
-    render(<SeriesList series={mockSeries} />);
+    render(<SeriesList series={mockSeries} imageUrls={{}} />);
 
     expect(screen.getByText("3 of 8 finished")).toBeInTheDocument();
   });
 
   it("renders stat text for open-ended series: finishedCount finished followed by ownedCount charts", () => {
-    render(<SeriesList series={mockSeries} />);
+    render(<SeriesList series={mockSeries} imageUrls={{}} />);
 
     const statEl = screen.getByText((content) => {
       return content.includes("2 finished") && content.includes("5 charts");
@@ -74,7 +74,7 @@ describe("SeriesList", () => {
   });
 
   it("shows completion percentage on cards", () => {
-    render(<SeriesList series={mockSeries} />);
+    render(<SeriesList series={mockSeries} imageUrls={{}} />);
 
     // Mini Bottles: 3/8 = 37.5% -> 38%
     expect(screen.getByText("38%")).toBeInTheDocument();
@@ -86,7 +86,7 @@ describe("SeriesList", () => {
 
   it("sort pills toggle sort direction on click", async () => {
     const user = userEvent.setup();
-    render(<SeriesList series={mockSeries} />);
+    render(<SeriesList series={mockSeries} imageUrls={{}} />);
 
     // Default sort is Name asc: Empty Collection, Fairy Tales, Mini Bottles
     const cards = screen.getAllByRole("link");
@@ -109,7 +109,7 @@ describe("SeriesList", () => {
 
   it("sorts 0-chart series to bottom when sorting by Completion", async () => {
     const user = userEvent.setup();
-    render(<SeriesList series={mockSeries} />);
+    render(<SeriesList series={mockSeries} imageUrls={{}} />);
 
     await user.click(screen.getByRole("button", { name: /completion/i }));
 
@@ -121,7 +121,7 @@ describe("SeriesList", () => {
   });
 
   it("shows empty state with 'No series created yet' and Add Series button when list is empty", () => {
-    render(<SeriesList series={[]} />);
+    render(<SeriesList series={[]} imageUrls={{}} />);
 
     expect(screen.getByText("No series created yet")).toBeInTheDocument();
     expect(
@@ -131,7 +131,7 @@ describe("SeriesList", () => {
   });
 
   it("card links navigate to /series/[id]", () => {
-    render(<SeriesList series={mockSeries} />);
+    render(<SeriesList series={mockSeries} imageUrls={{}} />);
 
     const miniBottlesLink = screen.getAllByRole("link").find((l) => {
       return l.textContent?.includes("Mini Bottles");
@@ -146,7 +146,7 @@ describe("SeriesList", () => {
 
   it("delete button opens DeleteConfirmationDialog with entityType series", async () => {
     const user = userEvent.setup();
-    render(<SeriesList series={mockSeries} />);
+    render(<SeriesList series={mockSeries} imageUrls={{}} />);
 
     const deleteButtons = screen.getAllByLabelText(/delete/i);
     await user.click(deleteButtons[0]);

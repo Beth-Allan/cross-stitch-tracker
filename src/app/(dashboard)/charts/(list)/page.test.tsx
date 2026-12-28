@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { ReactElement } from "react";
 import { DataUnavailable } from "@/components/ui/data-unavailable";
+import { createMockSeriesWithStats } from "@/__tests__/mocks";
 
 const mockRequireAuth = vi.fn();
 const mockGetChartsForGallery = vi.fn();
@@ -143,6 +144,33 @@ describe("ChartsPage — honest failure states", () => {
       expect(tabs[prop].type).toBe(DataUnavailable);
     }
     expect(mockGetPresignedImageUrls).toHaveBeenCalledWith([]);
+  });
+});
+
+describe("ChartsPage — the Series tab's covers", () => {
+  it("asks for each series' covers even when Browse could not load", async () => {
+    vi.clearAllMocks();
+    mockRequireAuth.mockResolvedValue({ id: "user-1" });
+    mockGetChartsForGallery.mockRejectedValue(new Error("DB timeout"));
+    mockGetWhatsNextProjects.mockResolvedValue([]);
+    mockGetFabricRequirements.mockResolvedValue([]);
+    mockGetStorageGroups.mockResolvedValue([]);
+    mockGetSeriesWithStats.mockResolvedValue([
+      createMockSeriesWithStats({
+        coverCharts: [
+          { id: "c1", coverKey: "covers/c1/thumb.webp", focalPointX: null, focalPointY: null },
+        ],
+      }),
+    ]);
+    const urls = { "covers/c1/thumb.webp": "https://r2.test/c1" };
+    mockGetPresignedImageUrls.mockResolvedValue(urls);
+
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const tabs = await renderTabs();
+    spy.mockRestore();
+
+    expect(mockGetPresignedImageUrls).toHaveBeenCalledWith(["covers/c1/thumb.webp"]);
+    expect(tabs.seriesContent.props).toMatchObject({ imageUrls: urls });
   });
 });
 

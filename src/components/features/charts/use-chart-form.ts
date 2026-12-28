@@ -522,6 +522,7 @@ export function useChartForm({
           designerName: result.series.designerName,
           notes: result.series.notes,
           progress: { ownedCount: 0, finishedCount: 0, totalCount: result.series.totalCount },
+          coverCharts: [],
         };
         setSeriesList((prev) => [...prev, newItem]);
         setField("seriesId", result.series.id);

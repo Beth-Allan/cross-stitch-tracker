@@ -20,7 +20,7 @@ vi.mock("@/components/features/series/series-card", () => ({
 
 describe("SeriesTabContent", () => {
   it("renders empty state with Library icon, 'No series yet' title, and link to /series when series array is empty", () => {
-    render(<SeriesTabContent series={[]} />);
+    render(<SeriesTabContent series={[]} imageUrls={{}} />);
 
     expect(screen.getByText("No series yet")).toBeInTheDocument();
     const link = screen.getByRole("link", { name: /series page/i });
@@ -33,7 +33,7 @@ describe("SeriesTabContent", () => {
       createMockSeriesWithStats({ id: "s2", name: "Beta Series" }),
     ];
 
-    render(<SeriesTabContent series={series} />);
+    render(<SeriesTabContent series={series} imageUrls={{}} />);
 
     expect(screen.getByTestId("series-card-s1")).toBeInTheDocument();
     expect(screen.getByTestId("series-card-s2")).toBeInTheDocument();
@@ -42,7 +42,7 @@ describe("SeriesTabContent", () => {
   it("renders sort pills (Name, Completion, Charts) with 'SORT BY' label", () => {
     const series = [createMockSeriesWithStats({ id: "s1", name: "Test" })];
 
-    render(<SeriesTabContent series={series} />);
+    render(<SeriesTabContent series={series} imageUrls={{}} />);
 
     expect(screen.getByText(/sort by/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /name/i })).toBeInTheDocument();
@@ -57,7 +57,7 @@ describe("SeriesTabContent", () => {
       createMockSeriesWithStats({ id: "s3", name: "Middle" }),
     ];
 
-    const { container } = render(<SeriesTabContent series={series} />);
+    const { container } = render(<SeriesTabContent series={series} imageUrls={{}} />);
 
     const cards = container.querySelectorAll("[data-testid^='series-card-']");
     expect(cards[0]).toHaveTextContent("Alpha");
@@ -91,7 +91,7 @@ describe("SeriesTabContent", () => {
       }),
     ];
 
-    const { container } = render(<SeriesTabContent series={series} />);
+    const { container } = render(<SeriesTabContent series={series} imageUrls={{}} />);
 
     fireEvent.click(screen.getByRole("button", { name: /completion/i }));
 
@@ -120,7 +120,7 @@ describe("SeriesTabContent", () => {
       }),
     ];
 
-    const { container } = render(<SeriesTabContent series={series} />);
+    const { container } = render(<SeriesTabContent series={series} imageUrls={{}} />);
 
     fireEvent.click(screen.getByRole("button", { name: /charts/i }));
 
@@ -133,7 +133,7 @@ describe("SeriesTabContent", () => {
   it("active sort pill has success-muted styling and chevron icon", () => {
     const series = [createMockSeriesWithStats({ id: "s1", name: "Test" })];
 
-    render(<SeriesTabContent series={series} />);
+    render(<SeriesTabContent series={series} imageUrls={{}} />);
 
     const nameBtn = screen.getByRole("button", { name: /name/i });
     expect(nameBtn.className).toContain("bg-success-muted");
@@ -143,7 +143,7 @@ describe("SeriesTabContent", () => {
   it("series cards do NOT have delete buttons (Pattern Dive is browse-only)", () => {
     const series = [createMockSeriesWithStats({ id: "s1", name: "Test" })];
 
-    render(<SeriesTabContent series={series} />);
+    render(<SeriesTabContent series={series} imageUrls={{}} />);
 
     expect(screen.queryByTestId("delete-button")).not.toBeInTheDocument();
   });

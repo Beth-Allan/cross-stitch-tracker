@@ -17,7 +17,12 @@ export default function SeriesLoading() {
       {/* Series cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[repeat(auto-fill,minmax(280px,1fr))]">
         {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="border-border bg-card h-32 rounded-xl border p-5">
+          <div key={i} className="border-border bg-card rounded-xl border p-5">
+            <div className="mb-4 grid grid-cols-4 gap-2">
+              {Array.from({ length: 4 }).map((_, j) => (
+                <Skeleton key={j} className="aspect-square rounded-lg" />
+              ))}
+            </div>
             <SkeletonLine className="w-36" />
             <Skeleton className="mt-1 h-3 w-24" />
             <Skeleton className="mt-3 h-2 w-full rounded-full" />

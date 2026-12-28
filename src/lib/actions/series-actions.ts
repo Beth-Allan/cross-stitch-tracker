@@ -7,6 +7,7 @@ import { prisma } from "@/lib/db";
 import { firstValidationMessage, isDuplicateKeyError } from "@/lib/utils/action-errors";
 import { seriesSchema } from "@/lib/validations/series";
 import type { SeriesInput } from "@/lib/validations/series";
+import { pickCoverCharts } from "@/lib/utils/series-covers";
 import { computeSeriesProgress } from "@/lib/utils/series-progress";
 import { mapFocalPoint } from "@/types/focal-point";
 import type { SeriesWithStats, SeriesChart, SeriesDetail } from "@/types/series";
@@ -95,8 +96,14 @@ export async function getSeriesWithStats(): Promise<SeriesWithStats[]> {
       include: {
         charts: {
           select: {
+            id: true,
+            coverThumbnailUrl: true,
+            coverImageUrl: true,
+            focalPointX: true,
+            focalPointY: true,
             project: { select: { status: true } },
           },
+          orderBy: { name: "asc" },
         },
         designer: { select: { name: true } },
       },
@@ -111,6 +118,7 @@ export async function getSeriesWithStats(): Promise<SeriesWithStats[]> {
       designerName: s.designer?.name ?? null,
       notes: s.notes,
       progress: computeSeriesProgress(s.charts, s.totalCount),
+      coverCharts: pickCoverCharts(s.charts),
     }));
   } catch (error) {
     console.error(

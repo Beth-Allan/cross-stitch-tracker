@@ -128,15 +128,16 @@ the spacing half of 23 under Design-track inputs), and 25 is a fault (maintenanc
    to start a chart soon without having to find the pattern, click, edit, etc."_; at `/tweak`: _"marking a chart want to
    start in one click/step"_. A star on Browse cards and rows, What's Next cards and the chart's own page. What's Next
    now lists the starred charts, then those at least 90% kitted; the Dashboard shows six, then a link.
-6. **First half taken 2026-12-28, PR #340; the Series tab is next · Her 21 · A chart's series, where she looks** · _"put series information on the pattern dive page"_. Pattern
+6. **Taken 2026-12-28, PR #340 and #341 · Her 21 · A chart's series, where she looks** · _"put series information on the pattern dive page"_. Pattern
    Dive has a Series tab and a Series filter already. She wants all three places offered: the chart's own page,
    Browse cards and rows, and more on the Series tab itself. These are the design inputs already below (the
    series name under pattern details; on gallery and project cards; cover previews per series), now hers to
    have sooner. At `/tweak`, 2026-12-28: _"showing a series in more places"_. **Built (#340), in DesignOS's
    wording:** the series beside the designer on Browse cards, list rows and the table, and under the title on
    the chart's own page, whose Pattern Details also links to the series and says how many are in it.
-   **Still to build:** the Series tab's cover previews ("grid or carousel", 999.89). Ask her which, and what else
-   she wants that tab to tell her.
+   **Then the covers (#341)**, at `/tweak`: _"more series work (covers?)"_. Offered a row of four, a strip to scroll
+   or every cover small, she chose the row of four, "+3" on the last when there are more, on Pattern Dive's
+   Series tab and the Series page both. What else she wants soon is 10 to 14, below.
 7. **Her 23 · The shopping list shows what a project needs before it is ticked, and its size** · _"shopping list -
    should be able to expand to see what items are needed before selecting as a chart. ... Should also have the
    size tag (mini, small, medium, large, etc) on the project details and stitch count."_ Today an unticked
@@ -155,6 +156,21 @@ the spacing half of 23 under Design-track inputs), and 25 is a fault (maintenanc
    charts that I'd like to focus on kitting up with priority as a separate tweak though."_ Nothing marks one today: the
    star means "start next". Ask her what the mark is and where it should show (Browse, What's Next, the shopping list,
    which is where kitting up is bought for). A new saved mark is a schema change, so review-gated.
+
+10 to 14 are what she picked or typed on 2026-12-28, asked what else about series she would like soon:
+
+10. **Show how many you own** · on a series' box, where its total was entered: "7 of 12 owned". Only the series' own
+    page says so today; the data is already on the box.
+11. **Edit a series properly** · once a series exists only its name can be changed. Its designer, how many charts it
+    has in total and its notes too. (`updateSeries` takes all four already; the page offers one. "Add Series" offers
+    no designer either: Design-track inputs, reference data.)
+12. **Add charts from the series** · a button on the series' page to search for charts and add them, and a way to take
+    one out. DesignOS has it (`SeriesDetail.tsx`, "Add Chart to Series"); never built.
+13. **Series in the statistics** · _"more series information in statistics"_. Ask her what she wants to see there.
+    **Review-gated** (`src/lib/queries/stats/`).
+14. **Several designers on one series** · _"Allowing series to have multiple designers"_. Already under Feature wishes
+    with her other series wishes, which that row holds for after S-10; this part need not wait. A schema change, so
+    review-gated, and it changes what 11 builds.
 
 ## Tweaks taken on the spot
 
@@ -325,10 +341,10 @@ leave them behind.
   series card reads "by <designer>" only if it happened to be born that way. _(Noticed during
   F-1, 2026-08-18 — F-1's scope was the wrong name, not the missing form field.)_
 - Pattern Dive Series tab should show chart cover-image previews per series, grid or carousel.
-  _(999.89, SERIES-03)_
+  _(999.89, SERIES-03; built, PR #341)_
 - **"Series - improve series page"** _(Beth's list, 2026-12-27, her item 7)_: her words in full; what else
   she has in mind was not asked. The three inputs above are DS-6's to show her. The series name on a chart's
-  page and on cards, and the Series tab's covers, are queued sooner (tweak list, 6).
+  page and on cards, and the Series tab's covers, are built (tweak list, 6); 10 to 14 there are queued sooner.
 
 ## Deferred hardening
 

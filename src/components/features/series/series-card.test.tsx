@@ -9,7 +9,7 @@ describe("SeriesCard", () => {
       name: "Mini Bottles",
       designerName: "Nora Corbett",
     });
-    render(<SeriesCard series={series} />);
+    render(<SeriesCard series={series} imageUrls={{}} />);
 
     expect(screen.getByText("Mini Bottles")).toBeInTheDocument();
     expect(screen.getByText("by Nora Corbett")).toBeInTheDocument();
@@ -19,7 +19,7 @@ describe("SeriesCard", () => {
     const series = createMockSeriesWithStats({
       progress: { ownedCount: 8, finishedCount: 3, totalCount: 15 },
     });
-    render(<SeriesCard series={series} />);
+    render(<SeriesCard series={series} imageUrls={{}} />);
 
     const progressBar = document.querySelector("[style]");
     expect(progressBar).toHaveStyle({ width: "38%" });
@@ -30,7 +30,7 @@ describe("SeriesCard", () => {
       totalCount: 15,
       progress: { ownedCount: 8, finishedCount: 3, totalCount: 15 },
     });
-    render(<SeriesCard series={series} />);
+    render(<SeriesCard series={series} imageUrls={{}} />);
 
     expect(screen.getByText("3 of 8 finished")).toBeInTheDocument();
   });
@@ -40,7 +40,7 @@ describe("SeriesCard", () => {
       totalCount: null,
       progress: { ownedCount: 5, finishedCount: 2, totalCount: null },
     });
-    render(<SeriesCard series={series} />);
+    render(<SeriesCard series={series} imageUrls={{}} />);
 
     const statEl = screen.getByText((content) => {
       return content.includes("2 finished") && content.includes("5 charts");
@@ -50,7 +50,7 @@ describe("SeriesCard", () => {
 
   it("renders as a Link to /series/{id}", () => {
     const series = createMockSeriesWithStats({ id: "s1" });
-    render(<SeriesCard series={series} />);
+    render(<SeriesCard series={series} imageUrls={{}} />);
 
     const link = screen.getByRole("link");
     expect(link).toHaveAttribute("href", "/series/s1");
@@ -58,14 +58,14 @@ describe("SeriesCard", () => {
 
   it("renders delete button when onDelete is provided", () => {
     const series = createMockSeriesWithStats({ name: "My Series" });
-    render(<SeriesCard series={series} onDelete={vi.fn()} />);
+    render(<SeriesCard series={series} imageUrls={{}} onDelete={vi.fn()} />);
 
     expect(screen.getByLabelText("Delete My Series")).toBeInTheDocument();
   });
 
   it("does NOT render delete button when onDelete is omitted", () => {
     const series = createMockSeriesWithStats({ name: "My Series" });
-    render(<SeriesCard series={series} />);
+    render(<SeriesCard series={series} imageUrls={{}} />);
 
     expect(screen.queryByLabelText("Delete My Series")).not.toBeInTheDocument();
   });
@@ -73,12 +73,99 @@ describe("SeriesCard", () => {
   it("delete button calls onDelete and stops event propagation", () => {
     const onDelete = vi.fn();
     const series = createMockSeriesWithStats({ name: "My Series" });
-    render(<SeriesCard series={series} onDelete={onDelete} />);
+    render(<SeriesCard series={series} imageUrls={{}} onDelete={onDelete} />);
 
     const deleteBtn = screen.getByLabelText("Delete My Series");
     fireEvent.click(deleteBtn);
 
     expect(onDelete).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("SeriesCard covers", () => {
+  function coverChart(n: number, coverKey: string | null = `covers/c${n}/thumb.webp`) {
+    return { id: `c${n}`, coverKey, focalPointX: null, focalPointY: null };
+  }
+
+  const imageUrls = {
+    "covers/c1/thumb.webp": "https://r2.test/c1",
+    "covers/c2/thumb.webp": "https://r2.test/c2",
+    "covers/c3/thumb.webp": "https://r2.test/c3",
+    "covers/c4/thumb.webp": "https://r2.test/c4",
+  };
+
+  function pictures(container: HTMLElement) {
+    return [...container.querySelectorAll("img")].map((img) => img.getAttribute("src"));
+  }
+
+  it("shows four covers and counts the rest on the last one", () => {
+    const series = createMockSeriesWithStats({
+      progress: { ownedCount: 7, finishedCount: 3, totalCount: null },
+      coverCharts: [1, 2, 3, 4].map((n) => coverChart(n)),
+    });
+    const { container } = render(<SeriesCard series={series} imageUrls={imageUrls} />);
+
+    expect(pictures(container)).toEqual([
+      "https://r2.test/c1",
+      "https://r2.test/c2",
+      "https://r2.test/c3",
+      "https://r2.test/c4",
+    ]);
+    expect(screen.getByText("+3")).toBeInTheDocument();
+  });
+
+  it("counts nothing more when every chart is showing", () => {
+    const series = createMockSeriesWithStats({
+      progress: { ownedCount: 4, finishedCount: 0, totalCount: 12 },
+      coverCharts: [1, 2, 3, 4].map((n) => coverChart(n)),
+    });
+    render(<SeriesCard series={series} imageUrls={imageUrls} />);
+
+    expect(screen.queryByText(/^\+/)).not.toBeInTheDocument();
+  });
+
+  it("keeps a place for a chart with no cover, or whose picture has no address", () => {
+    const series = createMockSeriesWithStats({
+      progress: { ownedCount: 3, finishedCount: 0, totalCount: null },
+      coverCharts: [coverChart(1), coverChart(2, null), coverChart(9)],
+    });
+    const { container } = render(<SeriesCard series={series} imageUrls={imageUrls} />);
+
+    expect(pictures(container)).toEqual(["https://r2.test/c1"]);
+    expect(screen.getAllByTestId("cover-placeholder")).toHaveLength(2);
+  });
+
+  it("shows the placeholder for a picture that will not load, and tries again at a new address", () => {
+    const series = createMockSeriesWithStats({
+      progress: { ownedCount: 1, finishedCount: 0, totalCount: null },
+      coverCharts: [coverChart(1)],
+    });
+    const { container, rerender } = render(<SeriesCard series={series} imageUrls={imageUrls} />);
+
+    fireEvent.error(container.querySelector("img")!);
+    expect(screen.getByTestId("cover-placeholder")).toBeInTheDocument();
+
+    rerender(
+      <SeriesCard series={series} imageUrls={{ "covers/c1/thumb.webp": "https://r2.test/new" }} />,
+    );
+    expect(pictures(container)).toEqual(["https://r2.test/new"]);
+  });
+
+  it("frames a cover on its focal point", () => {
+    const series = createMockSeriesWithStats({
+      progress: { ownedCount: 1, finishedCount: 0, totalCount: null },
+      coverCharts: [{ ...coverChart(1), focalPointX: 0.25, focalPointY: 0.75 }],
+    });
+    const { container } = render(<SeriesCard series={series} imageUrls={imageUrls} />);
+
+    expect(container.querySelector("img")).toHaveStyle({ objectPosition: "25% 75%" });
+  });
+
+  it("says so when the series has no charts", () => {
+    const series = createMockSeriesWithStats();
+    render(<SeriesCard series={series} imageUrls={{}} />);
+
+    expect(screen.getByText("No charts in this series yet")).toBeInTheDocument();
   });
 });
 
