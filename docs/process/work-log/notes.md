@@ -415,10 +415,17 @@ took.
 D-143's switch-offs are in `.claude/settings.local.json` on Beth's machine, which git ignores: the Claude Docs connector
 under `deniedMcpServers`, and 17 skills under `skillOverrides`.
 
-**They are on one machine only** (found 2026-12-27, when Beth asked why a session filled so fast). The computer named
-WanderPro has a `settings.local.json` without them, and also loads 67 `gsd-*` skills and 33 `gsd-*` agents from
-`~/.claude`, which CLAUDE.md says do not exist. A session there opened at 76,679 tokens. The 17 skills are not named
-anywhere in the repo, so the list has to come from the machine that has it.
+**Each computer needs its own.** Git ignores that file, so a switch made on one machine does nothing on the other
+(found 2026-12-27, when Beth asked why a session filled so fast). WanderPro opened the test reading at 63,784 tokens and
+now reads 53,454. Off there since that day, on Beth's word: the claude.ai connectors, the account skills and plugins
+this project does not use, every `gsd-*` skill (`skillOverrides`) and agent (`permissions.deny`, `Agent(<name>)`), and
+the Superpowers, `pr-review-toolkit` and `commit-commands` plugins. Do not write the account skills' names here: they
+describe her other work and this repository is public (protocol §1).
+
+**Which switch works on what** (tested the same day): a skill under `~/.claude/skills` by its own name, an account
+skill as `anthropic-skills:<name>`, both in `skillOverrides`; a plugin's skills only by switching the plugin off in
+`enabledPlugins` (`<name>@synced` for an account's own). **Still on:** the `vercel` plugin, which costs 10,543 more and
+is separate from Vercel's connector; it is Beth's to say.
 
 ## W-20 · any build session — the close can give back what the slice saved (2026-12-27, W-19)
 
