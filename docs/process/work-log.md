@@ -45,25 +45,24 @@ The queue is **Beth's to reorder anytime** — say the word in any session, or a
 `/progress` reads this queue and never changes it. Model lanes are not a column: **Opus is the
 default**, and a row says otherwise only when it is otherwise (protocol §1).
 
-1. `/review PR #337` — **the app moves to Oregon**, beside its database; merges it (D-154). **Lane: Fable**
-2. `/tweak` — **Beth's tweak list**, one per `/tweak` (backlog, "Beth's tweak list"): next, the instant supply search
-3. `/work-item S-3` — **parts fill in the total**; S-4 to S-14 follow
-4. `/design-session` — **DS-8, how shared projects look**. **Lane: Fable**
-5. `/work-item G-1` — **the shared-projects tables**; G-2 to G-14 follow
-6. `/cleanup` — **the second half: eleven short questions**, written out (`notes.md`, "The rest of the 2026-12-25 cleanup"). The last is where F-31 to F-36 belong
-7. `/design-session` — **DS-1, the foundation session** — palette, type and token direction (D-06); output becomes D-1. **Lane: Fable.** Also carries P14's image question and D-23's Safari empty-date-box question (backlog design-track inputs)
-8. `/work-item F-15` — **test-date cleanup** — test fixtures stop using times the app never stores
-9. `/work-item F-30` — **Every test starts with clean stand-ins** (D-122)
-10. `/review F-30` — merges F-30 — **Lane: Fable**
-11. `/work-item F-31` — **A cover you just changed is never lost** (D-132)
-12. `/work-item F-32` — **Small faults on charts and the error screen**: nine fixes
-13. `/work-item F-33` — **Small faults in stitching sessions**: five fixes
-14. `/work-item F-34` — **The shopping bar stops covering the page**, and Quick Add's links open their forms
-15. `/work-item F-35` — **Small faults in supplies and fabric**: six fixes
-16. `/work-item F-36` — **Behind-the-scenes tidying**: nothing changes on screen
-17. `/work-item M-6` — **Dependency maintenance, January** — **due 2027-01-24**
-18. `/work-item M-D1` — **Restore drill, March 2027** — **due 2027-03-04**. Opens by asking Beth for three screenshots.
-19. `/work-item C-3` — **The Anchor catalogue** (D-42) — opens with one licence question for Beth. Merges on her word. Last, by Beth's word
+1. `/tweak` — **Beth's tweak list**, one per `/tweak` (backlog, "Beth's tweak list"): next, the instant supply search
+2. `/work-item S-3` — **parts fill in the total**; S-4 to S-14 follow
+3. `/design-session` — **DS-8, how shared projects look**. **Lane: Fable**
+4. `/work-item G-1` — **the shared-projects tables**; G-2 to G-14 follow
+5. `/cleanup` — **the second half: eleven short questions**, written out (`notes.md`, "The rest of the 2026-12-25 cleanup"). The last is where F-31 to F-36 belong
+6. `/design-session` — **DS-1, the foundation session** — palette, type and token direction (D-06); output becomes D-1. **Lane: Fable.** Also carries P14's image question and D-23's Safari empty-date-box question (backlog design-track inputs)
+7. `/work-item F-15` — **test-date cleanup** — test fixtures stop using times the app never stores
+8. `/work-item F-30` — **Every test starts with clean stand-ins** (D-122)
+9. `/review F-30` — merges F-30 — **Lane: Fable**
+10. `/work-item F-31` — **A cover you just changed is never lost** (D-132)
+11. `/work-item F-32` — **Small faults on charts and the error screen**: nine fixes
+12. `/work-item F-33` — **Small faults in stitching sessions**: five fixes
+13. `/work-item F-34` — **The shopping bar stops covering the page**, and Quick Add's links open their forms
+14. `/work-item F-35` — **Small faults in supplies and fabric**: six fixes
+15. `/work-item F-36` — **Behind-the-scenes tidying**: nothing changes on screen
+16. `/work-item M-6` — **Dependency maintenance, January** — **due 2027-01-24**
+17. `/work-item M-D1` — **Restore drill, March 2027** — **due 2027-03-04**. Opens by asking Beth for three screenshots.
+18. `/work-item C-3` — **The Anchor catalogue** (D-42) — opens with one licence question for Beth. Merges on her word. Last, by Beth's word
 
 Gated items each add a `/review` row when they finish: the builder stops at `built, awaiting
 review`, the review merges.
@@ -128,7 +127,7 @@ Briefs: `docs/process/build-plan.md`. Finished lines leave after 30 days (above)
   - **`/tweak`: 30 count, newest colour on top** (D-152, D-149) · built · 2026-12-27 · Opus 5.6 · PR #329, #330
   - **`/broken`: the slow Supplies test, the monthly chart, the calendar** · built · 2026-12-27 · Opus 5.6 · PR #332 to #334
   - **`/tweak`: count from the colours** (D-153) · built · 2026-12-28 · Opus 5.6 · PR #336
-  - **`/tweak`: the app runs beside its database** (D-154) · built, awaiting review · 2026-12-28 · Opus 5.6 · PR #337
+  - **`/tweak`: the app runs beside its database** (D-154) · reviewed · 2026-12-28 · Opus 5.6 · PR #337
   - **F-31** to **F-36** six small-fault items (D-132) · queued
 - **Stage R — process-enabling fixes** · R-1, R-2 and R-3 finished; their lines have left. Nothing live.
 - **Stage C — the supply catalogues**
