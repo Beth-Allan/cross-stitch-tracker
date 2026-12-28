@@ -6,8 +6,11 @@ import { useRejectionFlash } from "@/components/hooks/use-rejection-flash";
 
 interface EditableNumberProps {
   value: number;
+  /** Called only when something was typed, even if it is the same number again */
   onSave: (value: number) => void;
   className?: string;
+  /** For the box while editing, which `className` does not reach: a longer number needs it wider */
+  inputClassName?: string;
   ariaLabel?: string;
   min?: number;
   max?: number;
@@ -19,6 +22,7 @@ export function EditableNumber({
   value,
   onSave,
   className,
+  inputClassName,
   ariaLabel,
   min = 0,
   max,
@@ -28,6 +32,7 @@ export function EditableNumber({
   const [draft, setDraft] = useState(String(value));
   const { showRejection, triggerRejection } = useRejectionFlash();
   const inputRef = useRef<HTMLInputElement>(null);
+  const typedRef = useRef(false);
 
   useEffect(() => {
     if (editing && inputRef.current) {
@@ -46,8 +51,15 @@ export function EditableNumber({
           max={max}
           value={draft}
           aria-label={ariaLabel}
-          onChange={(e) => setDraft(e.target.value)}
+          onChange={(e) => {
+            typedRef.current = true;
+            setDraft(e.target.value);
+          }}
           onBlur={() => {
+            if (!typedRef.current) {
+              setEditing(false);
+              return;
+            }
             const num = parseInt(draft);
             if (!isNaN(num) && num >= min && (max === undefined || num <= max)) {
               onSave(num);
@@ -63,7 +75,10 @@ export function EditableNumber({
               setEditing(false);
             }
           }}
-          className="bg-card text-foreground border-primary focus:ring-primary/40 w-16 rounded border px-1.5 py-0.5 text-center font-mono text-xs tabular-nums focus:ring-2 focus:outline-none"
+          className={cn(
+            "bg-card text-foreground border-primary focus:ring-primary/40 w-16 rounded border px-1.5 py-0.5 text-center font-mono text-xs tabular-nums focus:ring-2 focus:outline-none",
+            inputClassName,
+          )}
         />
         <span role="status" aria-live="polite" className="sr-only">
           {showRejection ? "Value not saved" : ""}
@@ -78,6 +93,7 @@ export function EditableNumber({
     <>
       <button
         onClick={() => {
+          typedRef.current = false;
           setDraft(String(value));
           setEditing(true);
         }}

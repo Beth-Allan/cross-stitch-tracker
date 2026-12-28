@@ -174,4 +174,18 @@ describe("EditableNumber", () => {
       expect(screen.getByRole("status")).toBe(before);
     });
   });
+
+  it("saves only when something was typed, even if it is the same number again", async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn();
+    render(<EditableNumber value={20} onSave={onSave} ariaLabel="Waste" />);
+
+    await user.click(screen.getByRole("button", { name: /waste/i }));
+    await user.keyboard("{Enter}");
+    expect(onSave).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole("button", { name: /waste/i }));
+    await user.keyboard("20{Enter}");
+    expect(onSave).toHaveBeenCalledExactlyOnceWith(20);
+  });
 });

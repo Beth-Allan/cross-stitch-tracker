@@ -937,6 +937,97 @@ describe("ChartMergedForm", () => {
     expect(await screen.findByText("Supply total: 500 stitches")).toBeInTheDocument();
   });
 
+  describe("the stitch count, from the supplies step", () => {
+    async function openSuppliesWithOneColour(user: ReturnType<typeof userEvent.setup>) {
+      const draft = {
+        version: 2,
+        form: {
+          name: "Estimated Chart",
+          designerId: null,
+          coverImageUrl: null,
+          coverThumbnailUrl: null,
+          stitchesWide: 100,
+          stitchesHigh: 150,
+          stitchCount: 0,
+          stitchCountApproximate: false,
+          genreIds: [],
+          isPaperChart: false,
+          isFormalKit: false,
+          kitColorCount: null,
+          isSAL: false,
+          notes: "",
+          status: "KITTING",
+          storageLocationId: null,
+          stitchingAppId: null,
+          fabricId: null,
+          needsOnionSkinning: false,
+          startDate: "",
+          finishDate: "",
+          ffoDate: "",
+          wantToStartNext: false,
+          preferredStartSeason: null,
+          startingStitches: 0,
+        },
+        supplies: [
+          {
+            id: "row-1",
+            supplyId: "thread-1",
+            type: "THREAD",
+            code: "310",
+            name: "Black",
+            brandName: "DMC",
+            hexColor: "#000000",
+            stitchCount: 14200,
+            need: 9,
+            have: 0,
+            isNeedOverridden: false,
+          },
+        ],
+        calcParams: { fabricCount: 14, strandCount: 2, overCount: 1, wastePercent: 20 },
+      };
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+      render(<ChartMergedForm {...defaultFormProps} />);
+      await waitFor(() =>
+        expect(screen.getByLabelText(/chart name/i)).toHaveValue("Estimated Chart"),
+      );
+      await user.click(screen.getByRole("button", { name: /add supplies/i }));
+      return screen.getByRole("banner", { name: /project summary/i });
+    }
+
+    it("swaps the estimate for the colours' total and saves it, keeping width and height", async () => {
+      mockCreateChartWithSupplies.mockResolvedValueOnce({ success: true, chartId: "new-1" });
+      const user = userEvent.setup();
+      const bar = await openSuppliesWithOneColour(user);
+      expect(bar).toHaveTextContent("15,000 stitches(estimated)");
+
+      await user.click(screen.getByRole("button", { name: "Use colours' total: 14,200" }));
+
+      expect(bar).toHaveTextContent("14,200 stitches");
+      expect(bar).not.toHaveTextContent("estimated");
+      await user.click(screen.getByRole("button", { name: "Create" }));
+      await waitFor(() => expect(mockCreateChartWithSupplies).toHaveBeenCalledTimes(1));
+      expect(mockCreateChartWithSupplies.mock.calls[0][0].chart).toMatchObject({
+        stitchCount: 14200,
+        stitchesWide: 100,
+        stitchesHigh: 150,
+      });
+    });
+
+    it("refuses a typed count too big to save, and keeps the one it had", async () => {
+      const toastError = vi.spyOn(toast, "error");
+      const user = userEvent.setup();
+      const bar = await openSuppliesWithOneColour(user);
+
+      await user.click(screen.getByRole("button", { name: /^stitch count/i }));
+      await user.keyboard("2147483648{Enter}");
+
+      expect(toastError).toHaveBeenCalledWith(
+        "Stitch count is too big to save. The largest number it can hold is 2,147,483,647.",
+      );
+      expect(bar).toHaveTextContent("15,000 stitches(estimated)");
+    });
+  });
+
   it("back to calculated on a new chart reaches the saved supplies, unmarked", async () => {
     const line = {
       skeinLengthMm: 8000,

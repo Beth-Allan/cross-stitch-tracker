@@ -61,7 +61,7 @@ import type {
   CreateSupplyData,
 } from "@/components/features/supply-table";
 import { MAX_CHART_NAME_LENGTH, MAX_CHART_NOTES_LENGTH } from "@/lib/validations/chart";
-import { LATEST_DATE } from "@/lib/validations/fields";
+import { LATEST_DATE, tooBigToSave } from "@/lib/validations/fields";
 import { lineNameOf } from "@/lib/utils/supply-label";
 import {
   beadSearchResult,
@@ -310,12 +310,11 @@ export function ChartMergedForm({
     [supplyRows],
   );
 
-  const effectiveStitchCount = useMemo(() => {
-    if (form.values.stitchCount > 0) return form.values.stitchCount;
-    if (form.values.stitchesWide > 0 && form.values.stitchesHigh > 0)
-      return form.values.stitchesWide * form.values.stitchesHigh;
-    return 0;
-  }, [form.values.stitchCount, form.values.stitchesWide, form.values.stitchesHigh]);
+  const handleStitchCountChange = (stitchCount: number) => {
+    const tooBig = tooBigToSave("Stitch count", stitchCount);
+    if (tooBig) toast.error(tooBig);
+    else form.setField("stitchCount", stitchCount);
+  };
 
   // Draft hydration on mount -- uses V2 format
   // Only fires in create mode -- edit mode loads from initialData via useChartForm
@@ -872,7 +871,10 @@ export function ChartMergedForm({
             name={form.values.name || "Untitled"}
             designerName={resolvedDesignerName}
             statusLabel={STATUS_CONFIG[form.values.status]?.label ?? "Unstarted"}
-            stitchCount={effectiveStitchCount}
+            stitchCount={form.effectiveStitchCount}
+            isEstimated={form.isAutoCalculated}
+            coloursTotal={supplyStitchTotal}
+            onStitchCountChange={handleStitchCountChange}
             onDetailsClick={handleDetailsClick}
           />
           <div className="mx-auto max-w-[720px] px-5 pb-20">
