@@ -302,7 +302,7 @@ describe("SupplyCatalog", () => {
   });
 
   describe("page by page", { timeout: 10_000 }, () => {
-    // Each look that finds nothing prints all sixty rows into its error, which on CI's slower
+    // Each look that finds nothing formats all sixty rows for its error, which on CI's slower
     // machine can use up the default one-second wait before the redraw lands. The group's own limit
     // is longer than the wait, so a redraw that never comes still fails by naming what was missing.
     const { asyncUtilTimeout } = getConfig();
