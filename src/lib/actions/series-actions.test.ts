@@ -4,6 +4,7 @@ import {
   createMockSeries,
   assertSuccess,
   assertFailure,
+  unvalidatedPayload,
 } from "@/__tests__/mocks";
 
 const mockAuth = vi.fn();
@@ -18,6 +19,7 @@ vi.mock("@/lib/db", () => ({
 
 vi.mock("next/cache", () => ({
   revalidatePath: vi.fn(),
+  revalidateTag: vi.fn(),
 }));
 
 const mockComputeSeriesProgress = vi.fn();
@@ -524,4 +526,195 @@ describe("series-actions", () => {
       expect(mockComputeSeriesProgress).toHaveBeenCalledWith(dbSeries.charts, 5);
     });
   });
+
+  describe("getChartsOutsideSeries", () => {
+    it("requires authentication", async () => {
+      mockAuth.mockResolvedValueOnce(null);
+      const { getChartsOutsideSeries } = await import("./series-actions");
+
+      await expect(getChartsOutsideSeries("s1")).rejects.toThrow("Unauthorized");
+    });
+
+    it("asks for her charts with no series as well as those in another one", async () => {
+      mockPrisma.chart.findMany.mockResolvedValueOnce([
+        { id: "c1", name: "Autumn Fairy", series: null },
+        { id: "c2", name: "Celtic Santa", series: { name: "Celtic Santas" } },
+      ]);
+      const { getChartsOutsideSeries } = await import("./series-actions");
+
+      const result = await getChartsOutsideSeries("s1");
+
+      expect(result).toEqual([
+        { id: "c1", name: "Autumn Fairy", seriesName: null },
+        { id: "c2", name: "Celtic Santa", seriesName: "Celtic Santas" },
+      ]);
+      // A bare "not s1" would leave out every chart with no series: SQL never calls null unequal
+      expect(mockPrisma.chart.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: {
+            project: { userId: "user-1" },
+            OR: [{ seriesId: null }, { seriesId: { not: "s1" } }],
+          },
+        }),
+      );
+    });
+  });
+
+  describe("addChartToSeries", () => {
+    it("requires authentication", async () => {
+      mockAuth.mockResolvedValueOnce(null);
+      const { addChartToSeries } = await import("./series-actions");
+
+      await expect(addChartToSeries("s1", "c1")).rejects.toThrow("Unauthorized");
+      expect(mockPrisma.chart.update).not.toHaveBeenCalled();
+    });
+
+    it("puts the chart in the series and refreshes the series it left", async () => {
+      mockPrisma.chart.findUnique.mockResolvedValueOnce({
+        seriesId: "s-old",
+        project: { userId: "user-1" },
+      });
+      const { addChartToSeries } = await import("./series-actions");
+      const { revalidatePath } = await import("next/cache");
+
+      const result = await addChartToSeries("s1", "c1");
+
+      assertSuccess(result);
+      expect(mockPrisma.chart.update).toHaveBeenCalledWith({
+        where: { id: "c1" },
+        data: { seriesId: "s1" },
+      });
+      for (const path of ["/series", "/series/s1", "/series/s-old", "/charts", "/charts/c1"]) {
+        expect(vi.mocked(revalidatePath)).toHaveBeenCalledWith(path);
+      }
+    });
+
+    it("addChartToSeries calls revalidateTag('stats') after a successful add", async () => {
+      mockPrisma.chart.findUnique.mockResolvedValueOnce({
+        seriesId: null,
+        project: { userId: "user-1" },
+      });
+      const { addChartToSeries } = await import("./series-actions");
+      const { revalidateTag } = await import("next/cache");
+
+      assertSuccess(await addChartToSeries("s1", "c1"));
+
+      expect(vi.mocked(revalidateTag)).toHaveBeenCalledWith("stats", { expire: 0 });
+    });
+
+    it.each([
+      ["is missing", null],
+      ["belongs to someone else", { seriesId: null, project: { userId: "user-2" } }],
+    ])("refuses a chart that %s, and refreshes nothing", async (_case, chart) => {
+      mockPrisma.chart.findUnique.mockResolvedValueOnce(chart);
+      const { addChartToSeries } = await import("./series-actions");
+      const { revalidateTag } = await import("next/cache");
+
+      const result = await addChartToSeries("s1", "c1");
+
+      assertFailure(result);
+      expect(result.error).toBe("Chart not found");
+      expect(mockPrisma.chart.update).not.toHaveBeenCalled();
+      expect(vi.mocked(revalidateTag)).not.toHaveBeenCalled();
+    });
+
+    it("returns a plain error when the save fails", async () => {
+      mockPrisma.chart.findUnique.mockResolvedValueOnce({
+        seriesId: null,
+        project: { userId: "user-1" },
+      });
+      mockPrisma.chart.update.mockRejectedValueOnce(new Error("Foreign key constraint"));
+      const { addChartToSeries } = await import("./series-actions");
+
+      const result = await addChartToSeries("gone", "c1");
+
+      assertFailure(result);
+      expect(result.error).toBe("Couldn't add the chart. Please try again.");
+    });
+  });
+
+  describe("removeChartFromSeries", () => {
+    it("requires authentication", async () => {
+      mockAuth.mockResolvedValueOnce(null);
+      const { removeChartFromSeries } = await import("./series-actions");
+
+      await expect(removeChartFromSeries("s1", "c1")).rejects.toThrow("Unauthorized");
+      expect(mockPrisma.chart.update).not.toHaveBeenCalled();
+    });
+
+    it("clears the chart's series and never deletes the chart", async () => {
+      mockPrisma.chart.findUnique.mockResolvedValueOnce({
+        seriesId: "s1",
+        project: { userId: "user-1" },
+      });
+      const { removeChartFromSeries } = await import("./series-actions");
+      const { revalidatePath } = await import("next/cache");
+
+      const result = await removeChartFromSeries("s1", "c1");
+
+      assertSuccess(result);
+      expect(mockPrisma.chart.update).toHaveBeenCalledWith({
+        where: { id: "c1" },
+        data: { seriesId: null },
+      });
+      expect(mockPrisma.chart.delete).not.toHaveBeenCalled();
+      expect(vi.mocked(revalidatePath)).toHaveBeenCalledWith("/series/s1");
+    });
+
+    it("removeChartFromSeries calls revalidateTag('stats') after a successful removal", async () => {
+      mockPrisma.chart.findUnique.mockResolvedValueOnce({
+        seriesId: "s1",
+        project: { userId: "user-1" },
+      });
+      const { removeChartFromSeries } = await import("./series-actions");
+      const { revalidateTag } = await import("next/cache");
+
+      assertSuccess(await removeChartFromSeries("s1", "c1"));
+
+      expect(vi.mocked(revalidateTag)).toHaveBeenCalledWith("stats", { expire: 0 });
+    });
+
+    it("leaves a chart alone when it has since moved to another series", async () => {
+      mockPrisma.chart.findUnique.mockResolvedValueOnce({
+        seriesId: "s2",
+        project: { userId: "user-1" },
+      });
+      const { removeChartFromSeries } = await import("./series-actions");
+      const { revalidateTag } = await import("next/cache");
+
+      const result = await removeChartFromSeries("s1", "c1");
+
+      assertFailure(result);
+      expect(result.error).toBe("That chart is no longer in this series.");
+      expect(mockPrisma.chart.update).not.toHaveBeenCalled();
+      expect(vi.mocked(revalidateTag)).not.toHaveBeenCalled();
+    });
+
+    it("refuses a chart that belongs to someone else", async () => {
+      mockPrisma.chart.findUnique.mockResolvedValueOnce({
+        seriesId: "s1",
+        project: { userId: "user-2" },
+      });
+      const { removeChartFromSeries } = await import("./series-actions");
+
+      const result = await removeChartFromSeries("s1", "c1");
+
+      assertFailure(result);
+      expect(result.error).toBe("Chart not found");
+      expect(mockPrisma.chart.update).not.toHaveBeenCalled();
+    });
+  });
+
+  it.each(["addChartToSeries", "removeChartFromSeries"] as const)(
+    "%s refuses a series id that is not text, before reading anything",
+    async (name) => {
+      const actions = await import("./series-actions");
+
+      const result = await actions[name](unvalidatedPayload(null), "c1");
+
+      assertFailure(result);
+      expect(mockPrisma.chart.findUnique).not.toHaveBeenCalled();
+      expect(mockPrisma.chart.update).not.toHaveBeenCalled();
+    },
+  );
 });

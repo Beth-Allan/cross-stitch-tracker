@@ -297,7 +297,7 @@ her words: do not ask those again.** Two features came out of them:
 **What the app does today** (read 2026-12-26):
 
 - `Chart.isSAL` is a tick on the chart form (`pattern-type-cards.tsx`) that nothing else reads.
-- `Chart.seriesId` puts a chart in one series. The series page counts finished charts and cannot add one.
+- `Chart.seriesId` puts a chart in one series. The series page counts finished charts, and adds and removes charts (PR #347).
 - A piece of fabric links to one project at a time (`Fabric.linkedProjectId`), and `@unique` gives a
   project one piece. The chart form and Pattern Dive refuse a piece already linked; the fabric form moves it.
 - Each project's thread line is rounded up to whole skeins by itself, so three projects sharing a colour

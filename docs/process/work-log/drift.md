@@ -41,6 +41,17 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-28 · D-160 · Adding charts from a series: the box stays open, and a chart in another series can be moved — ruled at `/tweak`
+
+**What needed a ruling.** DesignOS (`SeriesDetail.tsx`, "Add Chart to Series") closes its box after each chart, and
+offers "charts not in this series" without saying what happens to one that is already in a different series.
+
+**Surfaced to Beth:** the box stays open for several in a row (recommended), or closes after each one; a chart in
+another series shows "in Celtic Santas" beside its name and a click moves it (recommended), or is left out.
+**Her rulings, 2026-12-28:** "Stay open (Recommended)" and "Show it, labelled (Recommended)".
+
+**What it changed.** Built so in PR #347; the message after a move names the series the chart left.
+
 ### 2026-12-28 · D-159 · A series is edited in one box, and typing over its title goes — ruled at `/tweak`
 
 **What needed a ruling.** Her wish (tweak list, 11) is to edit a series' designer, total and notes, not its name

@@ -40,3 +40,10 @@ export type SeriesChart = OptionalFocalPoint & {
 export type SeriesDetail = Omit<SeriesWithStats, "coverCharts"> & {
   charts: SeriesChart[];
 };
+
+/** A chart outside the series being filled, with the series it would move from, if any */
+export type ChartToAdd = {
+  id: string;
+  name: string;
+  seriesName: string | null;
+};
