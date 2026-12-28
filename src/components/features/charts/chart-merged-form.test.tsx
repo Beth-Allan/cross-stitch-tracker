@@ -1251,6 +1251,53 @@ describe("ChartMergedForm", () => {
     expect(parsed.supplies[0].supplyId).toBe("thread-1");
   });
 
+  it("in supply mode, the colour added last is at the top, and Create still saves in the order added", async () => {
+    const row = (n: string) => ({
+      id: `row-${n}`,
+      supplyId: `thread-${n}`,
+      type: "THREAD",
+      code: n,
+      name: `Colour ${n}`,
+      brandName: "DMC",
+      hexColor: "#000000",
+      stitchCount: 500,
+      need: 2,
+      have: 0,
+      isNeedOverridden: false,
+    });
+    localStorage.setItem(
+      DRAFT_KEY,
+      JSON.stringify({
+        version: 2,
+        form: { name: "Long List", stitchCount: 10000 },
+        supplies: [row("first"), row("second"), row("third")],
+        calcParams: { fabricCount: 14, strandCount: 2, overCount: 1, wastePercent: 20 },
+      }),
+    );
+    mockCreateChartWithSupplies.mockResolvedValue({ success: true, chartId: "new-chart-id" });
+
+    const user = userEvent.setup();
+    render(<ChartMergedForm {...defaultFormProps} />);
+    await waitFor(() => {
+      expect(screen.getByLabelText(/chart name/i)).toHaveValue("Long List");
+    });
+    await user.click(screen.getByRole("button", { name: /add supplies/i }));
+
+    const names = await screen.findAllByText(/^Colour (first|second|third)$/);
+    expect(names.map((n) => n.textContent)).toEqual([
+      "Colour third",
+      "Colour second",
+      "Colour first",
+    ]);
+
+    await user.click(screen.getByRole("button", { name: "Create" }));
+    await waitFor(() => {
+      expect(mockCreateChartWithSupplies).toHaveBeenCalledTimes(1);
+    });
+    const sent = mockCreateChartWithSupplies.mock.calls[0][1].threads as { supplyId: string }[];
+    expect(sent.map((t) => t.supplyId)).toEqual(["thread-first", "thread-second", "thread-third"]);
+  });
+
   it("draft restore loads supply rows into adapter via loadRows", async () => {
     const v2Draft = {
       version: 2,

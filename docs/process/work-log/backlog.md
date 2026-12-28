@@ -100,14 +100,13 @@ her where neither shows the control. The order is the logging session's, most-hi
 rest of her list is in the other sections of this file (9 above; 5, 10, 17 and 18 under Feature wishes; 7, 24 and
 the spacing half of 23 under Design-track inputs), and 25 is a fault (maintenance ledger, 2026-12-27).
 
-1. **Her 14 · A colour just added shows at the top** · _"better way of adding supplies, especially with long lists
-   of colours (scrolls off the bottom of the screen so it's hard to see what colour has been added)"_. Today the
-   search box is the table's first row, a new line lands at the bottom of its section (the project tab sorts by
-   "Added", oldest first; the new-chart step has no sort) and nothing scrolls to it. Offered newest at the top
-   (recommended), a search box that stays in view, or a "just added" line, she chose the first, with: _"for some
-   reason I feel like that's how we tried it once as well and it didn't work? I'm happy to go with newest at the
-   top to see if it can work now though."_ No trace of that try in the records or the commit titles (searched
-   2026-12-27): look once more before building, and tell her what was found.
+1. **Taken 2026-12-27, PR #330 · Her 14 · A colour just added shows at the top** · _"better way of adding
+   supplies, especially with long lists of colours (scrolls off the bottom of the screen so it's hard to see what
+   colour has been added)"_; at `/tweak`: _"colors I add show at the top of the list instead of the bottom"_. Newest
+   first in every section, on a project's Supplies tab and in a new chart's supplies step; A-Z is unchanged.
+   **The earlier try she remembered:** sketches 001 and 002 (May 2026) and the table's design (`docs/archive/planning/`,
+   `10-UI-SPEC.md`, "newest first within section") had it, but the next step kept the older rule, the order added, so
+   that a pattern's list can be checked for gaps (D-21 in `07-CONTEXT.md`). It never reached the app, so it was never tried and dropped.
 2. **Her 12 · Backing out of a colour picked by mistake** · _"Way to cancel out of adding a new supply other than
    adding it, then deleting it"_. Asked which case, she chose "An existing colour" (picked from the search
    results by mistake, with no way out before it was added) over the brand-new colour. Read from the code, a

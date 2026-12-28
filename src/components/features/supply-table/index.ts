@@ -25,6 +25,7 @@ export type {
 } from "./types";
 export { DEFAULT_CALC_PARAMS } from "./types";
 export { countFor, projectCalcParams, skeinLineOf } from "./thread-need";
+export { newestFirst } from "./newest-first";
 export { SupplyCreateRefused } from "./supply-create-refused";
 
 // Adapters

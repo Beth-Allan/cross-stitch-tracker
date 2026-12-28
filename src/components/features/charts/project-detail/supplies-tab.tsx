@@ -3,7 +3,12 @@
 import { useState, useMemo, useCallback, useTransition, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { SupplyTable, projectCalcParams, skeinLineOf } from "@/components/features/supply-table";
+import {
+  SupplyTable,
+  newestFirst,
+  projectCalcParams,
+  skeinLineOf,
+} from "@/components/features/supply-table";
 import { lineNameOf } from "@/lib/utils/supply-label";
 import { naturalSortByCode } from "@/lib/utils/natural-sort";
 import type { SupplyRow, CalcParams, FabricOption } from "@/components/features/supply-table";
@@ -92,7 +97,7 @@ function sortSupplyRows(items: SupplyRow[], sortOption: SupplySortOption): Suppl
   if (sortOption === "alpha") {
     return [...items].sort((a, b) => naturalSortByCode(a.code, b.code));
   }
-  return items; // "added" = insertion order (already from server)
+  return newestFirst(items);
 }
 
 export function SuppliesTab({ project, supplies, calculator }: SuppliesTabProps) {

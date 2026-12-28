@@ -430,22 +430,59 @@ describe("SuppliesTab", () => {
       expect(azBtn).toHaveAttribute("aria-pressed", "false");
     });
 
+    it("shows the newest at the top of each section", () => {
+      const thread = (id: string, colorName: string) =>
+        makeThread({
+          id,
+          thread: {
+            line: createMockThreadLine(),
+            ...createMockThread({ id: `t-${id}`, colorName }),
+            brand: mockBrand,
+          },
+        });
+      const bead = (id: string, colorName: string) =>
+        makeBead({
+          id,
+          bead: { ...createMockBead({ id: `b-${id}`, colorName }), brand: mockBrand },
+        });
+      const specialty = (id: string, colorName: string) =>
+        makeSpecialty({
+          id,
+          specialtyItem: {
+            ...createMockSpecialtyItem({ id: `s-${id}`, colorName, description: "" }),
+            brand: mockBrand,
+          },
+        });
+      render(
+        <SuppliesTab
+          project={defaultProject}
+          supplies={{
+            threads: [
+              thread("1", "Thread one"),
+              thread("2", "Thread two"),
+              thread("3", "Thread three"),
+            ],
+            beads: [bead("1", "Bead one"), bead("2", "Bead two")],
+            specialty: [specialty("1", "Specialty one"), specialty("2", "Specialty two")],
+          }}
+        />,
+      );
+
+      const names = screen.getAllByText(/^(Thread|Bead|Specialty) (one|two|three)$/);
+      expect(names.map((n) => n.textContent)).toEqual([
+        "Thread three",
+        "Thread two",
+        "Thread one",
+        "Bead two",
+        "Bead one",
+        "Specialty two",
+        "Specialty one",
+      ]);
+    });
+
     it("clicking A-Z button sorts rows alphabetically by code", async () => {
       const user = userEvent.setup();
       const threads = [
-        makeThread({
-          id: "pt-z",
-          thread: {
-            line: createMockThreadLine(),
-            ...createMockThread({
-              id: "t-z",
-              colorCode: "Zzz",
-              colorName: "Z Thread",
-              hexColor: "#000",
-            }),
-            brand: mockBrand,
-          },
-        }),
         makeThread({
           id: "pt-a",
           thread: {
@@ -459,12 +496,25 @@ describe("SuppliesTab", () => {
             brand: mockBrand,
           },
         }),
+        makeThread({
+          id: "pt-z",
+          thread: {
+            line: createMockThreadLine(),
+            ...createMockThread({
+              id: "t-z",
+              colorCode: "Zzz",
+              colorName: "Z Thread",
+              hexColor: "#000",
+            }),
+            brand: mockBrand,
+          },
+        }),
       ];
       render(
         <SuppliesTab project={defaultProject} supplies={{ threads, beads: [], specialty: [] }} />,
       );
 
-      // In "added" order, "Zzz" appears before "111"
+      // "Zzz" was added last, so it starts at the top
       const allCodes = screen.getAllByText(/Zzz|111/);
       expect(allCodes[0]).toHaveTextContent("Zzz");
       expect(allCodes[1]).toHaveTextContent("111");
@@ -493,7 +543,7 @@ describe("SuppliesTab", () => {
         <SuppliesTab
           project={defaultProject}
           supplies={{
-            threads: [codeThread("plain", "1"), codeThread("padded", "01")],
+            threads: [codeThread("padded", "01"), codeThread("plain", "1")],
             beads: [],
             specialty: [],
           }}
@@ -506,22 +556,9 @@ describe("SuppliesTab", () => {
       expect(sortedNames.map((n) => n.textContent)).toEqual(["Colour padded", "Colour plain"]);
     });
 
-    it("clicking Added button returns to insertion order", async () => {
+    it("clicking Added button returns to newest first", async () => {
       const user = userEvent.setup();
       const threads = [
-        makeThread({
-          id: "pt-z",
-          thread: {
-            line: createMockThreadLine(),
-            ...createMockThread({
-              id: "t-z",
-              colorCode: "Zzz",
-              colorName: "Z Thread",
-              hexColor: "#000",
-            }),
-            brand: mockBrand,
-          },
-        }),
         makeThread({
           id: "pt-a",
           thread: {
@@ -531,6 +568,19 @@ describe("SuppliesTab", () => {
               colorCode: "111",
               colorName: "A Thread",
               hexColor: "#FFF",
+            }),
+            brand: mockBrand,
+          },
+        }),
+        makeThread({
+          id: "pt-z",
+          thread: {
+            line: createMockThreadLine(),
+            ...createMockThread({
+              id: "t-z",
+              colorCode: "Zzz",
+              colorName: "Z Thread",
+              hexColor: "#000",
             }),
             brand: mockBrand,
           },
@@ -545,7 +595,7 @@ describe("SuppliesTab", () => {
       // Back to Added
       await user.click(screen.getByRole("button", { name: "Added" }));
 
-      // Back to insertion order: "Zzz" before "111"
+      // "Zzz", added last, is back on top
       const codes = screen.getAllByText(/Zzz|111/);
       expect(codes[0]).toHaveTextContent("Zzz");
       expect(codes[1]).toHaveTextContent("111");
