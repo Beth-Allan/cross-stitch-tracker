@@ -359,10 +359,10 @@ export function ShoppingCart({ data, imageUrls }: ShoppingCartProps) {
                 projects={filteredProjects}
                 selectedIds={selectedIds}
                 imageUrls={imageUrls}
-                threads={filteredThreads}
-                beads={filteredBeads}
-                specialty={filteredSpecialty}
-                fabrics={filteredFabrics}
+                threads={data.threads}
+                beads={data.beads}
+                specialty={data.specialty}
+                fabrics={data.fabrics}
                 onToggle={toggleProject}
                 onSelectAll={isSearchActive ? selectVisible : selectAll}
                 selectAllLabel={isSearchActive ? "Select visible" : "Select all"}

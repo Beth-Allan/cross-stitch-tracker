@@ -54,6 +54,10 @@ const mockData: ShoppingCartData = {
       beadCount: 2,
       specialtyCount: 1,
       fabricNeeded: true,
+      hasFabric: false,
+      stitchCount: 0,
+      stitchesWide: 0,
+      stitchesHigh: 0,
     },
     {
       projectId: "p2",
@@ -68,6 +72,10 @@ const mockData: ShoppingCartData = {
       beadCount: 0,
       specialtyCount: 0,
       fabricNeeded: false,
+      hasFabric: true,
+      stitchCount: 0,
+      stitchesWide: 0,
+      stitchesHigh: 0,
     },
     {
       projectId: "p3",
@@ -82,6 +90,10 @@ const mockData: ShoppingCartData = {
       beadCount: 0,
       specialtyCount: 0,
       fabricNeeded: true,
+      hasFabric: false,
+      stitchCount: 0,
+      stitchesWide: 0,
+      stitchesHigh: 0,
     },
     {
       projectId: "p4",
@@ -96,6 +108,10 @@ const mockData: ShoppingCartData = {
       beadCount: 0,
       specialtyCount: 0,
       fabricNeeded: false,
+      hasFabric: true,
+      stitchCount: 0,
+      stitchesWide: 0,
+      stitchesHigh: 0,
     },
   ],
   threads: [
@@ -248,6 +264,17 @@ describe("ShoppingCart", () => {
     render(<ShoppingCart data={mockData} imageUrls={{}} />);
     expect(screen.getByText("Shopping for:")).toBeInTheDocument();
     expect(screen.getByLabelText("Remove Forest Sampler")).toBeInTheDocument();
+  });
+
+  it("opens an unticked project's row to its own supplies, and leaves the list to ticked ones", async () => {
+    const user = userEvent.setup();
+    render(<ShoppingCart data={mockData} imageUrls={{}} />);
+
+    await user.click(screen.getByRole("button", { name: "Expand Ocean Waves supplies" }));
+
+    expect(screen.getByText("DMC 415")).toBeInTheDocument();
+    expect(screen.queryByText("DMC 310")).not.toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Shopping List" })).toBeInTheDocument();
   });
 
   it("filtering by selected projects returns correct subset", () => {
@@ -431,6 +458,10 @@ describe("ShoppingCart", () => {
           beadCount: 0,
           specialtyCount: 0,
           fabricNeeded: false,
+          hasFabric: true,
+          stitchCount: 0,
+          stitchesWide: 0,
+          stitchesHigh: 0,
         },
       ],
       threads: [

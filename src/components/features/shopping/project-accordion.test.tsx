@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, userEvent } from "@/__tests__/test-utils";
 import { ProjectAccordion } from "./project-accordion";
-import type { ShoppingCartProject } from "@/types/dashboard";
+import type { ShoppingCartProject, ShoppingSupplyNeed } from "@/types/dashboard";
 import type { ProjectStatus } from "@/generated/prisma/client";
 
 vi.mock("next/image", () => ({
@@ -36,8 +36,30 @@ function makeProject(overrides?: Partial<ShoppingCartProject>): ShoppingCartProj
     beadCount: 0,
     specialtyCount: 0,
     fabricNeeded: false,
+    hasFabric: true,
+    stitchCount: 0,
+    stitchesWide: 0,
+    stitchesHigh: 0,
     ...overrides,
   } as ShoppingCartProject;
+}
+
+function makeThread(overrides?: Partial<ShoppingSupplyNeed>): ShoppingSupplyNeed {
+  return {
+    junctionId: "jt1",
+    supplyId: "s1",
+    brandName: "DMC",
+    lineName: null,
+    code: "310",
+    colorName: "Black",
+    hexColor: "#000000",
+    quantityRequired: 3,
+    quantityAcquired: 1,
+    unit: "skeins",
+    projectId: "p1",
+    projectName: "Test Project",
+    ...overrides,
+  };
 }
 
 const defaultProps = {
@@ -265,26 +287,59 @@ describe("ProjectAccordion", () => {
   });
 
   describe("Expand/collapse detail rendering", () => {
-    it("shows not-selected message when expanded but not selected", async () => {
+    it("opens an unticked project to what it needs, and a quantity can be changed there", async () => {
       const user = userEvent.setup();
-      const project = makeProject({ status: "IN_PROGRESS" });
+      const onUpdateAcquired = vi.fn();
       render(
         <ProjectAccordion
           {...defaultProps}
-          projects={[project]}
+          projects={[makeProject({ fabricNeeded: true, hasFabric: false })]}
           imageUrls={{}}
-          selectedIds={new Set()}
-          totalCount={1}
-          visibleCount={1}
+          threads={[makeThread()]}
+          fabrics={[
+            {
+              projectId: "p1",
+              projectName: "Test Project",
+              stitchesWide: 200,
+              stitchesHigh: 150,
+              hasFabric: false,
+              fabricName: null,
+            },
+          ]}
+          onUpdateAcquired={onUpdateAcquired}
         />,
       );
 
-      const expandBtn = screen.getByRole("button", {
-        name: /Expand Test Project supplies/,
-      });
-      await user.click(expandBtn);
+      await user.click(screen.getByRole("button", { name: /Expand Test Project supplies/ }));
 
-      expect(screen.getByText("Select this project to see supply details")).toBeInTheDocument();
+      expect(screen.getByRole("checkbox", { name: "Select Test Project" })).not.toBeChecked();
+      expect(screen.getByText("DMC 310")).toBeInTheDocument();
+      expect(screen.getByText("Needs fabric")).toBeInTheDocument();
+
+      await user.click(screen.getByRole("button", { name: "Increment quantity" }));
+
+      expect(onUpdateAcquired).toHaveBeenCalledWith("thread", "jt1", 2);
+    });
+
+    it("names only ticked projects as also needing a colour", async () => {
+      const user = userEvent.setup();
+      render(
+        <ProjectAccordion
+          {...defaultProps}
+          projects={[makeProject()]}
+          imageUrls={{}}
+          selectedIds={new Set(["p2"])}
+          threads={[
+            makeThread(),
+            makeThread({ junctionId: "jt2", projectId: "p2", projectName: "Ticked One" }),
+            makeThread({ junctionId: "jt3", projectId: "p3", projectName: "Unticked One" }),
+          ]}
+        />,
+      );
+
+      await user.click(screen.getByRole("button", { name: /Expand Test Project supplies/ }));
+
+      expect(screen.getByText("Also in Ticked One")).toBeInTheDocument();
     });
 
     it("shows supply details when expanded and selected with thread data", async () => {
@@ -584,6 +639,89 @@ describe("ProjectAccordion", () => {
       await user.click(expandBtn);
 
       expect(screen.getByText("No supply data for this project")).toBeInTheDocument();
+    });
+  });
+
+  describe("What is left to buy", () => {
+    const bought = { quantityRequired: 2, quantityAcquired: 2 };
+
+    it("counts only what is still to buy, the fabric included", () => {
+      render(
+        <ProjectAccordion
+          {...defaultProps}
+          projects={[makeProject({ threadCount: 3, fabricNeeded: true, hasFabric: false })]}
+          imageUrls={{}}
+          threads={[
+            makeThread(),
+            makeThread({ junctionId: "jt2", supplyId: "s2", ...bought }),
+            makeThread({ junctionId: "jt3", supplyId: "s3", ...bought }),
+          ]}
+        />,
+      );
+
+      expect(screen.getByText(/\b2 items needed/)).toBeInTheDocument();
+    });
+
+    it("says all bought when nothing is left", () => {
+      render(
+        <ProjectAccordion
+          {...defaultProps}
+          projects={[makeProject({ threadCount: 1 })]}
+          imageUrls={{}}
+          threads={[makeThread(bought)]}
+        />,
+      );
+
+      expect(screen.getByText("all bought")).toBeInTheDocument();
+      expect(screen.queryByText(/needed/)).not.toBeInTheDocument();
+    });
+
+    it("does not say all bought while a chart of unknown size has no fabric", () => {
+      render(
+        <ProjectAccordion
+          {...defaultProps}
+          projects={[makeProject({ threadCount: 1, fabricNeeded: false, hasFabric: false })]}
+          imageUrls={{}}
+          threads={[makeThread(bought)]}
+        />,
+      );
+
+      expect(screen.getByText("all bought but the fabric")).toBeInTheDocument();
+    });
+  });
+
+  describe("Size", () => {
+    it("shows the stitch count and the size tag", () => {
+      render(
+        <ProjectAccordion
+          {...defaultProps}
+          projects={[makeProject({ stitchCount: 12500 })]}
+          imageUrls={{}}
+        />,
+      );
+
+      expect(screen.getByText("12,500 stitches")).toBeInTheDocument();
+      expect(screen.getByText("Medium")).toBeInTheDocument();
+    });
+
+    it("works the count out from width and height when none was entered", () => {
+      render(
+        <ProjectAccordion
+          {...defaultProps}
+          projects={[makeProject({ stitchesWide: 200, stitchesHigh: 150 })]}
+          imageUrls={{}}
+        />,
+      );
+
+      expect(screen.getByText("30,000 stitches")).toBeInTheDocument();
+      expect(screen.getByText("Large")).toBeInTheDocument();
+    });
+
+    it("shows neither when the size is unknown", () => {
+      render(<ProjectAccordion {...defaultProps} projects={[makeProject()]} imageUrls={{}} />);
+
+      expect(screen.queryByText(/stitches/)).not.toBeInTheDocument();
+      expect(screen.queryByText("Mini")).not.toBeInTheDocument();
     });
   });
 });

@@ -1,10 +1,14 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { Fragment, useCallback, useMemo, useState } from "react";
 import { CheckSquare, ChevronRight, Search, Square } from "lucide-react";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { getObjectPositionStyle } from "@/lib/utils/focal-point";
+import { formatNumber } from "@/lib/utils/format-number";
+import { isStillToBuy } from "@/lib/utils/kitting";
+import { chartTotalStitches } from "@/lib/utils/size-category";
+import { SizeBadge } from "@/components/features/charts/size-badge";
 import { StatusBadge } from "@/components/features/charts/status-badge";
 import { ColorSwatch } from "@/components/features/supplies/color-swatch";
 import { StatusGroup, STATUS_GROUP_ORDER } from "./status-group";
@@ -31,10 +35,23 @@ function buildIndex<T extends { projectId: string }>(items: T[]): Map<string, T[
   return map;
 }
 
+/** What the row says is left to buy, or null for a project with nothing listed. */
+function leftToBuyLabel(
+  project: ShoppingCartProject,
+  supplies: ShoppingSupplyNeed[],
+): string | null {
+  const left = supplies.filter(isStillToBuy).length + (project.fabricNeeded ? 1 : 0);
+  if (left > 0) return `${left} item${left !== 1 ? "s" : ""} needed`;
+  if (supplies.length === 0) return null;
+  // Fabric is a line on the list only once the chart's size is known, so its absence is said here.
+  return project.hasFabric ? "all bought" : "all bought but the fabric";
+}
+
 interface ProjectAccordionProps {
   projects: ShoppingCartProject[];
   selectedIds: Set<string>;
   imageUrls: Record<string, string>;
+  /** Every project's supplies, ticked or not: a row opens to what it needs before it is ticked. */
   threads: ShoppingSupplyNeed[];
   beads: ShoppingSupplyNeed[];
   specialty: ShoppingSupplyNeed[];
@@ -169,11 +186,16 @@ export function ProjectAccordion({
                   const projectSpecialty = specialtyByProject.get(project.projectId) ?? [];
                   const projectFabric = fabricsByProject.get(project.projectId)?.[0];
 
-                  const totalNeeds =
-                    project.threadCount +
-                    project.beadCount +
-                    project.specialtyCount +
-                    (project.fabricNeeded ? 1 : 0);
+                  const totalStitches = chartTotalStitches(project);
+                  const details = [
+                    project.designerName,
+                    leftToBuyLabel(project, [
+                      ...projectThreads,
+                      ...projectBeads,
+                      ...projectSpecialty,
+                    ]),
+                    totalStitches > 0 ? `${formatNumber(totalStitches)} stitches` : null,
+                  ].filter((detail) => detail !== null);
 
                   return (
                     <div
@@ -235,11 +257,19 @@ export function ProjectAccordion({
                               </span>
                               <StatusBadge status={project.status} />
                             </div>
-                            <p className="text-muted-foreground mt-0.5 text-xs">
-                              {project.designerName}
-                              {totalNeeds > 0 &&
-                                ` · ${totalNeeds} item${totalNeeds !== 1 ? "s" : ""} needed`}
-                            </p>
+                            <div className="text-muted-foreground mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs">
+                              {details.map((detail, index) => (
+                                <Fragment key={detail}>
+                                  {index > 0 && <span aria-hidden="true">·</span>}
+                                  <span>{detail}</span>
+                                </Fragment>
+                              ))}
+                              <SizeBadge
+                                stitchCount={project.stitchCount}
+                                stitchesWide={project.stitchesWide}
+                                stitchesHigh={project.stitchesHigh}
+                              />
+                            </div>
                           </div>
                           <ChevronRight
                             className={cn(
@@ -250,7 +280,7 @@ export function ProjectAccordion({
                         </button>
                       </div>
 
-                      {isExpanded && isSelected && (
+                      {isExpanded && (
                         <div className="border-border/60 border-t">
                           {projectThreads.length > 0 && (
                             <SupplyGroup
@@ -315,12 +345,6 @@ export function ProjectAccordion({
                                 No supply data for this project
                               </div>
                             )}
-                        </div>
-                      )}
-
-                      {isExpanded && !isSelected && (
-                        <div className="border-border/60 text-muted-foreground border-t px-4 py-6 text-center text-sm">
-                          Select this project to see supply details
                         </div>
                       )}
                     </div>

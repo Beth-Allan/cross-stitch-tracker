@@ -40,7 +40,7 @@ export default function ShoppingLoading() {
                   {Array.from({ length: projects }).map((_, i) => (
                     <div
                       key={i}
-                      className="border-border bg-card flex h-[66px] items-center gap-3 rounded-xl border p-3"
+                      className="border-border bg-card flex h-[88px] items-center gap-3 rounded-xl border p-3 sm:h-[68px]"
                     >
                       <Skeleton className="size-5" />
                       <Skeleton className="size-10 shrink-0" />
