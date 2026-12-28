@@ -183,6 +183,22 @@ export function OverviewTab({ chart, supplies, sessionCount }: OverviewTabProps)
               }
             />
           )}
+          {chart.series && (
+            <DetailRow
+              label="Series"
+              value={
+                <>
+                  <Link
+                    href={`/series/${chart.series.id}`}
+                    className="text-primary hover:underline"
+                  >
+                    {chart.series.name}
+                  </Link>
+                  {chart.series.totalCount !== null && ` (${chart.series.totalCount} in series)`}
+                </>
+              }
+            />
+          )}
           {chart.genres.length > 0 && (
             <DetailRow label="Genres" value={chart.genres.map((g) => g.name).join(", ")} />
           )}

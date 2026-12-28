@@ -253,10 +253,11 @@ export function createMockChartWithRelations(
   overrides?: Partial<Chart> & {
     project?: Partial<ProjectWithRelations> | null;
     designer?: Partial<Designer> | null;
+    series?: ChartWithProject["series"];
     genres?: Genre[];
   },
 ): ChartWithProject {
-  const { project, designer, genres, ...chartOverrides } = overrides ?? {};
+  const { project, designer, series, genres, ...chartOverrides } = overrides ?? {};
   const chart = createMockChart(chartOverrides);
 
   return {
@@ -264,6 +265,7 @@ export function createMockChartWithRelations(
     project:
       project === null ? null : createMockProjectWithRelations({ chartId: chart.id, ...project }),
     designer: designer === undefined || designer === null ? null : createMockDesigner(designer),
+    series: series ?? null,
     genres: genres ?? [],
     files: [],
   };

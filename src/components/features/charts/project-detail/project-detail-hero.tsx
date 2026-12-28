@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { NOT_STARTED_STATUSES } from "@/lib/utils/status";
 import { getEffectiveStitchCount } from "@/lib/utils/size-category";
 import { formatNumber } from "@/lib/utils/format-number";
+import { seriesLabel } from "@/lib/utils/series-label";
 import { calculateProgressPercent } from "@/lib/utils/progress";
 import type { ProjectStatus } from "@/generated/prisma/client";
 import type { ChartWithProject } from "@/types/chart";
@@ -65,6 +66,13 @@ export function ProjectDetailHero({
       ? calculateProgressPercent(project.stitchesCompleted, effectiveStitchCount)
       : null;
 
+  const designerAndSeries = [
+    chart.designer && `Designer: ${chart.designer.name}`,
+    chart.series && seriesLabel(chart.series.name),
+  ]
+    .filter(Boolean)
+    .join(" \u00B7 ");
+
   return (
     <div className={cn("space-y-4 rounded-lg", getCelebrationClasses(status))}>
       <HeroCoverBanner
@@ -90,9 +98,7 @@ export function ProjectDetailHero({
         {chart.name}
       </h1>
 
-      {chart.designer && (
-        <p className="text-muted-foreground text-base">Designer: {chart.designer.name}</p>
-      )}
+      {designerAndSeries && <p className="text-muted-foreground text-base">{designerAndSeries}</p>}
 
       <div className="flex flex-wrap items-center gap-3">
         {project && (

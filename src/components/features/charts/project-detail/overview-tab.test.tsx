@@ -43,6 +43,7 @@ function makeChart(
     notes: null,
     dateAdded: new Date("2025-01-01T12:00:00Z"),
     designer: { id: "d-1", name: "Test Designer" },
+    series: null,
     genres: [{ id: "g-1", name: "Sampler" }],
     ...overrides.chart,
     project: {
@@ -224,6 +225,32 @@ describe("OverviewTab", () => {
       render(<OverviewTab chart={chart} supplies={makeSupplies()} sessionCount={0} />);
 
       expect(screen.getByText(/300w\s*[x\u00D7]\s*150h/)).toBeInTheDocument();
+    });
+
+    it("links the chart's series and says how many are in it", () => {
+      const chart = makeChart({
+        chart: { series: { id: "series-1", name: "Mini Bottles", totalCount: 12 } },
+      });
+      render(<OverviewTab chart={chart} supplies={makeSupplies()} sessionCount={0} />);
+
+      const link = screen.getByRole("link", { name: "Mini Bottles" });
+      expect(link).toHaveAttribute("href", "/series/series-1");
+      expect(link.parentElement).toHaveTextContent("Mini Bottles (12 in series)");
+    });
+
+    it("gives no number for a series whose size was never entered", () => {
+      const chart = makeChart({
+        chart: { series: { id: "series-1", name: "Mini Bottles", totalCount: null } },
+      });
+      render(<OverviewTab chart={chart} supplies={makeSupplies()} sessionCount={0} />);
+
+      expect(screen.getByRole("link", { name: "Mini Bottles" })).toBeInTheDocument();
+      expect(screen.queryByText(/in series/)).toBeNull();
+    });
+
+    it("has no Series row for a chart outside any series", () => {
+      render(<OverviewTab chart={makeChart()} supplies={makeSupplies()} sessionCount={0} />);
+      expect(screen.queryByText("Series")).toBeNull();
     });
 
     it("shows designer name", () => {

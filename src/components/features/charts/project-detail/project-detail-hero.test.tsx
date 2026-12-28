@@ -45,6 +45,24 @@ describe("ProjectDetailHero", () => {
     expect(screen.getByText(/Designer: Jane Doe/)).toBeInTheDocument();
   });
 
+  it("names the chart's series after its designer", () => {
+    const chart = createMockChartWithRelations({
+      designer: { name: "Jane Doe" },
+      series: { id: "series-1", name: "Mini Bottles", totalCount: 12 },
+    });
+    render(<ProjectDetailHero chart={chart} imageUrls={{}} />);
+    expect(screen.getByText("Designer: Jane Doe \u00B7 Mini Bottles series")).toBeInTheDocument();
+  });
+
+  it("names the series of a chart with no designer", () => {
+    const chart = createMockChartWithRelations({
+      designer: null,
+      series: { id: "series-1", name: "Mini Bottles", totalCount: null },
+    });
+    render(<ProjectDetailHero chart={chart} imageUrls={{}} />);
+    expect(screen.getByText("Mini Bottles series")).toBeInTheDocument();
+  });
+
   it("renders stitch count formatted with commas", () => {
     render(<ProjectDetailHero chart={defaultChart} imageUrls={{}} />);
     expect(screen.getByText(/45,000/)).toBeInTheDocument();

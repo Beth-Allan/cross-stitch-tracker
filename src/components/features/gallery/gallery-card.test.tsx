@@ -188,6 +188,16 @@ describe("GalleryCard", () => {
       expect(link).toHaveAttribute("href", "/charts/chart-abc");
     });
 
+    it("names the chart's series after its designer", () => {
+      const card = createMockGalleryCard({
+        designerName: "Jane Designer",
+        seriesId: "series-1",
+        seriesName: "Mini Bottles",
+      });
+      render(<GalleryCard card={card} />);
+      expect(screen.getByText("Jane Designer (Mini Bottles series)")).toBeInTheDocument();
+    });
+
     it("renders designer name", () => {
       const card = createMockGalleryCard({
         designerName: "Jane Designer",

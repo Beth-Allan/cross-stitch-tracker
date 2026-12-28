@@ -39,6 +39,11 @@ const defaultProps = {
   hasProjects: true,
 };
 
+const oneInASeries = [
+  createMockGalleryCard({ chartId: "c1", seriesId: "series-1", seriesName: "Mini Bottles" }),
+  createMockGalleryCard({ chartId: "c2" }),
+];
+
 describe("GalleryGrid", () => {
   describe("Gallery view", () => {
     it("renders cards in a grid layout with role='list'", () => {
@@ -68,6 +73,20 @@ describe("GalleryGrid", () => {
       render(<GalleryGrid {...defaultProps} view="list" />);
       expect(screen.getAllByText("Test Designer")).toHaveLength(2);
     });
+
+    it("names the series on the row of the chart that has one", () => {
+      render(<GalleryGrid {...defaultProps} cards={oneInASeries} view="list" />);
+      const [inSeries, alone] = screen.getAllByRole("listitem");
+      expect(inSeries).toHaveTextContent("Test Designer (Mini Bottles series)");
+      expect(alone).toHaveTextContent("Test Designer");
+      expect(alone).not.toHaveTextContent("series");
+    });
+
+    it("keeps the series out of the designer's cut-off line, so a phone's narrow row shows it", () => {
+      render(<GalleryGrid {...defaultProps} cards={oneInASeries} view="list" />);
+      const series = screen.getByText("(Mini Bottles series)");
+      expect(series).not.toHaveTextContent("Test Designer");
+    });
   });
 
   describe("Table view", () => {
@@ -79,6 +98,13 @@ describe("GalleryGrid", () => {
       // Check for key column headers
       expect(screen.getByText("Project")).toBeInTheDocument();
       expect(screen.getByText("Status")).toBeInTheDocument();
+    });
+
+    it("names the series in the Designer column and in the phone's line under the name", () => {
+      render(<GalleryGrid {...defaultProps} cards={oneInASeries} view="table" />);
+      const cells = screen.getAllByRole("row")[1].querySelectorAll("td");
+      expect(cells[0]).toHaveTextContent("Test Designer (Mini Bottles series)");
+      expect(cells[2]).toHaveTextContent("Test Designer (Mini Bottles series)");
     });
 
     it("renders sortable column headers as buttons", () => {
