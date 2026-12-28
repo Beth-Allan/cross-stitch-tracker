@@ -138,15 +138,11 @@ the spacing half of 23 under Design-track inputs), and 25 is a fault (maintenanc
    **Then the covers (#341)**, at `/tweak`: _"more series work (covers?)"_. Offered a row of four, a strip to scroll
    or every cover small, she chose the row of four, "+3" on the last when there are more, on Pattern Dive's
    Series tab and the Series page both. What else she wants soon is 10 to 14, below.
-7. **Her 23 · The shopping list shows what a project needs before it is ticked, and its size** · _"shopping list -
-   should be able to expand to see what items are needed before selecting as a chart. ... Should also have the
-   size tag (mini, small, medium, large, etc) on the project details and stitch count."_ Today an unticked
-   project's row opens to "Select this project to see supply details", which a test pins: D-149 ③ is her word
-   for that test's change. Its needs are already loaded. Rows show no stitch count or size tag; the tag exists
-   (`size-category.ts`) and its boundaries are an open question (Q-003), so use it as built. Her size-tag
-   sentence was read as about these rows, since the chart's page already shows the tag: confirm at the
-   preview. Same rows: the ledger row of 2026-12-27 on "N items needed". The spacing half of her item is a
-   design input (below, DS-5).
+7. **Taken 2026-12-28, D-149 ③ and D-156, PR #342 · Her 23 · The shopping list shows what a project needs before it is
+   ticked, and its size** · _"shopping list - should be able to expand to see what items are needed before selecting
+   as a chart. ... Should also have the size tag (mini, small, medium, large, etc) on the project details and stitch
+   count."_ Each row opens unticked, counts only what is left to buy, and shows its stitch count and size tag (the
+   tag's boundaries are still Q-003). The spacing half of her item is a design input (below, DS-5).
 8. **Her 16 · Most Stitched Genres counts what she has stitched** · D-149 ①. _"stats page - most stitched genres
    should have the number of projects (like top thread colours), and most stitched genres is technically wrong?
    I haven't stitched any of the genres showing up - they're just ones I want to stitch."_ **Review-gated**

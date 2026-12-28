@@ -84,6 +84,53 @@ describe("shopping-cart-actions", () => {
       );
     });
 
+    it("reads each chart's size, and whether its fabric is in hand", async () => {
+      const project = {
+        userId: "user-1",
+        status: "KITTING",
+        projectThreads: [],
+        projectBeads: [],
+        projectSpecialty: [],
+      };
+      const chart = {
+        name: "A Chart",
+        isFormalKit: false,
+        stitchCount: 12500,
+        stitchesWide: 0,
+        stitchesHigh: 0,
+        coverThumbnailUrl: null,
+        designer: null,
+      };
+      mockPrisma.project.findMany.mockResolvedValue([
+        { ...project, id: "no-fabric", chartId: "c1", chart, fabric: null },
+        { ...project, id: "has-fabric", chartId: "c2", chart, fabric: { name: "Aida" } },
+        {
+          ...project,
+          id: "kit",
+          chartId: "c3",
+          chart: { ...chart, isFormalKit: true },
+          fabric: null,
+        },
+      ]);
+
+      const { getShoppingCartData } = await import("./shopping-cart-actions");
+      const { projects } = await getShoppingCartData();
+
+      expect(projects[0]).toMatchObject({ stitchCount: 12500, stitchesWide: 0, stitchesHigh: 0 });
+      expect(projects.map((p) => [p.projectId, p.hasFabric])).toEqual([
+        ["no-fabric", false],
+        ["has-fabric", true],
+        ["kit", true],
+      ]);
+      expect(mockPrisma.project.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          include: expect.objectContaining({
+            chart: { select: expect.objectContaining({ stitchCount: true }) },
+          }),
+        }),
+      );
+    });
+
     it("KIT-008: a formal kit needs no fabric and no threads, and still needs its listed beads", async () => {
       const project = {
         userId: "user-1",

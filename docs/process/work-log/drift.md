@@ -41,6 +41,20 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-28 · D-156 · "N items needed" on the shopping list counts what is left to buy — ruled at `/tweak`
+
+**What needed a ruling.** A project's row counted every supply line, bought or not, so a project bought for in full
+still read as needing its whole list, while the Shopping List tab's own count had only what was still to buy
+(maintenance ledger, 2026-12-27).
+
+**Surfaced to Beth:** only what is left, then "all bought" (recommended); both numbers, "3 of 12"; or as it was.
+**Her ruling, 2026-12-28:** "Only what's left to buy (Recommended)".
+
+**What it changed.** The row counts lines still to buy, the fabric included, as the tab does. A line whose need is
+unknown stays one to buy (THR-011). A chart with no size entered has no fabric line, so with its supplies in hand and
+no fabric it says "all bought but the fabric": this session's wording, not hers. The same PR (#342) opens the row before
+it is ticked, under D-149 ③, and the test "shows not-selected message when expanded but not selected" went with it.
+
 ### 2026-12-28 · D-155 · A star marks "Want to start next", and what What's Next lists — ruled at `/tweak`
 
 **What needed a ruling.** Her tweak (her 20) asks for one click. DesignOS draws a label on a flagged chart and no

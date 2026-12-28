@@ -30,6 +30,7 @@ export async function getShoppingCartData(): Promise<ShoppingCartData> {
         select: {
           name: true,
           isFormalKit: true,
+          stitchCount: true,
           stitchesWide: true,
           stitchesHigh: true,
           coverImageUrl: true,
@@ -53,8 +54,9 @@ export async function getShoppingCartData(): Promise<ShoppingCartData> {
   });
 
   // A formal kit comes with its fabric and floss (KIT-008), so neither is ever something to buy.
+  const hasFabric = (p: (typeof projects)[number]) => p.chart.isFormalKit || Boolean(p.fabric);
   const needsFabric = (p: (typeof projects)[number]) =>
-    !p.chart.isFormalKit && !p.fabric && p.chart.stitchesWide > 0 && p.chart.stitchesHigh > 0;
+    !hasFabric(p) && p.chart.stitchesWide > 0 && p.chart.stitchesHigh > 0;
   const threadsToGather = (p: (typeof projects)[number]) =>
     p.chart.isFormalKit ? [] : p.projectThreads;
 
@@ -70,6 +72,10 @@ export async function getShoppingCartData(): Promise<ShoppingCartData> {
     beadCount: p.projectBeads.length,
     specialtyCount: p.projectSpecialty.length,
     fabricNeeded: needsFabric(p),
+    hasFabric: hasFabric(p),
+    stitchCount: p.chart.stitchCount,
+    stitchesWide: p.chart.stitchesWide,
+    stitchesHigh: p.chart.stitchesHigh,
   }));
 
   const threads = projects.flatMap((p) =>

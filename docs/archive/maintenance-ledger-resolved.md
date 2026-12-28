@@ -6,6 +6,11 @@
 
 Rows that have been closed. Kept verbatim; never deleted.
 
+**Closed 2026-12-28 by `/tweak`, the shopping list's rows** (one row; PR #342, D-156). The row counts only what is still to
+buy, and says "all bought" when nothing is.
+
+- 2026-12-27 · `src/lib/actions/shopping-cart-actions.ts` (`threadCount`, `beadCount`, `specialtyCount`), `src/components/features/shopping/project-accordion.tsx` (`totalNeeds`) · **A project's "N items needed" on the shopping list counts every supply line, bought or not**, so a fully bought project still reads as needing its whole list; the Shopping List tab's own badge counts only what is still to buy. Read from the code, not watched on screen. Whether the row should count what is left is Beth's to say. Owner: the tweak list's shopping session (backlog, "Beth's tweak list, 2026-12-27", 7), which changes the same rows. · `/tweak`, Beth's list (Fable 5.2)
+
 **Closed 2026-12-28 by `/tweak`, the instant supply search** (one row; PR #338). The search moved into the browser and
 compares text with the space round it dropped (`src/lib/utils/search-text.ts`).
 
