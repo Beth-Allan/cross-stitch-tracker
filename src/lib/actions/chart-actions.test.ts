@@ -228,6 +228,50 @@ describe("createChartWithSupplies", () => {
     expect(mockPrisma.projectSpecialty.createMany).toHaveBeenCalled();
   });
 
+  it("saves how many she already has of each thread, bead and specialty item", async () => {
+    mockPrisma.$transaction.mockImplementationOnce(
+      async (fn: (tx: unknown) => Promise<unknown>) => {
+        mockPrisma.chart.create.mockResolvedValueOnce({
+          id: "chart-new",
+          project: { id: "proj-new" },
+          designer: null,
+          genres: [],
+        });
+        return fn(mockPrisma);
+      },
+    );
+
+    const { createChartWithSupplies } = await import("./chart-actions");
+    const result = await createChartWithSupplies(validChartInput, {
+      threads: [
+        { supplyId: "dmc-223", stitchCount: 0, need: 1, have: 1, isNeedOverridden: false },
+        { supplyId: "dmc-647", stitchCount: 0, need: 1, have: 0, isNeedOverridden: false },
+      ],
+      beads: [{ supplyId: "b1", need: 4, have: 3 }],
+      specialty: [{ supplyId: "s1", need: 1, have: 2 }],
+    });
+
+    assertSuccess(result);
+    expect(mockPrisma.projectThread.createMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: [
+          expect.objectContaining({ threadId: "dmc-223", quantityAcquired: 1 }),
+          expect.objectContaining({ threadId: "dmc-647", quantityAcquired: 0 }),
+        ],
+      }),
+    );
+    expect(mockPrisma.projectBead.createMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: [expect.objectContaining({ beadId: "b1", quantityAcquired: 3 })],
+      }),
+    );
+    expect(mockPrisma.projectSpecialty.createMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: [expect.objectContaining({ specialtyItemId: "s1", quantityAcquired: 2 })],
+      }),
+    );
+  });
+
   it("returns chartId on success", async () => {
     const createdChart = {
       id: "chart-abc",

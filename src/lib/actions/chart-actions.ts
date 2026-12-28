@@ -331,7 +331,7 @@ export async function createChartWithSupplies(
             threadId: t.supplyId,
             stitchCount: t.stitchCount,
             quantityRequired: t.need,
-            quantityAcquired: 0,
+            quantityAcquired: t.have,
             isNeedOverridden: t.isNeedOverridden,
           })),
           skipDuplicates: true,
@@ -344,7 +344,7 @@ export async function createChartWithSupplies(
             projectId,
             beadId: b.supplyId,
             quantityRequired: b.need,
-            quantityAcquired: 0,
+            quantityAcquired: b.have,
           })),
           skipDuplicates: true,
         });
@@ -356,7 +356,7 @@ export async function createChartWithSupplies(
             projectId,
             specialtyItemId: s.supplyId,
             quantityRequired: s.need,
-            quantityAcquired: 0,
+            quantityAcquired: s.have,
           })),
           skipDuplicates: true,
         });

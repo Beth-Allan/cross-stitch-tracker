@@ -3,8 +3,8 @@
 **What this is:** the front door of the build — **the only memory that survives between
 sessions**: the rules, the Up-next queue, one line per live item. Every door reads it whole but
 `/work-item`, which reads the slice its brief prints (protocol §4). Every session updates it before
-it ends, no exceptions; one that cannot finish honestly finishes by documenting (§9). **It stays at
-20 KB or less** (D-55 ②), as `npm run gate` enforces: history goes where a search finds it.
+it ends, no exceptions. **It stays at 20 KB or less** (D-55 ②), as `npm run gate` enforces:
+history goes where a search finds it.
 
 **THE DRIFT RULE (read first, every session).** Contradictions found mid-session — doc vs code,
 doc vs doc, a spec gap, a wrong assumption — route per protocol §6: product / domain / calculation
@@ -14,8 +14,7 @@ merely descriptive doc staleness is fixed in the same PR with a note here; impro
 
 **Domain facts are never assumed** (hard rule 5, protocol §7). Skein lengths, overCount inference,
 fabric conventions, what "kitted" means — every constant traces to Beth or a documented source.
-An undocumented constant is a **stop-and-ask**. `/stitch-fact` is the only write path into
-`docs/domain/`.
+`/stitch-fact` is the only write path into `docs/domain/`.
 
 **Status lifecycle:** `queued` → `in progress` → `built` → (`built, awaiting review` → `reviewed`,
 where protocol §5 gates the item) → `accepted` (stage sealed after Beth's `/walkthrough`). Use
@@ -128,6 +127,7 @@ Briefs: `docs/process/build-plan.md`. Finished lines leave after 30 days (above)
   - **`/broken`: the supply search lists every match, by brand** (D-150) · built · 2026-12-27 · Opus 5.6 · PR #323
   - **`/broken`: pages use the full width** (D-151) · built · 2026-12-27 · Opus 5.6 · PR #324
   - **`/broken`: the Supplies tick waits for them all** · built · 2026-12-27 · Opus 5.6 · PR #326
+  - **`/broken`: a new chart keeps what you have** · built · 2026-12-27 · Opus 5.6 · PR #328
   - **F-31** to **F-36** six small-fault items (D-132) · queued
 - **Stage R — process-enabling fixes** · R-1, R-2 and R-3 finished; their lines have left. Nothing live.
 - **Stage C — the supply catalogues**

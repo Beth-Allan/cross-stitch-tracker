@@ -129,6 +129,7 @@ export const batchSupplySchema = z.object({
         stitchCount: wholeNumber("Stitch count").min(0),
         /** Null when the thread's line has no known length: unknown, never a guessed 1. */
         need: wholeNumber("Need").min(1, NEED_AT_LEAST_ONE).nullable(),
+        have: wholeNumber("Have").min(0).default(0),
         isNeedOverridden: z.boolean(),
       }),
     )
@@ -139,6 +140,7 @@ export const batchSupplySchema = z.object({
       z.object({
         supplyId: z.string().min(1, "Supply ID required"),
         need: wholeNumber("Need").min(1, NEED_AT_LEAST_ONE),
+        have: wholeNumber("Have").min(0).default(0),
       }),
     )
     .max(500)
@@ -148,6 +150,7 @@ export const batchSupplySchema = z.object({
       z.object({
         supplyId: z.string().min(1, "Supply ID required"),
         need: wholeNumber("Need").min(1, NEED_AT_LEAST_ONE),
+        have: wholeNumber("Have").min(0).default(0),
       }),
     )
     .max(500)

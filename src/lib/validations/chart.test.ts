@@ -403,6 +403,23 @@ describe("batchSupplySchema", () => {
       { specialty: [{ supplyId: "s1", need: 2.5 }] },
       "Need must be a whole number.",
     ],
+    [
+      "a thread's have",
+      {
+        threads: [{ supplyId: "t1", stitchCount: 10, need: 2, have: 0.5, isNeedOverridden: false }],
+      },
+      "Have must be a whole number.",
+    ],
+    [
+      "a bead's have",
+      { beads: [{ supplyId: "b1", need: 2, have: 0.5 }] },
+      "Have must be a whole number.",
+    ],
+    [
+      "a specialty item's have",
+      { specialty: [{ supplyId: "s1", need: 2, have: 0.5 }] },
+      "Have must be a whole number.",
+    ],
   ])("names the box for a fraction in %s", (_label, payload, message) => {
     expect(batchSupplySchema.safeParse(payload).error?.issues[0].message).toBe(message);
   });
@@ -498,6 +515,17 @@ describe("batchSupplySchema", () => {
       threads: [{ supplyId: "t1", stitchCount: 100, need: 0, isNeedOverridden: false }],
     });
     expect(result.success).toBe(false);
+  });
+
+  it.each([
+    [
+      "thread",
+      { threads: [{ supplyId: "t1", stitchCount: 1, need: 1, have: -1, isNeedOverridden: false }] },
+    ],
+    ["bead", { beads: [{ supplyId: "b1", need: 1, have: -1 }] }],
+    ["specialty item", { specialty: [{ supplyId: "s1", need: 1, have: -1 }] }],
+  ])("rejects a negative have for a %s", (_label, payload) => {
+    expect(batchSupplySchema.safeParse(payload).success).toBe(false);
   });
 
   it("rejects negative stitchCount for threads", () => {
