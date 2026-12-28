@@ -61,6 +61,9 @@ would lose its heading; a brand holding the exact number or name comes before th
 a colour already added goes last within its brand, where it used to go last of all. The rows no longer repeat the brand.
 The test "max 8 items displayed with addable first, then already-added (pre-sorted by parent)" went with the limit.
 
+**Her word on the preview, 2026-12-27: "Yes, make it live please"**, to a note naming the three details and saying the
+"at most eight" test goes.
+
 ### 2026-12-27 · D-149 · Beth's tweak list: what Most Stitched Genres counts, and eight small changes queued — ruled at `/tweak`
 
 **What needed a ruling.** Beth brought the rest of her notepad list, sixteen items, to be sorted. Read against the
