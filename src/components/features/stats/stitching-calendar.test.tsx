@@ -424,5 +424,23 @@ describe("StitchingCalendar", () => {
       await waitFor(() => expect(mockFetch).toHaveBeenCalledTimes(3));
       expect((await screen.findAllByText(/Fresh Fern/)).length).toBeGreaterThan(0);
     });
+
+    it("stays on the opening month when a new session in it arrives just as another month loads", async () => {
+      const { mockFetch, finishLoading } = await holdNextLoad();
+      mockFetch.mockResolvedValue(none);
+      const { rerender } = render(calendar([]));
+      fireEvent.click(screen.getByRole("button", { name: "Previous month" }));
+
+      rerender(calendar([]));
+      startTransition(() => rerender(calendar(dayWith("2026-05-12", "Fresh Fern"))));
+      finishLoading(none);
+
+      expect((await screen.findAllByText(/Fresh Fern/)).length).toBeGreaterThan(0);
+      await waitFor(() =>
+        expect(screen.getByRole("button", { name: "Previous month" })).toBeEnabled(),
+      );
+      expect(screen.getByText("May 2026")).toBeInTheDocument();
+      expect(mockFetch.mock.calls).toEqual([[4, 2026]]);
+    });
   });
 });

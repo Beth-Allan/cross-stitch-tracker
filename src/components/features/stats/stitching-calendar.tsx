@@ -130,13 +130,15 @@ export function StitchingCalendar({
   const openingKey = JSON.stringify([data, initialMonth, initialYear]);
   const lastOpeningKey = useRef(openingKey);
   const handlePageSent = useEffectEvent(() => {
-    if (isPending) missedRefresh.current = true;
     if (openingKey !== lastOpeningKey.current) {
       lastOpeningKey.current = openingKey;
+      missedRefresh.current = isPending;
       setMonth(initialMonth);
       setYear(initialYear);
       setCalendarData(data);
-    } else if (!isPending && (month !== initialMonth || year !== initialYear)) {
+    } else if (isPending) {
+      missedRefresh.current = true;
+    } else if (month !== initialMonth || year !== initialYear) {
       loadMonth(month, year);
     }
   });

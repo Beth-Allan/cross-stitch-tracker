@@ -540,4 +540,30 @@ describe("MonthlyStitchChart", () => {
     await waitFor(() => expect(mockFetchMonthlyTotals).toHaveBeenCalledTimes(3));
     expect(await screen.findByTestId("bar-chart")).toBeInTheDocument();
   });
+
+  it("stays on the opening year when new totals for it arrive just as another year loads", async () => {
+    let finishLoading!: (result: { success: true; data: MonthlyTotal[] }) => void;
+    mockFetchMonthlyTotals.mockReset();
+    mockFetchMonthlyTotals.mockReturnValueOnce(
+      new Promise((resolve) => {
+        finishLoading = resolve;
+      }),
+    );
+    // Totals that differ from the first load's, so asking again would move the chart to 2025
+    mockFetchMonthlyTotals.mockResolvedValue({ success: true, data: mockMonthlyData });
+    const chart = (data: MonthlyTotal[]) => (
+      <MonthlyStitchChart data={data} initialYear={2026} firstYear={2024} lastYear={2026} />
+    );
+    const { rerender } = render(chart(emptyMonthlyData));
+    fireEvent.click(screen.getByLabelText("Previous year"));
+
+    rerender(chart(emptyMonthlyData.map((month) => ({ ...month }))));
+    startTransition(() => rerender(chart(mockMonthlyData)));
+    finishLoading({ success: true, data: emptyMonthlyData });
+
+    expect(await screen.findByTestId("bar-chart")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByLabelText("Previous year")).toBeEnabled());
+    expect(screen.getByRole("heading", { name: /2026/ })).toBeInTheDocument();
+    expect(mockFetchMonthlyTotals.mock.calls).toEqual([[2025]]);
+  });
 });

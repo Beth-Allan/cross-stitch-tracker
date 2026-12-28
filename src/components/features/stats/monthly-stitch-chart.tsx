@@ -78,14 +78,16 @@ export function MonthlyStitchChart({
   const openingKey = JSON.stringify([data, initialYear]);
   const lastOpeningKey = useRef(openingKey);
   const handlePageSent = useEffectEvent(() => {
-    if (isPending) missedRefresh.current = true;
     if (openingKey !== lastOpeningKey.current) {
       lastOpeningKey.current = openingKey;
+      missedRefresh.current = isPending;
       setChartData(data);
       setYear(initialYear);
       setActiveMonth(null);
       setDrillDownData([]);
-    } else if (!isPending && year !== initialYear) {
+    } else if (isPending) {
+      missedRefresh.current = true;
+    } else if (year !== initialYear) {
       loadYear(year);
     }
   });
