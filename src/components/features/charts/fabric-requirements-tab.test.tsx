@@ -125,7 +125,7 @@ describe("FabricRequirementsTab", () => {
     expect(screen.getByText('13.2" x 16.8"')).toBeInTheDocument();
   });
 
-  it("size reference table lists the same ten counts as the fabric picker", () => {
+  it("size reference table lists the same counts as the fabric picker (FAB-008)", () => {
     render(<FabricRequirementsTab rows={[makeRow()]} imageUrls={{}} />);
 
     fireEvent.click(screen.getByText("Test Pattern"));
@@ -140,6 +140,7 @@ describe("FabricRequirementsTab", () => {
       "22 count",
       "25 count",
       "28 count",
+      "30 count",
       "32 count",
       "36 count",
       "40 count",

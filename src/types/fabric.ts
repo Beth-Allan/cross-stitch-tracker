@@ -15,7 +15,7 @@ export type FabricWithProject = Fabric & {
   } | null;
 };
 
-export const FABRIC_COUNTS = [14, 16, 18, 20, 22, 25, 28, 32, 36, 40] as const;
+export const FABRIC_COUNTS = [14, 16, 18, 20, 22, 25, 28, 30, 32, 36, 40] as const;
 
 export const FABRIC_TYPES = [
   "Aida",

@@ -688,7 +688,7 @@ describe("use-draft-persistence", () => {
     });
 
     it("puts a count the box does not offer back to the default and works the lines out again", async () => {
-      const result = await restore({ form: {}, fabricCount: 30, need: 6 });
+      const result = await restore({ form: {}, fabricCount: 15, need: 6 });
 
       expect(result.calcParams.fabricCount).toBe(14);
       expect(result.form.plannedFabricCount).toBeNull();
@@ -718,13 +718,13 @@ describe("use-draft-persistence", () => {
 
     it("leaves a draft whose fabric is still free at the fabric's count", async () => {
       const result = await restore({
-        form: { fabricId: "fab-30", plannedFabricCount: 18 },
-        fabricCount: 30,
+        form: { fabricId: "fab-31", plannedFabricCount: 18 },
+        fabricCount: 31,
         need: 6,
-        validFabricIds: ["fab-30"],
+        validFabricIds: ["fab-31"],
       });
 
-      expect(result.calcParams.fabricCount).toBe(30);
+      expect(result.calcParams.fabricCount).toBe(31);
       expect(result.form.plannedFabricCount).toBe(18);
       expect(result.supplies[0].need).toBe(6);
     });
@@ -736,7 +736,7 @@ describe("use-draft-persistence", () => {
           version: 2,
           form: createDefaultValues(),
           supplies: [{ ...thread(4), isNeedOverridden: true }],
-          calcParams: { fabricCount: 30, ...SETTINGS },
+          calcParams: { fabricCount: 15, ...SETTINGS },
         }),
       );
       const { loadDraftV2 } = await import("./use-draft-persistence");
@@ -802,21 +802,21 @@ describe("use-draft-persistence", () => {
 
       it("works a linked fabric's lines out again when a setting is refused", async () => {
         const result = await restoreParams(
-          { ...DEFAULTS, fabricCount: 30, overCount: 3 },
-          { fabricId: "fab-30" },
-          ["fab-30"],
+          { ...DEFAULTS, fabricCount: 31, overCount: 3 },
+          { fabricId: "fab-31" },
+          ["fab-31"],
         );
 
-        expect(result.form.fabricId).toBe("fab-30");
-        expect(result.calcParams).toEqual({ ...DEFAULTS, fabricCount: 30 });
+        expect(result.form.fabricId).toBe("fab-31");
+        expect(result.calcParams).toEqual({ ...DEFAULTS, fabricCount: 31 });
         expect(result.supplies[0].need).toBe(6);
       });
 
       it("lets go of a fabric whose saved count cannot be read, rather than guess it", async () => {
         const result = await restoreParams(
           { ...DEFAULTS, fabricCount: "thirty" },
-          { fabricId: "fab-30" },
-          ["fab-30"],
+          { fabricId: "fab-31" },
+          ["fab-31"],
         );
 
         expect(result.form.fabricId).toBeNull();

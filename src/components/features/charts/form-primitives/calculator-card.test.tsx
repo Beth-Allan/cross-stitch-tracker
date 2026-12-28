@@ -211,7 +211,7 @@ describe("CalculatorCard", () => {
     expect(onFabricChange).toHaveBeenCalledWith(null, 18);
   });
 
-  it("with no fabric linked, offers the ten counts the app offers and hands back the one chosen (FAB-008)", async () => {
+  it("with no fabric linked, offers the counts the app offers and hands back the one chosen (FAB-008)", async () => {
     const user = userEvent.setup();
     const onCalcParamsChange = vi.fn();
     render(<CalculatorCard {...defaultProps} onCalcParamsChange={onCalcParamsChange} />);
@@ -219,7 +219,7 @@ describe("CalculatorCard", () => {
     const count = screen.getByRole("combobox", { name: "Fabric count" });
     expect(
       Array.from(count.querySelectorAll("option")).map((option) => option.textContent),
-    ).toEqual(["14", "16", "18", "20", "22", "25", "28", "32", "36", "40"]);
+    ).toEqual(["14", "16", "18", "20", "22", "25", "28", "30", "32", "36", "40"]);
     expect(count).toHaveValue("14");
 
     await user.selectOptions(count, "18");

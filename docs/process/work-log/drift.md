@@ -41,6 +41,21 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-27 · D-152 · 30 count joins the fabric counts — ruled at `/tweak`
+
+**What contradicts what.** Beth: "we need to add 30 count to the list of possible fabrics (or an "other" option where
+I can manually enter the count?)". FAB-008, her own word of 2026-10-24, fixed the list at ten counts without 30.
+
+**Surfaced to Beth:** 30 on the list now (recommended); 30 and an "Other" box where she types any count, now or later;
+or all of it later.
+
+**Her ruling, 2026-12-27: "Add 30 now"**, 30 alone. The "Other" box is not queued: it was her own alternative, and
+another count can join the list the same way.
+
+**What it changed.** FAB-008 and `FABRIC_COUNTS`, which every place that offers a count reads. The tests that pinned
+the ten now pin the eleven, and three titles that said "ten" no longer give a number; this ruling is their approval.
+The closed row's quick look in Pattern Dive keeps D-31's three counts.
+
 ### 2026-12-27 · D-151 · Pages use the window's full width — ruled at `/broken`
 
 **What contradicts what.** Beth, with screenshots from her laptop: "On most if not all pages, have this GIANT gap

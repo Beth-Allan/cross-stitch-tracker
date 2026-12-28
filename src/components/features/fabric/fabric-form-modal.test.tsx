@@ -83,9 +83,7 @@ describe("FabricFormModal", () => {
     // Check that count options are available (as native select options)
     const countSelect = screen.getByLabelText(/Count/i) as HTMLSelectElement;
     const options = Array.from(countSelect.options).map((o) => o.value);
-    expect(options).toEqual(
-      expect.arrayContaining(["14", "16", "18", "20", "22", "25", "28", "32", "36", "40"]),
-    );
+    expect(options).toEqual(["14", "16", "18", "20", "22", "25", "28", "30", "32", "36", "40"]);
   });
 
   it("calls createFabric on submit in create mode", async () => {

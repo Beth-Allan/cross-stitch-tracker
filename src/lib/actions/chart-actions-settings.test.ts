@@ -88,7 +88,7 @@ describe("updateProjectSettings", () => {
     expect(mockPrisma.project.update).not.toHaveBeenCalled();
   });
 
-  it("rejects a count that is not one of the ten the app offers (FAB-008)", async () => {
+  it("rejects a count the app does not offer (FAB-008)", async () => {
     const { updateProjectSettings } = await import("./chart-actions");
     const result = await updateProjectSettings(
       "chart-1",
