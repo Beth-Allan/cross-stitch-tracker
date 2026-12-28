@@ -18,7 +18,7 @@ export function GenreInsightList({ items }: GenreInsightListProps) {
       </CardHeader>
       <CardContent>
         {items.length === 0 ? (
-          <p className="text-muted-foreground py-4 text-sm">No stitches logged yet</p>
+          <p className="text-muted-foreground py-4 text-sm">No stitched genres to show</p>
         ) : (
           <div className="space-y-1">
             {items.map((item, index) => (

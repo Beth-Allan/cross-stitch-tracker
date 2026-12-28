@@ -63,7 +63,7 @@ describe("GenreInsightList", () => {
   it("renders empty state when items is empty", () => {
     render(<GenreInsightList items={[]} />);
 
-    expect(screen.getByText("No stitches logged yet")).toBeInTheDocument();
+    expect(screen.getByText("No stitched genres to show")).toBeInTheDocument();
   });
 
   it("renders section heading with Most Stitched Genres", () => {
