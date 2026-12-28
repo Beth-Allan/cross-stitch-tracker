@@ -143,11 +143,11 @@ the spacing half of 23 under Design-track inputs), and 25 is a fault (maintenanc
    as a chart. ... Should also have the size tag (mini, small, medium, large, etc) on the project details and stitch
    count."_ Each row opens unticked, counts only what is left to buy, and shows its stitch count and size tag (the
    tag's boundaries are still Q-003). The spacing half of her item is a design input (below, DS-5).
-8. **Her 16 · Most Stitched Genres counts what she has stitched** · D-149 ①. _"stats page - most stitched genres
+8. **Taken 2026-12-28, D-149 ① and D-157, PR #PRNUM · Her 16 · Most Stitched Genres counts what she has stitched** · _"stats page - most stitched genres
    should have the number of projects (like top thread colours), and most stitched genres is technically wrong?
-   I haven't stitched any of the genres showing up - they're just ones I want to stitch."_ **Review-gated**
-   (`src/lib/queries/stats/`): the builder stops at `built, awaiting review` and a `/review` row follows. Tests
-   pin today's sum, and D-149 ① is the ruling their change cites.
+   I haven't stitched any of the genres showing up - they're just ones I want to stitch."_ Each genre
+   shows its stitches done and the number of projects they came from; a chart with nothing logged adds nothing, and a
+   finished one adds only what was logged.
 9. **New 2026-12-28, at her 20 · Charts to kit up first** · _"It might be helpful to do a separate tweak for indicating
    charts that I'd like to focus on kitting up with priority as a separate tweak though."_ Nothing marks one today: the
    star means "start next". Ask her what the mark is and where it should show (Browse, What's Next, the shopping list,

@@ -27,26 +27,20 @@ describe("getGenreInsights", () => {
     expect(result).toEqual([]);
   });
 
-  it("ranks genres by total stitches from chart.stitchCount descending", async () => {
+  it("ranks genres by the stitches done on their projects, whatever the size of the design", async () => {
     mockPrisma.project.findMany.mockResolvedValue([
       {
-        id: "p1",
-        chart: {
-          stitchCount: 1500,
-          genres: [{ id: "g1", name: "Samplers" }],
-        },
+        stitchesCompleted: 1500,
+        chart: { stitchCount: 90000, genres: [{ id: "g1", name: "Samplers" }] },
       },
       {
-        id: "p2",
-        chart: {
-          stitchCount: 2000,
-          genres: [{ id: "g2", name: "Animals" }],
-        },
+        stitchesCompleted: 2000,
+        chart: { stitchCount: 2000, genres: [{ id: "g2", name: "Animals" }] },
       },
       {
-        id: "p3",
+        stitchesCompleted: 3000,
         chart: {
-          stitchCount: 3000,
+          stitchCount: 10000,
           genres: [
             { id: "g1", name: "Samplers" },
             { id: "g2", name: "Animals" },
@@ -58,40 +52,17 @@ describe("getGenreInsights", () => {
     const { getGenreInsights } = await import("./genre-insights");
     const result = await getGenreInsights("user-1", []);
 
-    expect(result).toHaveLength(2);
-    expect(result[0].genreId).toBe("g2");
-    expect(result[0].name).toBe("Animals");
-    expect(result[0].totalStitches).toBe(5000);
-    expect(result[1].genreId).toBe("g1");
-    expect(result[1].name).toBe("Samplers");
-    expect(result[1].totalStitches).toBe(4500);
-  });
-
-  it("counts a chart with no stitch count as width × height (SES-003)", async () => {
-    mockPrisma.project.findMany.mockResolvedValue([
-      {
-        id: "p1",
-        chart: {
-          stitchCount: 0,
-          stitchesWide: 200,
-          stitchesHigh: 150,
-          genres: [{ id: "g1", name: "Animals" }],
-        },
-      },
+    expect(result).toEqual([
+      { genreId: "g2", name: "Animals", projectCount: 2, totalStitches: 5000 },
+      { genreId: "g1", name: "Samplers", projectCount: 2, totalStitches: 4500 },
     ]);
-
-    const { getGenreInsights } = await import("./genre-insights");
-    const result = await getGenreInsights("user-1", []);
-
-    expect(result[0].totalStitches).toBe(30000);
   });
 
-  it("distributes chart stitchCount to all genres on that project's chart", async () => {
+  it("counts a project in full under each of its genres", async () => {
     mockPrisma.project.findMany.mockResolvedValue([
       {
-        id: "p1",
+        stitchesCompleted: 1000,
         chart: {
-          stitchCount: 1000,
           genres: [
             { id: "g1", name: "Samplers" },
             { id: "g2", name: "Holiday" },
@@ -104,24 +75,46 @@ describe("getGenreInsights", () => {
     const result = await getGenreInsights("user-1", []);
 
     expect(result).toHaveLength(2);
-    expect(result[0].totalStitches).toBe(1000);
-    expect(result[1].totalStitches).toBe(1000);
+    expect(result.map((genre) => genre.totalStitches)).toEqual([1000, 1000]);
+    expect(result.map((genre) => genre.projectCount)).toEqual([1, 1]);
+  });
+
+  it("orders genres level on stitches by number of projects, then by name", async () => {
+    mockPrisma.project.findMany.mockResolvedValue([
+      {
+        stitchesCompleted: 600,
+        chart: {
+          genres: [
+            { id: "g1", name: "Samplers" },
+            { id: "g2", name: "Holiday" },
+          ],
+        },
+      },
+      { stitchesCompleted: 400, chart: { genres: [{ id: "g3", name: "Winter" }] } },
+      { stitchesCompleted: 200, chart: { genres: [{ id: "g3", name: "Winter" }] } },
+    ]);
+
+    const { getGenreInsights } = await import("./genre-insights");
+    const result = await getGenreInsights("user-1", []);
+
+    expect(result.map((genre) => genre.name)).toEqual(["Winter", "Holiday", "Samplers"]);
+  });
+
+  it("leaves out projects with no stitches done", async () => {
+    mockPrisma.project.findMany.mockResolvedValue([]);
+
+    const { getGenreInsights } = await import("./genre-insights");
+    await getGenreInsights("user-1", []);
+
+    const call = mockPrisma.project.findMany.mock.calls[0][0];
+    expect(call.where.stitchesCompleted).toEqual({ gt: 0 });
   });
 
   it("respects limit parameter", async () => {
     mockPrisma.project.findMany.mockResolvedValue([
-      {
-        id: "p1",
-        chart: { stitchCount: 300, genres: [{ id: "g1", name: "A" }] },
-      },
-      {
-        id: "p2",
-        chart: { stitchCount: 200, genres: [{ id: "g2", name: "B" }] },
-      },
-      {
-        id: "p3",
-        chart: { stitchCount: 100, genres: [{ id: "g3", name: "C" }] },
-      },
+      { stitchesCompleted: 300, chart: { genres: [{ id: "g1", name: "A" }] } },
+      { stitchesCompleted: 200, chart: { genres: [{ id: "g2", name: "B" }] } },
+      { stitchesCompleted: 100, chart: { genres: [{ id: "g3", name: "C" }] } },
     ]);
 
     const { getGenreInsights } = await import("./genre-insights");
@@ -143,7 +136,7 @@ describe("getGenreInsights", () => {
     expect(call.select).not.toHaveProperty("sessions");
   });
 
-  it("asks for only the chart's size and genres, never whole rows", async () => {
+  it("asks for only the stitches done and the genres, never whole rows", async () => {
     mockPrisma.project.findMany.mockResolvedValue([]);
 
     const { getGenreInsights } = await import("./genre-insights");
@@ -152,14 +145,8 @@ describe("getGenreInsights", () => {
     const call = mockPrisma.project.findMany.mock.calls[0][0];
     expect(call).not.toHaveProperty("include");
     expect(call.select).toEqual({
-      chart: {
-        select: {
-          stitchCount: true,
-          stitchesWide: true,
-          stitchesHigh: true,
-          genres: { select: { id: true, name: true } },
-        },
-      },
+      stitchesCompleted: true,
+      chart: { select: { genres: { select: { id: true, name: true } } } },
     });
   });
 

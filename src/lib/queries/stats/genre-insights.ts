@@ -1,7 +1,6 @@
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/db";
 import { resolveStatusFilter, type StatusGroup } from "@/lib/utils/status-groups";
-import { chartTotalStitches } from "@/lib/utils/size-category";
 import { STATS_CACHE_VOLATILE } from "./utils";
 import type { GenreInsight } from "@/types/stats";
 
@@ -16,51 +15,41 @@ async function computeGenreInsights(
     const projects = await prisma.project.findMany({
       where: {
         userId,
+        stitchesCompleted: { gt: 0 },
         chart: { genres: { some: {} } },
         ...(statusFilter.length > 0 ? { status: { in: statusFilter } } : {}),
       },
       select: {
-        chart: {
-          select: {
-            stitchCount: true,
-            stitchesWide: true,
-            stitchesHigh: true,
-            genres: { select: { id: true, name: true } },
-          },
-        },
+        stitchesCompleted: true,
+        chart: { select: { genres: { select: { id: true, name: true } } } },
       },
     });
 
     if (projects.length === 0) return [];
 
-    const genreMap = new Map<string, { name: string; totalStitches: number }>();
+    const genreMap = new Map<string, GenreInsight>();
 
-    for (const project of projects) {
-      const genres = project.chart.genres;
-      if (genres.length === 0) continue;
-
-      const chartStitches = chartTotalStitches(project.chart);
-
-      for (const genre of genres) {
-        const existing = genreMap.get(genre.id);
-        if (existing) {
-          existing.totalStitches += chartStitches;
-        } else {
-          genreMap.set(genre.id, {
-            name: genre.name,
-            totalStitches: chartStitches,
-          });
-        }
+    for (const { stitchesCompleted, chart } of projects) {
+      for (const { id, name } of chart.genres) {
+        const genre = genreMap.get(id) ?? {
+          genreId: id,
+          name,
+          projectCount: 0,
+          totalStitches: 0,
+        };
+        genre.projectCount += 1;
+        genre.totalStitches += stitchesCompleted;
+        genreMap.set(id, genre);
       }
     }
 
-    return [...genreMap.entries()]
-      .map(([genreId, { name, totalStitches }]) => ({
-        genreId,
-        name,
-        totalStitches,
-      }))
-      .sort((a, b) => b.totalStitches - a.totalStitches)
+    return [...genreMap.values()]
+      .sort(
+        (a, b) =>
+          b.totalStitches - a.totalStitches ||
+          b.projectCount - a.projectCount ||
+          a.name.localeCompare(b.name),
+      )
       .slice(0, limit);
   } catch (error) {
     console.error("[stats] computeGenreInsights failed:", {
@@ -73,12 +62,19 @@ async function computeGenreInsights(
   }
 }
 
+/**
+ * The genres Beth has stitched most: the stitches done on each genre's projects, whatever the size of
+ * the design, so a chart she has not started adds nothing. A finished project adds only what was
+ * logged, as in the app's other totals, and a project with several genres counts under each.
+ */
 export function getGenreInsights(userId: string, statusGroups: StatusGroup[], limit = 10) {
   const cacheKey = statusGroups.length > 0 ? [...statusGroups].sort().join(",") : "all";
 
   return unstable_cache(
     () => computeGenreInsights(userId, statusGroups, limit),
-    [`stats-genre-insights-${userId}-${cacheKey}-${limit}`],
+    // Not the old `stats-genre-insights` key: an answer cached under it has no project count, and a
+    // cached answer can outlive the deployment that wrote it.
+    [`stats-genres-stitched-${userId}-${cacheKey}-${limit}`],
     { tags: ["stats"], revalidate: STATS_CACHE_VOLATILE },
   )();
 }
