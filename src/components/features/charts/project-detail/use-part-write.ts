@@ -1,6 +1,7 @@
 import { useState, useTransition } from "react";
 
-type Refusal = { success: false; error: string };
+type WriteResult = { success: true } | { success: false; error: string };
+type Success<Result> = Extract<Result, { success: true }>;
 
 export type PartWrite = ReturnType<typeof usePartWrite>;
 
@@ -13,15 +14,15 @@ export function usePartWrite() {
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
-  function run<Success extends { success: true }>(
-    write: () => Promise<Success | Refusal>,
-    onDone: (result: Success) => void,
+  function run<Result extends WriteResult>(
+    write: () => Promise<Result>,
+    onDone: (result: Success<Result>) => void,
   ) {
     setError(null);
     startTransition(async () => {
       try {
         const result = await write();
-        if (result.success) onDone(result);
+        if (result.success) onDone(result as Success<Result>);
         else setError(result.error);
       } catch (err) {
         console.error("Part write failed:", err);
