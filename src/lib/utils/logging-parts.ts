@@ -68,7 +68,8 @@ export function lastStitchedPart<Part extends StitchedPart>(parts: Part[]): Part
  * ones in order, then the finished.
  */
 export function partsForLogging(
-  parts: (StitchedPart & SizeFigures & { stitched: number; untracked: number })[],
+  parts: (StitchedPart &
+    SizeFigures & { stitched: number; untracked: number; finishDay: string | null })[],
 ): LoggingPart[] {
   const last = lastStitchedPart(parts);
   const unfinished = parts.filter((part) => part.finishedAt === null && part !== last);
@@ -80,6 +81,7 @@ export function partsForLogging(
     finished: part.finishedAt !== null,
     stitched: part.stitched,
     untracked: part.untracked,
+    finishDay: part.finishDay,
     size: partSize(part).count,
   }));
 }

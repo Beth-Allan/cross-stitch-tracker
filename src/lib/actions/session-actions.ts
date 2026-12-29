@@ -13,7 +13,7 @@ import {
   isSessionsOwnPhoto,
   processAndStoreImage,
 } from "@/lib/actions/storage/image-storage";
-import { recalculateProgress } from "@/lib/actions/project-progress";
+import { writeThenRecalculate } from "@/lib/actions/project-progress";
 import { findOwnedProject } from "@/lib/queries/project-owner";
 import { loadPartFigures } from "@/lib/queries/part-stitches";
 import { detectBrokenRecords } from "@/lib/queries/stats/record-detection";
@@ -145,8 +145,8 @@ export async function createSession(formData: SessionFormInput) {
       return { success: false as const, error: FOREIGN_PHOTO_ERROR };
     }
 
-    const { session, progress } = await prisma.$transaction(async (tx) => {
-      const created = await tx.stitchSession.create({
+    const { result: session, progress } = await writeThenRecalculate(project.id, (tx) =>
+      tx.stitchSession.create({
         data: {
           projectId: validated.projectId,
           date: parseCalendarDate(validated.date),
@@ -155,10 +155,8 @@ export async function createSession(formData: SessionFormInput) {
           photoKey: validated.photoKey,
           parts: { create: parts },
         },
-      });
-
-      return { session: created, progress: await recalculateProgress(tx, validated.projectId) };
-    });
+      }),
+    );
 
     let returnSession = session;
     if (session.photoKey) {
@@ -250,7 +248,7 @@ export async function updateSession(sessionId: string, formData: SessionFormInpu
       return { success: false as const, error: FOREIGN_PHOTO_ERROR };
     }
 
-    const { session, progress } = await prisma.$transaction(async (tx) => {
+    const { result: session, progress } = await writeThenRecalculate(projectId, async (tx) => {
       const updated = await tx.stitchSession.update({
         where: { id: sessionId },
         data: {
@@ -268,7 +266,7 @@ export async function updateSession(sessionId: string, formData: SessionFormInpu
       const given = sumOfStitches(updated.parts);
       if (given > validated.stitchCount) throw new SplitOverTotalError(given);
 
-      return { session: updated, progress: await recalculateProgress(tx, projectId) };
+      return updated;
     });
 
     // Optimize session photo only when it's a NEW photo (not already optimized)
@@ -337,13 +335,9 @@ export async function deleteSession(sessionId: string) {
     const projectId = existing.project.id;
     const chartId = existing.project.chartId;
 
-    await prisma.$transaction(async (tx) => {
-      await tx.stitchSession.delete({
-        where: { id: sessionId },
-      });
-
-      await recalculateProgress(tx, projectId);
-    });
+    await writeThenRecalculate(projectId, (tx) =>
+      tx.stitchSession.delete({ where: { id: sessionId } }),
+    );
 
     if (existing.photoKey) {
       await discardSessionPhoto(existing.photoKey, "raw file");
@@ -387,7 +381,7 @@ export async function giveSessionsToPart(projectId: string, input: GiveSessionsI
     }
 
     const wanted = [...new Set(sessionIds)];
-    const given = await prisma.$transaction(async (tx) => {
+    const { result: given } = await writeThenRecalculate(id, async (tx) => {
       // Held, so an edit in another tab cannot change a session's total or split halfway through.
       // Safe as raw SQL: both values are bound parameters, and the project is checked to be hers.
       const sessions = await tx.$queryRaw<{ id: string; stitchCount: number }[]>`
@@ -405,7 +399,6 @@ export async function giveSessionsToPart(projectId: string, input: GiveSessionsI
           stitches: session.stitchCount,
         })),
       });
-      await recalculateProgress(tx, id);
       return true;
     });
     if (!given) return { success: false as const, error: SESSION_NOT_ON_PROJECT };

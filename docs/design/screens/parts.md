@@ -177,8 +177,10 @@ chart's files" · Picture (optional): "Add picture" · Colours: "Same as January
 - **S-6's own calls, for her to see on its preview:** "Change date" beside a date; a "Clear date" button by
   the box, and once it is empty the words "No date. It will read “Finished · no date”."; changing a date
   later asks "When March was finished"; undoing a finish drops its date without asking; and the "Remove
-  part" box saying what goes: "Its 220 untracked stitches go with it. Progress can drop further, since its
-  sessions will belong to no part."
+  part" box saying what goes: "Its 220 untracked stitches go with it. The project's progress can drop further,
+  since its stitches may then count for another part.", or the second sentence alone, "can drop", for a part with none untracked. Where a part is finished, the bar of §11 ends "The
+  project's progress can change, since a finished part already counts in full." in place of "Only the part
+  changes."
 
 ## 7. Pattern files
 

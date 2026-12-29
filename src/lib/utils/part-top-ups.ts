@@ -22,7 +22,7 @@ interface TopUpProject {
 }
 
 /** The day a part was finished: the date she gave, or the day she marked it when that is blank. */
-function finishDay({ finishedAt, finishDate }: TopUpPart, timeZone: string): string | null {
+export function finishDay({ finishedAt, finishDate }: TopUpPart, timeZone: string): string | null {
   if (!finishedAt) return null;
   return finishDate ? toCalendarDate(finishDate) : currentCalendarDate(timeZone, finishedAt);
 }

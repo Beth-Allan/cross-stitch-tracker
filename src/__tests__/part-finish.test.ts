@@ -37,7 +37,9 @@ const { finishPart, removePart, undoFinishPart, updatePart } =
 const { getChart } = await import("@/lib/actions/chart-actions");
 const { getMainDashboardData } = await import("@/lib/actions/dashboard-actions");
 const { getProjectDashboardData } = await import("@/lib/actions/project-dashboard-actions");
-const { getPersonalBests } = await import("@/lib/queries/stats");
+const { getHeroStats, getPersonalBests } = await import("@/lib/queries/stats");
+
+const { getTodayCalendarDate } = await import("@/lib/queries/stats/timezone");
 
 beforeAll(async () => {
   database = await startStatsDatabase();
@@ -229,15 +231,19 @@ describe("progress follows every write that moves a top-up", () => {
 describe("what a finish does not touch", () => {
   it("leaves the project's status, and the figures tied to days, as they were", async () => {
     const { projectId, partIds } = await projectWith(2);
-    await log(projectId, "2026-03-10", 850, partIds[0]);
+    await log(projectId, getTodayCalendarDate("America/Edmonton"), 850, partIds[0]);
     const statsBefore = await getProjectSessionStats(projectId);
     const bestsBefore = await getPersonalBests("user-1", "all");
+    const heroBefore = await getHeroStats("user-1");
+    expect(heroBefore).toMatchObject({ stitchesThisMonth: 850, stitchesThisYear: 850 });
 
-    await finish(projectId, partIds[0], "2026-03-31");
+    await finish(projectId, partIds[0], getTodayCalendarDate("America/Edmonton"));
     await finish(projectId, partIds[1], null);
+    expect(await progressOf(projectId)).toBe(2000);
 
     expect(await getProjectSessionStats(projectId)).toEqual(statsBefore);
     expect(await getPersonalBests("user-1", "all")).toEqual(bestsBefore);
+    expect(await getHeroStats("user-1")).toEqual(heroBefore);
     const project = await database.prisma.project.findUniqueOrThrow({ where: { id: projectId } });
     expect(project).toMatchObject({ status: "IN_PROGRESS", finishDate: null });
   });

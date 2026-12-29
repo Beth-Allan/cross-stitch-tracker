@@ -22,19 +22,51 @@ export function partPastSize(
   return { name: part.name, isProject: false, projected, total: part.size };
 }
 
+/** One part a save names, or named before: what the session had given it and now gives it. */
+export interface PartChange {
+  part: LoggingPart;
+  alreadyGiven: number;
+  stitches: number;
+}
+
+const pastSize = (part: LoggingPart, stitched: number) =>
+  part.size > 0 ? Math.max(0, stitched - part.size) : 0;
+
 /**
- * How far a finished part's top-up moves when its stitches do, which a project's figure moves by
- * too: stitches logged to it fill the top-up in before they add anything, and stitches taken off
- * it are topped up again.
+ * How far a project's top-ups move when a session is saved, which its figure moves by too
+ * (`partTopUps` has the rule). Stitches logged to a finished part fill its top-up in before they
+ * add anything, and stitches taken off it are topped up again. Then stitches given to no part, or
+ * past a part's size, may be the ones a part finished on or after that day was topped up by.
  */
 export function topUpChange(
-  part: LoggingPart,
-  { alreadyGiven, stitches }: { alreadyGiven: number; stitches: number },
+  parts: LoggingPart[],
+  { date, forNoPart, changes }: { date: string; forNoPart: number; changes: PartChange[] },
 ): number {
-  if (!part.finished) return 0;
-  const shortfall = Math.max(0, part.size - (part.stitched - alreadyGiven + stitches));
-  const topUp = Math.max(0, part.untracked + alreadyGiven - stitches);
-  return Math.min(topUp, shortfall) - part.untracked;
+  const changeOf = (part: LoggingPart) => {
+    const change = changes.find((candidate) => candidate.part.id === part.id);
+    return { alreadyGiven: change?.alreadyGiven ?? 0, stitches: change?.stitches ?? 0 };
+  };
+  const stitchedAfter = (part: LoggingPart) => {
+    const { alreadyGiven, stitches } = changeOf(part);
+    return part.stitched - alreadyGiven + stitches;
+  };
+  const topUpAfter = (part: LoggingPart) => {
+    if (!part.finished) return 0;
+    const { alreadyGiven, stitches } = changeOf(part);
+    const shortfall = Math.max(0, part.size - stitchedAfter(part));
+    return Math.min(Math.max(0, part.untracked + alreadyGiven - stitches), shortfall);
+  };
+  const sum = (figure: (part: LoggingPart) => number, some = parts) =>
+    some.reduce((total, part) => total + figure(part), 0);
+
+  const mayCover =
+    Math.max(0, forNoPart) +
+    sum((part) => Math.max(0, pastSize(part, stitchedAfter(part)) - pastSize(part, part.stitched)));
+  const coverable = sum(
+    topUpAfter,
+    parts.filter(({ finishDay }) => finishDay !== null && date <= finishDay),
+  );
+  return sum(topUpAfter) - Math.min(mayCover, coverable) - sum(({ untracked }) => untracked);
 }
 
 /** What the logging box and the give-to-a-part bar both say before they ask. */

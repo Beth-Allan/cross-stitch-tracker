@@ -2890,7 +2890,7 @@ Every chart has a width × height (VOC-014), so a project's total never reads "s
 - **Scope:** "Select" on the Parts tab, which turns the header into "3 selected" · "Finish date (optional)" ·
   "Cancel" · "Mark 3 finished"; S-R5's offer when the last expected part is finished, from here or from S-6's step.
 - **Traps:** ① S-R5's offer is not drawn: ask Beth before building it, and it never changes the project by itself.
-  ② One write for all of them, `recalculateProgress` once at its end: `finishPart` does both for one part.
+  ② One write for all of them, inside one `writeThenRecalculate`: `finishPart` does it for one part.
   ③ One date for all, blank or not in the future. Whether a part already finished can be ticked is not drawn: ask with ①.
   ④ An emptied date box must look empty in Safari, as `finish-part-form.tsx` makes it. ⑤ `give-sessions-bar.tsx` is
   the same bar on the Sessions tab.

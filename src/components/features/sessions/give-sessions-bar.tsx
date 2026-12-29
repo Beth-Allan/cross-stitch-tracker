@@ -122,7 +122,10 @@ export function GiveSessionsBar({ projectId, parts, selected, onClose }: GiveSes
         </div>
       )}
       <p className="text-muted-foreground basis-full text-xs">
-        Each session keeps its date, time and stitches. Only the part changes.
+        Each session keeps its date, time and stitches.{" "}
+        {parts.some(({ finished }) => finished)
+          ? "The project's progress can change, since a finished part already counts in full."
+          : "Only the part changes."}
       </p>
     </div>
   );

@@ -312,7 +312,7 @@ describe("removePart", () => {
 describe.each([
   ["finishPart", () => finishPart("proj-1", "part-1", { finishDate: "2026-03-28" })],
   ["undoFinishPart", () => undoFinishPart("proj-1", "part-1")],
-])("%s", (name, write) => {
+])("%s", (_, write) => {
   it("refuses when signed out", async () => {
     mockAuth.mockResolvedValueOnce(null);
     await expect(write()).rejects.toThrow("Unauthorized");
@@ -331,10 +331,34 @@ describe.each([
     expect(result.error).toBe("Part not found");
     expectNothingWritten();
   });
+});
 
-  it(`${name} calls revalidateTag('stats') after saving`, async () => {
-    assertSuccess(await write());
+describe("cache invalidation on a finish", () => {
+  it("finishPart calls revalidateTag('stats') after saving", async () => {
+    assertSuccess(await finishPart("proj-1", "part-1", { finishDate: null }));
     expectRefreshed();
+  });
+
+  it("undoFinishPart calls revalidateTag('stats') after saving", async () => {
+    assertSuccess(await undoFinishPart("proj-1", "part-1"));
+    expectRefreshed();
+  });
+});
+
+// A move holds the project and then its parts. A write that took a part first could leave the two
+// waiting on each other, and the database would refuse one of them
+describe("a write that moves the project's progress holds the project first", () => {
+  it.each([
+    ["finishPart", () => finishPart("proj-1", "part-1", { finishDate: null }), "updateMany"],
+    ["undoFinishPart", () => undoFinishPart("proj-1", "part-1"), "update"],
+    ["updatePart", () => updatePart("proj-1", "part-1", { name: "May", ...NO_SIZE }), "update"],
+    ["removePart", () => removePart("proj-1", "part-1"), "delete"],
+  ] as const)("%s", async (_, write, firstWrite) => {
+    assertSuccess(await write());
+
+    const [held] = mockPrisma.$queryRaw.mock.invocationCallOrder;
+    const [written] = mockPrisma.projectPart[firstWrite].mock.invocationCallOrder;
+    expect(held).toBeLessThan(written);
   });
 });
 

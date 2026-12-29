@@ -1,4 +1,5 @@
 import type { Prisma } from "@/generated/prisma/client";
+import { prisma } from "@/lib/db";
 import { loadTopUps, TOP_UP_SELECT } from "@/lib/queries/part-top-ups";
 
 /**
@@ -16,17 +17,12 @@ export async function holdProject(
 
 /**
  * Works a project's completed stitches out again: starting stitches, every session, and what its
- * finished parts are topped up by. Every write that moves one of those calls this last, inside its
- * own transaction: any session write, and a part finished, unfinished, resized or removed.
- *
- * Returns the new figure. It lives outside the action files because an export from one of those
- * is an address anyone can call.
+ * finished parts are topped up by.
  */
-export async function recalculateProgress(
+async function recalculateProgress(
   tx: Prisma.TransactionClient,
   projectId: string,
 ): Promise<number> {
-  await holdProject(tx, projectId);
   const [aggregation, project] = await Promise.all([
     tx.stitchSession.aggregate({ where: { projectId }, _sum: { stitchCount: true } }),
     tx.project.findUnique({ where: { id: projectId }, select: TOP_UP_SELECT }),
@@ -43,4 +39,24 @@ export async function recalculateProgress(
     },
   });
   return stitchesCompleted;
+}
+
+/**
+ * Runs a write that moves a project's completed stitches, then works them out again, all in one
+ * transaction: any session write, and a part finished, unfinished, resized or removed. Returns
+ * what the write returned, and the project's new figure.
+ *
+ * The project is held before anything is written. Every write that takes its rows in that order can
+ * only wait for another, never lock against it. It lives outside the action files because an export
+ * from one of those is an address anyone can call.
+ */
+export async function writeThenRecalculate<Result>(
+  projectId: string,
+  write: (tx: Prisma.TransactionClient) => Promise<Result>,
+): Promise<{ result: Result; progress: number }> {
+  return prisma.$transaction(async (tx) => {
+    await holdProject(tx, projectId);
+    const result = await write(tx);
+    return { result, progress: await recalculateProgress(tx, projectId) };
+  });
 }

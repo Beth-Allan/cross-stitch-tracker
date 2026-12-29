@@ -193,11 +193,12 @@ describe("removing a part whose stitches the project counts", () => {
   const april = createMockPart({ id: "apr", name: "April", stitchCount: 1000 });
 
   it("says a finished part's untracked stitches go with it, and progress may drop further", async () => {
-    await open(FINISHED);
-    await userEvent.click(button("Remove part"));
+    renderTab([FINISHED, { ...april, finishedAt: MARKED, untracked: 1000 }]);
+    await userEvent.click(row());
+    await userEvent.click(screen.getAllByRole("button", { name: "Remove part" })[0]);
     const dialog = await screen.findByRole("dialog");
     expect(dialog).toHaveTextContent(
-      "Its 220 untracked stitches go with it. Progress can drop further, since its sessions will belong to no part.",
+      "Its 220 untracked stitches go with it. The project's progress can drop further, since its stitches may then count for another part.",
     );
     expect(dialog).not.toHaveTextContent("stays as it is");
   });
@@ -207,8 +208,27 @@ describe("removing a part whose stitches the project counts", () => {
     await userEvent.click(row());
     await userEvent.click(screen.getAllByRole("button", { name: "Remove part" })[0]);
     expect(await screen.findByRole("dialog")).toHaveTextContent(
-      "The project's progress can drop, since its sessions will belong to no part.",
+      "The project's progress can drop, since its stitches may then count for another part.",
     );
+  });
+
+  it("says so too for a finished part that stitches for no part had covered", async () => {
+    renderTab([
+      { ...FINISHED, stitched: 0, untracked: 0 },
+      { ...april, finishedAt: MARKED, untracked: 1000 },
+    ]);
+    await userEvent.click(row());
+    await userEvent.click(screen.getAllByRole("button", { name: "Remove part" })[0]);
+    expect(await screen.findByRole("dialog")).toHaveTextContent(
+      "The project's progress can drop, since its stitches may then count for another part.",
+    );
+  });
+
+  it("names only the part's own when no other part could use its stitches", async () => {
+    await open(FINISHED);
+    await userEvent.click(button("Remove part"));
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog).toHaveTextContent("Its 220 untracked stitches go with it. This cannot");
   });
 
   it("promises nothing else changes when nothing else does", async () => {

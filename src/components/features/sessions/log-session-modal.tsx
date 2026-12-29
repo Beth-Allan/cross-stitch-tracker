@@ -19,9 +19,16 @@ import { EMPTY_FILE } from "@/lib/validations/upload";
 import { fireCelebration } from "@/components/features/stats/record-celebration";
 import { deviceCalendarDate } from "@/lib/utils/calendar-date";
 import { calculateProgressPercent } from "@/lib/utils/progress";
+import { sumOfStitches } from "@/lib/utils/session-parts";
 import type { ActiveProjectForPicker, LoggingPart, SessionPartStitches } from "@/types/session";
 import type { EditSessionData } from "./edit-session";
-import { overTotalText, partPastSize, topUpChange, type OverTotal } from "./over-total";
+import {
+  overTotalText,
+  partPastSize,
+  topUpChange,
+  type OverTotal,
+  type PartChange,
+} from "./over-total";
 import { PartAmountRows } from "./part-amount-rows";
 import { hasNegative, savedAmounts, splitOf, totalOf, type PartAmounts } from "./part-amounts";
 
@@ -241,7 +248,7 @@ export function LogSessionModal({
     const projected =
       withoutThisSession +
       total +
-      partChanges().reduce((sum, { part, ...change }) => sum + topUpChange(part, change), 0);
+      topUpChange(projectParts, { date, forNoPart: moreForNoPart(), changes: partChanges() });
     if (projected <= selectedProject.totalStitches) return null;
     return {
       name: selectedProject.chartName,
@@ -252,7 +259,7 @@ export function LogSessionModal({
   }
 
   /** Every part this session names or named before, with what it had given it and now gives it. */
-  function partChanges() {
+  function partChanges(): PartChange[] {
     const savedSplit = editingThisProject ? editSession.parts : [];
     const split = splitOf(amounts, projectParts);
     const stitchesIn = (given: SessionPartStitches[], partId: string) =>
@@ -265,6 +272,14 @@ export function LogSessionModal({
         stitches: stitchesIn(split, part.id),
       }))
       .filter(({ alreadyGiven, stitches }) => alreadyGiven > 0 || stitches > 0);
+  }
+
+  /** How many more stitches this session leaves to no part than it did before. */
+  function moreForNoPart(): number {
+    const before = editingThisProject
+      ? editSession.stitchCount - sumOfStitches(editSession.parts)
+      : 0;
+    return total - sumOfStitches(splitOf(amounts, projectParts)) - before;
   }
 
   /** The same question for each part this session names, against the part's own size. */

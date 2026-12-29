@@ -135,8 +135,24 @@ describe("ProjectSessionsTab", () => {
           stitchesCompleted: 230,
           totalStitches: 45200,
           parts: [
-            { id: "mar", name: "March", finished: false, stitched: 150, untracked: 0, size: 2700 },
-            { id: "apr", name: "April", finished: false, stitched: 80, untracked: 0, size: 2700 },
+            {
+              id: "mar",
+              name: "March",
+              finished: false,
+              stitched: 150,
+              untracked: 0,
+              finishDay: null,
+              size: 2700,
+            },
+            {
+              id: "apr",
+              name: "April",
+              finished: false,
+              stitched: 80,
+              untracked: 0,
+              finishDay: null,
+              size: 2700,
+            },
           ],
         }}
       />,
@@ -326,9 +342,33 @@ describe("ProjectSessionsTab — giving sessions to a part", () => {
       stitchesCompleted: 1130,
       totalStitches: 32_400,
       parts: [
-        { id: "mar", name: "March", finished: false, stitched: 2000, untracked: 0, size: 2700 },
-        { id: "apr", name: "April", finished: false, stitched: 80, untracked: 0, size: 2700 },
-        { id: "may", name: "May", finished: false, stitched: 0, untracked: 0, size: 0 },
+        {
+          id: "mar",
+          name: "March",
+          finished: false,
+          stitched: 2000,
+          untracked: 0,
+          finishDay: null,
+          size: 2700,
+        },
+        {
+          id: "apr",
+          name: "April",
+          finished: false,
+          stitched: 80,
+          untracked: 0,
+          finishDay: null,
+          size: 2700,
+        },
+        {
+          id: "may",
+          name: "May",
+          finished: false,
+          stitched: 0,
+          untracked: 0,
+          finishDay: null,
+          size: 0,
+        },
       ],
     },
   };
@@ -361,6 +401,25 @@ describe("ProjectSessionsTab — giving sessions to a part", () => {
 
     expect(screen.getByText("3 sessions logged")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Select" })).not.toBeInTheDocument();
+  });
+
+  it("says progress can change once a part is finished", async () => {
+    const [march, ...others] = props.projectTotals.parts;
+    render(
+      <ProjectSessionsTab
+        {...props}
+        projectTotals={{
+          ...props.projectTotals,
+          parts: [...others, { ...march, finished: true, finishDay: "2026-03-31", untracked: 700 }],
+        }}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Select" }));
+
+    expect(
+      screen.getByText(/The project's progress can change, since a finished part already counts/),
+    ).toBeInTheDocument();
   });
 
   it("swaps the edit buttons for tick boxes, and back on Cancel", async () => {

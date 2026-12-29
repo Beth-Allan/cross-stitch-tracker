@@ -12,6 +12,8 @@ export interface LoggingPart {
   stitched: number;
   /** What it counts beyond them now that it is finished (`partTopUps`), 0 when nothing */
   untracked: number;
+  /** The day it counts as finished, null while it is not (`finishDay`) */
+  finishDay: string | null;
   size: number; // partSize(part).count, 0 when it has none
 }
 

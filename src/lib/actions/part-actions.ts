@@ -2,7 +2,7 @@
 
 import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
-import { holdProject, recalculateProgress } from "@/lib/actions/project-progress";
+import { holdProject, writeThenRecalculate } from "@/lib/actions/project-progress";
 import { requireAuth } from "@/lib/auth-guard";
 import { prisma } from "@/lib/db";
 import { firstValidationMessage, isNoMatchingRowError } from "@/lib/utils/action-errors";
@@ -135,9 +135,8 @@ export async function updatePart(projectId: string, partId: string, input: PartI
     const project = await findOwnPartsProject(user.id, where.projectId, where.id);
     if (!project) return { success: false as const, error: PART_NOT_FOUND };
 
-    await prisma.$transaction(async (tx) => {
+    await writeThenRecalculate(where.projectId, async (tx) => {
       await tx.projectPart.update({ where, data: part });
-      await recalculateProgress(tx, where.projectId);
     });
 
     refreshProject(project.chartId);
@@ -223,7 +222,7 @@ export async function finishPart(projectId: string, partId: string, input: Finis
     const project = await findOwnPartsProject(user.id, where.projectId, where.id);
     if (!project) return { success: false as const, error: PART_NOT_FOUND };
 
-    await prisma.$transaction(async (tx) => {
+    await writeThenRecalculate(where.projectId, async (tx) => {
       await tx.projectPart.updateMany({
         where: { ...where, finishedAt: null },
         data: { finishedAt: new Date() },
@@ -232,7 +231,6 @@ export async function finishPart(projectId: string, partId: string, input: Finis
         where,
         data: { finishDate: finishDate === null ? null : parseCalendarDate(finishDate) },
       });
-      await recalculateProgress(tx, where.projectId);
     });
 
     refreshProject(project.chartId);
@@ -252,9 +250,8 @@ export async function undoFinishPart(projectId: string, partId: string) {
     const project = await findOwnPartsProject(user.id, where.projectId, where.id);
     if (!project) return { success: false as const, error: PART_NOT_FOUND };
 
-    await prisma.$transaction(async (tx) => {
+    await writeThenRecalculate(where.projectId, async (tx) => {
       await tx.projectPart.update({ where, data: { finishedAt: null, finishDate: null } });
-      await recalculateProgress(tx, where.projectId);
     });
 
     refreshProject(project.chartId);
@@ -274,9 +271,8 @@ export async function removePart(projectId: string, partId: string) {
     const project = await findOwnPartsProject(user.id, where.projectId, where.id);
     if (!project) return { success: false as const, error: PART_NOT_FOUND };
 
-    await prisma.$transaction(async (tx) => {
+    await writeThenRecalculate(where.projectId, async (tx) => {
       await tx.projectPart.delete({ where });
-      await recalculateProgress(tx, where.projectId);
     });
 
     refreshProject(project.chartId);

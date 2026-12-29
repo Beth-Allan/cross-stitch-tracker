@@ -21,6 +21,8 @@ export type PartData = StitchedPart &
     stitched: number;
     /** What it counts beyond them now that it is finished (`partTopUps`), 0 when nothing */
     untracked: number;
+    /** The day it counts as finished, null while it is not (`finishDay`) */
+    finishDay: string | null;
   };
 
 export type ProjectWithRelations = Project & {

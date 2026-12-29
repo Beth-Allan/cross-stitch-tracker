@@ -107,7 +107,7 @@ Key files:
 - `storage/image-storage.ts` — what happens to an uploaded image: whether a session may record it (`isSessionsOwnPhoto`), the smaller copy (`processAndStoreImage`), its removal (`deleteFile`) (not `"use server"`, see above)
 - `storage/chart-file-verification.ts` — the check a chart file passes before a row records it, shared by `addChartFile` and the two create actions (not `"use server"`, see above)
 - `storage/cover-optimization.ts` — `optimizeCoverImage`, the cover pipeline step shared by the save path and the backfill (not `"use server"`, see above)
-- `project-progress.ts` — `recalculateProgress`, called last inside the transaction of every write that moves a project's completed stitches: any session write, and a part finished, unfinished, resized or removed (not `"use server"`, see above)
+- `project-progress.ts` — `writeThenRecalculate`, the transaction around every write that moves a project's completed stitches: any session write, and a part finished, unfinished, resized or removed (not `"use server"`, see above)
 - `thread-need-rework.ts` — `reworkCalculatedNeeds`, called inside the transaction of every write that changes a project's fabric, its own count or its settings (not `"use server"`, see above)
 - `storage/cover-backfill-actions.ts` — The one-off conversion of covers saved before the pipeline existed: the work list derived from the rows, one chart per call, run from Settings
 - `session-actions.ts` — StitchSession CRUD, progress recalculation

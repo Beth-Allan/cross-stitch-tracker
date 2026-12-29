@@ -103,7 +103,15 @@ describe("SessionsPageClient", () => {
     const user = userEvent.setup();
     const parts = [{ partId: "mar", stitches: 150 }];
     const projectParts = [
-      { id: "mar", name: "March", finished: true, stitched: 150, untracked: 0, size: 0 },
+      {
+        id: "mar",
+        name: "March",
+        finished: true,
+        stitched: 150,
+        untracked: 0,
+        finishDay: null,
+        size: 0,
+      },
     ];
     renderClient([{ ...session, parts, projectParts }]);
 
