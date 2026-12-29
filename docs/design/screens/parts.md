@@ -183,7 +183,7 @@ waits for "Save"; "Same as" is left off where the part before has no colours, so
 part" then starts on "I'll choose later"; a part with none reads "None of the project's 24"; a project with no colours reads "No colours on the project yet", and "Add part" then asks nothing about them; "Remove part" says "Its colour ticks go too, and the colours stay on the
 project's Supplies list."
 
-S-10b's, the same: on the Supplies tab, removing a colour that parts use asks "Remove DMC 310?" and says "This takes it
+S-10b's own calls, for her to see on its preview: on the Supplies tab, removing a colour that parts use asks "Remove DMC 310?" and says "This takes it
 off the project, and off the parts that use it: January and February. This cannot be undone."; a colour no part uses goes
 in one tap. The Supplies page's delete box adds "and from every part it's ticked for" where a part uses the item.
 

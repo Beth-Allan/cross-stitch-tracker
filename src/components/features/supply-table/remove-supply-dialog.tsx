@@ -33,7 +33,7 @@ export function RemoveSupplyDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
             Remove {brandWithLine(row.brandName, row.lineName)} {row.code}?
