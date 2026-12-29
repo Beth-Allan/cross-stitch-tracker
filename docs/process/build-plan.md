@@ -2998,24 +2998,41 @@ Every chart has a width × height (VOC-014), so a project's total never reads "s
 - **Done-when:** test-first: add an existing colour, add a new one, add one already on the list (ticked, no second row); a
   refused add keeps her ticks; the Supplies tab shows the colour.
 
-### S-11 Stitches per colour, per part — **gated (`src/lib/queries/stats/thread-insights.ts`); `/review S-11`; UI-touching**
+### S-11 Stitches per colour, per part — **gated (`src/lib/queries/stats/thread-insights.ts`); `/review S-11`; UI-touching; split 2026-12-29: the kitting percentage is S-11b**
 
 - **Objective:** where a pattern gives a colour's stitches part by part (VOC-012), Beth types them there and the skeins
   follow.
 - **Cited specs:** S-0 (S-R2, S-R9) · D-139 ③ · D-141 ③, ⑤ · VOC-012 · KIT-005 · canon §5, §10
 - **Scope:** a stitches box on each ticked colour in S-10's colours box, always there and never required (canon,
   call 8); "so far" on the project's supplies and on the shopping list, with its line saying why.
-- **Traps:** ① A colour's own number wins; blank, it is its ticked parts' sum, "so far" until each is counted. ② The
+- **Traps:** ① A colour's own number wins; blank, it is its ticked parts' sum, "so far" until each is counted and every
+  part she expects is in (D-170 ②). ② The
   need is worked out on the client and saved as sent (`supply-actions.ts:935`), while the reworks skip a count
   of 0 (`thread-need-rework.ts`): both sides must see the parts' sum. ③ Three readers of the raw
   count: `thread-insights.ts:24`, `charts/[id]/edit/page.tsx:36`, `supply-actions.ts:284`. ④ A need typed
   by hand is never recalculated. ⑤ A colour with no count anywhere keeps today's need of 1. ⑥ "So far"
   reaches the shopping list, or she under-buys. ⑦ The list already has a partial mark, "+ unknown"
   (`quantity-control.tsx`, THR-011), which is never fulfilled and never clamped: "so far" behaves the same
-  (canon, call 11). A figure that is both is not drawn: ask Beth first.
+  (canon, call 11). A figure that is both reads "+ unknown", with the "so far" reason on the line below (D-170 ①).
 - **Done-when:** test-first on worked figures: 420 and 260 give the skeins of 680; a typed 700 wins; one part uncounted
   reads "so far" on the project and the shopping list; a hand-typed need survives; removing a part reworks
   the need.
+
+### S-11b A "so far" colour in the kitting percentage — **ungated; UI-touching; preview before merge; split from S-11 2026-12-29; built on S-11 merged**
+
+- **Objective:** a colour whose need is only "so far" adds nothing to the kitting percentage, so a project never reads
+  100% kitted while the shopping list still wants more of it.
+- **Cited specs:** D-170 ③ (2026-12-29): "Nothing until it's known (Recommended)" · KIT-005, KIT-007, KIT-008 · S-0 (S-R2)
+- **Scope:** `summariseProjectSupplies` (`src/lib/queries/project-supplies.ts`) and everything that reads its rollup: the percentage,
+  the gallery card's dots and "Kit up first". The fact is recorded through `/stitch-fact`, beside KIT-007.
+- **Traps:** ① The rollup groups rows in the database and never sees a part, so a "so far" line has to be found by a read of its own
+  and taken out of what is in hand; the whole table must not come back to be counted in code. ② The rule is
+  `colourStitches` (`src/lib/utils/colour-stitches.ts`): a count of her own, or a need she typed, is never "so far", and
+  neither is a colour with no count anywhere. ③ `shopping-cart-actions.ts` hands `canKitUpFirst` the rows without their "so far", so
+  the shopping page's "Kit up first" must change with the gallery's. ④ A formal kit's floss is in hand whatever is known (KIT-008).
+- **Done-when:** test-first against a real database: fabric, three threads bought and one "so far" with its skeins in hand read
+  80%; counting its last part makes it 100%; a SAL with parts still to come stays below 100%; "Kit up first" is offered on the gallery
+  and the shopping page alike; a formal kit is unchanged.
 
 ### S-12 Parts finished, on Stats — **gated (`src/lib/queries/stats/`); `/review S-12`; UI-touching**
 
@@ -3409,8 +3426,8 @@ ruling it says so, and DS-8 puts it to her.
   `threadNeed`). ② Adding
   fractions in floating point overshoots: under G-R3's settings 16, 16 and 9,523 stitches are exactly 6 skeins (9,555 × 2.4 ÷ 3,822)
   and JavaScript's sum is 6.000000000000001, which rounds up to 7 (the plan's review ran it). ③ **A
-  shared line can be both unknown and "so far". S-11's seventh trap covers a line that is one or the
-  other; both at once is not drawn, so ask Beth before building it.**
+  shared line can be both unknown and "so far": it reads "+ unknown", with the "so far" reason on the
+  line below (D-170 ①).**
 - **Done-when:** test-first: G-R3's four worked examples; trap ②'s three lines give 6; a typed need
   stands while the worked-out figure is no higher than it was typed against, and both come back with
   the larger counted when it rises; a line of unknown need makes the worked-out figure unknown, and a

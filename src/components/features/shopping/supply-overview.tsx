@@ -305,57 +305,59 @@ function AggregatedSupplyRow({
   return (
     <div
       className={cn(
-        "flex items-center gap-3 rounded-lg border p-3",
+        "rounded-lg border p-3",
         isFulfilled ? "border-selected-border bg-selected" : "border-border bg-card",
       )}
     >
-      <ColorSwatch hexColor={supply.hexColor} size="sm" />
-      <div className="min-w-0 flex-1">
-        <span className="text-foreground text-sm font-semibold">
-          {brandWithLine(supply.brandName, supply.lineName)} {supply.code}
-        </span>
-        <p className="text-muted-foreground mt-0.5 text-xs">
-          {supply.colorName} · {projectNames}
-        </p>
-        <DiscontinuedLine
-          discontinued={supply.discontinued}
-          substituteNote={supply.substituteNote}
-        />
-        {supply.soFar.map((reason) => (
-          <p key={reason} className="text-muted-foreground mt-0.5 text-xs">
-            {reason}
+      <div className="flex items-center gap-3">
+        <ColorSwatch hexColor={supply.hexColor} size="sm" />
+        <div className="min-w-0 flex-1">
+          <span className="text-foreground text-sm font-semibold">
+            {brandWithLine(supply.brandName, supply.lineName)} {supply.code}
+          </span>
+          <p className="text-muted-foreground mt-0.5 text-xs">
+            {supply.colorName} · {projectNames}
           </p>
-        ))}
-      </div>
-      <QuantityControl
-        acquired={supply.totalAcquired}
-        required={allUnknown ? null : supply.totalRequired}
-        plusUnknown={supply.unknownCount > 0}
-        soFar={supply.soFar.length > 0}
-        isPending={supply.items.some((i) => pendingIds.has(i.junctionId))}
-        hasError={supply.items.some((i) => failedIds.has(i.junctionId))}
-        onChange={(newValue) => {
-          if (supply.items.length === 1) {
-            onUpdateAcquired(type, supply.items[0].junctionId, newValue);
-          } else {
-            const remaining = newValue - supply.totalAcquired;
-            if (remaining > 0) {
-              for (const [item, share] of shareOut(supply.items, remaining)) {
-                onUpdateAcquired(type, item.junctionId, item.quantityAcquired + share);
-              }
-            } else if (remaining < 0) {
-              let toRemove = -remaining;
-              for (const item of supply.items) {
-                if (toRemove <= 0) break;
-                if (item.quantityAcquired <= 0) continue;
-                const allocated = Math.min(item.quantityAcquired, toRemove);
-                onUpdateAcquired(type, item.junctionId, item.quantityAcquired - allocated);
-                toRemove -= allocated;
+          <DiscontinuedLine
+            discontinued={supply.discontinued}
+            substituteNote={supply.substituteNote}
+          />
+        </div>
+        <QuantityControl
+          acquired={supply.totalAcquired}
+          required={allUnknown ? null : supply.totalRequired}
+          plusUnknown={supply.unknownCount > 0}
+          soFar={supply.soFar.length > 0}
+          isPending={supply.items.some((i) => pendingIds.has(i.junctionId))}
+          hasError={supply.items.some((i) => failedIds.has(i.junctionId))}
+          onChange={(newValue) => {
+            if (supply.items.length === 1) {
+              onUpdateAcquired(type, supply.items[0].junctionId, newValue);
+            } else {
+              const remaining = newValue - supply.totalAcquired;
+              if (remaining > 0) {
+                for (const [item, share] of shareOut(supply.items, remaining)) {
+                  onUpdateAcquired(type, item.junctionId, item.quantityAcquired + share);
+                }
+              } else if (remaining < 0) {
+                let toRemove = -remaining;
+                for (const item of supply.items) {
+                  if (toRemove <= 0) break;
+                  if (item.quantityAcquired <= 0) continue;
+                  const allocated = Math.min(item.quantityAcquired, toRemove);
+                  onUpdateAcquired(type, item.junctionId, item.quantityAcquired - allocated);
+                  toRemove -= allocated;
+                }
               }
             }
-          }
-        }}
-      />
+          }}
+        />
+      </div>
+      {supply.soFar.map((reason) => (
+        <p key={reason} className="text-muted-foreground pl-8 text-xs">
+          {reason}
+        </p>
+      ))}
     </div>
   );
 }

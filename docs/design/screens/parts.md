@@ -194,6 +194,12 @@ waits for "Done" or "Save"; the box then says "415 Pearl Gray is on the project'
 on the project reads "On the project" in the list, and picking it only ticks it; a project with no colours still offers "Choose"; the
 foot of the box stays in view while the rest scrolls.
 
+S-11's own calls, for her to see on its preview: beads and specialty items get no stitches box, because no skeins are worked
+out from them; "Same as February" on the open part opens the box, ticks already changed, when it would take away stitches she
+typed, and saves nothing until "Done"; the Supplies tab's Stitches column shows the parts' sum where she has typed no count for the
+whole project, a count typed there wins, and typing 0 goes back to the parts; there a need reads "2 sk so far" with the reason under the colour's name;
+"Remove part" says "The stitches you typed for them go as well, so any skeins worked out from their stitches change."
+
 ## 6. Finishing
 
 - **One part (8).** `s=finish`. "Mark finished" turns the open part's panel into "Finish March":
@@ -330,7 +336,10 @@ Stitching Progress and Pattern Details follow it, unchanged.
   own." Pattern Details reads "3,950 so far".
 - **"So far" on the shopping list.** `s=numbers&v=shopping`. A colour counted for only some of its
   parts reads "0/2 so far", with a line under it: "2 of its 3 parts counted. More may be needed."
-  Call ⑪.
+  Call ⑪. It stays so until every part she expects is in, reading then "3 of 12 parts in. More may be needed."
+  **Where another project's need for the colour is unknown, the figure reads "0/2 + unknown"** over the same line
+  (D-170). S-11's own calls: the line names its project where the colour is in several, and the Shopping List tab
+  reads "2 skeins so far", never less than 0.
 
 ## 11. Earlier sessions
 
@@ -421,12 +430,11 @@ the rest when the second look closed.
 
 ## Not drawn
 
-No drawing covers these. Each is met by the item named, which asks Beth before it builds one (hard
-rule 4), with the recommendation given here where there is one.
+No drawing covers this. The item named meets it and asks Beth before building it (hard rule 4), with the
+recommendation given here.
 
 - **"Open pattern" when the last part stitched has no file** (S-13). Recommended: the button is
   left off.
-- **A shopping figure that is both "so far" and "+ unknown"** (S-11).
 
 These follow a pattern the app already has, so they need no drawing: the "Remove part" dialog is
 the app's delete dialog with S-R6's words; a part logged past its size warns as a project does

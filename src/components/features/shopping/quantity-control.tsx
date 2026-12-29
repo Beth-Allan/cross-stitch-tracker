@@ -135,7 +135,9 @@ export function QuantityControl({
         >
           {acquired}/
           {required === null ? <span className="text-muted-foreground">Unknown</span> : required}
-          {openEnd && <span className="text-muted-foreground whitespace-nowrap">{openEnd}</span>}
+          {openEnd && (
+            <span className="text-muted-foreground font-sans whitespace-nowrap">{openEnd}</span>
+          )}
         </button>
       )}
 
