@@ -28,6 +28,7 @@ import {
   type SizeFigures,
 } from "@/lib/utils/size-category";
 import { formatNumber } from "@/lib/utils/format-number";
+import { partIdSchema } from "@/lib/validations/part";
 import {
   giveSessionsSchema,
   sessionFormSchema,
@@ -394,10 +395,11 @@ export async function giveSessionsToPart(projectId: string, input: GiveSessionsI
   const user = await requireAuth();
 
   try {
+    const id = partIdSchema.parse(projectId);
     const { partId, sessionIds } = giveSessionsSchema.parse(input);
 
     const project = await prisma.project.findUnique({
-      where: { id: projectId },
+      where: { id },
       select: {
         userId: true,
         chartId: true,
@@ -417,17 +419,17 @@ export async function giveSessionsToPart(projectId: string, input: GiveSessionsI
       // Safe as raw SQL: both values are bound parameters, and the project is checked to be hers.
       const sessions = await tx.$queryRaw<{ id: string; stitchCount: number }[]>`
         SELECT "id", "stitchCount" FROM "StitchSession"
-        WHERE "projectId" = ${projectId} AND "id" = ANY(${wanted})
+        WHERE "projectId" = ${id} AND "id" = ANY(${wanted})
         ORDER BY "id" FOR NO KEY UPDATE`;
       if (sessions.length !== wanted.length) return false;
 
       await tx.stitchSessionPart.deleteMany({ where: { sessionId: { in: wanted } } });
       await tx.stitchSessionPart.createMany({
-        data: sessions.map(({ id, stitchCount }) => ({
-          projectId,
-          sessionId: id,
+        data: sessions.map((session) => ({
+          projectId: id,
+          sessionId: session.id,
           partId,
-          stitches: stitchCount,
+          stitches: session.stitchCount,
         })),
       });
       return true;

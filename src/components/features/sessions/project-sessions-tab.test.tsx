@@ -342,6 +342,14 @@ describe("ProjectSessionsTab — giving sessions to a part", () => {
     mockGive.mockResolvedValue({ success: true });
   });
 
+  it("says which part each session was for", () => {
+    render(<ProjectSessionsTab {...props} />);
+
+    const [, shared, plain] = screen.getAllByRole("row");
+    expect(shared).toHaveTextContent("March 150 · April 80");
+    expect(plain).toHaveTextContent("No part");
+  });
+
   it("counts the sessions for no part", () => {
     render(<ProjectSessionsTab {...props} />);
 

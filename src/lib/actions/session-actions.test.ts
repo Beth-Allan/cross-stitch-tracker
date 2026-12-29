@@ -1476,6 +1476,14 @@ describe("session-actions", () => {
       expect(mockPrisma.project.findUnique).not.toHaveBeenCalled();
     });
 
+    it("refuses more than 1,000 sessions in one request", async () => {
+      const result = await give(Array.from({ length: 1001 }, (_, index) => `session-${index}`));
+
+      assertFailure(result);
+      expect(result.error).toBe("You can give up to 1,000 sessions at a time");
+      expect(mockPrisma.project.findUnique).not.toHaveBeenCalled();
+    });
+
     it("answers with a message when the save fails", async () => {
       vi.spyOn(console, "error").mockImplementationOnce(() => {});
       mockPrisma.project.findUnique.mockResolvedValueOnce(ownProject);

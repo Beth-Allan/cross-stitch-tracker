@@ -36,10 +36,16 @@ export const sessionFormSchema = z
     message: "The parts add up to more than this session's total",
   });
 
+/** A bound on one request, not on a project: more can be given after. */
+const MAX_SESSIONS_PER_GIVE = 1000;
+
 /** Whole sessions given to one part. */
 export const giveSessionsSchema = z.object({
   partId: partIdSchema,
-  sessionIds: z.array(z.string().trim().min(1)).min(1, "Pick at least one session"),
+  sessionIds: z
+    .array(partIdSchema)
+    .min(1, "Pick at least one session")
+    .max(MAX_SESSIONS_PER_GIVE, "You can give up to 1,000 sessions at a time"),
 });
 
 export type GiveSessionsInput = z.input<typeof giveSessionsSchema>;
