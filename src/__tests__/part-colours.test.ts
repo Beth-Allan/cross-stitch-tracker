@@ -22,6 +22,7 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), revalidateTag: vi.fn() }
 
 const { addPart, changePartColours, removePart, updatePart } =
   await import("@/lib/actions/part-actions");
+const { addThreadToProject, getProjectSupplies } = await import("@/lib/actions/supply-actions");
 const { getChart } = await import("@/lib/actions/chart-actions");
 const { getSupplyCatalogPage } = await import("@/lib/queries/supply-catalog");
 const { getShoppingCartData } = await import("@/lib/actions/shopping-cart-actions");
@@ -281,6 +282,31 @@ describe("colours saved with the rest of a part", () => {
 
     expect(await ticks()).toEqual({ February: [] });
     expect(await database.prisma.projectThread.count({ where: { projectId } })).toBe(2);
+  });
+});
+
+describe("a colour added from a part", () => {
+  it("is on the project's Supplies list once, and ticked on the part", async () => {
+    const { prisma } = database;
+    const { projectId, part, ticks } = await projectWith(["January"]);
+    const { brandId, lineId } = await prisma.thread.findUniqueOrThrow({
+      where: { id: catalogue.black },
+    });
+    const gray = await prisma.thread.create({
+      data: { brandId, lineId, colorCode: `415-${projectId}`, colorName: "Pearl Gray" },
+    });
+    const add = { projectId, threadId: gray.id, stitchCount: 0, quantityRequired: 1 };
+
+    const first = await addThreadToProject(add);
+    assertSuccess(first);
+    assertFailure(await addThreadToProject(add));
+    assertSuccess(
+      await changePartColours(projectId, part.January, { colourIds: [first.record.id] }),
+    );
+
+    const { threads } = await getProjectSupplies(projectId);
+    expect(threads.filter(({ threadId }) => threadId === gray.id)).toHaveLength(1);
+    expect(await ticks()).toEqual({ January: [first.record.id] });
   });
 });
 

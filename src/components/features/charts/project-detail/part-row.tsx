@@ -361,10 +361,7 @@ function ColoursValue({
   // What the box opened on, so a tick another tab makes meanwhile is not taken for one of hers
   const [openedOn, setOpenedOn] = useState(part.colourIds);
   const { error, isPending, run, guardClose } = write;
-
-  if (colours.length === 0) {
-    return <span className="text-muted-foreground">No colours on the project yet</span>;
-  }
+  const hasColours = colours.length > 0;
 
   async function save(from: string[], to: string[]) {
     const change = colourChange(from, to);
@@ -379,16 +376,22 @@ function ColoursValue({
 
   return (
     <>
-      <span className="block">{countText(part.colourIds, colours)}</span>
+      {hasColours ? (
+        <span className="block">{countText(part.colourIds, colours)}</span>
+      ) : (
+        <span className="text-muted-foreground block">No colours on the project yet</span>
+      )}
       <span className="flex flex-wrap justify-end gap-x-3">
-        {before && (
+        {hasColours && before && (
           <EditLink onClick={() => saveNow(before.colourIds)} disabled={isPending}>
             Same as {before.name}
           </EditLink>
         )}
-        <EditLink onClick={() => saveNow(colours.map(({ id }) => id))} disabled={isPending}>
-          All colours
-        </EditLink>
+        {hasColours && (
+          <EditLink onClick={() => saveNow(colours.map(({ id }) => id))} disabled={isPending}>
+            All colours
+          </EditLink>
+        )}
         <EditLink
           onClick={() => {
             setOpenedOn(part.colourIds);
@@ -407,6 +410,7 @@ function ColoursValue({
       <PartColoursDialog
         open={choosing}
         onOpenChange={setChoosing}
+        projectId={projectId}
         partName={part.name}
         colours={colours}
         before={before}

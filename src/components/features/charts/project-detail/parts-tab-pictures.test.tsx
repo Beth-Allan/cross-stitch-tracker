@@ -9,6 +9,7 @@ import {
 import { toast } from "sonner";
 import { PartsTab } from "./parts-tab";
 
+vi.mock("@/lib/actions/supply-actions", () => ({}));
 vi.mock("@/lib/actions/part-actions", () => ({
   changePartPicture: vi.fn(),
   finishPart: vi.fn(),

@@ -8,6 +8,7 @@ import { countText, type ProjectColour } from "./part-colours";
 import { PartColoursDialog } from "./part-colours-dialog";
 
 interface EditColoursFieldProps {
+  projectId: string;
   partName: string;
   colours: ProjectColour[];
   before: PartData | null;
@@ -16,8 +17,9 @@ interface EditColoursFieldProps {
   disabled: boolean;
 }
 
-/** The Colours line of Edit. Nothing is saved until the form is. */
+/** The Colours line of Edit. No tick is saved until the form is. */
 export function EditColoursField({
+  projectId,
   partName,
   colours,
   before,
@@ -26,25 +28,21 @@ export function EditColoursField({
   disabled,
 }: EditColoursFieldProps) {
   const [choosing, setChoosing] = useState(false);
-  if (colours.length === 0) {
-    return (
-      <FormField label="Colours">
-        <p className="text-muted-foreground text-sm">No colours on the project yet</p>
-      </FormField>
-    );
-  }
+  const hasColours = colours.length > 0;
 
   return (
     <FormField
       label="Colours"
       hint={
-        tickedIds.length === 0
-          ? "None chosen yet. Leave this until you have the key if you like."
-          : countText(tickedIds, colours)
+        !hasColours
+          ? "No colours on the project yet"
+          : tickedIds.length === 0
+            ? "None chosen yet. Leave this until you have the key if you like."
+            : countText(tickedIds, colours)
       }
     >
       <div className="flex flex-wrap items-center gap-2">
-        {before && (
+        {hasColours && before && (
           <Button
             type="button"
             variant="outline"
@@ -55,15 +53,17 @@ export function EditColoursField({
             <span className="truncate">Same as {before.name}</span>
           </Button>
         )}
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => onChange(colours.map(({ id }) => id))}
-          disabled={disabled}
-          className="min-h-11 md:min-h-0"
-        >
-          All colours
-        </Button>
+        {hasColours && (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => onChange(colours.map(({ id }) => id))}
+            disabled={disabled}
+            className="min-h-11 md:min-h-0"
+          >
+            All colours
+          </Button>
+        )}
         <Button
           type="button"
           variant="outline"
@@ -77,6 +77,7 @@ export function EditColoursField({
       <PartColoursDialog
         open={choosing}
         onOpenChange={setChoosing}
+        projectId={projectId}
         partName={partName}
         colours={colours}
         before={before}

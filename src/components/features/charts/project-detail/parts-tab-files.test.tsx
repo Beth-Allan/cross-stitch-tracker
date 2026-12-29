@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import type { ChartFileData } from "@/types/chart";
 import { PartsTab } from "./parts-tab";
 
+vi.mock("@/lib/actions/supply-actions", () => ({}));
 vi.mock("@/lib/actions/part-actions", () => ({
   addPart: vi.fn(),
   changePartColours: vi.fn(),

@@ -7,6 +7,8 @@ import type { ProjectDetailProps } from "./types";
 /** One of the project's threads, beads or specialty items, by its row on the project's list. */
 export interface ProjectColour {
   id: string;
+  /** The same supply's own row in the catalogue, which the supply search finds it by */
+  supplyId: string;
   code: string;
   name: string;
   /** Null when every colour on the project is one brand's, which needs no telling apart */
@@ -26,6 +28,7 @@ export function projectColours({
     ...threads
       .map(({ id, thread }) => ({
         id,
+        supplyId: thread.id,
         code: thread.colorCode,
         name: thread.colorName,
         brand: brandWithLine(thread.brand.name, thread.line.name),
@@ -35,6 +38,7 @@ export function projectColours({
     ...beads
       .map(({ id, bead }) => ({
         id,
+        supplyId: bead.id,
         code: bead.productCode,
         name: bead.colorName,
         brand: brandWithLine(bead.brand.name, bead.line),
@@ -44,6 +48,7 @@ export function projectColours({
     ...specialty
       .map(({ id, specialtyItem }) => ({
         id,
+        supplyId: specialtyItem.id,
         code: specialtyItem.productCode,
         name: specialtyItem.colorName,
         brand: specialtyItem.brand.name,
