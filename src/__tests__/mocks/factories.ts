@@ -91,7 +91,7 @@ export function createMockSeriesWithStats(overrides?: Partial<SeriesWithStats>):
 }
 
 /** What the total's queries read of a project that has no parts. */
-export const NO_PARTS: ProjectParts = { partsExpected: null, parts: [] };
+export const NO_PARTS = { partsExpected: null, parts: [] } satisfies ProjectParts;
 
 /** A total she typed herself, unless told otherwise. */
 export function createMockTotal(count: number, overrides?: Partial<StitchTotal>): StitchTotal {
@@ -788,9 +788,9 @@ export function createMockPrisma() {
       count: vi.fn(),
       delete: vi.fn(),
     },
-    projectPartThread: { createMany: vi.fn(), deleteMany: vi.fn() },
-    projectPartBead: { createMany: vi.fn(), deleteMany: vi.fn() },
-    projectPartSpecialty: { createMany: vi.fn(), deleteMany: vi.fn() },
+    projectPartThread: { createMany: vi.fn(), deleteMany: vi.fn(), findMany: vi.fn() },
+    projectPartBead: { createMany: vi.fn(), deleteMany: vi.fn(), findMany: vi.fn() },
+    projectPartSpecialty: { createMany: vi.fn(), deleteMany: vi.fn(), findMany: vi.fn() },
     designer: {
       create: vi.fn(),
       findMany: vi.fn(),

@@ -49,6 +49,9 @@ describe("getSupplyCatalogPage", () => {
     mockPrisma.bead.count.mockResolvedValue(540);
     mockPrisma.specialtyItem.count.mockResolvedValue(3);
     mockPrisma.thread.findMany.mockImplementation(table(threads));
+    mockPrisma.projectPartThread.findMany.mockResolvedValue([]);
+    mockPrisma.projectPartBead.findMany.mockResolvedValue([]);
+    mockPrisma.projectPartSpecialty.findMany.mockResolvedValue([]);
   });
 
   it("refuses a signed-out reader before it reads anything", async () => {

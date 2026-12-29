@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   act,
+  cleanup,
   configure,
   getConfig,
   render,
@@ -156,10 +157,19 @@ interface Catalogue {
   specialtyItems: SpecialtyItemWithBrand[];
   brands: SupplyBrandWithLines[];
   initialView?: "grid" | "table";
+  /** The supplies some part has ticked */
+  usedByParts?: string[];
 }
 
 /** Stands in for the page: reads the address and hands the catalogue that page's rows. */
-function FakePage({ threads, beads, specialtyItems, brands, initialView }: Catalogue) {
+function FakePage({
+  threads,
+  beads,
+  specialtyItems,
+  brands,
+  initialView,
+  usedByParts = [],
+}: Catalogue) {
   const [query] = useQueryStates(suppliesSearchParams);
 
   function pageOf<T extends { id: string }>(
@@ -167,7 +177,12 @@ function FakePage({ threads, beads, specialtyItems, brands, initialView }: Catal
     keys: Parameters<typeof supplyCatalogPage>[0],
   ) {
     const { ids, page, totalPages } = supplyCatalogPage(keys, query);
-    return { items: ids.map((id) => rows.find((r) => r.id === id)!), page, totalPages };
+    return {
+      items: ids.map((id) => rows.find((r) => r.id === id)!),
+      usedByParts,
+      page,
+      totalPages,
+    };
   }
 
   const lists: Record<typeof query.tab, () => SupplyCatalogList> = {
@@ -362,7 +377,7 @@ describe("SupplyCatalog", () => {
       render(
         <NuqsTestingAdapter onUrlUpdate={onUrlUpdate} hasMemory>
           <SupplyCatalog
-            list={{ tab: "threads", items: mockThreads, page: 1, totalPages: 9 }}
+            list={{ tab: "threads", items: mockThreads, usedByParts: [], page: 1, totalPages: 9 }}
             counts={{ threads: 540, beads: 0, specialty: 0 }}
             brands={brands}
           />
@@ -745,6 +760,42 @@ describe("SupplyCatalog", () => {
 
       expect(await screen.findByText(/from every project that uses it\.$/)).toBeInTheDocument();
       expect(screen.queryByText(/comes back/)).not.toBeInTheDocument();
+    });
+  });
+
+  describe("deleting a supply that parts use", () => {
+    async function openDelete(tab: RegExp, name: RegExp, usedByParts: string[]) {
+      const user = userEvent.setup();
+      render(
+        <ServedCatalog
+          threads={[{ ...mockThreads[0], fromCatalogue: true }, mockThreads[1]]}
+          beads={mockBeads}
+          specialtyItems={mockSpecialty}
+          brands={brands}
+          usedByParts={usedByParts}
+        />,
+      );
+      await user.click(screen.getByRole("tab", { name: tab }));
+      await user.click(screen.getAllByRole("button", { name })[0]);
+      return screen.findByRole("dialog");
+    }
+
+    it.each([
+      ["thread", /Threads/, /^Delete 321/, "t2"],
+      ["bead", /Beads/, /^Delete 00123/, "b1"],
+      ["specialty item", /Specialty/, /^Delete K001/, "s1"],
+    ])("says a %s goes from parts too, only when a part uses it", async (_, tab, name, id) => {
+      expect(await openDelete(tab, name, [id])).toHaveTextContent(
+        "from every project that uses it, and from every part it's ticked for.",
+      );
+      cleanup();
+      expect(await openDelete(tab, name, ["another"])).not.toHaveTextContent(/part/);
+    });
+
+    it("says a list thread comes back without its parts", async () => {
+      expect(await openDelete(/Threads/, /^Delete 310/, ["t1"])).toHaveTextContent(
+        "it comes back at the next app update, but not on those projects or parts.",
+      );
     });
   });
 

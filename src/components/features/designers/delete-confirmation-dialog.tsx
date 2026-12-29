@@ -21,6 +21,8 @@ interface DeleteConfirmationDialogProps {
   entityType: "designer" | "genre" | "brand" | "supply" | "series";
   /** A supply from its maker's list names that maker, because the next deploy brings it back. */
   catalogueBrand?: string;
+  /** A supply that parts of a project use says it goes from them too. */
+  usedByParts?: boolean;
   onConfirm: () => Promise<void>;
 }
 
@@ -32,6 +34,7 @@ export function DeleteConfirmationDialog({
   chartCount,
   entityType,
   catalogueBrand,
+  usedByParts = false,
   onConfirm,
 }: DeleteConfirmationDialogProps) {
   // The database refuses to delete a brand with supplies under it, so the dialog offers no delete
@@ -63,10 +66,11 @@ export function DeleteConfirmationDialog({
           ? brandStillHoldsSupplies(chartCount)
           : `This will remove "${entityName}" from your brands.`;
       case "supply": {
-        // A project's supply line goes with its supply: the junction rows cascade
-        const deleted = `This will permanently delete "${entityName}" from your supply catalog, and from every project that uses it.`;
+        // A project's supply line goes with its supply, and its parts' ticks with that line: the
+        // junction rows cascade
+        const deleted = `This will permanently delete "${entityName}" from your supply catalog, and from every project that uses it${usedByParts ? ", and from every part it's ticked for" : ""}.`;
         return catalogueBrand
-          ? `${deleted} It's on ${catalogueBrand}'s list, so it comes back at the next app update, but not on those projects.`
+          ? `${deleted} It's on ${catalogueBrand}'s list, so it comes back at the next app update, but not on those projects${usedByParts ? " or parts" : ""}.`
           : deleted;
       }
       case "series":

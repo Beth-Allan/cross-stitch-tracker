@@ -22,7 +22,7 @@ function inOrder<T extends { id: string }>(rows: T[], ids: string[]): T[] {
 
 /**
  * One tab's page: first the few columns that decide which supplies are on it, for the whole tab,
- * then the full rows for that page alone.
+ * then the full rows for that page alone, and which of them a part uses.
  */
 async function getList(query: SupplyCatalogQuery): Promise<SupplyCatalogList> {
   switch (query.tab) {
@@ -36,33 +36,54 @@ async function getList(query: SupplyCatalogQuery): Promise<SupplyCatalogList> {
         },
       });
       const { ids, ...position } = supplyCatalogPage(rows.map(supplyKeys.threads), query);
-      const items = await prisma.thread.findMany({
-        where: { id: { in: ids } },
-        include: { brand: true, line: true },
-      });
-      return { tab: "threads", items: inOrder(items, ids), ...position };
+      const [items, ticks] = await Promise.all([
+        prisma.thread.findMany({
+          where: { id: { in: ids } },
+          include: { brand: true, line: true },
+        }),
+        prisma.projectPartThread.findMany({
+          where: { projectThread: { threadId: { in: ids } } },
+          select: { projectThread: { select: { threadId: true } } },
+        }),
+      ]);
+      const usedByParts = [...new Set(ticks.map((tick) => tick.projectThread.threadId))];
+      return { tab: "threads", items: inOrder(items, ids), usedByParts, ...position };
     }
     case "beads": {
       const rows = await prisma.bead.findMany({
         select: { ...KEY_COLUMNS, productCode: true, colorFamily: true, line: true },
       });
       const { ids, ...position } = supplyCatalogPage(rows.map(supplyKeys.beads), query);
-      const items = await prisma.bead.findMany({
-        where: { id: { in: ids } },
-        include: { brand: true },
-      });
-      return { tab: "beads", items: inOrder(items, ids), ...position };
+      const [items, ticks] = await Promise.all([
+        prisma.bead.findMany({
+          where: { id: { in: ids } },
+          include: { brand: true },
+        }),
+        prisma.projectPartBead.findMany({
+          where: { projectBead: { beadId: { in: ids } } },
+          select: { projectBead: { select: { beadId: true } } },
+        }),
+      ]);
+      const usedByParts = [...new Set(ticks.map((tick) => tick.projectBead.beadId))];
+      return { tab: "beads", items: inOrder(items, ids), usedByParts, ...position };
     }
     case "specialty": {
       const rows = await prisma.specialtyItem.findMany({
         select: { ...KEY_COLUMNS, productCode: true },
       });
       const { ids, ...position } = supplyCatalogPage(rows.map(supplyKeys.specialty), query);
-      const items = await prisma.specialtyItem.findMany({
-        where: { id: { in: ids } },
-        include: { brand: true },
-      });
-      return { tab: "specialty", items: inOrder(items, ids), ...position };
+      const [items, ticks] = await Promise.all([
+        prisma.specialtyItem.findMany({
+          where: { id: { in: ids } },
+          include: { brand: true },
+        }),
+        prisma.projectPartSpecialty.findMany({
+          where: { projectSpecialty: { specialtyItemId: { in: ids } } },
+          select: { projectSpecialty: { select: { specialtyItemId: true } } },
+        }),
+      ]);
+      const usedByParts = [...new Set(ticks.map((tick) => tick.projectSpecialty.specialtyItemId))];
+      return { tab: "specialty", items: inOrder(items, ids), usedByParts, ...position };
     }
   }
 }

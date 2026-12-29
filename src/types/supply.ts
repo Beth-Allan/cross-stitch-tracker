@@ -39,7 +39,12 @@ export type SpecialtyItemWithBrand = SpecialtyItem & { brand: SupplyBrand };
 export type SupplyTab = "threads" | "beads" | "specialty";
 
 /** One page of one tab of the Supplies catalogue. `totalPages` is 0 when nothing matches. */
-export type SupplyCatalogList = { page: number; totalPages: number } & (
+export type SupplyCatalogList = {
+  page: number;
+  totalPages: number;
+  /** The ids of the page's supplies that a part of some project uses. */
+  usedByParts: string[];
+} & (
   | { tab: "threads"; items: ThreadWithBrand[] }
   | { tab: "beads"; items: BeadWithBrand[] }
   | { tab: "specialty"; items: SpecialtyItemWithBrand[] }

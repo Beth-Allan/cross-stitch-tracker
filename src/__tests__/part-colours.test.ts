@@ -23,6 +23,7 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), revalidateTag: vi.fn() }
 const { addPart, changePartColours, removePart, updatePart } =
   await import("@/lib/actions/part-actions");
 const { getChart } = await import("@/lib/actions/chart-actions");
+const { getSupplyCatalogPage } = await import("@/lib/queries/supply-catalog");
 const { getShoppingCartData } = await import("@/lib/actions/shopping-cart-actions");
 
 const NO_SIZE = { stitchCount: null, stitchesWide: null, stitchesHigh: null };
@@ -280,5 +281,36 @@ describe("colours saved with the rest of a part", () => {
 
     expect(await ticks()).toEqual({ February: [] });
     expect(await database.prisma.projectThread.count({ where: { projectId } })).toBe(2);
+  });
+});
+
+describe("what the Supplies page knows of parts", () => {
+  /** The supplies on a tab that some part has ticked, as the page is given them */
+  async function usedByParts(tab: "threads" | "beads" | "specialty") {
+    const { list } = await getSupplyCatalogPage({
+      tab,
+      brand: "",
+      family: null,
+      q: "",
+      sort: "code",
+      dir: "asc",
+      page: 1,
+    });
+    return list.usedByParts;
+  }
+
+  it("names a supply of each kind once a part has ticked it, and none that is only on a project", async () => {
+    const { projectId, part, colour } = await projectWith(["January", "February"]);
+    expect(await usedByParts("threads")).toEqual([]);
+    expect(await usedByParts("beads")).toEqual([]);
+    expect(await usedByParts("specialty")).toEqual([]);
+
+    const ticked = { colourIds: [colour.black, colour.bead, colour.charm] };
+    await changePartColours(projectId, part.January, ticked);
+    await changePartColours(projectId, part.February, ticked);
+
+    expect(await usedByParts("threads")).toEqual([catalogue.black]);
+    expect(await usedByParts("beads")).toEqual([catalogue.bead]);
+    expect(await usedByParts("specialty")).toEqual([catalogue.charm]);
   });
 });

@@ -259,6 +259,7 @@ export function SupplyCatalog({ list, counts, brands, initialView }: SupplyCatal
     label: string;
     /** Set for a colour from its maker's list, whose delete the next deploy undoes. */
     catalogueBrand?: string;
+    usedByParts: boolean;
   } | null>(null);
 
   function setViewMode(mode: ViewMode) {
@@ -414,6 +415,7 @@ export function SupplyCatalog({ list, counts, brands, initialView }: SupplyCatal
   }
 
   function handleDeleteClick(id: string) {
+    const usedByParts = list.usedByParts.includes(id);
     if (list.tab === "threads") {
       const thread = list.items.find((t) => t.id === id);
       if (!thread) return;
@@ -422,6 +424,7 @@ export function SupplyCatalog({ list, counts, brands, initialView }: SupplyCatal
         id,
         label: `${brandWithLine(thread.brand.name, thread.line.name)} ${thread.colorCode}`,
         catalogueBrand: thread.fromCatalogue ? thread.brand.name : undefined,
+        usedByParts,
       });
     } else if (list.tab === "beads") {
       const bead = list.items.find((b) => b.id === id);
@@ -431,11 +434,17 @@ export function SupplyCatalog({ list, counts, brands, initialView }: SupplyCatal
         id,
         label: `${brandWithLine(bead.brand.name, bead.line)} ${bead.productCode}`,
         catalogueBrand: bead.fromCatalogue ? bead.brand.name : undefined,
+        usedByParts,
       });
     } else {
       const item = list.items.find((s) => s.id === id);
       if (!item) return;
-      setDeletingItem({ type: "specialty", id, label: `${item.brand.name} ${item.productCode}` });
+      setDeletingItem({
+        type: "specialty",
+        id,
+        label: `${item.brand.name} ${item.productCode}`,
+        usedByParts,
+      });
     }
   }
 
@@ -709,6 +718,7 @@ export function SupplyCatalog({ list, counts, brands, initialView }: SupplyCatal
         chartCount={0}
         entityType="supply"
         catalogueBrand={deletingItem?.catalogueBrand}
+        usedByParts={deletingItem?.usedByParts}
         onConfirm={handleDelete}
       />
     </div>
