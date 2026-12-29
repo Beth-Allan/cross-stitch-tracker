@@ -243,7 +243,7 @@ describe("summariseProjectSupplies", () => {
   });
 
   it("KIT-009: leaves nothing in hand, not a rounding crumb, when every line is only so far", async () => {
-    // 1/10 + 2/10 is not quite 3/10, and a crumb above zero would read as 1% kitted.
+    // 1/10 + 2/10 is not quite 3/10, and a crumb either side of zero would read as 1% kitted.
     const threads: Row[] = [
       { projectId: "p1", quantityRequired: 10, quantityAcquired: 1 },
       { projectId: "p1", quantityRequired: 10, quantityAcquired: 2 },

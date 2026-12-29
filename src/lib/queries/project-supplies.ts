@@ -75,6 +75,7 @@ function foldJunction(
   const groupKey = (line: { projectId: string; quantityRequired: number | null }) =>
     `${line.projectId}:${line.quantityRequired}`;
   for (const line of soFar) {
+    // Asked of the bare figures, as the shortfall read asks it: is the line in one of its groups?
     if (isStillToBuy(line)) {
       const bought = soFarBought.get(groupKey(line)) ?? 0;
       soFarBought.set(groupKey(line), bought + line.quantityAcquired);
