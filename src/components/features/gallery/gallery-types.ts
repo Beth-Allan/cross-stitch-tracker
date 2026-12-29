@@ -43,7 +43,8 @@ export type GalleryCardData = OptionalFocalPoint & {
   kitUpFirst: boolean;
   canKitUpFirst: boolean;
   genres: string[];
-  sizeCategory: SizeCategory;
+  /** Null while the total is unknown, or only so far. */
+  sizeCategory: SizeCategory | null;
   stitchCount: number;
   stitchCountApproximate: boolean;
   stitchesCompleted: number;

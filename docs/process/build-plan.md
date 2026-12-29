@@ -2691,7 +2691,7 @@ From D-136 and D-139. An item cites these by number and never restates them.
   `StitchSessionPart` (session, part, stitches; once per pair) · `ProjectPartThread`, `ProjectPartBead`,
   `ProjectPartSpecialty`, each pointing at the project's supply row, the thread one with `stitchCount Int?`
   for S-11 · `ChartFile.partId?` · `Project.partsSumKept Int?`, the parts' sum she last kept her own count
-  against, so the canon's "Keep 10,000" stays put away until that sum changes (D-142 ②; canon §10; S-3 writes
+  against, so the canon's "Keep 10,000" stays put away until that sum changes (D-142 ②; canon §10; S-3c writes
   it). All additive, so the outgoing code runs beside it.
   Also `docs/domain/README.md`'s manifest rows for VOC-011, VOC-012, SES-011 and SES-012, held back to keep the planning PR notes-only.
 - **Traps:** ① Three tick tables, not one polymorphic (CLAUDE.md). ② Splits and ticks share the project's id
@@ -2780,8 +2780,8 @@ From D-136 and D-139. An item cites these by number and never restates them.
 - **Scope:** the refusal at `validations/chart.ts` ("Provide stitch count or dimensions") lifted, with the form's own copy
   of it (`use-chart-form.ts`) and the "required" mark on Dimensions; "so far" on the hero and the Overview as canon §10 draws
   them, and on every list and card that prints a total; no size on an unsized chart.
-- **Traps:** ① `calculateSizeCategory(0)` answers "Mini", which every unsized gallery card would show, sort and filter by
-  (`gallery-utils.ts`): it needs a "no size" answer. ② The dashboards, the picker and What's Next hand their cards a bare
+- **Traps:** ① `calculateSizeCategory(0)` answers "Mini": every caller asks only once a total is known, as S-3 left the
+  gallery. ② The dashboards, the picker and What's Next hand their cards a bare
   number that is 0 for a "so far" total, so each needs the mark too. ③ An unknown total counts as 0% in the project
   dashboard's average progress, its buckets and "closest to completion" (`project-dashboard-actions.ts`), and S-R2 gives it no
   percentage: leave it out. ④ The largest project skips a "so far" total today; decide with the mark in hand. ⑤ The

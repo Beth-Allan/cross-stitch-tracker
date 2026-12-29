@@ -276,9 +276,12 @@ describe("a total that is only so far", () => {
     const chart = (await getChart(chartId))!;
     expect(chartTotalStitches(chart, chart.project)).toBe(0);
     const [galleryChart] = await getChartsForGallery();
-    expect(transformToGalleryCard(galleryChart, {}).progressPercent).toBe(0);
+    const card = transformToGalleryCard(galleryChart, {});
+    expect(card).toMatchObject({ stitchCount: 3000, progressPercent: 0, sizeCategory: null });
     expect((await getMainDashboardData()).currentlyStitching[0].progressPercent).toBe(0);
     expect(await getProjectCompletionEstimate("user-1", projectId)).toBeNull();
     expect((await getSizeBreakdown("user-1")).every((size) => size.count === 0)).toBe(true);
+    // A sum of what is known, not a measurement, so the collection counts them
+    expect((await getHeroStats("user-1")).collectionTotalStitches).toBe(3000);
   });
 });

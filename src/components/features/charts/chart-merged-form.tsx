@@ -27,7 +27,7 @@ import type { ChartWithProject } from "@/types/chart";
 import type { SeriesWithStats } from "@/types/series";
 import type { StorageLocationWithStats, StitchingAppWithStats } from "@/types/storage";
 import { PROJECT_STATUSES, STATUS_CONFIG } from "@/lib/utils/status";
-import { useChartForm, type ChartFormValues } from "./use-chart-form";
+import { expectedParts, useChartForm, type ChartFormValues } from "./use-chart-form";
 import { saveDraftV2, loadDraftV2, clearDraft } from "./use-draft-persistence";
 import { FormField } from "./form-primitives/form-field";
 import { SearchableSelect } from "./form-primitives/searchable-select";
@@ -604,7 +604,7 @@ export function ChartMergedForm({
                 initialData?.project
                   ? {
                       parts: initialData.project.parts,
-                      partsExpected: form.values.isSAL ? form.values.partsExpected : null,
+                      partsExpected: expectedParts(form.values),
                     }
                   : null
               }

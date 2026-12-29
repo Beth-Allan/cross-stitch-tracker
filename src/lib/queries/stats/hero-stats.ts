@@ -51,6 +51,7 @@ async function computeHeroStats(userId: string): Promise<StatsHeroData> {
         }),
       ]);
 
+    // A sum of what is known and not a measurement, so a total that is only so far counts too.
     const uncountedTotal = uncountedCharts.reduce(
       (sum, c) => sum + chartTotal(c, c.project).count,
       0,

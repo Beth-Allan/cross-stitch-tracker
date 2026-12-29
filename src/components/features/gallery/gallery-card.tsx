@@ -4,7 +4,6 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { FileText, Sparkles } from "lucide-react";
-import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import { KitUpFirstBag } from "@/components/features/charts/kit-up-first-bag";
 import { StartNextStar } from "@/components/features/charts/start-next-star";
 import { StatusBadge } from "@/components/features/charts/status-badge";
@@ -14,8 +13,8 @@ import { CoverPlaceholder } from "./cover-placeholder";
 import { KittingDots } from "./kitting-dots";
 import { getObjectPositionStyle } from "@/lib/utils/focal-point";
 import { canStartNext, getCelebrationClasses } from "./gallery-utils";
-import { SIZE_COLORS } from "@/lib/utils/size-category";
-import { SIZE_TOOLTIP_TEXT, formatDesignerAndSeries } from "./gallery-format";
+import { formatDesignerAndSeries } from "./gallery-format";
+import { GallerySizeLabel } from "./gallery-size-label";
 import { formatNumber } from "@/lib/utils/format-number";
 import { formatCalendarDate } from "@/lib/utils/calendar-date";
 import type { GalleryCardData } from "./gallery-types";
@@ -180,15 +179,10 @@ export function GalleryCard({ card }: GalleryCardProps) {
             </div>
 
             <div className="absolute top-3 right-3">
-              <Tooltip>
-                <TooltipTrigger
-                  render={<span />}
-                  className={`${SIZE_COLORS[card.sizeCategory].bg} ${SIZE_COLORS[card.sizeCategory].text} cursor-default rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-widest uppercase`}
-                >
-                  {card.sizeCategory}
-                </TooltipTrigger>
-                <TooltipContent>{SIZE_TOOLTIP_TEXT[card.sizeCategory]}</TooltipContent>
-              </Tooltip>
+              <GallerySizeLabel
+                size={card.sizeCategory}
+                className="text-[10px] font-semibold tracking-widest uppercase"
+              />
             </div>
           </div>
         </Link>

@@ -542,6 +542,13 @@ describe("compareFn", () => {
     expect(sorter(bap, mini)).toBeLessThan(0);
   });
 
+  it("sorts a card with no size below Mini", () => {
+    const none = createMockGalleryCard({ sizeCategory: null });
+    const mini = createMockGalleryCard({ sizeCategory: "Mini" });
+    expect(compareFn("size", "asc")(none, mini)).toBeLessThan(0);
+    expect(compareFn("size", "desc")(none, mini)).toBeGreaterThan(0);
+  });
+
   it("sorts by size ascending (Mini < Small < Medium < Large < BAP)", () => {
     const mini = createMockGalleryCard({ sizeCategory: "Mini" });
     const large = createMockGalleryCard({ sizeCategory: "Large" });

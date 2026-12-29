@@ -71,10 +71,11 @@ export function transformToGalleryCard(
 
   const total = chartTotal(chart, chart.project);
   const { count: stitchCount, approximate: stitchCountApproximate } = total;
-  const sizeCategory = calculateSizeCategory(stitchCount);
+  const measurable = measurableStitches(total);
+  const sizeCategory = measurable > 0 ? calculateSizeCategory(measurable) : null;
 
   const stitchesCompleted = chart.project?.stitchesCompleted ?? 0;
-  const progressPercent = calculateProgressPercent(stitchesCompleted, measurableStitches(total));
+  const progressPercent = calculateProgressPercent(stitchesCompleted, measurable);
 
   // Kitting dots — default to not-applicable when no project (no supplies linked)
   let fabricStatus: KittingItemStatus = "needed";
@@ -181,6 +182,11 @@ export const SIZE_SORT_ORDER: Record<SizeCategory, number> = {
   BAP: 4,
 };
 
+/** A card with no size sorts below the smallest. */
+function sizeRank(size: SizeCategory | null): number {
+  return size === null ? -1 : SIZE_SORT_ORDER[size];
+}
+
 export function compareFn(
   field: SortField,
   dir: SortDir,
@@ -207,7 +213,7 @@ export function compareFn(
         result = STATUS_SORT_ORDER[a.status] - STATUS_SORT_ORDER[b.status];
         break;
       case "size":
-        result = SIZE_SORT_ORDER[a.sizeCategory] - SIZE_SORT_ORDER[b.sizeCategory];
+        result = sizeRank(a.sizeCategory) - sizeRank(b.sizeCategory);
         break;
       case "stitchCount":
         result = a.stitchCount - b.stitchCount;
@@ -256,7 +262,9 @@ export function filterAndSort(
 
   // Size filter
   if (options.sizeFilter.length > 0) {
-    result = result.filter((c) => options.sizeFilter.includes(c.sizeCategory));
+    result = result.filter(
+      (c) => c.sizeCategory !== null && options.sizeFilter.includes(c.sizeCategory),
+    );
   }
 
   // Series filter
