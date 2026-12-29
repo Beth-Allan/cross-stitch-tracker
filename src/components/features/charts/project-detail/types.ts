@@ -1,5 +1,6 @@
 import type { ProjectStatus } from "@/generated/prisma/client";
 import type { SizeFigures } from "@/lib/utils/size-category";
+import type { PartData } from "@/types/chart";
 import type {
   ProjectThreadWithThread,
   ProjectBeadWithBead,
@@ -51,7 +52,7 @@ export interface ProjectDetailProps {
       wastePercent: number;
       plannedFabricCount: number | null;
       partsExpected: number | null;
-      parts: SizeFigures[];
+      parts: (SizeFigures & Pick<PartData, "name" | "colourIds">)[];
       storageLocation: { id: string; name: string } | null;
       stitchingApp: { id: string; name: string } | null;
       fabric: { id: string; name: string; count: number; brand: { name: string } } | null;

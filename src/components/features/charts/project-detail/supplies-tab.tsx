@@ -241,6 +241,13 @@ export function SuppliesTab({ project, supplies, calculator }: SuppliesTabProps)
     [supplies.specialty, sortOption],
   );
 
+  const { parts } = project;
+  const partsUsing = useCallback(
+    (rowId: string) =>
+      parts.filter(({ colourIds }) => colourIds.includes(rowId)).map(({ name }) => name),
+    [parts],
+  );
+
   return (
     <div className="space-y-4">
       {calculator && (
@@ -285,6 +292,7 @@ export function SuppliesTab({ project, supplies, calculator }: SuppliesTabProps)
         specialty={specialty}
         adapter={adapter}
         calcParams={calcParams}
+        partsUsing={partsUsing}
       />
     </div>
   );

@@ -1,8 +1,13 @@
-import { describe, it, expect, vi } from "vitest";
-import { NO_PARTS } from "@/__tests__/mocks";
-import { act, render, screen, waitFor, userEvent } from "@/__tests__/test-utils";
+import { beforeEach, describe, it, expect, vi } from "vitest";
+import { NO_PARTS, createMockPart } from "@/__tests__/mocks";
+import { act, render, screen, waitFor, within, userEvent } from "@/__tests__/test-utils";
 import { calculateSkeins } from "@/lib/utils/skein-calculator";
 import { DEFAULT_CALC_PARAMS } from "@/components/features/supply-table/types";
+import {
+  removeProjectBead,
+  removeProjectSpecialty,
+  removeProjectThread,
+} from "@/lib/actions/supply-actions";
 import { SuppliesTab } from "./supplies-tab";
 import type { ProjectDetailProps } from "./types";
 import type {
@@ -891,6 +896,87 @@ describe("SuppliesTab", () => {
         />,
       );
       expect(screen.getByTestId("calc-fabric-options")).toHaveTextContent("2");
+    });
+  });
+
+  describe("removing a colour that parts use", () => {
+    beforeEach(() => {
+      vi.clearAllMocks();
+    });
+
+    const supplies = { threads: [makeThread()], beads: [makeBead()], specialty: [makeSpecialty()] };
+
+    function renderWithParts(...parts: { name: string; colourIds: string[] }[]) {
+      render(
+        <SuppliesTab
+          project={{
+            ...defaultProject,
+            parts: parts.map(({ name, colourIds }) =>
+              createMockPart({ id: `part-${name}`, name, colourIds }),
+            ),
+          }}
+          supplies={supplies}
+        />,
+      );
+    }
+
+    it("names both parts a colour is ticked in, and removes it only once she says so", async () => {
+      const user = userEvent.setup();
+      renderWithParts(
+        { name: "January", colourIds: ["pt-1"] },
+        { name: "February", colourIds: ["pt-1", "pb-1"] },
+        { name: "March", colourIds: ["pb-1"] },
+      );
+
+      await user.click(screen.getByRole("button", { name: "Remove 310" }));
+
+      const dialog = await screen.findByRole("dialog", { name: "Remove DMC 310?" });
+      expect(dialog).toHaveTextContent("January and February");
+      expect(dialog).not.toHaveTextContent("March");
+      expect(removeProjectThread).not.toHaveBeenCalled();
+
+      await user.click(within(dialog).getByRole("button", { name: "Remove" }));
+
+      expect(removeProjectThread).toHaveBeenCalledExactlyOnceWith("pt-1");
+      await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    });
+
+    it("keeps the colour on Cancel", async () => {
+      const user = userEvent.setup();
+      renderWithParts({ name: "January", colourIds: ["pt-1"] });
+
+      await user.click(screen.getByRole("button", { name: "Remove 310" }));
+      await user.click(await screen.findByRole("button", { name: "Cancel" }));
+
+      await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+      expect(removeProjectThread).not.toHaveBeenCalled();
+    });
+
+    it("removes a colour no part uses in one tap", async () => {
+      const user = userEvent.setup();
+      renderWithParts({ name: "January", colourIds: ["pb-1"] });
+
+      await user.click(screen.getByRole("button", { name: "Remove 310" }));
+
+      expect(removeProjectThread).toHaveBeenCalledExactlyOnceWith("pt-1");
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
+    it.each([
+      ["bead", "00123", "pb-1", removeProjectBead],
+      ["specialty item", "K001", "ps-1", removeProjectSpecialty],
+    ])("asks before a %s goes from a part too", async (_, code, rowId, remove) => {
+      const user = userEvent.setup();
+      renderWithParts({ name: "January", colourIds: [rowId] });
+
+      await user.click(screen.getByRole("button", { name: `Remove ${code}` }));
+
+      const dialog = await screen.findByRole("dialog");
+      expect(dialog).toHaveTextContent("January");
+      expect(remove).not.toHaveBeenCalled();
+
+      await user.click(within(dialog).getByRole("button", { name: "Remove" }));
+      expect(remove).toHaveBeenCalledExactlyOnceWith(rowId);
     });
   });
 });

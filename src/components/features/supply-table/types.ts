@@ -174,4 +174,9 @@ export interface SupplyTableProps {
   adapter: SupplyTableAdapter;
   calcParams?: Partial<CalcParams>;
   existingSupplyIds?: Set<string>;
+  /**
+   * The names of the parts that use a row, by its id. Removing a row that has any asks first and
+   * names them. Left out where there are no parts, as on a new chart: every row then goes at once.
+   */
+  partsUsing?: (rowId: string) => string[];
 }
