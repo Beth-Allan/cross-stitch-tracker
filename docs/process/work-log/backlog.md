@@ -62,8 +62,9 @@ Each line: wish · what it is · old id (`—` where there was none).
 - **Statistics, more interesting: a whole section of work** · **Beth's wish, 2026-12-28, at `/tweak` on her "more
   series information in statistics" (tweak list, 13):** _"Honestly - I feel like "make statistics more interesting"
   should be a whole work section. Maybe better to take it off tweaks and move it into a whole work section after SAL
-  and Series?"_ Asked now or later, she chose "Later". `/plan-feature`, once Stage S and her series wishes (next
-  entry) are done; the queue holds its row. **What she picked for series**, each an option's label with what the
+  and Series?"_ Asked now or later, she chose "Later". `/plan-feature`, after Stage S and her series wishes (next
+  entry); the queue holds its row. **The series wishes have no row of their own**, so a session that reaches this one
+  before they are planned asks her which goes first. **What she picked for series**, each an option's label with what the
   option said:
   - "Series progress (Recommended)": a ranked list like Designer Completion, each series with its percent finished
     and the count ("Celtic Santas 43% (3/7)"), closest to finished first, a name opening the series. It counts the
@@ -372,7 +373,7 @@ leave them behind.
   _(999.89, SERIES-03; built, PR #341)_
 - **"Series - improve series page"** _(Beth's list, 2026-12-27, her item 7)_: her words in full; what else
   she has in mind was not asked. The three inputs above are DS-6's to show her. The series name on a chart's
-  page and on cards, and the Series tab's covers, are built (tweak list, 6), as are 10 and 11 there; 12 to 14 are queued sooner.
+  page and on cards, and the Series tab's covers, are built (tweak list, 6), as are 10 and 11 there; 14 is queued sooner.
 
 ## Deferred hardening
 
