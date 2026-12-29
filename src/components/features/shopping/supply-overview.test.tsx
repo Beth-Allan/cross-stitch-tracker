@@ -781,4 +781,69 @@ describe("SupplyOverview", () => {
       expect(screen.getByText(/2 types/)).toBeInTheDocument();
     });
   });
+
+  describe("a colour counted for only some of its parts", () => {
+    const REASON = "2 of its 3 parts counted. More may be needed.";
+    const soFar = (over: Partial<ShoppingSupplyNeed> = {}) =>
+      createMockSupplyNeed({ quantityRequired: 2, quantityAcquired: 2, soFar: REASON, ...over });
+    const firm = createMockSupplyNeed({
+      junctionId: "j-firm",
+      projectId: "p2",
+      projectName: "Sampler",
+      quantityRequired: 3,
+      quantityAcquired: 0,
+    });
+    function renderThreads(threads: ShoppingSupplyNeed[]) {
+      const onUpdateAcquired = vi.fn();
+      const view = render(
+        <SupplyOverview
+          threads={threads}
+          beads={[]}
+          specialty={[]}
+          fabrics={[]}
+          onUpdateAcquired={onUpdateAcquired}
+          pendingIds={new Set()}
+          failedIds={new Set()}
+          supplySearchQuery=""
+          onSupplySearchChange={vi.fn()}
+        />,
+      );
+      return { onUpdateAcquired, ...view };
+    }
+    const figure = () => screen.getByRole("button", { name: /click to edit/ });
+
+    it("stays needed with its skeins in hand, and says why", () => {
+      renderThreads([soFar()]);
+
+      expect(figure()).toHaveTextContent("2/2 so far");
+      expect(screen.getByText(REASON)).toBeInTheDocument();
+      expect(screen.getByText(/1 still needed/)).toBeInTheDocument();
+    });
+
+    it("names the project when the colour is in several", () => {
+      renderThreads([soFar(), firm]);
+
+      expect(figure()).toHaveTextContent("2/5 so far");
+      expect(screen.getByText(`Test Project: ${REASON}`)).toBeInTheDocument();
+    });
+
+    it("reads '+ unknown' with the reason below when another project's need is unknown", () => {
+      renderThreads([soFar(), { ...firm, quantityRequired: null }]);
+
+      expect(figure()).toHaveTextContent(/^2\/2 \+ unknown$/);
+      expect(screen.getByText(`Test Project: ${REASON}`)).toBeInTheDocument();
+    });
+
+    it("fills every known figure first, then keeps the rest on the open one", async () => {
+      const { onUpdateAcquired } = renderThreads([soFar({ quantityAcquired: 1 }), firm]);
+      await userEvent.click(figure());
+      await userEvent.clear(screen.getByRole("spinbutton"));
+      await userEvent.type(screen.getByRole("spinbutton"), "7{enter}");
+
+      expect(onUpdateAcquired.mock.calls).toEqual([
+        ["thread", "junction-1", 4],
+        ["thread", "j-firm", 3],
+      ]);
+    });
+  });
 });

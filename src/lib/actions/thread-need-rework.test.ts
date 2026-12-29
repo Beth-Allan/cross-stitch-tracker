@@ -7,6 +7,11 @@ import {
 import type { Prisma } from "@/generated/prisma/client";
 import { reworkCalculatedNeeds, reworkLineNeeds } from "./thread-need-rework";
 
+/** A count of its own, or one typed for a part */
+const HAS_STITCHES = {
+  OR: [{ stitchCount: { gt: 0 } }, { parts: { some: { stitchCount: { not: null } } } }],
+};
+
 const mockPrisma = createMockPrisma();
 const tx = mockPrisma as unknown as Prisma.TransactionClient;
 
@@ -100,7 +105,7 @@ describe("reworkCalculatedNeeds", () => {
     expect(query.where).toEqual({ id: "proj-1" });
     expect(query.select.projectThreads.where).toEqual({
       isNeedOverridden: false,
-      stitchCount: { gt: 0 },
+      ...HAS_STITCHES,
     });
   });
 
@@ -202,7 +207,7 @@ describe("reworkLineNeeds", () => {
     const query = mockPrisma.projectThread.findMany.mock.calls[0][0];
     expect(query.where).toEqual({
       isNeedOverridden: false,
-      stitchCount: { gt: 0 },
+      ...HAS_STITCHES,
       thread: { lineId: { in: ["line-ribbon", "line-4"] } },
     });
   });

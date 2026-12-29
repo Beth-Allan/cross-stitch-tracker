@@ -979,4 +979,41 @@ describe("SuppliesTab", () => {
       expect(remove).toHaveBeenCalledExactlyOnceWith(rowId);
     });
   });
+
+  describe("a thread whose stitches come from the parts", () => {
+    const counted = (count: number | null, id: string) =>
+      createMockPart({
+        id,
+        name: id,
+        colourIds: ["pt-1"],
+        colourStitches: count === null ? {} : { "pt-1": count },
+      });
+    const thread = (over: Partial<ProjectThreadWithThread> = {}) =>
+      makeThread({ stitchCount: 0, quantityRequired: 2, quantityAcquired: 2, ...over });
+    function renderParts(parts: ReturnType<typeof counted>[], line = thread()) {
+      render(
+        <SuppliesTab
+          project={{ ...defaultProject, parts }}
+          supplies={{ threads: [line], beads: [], specialty: [] }}
+        />,
+      );
+    }
+
+    it("shows their sum, so far until each is counted, with the reason", () => {
+      renderParts([counted(420, "January"), counted(260, "February"), counted(null, "March")]);
+
+      expect(screen.getByRole("button", { name: "Stitches for 310" })).toHaveTextContent("680");
+      expect(screen.getByText("2 of its 3 parts counted. More may be needed.")).toBeInTheDocument();
+      expect(screen.getByText("sk so far")).toBeInTheDocument();
+      expect(screen.getByText(/Total: 2 skeins needed so far/)).toBeInTheDocument();
+      expect(screen.getByTitle("2 of 2 so far")).toBeInTheDocument();
+    });
+
+    it("shows a plain figure once each is counted, or she types her own", () => {
+      renderParts([counted(420, "January"), counted(null, "March")], thread({ stitchCount: 700 }));
+
+      expect(screen.getByRole("button", { name: "Stitches for 310" })).toHaveTextContent("700");
+      expect(screen.queryByText(/so far/)).not.toBeInTheDocument();
+    });
+  });
 });

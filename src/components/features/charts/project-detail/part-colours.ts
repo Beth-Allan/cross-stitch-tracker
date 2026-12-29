@@ -15,7 +15,21 @@ export interface ProjectColour {
   brand: string | null;
   /** Null when the maker publishes no colour value */
   hexColor: string | null;
+  /** Only a thread's skeins are worked out from stitches */
+  takesStitches: boolean;
 }
+
+/** What a part says of the project's colours: the ticked ones, and the stitches typed for them. */
+export interface PartColours {
+  ids: readonly string[];
+  /** May still hold a colour she has unticked, so that ticking it again brings its figure back */
+  stitches: Readonly<Record<string, number>>;
+}
+
+export const coloursOf = (part: PartData): PartColours => ({
+  ids: part.colourIds,
+  stitches: part.colourStitches,
+});
 
 /** The project's colours to tick from: threads by number, then beads, then specialty items. */
 export function projectColours({
@@ -33,6 +47,7 @@ export function projectColours({
         name: thread.colorName,
         brand: brandWithLine(thread.brand.name, thread.line.name),
         hexColor: thread.hexColor,
+        takesStitches: true,
       }))
       .sort(byNumber),
     ...beads
@@ -43,6 +58,7 @@ export function projectColours({
         name: bead.colorName,
         brand: brandWithLine(bead.brand.name, bead.line),
         hexColor: bead.hexColor,
+        takesStitches: false,
       }))
       .sort(byNumber),
     ...specialty
@@ -53,6 +69,7 @@ export function projectColours({
         name: specialtyItem.colorName,
         brand: specialtyItem.brand.name,
         hexColor: specialtyItem.hexColor,
+        takesStitches: false,
       }))
       .sort(byNumber),
   ];
@@ -73,15 +90,17 @@ export function countText(colourIds: readonly string[], colours: ProjectColour[]
   return `${used === 0 ? "None" : used} of the project's ${colours.length}`;
 }
 
-/** What to save: only the ticks that changed, and nothing at all where none did. */
-export function colourChange(
-  before: readonly string[],
-  after: readonly string[],
-): ChangePartColoursInput {
-  const colourIds = after.filter((id) => !before.includes(id));
-  const untickedColourIds = before.filter((id) => !after.includes(id));
+/** What to save: only the ticks and stitches that changed, and nothing at all where none did. */
+export function colourChange(before: PartColours, after: PartColours): ChangePartColoursInput {
+  const colourIds = after.ids.filter((id) => !before.ids.includes(id));
+  const untickedColourIds = before.ids.filter((id) => !after.ids.includes(id));
+  const savedCount = (id: string) => (before.ids.includes(id) ? before.stitches[id] : undefined);
+  const stitches = after.ids
+    .filter((id) => after.stitches[id] !== savedCount(id))
+    .map((id) => ({ colourId: id, stitchCount: after.stitches[id] ?? null }));
   return {
     ...(colourIds.length > 0 && { colourIds }),
     ...(untickedColourIds.length > 0 && { untickedColourIds }),
+    ...(stitches.length > 0 && { stitches }),
   };
 }

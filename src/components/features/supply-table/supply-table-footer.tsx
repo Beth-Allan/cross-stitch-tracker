@@ -6,6 +6,8 @@ interface SupplyTableFooterProps {
   totalItemsNeeded: number;
   /** Thread colours whose need is unknown — left out of both totals, never counted as 0. */
   unknownNeedCount: number;
+  /** Set while some need may still grow, which the total then may too */
+  isSoFar?: boolean;
 }
 
 export function SupplyTableFooter({
@@ -15,6 +17,7 @@ export function SupplyTableFooter({
   totalSkeinsNeeded,
   totalItemsNeeded,
   unknownNeedCount,
+  isSoFar = false,
 }: SupplyTableFooterProps) {
   const totalCount = threadCount + beadCount + specialtyCount;
   // "Colours" and "skeins" describe threads alone, so a table with no thread reads as a mixed one
@@ -28,7 +31,9 @@ export function SupplyTableFooter({
             ? `${totalCount} ${totalCount === 1 ? "supply" : "supplies"} added`
             : `${totalCount} ${totalCount === 1 ? "colour" : "colours"} added`}
         </span>
-        <span>{totalLabel(isMixed, totalSkeinsNeeded, totalItemsNeeded, unknownNeedCount)}</span>
+        <span>
+          {totalLabel(isMixed, totalSkeinsNeeded, totalItemsNeeded, unknownNeedCount, isSoFar)}
+        </span>
       </div>
       <span className="text-muted-foreground/70 text-xs">
         Enter add &middot; Tab override &middot; Esc clear
@@ -42,8 +47,12 @@ function totalLabel(
   totalSkeinsNeeded: number,
   totalItemsNeeded: number,
   unknownNeedCount: number,
+  isSoFar: boolean,
 ): string {
-  const known = isMixed ? `${totalItemsNeeded} items needed` : `${totalSkeinsNeeded} skeins needed`;
+  const needed = isMixed
+    ? `${totalItemsNeeded} items needed`
+    : `${totalSkeinsNeeded} skeins needed`;
+  const known = isSoFar ? `${needed} so far` : needed;
   if (unknownNeedCount === 0) return `Total: ${known}`;
   // Every known need is at least 1, so a known total of 0 means nothing is known
   if ((isMixed ? totalItemsNeeded : totalSkeinsNeeded) === 0) return "Total: Unknown";

@@ -52,7 +52,7 @@ export interface ProjectDetailProps {
       wastePercent: number;
       plannedFabricCount: number | null;
       partsExpected: number | null;
-      parts: (SizeFigures & Pick<PartData, "name" | "colourIds">)[];
+      parts: (SizeFigures & Pick<PartData, "name" | "colourIds" | "colourStitches">)[];
       storageLocation: { id: string; name: string } | null;
       stitchingApp: { id: string; name: string } | null;
       fabric: { id: string; name: string; count: number; brand: { name: string } } | null;

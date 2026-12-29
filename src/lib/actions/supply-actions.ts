@@ -44,7 +44,7 @@ import {
   isDuplicateKeyError,
 } from "@/lib/utils/action-errors";
 import type { SkeinLine } from "@/types/supply";
-import { reworkLineNeeds } from "./thread-need-rework";
+import { HAS_STITCHES, reworkLineNeeds } from "./thread-need-rework";
 import { customBrandName } from "@/lib/utils/supply-label";
 
 /**
@@ -281,7 +281,7 @@ export async function updateThread(id: string, formData: ThreadInput) {
         // one with no stitch count behind it, was never the calculator's and stays.
         if (!sameSkeinLine(current.line, resolved.line)) {
           await tx.projectThread.updateMany({
-            where: { threadId: id, stitchCount: { gt: 0 }, isNeedOverridden: false },
+            where: { threadId: id, isNeedOverridden: false, ...HAS_STITCHES },
             data: { quantityRequired: null },
           });
           return { thread, projectPagesChanged: true };

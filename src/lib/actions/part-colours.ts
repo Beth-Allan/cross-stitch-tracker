@@ -1,4 +1,5 @@
 import type { Prisma } from "@/generated/prisma/client";
+import { reworkChangedPartSums } from "@/lib/actions/thread-need-rework";
 
 /** Thrown inside the transaction, so whatever it had already written is taken back. */
 export class ColoursChangedError extends Error {
@@ -13,15 +14,41 @@ interface ColourChange {
   /** Rows of the project's own supply list, whichever of the three kinds each is */
   colourIds: string[];
   untickedColourIds?: string[];
+  /** Threads the part uses, each with its stitches in it, or null to take them back */
+  stitches?: { colourId: string; stitchCount: number | null }[];
 }
 
 /**
- * Ticks and unticks the project's colours on a part. One already ticked keeps its row, and with it
- * the stitches it holds. When a colour to tick is not on the project, or is gone, nothing is saved.
+ * Ticks and unticks the project's colours on a part and saves the stitches typed for them, with the
+ * skeins that follow. One already ticked keeps its row, and with it the stitches it holds. When a
+ * colour to tick is not on the project, or one to count is not on the part, nothing is saved.
  *
  * It lives outside the action file because an export from one of those is an address anyone can call.
  */
-export async function tickColours(
+export async function changeColours(
+  tx: Prisma.TransactionClient,
+  change: ColourChange,
+): Promise<void> {
+  await reworkChangedPartSums(tx, change.projectId, async () => {
+    await tickColours(tx, change);
+    await countStitches(tx, change);
+  });
+}
+
+async function countStitches(
+  tx: Prisma.TransactionClient,
+  { projectId, partId, stitches = [] }: ColourChange,
+): Promise<void> {
+  for (const { colourId, stitchCount } of stitches) {
+    const { count } = await tx.projectPartThread.updateMany({
+      where: { projectId, partId, projectThreadId: colourId },
+      data: { stitchCount },
+    });
+    if (count === 0) throw new ColoursChangedError();
+  }
+}
+
+async function tickColours(
   tx: Prisma.TransactionClient,
   { projectId, partId, colourIds, untickedColourIds = [] }: ColourChange,
 ): Promise<void> {

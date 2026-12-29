@@ -213,4 +213,23 @@ describe("ShoppingListTab", () => {
       expect(screen.queryByText(/All supplies acquired/)).not.toBeInTheDocument();
     });
   });
+
+  it("keeps a colour on the list while more may be needed, never as a figure below 0", () => {
+    const soFar = "2 of its 3 parts counted. More may be needed.";
+    render(
+      <ShoppingListTab
+        threads={[
+          createNeed({ soFar }),
+          createNeed({ junctionId: "jt-2", code: "321", quantityAcquired: 5, soFar }),
+        ]}
+        beads={[]}
+        specialty={[]}
+        fabrics={[]}
+      />,
+    );
+
+    expect(screen.getByText("2 skeins so far")).toBeInTheDocument();
+    expect(screen.getByText("0 skeins so far")).toBeInTheDocument();
+    expect(screen.getAllByText(soFar)).toHaveLength(2);
+  });
 });

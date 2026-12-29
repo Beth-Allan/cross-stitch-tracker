@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, type Mock } from "vitest";
-import { render, screen, fireEvent } from "@/__tests__/test-utils";
+import { render, screen, fireEvent, userEvent } from "@/__tests__/test-utils";
 import { DMC_LINE, UNKNOWN_LINE } from "@/__tests__/mocks";
 import { SupplyTableDataRow } from "./supply-table-data-row";
 import type { SupplyRow } from "./types";
@@ -411,5 +411,16 @@ describe("SupplyTableDataRow", () => {
   it("does not render Sparkles for BEAD type regardless of isNeedOverridden", () => {
     renderRow(makeRow({ type: "BEAD", isNeedOverridden: false }));
     expect(document.querySelector('[data-testid="auto-calc-indicator"]')).not.toBeInTheDocument();
+  });
+
+  it("shows the parts' sum at once when her own count is cleared", async () => {
+    const onUpdateQuantity = vi.fn(() => Promise.resolve(true));
+    renderRow(makeRow({ stitchCount: 1200, partsSum: 680 }), { onUpdateQuantity });
+    await userEvent.click(screen.getByRole("button", { name: "Stitches for 310" }));
+    await userEvent.clear(screen.getByRole("spinbutton"));
+    await userEvent.type(screen.getByRole("spinbutton"), "0{enter}");
+
+    expect(onUpdateQuantity).toHaveBeenCalledWith("THREAD", "junction-1", "stitchCount", 0);
+    expect(screen.getByRole("button", { name: "Stitches for 310" })).toHaveTextContent("680");
   });
 });

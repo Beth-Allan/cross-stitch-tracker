@@ -9,7 +9,7 @@ import { SearchInput } from "./search-input";
 import { QuantityControl } from "./quantity-control";
 import type { ShoppingSupplyNeed, ShoppingFabricNeed } from "@/types/dashboard";
 import type { OnUpdateAcquired } from "@/types/shopping";
-import { isStillToBuy } from "@/lib/utils/kitting";
+import { hasCeiling, isStillToBuy } from "@/lib/utils/kitting";
 import { brandWithLine } from "@/lib/utils/supply-label";
 import { DiscontinuedLine } from "@/components/features/supplies/discontinued-mark";
 
@@ -40,11 +40,13 @@ interface AggregatedSupply {
   totalAcquired: number;
   /** Lines whose need is unknown (THR-011): while any exists the supply is still to buy. */
   unknownCount: number;
+  /** Why the total may still grow, a line for each project whose parts are not all counted. */
+  soFar: string[];
   items: [ShoppingSupplyNeed, ...ShoppingSupplyNeed[]];
 }
 
 function aggregateSupplies(supplies: ShoppingSupplyNeed[]): AggregatedSupply[] {
-  const map = new Map<string, AggregatedSupply>();
+  const map = new Map<string, Omit<AggregatedSupply, "soFar">>();
 
   for (const supply of supplies) {
     const existing = map.get(supply.supplyId);
@@ -73,7 +75,43 @@ function aggregateSupplies(supplies: ShoppingSupplyNeed[]): AggregatedSupply[] {
     }
   }
 
-  return Array.from(map.values());
+  return Array.from(map.values(), (supply) => ({ ...supply, soFar: soFarReasons(supply.items) }));
+}
+
+function soFarReasons(items: ShoppingSupplyNeed[]): string[] {
+  return items.flatMap(({ soFar, projectName }) => {
+    if (!soFar) return [];
+    return [items.length === 1 ? soFar : `${projectName}: ${soFar}`];
+  });
+}
+
+/** Whether the supply still has something to buy, by the rule each of its lines is read by. */
+function isStillNeeded(supply: AggregatedSupply): boolean {
+  return isStillToBuy({
+    quantityRequired: supply.unknownCount > 0 ? null : supply.totalRequired,
+    quantityAcquired: supply.totalAcquired,
+    soFar: supply.soFar[0],
+  });
+}
+
+/**
+ * How many of `added` each line takes. Every known figure fills first, a so-far one's included; the
+ * rest goes to the first line with no ceiling, which would otherwise take every skein and leave a
+ * known need short.
+ */
+function shareOut(items: ShoppingSupplyNeed[], added: number): Map<ShoppingSupplyNeed, number> {
+  const shares = new Map<ShoppingSupplyNeed, number>();
+  let remaining = added;
+  for (const item of items) {
+    if (item.quantityRequired === null) continue;
+    const share = Math.min(item.quantityRequired - item.quantityAcquired, remaining);
+    if (share <= 0) continue;
+    shares.set(item, share);
+    remaining -= share;
+  }
+  const open = items.find((item) => !hasCeiling(item));
+  if (open && remaining > 0) shares.set(open, (shares.get(open) ?? 0) + remaining);
+  return shares;
 }
 
 function filterAggregatedSupplies(
@@ -209,13 +247,8 @@ function SupplySection({
   pendingIds: Set<string>;
   failedIds: Set<string>;
 }) {
-  // An unknown line keeps its supply still needed, whatever the known totals say.
-  const unfulfilled = aggregated.filter(
-    (s) => s.unknownCount > 0 || s.totalAcquired < s.totalRequired,
-  );
-  const fulfilled = aggregated.filter(
-    (s) => s.unknownCount === 0 && s.totalAcquired >= s.totalRequired,
-  );
+  const unfulfilled = aggregated.filter(isStillNeeded);
+  const fulfilled = aggregated.filter((supply) => !isStillNeeded(supply));
 
   return (
     <div>
@@ -265,10 +298,7 @@ function AggregatedSupplyRow({
   pendingIds: Set<string>;
   failedIds: Set<string>;
 }) {
-  const isFulfilled = !isStillToBuy({
-    quantityRequired: supply.unknownCount > 0 ? null : supply.totalRequired,
-    quantityAcquired: supply.totalAcquired,
-  });
+  const isFulfilled = !isStillNeeded(supply);
   const allUnknown = supply.unknownCount === supply.items.length;
   const projectNames = supply.items.map((i) => i.projectName).join(", ");
 
@@ -291,34 +321,27 @@ function AggregatedSupplyRow({
           discontinued={supply.discontinued}
           substituteNote={supply.substituteNote}
         />
+        {supply.soFar.map((reason) => (
+          <p key={reason} className="text-muted-foreground mt-0.5 text-xs">
+            {reason}
+          </p>
+        ))}
       </div>
       <QuantityControl
         acquired={supply.totalAcquired}
         required={allUnknown ? null : supply.totalRequired}
         plusUnknown={supply.unknownCount > 0}
+        soFar={supply.soFar.length > 0}
         isPending={supply.items.some((i) => pendingIds.has(i.junctionId))}
         hasError={supply.items.some((i) => failedIds.has(i.junctionId))}
         onChange={(newValue) => {
           if (supply.items.length === 1) {
             onUpdateAcquired(type, supply.items[0].junctionId, newValue);
           } else {
-            let remaining = newValue - supply.totalAcquired;
+            const remaining = newValue - supply.totalAcquired;
             if (remaining > 0) {
-              // Known needs fill first: an unknown one has no ceiling, so wherever it sat in the
-              // list it would take every skein and leave a known need short.
-              const knownFirst = [...supply.items].sort(
-                (a, b) => Number(a.quantityRequired === null) - Number(b.quantityRequired === null),
-              );
-              for (const item of knownFirst) {
-                if (remaining <= 0) break;
-                const capacity =
-                  item.quantityRequired === null
-                    ? remaining
-                    : item.quantityRequired - item.quantityAcquired;
-                if (capacity <= 0) continue;
-                const allocated = Math.min(capacity, remaining);
-                onUpdateAcquired(type, item.junctionId, item.quantityAcquired + allocated);
-                remaining -= allocated;
+              for (const [item, share] of shareOut(supply.items, remaining)) {
+                onUpdateAcquired(type, item.junctionId, item.quantityAcquired + share);
               }
             } else if (remaining < 0) {
               let toRemove = -remaining;

@@ -5,7 +5,7 @@ import { ColorSwatch } from "@/components/features/supplies/color-swatch";
 import { DiscontinuedLine } from "@/components/features/supplies/discontinued-mark";
 import { AutoCalcSparkle } from "./auto-calc-sparkle";
 import { EditableNumber } from "./editable-number";
-import { StatusDonut } from "./status-donut";
+import { haveOfNeed, StatusDonut } from "./status-donut";
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "@/components/ui/tooltip";
 import type { SupplyRow, SupplyType } from "./types";
 import { brandWithLine } from "@/lib/utils/supply-label";
@@ -58,6 +58,7 @@ export function SupplyTableDataRow({
           <span className="text-muted-foreground truncate text-xs">{row.name}</span>
         </div>
         <DiscontinuedLine discontinued={row.discontinued} substituteNote={row.substituteNote} />
+        {row.soFar && <p className="text-muted-foreground mt-0.5 text-xs">{row.soFar}</p>}
       </td>
 
       <td className="border-muted border-b px-3 py-[5px] [font-variant-numeric:tabular-nums]">
@@ -67,6 +68,7 @@ export function SupplyTableDataRow({
             onSave={(v) => onUpdateQuantity(row.type, row.id, "stitchCount", v)}
             ariaLabel={`Stitches for ${row.code}`}
             saveUnchanged={stitchReentryRecalculates}
+            settlesAt={(count) => count || (row.partsSum ?? 0)}
             roundUp
           />
         ) : (
@@ -89,7 +91,10 @@ export function SupplyTableDataRow({
             min={1}
             roundUp
           />
-          <span className="text-muted-foreground text-xs">{UNIT_LABELS[row.type]}</span>
+          <span className="text-muted-foreground text-xs">
+            {UNIT_LABELS[row.type]}
+            {row.soFar && row.need !== null && " so far"}
+          </span>
           {showAutoCalc && <AutoCalcSparkle stitchCount={row.stitchCount} need={row.need} />}
           {calculatedNeed != null && onBackToCalculated && (
             <TooltipProvider>
@@ -124,12 +129,10 @@ export function SupplyTableDataRow({
           <Tooltip>
             <TooltipTrigger>
               <span>
-                <StatusDonut have={row.have} need={row.need} />
+                <StatusDonut have={row.have} need={row.need} soFar={row.soFar} />
               </span>
             </TooltipTrigger>
-            <TooltipContent>
-              {row.have} of {row.need ?? "Unknown"}
-            </TooltipContent>
+            <TooltipContent>{haveOfNeed(row)}</TooltipContent>
           </Tooltip>
         </TooltipProvider>
       </td>

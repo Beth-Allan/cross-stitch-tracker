@@ -36,6 +36,7 @@ export function EditableNumber({
   min = 0,
   saveUnchanged = false,
   roundUp = false,
+  settlesAt,
 }: {
   value: number | null;
   /** Resolving false (or throwing) rolls the optimistic value back */
@@ -47,6 +48,8 @@ export function EditableNumber({
   saveUnchanged?: boolean;
   /** Take a part number up to the next whole one; otherwise the part is dropped */
   roundUp?: boolean;
+  /** The figure a saved number will show as, where that is not the number itself */
+  settlesAt?: (value: number) => number;
 }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(toDraft(value));
@@ -74,7 +77,7 @@ export function EditableNumber({
 
   function commit(num: number) {
     const saveId = ++latestSaveRef.current;
-    setOptimistic(num);
+    setOptimistic(settlesAt ? settlesAt(num) : num);
     const outcome = onSave(num);
     if (!(outcome instanceof Promise)) return;
     void outcome.then(

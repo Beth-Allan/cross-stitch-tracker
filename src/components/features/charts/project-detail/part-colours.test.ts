@@ -51,7 +51,9 @@ describe("projectColours", () => {
       name: "Cream",
       brand: "Mill Hill",
       hexColor: null,
+      takesStitches: false,
     });
+    expect(colours.map(({ takesStitches }) => takesStitches)).toEqual([true, true, false, false]);
   });
 
   it("names the brand only where the project's colours come from more than one", () => {

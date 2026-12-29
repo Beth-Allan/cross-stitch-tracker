@@ -68,6 +68,8 @@ export function RemovePartDialog({
               `${fileCount === 1 ? "Its file stays" : "Its files stay"} in Working Copies on the Overview. `}
             {part.colourIds.length > 0 &&
               "Its colour ticks go too, and the colours stay on the project's Supplies list. "}
+            {Object.keys(part.colourStitches).length > 0 &&
+              "The stitches you typed for them go as well, so any skeins worked out from their stitches change. "}
             This cannot be undone.
           </DialogDescription>
         </DialogHeader>

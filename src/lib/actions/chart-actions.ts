@@ -693,7 +693,7 @@ export async function getChart(chartId: string) {
             select: {
               ...PART_FIGURES_SELECT,
               pictureKey: true,
-              threads: { select: { projectThreadId: true } },
+              threads: { select: { projectThreadId: true, stitchCount: true } },
               beads: { select: { projectBeadId: true } },
               specialty: { select: { projectSpecialtyId: true } },
             },
@@ -732,6 +732,11 @@ export async function getChart(chartId: string) {
       ...beads.map((tick) => tick.projectBeadId),
       ...specialty.map((tick) => tick.projectSpecialtyId),
     ],
+    colourStitches: Object.fromEntries(
+      threads.flatMap(({ projectThreadId, stitchCount }) =>
+        stitchCount === null ? [] : [[projectThreadId, stitchCount]],
+      ),
+    ),
   }));
   return { ...chart, project: { ...project, parts } };
 }

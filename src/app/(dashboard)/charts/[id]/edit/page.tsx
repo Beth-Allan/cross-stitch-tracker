@@ -7,6 +7,7 @@ import { getStitchingAppsWithStats } from "@/lib/actions/stitching-app-actions";
 import { getUnassignedFabrics } from "@/lib/actions/fabric-actions";
 import { getSeriesWithStats } from "@/lib/actions/series-actions";
 import { prisma } from "@/lib/db";
+import { sumOfParts } from "@/lib/utils/colour-stitches";
 import { EditChartPageClient } from "./edit-client";
 
 export default async function EditChartPage({ params }: { params: Promise<{ id: string }> }) {
@@ -31,11 +32,15 @@ export default async function EditChartPage({ params }: { params: Promise<{ id: 
   let supplyStitchTotal: number | null = 0;
   if (chart.project) {
     try {
-      const result = await prisma.projectThread.aggregate({
+      const lines = await prisma.projectThread.findMany({
         where: { projectId: chart.project.id },
-        _sum: { stitchCount: true },
+        select: { stitchCount: true, parts: { select: { stitchCount: true } } },
       });
-      supplyStitchTotal = result._sum.stitchCount ?? 0;
+      supplyStitchTotal = lines.reduce(
+        (total, line) =>
+          total + (line.stitchCount || sumOfParts(line.parts.map((part) => part.stitchCount))),
+        0,
+      );
     } catch (error) {
       console.error("Failed to fetch supply stitch total:", error);
       supplyStitchTotal = null;

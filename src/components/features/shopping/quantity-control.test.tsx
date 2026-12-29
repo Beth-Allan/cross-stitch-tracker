@@ -176,4 +176,31 @@ describe("QuantityControl", () => {
       expect(screen.getByRole("button", { name: /plus|increment/i })).toBeEnabled();
     });
   });
+
+  describe("a need that is only so far", () => {
+    it("says so, and is never fulfilled nor held to the figure", async () => {
+      const onChange = vi.fn();
+      const { container } = render(
+        <QuantityControl {...defaultProps} acquired={3} soFar onChange={onChange} />,
+      );
+
+      const figure = screen.getByRole("button", { name: "3 of 3 so far acquired, click to edit" });
+      expect(figure).toHaveTextContent("3/3 so far");
+      expect(container.firstElementChild!.className).not.toContain("bg-selected");
+      await userEvent.click(screen.getByRole("button", { name: /increment/i }));
+      expect(onChange).toHaveBeenCalledWith(4);
+      await userEvent.click(figure);
+      await userEvent.clear(screen.getByRole("spinbutton"));
+      await userEvent.type(screen.getByRole("spinbutton"), "9{enter}");
+      expect(onChange).toHaveBeenLastCalledWith(9);
+    });
+
+    it("reads as unknown when another project's need is, which leaves its reason to the line below", () => {
+      render(<QuantityControl {...defaultProps} soFar plusUnknown />);
+
+      expect(screen.getByRole("button", { name: /click to edit/ })).toHaveTextContent(
+        /^2\/3 \+ unknown$/,
+      );
+    });
+  });
 });

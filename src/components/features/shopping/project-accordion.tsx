@@ -414,6 +414,9 @@ function SupplyGroup({
                   discontinued={supply.discontinued}
                   substituteNote={supply.substituteNote}
                 />
+                {supply.soFar && (
+                  <p className="text-muted-foreground mt-0.5 text-xs">{supply.soFar}</p>
+                )}
                 {otherProjects.length > 0 && (
                   <div className="text-progress-foreground mt-0.5 flex items-center gap-1 text-[11px]">
                     <span className="bg-progress inline-block h-1.5 w-1.5 rounded-full" />
@@ -424,6 +427,7 @@ function SupplyGroup({
               <QuantityControl
                 acquired={supply.quantityAcquired}
                 required={supply.quantityRequired}
+                soFar={!!supply.soFar}
                 isPending={pendingIds.has(supply.junctionId)}
                 hasError={failedIds.has(supply.junctionId)}
                 onChange={(newValue) => onUpdateAcquired(type, supply.junctionId, newValue)}
