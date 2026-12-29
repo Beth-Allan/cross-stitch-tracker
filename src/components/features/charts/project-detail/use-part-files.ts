@@ -1,7 +1,15 @@
-import { useState } from "react";
-import type { UpdatePartInput } from "@/lib/validations/part";
+import { useState, type RefObject } from "react";
+import { toast } from "sonner";
+import { firstValidationMessage } from "@/lib/utils/action-errors";
+import {
+  MAX_FILES_PER_SAVE,
+  partSchema,
+  TOO_MANY_FILES,
+  type PartInput,
+  type UpdatePartInput,
+} from "@/lib/validations/part";
 import type { ChartFileData } from "@/types/chart";
-import type { WriteResult } from "./use-part-write";
+import type { PartWrite, WriteResult } from "./use-part-write";
 import { savedButNotGiven, uploadWorkingCopy } from "./working-copies";
 
 /** A file waiting for Save: one from her device, one already on the chart, or one since uploaded. */
@@ -12,7 +20,18 @@ interface PickedFile {
   fileId: string | null;
 }
 
-type FileChanges = Pick<UpdatePartInput, "fileIds" | "takenFileIds">;
+interface PartSave {
+  part: PartInput;
+  /** What the part is called on the page, for a message about it */
+  partName: string;
+  /** The form, so a failure that comes after she has left it or folded it away is said elsewhere */
+  formRef: RefObject<HTMLFormElement | null>;
+  write: PartWrite;
+  action: (input: UpdatePartInput) => Promise<WriteResult>;
+  onDone: () => void;
+}
+
+const isOnScreen = (form: HTMLFormElement | null) => form !== null && !form.closest("[hidden]");
 
 export type PartFiles = ReturnType<typeof usePartFiles>;
 
@@ -31,47 +50,59 @@ export function usePartFiles(chartId: string, current: ChartFileData[] = []) {
   }
 
   function pickFromChart({ id, filename }: ChartFileData) {
-    if (takenIds.includes(id)) setTakenIds((now) => now.filter((taken) => taken !== id));
-    else setPicked((now) => [...now, { filename, file: null, fileId: id }]);
+    setTakenIds((now) => now.filter((taken) => taken !== id));
+    // One she took off comes back by itself, unless it has been given to another part since
+    if (current.some((file) => file.id === id)) return;
+    setPicked((now) => [...now, { filename, file: null, fileId: id }]);
   }
 
   /**
-   * Uploads what came from her device, then runs `write` with the changes. Files that did upload are
+   * Uploads what came from her device, then saves the part with its files. Files that did upload are
    * remembered, so saving again after a refusal never sends one twice.
    */
-  async function save(
-    partName: string,
-    write: (changes: FileChanges) => Promise<WriteResult>,
-  ): Promise<WriteResult> {
+  async function save({ part, partName, formRef, write, action, onDone }: PartSave) {
     const files = [...picked];
-    const fail = (error: string): WriteResult => {
+
+    const fail = (reason: string): WriteResult => {
       const landed = files.filter(({ file, fileId }) => file && fileId);
       const names = landed.map(({ filename }) => filename);
-      return {
-        success: false,
-        error: names.length > 0 ? savedButNotGiven(error, names, partName) : error,
-      };
+      const error = names.length > 0 ? savedButNotGiven(reason, names, partName) : reason;
+      if (!isOnScreen(formRef.current)) toast.error(`${partName} wasn't saved. ${error}`);
+      return { success: false, error };
     };
 
-    for (const [index, { file, fileId, filename }] of files.entries()) {
-      if (!file || fileId) continue;
-      const result = await uploadWorkingCopy(chartId, file);
-      if (!result.success) return fail(`${filename}: ${result.error}`);
-      files[index] = { filename, file, fileId: result.fileId };
-      setPicked([...files]);
+    async function upload(): Promise<WriteResult> {
+      const checked = partSchema.safeParse(part);
+      if (!checked.success) return fail(firstValidationMessage(checked.error));
+      if (files.length > MAX_FILES_PER_SAVE) return fail(TOO_MANY_FILES);
+
+      for (const [index, { file, fileId, filename }] of files.entries()) {
+        if (!file || fileId) continue;
+        const result = await uploadWorkingCopy(chartId, file);
+        if (!result.success) return fail(`${filename}: ${result.error}`);
+        files[index] = { filename, file, fileId: result.fileId };
+        setPicked([...files]);
+      }
+      return { success: true };
     }
 
-    const fileIds = files.flatMap(({ fileId }) => fileId ?? []);
-    try {
-      const result = await write({
-        ...(fileIds.length > 0 && { fileIds }),
-        ...(takenIds.length > 0 && { takenFileIds: takenIds }),
-      });
-      return result.success ? result : fail(result.error);
-    } catch (error) {
-      console.error("Part write failed:", error);
-      return fail("Something went wrong. Please try again.");
-    }
+    write.hold();
+    const uploaded = await upload();
+    write.run(async () => {
+      if (!uploaded.success) return uploaded;
+      const fileIds = files.flatMap(({ fileId }) => fileId ?? []);
+      try {
+        const result = await action({
+          ...part,
+          ...(fileIds.length > 0 && { fileIds }),
+          ...(takenIds.length > 0 && { takenFileIds: takenIds }),
+        });
+        return result.success ? result : fail(result.error);
+      } catch (error) {
+        console.error("Part write failed:", error);
+        return fail("Something went wrong. Please try again.");
+      }
+    }, onDone);
   }
 
   return {

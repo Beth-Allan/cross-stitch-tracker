@@ -88,11 +88,14 @@ export async function openWorkingCopy(fileId: string) {
   }
 }
 
-/** One part's files, the first she added first: the page has the chart's newest first. */
+/**
+ * One part's files, the first she added first. Files attached while making the chart share one
+ * moment, and their ids run in the order she attached them.
+ */
 export function filesOfPart(chartFiles: ChartFileData[], partId: string): ChartFileData[] {
   return chartFiles
     .filter((file) => file.partId === partId)
-    .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+    .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime() || (a.id < b.id ? -1 : 1));
 }
 
 /** Why files that did upload are not the part's, and where she will find them. */

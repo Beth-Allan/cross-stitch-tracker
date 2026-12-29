@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { updatePart } from "@/lib/actions/part-actions";
@@ -41,21 +41,24 @@ export function PartEditForm({
   const [name, setName] = useState(part.name);
   const [size, setSize] = useState(() => sizeTextOf(part));
   const files = usePartFiles(chartId, filesOfPart(chartFiles, part.id));
-  const { error, isPending, run } = usePartWrite();
+  const formRef = useRef<HTMLFormElement>(null);
+  const write = usePartWrite();
+  const { error, isPending } = write;
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    run(
-      () =>
-        files.save(part.name, (changes) =>
-          updatePart(projectId, part.id, { name, ...sizeInputOf(size), ...changes }),
-        ),
-      onClose,
-    );
+    void files.save({
+      part: { name, ...sizeInputOf(size) },
+      partName: part.name,
+      formRef,
+      write,
+      action: (input) => updatePart(projectId, part.id, input),
+      onDone: onClose,
+    });
   }
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form ref={formRef} onSubmit={handleSubmit}>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2">
           <FormField label="Name" htmlFor={`${id}-name`}>

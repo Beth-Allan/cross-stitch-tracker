@@ -27,7 +27,7 @@ function optionalFigure(box: string) {
     .transform((value) => value || null);
 }
 
-const partSchema = z.object({
+export const partSchema = z.object({
   name: partName,
   stitchCount: optionalFigure("Stitch count"),
   stitchesWide: optionalFigure("Width"),
@@ -35,11 +35,10 @@ const partSchema = z.object({
 });
 
 /** A bound on one request, not on a part: more can be given after. */
-const MAX_FILES_PER_SAVE = 100;
+export const MAX_FILES_PER_SAVE = 100;
+export const TOO_MANY_FILES = `You can add up to ${MAX_FILES_PER_SAVE} files at a time`;
 
-const chartFileIds = z
-  .array(partIdSchema)
-  .max(MAX_FILES_PER_SAVE, `You can add up to ${MAX_FILES_PER_SAVE} files at a time`);
+const chartFileIds = z.array(partIdSchema).max(MAX_FILES_PER_SAVE, TOO_MANY_FILES);
 
 /** Files already on the chart, to give to a part. */
 export const givePartFilesSchema = z.object({
@@ -89,6 +88,7 @@ export const seenCountsSchema = z.object({
   partsSum: wholeNumber("The parts' sum").min(1, "The parts' sum must be at least 1"),
 });
 
+export type PartInput = z.input<typeof partSchema>;
 export type AddPartInput = z.input<typeof addPartSchema>;
 export type UpdatePartInput = z.input<typeof updatePartSchema>;
 export type GivePartFilesInput = z.input<typeof givePartFilesSchema>;

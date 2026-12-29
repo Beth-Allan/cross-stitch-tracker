@@ -1,5 +1,6 @@
+import { startTransition, useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, userEvent, waitFor, within } from "@/__tests__/test-utils";
+import { act, fireEvent, render, screen, userEvent, waitFor, within } from "@/__tests__/test-utils";
 import { createMockChartFile, createMockPart } from "@/__tests__/mocks";
 import { addPart, givePartFiles, updatePart } from "@/lib/actions/part-actions";
 import { addChartFile, getChartFileDownloadUrl } from "@/lib/actions/storage/chart-file-actions";
@@ -42,19 +43,28 @@ const mockFetch = vi.fn();
 const NO_SIZE = { stitchCount: null, stitchesWide: null, stitchesHigh: null };
 
 function renderTab(files: ChartFileData[]) {
-  render(
+  const tab = (now: ChartFileData[]) => (
     <PartsTab
       projectId="proj-1"
       chartId="chart-1"
       parts={[JANUARY, FEBRUARY]}
-      files={files}
+      files={now}
       disagreement={null}
       partsExpected={null}
       justAdded={0}
       onAddParts={vi.fn()}
       onFinished={vi.fn()}
-    />,
+    />
   );
+  const { rerender, unmount } = render(tab(files));
+  return { unmount, refresh: (now: ChartFileData[]) => rerender(tab(now)) };
+}
+
+/** A fetch that answers only when told to, so a test can look at what happens meanwhile. */
+function heldUpload() {
+  let answer!: (response: { ok: boolean }) => void;
+  mockFetch.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+  return { answer: (ok: boolean) => act(async () => answer({ ok })) };
 }
 
 const row = (name: string) => screen.getByRole("button", { name: new RegExp(`^\\d+\\s*${name}`) });
@@ -127,6 +137,14 @@ describe("a part's file on its row", () => {
     );
   });
 
+  it("uploads none when she picks more than one save can take", async () => {
+    renderTab([]);
+    pick("Upload files for February", ...Array.from({ length: 101 }, (_, i) => pdf(`${i}.pdf`)));
+
+    expect(toast.error).toHaveBeenCalledWith("You can add up to 100 files at a time");
+    expect(getPresignedUploadUrl).not.toHaveBeenCalled();
+  });
+
   it("is put away while she is picking parts to finish", async () => {
     renderTab([JAN_PDF]);
     await userEvent.click(screen.getByRole("button", { name: "Select" }));
@@ -169,6 +187,47 @@ describe("a part's file on its row", () => {
   });
 });
 
+// A page change waits for every running transition, so an upload inside one would freeze the app
+describe("while files upload", () => {
+  function Transition() {
+    const [page, setPage] = useState("Parts");
+    return (
+      <button type="button" onClick={() => startTransition(() => setPage("Browse"))}>
+        now on {page}
+      </button>
+    );
+  }
+  const goElsewhere = async () => {
+    await userEvent.click(screen.getByRole("button", { name: "now on Parts" }));
+    expect(await screen.findByRole("button", { name: "now on Browse" })).toBeInTheDocument();
+  };
+
+  it("she can go to another page after + File", async () => {
+    const upload = heldUpload();
+    renderTab([]);
+    render(<Transition />);
+    pick("Upload files for February", pdf("feb.pdf"));
+
+    await goElsewhere();
+    await upload.answer(true);
+    expect(givePartFiles).toHaveBeenCalled();
+  });
+
+  it("she can go to another page after Save, which stays busy", async () => {
+    const upload = heldUpload();
+    renderTab([]);
+    render(<Transition />);
+    await edit("February");
+    pick("Upload a file for February", pdf("feb.pdf"));
+    await save();
+
+    expect(screen.getByRole("button", { name: "Saving..." })).toBeDisabled();
+    await goElsewhere();
+    await upload.answer(true);
+    expect(updatePart).toHaveBeenCalled();
+  });
+});
+
 describe("the Pattern line of an open part", () => {
   it("lists every file it has, first added first, and each opens by itself", async () => {
     vi.spyOn(window, "open").mockReturnValue(null);
@@ -183,6 +242,16 @@ describe("the Pattern line of an open part", () => {
 
     await userEvent.click(panelOf("January").getByRole("button", { name: "Open jan.saga" }));
     expect(getChartFileDownloadUrl).toHaveBeenCalledWith("f2");
+  });
+
+  it("keeps to the order files were attached in when they were saved at one moment", async () => {
+    const together = { partId: "p1", createdAt: new Date("2026-12-01T10:00:00Z") };
+    const first = createMockChartFile({ ...together, id: "c1", filename: "first.pdf" });
+    const second = createMockChartFile({ ...together, id: "c2", filename: "second.saga" });
+    renderTab([second, first]);
+
+    await userEvent.click(screen.getByRole("button", { name: "Open January's pattern" }));
+    expect(getChartFileDownloadUrl).toHaveBeenCalledWith("c1");
   });
 
   it("offers to add a file whether or not it has one", async () => {
@@ -269,6 +338,50 @@ describe("editing a part's files", () => {
       fileIds: ["new-feb.pdf"],
     });
     expect(addChartFile).toHaveBeenCalledTimes(1);
+  });
+
+  it("uploads nothing for a part that could not be saved", async () => {
+    renderTab([]);
+    await edit("February");
+    await userEvent.clear(screen.getByLabelText("Name"));
+    pick("Upload a file for February", pdf("feb.pdf"));
+    await save();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/^Every part needs a name$/);
+    expect(getPresignedUploadUrl).not.toHaveBeenCalled();
+  });
+
+  it("picks a file she took off, once another tab has given it away", async () => {
+    const { refresh } = renderTab([JAN_PDF]);
+    await edit("January");
+    await userEvent.click(screen.getByRole("button", { name: "Take jan.pdf off this part" }));
+    refresh([{ ...JAN_PDF, partId: "p2" }]);
+    await userEvent.click(screen.getByRole("button", { name: "Pick from this chart's files" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: /jan\.pdf/ }));
+
+    await save();
+    expect(updatePart).toHaveBeenCalledWith("proj-1", "p1", {
+      name: "January",
+      ...NO_SIZE,
+      fileIds: ["f1"],
+    });
+  });
+
+  it.each([
+    ["left the tab", ({ unmount }: ReturnType<typeof renderTab>) => unmount()],
+    ["folded the row", () => fireEvent.click(row("February"))],
+  ])("still tells her a save failed when she has %s", async (_, leave) => {
+    const upload = heldUpload();
+    const tab = renderTab([]);
+    await edit("February");
+    pick("Upload a file for February", pdf("feb.pdf"));
+    await save();
+    leave(tab);
+    await upload.answer(false);
+
+    expect(toast.error).toHaveBeenCalledWith(
+      "February wasn't saved. feb.pdf: Upload failed. Please try again.",
+    );
   });
 
   it("saves nothing when the upload itself fails", async () => {

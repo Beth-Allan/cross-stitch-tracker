@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -37,7 +37,7 @@ export function AddPartDialog({ open, onOpenChange, place, ...rest }: AddPartDia
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Add part</DialogTitle>
           {place && <DialogDescription>{place}</DialogDescription>}
@@ -69,21 +69,23 @@ function AddPartForm({
   const [name, setName] = useState(() => nextPartName(lastName));
   const [size, setSize] = useState(NO_SIZE_TEXT);
   const files = usePartFiles(chartId);
-  const { error, isPending, run } = write;
+  const formRef = useRef<HTMLFormElement>(null);
+  const { error, isPending } = write;
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    run(
-      () =>
-        files.save(name, ({ fileIds }) =>
-          addPart(projectId, { name, ...sizeInputOf(size), fileIds }),
-        ),
-      onSaved,
-    );
+    void files.save({
+      part: { name, ...sizeInputOf(size) },
+      partName: name,
+      formRef,
+      write,
+      action: (input) => addPart(projectId, input),
+      onDone: onSaved,
+    });
   }
 
   return (
-    <form onSubmit={handleSubmit} className="min-w-0 space-y-4">
+    <form ref={formRef} onSubmit={handleSubmit} className="min-w-0 space-y-4">
       <FormField label="Name" htmlFor={`${id}-name`}>
         <Input
           id={`${id}-name`}

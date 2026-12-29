@@ -56,7 +56,7 @@ can't know which you want, so it would open the first one you gave it." For the 
 
 **One difference from what she was told.** The app records when a file was added to the chart, not when it was given
 to a part, so "the first one you gave it" is the first one added to the chart. The two differ only where she gives a
-part an older file after a newer one. Told to her with the preview; keeping the giving order would take a new column.
+part an older file after a newer one. To be told to her with the preview; keeping the giving order would take a new column.
 
 **What it changed.** Canon §2, §3, §7 and "Not drawn"; S-8's brief, and S-8b's, which builds the button. No test removal.
 
