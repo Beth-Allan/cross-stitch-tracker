@@ -99,6 +99,11 @@ export class ServerActionAdapter implements SupplyTableAdapter {
     return { success: false, error: result.error };
   }
 
+  /** The row Create & Add put on the project for a supply it has just made */
+  createdLinkId(type: SupplyType, supplyId: string): string | undefined {
+    return this.createdLinks.get(createdKey(type, supplyId));
+  }
+
   async addBead(beadId: string, need: number): Promise<Result> {
     const filled = await this.fillCreatedLink("BEAD", beadId, { quantityRequired: need });
     if (filled) return filled;

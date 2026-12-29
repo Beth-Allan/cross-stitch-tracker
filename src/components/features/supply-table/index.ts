@@ -11,6 +11,14 @@
 export { SupplyTable } from "./supply-table";
 export { StatusDonut } from "./status-donut";
 
+// The supply search, which a part's colours box shares
+export { InlineCreateDialog } from "./inline-create-dialog";
+export { SegmentedTypeToggle } from "./segmented-type-toggle";
+export { SupplySearchInput } from "./supply-search-input";
+export { SupplySearchResults } from "./supply-search-results";
+export { orderByBrand } from "./search-order";
+export { useSupplySearch } from "./use-supply-search";
+
 // Types
 export type {
   SupplyTableAdapter,

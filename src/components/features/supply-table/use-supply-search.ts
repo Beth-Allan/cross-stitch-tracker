@@ -107,6 +107,8 @@ export function useSupplySearch(
 
   const hasAnswer =
     searchText.trim().length > 0 &&
+    // A search that failed says nothing about what she has, so it must not offer to make another
+    !isSearchError &&
     // An empty list offers to create the colour, so it waits for the answer to what is typed
     (searchResults.length > 0 || (searchedFor === searchText && !isSearching));
 

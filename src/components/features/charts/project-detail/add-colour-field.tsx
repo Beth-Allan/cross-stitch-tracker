@@ -4,17 +4,17 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
 import {
+  InlineCreateDialog,
+  orderByBrand,
+  SegmentedTypeToggle,
   ServerActionAdapter,
+  SupplyCreateRefused,
+  SupplySearchInput,
+  SupplySearchResults,
+  useSupplySearch,
   type CreateSupplyData,
   type SupplySearchResult,
 } from "@/components/features/supply-table";
-import { InlineCreateDialog } from "@/components/features/supply-table/inline-create-dialog";
-import { orderByBrand } from "@/components/features/supply-table/search-order";
-import { SegmentedTypeToggle } from "@/components/features/supply-table/segmented-type-toggle";
-import { SupplyCreateRefused } from "@/components/features/supply-table/supply-create-refused";
-import { SupplySearchInput } from "@/components/features/supply-table/supply-search-input";
-import { SupplySearchResults } from "@/components/features/supply-table/supply-search-results";
-import { useSupplySearch } from "@/components/features/supply-table/use-supply-search";
 import { FormField } from "../form-primitives/form-field";
 import type { ProjectColour } from "./part-colours";
 import type { PartWrite } from "./use-part-write";
@@ -80,11 +80,15 @@ export function AddColourField({
     }
   }
 
+  function tickNew(item: SupplySearchResult, colourId: string | undefined) {
+    if (colourId) onTick(colourId);
+    setSaid(`${labelOf(item)} is on the project's Supplies list now, and ticked here.`);
+  }
+
   async function add(item: SupplySearchResult) {
     const result = await addToProject(item);
     if (result.success) {
-      if (result.id) onTick(result.id);
-      setSaid(`${labelOf(item)} is on the project's Supplies list now, and ticked here.`);
+      tickNew(item, result.id);
     } else {
       // It may be there already, added in another tab: the fresh list then has it to tick
       router.refresh();
@@ -121,7 +125,8 @@ export function AddColourField({
         }
         setCreating(null);
         search.setSearchText("");
-        return add(created);
+        tickNew(created, adapter.createdLinkId(created.type, created.id));
+        return { success: true };
       },
       () => {},
     );
@@ -177,7 +182,7 @@ export function AddColourField({
                 highlightIndex={search.highlightIndex}
                 hasUsedArrowKeys={search.hasUsedArrowKeys}
                 onSelect={pick}
-                onCreateRequest={setCreating}
+                onCreateRequest={(text) => guardClose(() => setCreating(text))(true)}
                 isLoading={search.isSearching}
               />
             </div>

@@ -47,7 +47,7 @@ export function PartColoursDialog({ open, onOpenChange, ...rest }: PartColoursDi
           write={write}
           adding={adding}
           onCancel={() => handleOpenChange(false)}
-          onSaved={() => onOpenChange(false)}
+          onSaved={() => adding.guardClose(onOpenChange)(false)}
         />
       </DialogContent>
     </Dialog>

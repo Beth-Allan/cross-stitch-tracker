@@ -411,6 +411,41 @@ describe("a colour not on the project yet", () => {
     expect(refresh).toHaveBeenCalled();
   });
 
+  it("drops an old refusal once the box has saved, and before a new colour is made", async () => {
+    vi.mocked(getSupplyBrands).mockResolvedValue([]);
+    vi.mocked(addThreadToProject).mockResolvedValue({ success: false, error: "No luck." });
+    renderTab();
+    const refuse = async () => {
+      await userEvent.click((await find("415")).getByRole("option", { name: /Pearl Gray/ }));
+      expect(await screen.findByRole("alert")).toHaveTextContent("No luck.");
+    };
+    await choose("January");
+    await refuse();
+    await done();
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await press("January", "Choose");
+    expect((await box()).queryByRole("alert")).not.toBeInTheDocument();
+
+    await refuse();
+    await userEvent.click((await find("9999")).getByRole("button", { name: 'Create "9999"' }));
+    await screen.findByRole("dialog", { name: "Create Thread" });
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("offers no new colour when the search itself failed", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(null, { status: 500 })),
+    );
+    renderTab();
+    const colours = await choose("January");
+    await userEvent.type(search(), "310");
+
+    expect(await colours.findByRole("alert")).toHaveTextContent("Search failed. Try again.");
+    expect(colours.queryByRole("button", { name: /^Create/ })).not.toBeInTheDocument();
+  });
+
   it("holds Done and Cancel until the add has answered", async () => {
     let answer!: (result: never) => void;
     vi.mocked(addThreadToProject).mockReturnValue(new Promise((resolve) => (answer = resolve)));
@@ -492,12 +527,13 @@ describe("a colour not on the project yet", () => {
           link: { id: "mist" },
         },
       } as never);
-      vi.mocked(updateProjectSupplyQuantity).mockResolvedValue({ success: true } as never);
       renderTab();
       await create("Mist");
 
       expect(await screen.findByRole("status")).toHaveTextContent("9999 Mist is on the project's");
+      // It is on the project as it is made: a second save could only fail and leave it unticked
       expect(addThreadToProject).not.toHaveBeenCalled();
+      expect(updateProjectSupplyQuantity).not.toHaveBeenCalled();
       await waitFor(() =>
         expect(screen.queryByRole("dialog", { name: "Create Thread" })).not.toBeInTheDocument(),
       );
