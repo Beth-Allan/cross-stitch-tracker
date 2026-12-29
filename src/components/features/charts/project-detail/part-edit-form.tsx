@@ -8,7 +8,7 @@ import { MAX_PART_NAME_LENGTH } from "@/lib/validations/part";
 import type { ChartFileData, PartData } from "@/types/chart";
 import { FormField } from "../form-primitives/form-field";
 import { EditPartFilesField } from "./part-files-field";
-import { PictureField } from "./part-picture";
+import { PictureField, type SavedPictureData } from "./part-picture";
 import { sizeInputOf, sizeTextOf } from "./part-size";
 import { usePartFiles } from "./use-part-files";
 import { usePictureChoice } from "./use-part-picture";
@@ -23,8 +23,8 @@ interface PartEditFormProps {
   part: PartData;
   parts: PartData[];
   chartFiles: ChartFileData[];
-  /** Null when the part has no picture, or its address could not be made */
-  pictureUrl: string | null;
+  /** Null when the part has none */
+  savedPicture: SavedPictureData | null;
   /** The box the cursor starts in: the one the link she tapped was about. */
   startIn: PartField;
   onClose: () => void;
@@ -37,7 +37,7 @@ export function PartEditForm({
   part,
   parts,
   chartFiles,
-  pictureUrl,
+  savedPicture,
   startIn,
   onClose,
   onRemove,
@@ -132,7 +132,7 @@ export function PartEditForm({
           label="Picture (optional)"
           addLabel="Add picture"
           pickerLabel="Choose a picture"
-          saved={part.pictureKey ? { url: pictureUrl, name: part.name } : undefined}
+          saved={savedPicture ? { picture: savedPicture, name: part.name } : undefined}
         />
       </div>
       {error && (

@@ -303,6 +303,40 @@ describe("image-storage ownership scoping", () => {
     expect(mockSend).not.toHaveBeenCalled();
   });
 
+  it.each([
+    [
+      "a part the caller does not own",
+      "parts/part-1/abc-raw.png",
+      "someone-else",
+      "Part not found",
+    ],
+    [
+      "an upload filed under another part",
+      "parts/part-2/abc-raw.png",
+      "user-1",
+      "That picture doesn't belong to this part. Choose it again.",
+    ],
+    [
+      "the picture the part already has",
+      "parts/part-1/opt-saved.webp",
+      "user-1",
+      "That picture doesn't belong to this part. Choose it again.",
+    ],
+  ])("processAndStoreImage refuses %s", async (_, key, userId, error) => {
+    const { processAndStoreImage } = await import("./image-storage");
+    mockPrisma.projectPart.findUnique.mockResolvedValue({
+      pictureKey: "parts/part-1/opt-saved.webp",
+      thumbnailKey: "parts/part-1/thumb-saved.webp",
+      project: { userId },
+    });
+
+    const result = await processAndStoreImage("part-1", key, "parts");
+
+    assertFailure(result);
+    expect(result.error).toBe(error);
+    expect(mockSend).not.toHaveBeenCalled();
+  });
+
   it("processAndStoreImage refuses a key from a different category", async () => {
     const { processAndStoreImage } = await import("./image-storage");
 

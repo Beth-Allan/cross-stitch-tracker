@@ -57,6 +57,7 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), revalidateTag: vi.fn() }
 const { auth } = await import("@/lib/auth");
 const { changePartPicture, finishPart, removePart, updatePart } =
   await import("@/lib/actions/part-actions");
+const { withPartPicture } = await import("@/lib/actions/storage/part-picture");
 const { deleteChart, getChart } = await import("@/lib/actions/chart-actions");
 
 const JANUARY = { name: "January", stitchCount: null, stitchesWide: null, stitchesHigh: null };
@@ -376,6 +377,24 @@ describe("a picture that cannot be saved", () => {
     assertFailure(result);
     expect(result.error).toBe("The picture couldn't be saved. Please try again.");
     expect((await partRow(part.January)).pictureKey).toBe(before.pictureKey);
+    expect(storedKeys()).toEqual(await namedKeys());
+  });
+
+  it("keeps the new picture when the answer is lost after the database has saved it", async () => {
+    const { part, before } = await withPicture();
+
+    const write = withPartPicture(
+      part.January,
+      upload(part.January, "new.jpg"),
+      async (setPicture) => {
+        await database.prisma.$transaction(setPicture as never);
+        throw new Error("connection dropped");
+      },
+    );
+
+    await expect(write).rejects.toThrow("connection dropped");
+    expect((await partRow(part.January)).pictureKey).not.toBe(before.pictureKey);
+    expect(await namedKeys()).toHaveLength(2);
     expect(storedKeys()).toEqual(await namedKeys());
   });
 

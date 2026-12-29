@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Camera, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { getPresignedDownloadUrl } from "@/lib/actions/storage/upload-actions";
 import { useSteadyImageUrl } from "@/components/hooks/use-steady-image-url";
 import { cn } from "@/lib/utils";
 import { FormField } from "../form-primitives/form-field";
@@ -10,18 +11,42 @@ import { FileChoice } from "./part-files-field";
 import { useFilePicker } from "./use-file-picker";
 import { PICTURE_BOX, type PictureChoice } from "./use-part-picture";
 
+/** A picture the part has: its key in storage, and its address, null when none could be made. */
+export interface SavedPictureData {
+  pictureKey: string;
+  url: string | null;
+}
+
 /** A picture kept through a page refresh, or words in its place when it cannot be shown. */
 function SavedPicture({
-  url,
+  picture: { pictureKey, url },
   alt,
   className,
 }: {
-  url: string | null;
+  picture: SavedPictureData;
   alt: string;
   className?: string;
 }) {
   const steadyUrl = useSteadyImageUrl(url);
-  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  /** What stands in for an address that failed: a fresh one, or null once that fails too */
+  const [standIn, setStandIn] = useState<{ failed: string; url: string | null } | null>(null);
+  const isStandIn = standIn !== null && standIn.failed === steadyUrl;
+  const shownUrl = isStandIn ? standIn.url : steadyUrl;
+
+  /** An address works for an hour, and a part can be opened on a page left open longer than that. */
+  async function handleError(failed: string) {
+    if (isStandIn) {
+      setStandIn({ ...standIn, url: null });
+      return;
+    }
+    try {
+      const fresh = await getPresignedDownloadUrl(pictureKey);
+      setStandIn({ failed, url: fresh.success ? fresh.url : null });
+    } catch (error) {
+      console.error("Asking for a picture's address again failed:", error);
+      setStandIn({ failed, url: null });
+    }
+  }
 
   return (
     <div
@@ -30,13 +55,13 @@ function SavedPicture({
         className,
       )}
     >
-      {steadyUrl && steadyUrl !== failedUrl ? (
+      {steadyUrl && shownUrl ? (
         <img
-          src={steadyUrl}
+          src={shownUrl}
           alt={alt}
           // Every part's panel is on the page, folded away: only an open one's picture downloads
           loading="lazy"
-          onError={() => setFailedUrl(steadyUrl)}
+          onError={() => void handleError(steadyUrl)}
           className="size-full object-contain"
         />
       ) : (
@@ -51,19 +76,17 @@ function SavedPicture({
 /** The open part's picture. */
 export function PartPicture({
   name,
-  hasPicture,
-  url,
+  picture,
   isUploading,
   onChange,
 }: {
   name: string;
-  hasPicture: boolean;
-  /** Null when there is none, or its address could not be made */
-  url: string | null;
+  /** Null when the part has none */
+  picture: SavedPictureData | null;
   isUploading: boolean;
   onChange: () => void;
 }) {
-  if (!hasPicture) {
+  if (!picture) {
     return (
       <button
         type="button"
@@ -78,7 +101,7 @@ export function PartPicture({
   }
   return (
     <div className="text-center">
-      <SavedPicture url={url} alt={name} className="w-full" />
+      <SavedPicture picture={picture} alt={name} className="w-full" />
       <button
         type="button"
         onClick={onChange}
@@ -101,7 +124,7 @@ interface PictureFieldProps {
   pickerLabel: string;
   hint?: string;
   /** The picture the part has now, where the form shows it and lets her take it off */
-  saved?: { url: string | null; name: string };
+  saved?: { picture: SavedPictureData; name: string };
 }
 
 /** A picture in a form: the one she picked, else the one the part has, else a way to add one. */
@@ -130,7 +153,7 @@ export function PictureField({
         </ul>
       ) : saved && !choice.takenOff ? (
         <div className="flex items-center gap-2">
-          <SavedPicture url={saved.url} alt={saved.name} className="w-28 shrink-0" />
+          <SavedPicture picture={saved.picture} alt={saved.name} className="w-28 shrink-0" />
           <Button
             type="button"
             variant="ghost"

@@ -7,6 +7,7 @@
  */
 import type { Prisma } from "@/generated/prisma/client";
 import { isPartsOwnUpload, processAndStoreImage } from "@/lib/actions/storage/image-storage";
+import { prisma } from "@/lib/db";
 import { discardStoredObjects } from "@/lib/r2";
 import {
   IMAGE_TOO_LARGE_ERROR,
@@ -51,15 +52,39 @@ export async function withPartPicture<Result>(
       await tx.projectPart.update({ where: { id: partId }, data: picture });
     });
   } catch (error) {
-    await discardStoredObjects(
-      [uploadKey, picture.pictureKey, picture.thumbnailKey],
-      `part ${partId} unrecorded picture`,
-    );
+    await discardUnnamed(partId, [...superseded, picture.pictureKey, picture.thumbnailKey]);
     throw error;
   }
 
   await discardStoredObjects(superseded, `part ${partId}`);
   return result;
+}
+
+/**
+ * After a write that failed, or whose answer was lost once the database had saved it: only the row
+ * can say which, so whatever it names now stays.
+ */
+async function discardUnnamed(partId: string, keys: (string | null)[]) {
+  let named: (string | null)[];
+  try {
+    const row = await prisma.projectPart.findUnique({
+      where: { id: partId },
+      select: { pictureKey: true, thumbnailKey: true },
+    });
+    named = row ? [row.pictureKey, row.thumbnailKey] : [];
+  } catch (error) {
+    console.error(
+      "Picture cleanup skipped, the part could not be read again:",
+      partId,
+      keys,
+      error,
+    );
+    return;
+  }
+  await discardStoredObjects(
+    keys.filter((key) => !named.includes(key)),
+    `part ${partId} unrecorded picture`,
+  );
 }
 
 const NO_PICTURE = { pictureKey: null, thumbnailKey: null };

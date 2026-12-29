@@ -2,7 +2,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, userEvent, waitFor, within } from "@/__tests__/test-utils";
 import { createMockPart } from "@/__tests__/mocks";
 import { changePartPicture, finishPart, updatePart } from "@/lib/actions/part-actions";
-import { getPresignedUploadUrl } from "@/lib/actions/storage/upload-actions";
+import {
+  getPresignedDownloadUrl,
+  getPresignedUploadUrl,
+} from "@/lib/actions/storage/upload-actions";
 import { toast } from "sonner";
 import { PartsTab } from "./parts-tab";
 
@@ -13,7 +16,10 @@ vi.mock("@/lib/actions/part-actions", () => ({
   updatePart: vi.fn(),
 }));
 vi.mock("@/lib/actions/storage/chart-file-actions", () => ({}));
-vi.mock("@/lib/actions/storage/upload-actions", () => ({ getPresignedUploadUrl: vi.fn() }));
+vi.mock("@/lib/actions/storage/upload-actions", () => ({
+  getPresignedDownloadUrl: vi.fn(),
+  getPresignedUploadUrl: vi.fn(),
+}));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const PICTURE_KEY = "parts/p1/opt-designer.webp";
@@ -134,10 +140,44 @@ describe("the open part's picture", () => {
     expect(screen.queryByRole("button", { name: "Add picture" })).not.toBeInTheDocument();
   });
 
-  it("says the same when the browser cannot open it", async () => {
+  it("asks for a fresh address when the one it has is refused, as an hour-old one is", async () => {
+    const fresh = "https://r2.example.com/designer.webp?fresh";
+    vi.mocked(getPresignedDownloadUrl).mockResolvedValueOnce({ success: true, url: fresh });
     await open("January");
     fireEvent.error(screen.getByRole("img", { name: "January" }));
-    expect(screen.getByText("The picture couldn't be loaded just now.")).toBeInTheDocument();
+
+    await waitFor(() =>
+      expect(screen.getByRole("img", { name: "January" })).toHaveAttribute("src", fresh),
+    );
+    expect(getPresignedDownloadUrl).toHaveBeenCalledWith(PICTURE_KEY);
+  });
+
+  it("says it cannot be shown when the fresh address fails too, and asks only once", async () => {
+    vi.mocked(getPresignedDownloadUrl).mockResolvedValueOnce({ success: true, url: "/fresh" });
+    await open("January");
+    fireEvent.error(screen.getByRole("img", { name: "January" }));
+    await waitFor(() =>
+      expect(screen.getByRole("img", { name: "January" })).toHaveAttribute("src", "/fresh"),
+    );
+    fireEvent.error(screen.getByRole("img", { name: "January" }));
+
+    expect(await screen.findByText("The picture couldn't be loaded just now.")).toBeInTheDocument();
+    expect(getPresignedDownloadUrl).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the forms that can change the picture closed while one is uploading", async () => {
+    let answer!: (response: { ok: boolean }) => void;
+    mockFetch.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+    await open("February");
+    pick("Choose a picture for February", photo());
+
+    await waitFor(() => expect(button("Mark finished")).toBeDisabled());
+    expect(button("Edit")).toBeDisabled();
+    expect(button("Add a size")).toBeDisabled();
+
+    answer({ ok: true });
+    await waitFor(() => expect(button("Mark finished")).toBeEnabled());
+    expect(button("Edit")).toBeEnabled();
   });
 });
 

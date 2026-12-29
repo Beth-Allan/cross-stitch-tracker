@@ -144,7 +144,7 @@ describe("when storage stops answering", () => {
       coverImageUrl: KEY,
       coverThumbnailUrl: null,
       files: [],
-      project: { userId: "user-1", sessions: [] },
+      project: { userId: "user-1", sessions: [], parts: [] },
     });
     mockPrisma.chart.delete.mockResolvedValueOnce({ id: "chart-1" });
     const { deleteChart } = await import("@/lib/actions/chart-actions");
