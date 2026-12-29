@@ -17,6 +17,7 @@ import {
   COVER_WARNING,
   optimizeCoverImage,
 } from "@/lib/actions/storage/cover-optimization";
+import { writeThenRecalculate } from "@/lib/actions/project-progress";
 import { reworkCalculatedNeeds } from "@/lib/actions/thread-need-rework";
 import { chartFormSchema, batchSupplySchema } from "@/lib/validations/chart";
 import { isChartsOwnKey } from "@/lib/validations/upload";
@@ -113,6 +114,8 @@ async function createChartAndProject(
           wantToStartNext: project.wantToStartNext,
           preferredStartSeason: project.preferredStartSeason,
           startingStitches: project.startingStitches,
+          // All a new project has done: it has no sessions and no parts yet.
+          stitchesCompleted: project.startingStitches,
           strandCount: project.strandCount,
           overCount: project.overCount,
           wastePercent: project.wastePercent,
@@ -413,7 +416,7 @@ export async function updateChart(chartId: string, formData: ChartFormInput) {
     const existingProjectId = existing.project.id;
     const coverChanged = chart.coverImageUrl !== existing.coverImageUrl;
 
-    await prisma.$transaction(async (tx) => {
+    await writeThenRecalculate(existingProjectId, async (tx) => {
       await tx.chart.update({
         where: { id: chartId },
         data: {
@@ -436,8 +439,6 @@ export async function updateChart(chartId: string, formData: ChartFormInput) {
           isSAL: chart.isSAL,
           kitColorCount: chart.kitColorCount,
           notes: chart.notes,
-          // `startingStitches` is not written: `stitchesCompleted` is worked out from it, and only a
-          // session's save does that, so a new value here would leave the total wrong until then.
           project: {
             update: {
               status: project.status,
@@ -449,6 +450,7 @@ export async function updateChart(chartId: string, formData: ChartFormInput) {
               ffoDate: project.ffoDate ? parseCalendarDate(project.ffoDate) : null,
               wantToStartNext: project.wantToStartNext,
               preferredStartSeason: project.preferredStartSeason,
+              startingStitches: project.startingStitches,
               strandCount: project.strandCount,
               overCount: project.overCount,
               wastePercent: project.wastePercent,

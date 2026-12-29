@@ -14,17 +14,21 @@ interface StitchCountFieldsProps {
   stitchesWide: number;
   stitchesHigh: number;
   stitchCount: number;
+  /** Stitches done before the project was in the app. */
+  startingStitches: number;
   /** The saved project, for the total its parts add up to. Null on a new chart. */
   project: ProjectParts | null;
   onWidthChange: (value: string) => void;
   onHeightChange: (value: string) => void;
   onCountChange: (value: string) => void;
+  onStartingChange: (value: string) => void;
   /** null when the supply-total query failed -- 0 means the project genuinely has no supplies */
   supplyStitchTotal?: number | null;
   errors?: {
     stitchesWide?: string;
     stitchesHigh?: string;
     stitchCount?: string;
+    startingStitches?: string;
   };
 }
 
@@ -32,10 +36,12 @@ export function StitchCountFields({
   stitchesWide,
   stitchesHigh,
   stitchCount,
+  startingStitches,
   project,
   onWidthChange,
   onHeightChange,
   onCountChange,
+  onStartingChange,
   supplyStitchTotal,
   errors,
 }: StitchCountFieldsProps) {
@@ -138,6 +144,25 @@ export function StitchCountFields({
             Supply total: {supplyStitchTotal.toLocaleString()} stitches
           </p>
         )}
+      </FormField>
+
+      <FormField
+        label="Starting Stitches"
+        htmlFor="starting-stitches"
+        hint="Stitches you'd already done before adding this project to the app."
+        error={errors?.startingStitches}
+      >
+        <Input
+          id="starting-stitches"
+          type="number"
+          min={0}
+          value={startingStitches || ""}
+          onChange={(e) => onStartingChange(e.target.value)}
+          placeholder="0"
+          aria-describedby={
+            errors?.startingStitches ? "starting-stitches-error" : "starting-stitches-hint"
+          }
+        />
       </FormField>
     </div>
   );

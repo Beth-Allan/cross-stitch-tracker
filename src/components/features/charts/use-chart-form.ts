@@ -77,6 +77,7 @@ const ERROR_MAP: Record<string, string> = {
   "chart.kitColorCount": "Kit color count must be a positive number",
   "project.status": "Please select a status",
   "project.partsExpected": "Parts expected must be 1 or more, or left empty",
+  "project.startingStitches": "Starting stitches must be 0 or more, or left empty",
 };
 
 const STILL_UPLOADING = "A working copy is still uploading. Save once it has finished.";

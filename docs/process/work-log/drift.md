@@ -41,6 +41,23 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-29 · D-168 · Stitches done before the app: where the box goes, its name, and one test replaced — ruled at `/work-item S-7`
+
+**What needed a ruling.** No drawing places the box or names it (canon, "Not drawn"). And a test pinned that editing a
+chart never saves the number (F-29's, from when no box existed), the opposite of what the box needs.
+
+**Surfaced to Beth:** for the place, "Under Total Stitch Count (Recommended)", on new and edited charts alike, or
+"Beside the dates and status"; for the name, "Starting Stitches (Recommended)", which the project's page already
+says, or "Stitches Already Done"; for the test, "Yes, replace it (Recommended)", new ones proving the number is
+saved and the progress right straight away, or "No, keep it", which leaves the box to new charts only.
+
+**Her ruling, 2026-12-29:** "Under Total Stitch Count (Recommended)", "Starting Stitches (Recommended)" and "Yes,
+replace it (Recommended)".
+
+**What it changed.** Canon §4 and "Not drawn". **Test removal:** "updateChart never writes the starting count, which the
+progress total is worked out from", replaced by "updateChart writes the starting count, and works the progress total
+out again with it" and `src/__tests__/starting-stitches.test.ts`.
+
 ### 2026-12-29 · D-167 · The offer to finish the project is a box with its date, and a finished part cannot be ticked — ruled at `/work-item S-6b`
 
 **What needed a ruling.** Two things the parts canon had not drawn: how the app offers to finish the project once its

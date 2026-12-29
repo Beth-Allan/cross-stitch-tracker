@@ -719,3 +719,8 @@ longer lists it.
 longer lists it.
 
 - 2026-12-10 · `src/components/features/sessions/sessions-page-client.tsx:26-34`, `project-sessions-tab.tsx:76-83` · **The edit-session shape is copied by hand in both callers** instead of using the dialog's `EditSessionData`, so a field added to one (F-23 added `projectName` on the sessions page) is not asked for in the other. Harmless today: the chart page locks its project, so it needs no name. **Fix:** export `EditSessionData` and use it in both. Owner: none yet, F-29-sized. · F-23 layer-1 review (`checklist-reviewer`, Opus 5.5)
+
+**Closed 2026-12-29 by S-7** (one row; PR #358). A new chart starts with its progress at the starting count, and an edit works the
+total out again.
+
+- 2026-12-23 · `src/lib/actions/chart-actions.ts` (`createChartAndProject`) · **A new chart saved with a starting count would show no progress until its first session.** It writes `startingStitches` and leaves `stitchesCompleted` at 0, while the total is starting count plus sessions. No screen can meet it: the form always sends 0. F-29 stopped the edit side writing it; whoever gives Beth a box for it must set both. Owner: none yet. · F-29 (Opus 5.6)

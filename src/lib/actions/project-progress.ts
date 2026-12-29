@@ -43,8 +43,9 @@ async function recalculateProgress(
 
 /**
  * Runs a write that moves a project's completed stitches, then works them out again, all in one
- * transaction: any session write, and a part finished, unfinished, resized or removed. Returns
- * what the write returned, and the project's new figure.
+ * transaction: any session write, a part finished, unfinished, resized or removed, and a chart's
+ * edit, which holds its starting stitches. Returns what the write returned, and the project's new
+ * figure.
  *
  * The project is held before anything is written. Every write that takes its rows in that order can
  * only wait for another, never lock against it. It lives outside the action files because an export
