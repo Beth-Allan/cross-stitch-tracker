@@ -4,15 +4,20 @@ import { useState } from "react";
 import { Check, Layers, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import type { CountDisagreement } from "@/lib/utils/size-category";
 import type { PartData } from "@/types/chart";
 import { AddPartDialog } from "./add-part-dialog";
 import { PartRow } from "./part-row";
+import { PartsDisagreeNotice } from "./parts-disagree-notice";
 
 interface PartsTabProps {
   projectId: string;
+  chartId: string;
   parts: PartData[];
   /** Null when she has not said how many; the parts entered are then all of them. */
   partsExpected: number | null;
+  /** Null when there is nothing to settle: `countDisagreement` says when. */
+  disagreement: CountDisagreement | null;
   /** How many "Add parts" put in since the page opened. The note goes once the list has changed. */
   justAdded: number;
   onAddParts: () => void;
@@ -22,8 +27,10 @@ const partCount = (count: number) => (count === 1 ? "1 part" : `${count} parts`)
 
 export function PartsTab({
   projectId,
+  chartId,
   parts,
   partsExpected,
+  disagreement,
   justAdded,
   onAddParts,
 }: PartsTabProps) {
@@ -48,6 +55,10 @@ export function PartsTab({
 
   return (
     <div>
+      {disagreement && (
+        <PartsDisagreeNotice projectId={projectId} chartId={chartId} disagreement={disagreement} />
+      )}
+
       {justAdded === parts.length && (
         <div
           role="status"

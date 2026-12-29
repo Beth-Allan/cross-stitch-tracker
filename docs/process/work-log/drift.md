@@ -30,7 +30,7 @@ words where possible. Rows are never deleted.
 
 ## Open — awaiting Beth's ruling
 
-_(None: the last open row, S-3b's, was ruled the day it was opened, D-164.)_
+_(None: the last, S-3c's, was ruled the day it was asked, D-165.)_
 
 ## Also open — the question known to be coming
 
@@ -40,6 +40,20 @@ no assigned fabric — was **answered by Beth on 2026-08-17 inside P7** and is r
 on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; see Ruled below.)_
 
 ## Ruled
+
+### 2026-12-28 · D-165 · A chart with no width × height is asked for it before "Use" is offered — ruled at `/work-item S-3c`
+
+**What needed a ruling.** "Use 12,400" clears the count Beth typed (D-142 ①). A chart may be saved with a count and
+no width × height, so there it would leave the chart with neither, which the chart form refuses at her next edit.
+D-164 left this for S-3c to settle.
+
+**Surfaced to Beth:** "Ask for width × height first (Recommended)", where the notice still appears, "Keep 10,000"
+works, and a link to the edit form stands where "Use 12,400" would be until the size is in · "Offer "Use" anyway",
+at the cost of the form asking at her next edit · "Show no notice there", at the cost of her not being told.
+
+**Her ruling, 2026-12-28:** "Ask for width × height first (Recommended)".
+
+**What it changed.** Canon §10 and S-3c's brief. The action behind "Use" refuses such a chart too. No test removal.
 
 ### 2026-12-28 · D-164 · S-3b is dropped, and a set on separate fabrics is a series — ruled at `/work-item S-3`
 

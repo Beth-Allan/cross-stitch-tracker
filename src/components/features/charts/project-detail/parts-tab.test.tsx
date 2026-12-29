@@ -2,12 +2,15 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, userEvent, waitFor, within } from "@/__tests__/test-utils";
 import { createMockPart } from "@/__tests__/mocks";
 import { addPart, movePart, removePart, updatePart } from "@/lib/actions/part-actions";
+import type { CountDisagreement } from "@/lib/utils/size-category";
 import type { PartData } from "@/types/chart";
 import { PartsTab } from "./parts-tab";
 
 vi.mock("@/lib/actions/part-actions", () => ({
   addPart: vi.fn(),
   addParts: vi.fn(),
+  followPartsSum: vi.fn(),
+  keepOwnCount: vi.fn(),
   movePart: vi.fn(),
   removePart: vi.fn(),
   updatePart: vi.fn(),
@@ -26,13 +29,19 @@ const MARCH = createMockPart({ id: "p3", name: "March" });
 
 function renderTab(
   parts: PartData[],
-  { justAdded = 0, partsExpected = null as number | null } = {},
+  {
+    justAdded = 0,
+    partsExpected = null as number | null,
+    disagreement = null as CountDisagreement | null,
+  } = {},
 ) {
   const onAddParts = vi.fn();
   render(
     <PartsTab
       projectId="proj-1"
+      chartId="chart-1"
       parts={parts}
+      disagreement={disagreement}
       partsExpected={partsExpected}
       justAdded={justAdded}
       onAddParts={onAddParts}
@@ -78,6 +87,25 @@ describe("the list", () => {
   it("drops the note once the list has changed since", () => {
     renderTab([JANUARY, FEBRUARY], { justAdded: 3 });
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+});
+
+describe("the notice that her count and the parts disagree", () => {
+  const notice = () => screen.queryByText(/^The parts add up to/);
+
+  it("is absent while they agree", () => {
+    renderTab([JANUARY, FEBRUARY]);
+    expect(notice()).not.toBeInTheDocument();
+  });
+
+  it("sits above the count and the list", () => {
+    renderTab([JANUARY, FEBRUARY], {
+      disagreement: { ownCount: 10000, partsSum: 12400, hasDimensions: true },
+    });
+    expect(notice()).toHaveTextContent("The parts add up to 12,400 stitches");
+    expect(notice()!.compareDocumentPosition(screen.getByText("2 parts"))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
   });
 });
 
