@@ -26,6 +26,7 @@ const {
   finishParts,
   finishProject,
   followPartsSum,
+  givePartFiles,
   keepOwnCount,
   movePart,
   removePart,
@@ -58,6 +59,7 @@ function expectNothingWritten() {
   expect(mockPrisma.projectPart.delete).not.toHaveBeenCalled();
   expect(mockPrisma.project.update).not.toHaveBeenCalled();
   expect(mockPrisma.chart.update).not.toHaveBeenCalled();
+  expect(mockPrisma.chartFile.updateMany).not.toHaveBeenCalled();
   expect(mockRevalidateTag).not.toHaveBeenCalled();
 }
 
@@ -76,6 +78,7 @@ beforeEach(() => {
   mockPrisma.projectPart.update.mockResolvedValue({});
   mockPrisma.projectPart.updateMany.mockResolvedValue({ count: 1 });
   mockPrisma.projectPart.delete.mockResolvedValue({});
+  mockPrisma.chartFile.updateMany.mockResolvedValue({ count: 1 });
   mockPrisma.stitchSession.aggregate.mockResolvedValue({ _sum: { stitchCount: 0 } });
   mockPrisma.project.update.mockResolvedValue({ stitchesCompleted: 0 });
 });
@@ -207,6 +210,43 @@ describe("addPart", () => {
   it("addPart calls revalidateTag('stats') after adding", async () => {
     await addPart("proj-1", { name: "April", ...NO_SIZE });
     expectRefreshed();
+  });
+});
+
+describe("givePartFiles", () => {
+  it("refuses when signed out", async () => {
+    mockAuth.mockResolvedValueOnce(null);
+    await expect(givePartFiles("proj-1", "part-1", { fileIds: ["file-1"] })).rejects.toThrow(
+      "Unauthorized",
+    );
+    expectNothingWritten();
+  });
+
+  it("refreshes the page and calls revalidateTag('stats')", async () => {
+    assertSuccess(await givePartFiles("proj-1", "part-1", { fileIds: ["file-1"] }));
+    expectRefreshed();
+  });
+
+  it.each([
+    ["no file", { fileIds: [] }, "Pick at least one file"],
+    [
+      "over a hundred",
+      { fileIds: Array.from({ length: 101 }, (_, i) => `file-${i}`) },
+      "You can add up to 100 files at a time",
+    ],
+  ])("refuses %s", async (_, input, error) => {
+    const result = await givePartFiles("proj-1", "part-1", input);
+
+    assertFailure(result);
+    expect(result.error).toBe(error);
+    expectNothingWritten();
+  });
+
+  it("changes nothing on the page when a file has gone", async () => {
+    mockPrisma.chartFile.updateMany.mockResolvedValueOnce({ count: 0 });
+
+    assertFailure(await givePartFiles("proj-1", "part-1", { fileIds: ["file-1"] }));
+    expect(mockRevalidateTag).not.toHaveBeenCalled();
   });
 });
 

@@ -41,6 +41,25 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-29 · D-169 · A part can have several pattern files, and where the "Add pattern files" button goes — ruled at `/work-item S-8`
+
+**What needed a ruling.** The parts drawings show one file on each part, while she keeps more than one kind of file for
+a chart (CHF-001), and nothing said what a second file does. And no drawing places the button that opens "Add pattern
+files" (canon, "Not drawn").
+
+**Surfaced to Beth:** for the files, "One file (Recommended)", a new one taking the first one's place, or "Several
+files": "Opening February lists all its files, and each opens with a tap. With more than one, the button on the row
+can't know which you want, so it would open the first one you gave it." For the button, "Beside "Select"
+(Recommended)" or "In the ⋯ menu".
+
+**Her ruling, 2026-12-29:** "Several files" and "Beside "Select" (Recommended)".
+
+**One difference from what she was told.** The app records when a file was added to the chart, not when it was given
+to a part, so "the first one you gave it" is the first one added to the chart. The two differ only where she gives a
+part an older file after a newer one. Told to her with the preview; keeping the giving order would take a new column.
+
+**What it changed.** Canon §2, §3, §7 and "Not drawn"; S-8's brief, and S-8b's, which builds the button. No test removal.
+
 ### 2026-12-29 · D-168 · Stitches done before the app: where the box goes, its name, and one test replaced — ruled at `/work-item S-7`
 
 **What needed a ruling.** No drawing places the box or names it (canon, "Not drawn"). And a test pinned that editing a

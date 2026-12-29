@@ -27,12 +27,33 @@ function optionalFigure(box: string) {
     .transform((value) => value || null);
 }
 
-export const partSchema = z.object({
+const partSchema = z.object({
   name: partName,
   stitchCount: optionalFigure("Stitch count"),
   stitchesWide: optionalFigure("Width"),
   stitchesHigh: optionalFigure("Height"),
 });
+
+/** A bound on one request, not on a part: more can be given after. */
+const MAX_FILES_PER_SAVE = 100;
+
+const chartFileIds = z
+  .array(partIdSchema)
+  .max(MAX_FILES_PER_SAVE, `You can add up to ${MAX_FILES_PER_SAVE} files at a time`);
+
+/** Files already on the chart, to give to a part. */
+export const givePartFilesSchema = z.object({
+  fileIds: chartFileIds.min(1, "Pick at least one file"),
+});
+
+/** A new part, and the files on the chart that are its pattern. */
+export const addPartSchema = partSchema.extend({ fileIds: chartFileIds.default([]) });
+
+/**
+ * A part's changes. The files are what she gave and took away, never the whole list, so a page gone
+ * stale cannot undo what another tab did.
+ */
+export const updatePartSchema = addPartSchema.extend({ takenFileIds: chartFileIds.default([]) });
 
 export const addPartsSchema = z.object({
   names: z.array(partName).min(1, "Add at least one part").max(MAX_PARTS_PER_ADD, TOO_MANY_PARTS),
@@ -68,7 +89,9 @@ export const seenCountsSchema = z.object({
   partsSum: wholeNumber("The parts' sum").min(1, "The parts' sum must be at least 1"),
 });
 
-export type PartInput = z.input<typeof partSchema>;
+export type AddPartInput = z.input<typeof addPartSchema>;
+export type UpdatePartInput = z.input<typeof updatePartSchema>;
+export type GivePartFilesInput = z.input<typeof givePartFilesSchema>;
 export type AddPartsInput = z.input<typeof addPartsSchema>;
 export type MovePartInput = z.input<typeof movePartSchema>;
 export type FinishPartInput = z.input<typeof finishPartSchema>;

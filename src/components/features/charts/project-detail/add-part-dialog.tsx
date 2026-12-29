@@ -15,13 +15,16 @@ import { addPart } from "@/lib/actions/part-actions";
 import { nextPartName } from "@/lib/utils/part-names";
 import { MAX_PART_NAME_LENGTH } from "@/lib/validations/part";
 import { FormField } from "../form-primitives/form-field";
+import { NewPartFilesField } from "./part-files-field";
 import { NO_SIZE_TEXT, sizeInputOf } from "./part-size";
+import { usePartFiles } from "./use-part-files";
 import { usePartWrite, type PartWrite } from "./use-part-write";
 
 interface AddPartDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   projectId: string;
+  chartId: string;
   /** The last part's name, which the new one's carries on from. */
   lastName: string;
   /** Which part this will be, "Part 4 of 12", while more are expected. */
@@ -52,11 +55,12 @@ export function AddPartDialog({ open, onOpenChange, place, ...rest }: AddPartDia
 
 function AddPartForm({
   projectId,
+  chartId,
   lastName,
   write,
   onCancel,
   onSaved,
-}: Pick<AddPartDialogProps, "projectId" | "lastName"> & {
+}: Pick<AddPartDialogProps, "projectId" | "chartId" | "lastName"> & {
   write: PartWrite;
   onCancel: () => void;
   onSaved: () => void;
@@ -64,15 +68,22 @@ function AddPartForm({
   const id = useId();
   const [name, setName] = useState(() => nextPartName(lastName));
   const [size, setSize] = useState(NO_SIZE_TEXT);
+  const files = usePartFiles(chartId);
   const { error, isPending, run } = write;
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    run(() => addPart(projectId, { name, ...sizeInputOf(size) }), onSaved);
+    run(
+      () =>
+        files.save(name, ({ fileIds }) =>
+          addPart(projectId, { name, ...sizeInputOf(size), fileIds }),
+        ),
+      onSaved,
+    );
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={handleSubmit} className="min-w-0 space-y-4">
       <FormField label="Name" htmlFor={`${id}-name`}>
         <Input
           id={`${id}-name`}
@@ -81,6 +92,7 @@ function AddPartForm({
           onChange={(e) => setName(e.target.value)}
         />
       </FormField>
+      <NewPartFilesField files={files} disabled={isPending} />
       <FormField label="Size (optional)" hint="In stitches: width × height, or the count.">
         <div className="flex items-center gap-2">
           <Input

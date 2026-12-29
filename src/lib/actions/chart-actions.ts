@@ -698,6 +698,7 @@ export async function getChart(chartId: string) {
           label: true,
           notes: true,
           createdAt: true,
+          partId: true,
         },
       },
     },

@@ -22,6 +22,7 @@ interface RemovePartDialogProps {
   part: PartData;
   /** Every part of the project: whether its progress can drop turns on the others too. */
   parts: PartData[];
+  fileCount: number;
 }
 
 /**
@@ -50,6 +51,7 @@ export function RemovePartDialog({
   projectId,
   part,
   parts,
+  fileCount,
 }: RemovePartDialogProps) {
   const { error, isPending, run, guardClose } = usePartWrite();
   const handleOpenChange = guardClose(onOpenChange);
@@ -60,8 +62,10 @@ export function RemovePartDialog({
         <DialogHeader>
           <DialogTitle>Remove {part.name}?</DialogTitle>
           <DialogDescription>
-            This takes the part and its size off this project. {whatElseChanges(part, parts)} This
-            cannot be undone.
+            This takes the part and its size off this project. {whatElseChanges(part, parts)}{" "}
+            {fileCount > 0 &&
+              `${fileCount === 1 ? "Its file stays" : "Its files stay"} in Working Copies on the Overview. `}
+            This cannot be undone.
           </DialogDescription>
         </DialogHeader>
         {error && (

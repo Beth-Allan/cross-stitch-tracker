@@ -2911,26 +2911,38 @@ Every chart has a width × height (VOC-014), so a project's total never reads "s
 - **Done-when:** test-first: new and edited projects show it at once; 3,000 typed with three finished parts of 1,000 →
   3,000; averages unchanged; the ledger row resolved.
 
-### S-8 A part's pattern file — **ungated, because `src/lib/actions/storage/` is not touched; UI-touching; preview before merge**
+### S-8 A part's pattern file — **ungated, because `src/lib/actions/storage/` is not touched; UI-touching; preview before merge; split 2026-12-29: many files at once is S-8b**
 
 - **Objective:** a pattern file belongs to a part, is one tap away there, and is still listed with the chart's files.
-- **Cited specs:** S-0 (S-R6, S-R9) · D-136 ② · D-140 ⑥ · D-141 ④ · CHF-001, CHF-002 · canon §7
+- **Cited specs:** S-0 (S-R6, S-R9) · D-136 ② · D-140 ⑥ · D-169 · CHF-001, CHF-002 · canon §2, §3, §4, §7
 - **Scope:** the file uploads to the chart as today, then an action in `part-actions.ts` gives it to a part; move it;
-  the "Add pattern files" box, every file added in one go and one picked beside each part (10B); the row's
-  file button and "+ File"; the Pattern lines of the open part and of Edit; the Pattern box in "Add part"; the canon's
-  word for files in the "Add parts" hint and the note after adding, which S-2 left off.
+  the row's file button and "+ File"; the Pattern lines of the open part and of Edit; the Pattern box in "Add part";
+  the canon's word for files in the "Add parts" hint and the note after adding, which S-2 left off.
 - **Traps:** ① It stays a `ChartFile`, so the digital-copy dot, the kitting line and `deleteChart` keep working.
   ② Nothing in the database ties a file's part to its chart (S-1 ③): the action checks both. ③ Changing
-  `addChartFile` instead makes this item gated. ④ **Files are given by hand** (D-140 ⑥). Where a file's name
-  says which part it is, that part's picker is filled in as a guess she can change, as 10B drew it (D-141 ④),
-  and nothing is saved until she saves. ⑤ The project's page has no Files tab: the chart's files are the "Working Copies" card at the foot
-  of the Overview, and a part's file stays listed there. ⑥ The button that opens the box is not drawn: ask Beth
-  first, recommended beside "Select".
+  `addChartFile` instead makes this item gated. ④ The project's page has no Files tab: the chart's files are the
+  "Working Copies" card at the foot of the Overview, and a part's file stays listed there. ⑤ **A part can have
+  several files** (D-169).
 - **Done-when:** test-first: give, move, take away; remove the part and keep the file; another project's file and part
-  refused; an upload that lands but is not given to its part is still on the chart, and says so. The guess, which
-  compares names ignoring case and everything but letters and digits, and takes a part's name only where no
-  further digit follows it: `february_FINAL.pdf` → February; `chart Part 1 v2.pdf` → Part 1 and `QTLB-part-12.pdf`
-  → Part 12, never Part 1; `scan0043.pdf` → none; two files naming March → neither is guessed.
+  refused; an upload that lands but is not given to its part is still on the chart, and says so.
+
+### S-8b Many pattern files at once — **split from S-8 2026-12-29; ungated; UI-touching; preview before merge**
+
+- **Objective:** she adds every file she has in one go and picks one beside each part.
+- **Cited specs:** S-0 (S-R9) · D-140 ⑥ · D-141 ④ · D-169 · canon §7 (10B, `s=files&v=bypart`)
+- **Scope:** the button "Add pattern files" beside "Select" on the Parts tab (her pick, D-169) and the box it opens.
+- **Traps:** ① **Files are given by hand** (D-140 ⑥: "can I upload all the parts I have and then assign them to the
+  part, rather than needing to rename them?"). Where a file's name says which part it is, that part's picker is
+  filled in as a guess she can change, as 10B drew it (D-141 ④), and nothing is saved until she saves. ② A part can
+  have several files (D-169): the box adds to what a part has and never takes one away. ③ `uploadWorkingCopy` and
+  `savedButNotGiven` (`working-copies.ts`) do the upload and its wording; `givePartFiles` gives one part's files, so
+  giving many parts theirs in one save needs its own action, one transaction (S-R8). ④ Three buttons in the header
+  row: look at it at 390px.
+- **Done-when:** test-first: several files each given to the part picked beside it, in one save; one given to no part
+  stays on the chart; another project's file or part refused and nothing given. The guess, which compares names
+  ignoring case and everything but letters and digits, and takes a part's name only where no further digit follows
+  it: `february_FINAL.pdf` → February; `chart Part 1 v2.pdf` → Part 1 and `QTLB-part-12.pdf` → Part 12, never
+  Part 1; `scan0043.pdf` → none; two files naming March → neither is guessed.
 
 ### S-9 A part's picture — **gated (`src/lib/actions/storage/`); `/review S-9`; UI-touching**
 

@@ -121,6 +121,7 @@ export function ProjectDetailPage({
               projectId={project.id}
               chartId={chart.id}
               parts={parts}
+              files={chart.files}
               partsExpected={project.partsExpected}
               disagreement={countDisagreement(chart, project)}
               justAdded={justAdded}

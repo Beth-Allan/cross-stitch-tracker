@@ -19,33 +19,38 @@ import {
   PROJECT_PARTS_SELECT,
 } from "@/lib/utils/size-category";
 import {
+  addPartSchema,
   addPartsSchema,
   finishPartSchema,
   finishPartsSchema,
   finishProjectSchema,
+  givePartFilesSchema,
   movePartSchema,
   partIdSchema,
-  partSchema,
   seenCountsSchema,
+  updatePartSchema,
+  type AddPartInput,
   type AddPartsInput,
   type FinishPartInput,
   type FinishPartsInput,
   type FinishProjectInput,
+  type GivePartFilesInput,
   type MovePartInput,
-  type PartInput,
   type SeenCountsInput,
+  type UpdatePartInput,
 } from "@/lib/validations/part";
 
 const PROJECT_NOT_FOUND = "Project not found";
 const PART_NOT_FOUND = "Part not found";
 const PLACE_NOT_FOUND = "That place is gone. Reload the page and pick again.";
 const PARTS_CHANGED = "The parts have changed. Reload the page and pick again.";
+const FILES_CHANGED = "A file has gone. Reload the page and pick again.";
 const PROJECT_CHANGED = "This project has changed. Reload the page and look again.";
 const COUNTS_CHANGED = "These numbers have changed. Reload the page and look again.";
 const FINISH_IN_FUTURE = "Finish date cannot be in the future";
 const NEEDS_DIMENSIONS = "Add the chart's width × height first";
 
-type NewPart = z.output<typeof partSchema> | { name: string };
+type NewPart = Omit<z.output<typeof addPartSchema>, "fileIds"> | { name: string };
 
 function refreshProject(chartId: string) {
   revalidatePath(`/charts/${chartId}`);
@@ -55,6 +60,9 @@ function refreshProject(chartId: string) {
 function failure(action: string, error: unknown, message: string) {
   if (error instanceof z.ZodError) {
     return { success: false as const, error: firstValidationMessage(error) };
+  }
+  if (error instanceof FilesChangedError) {
+    return { success: false as const, error: FILES_CHANGED };
   }
   if (isNoMatchingRowError(error)) return { success: false as const, error: PART_NOT_FOUND };
   console.error(`${action} error:`, error);
@@ -81,19 +89,38 @@ async function findOwnPartsProject(userId: string, projectId: string, partId: st
 
 /** Thrown inside the transaction, so whatever it had already written is taken back. */
 class PartsChangedError extends Error {}
+class FilesChangedError extends Error {}
 
-async function appendParts(projectId: string, parts: NewPart[]) {
-  await prisma.$transaction(async (tx) => {
-    await holdProject(tx, projectId);
-    const { _max } = await tx.projectPart.aggregate({
-      where: { projectId },
-      _max: { sortOrder: true },
-    });
-    const first = (_max.sortOrder ?? -1) + 1;
-    await tx.projectPart.createMany({
-      data: parts.map((part, index) => ({ projectId, ...part, sortOrder: first + index })),
-    });
+/** Puts parts after any already there, and answers with the first one's place. */
+async function appendParts(tx: Prisma.TransactionClient, projectId: string, parts: NewPart[]) {
+  await holdProject(tx, projectId);
+  const { _max } = await tx.projectPart.aggregate({
+    where: { projectId },
+    _max: { sortOrder: true },
   });
+  const first = (_max.sortOrder ?? -1) + 1;
+  await tx.projectPart.createMany({
+    data: parts.map((part, index) => ({ projectId, ...part, sortOrder: first + index })),
+  });
+  return first;
+}
+
+/**
+ * Gives a part files that are already on its chart, taking each from whichever part had it. The
+ * database lets a file name any chart's part, so the chart is matched here: when one file is not on
+ * it, or is gone, none is given.
+ */
+async function giveFiles(
+  tx: Prisma.TransactionClient,
+  { chartId, partId, fileIds }: { chartId: string; partId: string; fileIds: string[] },
+) {
+  const wanted = [...new Set(fileIds)];
+  if (wanted.length === 0) return;
+  const given = await tx.chartFile.updateMany({
+    where: { id: { in: wanted }, chartId },
+    data: { partId },
+  });
+  if (given.count !== wanted.length) throw new FilesChangedError();
 }
 
 /** Adds several parts by name, after any already there. */
@@ -107,9 +134,12 @@ export async function addParts(projectId: string, input: AddPartsInput) {
     const project = await findOwnProject(user.id, id);
     if (!project) return { success: false as const, error: PROJECT_NOT_FOUND };
 
-    await appendParts(
-      id,
-      names.map((name) => ({ name })),
+    await prisma.$transaction((tx) =>
+      appendParts(
+        tx,
+        id,
+        names.map((name) => ({ name })),
+      ),
     );
 
     refreshProject(project.chartId);
@@ -119,18 +149,26 @@ export async function addParts(projectId: string, input: AddPartsInput) {
   }
 }
 
-/** Adds one part, with its size when she has it, after any already there. */
-export async function addPart(projectId: string, input: PartInput) {
+/** Adds one part, with its size and files when she has them, after any already there. */
+export async function addPart(projectId: string, input: AddPartInput) {
   const user = await requireAuth();
 
   try {
     const id = partIdSchema.parse(projectId);
-    const part = partSchema.parse(input);
+    const { fileIds, ...part } = addPartSchema.parse(input);
 
     const project = await findOwnProject(user.id, id);
     if (!project) return { success: false as const, error: PROJECT_NOT_FOUND };
 
-    await appendParts(id, [part]);
+    await prisma.$transaction(async (tx) => {
+      const sortOrder = await appendParts(tx, id, [part]);
+      if (fileIds.length === 0) return;
+      const added = await tx.projectPart.findFirstOrThrow({
+        where: { projectId: id, sortOrder },
+        select: { id: true },
+      });
+      await giveFiles(tx, { chartId: project.chartId, partId: added.id, fileIds });
+    });
 
     refreshProject(project.chartId);
     return { success: true as const };
@@ -139,24 +177,54 @@ export async function addPart(projectId: string, input: PartInput) {
   }
 }
 
-export async function updatePart(projectId: string, partId: string, input: PartInput) {
+/** Saves a part's name and size, and the files she gave it and took away. */
+export async function updatePart(projectId: string, partId: string, input: UpdatePartInput) {
   const user = await requireAuth();
 
   try {
     const where = { id: partIdSchema.parse(partId), projectId: partIdSchema.parse(projectId) };
-    const part = partSchema.parse(input);
+    const { fileIds, takenFileIds, ...part } = updatePartSchema.parse(input);
 
     const project = await findOwnPartsProject(user.id, where.projectId, where.id);
     if (!project) return { success: false as const, error: PART_NOT_FOUND };
 
     await writeThenRecalculate(where.projectId, async (tx) => {
       await tx.projectPart.update({ where, data: part });
+      if (takenFileIds.length > 0) {
+        await tx.chartFile.updateMany({
+          where: { id: { in: takenFileIds }, chartId: project.chartId, partId: where.id },
+          data: { partId: null },
+        });
+      }
+      await giveFiles(tx, { chartId: project.chartId, partId: where.id, fileIds });
     });
 
     refreshProject(project.chartId);
     return { success: true as const };
   } catch (error) {
     return failure("updatePart", error, "Failed to save part");
+  }
+}
+
+/** Gives a part files that are already on its chart, and moves any that were another part's. */
+export async function givePartFiles(projectId: string, partId: string, input: GivePartFilesInput) {
+  const user = await requireAuth();
+
+  try {
+    const where = { id: partIdSchema.parse(partId), projectId: partIdSchema.parse(projectId) };
+    const { fileIds } = givePartFilesSchema.parse(input);
+
+    const project = await findOwnPartsProject(user.id, where.projectId, where.id);
+    if (!project) return { success: false as const, error: PART_NOT_FOUND };
+
+    await prisma.$transaction((tx) =>
+      giveFiles(tx, { chartId: project.chartId, partId: where.id, fileIds }),
+    );
+
+    refreshProject(project.chartId);
+    return { success: true as const };
+  } catch (error) {
+    return failure("givePartFiles", error, "Failed to give the file to the part");
   }
 }
 

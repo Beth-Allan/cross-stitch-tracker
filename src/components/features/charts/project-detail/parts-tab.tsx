@@ -5,7 +5,7 @@ import { Check, Layers, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import type { CountDisagreement } from "@/lib/utils/size-category";
-import type { PartData } from "@/types/chart";
+import type { ChartFileData, PartData } from "@/types/chart";
 import { AddPartDialog } from "./add-part-dialog";
 import { FinishPartsBar } from "./finish-parts-bar";
 import type { ProjectOffer } from "./finish-project-dialog";
@@ -16,6 +16,8 @@ interface PartsTabProps {
   projectId: string;
   chartId: string;
   parts: PartData[];
+  /** Every file on the chart, whichever part it is given to, if any. */
+  files: ChartFileData[];
   /** Null when she has not said how many; the parts entered are then all of them. */
   partsExpected: number | null;
   /** Null when there is nothing to settle: `countDisagreement` says when. */
@@ -33,6 +35,7 @@ export function PartsTab({
   projectId,
   chartId,
   parts,
+  files,
   partsExpected,
   disagreement,
   justAdded,
@@ -85,7 +88,7 @@ export function PartsTab({
           <p className="text-foreground text-sm">
             {partCount(justAdded)} added.{" "}
             <span className="text-muted-foreground">
-              Open one to give it a size. Do it now, or whenever you have it.
+              Open one to give it a size and a pattern. Do it now, or whenever you have them.
             </span>
           </p>
         </div>
@@ -128,9 +131,11 @@ export function PartsTab({
           <PartRow
             key={part.id}
             projectId={projectId}
+            chartId={chartId}
             part={part}
             number={index + 1}
             parts={parts}
+            chartFiles={files}
             selection={
               selectedIds
                 ? { checked: selectedIds.has(part.id), onToggle: () => toggle(part.id) }
@@ -150,6 +155,7 @@ export function PartsTab({
         open={adding}
         onOpenChange={setAdding}
         projectId={projectId}
+        chartId={chartId}
         lastName={parts[parts.length - 1].name}
         place={toCome > 0 ? `Part ${parts.length + 1} of ${partsExpected}` : undefined}
       />

@@ -14,10 +14,10 @@ export function FileTypeIcon({ mimeType, filename }: { mimeType: string; filenam
   const mapped = ICON_MAP[mimeType];
   if (mapped) {
     const Icon = mapped.icon;
-    return <Icon className={`size-4 ${mapped.className}`} aria-hidden="true" />;
+    return <Icon className={`size-4 shrink-0 ${mapped.className}`} aria-hidden="true" />;
   }
   if (PATTERN_EXTENSIONS.includes(ext)) {
-    return <FileCode className="size-4 text-purple-500" aria-hidden="true" />;
+    return <FileCode className="size-4 shrink-0 text-purple-500" aria-hidden="true" />;
   }
-  return <File className="text-muted-foreground size-4" aria-hidden="true" />;
+  return <File className="text-muted-foreground size-4 shrink-0" aria-hidden="true" />;
 }

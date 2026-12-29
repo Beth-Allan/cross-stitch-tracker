@@ -1,6 +1,6 @@
 import { useState, useTransition } from "react";
 
-type WriteResult = { success: true } | { success: false; error: string };
+export type WriteResult = { success: true } | { success: false; error: string };
 type Success<Result> = Extract<Result, { success: true }>;
 
 export type PartWrite = ReturnType<typeof usePartWrite>;

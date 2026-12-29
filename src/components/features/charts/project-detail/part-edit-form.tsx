@@ -5,31 +5,53 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { updatePart } from "@/lib/actions/part-actions";
 import { MAX_PART_NAME_LENGTH } from "@/lib/validations/part";
-import type { PartData } from "@/types/chart";
+import type { ChartFileData, PartData } from "@/types/chart";
 import { FormField } from "../form-primitives/form-field";
+import { EditPartFilesField } from "./part-files-field";
 import { sizeInputOf, sizeTextOf } from "./part-size";
+import { usePartFiles } from "./use-part-files";
 import { usePartWrite } from "./use-part-write";
+import { filesOfPart } from "./working-copies";
 
 export type PartField = "name" | "width" | "count";
 
 interface PartEditFormProps {
   projectId: string;
+  chartId: string;
   part: PartData;
+  parts: PartData[];
+  chartFiles: ChartFileData[];
   /** The box the cursor starts in: the one the link she tapped was about. */
   startIn: PartField;
   onClose: () => void;
   onRemove: () => void;
 }
 
-export function PartEditForm({ projectId, part, startIn, onClose, onRemove }: PartEditFormProps) {
+export function PartEditForm({
+  projectId,
+  chartId,
+  part,
+  parts,
+  chartFiles,
+  startIn,
+  onClose,
+  onRemove,
+}: PartEditFormProps) {
   const id = useId();
   const [name, setName] = useState(part.name);
   const [size, setSize] = useState(() => sizeTextOf(part));
+  const files = usePartFiles(chartId, filesOfPart(chartFiles, part.id));
   const { error, isPending, run } = usePartWrite();
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    run(() => updatePart(projectId, part.id, { name, ...sizeInputOf(size) }), onClose);
+    run(
+      () =>
+        files.save(part.name, (changes) =>
+          updatePart(projectId, part.id, { name, ...sizeInputOf(size), ...changes }),
+        ),
+      onClose,
+    );
   }
 
   return (
@@ -85,6 +107,15 @@ export function PartEditForm({ projectId, part, startIn, onClose, onRemove }: Pa
             autoFocus={startIn === "count"}
           />
         </FormField>
+        <div className="min-w-0 sm:col-span-2">
+          <EditPartFilesField
+            files={files}
+            disabled={isPending}
+            part={part}
+            parts={parts}
+            chartFiles={chartFiles}
+          />
+        </div>
       </div>
       {error && (
         <p role="alert" className="text-destructive mt-3 text-sm">

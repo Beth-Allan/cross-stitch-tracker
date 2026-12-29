@@ -6,6 +6,8 @@ import { addParts, finishPart, finishProject } from "@/lib/actions/part-actions"
 import type { PartData } from "@/types/chart";
 import { ProjectDetailPage } from "./project-detail-page";
 
+vi.mock("@/lib/actions/storage/chart-file-actions", () => ({}));
+vi.mock("@/lib/actions/storage/upload-actions", () => ({}));
 vi.mock("@/lib/actions/part-actions", () => ({
   addPart: vi.fn(),
   addParts: vi.fn(),
@@ -109,7 +111,7 @@ describe("parts on a project's page", () => {
     vi.mocked(finishProject).mockResolvedValue({ success: true });
     render(page({ parts: [createMockPart({ name: "March" })] }), { wrapper });
     await userEvent.click(screen.getByRole("tab", { name: "Parts" }));
-    await userEvent.click(screen.getByRole("button", { name: /March/ }));
+    await userEvent.click(screen.getByRole("button", { name: /^(\d+\s*)?March/ }));
     await userEvent.click(screen.getByRole("button", { name: "Mark finished" }));
     await userEvent.click(screen.getByRole("button", { name: "Mark finished" }));
     await userEvent.click(await screen.findByRole("button", { name: "Mark project finished" }));
@@ -127,7 +129,7 @@ describe("parts on a project's page", () => {
     );
     render(page({ parts: [createMockPart({ name: "March" })] }), { wrapper });
     await userEvent.click(screen.getByRole("tab", { name: "Parts" }));
-    await userEvent.click(screen.getByRole("button", { name: /March/ }));
+    await userEvent.click(screen.getByRole("button", { name: /^(\d+\s*)?March/ }));
     await userEvent.click(screen.getByRole("button", { name: "Mark finished" }));
     await userEvent.click(screen.getByRole("button", { name: "Mark finished" }));
     await userEvent.click(screen.getByRole("tab", { name: "Supplies" }));

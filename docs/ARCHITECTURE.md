@@ -242,18 +242,18 @@ R2 key pattern: `{category}/{entityId}/{nanoid()}-{filename}` (categories: `cove
 
 ## Key Abstractions
 
-| Abstraction                 | Location                           | Purpose                                                                             |
-| --------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------- |
-| Lazy Singleton              | `db.ts`, `r2.ts`                   | Deferred init via Proxy/getter to avoid build-time env failures                     |
-| Auth Edge                   | `src/proxy.ts`                     | Session gate ahead of routing; layout redirect is the second line                   |
-| Auth Guard                  | `auth-guard.ts`                    | Single chokepoint for auth enforcement inside actions                               |
-| Discriminated Union Results | All actions                        | `{ success: true } \| { success: false; error }` — never throw to client            |
-| Gallery Transform           | `gallery-utils.ts`                 | Pure DB→UI type transformation with computed fields, including series identity      |
-| Status Config               | `utils/status.ts`                  | `Record<ProjectStatus, {...}>` — single source for labels/colors                    |
-| Factory Pattern             | `__tests__/mocks/factories.ts`     | Typed factories for 17 of the 18 Prisma models (`ChartFile` has none) + mock client |
-| nuqs URL State              | Gallery, stats, sessions, supplies | URL-persisted search/filter/sort state, series filter included                      |
-| Stats Barrel                | `queries/stats/index.ts`           | Aggregated import path for the stats page's query set                               |
-| Component Public API        | `features/supply-table/index.ts`   | Exports the table, adapters and types; sub-components stay internal                 |
+| Abstraction                 | Location                           | Purpose                                                                                                             |
+| --------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Lazy Singleton              | `db.ts`, `r2.ts`                   | Deferred init via Proxy/getter to avoid build-time env failures                                                     |
+| Auth Edge                   | `src/proxy.ts`                     | Session gate ahead of routing; layout redirect is the second line                                                   |
+| Auth Guard                  | `auth-guard.ts`                    | Single chokepoint for auth enforcement inside actions                                                               |
+| Discriminated Union Results | All actions                        | `{ success: true } \| { success: false; error }` — never throw to client                                            |
+| Gallery Transform           | `gallery-utils.ts`                 | Pure DB→UI type transformation with computed fields, including series identity                                      |
+| Status Config               | `utils/status.ts`                  | `Record<ProjectStatus, {...}>` — single source for labels/colors                                                    |
+| Factory Pattern             | `__tests__/mocks/factories.ts`     | Typed factories for 20 of the 24 Prisma models (none for a session's split or the three colour ticks) + mock client |
+| nuqs URL State              | Gallery, stats, sessions, supplies | URL-persisted search/filter/sort state, series filter included                                                      |
+| Stats Barrel                | `queries/stats/index.ts`           | Aggregated import path for the stats page's query set                                                               |
+| Component Public API        | `features/supply-table/index.ts`   | Exports the table, adapters and types; sub-components stay internal                                                 |
 
 ## Architectural Constraints
 
