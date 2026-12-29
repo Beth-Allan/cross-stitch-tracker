@@ -28,26 +28,21 @@ interface AddPatternFilesProps {
   chartFiles: ChartFileData[];
 }
 
-/** Hands on what she picked, unless one save could not take it all. */
-const withinLimit = (already: number, onPick: (files: File[]) => void) => (files: File[]) => {
-  if (files.length === 0) return;
-  if (already + files.length > MAX_FILES_PER_SAVE) toast.error(TOO_MANY_FILES);
-  else onPick(files);
-};
-
 /** The button that takes every file she has, and the box where she says which part each is for. */
 export function AddPatternFiles(props: AddPatternFilesProps) {
   const [added, setAdded] = useState<File[]>([]);
   const [open, setOpen] = useState(false);
   const write = usePartWrite();
   const handleOpenChange = write.guardClose(setOpen);
-  const picker = useFilePicker(
-    "Upload pattern files",
-    withinLimit(0, (files) => {
-      setAdded(files);
-      setOpen(true);
-    }),
-  );
+  const picker = useFilePicker("Upload pattern files", (files) => {
+    if (files.length === 0) return;
+    if (files.length > MAX_FILES_PER_SAVE) {
+      toast.error(TOO_MANY_FILES);
+      return;
+    }
+    setAdded(files);
+    setOpen(true);
+  });
 
   return (
     <>
@@ -92,7 +87,7 @@ function PatternFilesForm({
   onSaved: () => void;
 }) {
   const { files, picks, choose, addMore, save } = usePatternFiles(chartId, parts, added);
-  const picker = useFilePicker("Upload more pattern files", withinLimit(files.length, addMore));
+  const picker = useFilePicker("Upload more pattern files", addMore);
   const formRef = useRef<HTMLFormElement>(null);
   const { error, isPending } = write;
 

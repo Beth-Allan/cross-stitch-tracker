@@ -225,10 +225,12 @@ files." Then "Cancel" and "Save".
 
 S-8b's own calls, for her to see on its preview: the button opens the device's own file box, and the box
 above follows with what she picked; a part takes one file each time, and one that has some already says
-"Has 2 files" and does not stand out; picking a file for a second part empties the first one's picker; once
+"Has 2 files" and does not stand out; picking a file for a second part empties the first one's picker; a
+picker already filled in stays so when a file added later names the same part; a file picked twice is listed once; once
 every file is given, the line under the list reads "5 files added, each given to a part."; and when a file
 fails to upload the others are saved, and the box stays open with that one: "july.pdf: Upload failed.
-Please try again. Everything else is saved."
+Please try again. Everything else is saved." The guess also leaves out the file's type and any accents, takes
+"Flower Border" over "Flower" when a name holds both, and guesses nothing for a file that names two parts.
 
 A part's file is one tap away in three places: its row's file button (§2), the "Pattern" line of
 the open part (§3), and "Open pattern" on the "Last stitched" strip (§1). The chart's own list of

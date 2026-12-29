@@ -53,6 +53,9 @@ describe("guessPartFiles", () => {
     ["february_FINAL.pdf", ["January", "February"], "February"],
     ["chart Part 1 v2.pdf", TWELVE, "Part 1"],
     ["QTLB-part-12.pdf", TWELVE, "Part 12"],
+    // What a browser calls a second download
+    ["Part 1 (2).pdf", TWELVE, "Part 1"],
+    ["2026-12 part 3.pdf", TWELVE, "Part 3"],
     ["PART_07.saga", ["Part 07"], "Part 07"],
     ["flower-border.pdf", ["Flower", "Flower Border"], "Flower Border"],
     // A Mac spells an accent in a file's name as a letter and a separate mark
@@ -64,6 +67,7 @@ describe("guessPartFiles", () => {
   it.each([
     ["names no part", ["January", "Part 4"], "scan0043.pdf"],
     ["only has a number that ends in the part's", ["3"], "scan0043.pdf"],
+    ["has two numbers that would make the part's if joined", ["Part 12"], "part 1-2.pdf"],
     ["names a part only in its file type", ["PDF"], "scan.pdf"],
     ["names two parts", ["January", "February"], "january-february.pdf"],
     ["names a part two parts share the name of", ["Border", "Border"], "border.pdf"],

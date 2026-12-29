@@ -519,6 +519,49 @@ describe("adding many pattern files at once", () => {
     expect(screen.getByText(/3 files added, 1 not given to a part yet\./)).toBeInTheDocument();
   });
 
+  it("keeps a picker filled in when a file added later names the same part", () => {
+    renderTab([]);
+    add("february.pdf");
+    addMore("february key.pdf");
+    expect(picked("February")).toBe("february.pdf");
+  });
+
+  it("takes a file already in the box only once", async () => {
+    renderTab([]);
+    const january = pdf("january.pdf");
+    pick("Upload pattern files", january);
+    pick("Upload more pattern files", january, pdf("february.pdf"));
+
+    expect(picked("January")).toBe("january.pdf");
+    expect(screen.getByText("2 files added, each given to a part.")).toBeInTheDocument();
+    await save();
+    await waitFor(() => expect(boxIsOpen()).toBe(false));
+    expect(addChartFile).toHaveBeenCalledTimes(2);
+  });
+
+  it("still reads the names of files added after one failed to upload", async () => {
+    renderTab([]);
+    add("january.pdf");
+    mockFetch.mockResolvedValueOnce({ ok: false });
+    await save();
+    await screen.findByRole("alert");
+
+    addMore("february.pdf");
+
+    expect(picked("January")).toBe("january.pdf");
+    expect(picked("February")).toBe("february.pdf");
+  });
+
+  it("does not guess for a file she left out, once the one beside it is saved", async () => {
+    renderTab([]);
+    add("february.pdf", "february key.pdf");
+    mockFetch.mockResolvedValueOnce({ ok: true }).mockResolvedValueOnce({ ok: false });
+    await save();
+    await screen.findByRole("alert");
+
+    expect(picked("February")).toBe("Choose a file");
+  });
+
   it("says which parts have files already", () => {
     renderTab([JAN_PDF, JAN_SAGA]);
     add("scan0043.pdf");

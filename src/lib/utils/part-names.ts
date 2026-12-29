@@ -36,12 +36,16 @@ export function nextPartName(lastName: string): string {
   return numbered ? `${numbered[1]}${Number(numbered[2]) + 1}` : "";
 }
 
-/** Only the letters and digits, in one case, with accents dropped: a Mac spells them its own way. */
+/**
+ * Only the letters and digits, in one case, with accents dropped: a Mac spells them its own way. Two
+ * numbers side by side keep a space, or "Part 1 (2)" would read as Part 12.
+ */
 const lettersAndDigits = (text: string) =>
   text
     .normalize("NFKD")
     .toLowerCase()
-    .replace(/[^\p{L}\p{N}]/gu, "");
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .replace(/(?<!\d) | (?!\d)/g, "");
 
 /** Whether a file's name holds a part's, and not as a piece of a longer number. */
 function namesPart(filename: string, partName: string): boolean {

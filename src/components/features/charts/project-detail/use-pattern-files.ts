@@ -2,6 +2,7 @@ import { useRef, useState, type RefObject } from "react";
 import { toast } from "sonner";
 import { giveFilesToParts } from "@/lib/actions/part-actions";
 import { guessPartFiles } from "@/lib/utils/part-names";
+import { MAX_FILES_PER_SAVE, TOO_MANY_FILES } from "@/lib/validations/part";
 import type { PartData } from "@/types/chart";
 import { isOnScreen } from "./use-part-files";
 import type { PartWrite, WriteResult } from "./use-part-write";
@@ -15,31 +16,51 @@ interface PatternFilesSave {
   onDone: () => void;
 }
 
-/** Many files, and the part each is for. Nothing is uploaded or given until `save`. */
-export function usePatternFiles(chartId: string, parts: PartData[], added: File[]) {
-  const [files, setFiles] = useState(added);
-  // Only what she picked herself, by part; null is a picker she emptied. The rest are guesses
-  const [chosen, setChosen] = useState<Record<string, File | null>>({});
-  // What has reached the chart, so saving again after a refusal never sends a file twice
-  const landed = useRef(new Map<File, string>());
+const isSameFile = (a: File, b: File) =>
+  a.name === b.name && a.size === b.size && a.lastModified === b.lastModified;
 
+/** The file picked for each part, by the part's id. */
+type Picked = Record<string, File | null>;
+
+/** Fills in the parts with no file yet, where the name of one just added says it is theirs. */
+function withGuesses(picked: Picked, parts: PartData[], files: File[], added: File[]): Picked {
   const guesses = guessPartFiles(
     parts.map(({ name }) => name),
     files.map(({ name }) => name),
   );
-  const taken = new Set(Object.values(chosen));
-  const picks = parts.map((part, index) => {
+  const next = { ...picked };
+  parts.forEach(({ id }, index) => {
     const guess = guesses[index] === null ? null : files[guesses[index]];
-    return {
-      part,
-      file: chosen[part.id] ?? (part.id in chosen || taken.has(guess) ? null : guess),
-    };
+    if (guess && added.includes(guess)) next[id] ??= guess;
   });
+  return next;
+}
+
+/** Many files, and the part each is for. Nothing is uploaded or given until `save`. */
+export function usePatternFiles(chartId: string, parts: PartData[], firstFiles: File[]) {
+  const [files, setFiles] = useState(firstFiles);
+  const [picked, setPicked] = useState(() => withGuesses({}, parts, firstFiles, firstFiles));
+  // What has reached the chart, so saving again after a refusal never sends a file twice
+  const landed = useRef(new Map<File, string>());
+
+  const picks = parts.map((part) => ({ part, file: picked[part.id] ?? null }));
+
+  /** The box has no way to take a file out, so one picked again is left where it is. */
+  function addMore(more: File[]) {
+    const added = more.filter((file) => !files.some((other) => isSameFile(file, other)));
+    const all = [...files, ...added];
+    if (all.length > MAX_FILES_PER_SAVE) {
+      toast.error(TOO_MANY_FILES);
+      return;
+    }
+    setFiles(all);
+    setPicked(withGuesses(picked, parts, all, added));
+  }
 
   /** A file is one part's at a time, so picking it for a second part empties the first one's picker. */
   function choose(partId: string, file: File | null) {
     const holder = file && picks.find((pick) => pick.file === file);
-    setChosen((now) => ({ ...now, ...(holder && { [holder.part.id]: null }), [partId]: file }));
+    setPicked((now) => ({ ...now, ...(holder && { [holder.part.id]: null }), [partId]: file }));
   }
 
   /** Uploads every file, then gives the ones that landed to their parts in one save. */
@@ -85,9 +106,9 @@ export function usePatternFiles(chartId: string, parts: PartData[], added: File[
 
       // What is saved leaves the box, and the rest keep the parts they had
       setFiles([...failed.keys()]);
-      setChosen(
+      setPicked(
         Object.fromEntries(
-          picks.map(({ part, file }) => [part.id, file && failed.has(file) ? file : null]),
+          picks.flatMap(({ part, file }) => (file && failed.has(file) ? [[part.id, file]] : [])),
         ),
       );
       if (saved.length > 0) problems.push("Everything else is saved.");
@@ -95,11 +116,5 @@ export function usePatternFiles(chartId: string, parts: PartData[], added: File[
     }, onDone);
   }
 
-  return {
-    files,
-    picks,
-    choose,
-    addMore: (more: File[]) => setFiles((now) => [...now, ...more]),
-    save,
-  };
+  return { files, picks, choose, addMore, save };
 }
