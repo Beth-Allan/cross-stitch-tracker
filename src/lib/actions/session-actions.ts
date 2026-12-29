@@ -85,9 +85,7 @@ const SESSION_PARTS_SELECT = {
 
 /** The database refuses another project's part too, but could not say which mistake it was. */
 function allOnProject(parts: SessionPartStitches[], project: { parts: { id: string }[] }): boolean {
-  if (parts.length === 0) return true;
-  const own = new Set(project.parts.map(({ id }) => id));
-  return parts.every(({ partId }) => own.has(partId));
+  return parts.every(({ partId }) => project.parts.some(({ id }) => id === partId));
 }
 
 /** An edit's total fell under the split it left alone, so the whole write is undone. */

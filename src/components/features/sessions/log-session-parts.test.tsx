@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, userEvent, waitFor, within } from "@/__tests__/test-utils";
+import { fireEvent, render, screen, userEvent, waitFor, within } from "@/__tests__/test-utils";
 import type { ActiveProjectForPicker, LoggingPart } from "@/types/session";
 import { LogSessionModal } from "./log-session-modal";
 
@@ -270,10 +270,20 @@ describe("editing a session shared between parts", () => {
     });
   });
 
-  it("opens a session of a finished project on its parts, from the Sessions page", async () => {
-    await renderBox({ activeProjects: [], editSession: { ...SHARED, projectParts: MONTHS } });
-
+  it("keeps a finished project's split when only the date is edited, from the Sessions page", async () => {
+    const { user } = await renderBox({
+      activeProjects: [],
+      editSession: { ...SHARED, projectParts: MONTHS },
+    });
     expect(box("March")).toHaveValue(150);
     expect(total()).toHaveTextContent("250");
+
+    fireEvent.change(screen.getByLabelText("Date"), { target: { value: "2026-04-09" } });
+    await user.click(screen.getByRole("button", { name: "Save Changes" }));
+
+    expect(mockUpdateSession).toHaveBeenCalledWith(
+      "session-1",
+      expect.objectContaining({ date: "2026-04-09", stitchCount: 250, parts: SHARED.parts }),
+    );
   });
 });
