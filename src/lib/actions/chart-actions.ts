@@ -688,7 +688,16 @@ export async function getChart(chartId: string) {
           storageLocation: { select: { id: true, name: true } },
           stitchingApp: { select: { id: true, name: true } },
           fabric: { include: { brand: true } },
-          parts: { orderBy: PARTS_ORDER, select: { ...PART_FIGURES_SELECT, pictureKey: true } },
+          parts: {
+            orderBy: PARTS_ORDER,
+            select: {
+              ...PART_FIGURES_SELECT,
+              pictureKey: true,
+              threads: { select: { projectThreadId: true } },
+              beads: { select: { projectBeadId: true } },
+              specialty: { select: { projectSpecialtyId: true } },
+            },
+          },
         },
       },
       designer: true,
@@ -716,7 +725,15 @@ export async function getChart(chartId: string) {
   }
   const { project } = chart;
   const withFigures = await loadPartFigures(user.id, [project]);
-  return { ...chart, project: { ...project, parts: withFigures(project.parts) } };
+  const parts = withFigures(project.parts).map(({ threads, beads, specialty, ...part }) => ({
+    ...part,
+    colourIds: [
+      ...threads.map((tick) => tick.projectThreadId),
+      ...beads.map((tick) => tick.projectBeadId),
+      ...specialty.map((tick) => tick.projectSpecialtyId),
+    ],
+  }));
+  return { ...chart, project: { ...project, parts } };
 }
 
 export async function getCharts() {

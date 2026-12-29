@@ -263,6 +263,7 @@ export function createMockPart(overrides?: Partial<PartData>): PartData {
     stitchCount: null,
     stitchesWide: null,
     stitchesHigh: null,
+    colourIds: [],
     ...overrides,
   };
 }
@@ -787,6 +788,9 @@ export function createMockPrisma() {
       count: vi.fn(),
       delete: vi.fn(),
     },
+    projectPartThread: { createMany: vi.fn(), deleteMany: vi.fn() },
+    projectPartBead: { createMany: vi.fn(), deleteMany: vi.fn() },
+    projectPartSpecialty: { createMany: vi.fn(), deleteMany: vi.fn() },
     designer: {
       create: vi.fn(),
       findMany: vi.fn(),

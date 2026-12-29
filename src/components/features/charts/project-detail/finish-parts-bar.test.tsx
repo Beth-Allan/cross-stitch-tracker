@@ -11,6 +11,7 @@ vi.mock("@/lib/actions/storage/chart-file-actions", () => ({}));
 vi.mock("@/lib/actions/storage/upload-actions", () => ({}));
 vi.mock("@/lib/actions/part-actions", () => ({
   addPart: vi.fn(),
+  changePartColours: vi.fn(),
   finishPart: vi.fn(),
   finishParts: vi.fn(),
   finishProject: vi.fn(),
@@ -45,6 +46,7 @@ function Page({ parts, onProjectFinished }: { parts: PartData[]; onProjectFinish
         projectId="proj-1"
         chartId="chart-1"
         files={[]}
+        colours={[]}
         imageUrls={{}}
         parts={parts}
         disagreement={null}

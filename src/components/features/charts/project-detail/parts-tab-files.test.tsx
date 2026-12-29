@@ -11,6 +11,7 @@ import { PartsTab } from "./parts-tab";
 
 vi.mock("@/lib/actions/part-actions", () => ({
   addPart: vi.fn(),
+  changePartColours: vi.fn(),
   giveFilesToParts: vi.fn(),
   givePartFiles: vi.fn(),
   removePart: vi.fn(),
@@ -50,6 +51,7 @@ function renderTab(files: ChartFileData[]) {
       chartId="chart-1"
       parts={[JANUARY, FEBRUARY]}
       files={now}
+      colours={[]}
       imageUrls={{}}
       disagreement={null}
       partsExpected={null}

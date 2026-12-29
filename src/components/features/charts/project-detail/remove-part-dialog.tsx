@@ -66,6 +66,8 @@ export function RemovePartDialog({
             off this project. {whatElseChanges(part, parts)}{" "}
             {fileCount > 0 &&
               `${fileCount === 1 ? "Its file stays" : "Its files stay"} in Working Copies on the Overview. `}
+            {part.colourIds.length > 0 &&
+              "Its colour ticks go too, and the colours stay on the project's Supplies list. "}
             This cannot be undone.
           </DialogDescription>
         </DialogHeader>

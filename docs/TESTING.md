@@ -142,7 +142,7 @@ itself refuses and what a delete takes with it (`parts-database.test.ts`), and t
 parts end up in after a move (`parts-order.test.ts`), which splits an edited session keeps,
 what giving sessions to a part replaces, what each part adds up to (`session-parts.test.ts`), what a finish does to a
 project's progress (`part-finish.test.ts`), which part a chart's files are given to
-(`part-files.test.ts`), and what a part's picture leaves in storage (`part-pictures.test.ts`), which a mock cannot.
+(`part-files.test.ts`), which colours a part uses (`part-colours.test.ts`), and what a part's picture leaves in storage (`part-pictures.test.ts`), which a mock cannot.
 Everything else keeps the mock.
 
 ### Factories

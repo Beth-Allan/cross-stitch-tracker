@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import { ArrowUpDown, Check, ChevronDown, ChevronRight, Pencil, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { undoFinishPart } from "@/lib/actions/part-actions";
+import { changePartColours, undoFinishPart } from "@/lib/actions/part-actions";
 import { cn } from "@/lib/utils";
 import { formatCalendarDate } from "@/lib/utils/calendar-date";
 import { formatNumber } from "@/lib/utils/format-number";
@@ -12,6 +12,8 @@ import { STATUS_CONFIG } from "@/lib/utils/status";
 import { DetailRow } from "../detail-row";
 import { ProgressBar } from "../progress-bar";
 import type { ChartFileData, PartData } from "@/types/chart";
+import { colourChange, countText, partBefore, type ProjectColour } from "./part-colours";
+import { PartColoursDialog } from "./part-colours-dialog";
 import { FileTypeIcon } from "./file-type-icon";
 import { FinishPartForm } from "./finish-part-form";
 import type { ProjectOffer } from "./finish-project-dialog";
@@ -36,6 +38,7 @@ interface PartRowProps {
   /** Every part of the project, in order: the places this one can move to. */
   parts: PartData[];
   chartFiles: ChartFileData[];
+  colours: ProjectColour[];
   /** Null when the part has no picture, or its address could not be made */
   pictureUrl: string | null;
   /** Set while she is picking parts to finish together; a finished part cannot be picked. */
@@ -50,6 +53,7 @@ export function PartRow({
   number,
   parts,
   chartFiles,
+  colours,
   pictureUrl,
   selection,
   onFinished,
@@ -122,6 +126,7 @@ export function PartRow({
             part={part}
             parts={parts}
             chartFiles={chartFiles}
+            colours={colours}
             savedPicture={savedPicture}
             startIn={editing}
             onClose={() => setEditing(null)}
@@ -167,6 +172,17 @@ export function PartRow({
                   label="Pattern"
                   value={
                     <PatternValue files={files} isUploading={isUploading} onAdd={picker.open} />
+                  }
+                />
+                <DetailRow
+                  label="Colours"
+                  value={
+                    <ColoursValue
+                      projectId={projectId}
+                      part={part}
+                      before={partBefore(parts, part.id)}
+                      colours={colours}
+                    />
                   }
                 />
               </div>
@@ -315,6 +331,78 @@ function PatternValue({
         {isUploading ? "Uploading..." : "Add file"}
       </EditLink>
     </span>
+  );
+}
+
+/** "Same as" and "All colours" save straight away; "Choose" opens the box. */
+function ColoursValue({
+  projectId,
+  part,
+  before,
+  colours,
+}: {
+  projectId: string;
+  part: PartData;
+  before: PartData | null;
+  colours: ProjectColour[];
+}) {
+  const [choosing, setChoosing] = useState(false);
+  // What the box opened on, so a tick another tab makes meanwhile is not taken for one of hers
+  const [openedOn, setOpenedOn] = useState(part.colourIds);
+  const { error, isPending, run } = usePartWrite();
+
+  if (colours.length === 0) {
+    return <span className="text-muted-foreground">No colours on the project yet</span>;
+  }
+
+  async function save(from: string[], to: string[]) {
+    const change = colourChange(from, to);
+    if (Object.keys(change).length === 0) return { success: true as const };
+    return changePartColours(projectId, part.id, change);
+  }
+  const saveNow = (to: string[]) =>
+    run(
+      () => save(part.colourIds, to),
+      () => {},
+    );
+
+  return (
+    <>
+      <span className="block">{countText(part.colourIds, colours)}</span>
+      <span className="flex flex-wrap justify-end gap-x-3">
+        {before && (
+          <EditLink onClick={() => saveNow(before.colourIds)} disabled={isPending}>
+            Same as {before.name}
+          </EditLink>
+        )}
+        <EditLink onClick={() => saveNow(colours.map(({ id }) => id))} disabled={isPending}>
+          All colours
+        </EditLink>
+        <EditLink
+          onClick={() => {
+            setOpenedOn(part.colourIds);
+            setChoosing(true);
+          }}
+          disabled={isPending}
+        >
+          Choose
+        </EditLink>
+      </span>
+      {error && (
+        <span role="alert" className="text-destructive block">
+          {error}
+        </span>
+      )}
+      <PartColoursDialog
+        open={choosing}
+        onOpenChange={setChoosing}
+        partName={part.name}
+        colours={colours}
+        before={before}
+        tickedIds={openedOn}
+        onDone={(ticked) => save(openedOn, ticked)}
+      />
+    </>
   );
 }
 

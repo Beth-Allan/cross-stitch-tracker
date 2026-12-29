@@ -10,6 +10,7 @@ import { AddPartDialog } from "./add-part-dialog";
 import { AddPatternFiles } from "./add-pattern-files";
 import { FinishPartsBar } from "./finish-parts-bar";
 import type { ProjectOffer } from "./finish-project-dialog";
+import type { ProjectColour } from "./part-colours";
 import { PartRow } from "./part-row";
 import { PartsDisagreeNotice } from "./parts-disagree-notice";
 
@@ -19,6 +20,8 @@ interface PartsTabProps {
   parts: PartData[];
   /** Every file on the chart, whichever part it is given to, if any. */
   files: ChartFileData[];
+  /** The project's colours, which a part's are ticked from */
+  colours: ProjectColour[];
   /** Addresses for the pictures, by storage key */
   imageUrls: Record<string, string>;
   /** Null when she has not said how many; the parts entered are then all of them. */
@@ -39,6 +42,7 @@ export function PartsTab({
   chartId,
   parts,
   files,
+  colours,
   imageUrls,
   partsExpected,
   disagreement,
@@ -92,7 +96,8 @@ export function PartsTab({
           <p className="text-foreground text-sm">
             {partCount(justAdded)} added.{" "}
             <span className="text-muted-foreground">
-              Open one to give it a size and a pattern. Do it now, or whenever you have them.
+              Open one to give it a size, a pattern and its colours. Do it now, or whenever you have
+              them.
             </span>
           </p>
         </div>
@@ -146,6 +151,7 @@ export function PartsTab({
             number={index + 1}
             parts={parts}
             chartFiles={files}
+            colours={colours}
             pictureUrl={part.pictureKey ? (imageUrls[part.pictureKey] ?? null) : null}
             selection={
               selectedIds
@@ -167,7 +173,8 @@ export function PartsTab({
         onOpenChange={setAdding}
         projectId={projectId}
         chartId={chartId}
-        lastName={parts[parts.length - 1].name}
+        lastPart={parts[parts.length - 1]}
+        colours={colours}
         place={toCome > 0 ? `Part ${parts.length + 1} of ${partsExpected}` : undefined}
       />
     </div>
