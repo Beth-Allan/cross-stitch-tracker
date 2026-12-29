@@ -4,7 +4,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import { requireAuth } from "@/lib/auth-guard";
 import { listCoverKey } from "@/lib/utils/cover-keys";
-import { colourStitches } from "@/lib/utils/colour-stitches";
+import { soFarOf } from "@/lib/utils/colour-stitches";
 import { canKitUpFirst, hasCeiling } from "@/lib/utils/kitting";
 import { prisma } from "@/lib/db";
 import { mapFocalPoint } from "@/types/focal-point";
@@ -20,22 +20,10 @@ const updateSupplyAcquiredSchema = z.object({
   acquiredQuantity: wholeNumber("Quantity").min(0, ZOD3_WORDING.atLeast(0)),
 });
 
-function soFarOf(
-  line: {
-    stitchCount: number;
-    isNeedOverridden: boolean;
-    parts: { stitchCount: number | null }[];
-  },
-  parts: { partsIn: number; partsExpected: number | null },
-): string | null {
-  const partCounts = line.parts.map(({ stitchCount }) => stitchCount);
-  return colourStitches({ ...line, partCounts }, parts).soFar;
-}
-
 export async function getShoppingCartData(): Promise<ShoppingCartData> {
   const user = await requireAuth();
 
-  const projects = await prisma.project.findMany({
+  const saved = await prisma.project.findMany({
     where: {
       userId: user.id,
       status: { notIn: ["FINISHED", "FFO"] },
@@ -73,6 +61,14 @@ export async function getShoppingCartData(): Promise<ShoppingCartData> {
       parts: { select: PART_SIZE_SELECT },
     },
   });
+
+  const projects = saved.map((p) => ({
+    ...p,
+    projectThreads: p.projectThreads.map((pt) => ({
+      ...pt,
+      soFar: soFarOf(pt, { partsIn: p.parts.length, partsExpected: p.partsExpected }),
+    })),
+  }));
 
   // A formal kit comes with its fabric and floss (KIT-008), so neither is ever something to buy.
   const hasFabric = (p: (typeof projects)[number]) => p.chart.isFormalKit || Boolean(p.fabric);
@@ -120,7 +116,7 @@ export async function getShoppingCartData(): Promise<ShoppingCartData> {
       substituteNote: pt.thread.substituteNote,
       quantityRequired: pt.quantityRequired,
       quantityAcquired: pt.quantityAcquired,
-      soFar: soFarOf(pt, { partsIn: p.parts.length, partsExpected: p.partsExpected }),
+      soFar: pt.soFar,
       unit: "skeins",
       projectId: p.id,
       projectName: p.chart.name,

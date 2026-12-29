@@ -1,5 +1,7 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db";
+import { soFarOf } from "@/lib/utils/colour-stitches";
+import { isStillToBuy } from "@/lib/utils/kitting";
 import type { ProjectSupplies, SupplyRollup } from "@/types/supplies";
 
 // The shapes live in `@/types` and this module reads them, never the other way round: they are
@@ -34,6 +36,12 @@ type ShortfallGroup = {
   _sum: { quantityAcquired: number | null };
 };
 
+type SoFarLine = {
+  projectId: string;
+  quantityRequired: number | null;
+  quantityAcquired: number;
+};
+
 /**
  * Folds one junction's group reads into a rollup per project.
  *
@@ -52,19 +60,39 @@ type ShortfallGroup = {
  * the gap between that and the row count is the unknown lines, and any one of them keeps the
  * junction unfulfilled.
  * Beads and specialty cannot hold a null need, so for them the gap is always 0 — one code path.
+ *
+ * A line whose need is only so far (`soFar`) counts as short with nothing in hand (KIT-009). What it
+ * holds comes out of its group before the division, where the figures are whole, so that no rounding
+ * is left behind to read as something in hand.
  */
 function foldJunction(
   totals: TotalsGroup[],
   shortfalls: ShortfallGroup[],
+  soFar: SoFarLine[] = [],
 ): Map<string, SupplyRollup> {
   const shortByProject = new Map<string, { lines: number; inHand: number }>();
+  const soFarBought = new Map<string, number>();
+  const groupKey = (line: { projectId: string; quantityRequired: number | null }) =>
+    `${line.projectId}:${line.quantityRequired}`;
+  for (const line of soFar) {
+    if (isStillToBuy(line)) {
+      const bought = soFarBought.get(groupKey(line)) ?? 0;
+      soFarBought.set(groupKey(line), bought + line.quantityAcquired);
+    } else {
+      // Its need is met so far, so the shortfall read left it out
+      const short = shortByProject.get(line.projectId) ?? { lines: 0, inHand: 0 };
+      shortByProject.set(line.projectId, { ...short, lines: short.lines + 1 });
+    }
+  }
+
   for (const group of shortfalls) {
     // The read's own comparison never matches a null need; this narrows the column's type.
     if (group.quantityRequired === null) continue;
     const short = shortByProject.get(group.projectId) ?? { lines: 0, inHand: 0 };
+    const bought = (group._sum.quantityAcquired ?? 0) - (soFarBought.get(groupKey(group)) ?? 0);
     shortByProject.set(group.projectId, {
       lines: short.lines + group._count._all,
-      inHand: short.inHand + (group._sum.quantityAcquired ?? 0) / group.quantityRequired,
+      inHand: short.inHand + bought / group.quantityRequired,
     });
   }
 
@@ -89,11 +117,52 @@ function foldJunction(
 }
 
 /**
+ * The thread lines with some in hand whose need is only so far.
+ *
+ * No group read can tell one: it takes the line's parts and how many parts she expects. So the
+ * lines that might be are read whole and `colourStitches` decides. The filter keeps that read small:
+ * a line qualifies only if it is counted part by part with some in hand, and either a part is
+ * uncounted or the project is one she expects a number of parts for. One with nothing in hand is
+ * short already, and an unknown need already counts for nothing.
+ */
+async function readSoFarLines(project: Prisma.ProjectWhereInput): Promise<SoFarLine[]> {
+  const lines = await prisma.projectThread.findMany({
+    where: {
+      project,
+      stitchCount: 0,
+      isNeedOverridden: false,
+      quantityRequired: { not: null },
+      quantityAcquired: { gt: 0 },
+      parts: { some: { stitchCount: { gt: 0 } } },
+      OR: [
+        { parts: { some: { stitchCount: null } } },
+        { project: { partsExpected: { not: null } } },
+      ],
+    },
+    select: {
+      projectId: true,
+      stitchCount: true,
+      isNeedOverridden: true,
+      quantityRequired: true,
+      quantityAcquired: true,
+      parts: { select: { stitchCount: true } },
+      project: { select: { partsExpected: true, _count: { select: { parts: true } } } },
+    },
+  });
+
+  return lines.filter((line) => {
+    const { partsExpected, _count } = line.project;
+    return soFarOf(line, { partsIn: _count.parts, partsExpected }) !== null;
+  });
+}
+
+/**
  * The kitting figures for every project matching `project`, as a few group rows per project
  * instead of every junction row.
  *
- * Six reads, not three: each junction needs its totals and — separately — the rows still short,
- * because no single aggregate can both sum a column and count rows against another column.
+ * Two group reads per junction, not one: each needs its totals and — separately — the rows still
+ * short, because no single aggregate can both sum a column and count rows against another column.
+ * Threads take one more, for the lines whose need is only so far.
  * A project with no supply rows at all is absent from the map; callers fall back to
  * `EMPTY_PROJECT_SUPPLIES`, which is what an empty junction array used to mean.
  */
@@ -107,6 +176,7 @@ export async function summariseProjectSupplies(
     beadShortfalls,
     specialtyTotals,
     specialtyShortfalls,
+    soFarLines,
   ] = await Promise.all([
     prisma.projectThread.groupBy({
       by: ["projectId"],
@@ -147,9 +217,10 @@ export async function summariseProjectSupplies(
       _count: { _all: true },
       _sum: { quantityAcquired: true },
     }),
+    readSoFarLines(project),
   ]);
 
-  const threads = foldJunction(threadTotals, threadShortfalls);
+  const threads = foldJunction(threadTotals, threadShortfalls, soFarLines);
   const beads = foldJunction(beadTotals, beadShortfalls);
   const specialty = foldJunction(specialtyTotals, specialtyShortfalls);
 

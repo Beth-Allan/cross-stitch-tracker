@@ -10,7 +10,6 @@ import {
   skeinLineOf,
 } from "@/components/features/supply-table";
 import { lineNameOf } from "@/lib/utils/supply-label";
-import { colourStitches } from "@/lib/utils/colour-stitches";
 import { naturalSortByCode } from "@/lib/utils/natural-sort";
 import type { SupplyRow, CalcParams, FabricOption } from "@/components/features/supply-table";
 import { ServerActionAdapter } from "@/components/features/supply-table/server-action-adapter";
@@ -21,6 +20,7 @@ import {
   assignFabricToProject,
   unassignFabricFromProject,
 } from "@/lib/actions/pattern-dive-actions";
+import { threadStitches, type ProjectParts } from "./part-colours";
 import type { ProjectDetailProps, SupplySortOption } from "./types";
 import type {
   ProjectThreadWithThread,
@@ -34,17 +34,8 @@ interface SuppliesTabProps {
   calculator?: { fabricOptions: FabricOption[] | null; chartId: string };
 }
 
-function threadToSupplyRow(
-  pt: ProjectThreadWithThread,
-  { parts, partsExpected }: Pick<SuppliesTabProps["project"], "parts" | "partsExpected">,
-): SupplyRow {
-  const partCounts = parts
-    .filter(({ colourIds }) => colourIds.includes(pt.id))
-    .map((part) => part.colourStitches[pt.id] ?? null);
-  const { count, partsSum, soFar } = colourStitches(
-    { ...pt, partCounts },
-    { partsIn: parts.length, partsExpected },
-  );
+function threadToSupplyRow(pt: ProjectThreadWithThread, project: ProjectParts): SupplyRow {
+  const { count, partsSum, soFar } = threadStitches(pt, project);
   return {
     id: pt.id,
     supplyId: pt.threadId,

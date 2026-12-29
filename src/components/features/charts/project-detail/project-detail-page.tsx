@@ -7,7 +7,7 @@ import { ProjectDetailHero } from "./project-detail-hero";
 import { ProjectTabs } from "./project-tabs";
 import { OverviewTab } from "./overview-tab";
 import { SuppliesTab } from "./supplies-tab";
-import { projectColours } from "./part-colours";
+import { projectColours, suppliesToKit } from "./part-colours";
 import { PartsTab } from "./parts-tab";
 import { AddPartsDialog } from "./add-parts-dialog";
 import { FinishProjectDialog, type ProjectOffer } from "./finish-project-dialog";
@@ -101,7 +101,7 @@ export function ProjectDetailPage({
             status: chart.project.status,
             isFormalKit: chart.isFormalKit,
             hasFabric: chart.project.fabric !== null,
-            supplies,
+            supplies: suppliesToKit(supplies, chart.project),
           })
         }
         onStatusChange={handleStatusChange}

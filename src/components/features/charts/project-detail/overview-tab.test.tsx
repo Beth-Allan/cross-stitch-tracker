@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@/__tests__/test-utils";
 import {
   createMockBead,
+  createMockPart,
   createMockProjectBead,
   createMockProjectSpecialty,
   createMockProjectThread,
@@ -393,8 +394,15 @@ describe("OverviewTab", () => {
       const PART_BOUGHT = { quantityRequired: 2, quantityAcquired: 1 };
       const NOT_BOUGHT = { quantityRequired: 2, quantityAcquired: 0 };
 
-      function isSuppliesTicked(supplies: SuppliesProp, isFormalKit = false): boolean {
-        const chart = makeChart({ chart: { isFormalKit }, project: { status: "KITTING" } });
+      function isSuppliesTicked(
+        supplies: SuppliesProp,
+        isFormalKit = false,
+        project: Partial<NonNullable<ChartProp["project"]>> = {},
+      ): boolean {
+        const chart = makeChart({
+          chart: { isFormalKit },
+          project: { status: "KITTING", ...project },
+        });
         render(<OverviewTab chart={chart} supplies={supplies} sessionCount={0} />);
         const item = screen.getByText("Supplies").parentElement;
         return item?.querySelector(".lucide-check") != null;
@@ -428,6 +436,22 @@ describe("OverviewTab", () => {
 
         expect(isSuppliesTicked(listed)).toBe(false);
       });
+
+      it.each<{ counted: string; february: Record<string, number>; ticked: boolean }>([
+        { counted: "one of its two parts", february: {}, ticked: false },
+        { counted: "both its parts", february: { "pt-1": 260 }, ticked: true },
+      ])(
+        "KIT-009: a thread in hand and counted for $counted ticks it: $ticked",
+        ({ february, ticked }) => {
+          const supplies = makeSupplies({ threads: [threadLine(BOUGHT)] });
+          const parts = [
+            createMockPart({ colourIds: ["pt-1"], colourStitches: { "pt-1": 420 } }),
+            createMockPart({ id: "part-2", colourIds: ["pt-1"], colourStitches: february }),
+          ];
+
+          expect(isSuppliesTicked(supplies, false, { parts })).toBe(ticked);
+        },
+      );
 
       it("is off with nothing listed", () => {
         expect(isSuppliesTicked(makeSupplies())).toBe(false);

@@ -93,6 +93,7 @@ describe("a list shows the full cover of a chart with no thumbnail", () => {
     mockPrisma.chart.count.mockResolvedValue(1);
     mockPrisma.fabric.findMany.mockResolvedValue([]);
     mockPrisma.projectThread.groupBy.mockResolvedValue([]);
+    mockPrisma.projectThread.findMany.mockResolvedValue([]);
     mockPrisma.projectBead.groupBy.mockResolvedValue([]);
     mockPrisma.projectSpecialty.groupBy.mockResolvedValue([]);
   });
