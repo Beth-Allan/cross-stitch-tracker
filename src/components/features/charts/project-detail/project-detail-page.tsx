@@ -9,6 +9,7 @@ import { OverviewTab } from "./overview-tab";
 import { SuppliesTab } from "./supplies-tab";
 import { PartsTab } from "./parts-tab";
 import { AddPartsDialog } from "./add-parts-dialog";
+import { FinishProjectDialog, type ProjectOffer } from "./finish-project-dialog";
 import { ProjectSessionsTab } from "@/components/features/sessions/project-sessions-tab";
 import { canKitUpFirst } from "@/lib/utils/kitting";
 import { partsForLogging } from "@/lib/utils/logging-parts";
@@ -75,6 +76,7 @@ export function ProjectDetailPage({
   const [, setTab] = useQueryState("tab");
   const [addingParts, setAddingParts] = useState(false);
   const [justAdded, setJustAdded] = useState(0);
+  const [offer, setOffer] = useState<ProjectOffer | null>(null);
   const parts = project?.parts ?? [];
   const hasPartsTab = project !== null && (chart.isSAL || parts.length > 0);
   const openAddParts = () => setAddingParts(true);
@@ -117,14 +119,13 @@ export function ProjectDetailPage({
           hasPartsTab ? (
             <PartsTab
               projectId={project.id}
-              projectName={chart.name}
               chartId={chart.id}
               parts={parts}
               partsExpected={project.partsExpected}
               disagreement={countDisagreement(chart, project)}
               justAdded={justAdded}
               onAddParts={openAddParts}
-              onProjectFinished={() => handleStatusChange("FINISHED")}
+              onFinished={setOffer}
             />
           ) : undefined
         }
@@ -172,13 +173,22 @@ export function ProjectDetailPage({
       />
 
       {project && (
-        <AddPartsDialog
-          open={addingParts}
-          onOpenChange={setAddingParts}
-          projectId={project.id}
-          partsExpected={project.partsExpected}
-          onAdded={handlePartsAdded}
-        />
+        <>
+          <AddPartsDialog
+            open={addingParts}
+            onOpenChange={setAddingParts}
+            projectId={project.id}
+            partsExpected={project.partsExpected}
+            onAdded={handlePartsAdded}
+          />
+          <FinishProjectDialog
+            projectId={project.id}
+            projectName={chart.name}
+            offer={offer}
+            onClose={() => setOffer(null)}
+            onFinished={() => handleStatusChange("FINISHED")}
+          />
+        </>
       )}
     </div>
   );

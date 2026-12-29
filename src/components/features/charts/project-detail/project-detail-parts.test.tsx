@@ -117,4 +117,23 @@ describe("parts on a project's page", () => {
     await userEvent.click(await screen.findByRole("tab", { name: "Overview" }));
     expect(await screen.findByText("Overview Content FINISHED")).toBeInTheDocument();
   });
+
+  it("still makes the offer when she has moved to another tab before the save returns", async () => {
+    let answer = () => {};
+    vi.mocked(finishPart).mockReturnValue(
+      new Promise((resolve) => {
+        answer = () => resolve({ success: true, projectOffer: { finishDate: null } });
+      }),
+    );
+    render(page({ parts: [createMockPart({ name: "March" })] }), { wrapper });
+    await userEvent.click(screen.getByRole("tab", { name: "Parts" }));
+    await userEvent.click(screen.getByRole("button", { name: /March/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Mark finished" }));
+    await userEvent.click(screen.getByRole("button", { name: "Mark finished" }));
+    await userEvent.click(screen.getByRole("tab", { name: "Supplies" }));
+
+    answer();
+
+    expect(await screen.findByRole("dialog")).toHaveTextContent("Every part is finished");
+  });
 });

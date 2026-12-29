@@ -40,6 +40,7 @@ const PROJECT_NOT_FOUND = "Project not found";
 const PART_NOT_FOUND = "Part not found";
 const PLACE_NOT_FOUND = "That place is gone. Reload the page and pick again.";
 const PARTS_CHANGED = "The parts have changed. Reload the page and pick again.";
+const PROJECT_CHANGED = "This project has changed. Reload the page and look again.";
 const COUNTS_CHANGED = "These numbers have changed. Reload the page and look again.";
 const FINISH_IN_FUTURE = "Finish date cannot be in the future";
 const NEEDS_DIMENSIONS = "Add the chart's width × height first";
@@ -227,7 +228,8 @@ const finishDateToSave = (finishDate: string | null) =>
 
 /**
  * What to offer once every part she expects is finished: the project's own finish, on the latest day
- * its parts give. Null while a part is unfinished or still to come, and on a project already done.
+ * its parts give, or the date the project already has when they give none, so that yes never wipes it.
+ * Null while a part is unfinished or still to come, and on a project already done.
  */
 async function offerToFinishProject(tx: Prisma.TransactionClient, projectId: string) {
   const project = await tx.project.findUnique({
@@ -321,7 +323,10 @@ export async function finishParts(projectId: string, input: FinishPartsInput) {
   }
 }
 
-/** Marks the project itself finished, once she has said yes to the offer. */
+/**
+ * Marks the project itself finished, once she has said yes to the offer. An offer left open while
+ * the project moved on elsewhere is refused, so it never takes an FFO back or replaces its date.
+ */
 export async function finishProject(projectId: string, input: FinishProjectInput) {
   const user = await requireAuth();
 
@@ -333,10 +338,16 @@ export async function finishProject(projectId: string, input: FinishProjectInput
     const project = await findOwnProject(user.id, id);
     if (!project) return { success: false as const, error: PROJECT_NOT_FOUND };
 
-    await prisma.project.update({
-      where: { id },
-      data: { status: "FINISHED", finishDate: finishDateToSave(finishDate) },
+    const finished = await prisma.$transaction(async (tx) => {
+      await holdProject(tx, id);
+      if (!(await offerToFinishProject(tx, id))) return false;
+      await tx.project.update({
+        where: { id },
+        data: { status: "FINISHED", finishDate: finishDateToSave(finishDate) },
+      });
+      return true;
     });
+    if (!finished) return { success: false as const, error: PROJECT_CHANGED };
 
     refreshProject(project.chartId);
     return { success: true as const };

@@ -8,13 +8,12 @@ import type { CountDisagreement } from "@/lib/utils/size-category";
 import type { PartData } from "@/types/chart";
 import { AddPartDialog } from "./add-part-dialog";
 import { FinishPartsBar } from "./finish-parts-bar";
-import { FinishProjectDialog, type ProjectOffer } from "./finish-project-dialog";
+import type { ProjectOffer } from "./finish-project-dialog";
 import { PartRow } from "./part-row";
 import { PartsDisagreeNotice } from "./parts-disagree-notice";
 
 interface PartsTabProps {
   projectId: string;
-  projectName: string;
   chartId: string;
   parts: PartData[];
   /** Null when she has not said how many; the parts entered are then all of them. */
@@ -24,27 +23,25 @@ interface PartsTabProps {
   /** How many "Add parts" put in since the page opened. The note goes once the list has changed. */
   justAdded: number;
   onAddParts: () => void;
-  /** She took the offer to finish the project itself. */
-  onProjectFinished: () => void;
+  /** Told what a finish brings. The page holds the offer: this tab may be gone before the answer. */
+  onFinished: (offer: ProjectOffer | null) => void;
 }
 
 const partCount = (count: number) => (count === 1 ? "1 part" : `${count} parts`);
 
 export function PartsTab({
   projectId,
-  projectName,
   chartId,
   parts,
   partsExpected,
   disagreement,
   justAdded,
   onAddParts,
-  onProjectFinished,
+  onFinished,
 }: PartsTabProps) {
   const [adding, setAdding] = useState(false);
   /** The parts ticked to finish together; null while she is not picking any */
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string> | null>(null);
-  const [offer, setOffer] = useState<ProjectOffer | null>(null);
 
   function toggle(partId: string) {
     setSelectedIds((current) => {
@@ -99,7 +96,7 @@ export function PartsTab({
           projectId={projectId}
           selected={unfinished.filter(({ id }) => selectedIds.has(id))}
           onClose={() => setSelectedIds(null)}
-          onFinished={setOffer}
+          onFinished={onFinished}
         />
       ) : (
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -139,7 +136,7 @@ export function PartsTab({
                 ? { checked: selectedIds.has(part.id), onToggle: () => toggle(part.id) }
                 : undefined
             }
-            onFinished={setOffer}
+            onFinished={onFinished}
           />
         ))}
       </ol>
@@ -148,14 +145,6 @@ export function PartsTab({
           {toCome} more to come
         </p>
       )}
-
-      <FinishProjectDialog
-        projectId={projectId}
-        projectName={projectName}
-        offer={offer}
-        onClose={() => setOffer(null)}
-        onFinished={onProjectFinished}
-      />
 
       <AddPartDialog
         open={adding}

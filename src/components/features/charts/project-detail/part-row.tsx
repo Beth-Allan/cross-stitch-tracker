@@ -39,11 +39,19 @@ export function PartRow({ projectId, part, number, parts, selection, onFinished 
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<PartField | null>(null);
   const [finishing, setFinishing] = useState(false);
+  const markedAt = part.finishedAt?.getTime() ?? null;
+  const [formMarkedAt, setFormMarkedAt] = useState(markedAt);
   const undo = usePartWrite();
   const [moving, setMoving] = useState(false);
   const [removing, setRemoving] = useState(false);
   const percent = partPercent(part);
   const finished = part.finishedAt !== null;
+
+  // A step left open here would otherwise turn into a change of date, holding a date she never chose
+  if (markedAt !== formMarkedAt) {
+    setFormMarkedAt(markedAt);
+    setFinishing(false);
+  }
   const Chevron = open ? ChevronDown : ChevronRight;
 
   return (

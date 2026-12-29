@@ -174,7 +174,7 @@ chart's files" · Picture (optional): "Add picture" · Colours: "Same as January
   (optional)" · "Cancel" · "Mark 3 finished". A finished part has no tick box (D-167).
 - **After the last part she expects** (D-167; not drawn, Beth picked it from a description). A box: "Every part is
   finished", "Mark Twelve Months finished too?", "Finish date (optional)" filled in with the latest of the parts'
-  dates, "Mark project finished" and "Not now". It asks once, at that moment, after one part or several, and
+  dates (where none has one, any date the project already has), "Mark project finished" and "Not now". It asks once, at that moment, after one part or several, and
   never on a project already Finished or FFO. "Not now" changes nothing.
 - **Undo:** "Undo finish" on the open part (§3). A finished part with no date reads so, with "Add
   date".
@@ -189,7 +189,8 @@ chart's files" · Picture (optional): "Add picture" · Colours: "Same as January
   left off once every part is finished; a line under the bar reads "No date. They will read “Finished · no
   date”.", or "Every part you tick gets this date."; the box's empty date reads "No date. You can add one later
   from the project's edit page."; and if a picked part was removed or finished in another tab, none is changed:
-  "The parts have changed. Reload the page and pick again."
+  "The parts have changed. Reload the page and pick again." A box left open while the project moved on
+  elsewhere is refused the same way: "This project has changed. Reload the page and look again."
 
 ## 7. Pattern files
 

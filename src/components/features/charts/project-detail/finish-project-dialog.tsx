@@ -17,7 +17,7 @@ import { usePartWrite, type PartWrite } from "./use-part-write";
 
 /** What the server answers when the last part she expects is finished. */
 export interface ProjectOffer {
-  /** The latest of the parts' dates, or null when none has one. */
+  /** The latest of the parts' dates; when none has one, the project's own, or null. */
   finishDate: string | null;
 }
 

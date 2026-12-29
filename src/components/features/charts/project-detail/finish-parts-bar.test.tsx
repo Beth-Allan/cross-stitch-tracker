@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, userEvent, waitFor } from "@/__tests__/test-utils";
 import { createMockPart } from "@/__tests__/mocks";
 import { finishPart, finishParts, finishProject } from "@/lib/actions/part-actions";
 import type { PartData } from "@/types/chart";
+import { FinishProjectDialog, type ProjectOffer } from "./finish-project-dialog";
 import { PartsTab } from "./parts-tab";
 
 vi.mock("@/lib/actions/part-actions", () => ({
@@ -30,22 +32,40 @@ const FEBRUARY = createMockPart({ id: "feb", name: "February" });
 const MARCH = createMockPart({ id: "mar", name: "March" });
 const APRIL = createMockPart({ id: "apr", name: "April" });
 
-function renderTab(parts: PartData[] = [JANUARY, FEBRUARY, MARCH, APRIL]) {
-  const onProjectFinished = vi.fn();
-  render(
-    <PartsTab
-      projectId="proj-1"
-      projectName="Twelve Months"
-      chartId="chart-1"
-      parts={parts}
-      disagreement={null}
-      partsExpected={null}
-      justAdded={0}
-      onAddParts={vi.fn()}
-      onProjectFinished={onProjectFinished}
-    />,
+const SOME = [JANUARY, FEBRUARY, MARCH, APRIL];
+
+/** The tab with the offer's box beside it, as the project's page holds them. */
+function Page({ parts, onProjectFinished }: { parts: PartData[]; onProjectFinished: () => void }) {
+  const [offer, setOffer] = useState<ProjectOffer | null>(null);
+  return (
+    <>
+      <PartsTab
+        projectId="proj-1"
+        chartId="chart-1"
+        parts={parts}
+        disagreement={null}
+        partsExpected={null}
+        justAdded={0}
+        onAddParts={vi.fn()}
+        onFinished={setOffer}
+      />
+      <FinishProjectDialog
+        projectId="proj-1"
+        projectName="Twelve Months"
+        offer={offer}
+        onClose={() => setOffer(null)}
+        onFinished={onProjectFinished}
+      />
+    </>
   );
-  return { onProjectFinished };
+}
+
+function renderTab(parts = SOME) {
+  const onProjectFinished = vi.fn();
+  const { rerender } = render(<Page parts={parts} onProjectFinished={onProjectFinished} />);
+  const show = (next: PartData[]) =>
+    rerender(<Page parts={next} onProjectFinished={onProjectFinished} />);
+  return { onProjectFinished, show };
 }
 
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
@@ -166,6 +186,23 @@ describe("finishing several parts from Select", () => {
     await userEvent.click(button("Cancel"));
 
     expect(screen.getByLabelText("Name")).toHaveValue("March at sea");
+  });
+});
+
+describe("a finish step left open on a part", () => {
+  it("closes once the part is finished from Select, so it cannot replace the date", async () => {
+    const { show } = renderTab();
+    await userEvent.click(button(/February/));
+    await userEvent.click(button("Mark finished"));
+    expect(screen.getByText("Finish February")).toBeInTheDocument();
+    await pickFebruaryAndMarch();
+    await userEvent.click(button("Mark 2 finished"));
+
+    const finished = { finishedAt: new Date("2026-04-02T18:00:00Z"), finishDate: null };
+    show([JANUARY, { ...FEBRUARY, ...finished }, { ...MARCH, ...finished }, APRIL]);
+
+    expect(button(/February/)).toHaveTextContent("Finished · no date");
+    expect(screen.queryByText("When February was finished")).not.toBeInTheDocument();
   });
 });
 

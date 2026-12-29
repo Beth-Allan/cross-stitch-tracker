@@ -34,14 +34,13 @@ function renderTab(parts: PartData[]) {
   render(
     <PartsTab
       projectId="proj-1"
-      projectName="Twelve Months"
       chartId="chart-1"
       parts={parts}
       disagreement={null}
       partsExpected={null}
       justAdded={0}
       onAddParts={vi.fn()}
-      onProjectFinished={vi.fn()}
+      onFinished={vi.fn()}
     />,
   );
 }
