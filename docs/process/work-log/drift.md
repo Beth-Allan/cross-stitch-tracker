@@ -53,7 +53,8 @@ stops counting"; or both.
 
 **What it changed.** PR #350. The designer with most charts in the series comes first; a card names up to three, then
 two "and N more"; the series' page names and links them all. Those three are the session's calls. The Designer box
-leaves "Add Series" and "Edit Series", and a series made from the chart form no longer copies the chart's designer. The
+leaves "Add Series" and "Edit Series", which overturns the designer half of D-159 (its one box for the name, total
+and notes stands), and a series made from the chart form no longer copies the chart's designer. The
 designers she had set stay in the database, unread (ledger). Tests of the picked designer removed or retitled: the
 list is in the PR.
 
