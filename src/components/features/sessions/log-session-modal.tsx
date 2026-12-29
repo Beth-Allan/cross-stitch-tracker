@@ -26,9 +26,10 @@ import { hasNegative, savedAmounts, splitOf, totalOf, type PartAmounts } from ".
 
 const NO_PARTS: LoggingPart[] = [];
 
-/** The figures behind the "past 100%" question, held while it waits for an answer. */
+/** One thing a session takes past 100%: a part, or the project itself. */
 interface OverTotal {
-  projectName: string;
+  name: string;
+  isProject: boolean;
   projected: number;
   total: number;
 }
@@ -89,7 +90,8 @@ export function LogSessionModal({
   const [showProjectDropdown, setShowProjectDropdown] = useState(false);
   const [projectSearch, setProjectSearch] = useState("");
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  const [overTotal, setOverTotal] = useState<OverTotal | null>(null);
+  /** What the "past 100%" question names while it waits for an answer; empty when it is not asked */
+  const [overTotals, setOverTotals] = useState<OverTotal[]>([]);
   const [isPending, startTransition] = useTransition();
   const [isUploading, setIsUploading] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -149,7 +151,7 @@ export function LogSessionModal({
     setProjectSearch("");
     setShowDeleteConfirm(false);
     setShowProjectDropdown(false);
-    setOverTotal(null);
+    setOverTotals([]);
   }, [isOpen, editSession, lockedProjectId]);
 
   const listedProject = activeProjects.find((p) => p.projectId === selectedProjectId);
@@ -242,7 +244,7 @@ export function LogSessionModal({
    * when the project is not in the picker list, where the server's `overTotal` warning is
    * the fallback that still names the over-log afterwards.
    */
-  function checkOverTotal(): OverTotal | null {
+  function projectPastTotal(): OverTotal | null {
     if (!selectedProject || selectedProject.totalStitches <= 0) return null;
     // Only this project's own completed count contains this session's stitches -- after a
     // project switch the subtraction would come off a total that never included them
@@ -251,10 +253,24 @@ export function LogSessionModal({
     const projected = withoutThisSession + total;
     if (projected <= selectedProject.totalStitches) return null;
     return {
-      projectName: selectedProject.chartName,
+      name: selectedProject.chartName,
+      isProject: true,
       projected,
       total: selectedProject.totalStitches,
     };
+  }
+
+  /** The same question for each part this session names, against the part's own size. */
+  function partsPastSize(): OverTotal[] {
+    const savedSplit = editingThisProject ? editSession.parts : [];
+    return splitOf(amounts, projectParts).flatMap(({ partId, stitches }) => {
+      const part = projectParts.find(({ id }) => id === partId);
+      if (!part || part.size <= 0) return [];
+      const saved = savedSplit.find((given) => given.partId === partId)?.stitches ?? 0;
+      const projected = part.stitched - saved + stitches;
+      if (projected <= part.size) return [];
+      return [{ name: part.name, isProject: false, projected, total: part.size }];
+    });
   }
 
   function handleSave(confirmedOverTotal = false) {
@@ -268,13 +284,16 @@ export function LogSessionModal({
     }
 
     if (!confirmedOverTotal) {
-      const pending = checkOverTotal();
-      if (pending) {
-        setOverTotal(pending);
+      const project = projectPastTotal();
+      const pending = [...partsPastSize(), ...(project ? [project] : [])];
+      if (pending.length > 0) {
+        setOverTotals(pending);
         return;
       }
     }
-    setOverTotal(null);
+    // Saying yes about a part says nothing about a project whose figures were not here to ask with
+    const confirmedProject = confirmedOverTotal && overTotals.some(({ isProject }) => isProject);
+    setOverTotals([]);
 
     const formData = {
       projectId: selectedProjectId,
@@ -292,7 +311,7 @@ export function LogSessionModal({
           const result = await updateSession(editSession.id, formData);
           if (result.success) {
             toast.success("Session updated");
-            if (result.warning === "overTotal" && !confirmedOverTotal) {
+            if (result.warning === "overTotal" && !confirmedProject) {
               toast.warning(
                 "This session pushes progress past 100% — is your stitch count accurate?",
               );
@@ -309,7 +328,7 @@ export function LogSessionModal({
             } else {
               toast.success("Session logged");
             }
-            if (result.warning === "overTotal" && !confirmedOverTotal) {
+            if (result.warning === "overTotal" && !confirmedProject) {
               toast.warning(
                 "This session pushes progress past 100% — is your stitch count accurate?",
               );
@@ -399,7 +418,7 @@ export function LogSessionModal({
                           setSelectedProjectId(project.projectId);
                           setShowProjectDropdown(false);
                           setProjectSearch("");
-                          setOverTotal(null);
+                          setOverTotals([]);
                         }}
                         className={`hover:bg-accent flex w-full items-center gap-3 px-3 py-2.5 text-left text-sm transition-colors ${
                           project.projectId === selectedProjectId
@@ -472,7 +491,7 @@ export function LogSessionModal({
               amounts={amounts}
               onChange={(next) => {
                 setTypedAmounts(next);
-                setOverTotal(null);
+                setOverTotals([]);
               }}
             />
           ) : (
@@ -490,7 +509,7 @@ export function LogSessionModal({
                 value={stitchCount}
                 onChange={(e) => {
                   setStitchCount(e.target.value);
-                  setOverTotal(null);
+                  setOverTotals([]);
                 }}
                 placeholder="e.g. 423"
               />
@@ -588,13 +607,18 @@ export function LogSessionModal({
             )}
           </div>
 
-          {overTotal && (
+          {overTotals.length > 0 && (
             <div
               role="alert"
               className="border-warning-border bg-warning-muted text-warning-muted-foreground rounded-lg border p-3 text-sm"
             >
-              This takes {overTotal.projectName} past 100% — {formatNumber(overTotal.projected)} of{" "}
-              {formatNumber(overTotal.total)} stitches. {isEditing ? "Save" : "Log"} it anyway?
+              {overTotals
+                .map(
+                  ({ name, projected, total: whole }) =>
+                    `This takes ${name} past 100% — ${formatNumber(projected)} of ${formatNumber(whole)} stitches.`,
+                )
+                .join(" ")}{" "}
+              {isEditing ? "Save" : "Log"} it anyway?
             </div>
           )}
         </div>
@@ -635,9 +659,9 @@ export function LogSessionModal({
           </div>
 
           <div className="flex items-center gap-2">
-            {overTotal ? (
+            {overTotals.length > 0 ? (
               <>
-                <Button variant="ghost" onClick={() => setOverTotal(null)} disabled={isPending}>
+                <Button variant="ghost" onClick={() => setOverTotals([])} disabled={isPending}>
                   Go Back
                 </Button>
                 <Button

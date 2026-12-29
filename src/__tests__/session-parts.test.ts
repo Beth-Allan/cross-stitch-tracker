@@ -35,6 +35,7 @@ const {
 } = await import("@/lib/actions/session-actions");
 const { getChart } = await import("@/lib/actions/chart-actions");
 const { getPersonalBests } = await import("@/lib/queries/stats");
+const { loadPartStitches } = await import("@/lib/queries/part-stitches");
 const { lastStitchedPart } = await import("@/lib/utils/logging-parts");
 
 beforeAll(async () => {
@@ -242,6 +243,67 @@ describe("editing and deleting a shared session", () => {
 
     expect(await splitOf(id)).toEqual({});
     expect(await progressOf(projectId)).toBe(0);
+  });
+});
+
+describe("what each part has been given so far", () => {
+  const figures = (parts: { name: string; stitched: number }[]) =>
+    Object.fromEntries(parts.map(({ name, stitched }) => [name, stitched]));
+
+  it("adds up a part's own share of every session, and nothing given to no part", async () => {
+    const { chartId, projectId, partIds } = await projectWith(["March", "April", "May"], {
+      startingStitches: 1000,
+    });
+    const [march, april] = partIds;
+    await logged(projectId, {
+      stitchCount: 250,
+      parts: [
+        { partId: march, stitches: 150 },
+        { partId: april, stitches: 80 },
+      ],
+    });
+    await logged(projectId, { stitchCount: 500, parts: [{ partId: march, stitches: 500 }] });
+    await logged(projectId, { stitchCount: 40, parts: [] });
+
+    const chart = await getChart(chartId);
+
+    expect(figures(chart!.project!.parts)).toEqual({ March: 650, April: 80, May: 0 });
+  });
+
+  it("tells nobody else what a part was given", async () => {
+    const { projectId, partIds } = await projectWith(["March"]);
+    await logged(projectId, { stitchCount: 150, parts: [{ partId: partIds[0], stitches: 150 }] });
+    const march = [{ id: partIds[0] }];
+
+    expect((await loadPartStitches("user-1", march))(march)[0].stitched).toBe(150);
+    expect((await loadPartStitches("user-2", march))(march)[0].stitched).toBe(0);
+  });
+
+  it("gives the logging box each part's figure and its size, by either list", async () => {
+    const { projectId, partIds } = await projectWith(["March", "April", "May"]);
+    const [march, april] = partIds;
+    await database.prisma.projectPart.update({
+      where: { id: march },
+      data: { stitchCount: 2700, stitchesWide: 50, stitchesHigh: 60 },
+    });
+    await database.prisma.projectPart.update({
+      where: { id: april },
+      data: { stitchesWide: 45, stitchesHigh: 40 },
+    });
+    await logged(projectId, { stitchCount: 150, parts: [{ partId: march, stitches: 150 }] });
+    const expected = [
+      expect.objectContaining({ name: "March", stitched: 150, size: 2700 }),
+      expect.objectContaining({ name: "April", stitched: 0, size: 1800 }),
+      expect.objectContaining({ name: "May", stitched: 0, size: 0 }),
+    ];
+
+    const picker = await getActiveProjectsForPicker();
+    assertSuccess(picker);
+    expect(picker.projects[0].parts).toEqual(expected);
+
+    const all = await getAllSessions({ page: 1, sort: "date", dir: "desc" });
+    assertSuccess(all);
+    expect(all.sessions[0].projectParts).toEqual(expected);
   });
 });
 

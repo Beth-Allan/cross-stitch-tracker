@@ -133,8 +133,8 @@ describe("ProjectSessionsTab", () => {
           stitchesCompleted: 230,
           totalStitches: 45200,
           parts: [
-            { id: "mar", name: "March", finished: false },
-            { id: "apr", name: "April", finished: false },
+            { id: "mar", name: "March", finished: false, stitched: 150, size: 2700 },
+            { id: "apr", name: "April", finished: false, stitched: 80, size: 2700 },
           ],
         }}
       />,

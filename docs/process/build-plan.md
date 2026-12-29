@@ -2602,7 +2602,7 @@ hers to say — the planning session's guess that several are is not a fact. Nee
 picture, finish date and colours. Any project can have parts, ticked as a SAL or not; one without
 them looks and works exactly as it does today.
 
-**Order:** DS-7 → S-1 → S-2 → S-2b → S-2c → S-3 → S-3c (S-3b dropped, D-164), then S-4 to S-12 as numbered. DS-7 goes first because a layout can ask for a
+**Order:** DS-7 → S-1 → S-2 → S-2b → S-2c → S-3 → S-3c (S-3b dropped, D-164), then S-4 to S-12 as numbered, S-5b after S-5. DS-7 goes first because a layout can ask for a
 column, and a second migration is a second `/review`. S-6 needs S-4's splits. Finishing arrives whole in
 S-6, so no part is ever marked finished before that counts for anything. S-13 and S-14 came from DS-7's
 canon and run last: S-13 needs S-5, S-6, S-8 and S-9, and S-14 needs S-6.
@@ -2831,19 +2831,28 @@ Every chart has a width × height (VOC-014), so a project's total never reads "s
   part stitched before it; a shared 150 and 80 → the 150; a shared tie → the earlier part; no session names a
   part → none.
 
-### S-5 A part's progress, and parts in the session lists — **ungated; UI-touching; preview before merge**
+### S-5 A part's progress — **ungated; UI-touching; preview before merge; split 2026-12-28: parts in the session lists are S-5b**
 
-- **Objective:** each part shows its stitches and percentage, and the session lists say which parts were worked on.
-- **Cited specs:** S-0 (S-R3, S-R9) · D-139 ① · D-141 ⑥ · SES-012 · canon §2, §3, §11
-- **Scope:** the rows' and the open part's progress; the "Part" column of `session-table.tsx` on the project's
-  Sessions tab, with "31 sessions logged · 28 for no part"; giving earlier sessions to a part, several at
-  once, from "Select".
+- **Objective:** each part shows its stitches and percentage.
+- **Cited specs:** S-0 (S-R3, S-R9) · D-139 ① · SES-012 · canon §2, §3
+- **Scope:** the rows' and the open part's progress; the logging box asks when a session takes a part past its size.
 - **Traps:** ① An unsized part shows stitches and no percentage. ② Past a part's size warns, never refuses, as the
-  project's does. ③ The Stats page's session history reads a gated query and is
-  left as it is: DS-7 drew no parts there. ④ `session-table.tsx` also draws the Sessions page, which lists
-  every project and was not drawn: ask Beth before the column shows there. ⑤ Any session can be given to a part,
-  one already given to another included, and the whole session goes (canon, call 12).
-- **Done-when:** test-first: sized, unsized, past its size, shared session; giving five sessions to a part leaves the
+  project's does.
+- **Done-when:** test-first: sized, unsized, past its size, shared session.
+
+### S-5b Parts in the session lists — **split from S-5 2026-12-28; ungated; UI-touching; preview before merge**
+
+- **Objective:** the session lists say which parts were worked on, and earlier sessions can be given to a part.
+- **Cited specs:** S-0 (S-R3, S-R9) · D-139 ① · D-141 ⑥ · SES-012 · canon §11
+- **Scope:** the "Part" column of `session-table.tsx` on the project's Sessions tab, with "31 sessions logged · 28 for
+  no part"; giving earlier sessions to a part, several at once, from "Select".
+- **Traps:** ① The Stats page's session history reads a gated query and is
+  left as it is: DS-7 drew no parts there. ② `session-table.tsx` also draws the Sessions page, which lists
+  every project and was not drawn: ask Beth before the column shows there. ③ Any session can be given to a part,
+  one already given to another included, and the whole session goes (canon, call 12). ④ Giving sessions can take a part
+  past its size, which warns and never refuses, as the logging box does since S-5: ask Beth where the words go, as no
+  drawing shows it.
+- **Done-when:** test-first: giving five sessions to a part leaves the
   project's total and every date unchanged; a session shared 150 and 80 between two parts, given to a third, is
   one row of 230 for that part; the project's Sessions tab reads "March 150 · April 80" for a shared session and
   "No part" for one given to none.
@@ -2872,7 +2881,7 @@ Every chart has a width × height (VOC-014), so a project's total never reads "s
   parts' untracked figures always add up to S-12's line.
 - **Done-when:** test-first on worked figures, parts of 1,000: 850 logged then finished → 100%, project +150; 150 more
   to no part the next month → +150 again; 5,000 to no part, then five marked finished → still 5,000, and still 5,000
-  after S-5 gives them all to one part; twelve finished, none logged → 12,000; S-R4's January and March case → 2,500; a finished part's
+  after S-5b gives them all to one part; twelve finished, none logged → 12,000; S-R4's January and March case → 2,500; a finished part's
   size changed 1,000 → 1,120 → progress follows; undo restores. Both dashboards' "Total Stitches" rise by the
   top-up; averages, this month, this year and biggest session do not move.
 

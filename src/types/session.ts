@@ -8,6 +8,9 @@ export interface LoggingPart {
   id: string;
   name: string;
   finished: boolean;
+  /** What its sessions have given it so far */
+  stitched: number;
+  size: number; // partSize(part).count, 0 when it has none
 }
 
 /** The stitches of one session given to one part. What no part was given is the project's alone. */

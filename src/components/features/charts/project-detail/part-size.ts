@@ -1,6 +1,7 @@
 import type { PartData } from "@/types/chart";
-import { getEffectiveStitchCount } from "@/lib/utils/size-category";
 import { formatNumber } from "@/lib/utils/format-number";
+import { calculateProgressPercent } from "@/lib/utils/progress";
+import { partSize } from "@/lib/utils/size-category";
 
 /** A part's size boxes as she typed them: text, so an empty box and a 0 stay apart until saved. */
 export interface PartSizeText {
@@ -30,17 +31,26 @@ export function sizeInputOf(size: PartSizeText) {
   };
 }
 
-/** A part is sized as a chart is: its count, or width × height when that is all there is. */
-export function partSize(part: PartData) {
-  return getEffectiveStitchCount(
-    part.stitchCount ?? 0,
-    part.stitchesWide ?? 0,
-    part.stitchesHigh ?? 0,
-  );
+export function stitchesText(count: number): string {
+  return `${formatNumber(count)} ${count === 1 ? "stitch" : "stitches"}`;
 }
 
 export function partSizeText(part: PartData): string {
   const { count, approximate } = partSize(part);
   if (count === 0) return "No stitch count yet";
-  return `${formatNumber(count)} ${count === 1 ? "stitch" : "stitches"}${approximate ? " (approx.)" : ""}`;
+  return `${stitchesText(count)}${approximate ? " (approx.)" : ""}`;
+}
+
+/** The one line under a part's name: its size, and how far into it she is once she has started. */
+export function partLine(part: PartData): string {
+  if (part.stitched === 0) return partSizeText(part);
+  const { count } = partSize(part);
+  if (count === 0) return `${stitchesText(part.stitched)} · no stitch count yet`;
+  return `${formatNumber(part.stitched)} of ${stitchesText(count)}`;
+}
+
+/** Null for a part with no size: there is nothing to measure it against. */
+export function partPercent(part: PartData): number | null {
+  const { count } = partSize(part);
+  return count === 0 ? null : calculateProgressPercent(part.stitched, count);
 }

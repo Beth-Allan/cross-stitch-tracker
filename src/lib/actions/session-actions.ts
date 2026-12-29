@@ -14,6 +14,7 @@ import {
   processAndStoreImage,
 } from "@/lib/actions/storage/image-storage";
 import { findOwnedProject } from "@/lib/queries/project-owner";
+import { loadPartStitches } from "@/lib/queries/part-stitches";
 import { detectBrokenRecords } from "@/lib/queries/stats/record-detection";
 import { latestCalendarDateAnywhere, parseCalendarDate } from "@/lib/utils/calendar-date";
 import { partsForLogging, PARTS_ORDER, STITCHED_PART_SELECT } from "@/lib/utils/logging-parts";
@@ -444,7 +445,10 @@ export async function getAllSessions(params: SessionListInput) {
         project: {
           select: {
             chart: { select: { name: true } },
-            parts: { orderBy: PARTS_ORDER, select: STITCHED_PART_SELECT },
+            parts: {
+              orderBy: PARTS_ORDER,
+              select: { ...STITCHED_PART_SELECT, ...PART_SIZE_SELECT },
+            },
           },
         },
       },
@@ -452,6 +456,11 @@ export async function getAllSessions(params: SessionListInput) {
       skip: (page - 1) * SESSIONS_PAGE_SIZE,
       take: SESSIONS_PAGE_SIZE,
     });
+
+    const withStitches = await loadPartStitches(
+      user.id,
+      sessions.flatMap((s) => s.project.parts),
+    );
 
     const mapped: StitchSessionRow[] = sessions.map((s) => ({
       id: s.id,
@@ -463,7 +472,7 @@ export async function getAllSessions(params: SessionListInput) {
       photoKey: s.photoKey,
       createdAt: s.createdAt,
       parts: s.parts,
-      projectParts: partsForLogging(s.project.parts),
+      projectParts: partsForLogging(withStitches(s.project.parts)),
     }));
 
     return { success: true as const, sessions: mapped, total, page, totalPages };
@@ -502,6 +511,11 @@ export const getActiveProjectsForPicker = cache(async function getActiveProjects
       orderBy: { chart: { name: "asc" } },
     });
 
+    const withStitches = await loadPartStitches(
+      user.id,
+      projects.flatMap((p) => p.parts),
+    );
+
     const mapped: ActiveProjectForPicker[] = projects.map((p) => ({
       projectId: p.id,
       chartId: p.chart.id,
@@ -510,7 +524,7 @@ export const getActiveProjectsForPicker = cache(async function getActiveProjects
       status: p.status,
       stitchesCompleted: p.stitchesCompleted,
       totalStitches: chartTotalStitches(p.chart, p),
-      parts: partsForLogging(p.parts),
+      parts: partsForLogging(withStitches(p.parts)),
     }));
 
     return { success: true as const, projects: mapped };
