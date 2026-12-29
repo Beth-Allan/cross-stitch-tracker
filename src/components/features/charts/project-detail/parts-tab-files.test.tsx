@@ -79,7 +79,8 @@ async function edit(name: string) {
   await userEvent.click(row(name));
   await userEvent.click(panelOf(name).getByRole("button", { name: "Edit" }));
 }
-const save = () => userEvent.click(screen.getByRole("button", { name: "Save" }));
+/** After a refusal the message shows a moment before the button stops reading "Saving...". */
+const save = async () => userEvent.click(await screen.findByRole("button", { name: "Save" }));
 
 beforeEach(() => {
   vi.clearAllMocks();
