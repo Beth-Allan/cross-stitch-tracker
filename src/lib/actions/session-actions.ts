@@ -16,7 +16,9 @@ import {
 import { findOwnedProject } from "@/lib/queries/project-owner";
 import { detectBrokenRecords } from "@/lib/queries/stats/record-detection";
 import { latestCalendarDateAnywhere, parseCalendarDate } from "@/lib/utils/calendar-date";
+import { partsForLogging, PARTS_ORDER, STITCHED_PART_SELECT } from "@/lib/utils/logging-parts";
 import { sessionOrderBy } from "@/lib/utils/session-order";
+import { sumOfStitches } from "@/lib/utils/session-parts";
 import {
   chartTotalStitches,
   PART_SIZE_SELECT,
@@ -24,12 +26,14 @@ import {
   type ProjectParts,
   type SizeFigures,
 } from "@/lib/utils/size-category";
+import { formatNumber } from "@/lib/utils/format-number";
 import { sessionFormSchema, sessionListSchema } from "@/lib/validations/session";
 import type { SessionFormInput, SessionListInput } from "@/lib/validations/session";
 import type {
   StitchSessionRow,
   ActiveProjectForPicker,
   ProjectSessionStats,
+  SessionPartStitches,
 } from "@/types/session";
 import type { BrokenRecord } from "@/types/stats";
 
@@ -59,6 +63,41 @@ async function recalculateProgress(tx: Prisma.TransactionClient, projectId: stri
 
 const FOREIGN_PHOTO_ERROR =
   "The session was not saved. That photo does not belong to it. Choose the photo again, then save.";
+
+const PART_NOT_ON_PROJECT =
+  "One of those parts is no longer on this project. Reload the page and try again.";
+
+/** What both writes read of the project: its size for the over-total warning, and whose parts it has. */
+const LOGGED_PROJECT_SELECT = {
+  id: true,
+  userId: true,
+  chartId: true,
+  startingStitches: true,
+  stitchesCompleted: true,
+  chart: { select: PART_SIZE_SELECT },
+  ...PROJECT_PARTS_SELECT,
+  parts: { select: { id: true, ...PART_SIZE_SELECT } },
+} satisfies Prisma.ProjectSelect;
+
+const SESSION_PARTS_SELECT = {
+  select: { partId: true, stitches: true },
+} satisfies Prisma.StitchSession$partsArgs;
+
+/** The database refuses another project's part too, but could not say which mistake it was. */
+function allOnProject(parts: SessionPartStitches[], project: { parts: { id: string }[] }): boolean {
+  if (parts.length === 0) return true;
+  const own = new Set(project.parts.map(({ id }) => id));
+  return parts.every(({ partId }) => own.has(partId));
+}
+
+/** An edit's total fell under the split it left alone, so the whole write is undone. */
+class SplitOverTotalError extends Error {
+  constructor(sum: number) {
+    super(
+      `This session's parts add up to ${formatNumber(sum)}, more than its total. Reload the page and try again.`,
+    );
+  }
+}
 
 const ACTIVE_STATUSES = ["IN_PROGRESS", "ON_HOLD", "KITTING", "KITTED"] as const;
 
@@ -102,18 +141,15 @@ export async function createSession(formData: SessionFormInput) {
     // Verify project ownership
     const project = await prisma.project.findUnique({
       where: { id: validated.projectId },
-      select: {
-        id: true,
-        userId: true,
-        chartId: true,
-        startingStitches: true,
-        stitchesCompleted: true,
-        chart: { select: PART_SIZE_SELECT },
-        ...PROJECT_PARTS_SELECT,
-      },
+      select: LOGGED_PROJECT_SELECT,
     });
     if (!project || project.userId !== user.id) {
       return { success: false as const, error: "Project not found" };
+    }
+
+    const parts = validated.parts ?? [];
+    if (!allOnProject(parts, project)) {
+      return { success: false as const, error: PART_NOT_ON_PROJECT };
     }
 
     if (!(await isSessionsOwnPhoto(validated.photoKey, null, user.id))) {
@@ -128,6 +164,7 @@ export async function createSession(formData: SessionFormInput) {
           stitchCount: validated.stitchCount,
           timeSpentMinutes: validated.timeSpentMinutes,
           photoKey: validated.photoKey,
+          parts: { create: parts },
         },
       });
 
@@ -200,17 +237,7 @@ export async function updateSession(sessionId: string, formData: SessionFormInpu
     const existing = await prisma.stitchSession.findUnique({
       where: { id: sessionId },
       include: {
-        project: {
-          select: {
-            id: true,
-            userId: true,
-            chartId: true,
-            startingStitches: true,
-            stitchesCompleted: true,
-            chart: { select: PART_SIZE_SELECT },
-            ...PROJECT_PARTS_SELECT,
-          },
-        },
+        project: { select: LOGGED_PROJECT_SELECT },
       },
     });
     if (!existing || !existing.project || existing.project.userId !== user.id) {
@@ -227,6 +254,11 @@ export async function updateSession(sessionId: string, formData: SessionFormInpu
       };
     }
 
+    const { parts } = validated;
+    if (parts && !allOnProject(parts, existing.project)) {
+      return { success: false as const, error: PART_NOT_ON_PROJECT };
+    }
+
     if (!(await isSessionsOwnPhoto(validated.photoKey, existing.photoKey, user.id))) {
       return { success: false as const, error: FOREIGN_PHOTO_ERROR };
     }
@@ -239,8 +271,15 @@ export async function updateSession(sessionId: string, formData: SessionFormInpu
           stitchCount: validated.stitchCount,
           timeSpentMinutes: validated.timeSpentMinutes,
           photoKey: validated.photoKey,
+          ...(parts && { parts: { deleteMany: {}, create: parts } }),
         },
+        include: { parts: SESSION_PARTS_SELECT },
       });
+
+      // Read back from the write, whose hold on the session keeps another tab's split out until
+      // this one is saved
+      const given = sumOfStitches(updated.parts);
+      if (given > validated.stitchCount) throw new SplitOverTotalError(given);
 
       await recalculateProgress(tx, projectId);
 
@@ -286,6 +325,9 @@ export async function updateSession(sessionId: string, formData: SessionFormInpu
   } catch (error) {
     if (error instanceof z.ZodError) {
       return { success: false as const, error: firstValidationMessage(error) };
+    }
+    if (error instanceof SplitOverTotalError) {
+      return { success: false as const, error: error.message };
     }
     console.error("updateSession error:", error);
     return { success: false as const, error: "Failed to update session" };
@@ -352,6 +394,7 @@ export async function getSessionsForProject(projectId: string) {
         timeSpentMinutes: true,
         photoKey: true,
         createdAt: true,
+        parts: SESSION_PARTS_SELECT,
       },
       orderBy: { date: "desc" },
     });
@@ -365,6 +408,7 @@ export async function getSessionsForProject(projectId: string) {
       timeSpentMinutes: s.timeSpentMinutes,
       photoKey: s.photoKey,
       createdAt: s.createdAt,
+      parts: s.parts,
     }));
 
     return { success: true as const, sessions: mapped };
@@ -398,7 +442,13 @@ export async function getAllSessions(params: SessionListInput) {
         timeSpentMinutes: true,
         photoKey: true,
         createdAt: true,
-        project: { select: { chart: { select: { name: true } } } },
+        parts: SESSION_PARTS_SELECT,
+        project: {
+          select: {
+            chart: { select: { name: true } },
+            parts: { orderBy: PARTS_ORDER, select: STITCHED_PART_SELECT },
+          },
+        },
       },
       orderBy: sessionOrderBy(list),
       skip: (page - 1) * SESSIONS_PAGE_SIZE,
@@ -414,6 +464,8 @@ export async function getAllSessions(params: SessionListInput) {
       timeSpentMinutes: s.timeSpentMinutes,
       photoKey: s.photoKey,
       createdAt: s.createdAt,
+      parts: s.parts,
+      projectParts: partsForLogging(s.project.parts),
     }));
 
     return { success: true as const, sessions: mapped, total, page, totalPages };
@@ -447,7 +499,7 @@ export const getActiveProjectsForPicker = cache(async function getActiveProjects
             stitchesHigh: true,
           },
         },
-        parts: { select: PART_SIZE_SELECT },
+        parts: { orderBy: PARTS_ORDER, select: { ...STITCHED_PART_SELECT, ...PART_SIZE_SELECT } },
       },
       orderBy: { chart: { name: "asc" } },
     });
@@ -460,6 +512,7 @@ export const getActiveProjectsForPicker = cache(async function getActiveProjects
       status: p.status,
       stitchesCompleted: p.stitchesCompleted,
       totalStitches: chartTotalStitches(p.chart, p),
+      parts: partsForLogging(p.parts),
     }));
 
     return { success: true as const, projects: mapped };

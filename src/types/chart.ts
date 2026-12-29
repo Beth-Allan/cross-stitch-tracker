@@ -1,3 +1,4 @@
+import type { StitchedPart } from "@/lib/utils/logging-parts";
 import type { SizeFigures } from "@/lib/utils/size-category";
 import type { ProjectSupplies } from "@/types/supplies";
 import type {
@@ -14,10 +15,8 @@ import type {
   StitchingApp,
 } from "@/generated/prisma/client";
 
-export type PartData = Pick<
-  ProjectPart,
-  "id" | "name" | "stitchCount" | "stitchesWide" | "stitchesHigh"
->;
+export type PartData = StitchedPart &
+  Pick<ProjectPart, "stitchCount" | "stitchesWide" | "stitchesHigh">;
 
 export type ProjectWithRelations = Project & {
   storageLocation: Pick<StorageLocation, "id" | "name"> | null;

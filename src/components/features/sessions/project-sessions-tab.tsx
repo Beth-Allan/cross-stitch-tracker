@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Plus, Activity, Hash, TrendingUp, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DataUnavailable } from "@/components/ui/data-unavailable";
+import { editSessionOf, type EditSessionData } from "./edit-session";
 import { SessionTable } from "./session-table";
 import { LogSessionModal, type LogSessionModalProps } from "./log-session-modal";
 import type {
@@ -78,24 +79,10 @@ export function ProjectSessionsTab({
   completionEstimate,
 }: ProjectSessionsTabProps) {
   const [modalOpen, setModalOpen] = useState(false);
-  const [editSession, setEditSession] = useState<{
-    id: string;
-    projectId: string;
-    date: string;
-    stitchCount: number;
-    timeSpentMinutes: number | null;
-    photoKey: string | null;
-  } | null>(null);
+  const [editSession, setEditSession] = useState<EditSessionData | null>(null);
 
   const handleEditSession = (session: StitchSessionRow) => {
-    setEditSession({
-      id: session.id,
-      projectId: session.projectId,
-      date: session.date.toISOString().split("T")[0],
-      stitchCount: session.stitchCount,
-      timeSpentMinutes: session.timeSpentMinutes,
-      photoKey: session.photoKey,
-    });
+    setEditSession(editSessionOf(session));
     setModalOpen(true);
   };
 

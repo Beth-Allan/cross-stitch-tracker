@@ -19,18 +19,12 @@ import { EMPTY_FILE } from "@/lib/validations/upload";
 import { fireCelebration } from "@/components/features/stats/record-celebration";
 import { formatNumber } from "@/lib/utils/format-number";
 import { calculateProgressPercent } from "@/lib/utils/progress";
-import type { ActiveProjectForPicker } from "@/types/session";
+import type { ActiveProjectForPicker, LoggingPart } from "@/types/session";
+import type { EditSessionData } from "./edit-session";
+import { PartAmountRows } from "./part-amount-rows";
+import { hasNegative, savedAmounts, splitOf, totalOf, type PartAmounts } from "./part-amounts";
 
-interface EditSessionData {
-  id: string;
-  projectId: string;
-  date: string;
-  stitchCount: number;
-  timeSpentMinutes: number | null;
-  photoKey: string | null;
-  /** The session's project, for one the picker list does not carry (a finished or unstarted one) */
-  projectName?: string;
-}
+const NO_PARTS: LoggingPart[] = [];
 
 /** The figures behind the "past 100%" question, held while it waits for an answer. */
 interface OverTotal {
@@ -39,10 +33,10 @@ interface OverTotal {
   total: number;
 }
 
-/** What the over-total question needs to know about whichever project is selected. */
+/** What the box needs to know about whichever project is selected. */
 type ProjectTotals = Pick<
   ActiveProjectForPicker,
-  "chartName" | "stitchesCompleted" | "totalStitches"
+  "chartName" | "stitchesCompleted" | "totalStitches" | "parts"
 >;
 
 export interface LogSessionModalProps {
@@ -55,11 +49,11 @@ export interface LogSessionModalProps {
   editSession?: EditSessionData | null;
   lockedProjectId?: string;
   /**
-   * Totals for `lockedProjectId` when it is absent from `activeProjects`. The picker list
+   * Totals and parts for `lockedProjectId` when it is absent from `activeProjects`. The picker list
    * only carries active statuses, so a FINISHED, FFO or UNSTARTED project reaches the
    * modal with no figures -- and those are the ones most likely to be at or past 100%.
-   * Without this the over-total question cannot be asked and the save falls back to the
-   * server's after-the-fact warning.
+   * Without this the over-total question cannot be asked, the save falls back to the
+   * server's after-the-fact warning, and no part can be picked.
    */
   lockedProjectTotals?: ProjectTotals;
 }
@@ -85,6 +79,8 @@ export function LogSessionModal({
   const [selectedProjectId, setSelectedProjectId] = useState("");
   const [date, setDate] = useState(todayString());
   const [stitchCount, setStitchCount] = useState("");
+  /** What she typed beside each part; null until she types, when the saved split shows */
+  const [typedAmounts, setTypedAmounts] = useState<PartAmounts | null>(null);
   const [hours, setHours] = useState("");
   const [minutes, setMinutes] = useState("");
   const [photoKey, setPhotoKey] = useState<string | null>(null);
@@ -149,6 +145,7 @@ export function LogSessionModal({
       setMinutes("");
       setPhotoKey(null);
     }
+    setTypedAmounts(null);
     setProjectSearch("");
     setShowDeleteConfirm(false);
     setShowProjectDropdown(false);
@@ -168,8 +165,15 @@ export function LogSessionModal({
     p.chartName.toLowerCase().includes(projectSearch.toLowerCase()),
   );
 
-  const parsedStitchCount = parseInt(stitchCount, 10);
-  const isValid = !!selectedProjectId && !isNaN(parsedStitchCount) && parsedStitchCount >= 1;
+  const editingThisProject = editSession?.projectId === selectedProjectId;
+  const projectParts =
+    selectedProject?.parts ?? (editingThisProject ? editSession.projectParts : null) ?? NO_PARTS;
+  const hasParts = projectParts.length > 0;
+  const amounts =
+    typedAmounts ?? (editingThisProject ? savedAmounts(editSession, projectParts) : {});
+
+  const total = hasParts ? totalOf(amounts) : parseInt(stitchCount, 10);
+  const isValid = !!selectedProjectId && total >= 1 && !(hasParts && hasNegative(amounts));
 
   const totalMinutes = (parseInt(hours, 10) || 0) * 60 + (parseInt(minutes, 10) || 0);
 
@@ -242,10 +246,9 @@ export function LogSessionModal({
     if (!selectedProject || selectedProject.totalStitches <= 0) return null;
     // Only this project's own completed count contains this session's stitches -- after a
     // project switch the subtraction would come off a total that never included them
-    const editingThisProject = editSession?.projectId === selectedProjectId;
     const withoutThisSession =
       selectedProject.stitchesCompleted - (editingThisProject ? editSession.stitchCount : 0);
-    const projected = withoutThisSession + parsedStitchCount;
+    const projected = withoutThisSession + total;
     if (projected <= selectedProject.totalStitches) return null;
     return {
       projectName: selectedProject.chartName,
@@ -276,7 +279,9 @@ export function LogSessionModal({
     const formData = {
       projectId: selectedProjectId,
       date,
-      stitchCount: parsedStitchCount,
+      stitchCount: total,
+      // Left out where the box offered no parts, so an edit from there keeps the saved split
+      ...(hasParts && { parts: splitOf(amounts, projectParts) }),
       timeSpentMinutes: totalMinutes > 0 ? totalMinutes : null,
       photoKey,
     };
@@ -342,7 +347,7 @@ export function LogSessionModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md" showCloseButton={false}>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md" showCloseButton={false}>
         <DialogHeader>
           <DialogTitle>{isEditing ? "Edit Session" : "Log Stitches"}</DialogTitle>
         </DialogHeader>
@@ -390,6 +395,7 @@ export function LogSessionModal({
                         key={project.projectId}
                         type="button"
                         onClick={() => {
+                          if (project.projectId !== selectedProjectId) setTypedAmounts(null);
                           setSelectedProjectId(project.projectId);
                           setShowProjectDropdown(false);
                           setProjectSearch("");
@@ -458,28 +464,41 @@ export function LogSessionModal({
             </p>
           </div>
 
-          <div>
-            <label
-              htmlFor="session-stitch-count"
-              className="text-muted-foreground mb-1.5 block text-xs font-semibold tracking-wider uppercase"
-            >
-              Stitch Count
-            </label>
-            <Input
-              id="session-stitch-count"
-              type="number"
-              min={1}
-              value={stitchCount}
-              onChange={(e) => {
-                setStitchCount(e.target.value);
+          {hasParts ? (
+            <PartAmountRows
+              key={selectedProjectId}
+              parts={projectParts}
+              savedPartIds={editingThisProject ? editSession.parts.map((part) => part.partId) : []}
+              amounts={amounts}
+              onChange={(next) => {
+                setTypedAmounts(next);
                 setOverTotal(null);
               }}
-              placeholder="e.g. 423"
             />
-            <p className="text-muted-foreground mt-1 text-sm">
-              Number of stitches completed this session
-            </p>
-          </div>
+          ) : (
+            <div>
+              <label
+                htmlFor="session-stitch-count"
+                className="text-muted-foreground mb-1.5 block text-xs font-semibold tracking-wider uppercase"
+              >
+                Stitch Count
+              </label>
+              <Input
+                id="session-stitch-count"
+                type="number"
+                min={1}
+                value={stitchCount}
+                onChange={(e) => {
+                  setStitchCount(e.target.value);
+                  setOverTotal(null);
+                }}
+                placeholder="e.g. 423"
+              />
+              <p className="text-muted-foreground mt-1 text-sm">
+                Number of stitches completed this session
+              </p>
+            </div>
+          )}
 
           <div>
             <span className="text-muted-foreground mb-1.5 block text-xs font-semibold tracking-wider uppercase">

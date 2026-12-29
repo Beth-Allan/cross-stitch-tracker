@@ -44,10 +44,10 @@ CLAUDE.md's "Session discipline".
 The queue is **Beth's to reorder anytime** — say the word in any session, or at `/cleanup`.
 `/progress` reads this queue and never changes it. **Opus is the default** lane; a row says when it is another (protocol §1).
 
-1. `/work-item S-4` — **one session, split between parts**; S-5 to S-14 follow
+1. `/work-item S-5` — **a part's progress, and parts in the session lists**; S-6 to S-14 follow
 2. `/design-session` — **DS-8, how shared projects look**. **Lane: Fable**
 3. `/work-item G-1` — **the shared-projects tables**; G-2 to G-14 follow
-4. `/plan-feature statistics` — **More interesting statistics**, a stage of its own, after SALs and series (backlog)
+4. `/plan-feature statistics` — **More interesting statistics**, its own stage, after SALs and series (backlog)
 5. `/cleanup` — **the second half: eleven short questions**, written out (`notes.md`, "The rest of the 2026-12-25 cleanup"). The last is where F-31 to F-36 belong
 6. `/design-session` — **DS-1, the foundation session** — palette, type and token direction (D-06); output becomes D-1. **Lane: Fable.** Also carries P14's image question and D-23's Safari date-box question (backlog)
 7. `/work-item F-15` — **test-date cleanup** — test fixtures stop using times the app never stores
@@ -55,7 +55,7 @@ The queue is **Beth's to reorder anytime** — say the word in any session, or a
 9. `/review F-30` — merges F-30 — **Lane: Fable**
 10. `/work-item F-31` — **A cover you just changed is never lost** (D-132)
 11. `/work-item F-32` — **Small faults on charts and the error screen**: eight fixes
-12. `/work-item F-33` — **Small faults in stitching sessions**: five fixes
+12. `/work-item F-33` — **Small faults in stitching sessions**: four fixes
 13. `/work-item F-34` — **The shopping bar stops covering the page**, and Quick Add's links open their forms
 14. `/work-item F-35` — **Small faults in supplies and fabric**: six fixes
 15. `/work-item F-36` — **Behind-the-scenes tidying**: nothing changes on screen
@@ -142,17 +142,18 @@ Briefs: `docs/process/build-plan.md`. Finished lines leave after 30 days (above)
   - **C-2** the Mill Hill bead catalogue (D-107) · built · 2026-12-14 · Opus 5.5 · PR #243
   - **C-2b** the bead discontinued mark: the schema, the migration and the 22 (D-107, D-111) · reviewed · 2026-12-15 · Opus 5.5 · PR #247
   - **C-2c** the bead discontinued mark on the Supplies page and its form (split from C-2b) · built · 2026-12-15 · Opus 5.5 · PR #248
-  - **C-2d** the bead discontinued mark on a project, in the pickers and on the shopping list (split from C-2c) · built · 2026-12-15 · Opus 5.5 · PR #249
+  - **C-2d** the bead discontinued mark on a project, in the pickers and on the shopping list · built · 2026-12-15 · Opus 5.5 · PR #249
   - **C-3** the Anchor catalogue · queued
   - **C-4a** Weeks Dye Works' floss (split from C-4; D-138) · built · 2026-12-26 · Opus 5.6 · PR #304
   - **C-4** the rest of the brands she buys · not yet briefed
-- **Stage S — SALs and sets, in parts** (D-139) · S-4 to S-14 queued
+- **Stage S — SALs and sets, in parts** (D-139) · S-5 to S-14 queued
   - **S-1** the parts tables · reviewed · 2026-12-27 · Fable 5.2 · PR #316
   - **S-2** parts on a project · built · 2026-12-27 · Opus 5.6 · PR #317
-  - **S-2b** parts expected (S-2c split off) · built · 2026-12-27 · Opus 5.6 · PR #318
+  - **S-2b** parts expected · built · 2026-12-27 · Opus 5.6 · PR #318
   - **S-2c** the parts' order (D-147) · built · 2026-12-27 · Opus 5.6 · PR #319
   - **S-3** parts fill in the total (D-163) · reviewed · 2026-12-28 · Fable 5.2 · PR #351
   - **S-3c** her count or the parts' (D-165) · built · 2026-12-28 · Opus 5.6 · PR #352
+  - **S-4** one session, split between parts · built · 2026-12-28 · Opus 5.6 · PR #353
   - **DS-7** the parts canon, layout only (D-140 to D-142) · built · 2026-12-27 · Fable 5.2 · PR #306
 - **Stage G — shared projects** (D-148) · DS-8, G-1 to G-14 queued
 - **Stage M — maintenance recurrences** · M-1 and M-2 finished; their lines have left. Live:

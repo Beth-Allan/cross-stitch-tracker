@@ -163,7 +163,7 @@ TypeScript interface/type files; no runtime code. Composed from Prisma-generated
 
 ### Layer 12: Utilities (`src/lib/utils/`)
 
-Pure functions, no side effects: `calendar-date.ts`, `skein-calculator.ts`, `fabric-calculator.ts`, `size-category.ts`, `status.ts`, `status-groups.ts`, `series-progress.ts`, `progress.ts`, `kitting.ts` (the kitting percentage and the one "still to buy" check), `settled.ts`, `focal-point.ts`, `format-file-size.ts`, `format-number.ts`, `format-time.ts`, `natural-sort.ts`, `action-errors.ts` (the two error arms every write action returns), `stats-years.ts` (the years the stats actions accept), `select-option.ts` (narrowing a native `<select>`'s value back to its own options).
+Pure functions, no side effects: `calendar-date.ts`, `skein-calculator.ts`, `fabric-calculator.ts`, `size-category.ts`, `status.ts`, `status-groups.ts`, `series-progress.ts`, `progress.ts`, `kitting.ts` (the kitting percentage and the one "still to buy" check), `logging-parts.ts` (the last part stitched, and the order the logging box lists a project's parts in), `session-parts.ts`, `settled.ts`, `focal-point.ts`, `format-file-size.ts`, `format-number.ts`, `format-time.ts`, `natural-sort.ts`, `action-errors.ts` (the two error arms every write action returns), `stats-years.ts` (the years the stats actions accept), `select-option.ts` (narrowing a native `<select>`'s value back to its own options).
 
 `src/lib/constants.ts` holds literals shared across modules that belong to no single utility.
 

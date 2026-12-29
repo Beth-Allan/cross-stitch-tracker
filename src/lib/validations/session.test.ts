@@ -113,3 +113,38 @@ describe("sessionFormSchema past what the database can hold", () => {
     );
   });
 });
+
+describe("sessionFormSchema — the parts a session is shared between", () => {
+  const session = { projectId: "proj-1", date: "2026-04-10", stitchCount: 230 };
+  const march = { partId: "part-3", stitches: 150 };
+  const april = { partId: "part-4", stitches: 80 };
+
+  function refusal(parts: unknown) {
+    return sessionFormSchema.safeParse({ ...session, parts }).error?.issues[0].message;
+  }
+
+  it("keeps a list left out apart from an empty one", () => {
+    expect(sessionFormSchema.parse(session).parts).toBeUndefined();
+    expect(sessionFormSchema.parse({ ...session, parts: [] }).parts).toEqual([]);
+  });
+
+  it("accepts parts that come to the total, or to less", () => {
+    expect(refusal([march, april])).toBeUndefined();
+    expect(refusal([march])).toBeUndefined();
+  });
+
+  it("refuses parts that come to more than the total", () => {
+    expect(refusal([march, { ...april, stitches: 81 }])).toBe(
+      "The parts add up to more than this session's total",
+    );
+  });
+
+  it("refuses one part named twice", () => {
+    expect(refusal([march, { ...march, stitches: 10 }])).toBe("A part is listed twice");
+  });
+
+  it("refuses a part given nothing, or a fraction of a stitch", () => {
+    expect(refusal([{ ...march, stitches: 0 }])).toBe("Stitch count must be at least 1");
+    expect(refusal([{ ...march, stitches: 1.5 }])).toBe("Stitch count must be a whole number.");
+  });
+});

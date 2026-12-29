@@ -13,6 +13,7 @@ function createSession(overrides: Partial<StitchSessionRow> = {}): StitchSession
     timeSpentMinutes: 75,
     photoKey: null,
     createdAt: new Date("2026-03-19T10:00:00Z"),
+    parts: [],
     ...overrides,
   };
 }

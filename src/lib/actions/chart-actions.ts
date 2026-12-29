@@ -25,7 +25,8 @@ import type { UpdateProjectSettingsInput } from "@/lib/validations/supply";
 import { updateProjectSettingsSchema } from "@/lib/validations/supply";
 import { parseCalendarDate } from "@/lib/utils/calendar-date";
 import { PROJECT_STATUSES } from "@/lib/utils/status";
-import { PROJECT_PARTS_SELECT } from "@/lib/utils/size-category";
+import { PARTS_ORDER, STITCHED_PART_SELECT } from "@/lib/utils/logging-parts";
+import { PART_SIZE_SELECT, PROJECT_PARTS_SELECT } from "@/lib/utils/size-category";
 
 /** Thrown inside a transaction so it rolls back, then returned as its own message. */
 class FabricAlreadyLinkedError extends Error {
@@ -678,14 +679,8 @@ export async function getChart(chartId: string) {
           stitchingApp: { select: { id: true, name: true } },
           fabric: { include: { brand: true } },
           parts: {
-            orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }, { id: "asc" }],
-            select: {
-              id: true,
-              name: true,
-              stitchCount: true,
-              stitchesWide: true,
-              stitchesHigh: true,
-            },
+            orderBy: PARTS_ORDER,
+            select: { ...STITCHED_PART_SELECT, ...PART_SIZE_SELECT },
           },
         },
       },

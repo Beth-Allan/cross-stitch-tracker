@@ -41,6 +41,7 @@ const mockProjects: ActiveProjectForPicker[] = [
     status: "IN_PROGRESS",
     stitchesCompleted: 2500,
     totalStitches: 10000,
+    parts: [],
   },
   {
     projectId: "proj-2",
@@ -50,6 +51,7 @@ const mockProjects: ActiveProjectForPicker[] = [
     status: "KITTED",
     stitchesCompleted: 0,
     totalStitches: 25000,
+    parts: [],
   },
 ];
 
@@ -64,6 +66,7 @@ const editSession = {
   stitchCount: 150,
   timeSpentMinutes: 90,
   photoKey: null,
+  parts: [],
 };
 
 function renderModal(overrides?: Partial<React.ComponentProps<typeof LogSessionModal>>) {
@@ -794,6 +797,7 @@ describe("LogSessionModal", () => {
           chartName: "Winter Cottage",
           stitchesCompleted: 44000,
           totalStitches: 45000,
+          parts: [],
         },
       });
       await waitForDialogFocus();
@@ -1050,6 +1054,7 @@ describe("LogSessionModal", () => {
           status: "IN_PROGRESS",
           stitchesCompleted: 27400,
           totalStitches: 20000,
+          parts: [],
         },
       ],
     });
