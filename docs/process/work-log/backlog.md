@@ -59,6 +59,25 @@ no commitment.
 
 Each line: wish · what it is · old id (`—` where there was none).
 
+- **Statistics, more interesting: a whole section of work** · **Beth's wish, 2026-12-28, at `/tweak` on her "more
+  series information in statistics" (tweak list, 13):** _"Honestly - I feel like "make statistics more interesting"
+  should be a whole work section. Maybe better to take it off tweaks and move it into a whole work section after SAL
+  and Series?"_ Asked now or later, she chose "Later". `/plan-feature`, once Stage S and her series wishes (next
+  entry) are done; the queue holds its row. **What she picked for series**, each an option's label with what the
+  option said:
+  - "Series progress (Recommended)": a ranked list like Designer Completion, each series with its percent finished
+    and the count ("Celtic Santas 43% (3/7)"), closest to finished first, a name opening the series. It counts the
+    charts she owns, as the series boxes do.
+  - "Most stitched series": a ranked list like Most Stitched Genres, the stitches logged in each series and how many
+    projects they came from; a series with nothing stitched stays off it.
+  - "Series at a glance": how many series she has, and how many are finished, in progress and not started.
+  - Offered and not picked: "Still to collect" (owned out of each series' total, and how many are left to get).
+
+  **What the planning session has to bring:** what would make the rest of the page more interesting is not asked yet;
+  no design shows series on the Statistics page (hard rule 4), and its redesign is DS-4 → D-4, so the two are planned
+  together; the entries here that touch the page are "Stats from library data", "The thread line on the stats page",
+  "Estimated completion dates" and "A picture of a chart's colours". Review-gated (`src/lib/queries/stats/`). · —
+
 - **Series: several designers, kinds of series, a quick pick of the series' colours** · **Beth's list, 2026-12-27 (her item 5):** _"Series work - multiple designers, shared colours (quick colour select?), different kind of series - freebies vs from one designer?"_ Asked what shared colours means: _"I think we built this already - it's being able to have a quick select of colours already used in the series so I can easily pick repeats. Similar/the same to how SAL colour picking we built works."_ That picking is S-10's, between the parts of one project: designed (DS-7), queued, not yet built. Nothing offers a series' colours to another chart in it. Today a series holds one optional designer and no kind. This is not Stage G, which shares one lot of thread. `/plan-feature`, after S-10 so it can reuse its box. · —
 - **Company and designer as two names** · **Beth's list, 2026-12-27 (her item 10):** _"Designer vs Company name (ie: Unconventional XStitch and the designer would be someone else? Or the artist?)"_ Asked which names a chart should hold, she chose "Company and designer" over a third name for the artist. Today a chart has one designer name, and the designer form's own example is a company. What she calls each and which a chart must have are her vocabulary: `/stitch-fact`, then `/plan-feature`. A schema change. · —
 - **A picture of a chart's colours** · **Beth's list, 2026-12-27 (her item 17):** _"some sort of visual representation of charts and their colours — a heatline or something using the overall stitches and the number of stitches of each colour."_ New. A colour's count exists where she entered one; a colour with no published swatch (D-42 ③, D-138) has nothing to draw. Where it shows (the chart's page, cards, stats) is not asked yet: `/plan-feature`, with a `/design-session` for the look. · —
@@ -164,8 +183,9 @@ the spacing half of 23 under Design-track inputs), and 25 is a fault (maintenanc
 12. **Taken 2026-12-28, D-160, PR #347 · Add charts from the series** · "Add Chart" on a series' page opens a search of
     every chart outside it; a click adds one and the box stays open for the next. A chart in another series says which,
     and a click moves it. The bin on each row takes a chart out, asking first; the chart is never deleted.
-13. **Series in the statistics** · _"more series information in statistics"_. Ask her what she wants to see there.
-    **Review-gated** (`src/lib/queries/stats/`).
+13. **Closed 2026-12-28, moved, not built · Series in the statistics** · _"more series information in statistics"_.
+    Asked what she wants to see, she picked three things, and asked that statistics become a section of work of its
+    own: "Statistics, more interesting", the first entry under Feature wishes, holds her words and her picks.
 14. **Several designers on one series** · _"Allowing series to have multiple designers"_. Already under Feature wishes
     with her other series wishes, which that row holds for after S-10; this part need not wait. A schema change, so
     review-gated, and it changes what 11 builds.
