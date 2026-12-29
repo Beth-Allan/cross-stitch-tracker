@@ -510,7 +510,7 @@ export function useChartForm({
       if (!name.trim()) return;
       suppressUnloadRef.current = true;
       try {
-        const result = await createSeries({ name: name.trim(), designerId: values.designerId });
+        const result = await createSeries({ name: name.trim() });
         if (!result.success) {
           throw new Error(result.error);
         }
@@ -518,8 +518,7 @@ export function useChartForm({
           id: result.series.id,
           name: result.series.name,
           totalCount: result.series.totalCount,
-          designerId: result.series.designerId,
-          designerName: result.series.designerName,
+          designers: [],
           notes: result.series.notes,
           progress: { ownedCount: 0, finishedCount: 0, totalCount: result.series.totalCount },
           coverCharts: [],
@@ -530,7 +529,7 @@ export function useChartForm({
         suppressUnloadRef.current = false;
       }
     },
-    [setField, values.designerId],
+    [setField],
   );
 
   /** Discarding the form is the answer to the browser's own "leave this page?" question. */

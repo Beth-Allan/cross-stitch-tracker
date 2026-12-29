@@ -41,6 +41,23 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-28 · D-162 · A series' designers are its charts' designers, and the Designer box goes — ruled at `/tweak`
+
+**What needed a ruling.** Her wish (tweak list, 14) is several designers on one series. D-159 had just given a series
+one designer, picked by hand in its box.
+
+**Surfaced to Beth:** she picks as many names as she likes (recommended); the names come "From its charts", with
+"nothing for you to keep up", where "an empty series shows nobody, and any designer you've already set on a series
+stops counting"; or both.
+**Her ruling, 2026-12-28:** "From its charts".
+
+**What it changed.** PR #350. The designer with most charts in the series comes first; a card names up to three, then
+two "and N more"; the series' page names and links them all. Those three are the session's calls. The Designer box
+leaves "Add Series" and "Edit Series", which overturns the designer half of D-159 (its one box for the name, total
+and notes stands), and a series made from the chart form no longer copies the chart's designer. The
+designers she had set stay in the database, unread (ledger). Tests of the picked designer removed or retitled: the
+list is in the PR.
+
 ### 2026-12-28 · D-161 · Previews have one permanent address, and every session may point it — ruled at `/tweak`
 
 **What needed a ruling.** Approving PR #347, Beth said: "to be honest I'm not looking at the previews because it's

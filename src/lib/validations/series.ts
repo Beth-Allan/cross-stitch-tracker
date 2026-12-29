@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { optionalChoice, optionalText, wholeNumber } from "@/lib/validations/fields";
+import { optionalText, wholeNumber } from "@/lib/validations/fields";
 
 /** Exported so the name box stops at the same length. */
 export const MAX_SERIES_NAME_LENGTH = 200;
@@ -14,7 +14,6 @@ export const seriesSchema = z.object({
     .min(1, "Total count must be at least 1")
     .nullable()
     .default(null),
-  designerId: optionalChoice(),
   notes: optionalText(5000, "Notes too long"),
 });
 

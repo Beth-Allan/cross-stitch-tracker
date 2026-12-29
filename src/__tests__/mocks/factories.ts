@@ -75,8 +75,7 @@ export function createMockSeriesWithStats(overrides?: Partial<SeriesWithStats>):
     id: "series-1",
     name: "Test Series",
     totalCount: null,
-    designerId: null,
-    designerName: null,
+    designers: [],
     notes: null,
     progress: { ownedCount: 0, finishedCount: 0, totalCount: null },
     coverCharts: [],
@@ -90,6 +89,7 @@ export function createMockSeriesChart(
   return {
     id: "chart-1",
     name: "Test Chart",
+    designerName: null,
     coverThumbnailUrl: null,
     coverImageUrl: null,
     focalPointX: null,

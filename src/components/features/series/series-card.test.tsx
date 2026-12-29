@@ -7,12 +7,26 @@ describe("SeriesCard", () => {
   it("renders series name and designer name", () => {
     const series = createMockSeriesWithStats({
       name: "Mini Bottles",
-      designerName: "Nora Corbett",
+      designers: [{ id: "d1", name: "Nora Corbett" }],
     });
     render(<SeriesCard series={series} imageUrls={{}} />);
 
     expect(screen.getByText("Mini Bottles")).toBeInTheDocument();
     expect(screen.getByText("by Nora Corbett")).toBeInTheDocument();
+  });
+
+  it("names every designer, and no designer line when its charts name none", () => {
+    const series = createMockSeriesWithStats({
+      designers: [
+        { id: "d1", name: "Nora Corbett" },
+        { id: "d2", name: "Teresa Wentzler" },
+      ],
+    });
+    const { rerender } = render(<SeriesCard series={series} imageUrls={{}} />);
+    expect(screen.getByText("by Nora Corbett and Teresa Wentzler")).toBeInTheDocument();
+
+    rerender(<SeriesCard series={{ ...series, designers: [] }} imageUrls={{}} />);
+    expect(screen.queryByText(/^by /)).not.toBeInTheDocument();
   });
 
   it("renders progress bar with correct width percentage", () => {

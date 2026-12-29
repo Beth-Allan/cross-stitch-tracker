@@ -79,7 +79,7 @@ Each line: wish · what it is · old id (`—` where there was none).
   together; the entries here that touch the page are "Stats from library data", "The thread line on the stats page",
   "Estimated completion dates" and "A picture of a chart's colours". Review-gated (`src/lib/queries/stats/`). · —
 
-- **Series: several designers, kinds of series, a quick pick of the series' colours** · **Beth's list, 2026-12-27 (her item 5):** _"Series work - multiple designers, shared colours (quick colour select?), different kind of series - freebies vs from one designer?"_ Asked what shared colours means: _"I think we built this already - it's being able to have a quick select of colours already used in the series so I can easily pick repeats. Similar/the same to how SAL colour picking we built works."_ That picking is S-10's, between the parts of one project: designed (DS-7), queued, not yet built. Nothing offers a series' colours to another chart in it. Today a series holds one optional designer and no kind. This is not Stage G, which shares one lot of thread. `/plan-feature`, after S-10 so it can reuse its box. · —
+- **Series: several designers, kinds of series, a quick pick of the series' colours** · **Beth's list, 2026-12-27 (her item 5):** _"Series work - multiple designers, shared colours (quick colour select?), different kind of series - freebies vs from one designer?"_ Asked what shared colours means: _"I think we built this already - it's being able to have a quick select of colours already used in the series so I can easily pick repeats. Similar/the same to how SAL colour picking we built works."_ That picking is S-10's, between the parts of one project: designed (DS-7), queued, not yet built. Nothing offers a series' colours to another chart in it. Several designers shipped 2026-12-28 (D-162, PR #350): a series names whoever designed its charts. It has no kind. This is not Stage G, which shares one lot of thread. `/plan-feature`, after S-10 so it can reuse its box. · —
 - **Company and designer as two names** · **Beth's list, 2026-12-27 (her item 10):** _"Designer vs Company name (ie: Unconventional XStitch and the designer would be someone else? Or the artist?)"_ Asked which names a chart should hold, she chose "Company and designer" over a third name for the artist. Today a chart has one designer name, and the designer form's own example is a company. What she calls each and which a chart must have are her vocabulary: `/stitch-fact`, then `/plan-feature`. A schema change. · —
 - **A picture of a chart's colours** · **Beth's list, 2026-12-27 (her item 17):** _"some sort of visual representation of charts and their colours — a heatline or something using the overall stitches and the number of stitches of each colour."_ New. A colour's count exists where she entered one; a colour with no published swatch (D-42 ③, D-138) has nothing to draw. Where it shows (the chart's page, cards, stats) is not asked yet: `/plan-feature`, with a `/design-session` for the look. · —
 - **Genres, tidier** · **Beth's list, 2026-12-27 (her item 18):** _"re-org genre tag structure (nested?)"_ Asked what shape, she chose "Not sure, just tidier". Genres are one flat list of names, a row of pills on the chart form, and Browse has no genre filter. The shape is worked out with her: `/plan-feature`. · —
@@ -187,9 +187,11 @@ the spacing half of 23 under Design-track inputs), and 25 is a fault (maintenanc
 13. **Closed 2026-12-28, moved, not built · Series in the statistics** · _"more series information in statistics"_.
     Asked what she wants to see, she picked three things, and asked that statistics become a section of work of its
     own: "Statistics, more interesting", the first entry under Feature wishes, holds her words and her picks.
-14. **Several designers on one series** · _"Allowing series to have multiple designers"_. Already under Feature wishes
-    with her other series wishes, which that row holds for after S-10; this part need not wait. A schema change, so
-    review-gated, and it changes what 11 builds.
+14. **Taken 2026-12-28, D-162, PR #350 · Several designers on one series** · _"Allowing series to have multiple
+    designers"_; at `/tweak`: _"letting a series have mutliple designers."_ Offered names she picks, the charts' own
+    designers or both, she chose "From its charts": a series names whoever designed the charts in it, and the Designer
+    box 11 added is gone. No schema change after all. On the preview: _"have the designer also on the series tiles
+    when I click on a series"_, so each chart's row on a series' page names its designer, as DesignOS draws it.
 
 ## Tweaks taken on the spot
 

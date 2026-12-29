@@ -6,13 +6,11 @@ describe("seriesSchema", () => {
     const result = seriesSchema.parse({
       name: "Frosted Pumpkins",
       totalCount: 12,
-      designerId: "d1",
       notes: "Monthly",
     });
 
     expect(result.name).toBe("Frosted Pumpkins");
     expect(result.totalCount).toBe(12);
-    expect(result.designerId).toBe("d1");
     expect(result.notes).toBe("Monthly");
   });
 
@@ -26,16 +24,14 @@ describe("seriesSchema", () => {
     );
   });
 
-  it("accepts null totalCount, null designerId, null notes", () => {
+  it("accepts null totalCount and null notes", () => {
     const result = seriesSchema.parse({
       name: "Test",
       totalCount: null,
-      designerId: null,
       notes: null,
     });
 
     expect(result.totalCount).toBeNull();
-    expect(result.designerId).toBeNull();
     expect(result.notes).toBeNull();
   });
 
@@ -49,10 +45,9 @@ describe("seriesSchema", () => {
     expect(() => seriesSchema.parse({ name: "Test", notes: longNotes })).toThrow("Notes too long");
   });
 
-  it("stores blank notes and a cleared designer selection as absent", () => {
-    const result = seriesSchema.parse({ name: "Test", designerId: "", notes: "   " });
+  it("stores blank notes as absent", () => {
+    const result = seriesSchema.parse({ name: "Test", notes: "   " });
 
-    expect(result.designerId).toBeNull();
     expect(result.notes).toBeNull();
   });
 });

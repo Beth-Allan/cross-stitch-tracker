@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { Fragment, useState, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -27,12 +27,7 @@ import { formatNumber } from "@/lib/utils/format-number";
 import { calculateProgressPercent } from "@/lib/utils/progress";
 import { listCoverKey } from "@/lib/utils/cover-keys";
 import { getObjectPositionStyle } from "@/lib/utils/focal-point";
-import type {
-  ChartToAdd,
-  SeriesDetail as SeriesDetailType,
-  SeriesChart,
-  SeriesDesigner,
-} from "@/types/series";
+import type { ChartToAdd, SeriesDetail as SeriesDetailType, SeriesChart } from "@/types/series";
 
 type ChartSortKey = "name" | "stitchCount" | "status";
 type SortDir = "asc" | "desc";
@@ -49,12 +44,11 @@ const STATUS_ORDER: Record<string, number> = {
 
 interface SeriesDetailProps {
   series: SeriesDetailType;
-  designers: SeriesDesigner[];
   chartsToAdd: ChartToAdd[];
   imageUrls: Record<string, string>;
 }
 
-export function SeriesDetail({ series, designers, chartsToAdd, imageUrls }: SeriesDetailProps) {
+export function SeriesDetail({ series, chartsToAdd, imageUrls }: SeriesDetailProps) {
   const router = useRouter();
 
   const [editModalOpen, setEditModalOpen] = useState(false);
@@ -136,15 +130,20 @@ export function SeriesDetail({ series, designers, chartsToAdd, imageUrls }: Seri
         <div className="min-w-0 flex-1">
           <h1 className="font-heading text-2xl font-semibold">{series.name}</h1>
 
-          {series.designerId && series.designerName && (
+          {series.designers.length > 0 && (
             <p className="text-muted-foreground mt-0.5 text-sm">
               by{" "}
-              <Link
-                href={`/designers/${series.designerId}`}
-                className="text-primary hover:text-primary/80 transition-colors"
-              >
-                {series.designerName}
-              </Link>
+              {series.designers.map((designer, i) => (
+                <Fragment key={designer.id}>
+                  {i > 0 && (i === series.designers.length - 1 ? " and " : ", ")}
+                  <Link
+                    href={`/designers/${designer.id}`}
+                    className="text-primary hover:text-primary/80 transition-colors"
+                  >
+                    {designer.name}
+                  </Link>
+                </Fragment>
+              ))}
             </p>
           )}
 
@@ -255,12 +254,7 @@ export function SeriesDetail({ series, designers, chartsToAdd, imageUrls }: Seri
         )}
       </div>
 
-      <SeriesFormModal
-        open={editModalOpen}
-        onOpenChange={setEditModalOpen}
-        designers={designers}
-        series={series}
-      />
+      <SeriesFormModal open={editModalOpen} onOpenChange={setEditModalOpen} series={series} />
 
       <AddChartDialog
         open={addChartOpen}
@@ -324,15 +318,20 @@ function ChartRow({ chart, seriesId, imageUrls }: ChartRowProps) {
 
         <div className="min-w-0 flex-1">
           <p className="text-foreground truncate text-sm font-semibold">{chart.name}</p>
-          <div className="text-muted-foreground flex items-center gap-2 text-xs">
-            <span>{formatNumber(effectiveCount)} stitches</span>
-            {effectiveCount > 0 && (
-              <SizeBadge
-                stitchCount={chart.stitchCount}
-                stitchesWide={chart.stitchesWide}
-                stitchesHigh={chart.stitchesHigh}
-              />
+          <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs">
+            {chart.designerName && (
+              <span className="max-w-full truncate">{chart.designerName}</span>
             )}
+            <span className="flex items-center gap-2">
+              <span>{formatNumber(effectiveCount)} stitches</span>
+              {effectiveCount > 0 && (
+                <SizeBadge
+                  stitchCount={chart.stitchCount}
+                  stitchesWide={chart.stitchesWide}
+                  stitchesHigh={chart.stitchesHigh}
+                />
+              )}
+            </span>
           </div>
         </div>
 
