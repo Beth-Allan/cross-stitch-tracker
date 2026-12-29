@@ -140,7 +140,7 @@ test wrote, so it could never disagree with the SQL. `largestRead()` is the most
 returned, which is how a test holds a query to a bounded read. It also tests what the database
 itself refuses and what a delete takes with it (`parts-database.test.ts`), and the order
 parts end up in after a move (`parts-order.test.ts`), and which splits an edited session keeps
-(`session-parts.test.ts`), which a mock cannot.
+and what each part adds up to (`session-parts.test.ts`), which a mock cannot.
 Everything else keeps the mock.
 
 ### Factories

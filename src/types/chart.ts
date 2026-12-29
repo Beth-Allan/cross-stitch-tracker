@@ -16,7 +16,10 @@ import type {
 } from "@/generated/prisma/client";
 
 export type PartData = StitchedPart &
-  Pick<ProjectPart, "stitchCount" | "stitchesWide" | "stitchesHigh">;
+  Pick<ProjectPart, "stitchCount" | "stitchesWide" | "stitchesHigh"> & {
+    /** What its sessions gave it (`loadPartStitches`) */
+    stitched: number;
+  };
 
 export type ProjectWithRelations = Project & {
   storageLocation: Pick<StorageLocation, "id" | "name"> | null;

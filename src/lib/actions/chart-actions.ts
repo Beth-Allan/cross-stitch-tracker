@@ -25,6 +25,7 @@ import type { UpdateProjectSettingsInput } from "@/lib/validations/supply";
 import { updateProjectSettingsSchema } from "@/lib/validations/supply";
 import { parseCalendarDate } from "@/lib/utils/calendar-date";
 import { PROJECT_STATUSES } from "@/lib/utils/status";
+import { loadPartStitches } from "@/lib/queries/part-stitches";
 import { PARTS_ORDER, STITCHED_PART_SELECT } from "@/lib/utils/logging-parts";
 import { PART_SIZE_SELECT, PROJECT_PARTS_SELECT } from "@/lib/utils/size-category";
 
@@ -706,7 +707,9 @@ export async function getChart(chartId: string) {
   if (!chart || !chart.project || chart.project.userId !== user.id) {
     return null;
   }
-  return chart;
+  const { project } = chart;
+  const withStitches = await loadPartStitches(project.parts);
+  return { ...chart, project: { ...project, parts: withStitches(project.parts) } };
 }
 
 export async function getCharts() {

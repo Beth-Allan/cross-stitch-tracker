@@ -1,5 +1,6 @@
 import type { Prisma } from "@/generated/prisma/client";
 import type { LoggingPart } from "@/types/session";
+import { partSize, type SizeFigures } from "./size-category";
 
 /** The parts' own order. The place is not unique, so ties are settled down to the id. */
 export const PARTS_ORDER = [
@@ -59,14 +60,18 @@ export function lastStitchedPart<Part extends StitchedPart>(parts: Part[]): Part
  * A project's parts as the logging box lists them: the last one stitched, the other unfinished
  * ones in order, then the finished.
  */
-export function partsForLogging(parts: StitchedPart[]): LoggingPart[] {
+export function partsForLogging(
+  parts: (StitchedPart & SizeFigures & { stitched: number })[],
+): LoggingPart[] {
   const last = lastStitchedPart(parts);
   const unfinished = parts.filter((part) => part.finishedAt === null && part !== last);
   const finished = parts.filter((part) => part.finishedAt !== null);
 
-  return [...(last ? [last] : []), ...unfinished, ...finished].map(({ id, name, finishedAt }) => ({
-    id,
-    name,
-    finished: finishedAt !== null,
+  return [...(last ? [last] : []), ...unfinished, ...finished].map((part) => ({
+    id: part.id,
+    name: part.name,
+    finished: part.finishedAt !== null,
+    stitched: part.stitched,
+    size: partSize(part).count,
   }));
 }

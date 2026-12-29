@@ -66,6 +66,30 @@ describe("the list", () => {
     expect(within(row("March")).getByText("No stitch count yet")).toBeInTheDocument();
   });
 
+  it("says how far each part is, and gives no percentage to one with no size", () => {
+    renderTab([
+      { ...JANUARY, stitched: 1674 },
+      { ...FEBRUARY, stitched: 0 },
+      { ...MARCH, stitched: 620 },
+    ]);
+
+    expect(within(row("January")).getByText("1,674 of 2,700 stitches")).toBeInTheDocument();
+    expect(within(row("January")).getByText("62%")).toBeInTheDocument();
+    expect(within(row("February")).getByText("2,700 stitches (approx.)")).toBeInTheDocument();
+    expect(within(row("February")).getByText("0%")).toBeInTheDocument();
+    expect(
+      within(row("March")).getByText("620 stitches · no stitch count yet"),
+    ).toBeInTheDocument();
+    expect(within(row("March")).queryByText(/%/)).not.toBeInTheDocument();
+  });
+
+  it("stops at 100% for a part logged past its size", () => {
+    renderTab([{ ...JANUARY, stitched: 2780 }]);
+
+    expect(within(row("January")).getByText("2,780 of 2,700 stitches")).toBeInTheDocument();
+    expect(within(row("January")).getByText("100%")).toBeInTheDocument();
+  });
+
   it("reads 1 part for one", () => {
     renderTab([JANUARY]);
     expect(screen.getByText("1 part")).toBeInTheDocument();
@@ -150,6 +174,26 @@ describe("one part, open", () => {
 
     await userEvent.click(row("February"));
     expect(row("February")).toHaveAttribute("aria-expanded", "false");
+  });
+
+  const panelOf = (name: string) =>
+    within(document.getElementById(row(name).getAttribute("aria-controls")!)!);
+
+  it("shows its progress and what was stitched", async () => {
+    renderTab([{ ...JANUARY, stitched: 1674 }]);
+    await userEvent.click(row("January"));
+
+    expect(panelOf("January").getByRole("progressbar")).toHaveAttribute("aria-valuenow", "62");
+    expect(panelOf("January").getByText("1,674 stitches · 62%")).toBeInTheDocument();
+  });
+
+  it("says why there is no percentage when it has no size", async () => {
+    renderTab([{ ...MARCH, stitched: 620 }]);
+    await userEvent.click(row("March"));
+
+    expect(panelOf("March").queryByRole("progressbar")).not.toBeInTheDocument();
+    expect(panelOf("March").getByText("620 stitches")).toBeInTheDocument();
+    expect(panelOf("March").getByText("No percentage until it has a size")).toBeInTheDocument();
   });
 
   it("saves a new name and an exact count", async () => {

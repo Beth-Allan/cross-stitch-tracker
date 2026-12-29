@@ -35,6 +35,15 @@ export interface SizeFigures {
   stitchesHigh: number | null;
 }
 
+/** A part is sized as a chart is: its count, or width × height when that is all there is. */
+export function partSize(part: SizeFigures) {
+  return getEffectiveStitchCount(
+    part.stitchCount ?? 0,
+    part.stitchesWide ?? 0,
+    part.stitchesHigh ?? 0,
+  );
+}
+
 /** What a project's parts say about its total: select it with `PROJECT_PARTS_SELECT`. */
 export interface ProjectParts {
   partsExpected: number | null;

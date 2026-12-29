@@ -1,19 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { lastStitchedPart, partsForLogging, type StitchedPart } from "./logging-parts";
+import { createMockPart } from "@/__tests__/mocks";
+import { lastStitchedPart, partsForLogging } from "./logging-parts";
 
 const JANUARY = { id: "jan", name: "January" };
 const FEBRUARY = { id: "feb", name: "February" };
 const MARCH = { id: "mar", name: "March" };
 const APRIL = { id: "apr", name: "April" };
 const MAY = { id: "may", name: "May" };
+const NO_FIGURES = { stitched: 0, size: 0 };
 
 /** A part whose newest session is the one given, or that no session names. */
 function part(
   named: { id: string; name: string },
   newest?: { on: string; stitches: number; session?: string; loggedAt?: string },
   finished = false,
-): StitchedPart {
-  return {
+) {
+  return createMockPart({
     ...named,
     finishedAt: finished ? new Date("2026-06-01T12:00:00Z") : null,
     sessions: newest
@@ -28,7 +30,7 @@ function part(
           },
         ]
       : [],
-  };
+  });
 }
 
 describe("lastStitchedPart", () => {
@@ -97,11 +99,11 @@ describe("partsForLogging", () => {
     ];
 
     expect(partsForLogging(parts)).toEqual([
-      { ...APRIL, finished: false },
-      { ...FEBRUARY, finished: false },
-      { ...MARCH, finished: false },
-      { ...MAY, finished: false },
-      { ...JANUARY, finished: true },
+      { ...APRIL, finished: false, ...NO_FIGURES },
+      { ...FEBRUARY, finished: false, ...NO_FIGURES },
+      { ...MARCH, finished: false, ...NO_FIGURES },
+      { ...MAY, finished: false, ...NO_FIGURES },
+      { ...JANUARY, finished: true, ...NO_FIGURES },
     ]);
   });
 

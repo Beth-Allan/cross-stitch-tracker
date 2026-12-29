@@ -3,11 +3,13 @@
 import { useId, useState } from "react";
 import { ArrowUpDown, ChevronDown, ChevronRight, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { partSize } from "@/lib/utils/size-category";
 import { DetailRow } from "../detail-row";
+import { ProgressBar } from "../progress-bar";
 import type { PartData } from "@/types/chart";
 import { MovePartDialog } from "./move-part-dialog";
 import { PartEditForm, RemovePartButton, type PartField } from "./part-edit-form";
-import { partSize, partSizeText } from "./part-size";
+import { partLine, partPercent, partSizeText, stitchesText } from "./part-size";
 import { RemovePartDialog } from "./remove-part-dialog";
 
 interface PartRowProps {
@@ -24,6 +26,7 @@ export function PartRow({ projectId, part, number, parts }: PartRowProps) {
   const [editing, setEditing] = useState<PartField | null>(null);
   const [moving, setMoving] = useState(false);
   const [removing, setRemoving] = useState(false);
+  const percent = partPercent(part);
   const Chevron = open ? ChevronDown : ChevronRight;
 
   return (
@@ -40,8 +43,9 @@ export function PartRow({ projectId, part, number, parts }: PartRowProps) {
         </span>{" "}
         <span className="min-w-0 flex-1">
           <span className="text-foreground block truncate text-sm font-medium">{part.name}</span>{" "}
-          <span className="text-muted-foreground block truncate text-xs">{partSizeText(part)}</span>
-        </span>
+          <span className="text-muted-foreground block truncate text-xs">{partLine(part)}</span>
+        </span>{" "}
+        {percent !== null && <RowProgress percent={percent} />}
         <Chevron className="text-muted-foreground size-4 shrink-0" aria-hidden="true" />
       </button>
 
@@ -57,7 +61,11 @@ export function PartRow({ projectId, part, number, parts }: PartRowProps) {
           />
         ) : (
           <>
+            {percent !== null && (
+              <ProgressBar value={part.stitched} max={partSize(part).count} className="mb-2" />
+            )}
             <DetailRow label="Size" value={<SizeValue part={part} onEdit={setEditing} />} />
+            <DetailRow label="Stitched" value={<StitchedValue part={part} />} />
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <Button
                 variant="outline"
@@ -97,6 +105,36 @@ export function PartRow({ projectId, part, number, parts }: PartRowProps) {
         part={part}
       />
     </li>
+  );
+}
+
+/** On a phone the percentage stands alone: the bar would leave the name no room. */
+function RowProgress({ percent }: { percent: number }) {
+  return (
+    <span className="flex shrink-0 items-center gap-2 sm:w-36">
+      <span
+        aria-hidden="true"
+        className="bg-muted hidden h-1.5 flex-1 overflow-hidden rounded-full sm:block"
+      >
+        <span className="bg-primary block h-full rounded-full" style={{ width: `${percent}%` }} />
+      </span>
+      <span className="text-muted-foreground text-right font-mono text-xs tabular-nums sm:w-9">
+        {percent}%
+      </span>
+    </span>
+  );
+}
+
+function StitchedValue({ part }: { part: PartData }) {
+  const stitched = stitchesText(part.stitched);
+  const percent = partPercent(part);
+
+  if (percent !== null) return `${stitched} · ${percent}%`;
+  return (
+    <>
+      <span className="block">{stitched}</span>
+      <span className="text-muted-foreground block text-xs">No percentage until it has a size</span>
+    </>
   );
 }
 

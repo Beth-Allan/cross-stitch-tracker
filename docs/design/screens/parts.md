@@ -355,13 +355,14 @@ rule 4), with the recommendation given here where there is one.
 - **The offer to finish the project** when its last expected part is finished (S-6, S-R5).
 - **"Open pattern" when the last part stitched has no file** (S-13). Recommended: the button is
   left off.
-- **The Sessions page**, which lists every project's sessions (S-5). Recommended: the same "Part"
+- **The Sessions page**, which lists every project's sessions (S-5b). Recommended: the same "Part"
   words as the project's tab.
 - **A shopping figure that is both "so far" and "+ unknown"** (S-11).
 
 These follow a pattern the app already has, so they need no drawing: the "Remove part" dialog is
 the app's delete dialog with S-R6's words; a part logged past its size warns as a project does
-today.
+today. S-5's own words for it, for her to see on its preview: "This takes March past 100% — 2,780 of 2,700
+stitches. Log it anyway?", one sentence for each part and one for the project, asked once.
 
 ## Which item builds what
 
@@ -372,7 +373,8 @@ today.
 | §3 "Move"                                                                       | S-2c |
 | §10 the notice                                                                  | S-3c |
 | §8                                                                              | S-4  |
-| §2 and §3 progress, §11                                                         | S-5  |
+| §2 and §3 progress                                                              | S-5  |
+| §11                                                                             | S-5b |
 | §6, the "· 2 finished" count, "Undo finish", "Add date"                         | S-6  |
 | §7, the file button, "+ File", the Pattern lines, the Pattern box in "Add part" | S-8  |
 | §3 the picture, "Change photo", §6's photo box                                  | S-9  |
