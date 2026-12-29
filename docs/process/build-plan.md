@@ -2843,7 +2843,7 @@ Every chart has a width × height (VOC-014), so a project's total never reads "s
 ### S-5b Parts in the session lists — **split from S-5 2026-12-28; ungated; UI-touching; preview before merge**
 
 - **Objective:** the session lists say which parts were worked on, and earlier sessions can be given to a part.
-- **Cited specs:** S-0 (S-R3, S-R9) · D-139 ① · D-141 ⑥ · canon §11
+- **Cited specs:** S-0 (S-R3, S-R9) · D-139 ① · D-141 ⑥ · SES-012 · canon §11
 - **Scope:** the "Part" column of `session-table.tsx` on the project's Sessions tab, with "31 sessions logged · 28 for
   no part"; giving earlier sessions to a part, several at once, from "Select".
 - **Traps:** ① The Stats page's session history reads a gated query and is

@@ -708,7 +708,7 @@ export async function getChart(chartId: string) {
     return null;
   }
   const { project } = chart;
-  const withStitches = await loadPartStitches(project.parts);
+  const withStitches = await loadPartStitches(user.id, project.parts);
   return { ...chart, project: { ...project, parts: withStitches(project.parts) } };
 }
 

@@ -35,6 +35,7 @@ const {
 } = await import("@/lib/actions/session-actions");
 const { getChart } = await import("@/lib/actions/chart-actions");
 const { getPersonalBests } = await import("@/lib/queries/stats");
+const { loadPartStitches } = await import("@/lib/queries/part-stitches");
 const { lastStitchedPart } = await import("@/lib/utils/logging-parts");
 
 beforeAll(async () => {
@@ -267,6 +268,15 @@ describe("what each part has been given so far", () => {
     const chart = await getChart(chartId);
 
     expect(figures(chart!.project!.parts)).toEqual({ March: 650, April: 80, May: 0 });
+  });
+
+  it("tells nobody else what a part was given", async () => {
+    const { projectId, partIds } = await projectWith(["March"]);
+    await logged(projectId, { stitchCount: 150, parts: [{ partId: partIds[0], stitches: 150 }] });
+    const march = [{ id: partIds[0] }];
+
+    expect((await loadPartStitches("user-1", march))(march)[0].stitched).toBe(150);
+    expect((await loadPartStitches("user-2", march))(march)[0].stitched).toBe(0);
   });
 
   it("gives the logging box each part's figure and its size, by either list", async () => {

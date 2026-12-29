@@ -457,7 +457,10 @@ export async function getAllSessions(params: SessionListInput) {
       take: SESSIONS_PAGE_SIZE,
     });
 
-    const withStitches = await loadPartStitches(sessions.flatMap((s) => s.project.parts));
+    const withStitches = await loadPartStitches(
+      user.id,
+      sessions.flatMap((s) => s.project.parts),
+    );
 
     const mapped: StitchSessionRow[] = sessions.map((s) => ({
       id: s.id,
@@ -508,7 +511,10 @@ export const getActiveProjectsForPicker = cache(async function getActiveProjects
       orderBy: { chart: { name: "asc" } },
     });
 
-    const withStitches = await loadPartStitches(projects.flatMap((p) => p.parts));
+    const withStitches = await loadPartStitches(
+      user.id,
+      projects.flatMap((p) => p.parts),
+    );
 
     const mapped: ActiveProjectForPicker[] = projects.map((p) => ({
       projectId: p.id,
