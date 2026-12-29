@@ -78,24 +78,28 @@ deliberately absent.
     CSP change or images silently fail to load
   - Storage keys:
     - Raw upload (all categories): `<category>/<entityId>/<nanoid>-<sanitizedName>`, where
-      `<category>` is `covers`, `sessions`, or `files`. `<sanitizedName>` is reduced to
+      `<category>` is `covers`, `sessions`, `files`, or `parts`. `<sanitizedName>` is reduced to
       `[A-Za-z0-9._-]` at upload time; keys written before that rule still read back, because
       `parseStorageKey` bounds the name segment rather than re-spelling it
     - Optimized image: `<category>/<entityId>/opt-<nanoid>.webp`
-    - Thumbnail: `covers/<chartId>/thumb-<nanoid>.webp` — **covers only.** A chart records two
-      keys (`coverImageUrl`, `coverThumbnailUrl`); a `StitchSession` records one (`photoKey`), so
+    - Thumbnail: `<category>/<entityId>/thumb-<nanoid>.webp` — **covers and parts only.** A chart
+      records two keys (`coverImageUrl`, `coverThumbnailUrl`), and so does a part (`pictureKey`,
+      `thumbnailKey`); a `StitchSession` records one (`photoKey`), so
       `processAndStoreImage` writes a session no thumbnail. A derivative nothing records is an
       orphan the moment it is stored and nothing can ever name it again (item P8, 2026-08-17)
     - **A saved cover always ends up under its own chart id** (item P15, 2026-08-17), because
       the derivatives are keyed by the entity rather than by where the raw upload landed. That is
       what moves a cover uploaded from the create form off `covers/unsaved/…`
   - Image optimization: raw upload → `sharp` WebP conversion → derivative(s) stored → row
-    updated → **only then** is the raw object deleted. **One pipeline, both kinds of image**
+    updated → **only then** is the raw object deleted. **One pipeline, every kind of image**
     (item P15): a chart cover and a session photo run the same `processAndStoreImage`, so a cover
     is stored as a 1200px WebP plus its thumbnail instead of at full upload size. If optimization
     fails, the raw image is preserved and used as-is — the row keeps naming it, so nothing is
     deleted; a chart save reports it to the user as a warning, a session logs and moves on.
-    Objects under `files/` (PDFs and other chart files) are stored as uploaded and never converted
+    A photo is turned the right way up first (S-9): a phone stores one on its side with a note, and
+    the copies carry no notes. **A part's picture is stricter** (S-9, `part-picture.ts`): it is shrunk
+    before the row is written, so one that cannot be is refused, the part keeps what it had, and the
+    row never names a raw upload. Objects under `files/` (PDFs and other chart files) are stored as uploaded and never converted
   - **The pipeline step itself is `src/lib/actions/storage/cover-optimization.ts`** (item P16,
     2026-08-20), deliberately without a `"use server"` directive: the save path and the backfill
     below run the same step, and exporting it from an action file would publish "re-point this
@@ -138,16 +142,20 @@ deliberately absent.
     dialog uploads under whichever project is picked at that moment, and the project can be changed
     afterwards. A shrunken photo is filed under its session's id, so another session's is refused
     by the project half and one kept as uploaded by the row half
+  - **A part's picture is fenced by its key** (S-9): the browser uploads it under `parts/<partId>/…`,
+    and `isPartsOwnUpload` refuses a key filed under any other part, and the ones the part's row
+    already names, since saving removes the upload it was made from
   - **Object lifecycle — what removes what** (item P8, 2026-08-17):
-    - `deleteChart` reads the chart's cover, thumbnail, every `ChartFile.url` and every
-      `StitchSession.photoKey` **before** deleting the row, then removes them in one batched
+    - `deleteChart` reads the chart's cover, thumbnail, every `ChartFile.url`, every
+      `StitchSession.photoKey` and every part's `pictureKey` and `thumbnailKey` **before** deleting the row, then removes them in one batched
       `DeleteObjects` per 1000 keys (`discardStoredObjects`, in `src/lib/r2.ts` rather than an
       action file — a bulk delete exported from a `"use server"` module would be a live endpoint
       taking an unbounded key list). The cascade destroys the only record of those keys, so
-      reading them first is the whole game. Two kinds of storage column are left out, because
-      nothing writes them yet: `Project.finishPhotoUrl` (maintenance-ledger row), and a part's
-      `ProjectPart.pictureKey` and `thumbnailKey` (S-1), which join the collection with S-9, the
-      item that writes them
+      reading them first is the whole game. One storage column is left out, because
+      nothing writes it yet: `Project.finishPhotoUrl` (maintenance-ledger row)
+    - Replacing a part's picture, taking it off, or removing the part removes both its objects once
+      the write is in (`withPartPicture`, `removePart`). The old keys are read inside the
+      transaction, with the project held, so two saves at once leave one picture and no orphan
     - Saving a cover — adding one, replacing it, or taking it off the chart — removes each old
       object **only once the row has stopped naming it**. One rule covers every case, including
       the raw upload the optimized copy supersedes: on a failed optimization the row still names

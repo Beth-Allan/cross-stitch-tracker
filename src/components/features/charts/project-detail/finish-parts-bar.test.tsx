@@ -45,6 +45,7 @@ function Page({ parts, onProjectFinished }: { parts: PartData[]; onProjectFinish
         projectId="proj-1"
         chartId="chart-1"
         files={[]}
+        imageUrls={{}}
         parts={parts}
         disagreement={null}
         partsExpected={null}

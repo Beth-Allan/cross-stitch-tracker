@@ -9,6 +9,7 @@ import {
   type UpdatePartInput,
 } from "@/lib/validations/part";
 import type { ChartFileData } from "@/types/chart";
+import type { PictureChoice } from "./use-part-picture";
 import type { PartWrite, WriteResult } from "./use-part-write";
 import { savedButNotGiven, uploadWorkingCopy } from "./working-copies";
 
@@ -26,6 +27,8 @@ interface PartSave {
   partName: string;
   /** The form, so a failure that comes after she has left it or folded it away is said elsewhere */
   formRef: RefObject<HTMLFormElement | null>;
+  /** Left out where the form has no picture */
+  picture?: PictureChoice;
   write: PartWrite;
   action: (input: UpdatePartInput) => Promise<WriteResult>;
   onDone: () => void;
@@ -58,13 +61,13 @@ export function usePartFiles(chartId: string, current: ChartFileData[] = []) {
   }
 
   /**
-   * Uploads what came from her device, then saves the part with its files. Files that did upload are
+   * Uploads what came from her device, then saves the part with its files and picture. Files that did upload are
    * remembered, so saving again after a refusal never sends one twice.
    */
-  async function save({ part, partName, formRef, write, action, onDone }: PartSave) {
+  async function save({ part, partName, formRef, picture, write, action, onDone }: PartSave) {
     const files = [...picked];
 
-    const fail = (reason: string): WriteResult => {
+    const fail = (reason: string): Extract<WriteResult, { success: false }> => {
       const landed = files.filter(({ file, fileId }) => file && fileId);
       const names = landed.map(({ filename }) => filename);
       const error = names.length > 0 ? savedButNotGiven(reason, names, partName) : reason;
@@ -72,7 +75,10 @@ export function usePartFiles(chartId: string, current: ChartFileData[] = []) {
       return { success: false, error };
     };
 
-    async function upload(): Promise<WriteResult> {
+    /** Everything the action needs beside the part itself: what went to storage, and what goes. */
+    async function upload(): Promise<
+      { success: true; changes: Partial<UpdatePartInput> } | { success: false; error: string }
+    > {
       const checked = partSchema.safeParse(part);
       if (!checked.success) return fail(firstValidationMessage(checked.error));
       if (files.length > MAX_FILES_PER_SAVE) return fail(TOO_MANY_FILES);
@@ -84,20 +90,26 @@ export function usePartFiles(chartId: string, current: ChartFileData[] = []) {
         files[index] = { filename, file, fileId: result.fileId };
         setPicked([...files]);
       }
-      return { success: true };
+      const uploadedPicture = await picture?.upload();
+      if (uploadedPicture?.success === false) return fail(uploadedPicture.error);
+
+      const fileIds = files.flatMap(({ fileId }) => fileId ?? []);
+      return {
+        success: true,
+        changes: {
+          ...(fileIds.length > 0 && { fileIds }),
+          ...(takenIds.length > 0 && { takenFileIds: takenIds }),
+          ...uploadedPicture?.change,
+        },
+      };
     }
 
     write.hold();
     const uploaded = await upload();
     write.run(async () => {
       if (!uploaded.success) return uploaded;
-      const fileIds = files.flatMap(({ fileId }) => fileId ?? []);
       try {
-        const result = await action({
-          ...part,
-          ...(fileIds.length > 0 && { fileIds }),
-          ...(takenIds.length > 0 && { takenFileIds: takenIds }),
-        });
+        const result = await action({ ...part, ...uploaded.changes });
         return result.success ? result : fail(result.error);
       } catch (error) {
         console.error("Part write failed:", error);

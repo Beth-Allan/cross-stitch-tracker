@@ -8,8 +8,7 @@ import {
 } from "@/lib/actions/storage/upload-actions";
 import {
   ALLOWED_IMAGE_TYPES,
-  EMPTY_FILE,
-  MAX_FILE_SIZE,
+  imageFileProblem,
   MAX_FILE_SIZE_LABEL,
 } from "@/lib/validations/upload";
 import { cn } from "@/lib/utils";
@@ -84,20 +83,9 @@ export function CoverImageUpload({
     };
   }, [currentImageUrl, loadAttempt]);
 
-  const validateFile = useCallback((file: File): string | null => {
-    if (!ALLOWED_IMAGE_TYPES.includes(file.type as (typeof ALLOWED_IMAGE_TYPES)[number])) {
-      return "Invalid file type. Please upload a PNG, JPG, or WebP image.";
-    }
-    if (file.size === 0) return EMPTY_FILE;
-    if (file.size > MAX_FILE_SIZE) {
-      return `File is too large. Maximum size is ${MAX_FILE_SIZE_LABEL}.`;
-    }
-    return null;
-  }, []);
-
   const uploadFile = useCallback(
     async (file: File) => {
-      const validationError = validateFile(file);
+      const validationError = imageFileProblem(file);
       if (validationError) {
         setError(validationError);
         setState("error");
@@ -154,7 +142,7 @@ export function CoverImageUpload({
         onUploadingChange?.(false);
       }
     },
-    [onUploadComplete, onUploadingChange, validateFile],
+    [onUploadComplete, onUploadingChange],
   );
 
   const handleDrop = useCallback(

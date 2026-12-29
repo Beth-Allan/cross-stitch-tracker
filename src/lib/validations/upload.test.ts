@@ -20,7 +20,7 @@ describe("parseStorageKey", () => {
   });
 
   it("accepts every category the app writes", () => {
-    for (const category of ["covers", "files", "sessions"]) {
+    for (const category of ["covers", "files", "sessions", "parts"]) {
       expect(parseStorageKey(`${category}/entity-1/abc-file.png`)?.category).toBe(category);
     }
   });

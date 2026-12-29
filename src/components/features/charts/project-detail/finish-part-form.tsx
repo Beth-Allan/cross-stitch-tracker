@@ -1,7 +1,8 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useRef } from "react";
 import { Check } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { finishPart } from "@/lib/actions/part-actions";
 import { deviceCalendarDate, toCalendarDate } from "@/lib/utils/calendar-date";
@@ -9,6 +10,9 @@ import type { PartData } from "@/types/chart";
 import { FormField } from "../form-primitives/form-field";
 import { FinishDateBox, useFinishDate } from "./finish-date-box";
 import type { ProjectOffer } from "./finish-project-dialog";
+import { PictureField } from "./part-picture";
+import { isOnScreen } from "./use-part-files";
+import { usePictureChoice } from "./use-part-picture";
 import { usePartWrite } from "./use-part-write";
 
 interface FinishPartFormProps {
@@ -27,14 +31,38 @@ export function FinishPartForm({ projectId, part, onClose, onFinished }: FinishP
     if (marking) return deviceCalendarDate();
     return part.finishDate ? toCalendarDate(part.finishDate) : "";
   });
-  const { error, isPending, run } = usePartWrite();
+  const photo = usePictureChoice(part.id);
+  const formRef = useRef<HTMLFormElement>(null);
+  const { error, isPending, hold, run } = usePartWrite();
   const problem = finishDate.problem ?? error;
 
-  function handleSubmit(e: React.FormEvent) {
+  /** The upload can outlast her looking: a failure she would not see in the form is said elsewhere. */
+  function fail(reason: string) {
+    if (!isOnScreen(formRef.current)) {
+      toast.error(`${part.name} wasn't ${marking ? "marked finished" : "saved"}. ${reason}`);
+    }
+    return { success: false as const, error: reason };
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!finishDate.check()) return;
+    hold();
+    const uploaded = await photo.upload();
     run(
-      () => finishPart(projectId, part.id, { finishDate: finishDate.toSave }),
+      async () => {
+        if (!uploaded.success) return fail(uploaded.error);
+        try {
+          const result = await finishPart(projectId, part.id, {
+            finishDate: finishDate.toSave,
+            ...uploaded.change,
+          });
+          return result.success ? result : fail(result.error);
+        } catch (err) {
+          console.error("Part write failed:", err);
+          return fail("Something went wrong. Please try again.");
+        }
+      },
       ({ projectOffer }) => {
         onClose();
         onFinished(projectOffer);
@@ -43,11 +71,11 @@ export function FinishPartForm({ projectId, part, onClose, onFinished }: FinishP
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate>
+    <form ref={formRef} onSubmit={handleSubmit} noValidate>
       <p className="font-heading text-foreground mb-3 text-sm font-semibold">
         {marking ? `Finish ${part.name}` : `When ${part.name} was finished`}
       </p>
-      <div className="sm:max-w-xs">
+      <div className="grid gap-4 sm:grid-cols-2">
         <FormField
           label="Finish date (optional)"
           htmlFor={`${id}-date`}
@@ -59,6 +87,20 @@ export function FinishPartForm({ projectId, part, onClose, onFinished }: FinishP
         >
           <FinishDateBox id={`${id}-date`} finishDate={finishDate} disabled={isPending} />
         </FormField>
+        {marking && (
+          <PictureField
+            choice={photo}
+            disabled={isPending}
+            label="Finished photo (optional)"
+            addLabel="Add finished photo"
+            pickerLabel="Choose a finished photo"
+            hint={
+              part.pictureKey
+                ? "It takes the place of the picture this part has now. You can add or change it later."
+                : "You can add or change it later."
+            }
+          />
+        )}
       </div>
       {problem && (
         <p role="alert" className="text-destructive mt-3 text-sm">

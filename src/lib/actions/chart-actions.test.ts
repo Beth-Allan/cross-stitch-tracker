@@ -807,7 +807,7 @@ describe("chart-actions cache invalidation", () => {
       coverImageUrl: null,
       coverThumbnailUrl: null,
       files: [],
-      project: { userId: "user-1", sessions: [] },
+      project: { userId: "user-1", sessions: [], parts: [] },
     });
     mockPrisma.chart.delete.mockResolvedValueOnce({ id: "chart-1" });
     const { deleteChart } = await import("./chart-actions");
@@ -852,7 +852,7 @@ describe("chart-actions cache invalidation", () => {
       coverImageUrl: null,
       coverThumbnailUrl: null,
       files: [],
-      project: { userId: "someone-else", sessions: [] },
+      project: { userId: "someone-else", sessions: [], parts: [] },
     });
     const { deleteChart } = await import("./chart-actions");
     const { revalidateTag } = await import("next/cache");

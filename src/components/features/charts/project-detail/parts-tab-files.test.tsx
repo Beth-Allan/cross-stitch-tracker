@@ -50,6 +50,7 @@ function renderTab(files: ChartFileData[]) {
       chartId="chart-1"
       parts={[JANUARY, FEBRUARY]}
       files={now}
+      imageUrls={{}}
       disagreement={null}
       partsExpected={null}
       justAdded={0}

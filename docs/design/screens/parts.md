@@ -121,6 +121,13 @@ already in left out; and no "Move" on a project's only part.
 a "Change photo" link under it. **A part keeps one picture** (D-141 ⑩): the designer's until she
 swaps it for her finished photo.
 
+S-9's own calls, for her to see on its preview: the whole picture shows, never cut to fit, with a plain band beside
+a tall one; "Add picture" and "Change photo" on the open part open the device's own file box and what she picks is
+the part's straight away, while in Edit nothing changes until "Save"; Edit shows the picture small, with a cross
+that takes it off; a picture that cannot be shown says "The picture couldn't be loaded just now."; where the part
+has a picture, the finish step says "It takes the place of the picture this part has now." before "You can add or
+change it later."; a photo that cannot be saved stops the finish and says why; "Remove part" says the picture goes too.
+
 **Editing, as drawn (9).** `s=after&v=edit`. "Edit" turns the panel into a form, in place: Name ·
 Size, as width × height · Stitch count, with "Leave empty to work it out from width × height. Add the
 exact count any time, even after it's finished." · Pattern: "Upload a file" and "Pick from this

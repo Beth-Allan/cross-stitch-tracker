@@ -106,13 +106,24 @@ export const MAX_FILE_SIZE_LABEL = `${MAX_FILE_SIZE / (1024 * 1024)}MB`;
 /** A file with nothing in it, which a picker refuses before asking for an upload. */
 export const EMPTY_FILE = "That file is empty, so there's nothing to upload. Choose another.";
 
+/** Why a file cannot be uploaded as a picture, or null when it can: what every picture box asks. */
+export function imageFileProblem(file: { type: string; size: number }): string | null {
+  if (!(ALLOWED_IMAGE_TYPES as readonly string[]).includes(file.type)) {
+    return "Invalid file type. Please upload a PNG, JPG, or WebP image.";
+  }
+  if (file.size === 0) return EMPTY_FILE;
+  if (file.size > MAX_FILE_SIZE)
+    return `File is too large. Maximum size is ${MAX_FILE_SIZE_LABEL}.`;
+  return null;
+}
+
 // Image optimization settings
 export const OPTIMIZED_MAX_WIDTH = 1200;
 export const OPTIMIZED_QUALITY = 80;
 export const THUMBNAIL_SIZE = 400;
 export const THUMBNAIL_QUALITY = 80;
 
-export const STORAGE_CATEGORIES = ["covers", "files", "sessions"] as const;
+export const STORAGE_CATEGORIES = ["covers", "files", "sessions", "parts"] as const;
 
 export type StorageCategory = (typeof STORAGE_CATEGORIES)[number];
 
@@ -176,6 +187,13 @@ export function isChartsOwnKey(key: string, chartId: string | null): boolean {
 
 /** The chart names some other cover, or none: the one asked for has been replaced or removed. */
 export const COVER_NOT_ON_CHART_ERROR = "Cover image not found for this chart";
+
+/** The key is another thing's picture, or one the part already has. */
+export const PICTURE_NOT_ON_PART_ERROR =
+  "That picture doesn't belong to this part. Choose it again.";
+
+export const UNREADABLE_IMAGE_ERROR = "That file is not a PNG, JPEG or WebP image";
+export const IMAGE_TOO_LARGE_ERROR = "Image is too large to process";
 
 export const INVALID_STORAGE_KEY_ERROR = "Invalid storage key";
 
