@@ -2,13 +2,16 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { withNuqsTestingAdapter } from "nuqs/adapters/testing";
 import { render, screen, userEvent } from "@/__tests__/test-utils";
 import { createMockChartWithRelations, createMockPart } from "@/__tests__/mocks";
-import { addParts } from "@/lib/actions/part-actions";
+import { addParts, finishPart, finishProject } from "@/lib/actions/part-actions";
 import type { PartData } from "@/types/chart";
 import { ProjectDetailPage } from "./project-detail-page";
 
 vi.mock("@/lib/actions/part-actions", () => ({
   addPart: vi.fn(),
   addParts: vi.fn(),
+  finishPart: vi.fn(),
+  finishParts: vi.fn(),
+  finishProject: vi.fn(),
   removePart: vi.fn(),
   updatePart: vi.fn(),
 }));
@@ -18,7 +21,11 @@ vi.mock("@/lib/actions/chart-actions", () => ({
 }));
 vi.mock("./hero-cover-banner", () => ({ HeroCoverBanner: () => null }));
 vi.mock("./hero-status-badge", () => ({ HeroStatusBadge: () => null }));
-vi.mock("./overview-tab", () => ({ OverviewTab: () => <p>Overview Content</p> }));
+vi.mock("./overview-tab", () => ({
+  OverviewTab: ({ chart }: { chart: { project: { status: string } | null } }) => (
+    <p>Overview Content {chart.project?.status}</p>
+  ),
+}));
 vi.mock("./supplies-tab", () => ({ SuppliesTab: () => null }));
 vi.mock("@/components/features/sessions/project-sessions-tab", () => ({
   ProjectSessionsTab: () => null,
@@ -95,5 +102,19 @@ describe("parts on a project's page", () => {
 
     expect(await screen.findByRole("status")).toHaveTextContent("12 parts added.");
     expect(screen.getByRole("tab", { name: "Parts" })).toHaveAttribute("data-active");
+  });
+
+  it("shows the project finished once she takes the offer", async () => {
+    vi.mocked(finishPart).mockResolvedValue({ success: true, projectOffer: { finishDate: null } });
+    vi.mocked(finishProject).mockResolvedValue({ success: true });
+    render(page({ parts: [createMockPart({ name: "March" })] }), { wrapper });
+    await userEvent.click(screen.getByRole("tab", { name: "Parts" }));
+    await userEvent.click(screen.getByRole("button", { name: /March/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Mark finished" }));
+    await userEvent.click(screen.getByRole("button", { name: "Mark finished" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Mark project finished" }));
+
+    await userEvent.click(await screen.findByRole("tab", { name: "Overview" }));
+    expect(await screen.findByText("Overview Content FINISHED")).toBeInTheDocument();
   });
 });

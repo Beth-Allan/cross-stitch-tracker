@@ -27,7 +27,14 @@ interface HeroStatusBadgeProps {
  */
 export function HeroStatusBadge({ chartId, currentStatus, onStatusChange }: HeroStatusBadgeProps) {
   const [status, setStatus] = useState<ProjectStatus>(currentStatus);
+  const [savedStatus, setSavedStatus] = useState(currentStatus);
   const [isPending, startTransition] = useTransition();
+
+  // The status can also change elsewhere on the page, when the last part's finish finishes the project
+  if (currentStatus !== savedStatus) {
+    setSavedStatus(currentStatus);
+    setStatus(currentStatus);
+  }
 
   function handleStatusChange(newStatus: string | null) {
     if (!newStatus) return;

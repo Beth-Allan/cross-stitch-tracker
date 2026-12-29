@@ -117,12 +117,14 @@ export function ProjectDetailPage({
           hasPartsTab ? (
             <PartsTab
               projectId={project.id}
+              projectName={chart.name}
               chartId={chart.id}
               parts={parts}
               partsExpected={project.partsExpected}
               disagreement={countDisagreement(chart, project)}
               justAdded={justAdded}
               onAddParts={openAddParts}
+              onProjectFinished={() => handleStatusChange("FINISHED")}
             />
           ) : undefined
         }

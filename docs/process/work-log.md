@@ -44,7 +44,7 @@ CLAUDE.md's "Session discipline".
 The queue is **Beth's to reorder anytime** — say the word in any session, or at `/cleanup`.
 `/progress` reads this queue and never changes it. **Opus is the default** lane; a row says when it is another (protocol §1).
 
-1. `/work-item S-6b` — **finishing several parts at once**; S-7 to S-14 follow
+1. `/work-item S-7` — **stitches done before the app**; S-8 to S-14 follow
 2. `/design-session` — **DS-8, how shared projects look**. **Lane: Fable**
 3. `/work-item G-1` — **the shared-projects tables**; G-2 to G-14 follow
 4. `/plan-feature statistics` — **More interesting statistics**, its own stage, after SALs and series (backlog)
@@ -146,13 +146,13 @@ Briefs: `docs/process/build-plan.md`. Finished lines leave after 30 days (above)
   - **C-3** the Anchor catalogue · queued
   - **C-4a** Weeks Dye Works' floss (split from C-4; D-138) · built · 2026-12-26 · Opus 5.6 · PR #304
   - **C-4** the rest of the brands she buys · not yet briefed
-- **Stage S — SALs and sets, in parts** (D-139) · S-6b to S-14 queued
+- **Stage S — SALs and sets, in parts** (D-139) · S-7 to S-14 queued
   - **S-1** the parts tables · reviewed · 2026-12-27 · Fable 5.2 · PR #316
   - **S-2**, **S-2b**, **S-2c** parts on a project, parts expected, their order (D-147) · built · 2026-12-27 · Opus 5.6 · PR #317 to #319
   - **S-3** parts fill in the total (D-163) · reviewed · 2026-12-28 · Fable 5.2 · PR #351
   - **S-3c** her count or the parts' (D-165) · built · 2026-12-28 · Opus 5.6 · PR #352
   - **S-4**, **S-5** one session split between parts, a part's progress · built · 2026-12-28 · Opus 5.6 · PR #353, #354
-  - **S-5b**, **S-6** parts in the session lists (D-166), finishing a part · built · 2026-12-29 · Opus 5.6 · PR #355, #356
+  - **S-5b** to **S-6b** parts in the session lists, finishing them (D-166, D-167) · built · 2026-12-29 · Opus 5.6 · PR #355 to #357
   - **DS-7** the parts canon, layout only (D-140 to D-142) · built · 2026-12-27 · Fable 5.2 · PR #306
 - **Stage G — shared projects** (D-148) · DS-8, G-1 to G-14 queued
 - **Stage M — maintenance recurrences** · M-1 and M-2 finished; their lines have left. Live:

@@ -1,23 +1,27 @@
 import { useState, useTransition } from "react";
 
-type WriteResult = { success: true } | { success: false; error: string };
+type Refusal = { success: false; error: string };
 
 export type PartWrite = ReturnType<typeof usePartWrite>;
 
 /**
  * Runs one of the part actions for a form or box. A refusal, or an answer that never comes, lands
- * in `error` and leaves the caller open with what she typed; `onDone` runs only on success.
+ * in `error` and leaves the caller open with what she typed; `onDone` runs only on success, with
+ * what the action answered.
  */
 export function usePartWrite() {
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
-  function run(write: () => Promise<WriteResult>, onDone: () => void) {
+  function run<Success extends { success: true }>(
+    write: () => Promise<Success | Refusal>,
+    onDone: (result: Success) => void,
+  ) {
     setError(null);
     startTransition(async () => {
       try {
         const result = await write();
-        if (result.success) onDone();
+        if (result.success) onDone(result);
         else setError(result.error);
       } catch (err) {
         console.error("Part write failed:", err);

@@ -2,11 +2,16 @@
 
 import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
+import type { Prisma } from "@/generated/prisma/client";
 import { holdProject, writeThenRecalculate } from "@/lib/actions/project-progress";
 import { requireAuth } from "@/lib/auth-guard";
 import { prisma } from "@/lib/db";
 import { firstValidationMessage, isNoMatchingRowError } from "@/lib/utils/action-errors";
-import { latestCalendarDateAnywhere, parseCalendarDate } from "@/lib/utils/calendar-date";
+import {
+  latestCalendarDateAnywhere,
+  parseCalendarDate,
+  toCalendarDate,
+} from "@/lib/utils/calendar-date";
 import {
   countedPartsSum,
   hasDimensions,
@@ -16,12 +21,16 @@ import {
 import {
   addPartsSchema,
   finishPartSchema,
+  finishPartsSchema,
+  finishProjectSchema,
   movePartSchema,
   partIdSchema,
   partSchema,
   seenCountsSchema,
   type AddPartsInput,
   type FinishPartInput,
+  type FinishPartsInput,
+  type FinishProjectInput,
   type MovePartInput,
   type PartInput,
   type SeenCountsInput,
@@ -30,6 +39,7 @@ import {
 const PROJECT_NOT_FOUND = "Project not found";
 const PART_NOT_FOUND = "Part not found";
 const PLACE_NOT_FOUND = "That place is gone. Reload the page and pick again.";
+const PARTS_CHANGED = "The parts have changed. Reload the page and pick again.";
 const COUNTS_CHANGED = "These numbers have changed. Reload the page and look again.";
 const FINISH_IN_FUTURE = "Finish date cannot be in the future";
 const NEEDS_DIMENSIONS = "Add the chart's width × height first";
@@ -67,6 +77,9 @@ async function findOwnPartsProject(userId: string, projectId: string, partId: st
   });
   return part?.projectId === projectId && part.project.userId === userId ? part.project : null;
 }
+
+/** Thrown inside the transaction, so whatever it had already written is taken back. */
+class PartsChangedError extends Error {}
 
 async function appendParts(projectId: string, parts: NewPart[]) {
   await prisma.$transaction(async (tx) => {
@@ -204,9 +217,44 @@ export async function movePart(projectId: string, partId: string, input: MovePar
   }
 }
 
+/** Refuses only a day no place on Earth has reached: the server cannot know where she is. */
+function isInFuture(finishDate: string | null) {
+  return finishDate !== null && finishDate > latestCalendarDateAnywhere();
+}
+
+const finishDateToSave = (finishDate: string | null) =>
+  finishDate === null ? null : parseCalendarDate(finishDate);
+
+/**
+ * What to offer once every part she expects is finished: the project's own finish, on the latest day
+ * its parts give. Null while a part is unfinished or still to come, and on a project already done.
+ */
+async function offerToFinishProject(tx: Prisma.TransactionClient, projectId: string) {
+  const project = await tx.project.findUnique({
+    where: { id: projectId },
+    select: {
+      status: true,
+      finishDate: true,
+      partsExpected: true,
+      parts: { select: { finishedAt: true, finishDate: true } },
+    },
+  });
+  if (!project || project.status === "FINISHED" || project.status === "FFO") return null;
+
+  const { parts, partsExpected } = project;
+  if (parts.length < (partsExpected ?? 0)) return null;
+  if (parts.some(({ finishedAt }) => finishedAt === null)) return null;
+
+  const [latest = project.finishDate] = parts
+    .flatMap(({ finishDate }) => finishDate ?? [])
+    .sort((a, b) => b.getTime() - a.getTime());
+  return { finishDate: latest ? toCalendarDate(latest) : null };
+}
+
 /**
  * Marks a part finished, with the day or without. On a part already finished it changes the day
- * alone, so the moment she first marked it still orders the finishes that have none.
+ * alone, so the moment she first marked it still orders the finishes that have none, and offers
+ * nothing: only a finish can be the last one.
  */
 export async function finishPart(projectId: string, partId: string, input: FinishPartInput) {
   const user = await requireAuth();
@@ -214,29 +262,86 @@ export async function finishPart(projectId: string, partId: string, input: Finis
   try {
     const where = { id: partIdSchema.parse(partId), projectId: partIdSchema.parse(projectId) };
     const { finishDate } = finishPartSchema.parse(input);
-    // Refuses only a day no place on Earth has reached: the server cannot know where she is
-    if (finishDate !== null && finishDate > latestCalendarDateAnywhere()) {
-      return { success: false as const, error: FINISH_IN_FUTURE };
-    }
+    if (isInFuture(finishDate)) return { success: false as const, error: FINISH_IN_FUTURE };
 
     const project = await findOwnPartsProject(user.id, where.projectId, where.id);
     if (!project) return { success: false as const, error: PART_NOT_FOUND };
 
-    await writeThenRecalculate(where.projectId, async (tx) => {
-      await tx.projectPart.updateMany({
+    const { result: projectOffer } = await writeThenRecalculate(where.projectId, async (tx) => {
+      const marked = await tx.projectPart.updateMany({
         where: { ...where, finishedAt: null },
         data: { finishedAt: new Date() },
       });
       await tx.projectPart.update({
         where,
-        data: { finishDate: finishDate === null ? null : parseCalendarDate(finishDate) },
+        data: { finishDate: finishDateToSave(finishDate) },
       });
+      return marked.count > 0 ? offerToFinishProject(tx, where.projectId) : null;
+    });
+
+    refreshProject(project.chartId);
+    return { success: true as const, projectOffer };
+  } catch (error) {
+    return failure("finishPart", error, "Failed to mark the part finished");
+  }
+}
+
+/**
+ * Marks several unfinished parts finished, all on one day or on none. When one of them is gone, or
+ * was finished in another tab since, none is changed: its own date would be replaced unseen.
+ */
+export async function finishParts(projectId: string, input: FinishPartsInput) {
+  const user = await requireAuth();
+
+  try {
+    const id = partIdSchema.parse(projectId);
+    const { partIds, finishDate } = finishPartsSchema.parse(input);
+    if (isInFuture(finishDate)) return { success: false as const, error: FINISH_IN_FUTURE };
+
+    const project = await findOwnProject(user.id, id);
+    if (!project) return { success: false as const, error: PROJECT_NOT_FOUND };
+
+    const wanted = [...new Set(partIds)];
+    const { result: projectOffer } = await writeThenRecalculate(id, async (tx) => {
+      const marked = await tx.projectPart.updateMany({
+        where: { projectId: id, id: { in: wanted }, finishedAt: null },
+        data: { finishedAt: new Date(), finishDate: finishDateToSave(finishDate) },
+      });
+      if (marked.count !== wanted.length) throw new PartsChangedError();
+      return offerToFinishProject(tx, id);
+    });
+
+    refreshProject(project.chartId);
+    return { success: true as const, projectOffer };
+  } catch (error) {
+    if (error instanceof PartsChangedError) {
+      return { success: false as const, error: PARTS_CHANGED };
+    }
+    return failure("finishParts", error, "Failed to mark the parts finished");
+  }
+}
+
+/** Marks the project itself finished, once she has said yes to the offer. */
+export async function finishProject(projectId: string, input: FinishProjectInput) {
+  const user = await requireAuth();
+
+  try {
+    const id = partIdSchema.parse(projectId);
+    const { finishDate } = finishProjectSchema.parse(input);
+    if (isInFuture(finishDate)) return { success: false as const, error: FINISH_IN_FUTURE };
+
+    const project = await findOwnProject(user.id, id);
+    if (!project) return { success: false as const, error: PROJECT_NOT_FOUND };
+
+    await prisma.project.update({
+      where: { id },
+      data: { status: "FINISHED", finishDate: finishDateToSave(finishDate) },
     });
 
     refreshProject(project.chartId);
     return { success: true as const };
   } catch (error) {
-    return failure("finishPart", error, "Failed to mark the part finished");
+    return failure("finishProject", error, "Failed to mark the project finished");
   }
 }
 

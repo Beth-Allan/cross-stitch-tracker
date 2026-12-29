@@ -41,6 +41,20 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-29 · D-167 · The offer to finish the project is a box with its date, and a finished part cannot be ticked — ruled at `/work-item S-6b`
+
+**What needed a ruling.** Two things the parts canon had not drawn: how the app offers to finish the project once its
+last expected part is finished (S-R5), and whether "Select" can tick a part already finished.
+
+**Surfaced to Beth:** for the offer, "A box, with the date (Recommended)", asked once, at that moment, its date
+"already filled in with the latest date among its parts"; "A box, status only"; or "A notice on the Parts tab" that
+stays until the project is finished. For finished parts, "Can't be ticked (Recommended)", so a date already given is
+never replaced by accident, or "Can be ticked too".
+
+**Her ruling, 2026-12-29:** "A box, with the date (Recommended)" and "Can't be ticked (Recommended)".
+
+**What it changed.** Canon §6 and "Not drawn". No test removal.
+
 ### 2026-12-29 · D-166 · The Sessions page says the part too, and the give-to-a-part warning sits in its bar — ruled at `/work-item S-5b`
 
 **What needed a ruling.** Two things the parts canon had not drawn: whether the Sessions page, which lists every
