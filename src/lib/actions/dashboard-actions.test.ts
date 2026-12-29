@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { createMockPrisma } from "@/__tests__/mocks";
+import { createMockPrisma, NO_PARTS } from "@/__tests__/mocks";
 import type { CurrentlyStitchingProject, BuriedTreasure } from "@/types/dashboard";
 
 // Mock auth - default to authenticated
@@ -243,6 +243,7 @@ describe("dashboard-actions", () => {
           userId: "user-1",
           status: "IN_PROGRESS",
           stitchesCompleted: 100,
+          ...NO_PARTS,
           chart: {
             id: "c2",
             name: "Zero Stitch Count",
@@ -731,6 +732,7 @@ describe("dashboard-actions", () => {
           userId: "user-1",
           status: "IN_PROGRESS",
           stitchesCompleted: 1000,
+          ...NO_PARTS,
           chart: {
             id: "c1",
             name: "Active Chart",
@@ -859,7 +861,7 @@ describe("dashboard-actions", () => {
       mockEmptyDashboard();
       mockPrisma.project.findFirst.mockImplementation(async (args: unknown) =>
         orderedBy(args, "chart")
-          ? { id: "p1", chart: { name: "Unmeasured", stitchCount: 0 } }
+          ? { id: "p1", ...NO_PARTS, chart: { name: "Unmeasured", stitchCount: 0 } }
           : null,
       );
 
@@ -882,6 +884,7 @@ describe("dashboard-actions", () => {
         counted && orderedBy(args, "chart")
           ? {
               id: counted.id,
+              ...NO_PARTS,
               chart: {
                 name: counted.name,
                 stitchCount: counted.stitchCount,
@@ -895,8 +898,12 @@ describe("dashboard-actions", () => {
         async (args: { where?: { chart?: unknown } }) =>
           args.where?.chart
             ? [
-                { id: "small", chart: { name: "Small", ...uncounted, stitchesWide: 10 } },
-                { id: "big", chart: { name: "Big", ...uncounted } },
+                {
+                  id: "small",
+                  ...NO_PARTS,
+                  chart: { name: "Small", ...uncounted, stitchesWide: 10 },
+                },
+                { id: "big", ...NO_PARTS, chart: { name: "Big", ...uncounted } },
               ]
             : [],
       );
@@ -909,6 +916,7 @@ describe("dashboard-actions", () => {
           id: "p1",
           status: "IN_PROGRESS",
           stitchesCompleted: 2000,
+          ...NO_PARTS,
           chart: { id: "c1", name: "Uncounted", coverThumbnailUrl: null, ...uncounted },
         },
       ]);
@@ -934,7 +942,7 @@ describe("dashboard-actions", () => {
           dateAdded: new Date("2026-01-01"),
           designer: null,
           genres: [],
-          project: { id: "p1", status: "KITTED" },
+          project: { id: "p1", status: "KITTED", ...NO_PARTS },
         },
       ]);
 
@@ -958,7 +966,7 @@ describe("dashboard-actions", () => {
       const blankCall = mockPrisma.project.findMany.mock.calls.find(([args]) => args.where?.chart);
       expect(blankCall![0].where).toEqual({
         userId: "user-1",
-        chart: { stitchCount: { lte: 0 }, stitchesWide: { gt: 0 }, stitchesHigh: { gt: 0 } },
+        chart: { stitchCount: { lte: 0 } },
       });
     });
 
@@ -981,6 +989,7 @@ describe("dashboard-actions", () => {
         id: "p1",
         status: "IN_PROGRESS",
         stitchesCompleted: 4000,
+        ...NO_PARTS,
         chart: { id: "c1", name: "Uncounted", designer: null, genres: [], ...uncounted },
       });
 

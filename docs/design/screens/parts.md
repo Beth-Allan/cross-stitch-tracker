@@ -364,7 +364,8 @@ today.
 | §2 rows, §3 the open part and Edit (name, size), §4                             | S-2  |
 | §2 "3 of 12 in" and "9 more to come", §4 "Part 4 of 12" and "Parts expected"    | S-2b |
 | §3 "Move"                                                                       | S-2c |
-| §10 the notice and "so far" on the project's page                               | S-3  |
+| §10 "so far" on the project's page                                              | S-3b |
+| §10 the notice                                                                  | S-3c |
 | §8                                                                              | S-4  |
 | §2 and §3 progress, §11                                                         | S-5  |
 | §6, the "· 2 finished" count, "Undo finish", "Add date"                         | S-6  |

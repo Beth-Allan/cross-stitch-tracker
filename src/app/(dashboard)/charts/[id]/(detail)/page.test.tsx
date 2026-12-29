@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { NO_PARTS } from "@/__tests__/mocks";
 import type { ReactElement } from "react";
 import type { FabricOption } from "@/components/features/supply-table";
 import type { ProjectSessionStats, StitchSessionRow } from "@/types/session";
@@ -93,7 +94,7 @@ describe("ChartDetailPage — honest failure states", () => {
       name: "Autumn Sampler",
       coverImageUrl: null,
       coverThumbnailUrl: null,
-      project: { id: "proj-1" },
+      project: { id: "proj-1", ...NO_PARTS },
     });
     mockGetPresignedImageUrls.mockResolvedValue({});
     mockGetProjectSupplies.mockResolvedValue({ threads: [], beads: [], specialty: [] });
@@ -181,7 +182,7 @@ describe("ChartDetailPage — honest failure states", () => {
         coverImageUrl: null,
         coverThumbnailUrl: null,
         ...size,
-        project: { id: "proj-1", ...project },
+        project: { id: "proj-1", ...NO_PARTS, ...project },
       });
     }
     const COUNTED = { stitchCount: 5000, stitchesWide: 0, stitchesHigh: 0 };

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { createMockPrisma, assertFailure } from "@/__tests__/mocks";
+import { createMockPrisma, assertFailure, NO_PARTS } from "@/__tests__/mocks";
 
 // Mock auth - default to authenticated
 const mockAuth = vi.fn();
@@ -39,6 +39,7 @@ describe("shopping-cart-actions", () => {
           chartId: "c1",
           userId: "user-1",
           status: "IN_PROGRESS",
+          ...NO_PARTS,
           chart: {
             name: "Active Chart",
             stitchesWide: 200,
@@ -113,6 +114,7 @@ describe("shopping-cart-actions", () => {
         userId: "user-1",
         status: "IN_PROGRESS",
         kitUpFirst: true,
+        ...NO_PARTS,
         chart: { name: "A Chart", isFormalKit: false, stitchesWide: 10, stitchesHigh: 10 },
         projectThreads: [line],
         projectBeads: [],
@@ -161,6 +163,7 @@ describe("shopping-cart-actions", () => {
           ...project,
           id: "kit",
           chartId: "c3",
+          ...NO_PARTS,
           chart: { ...chart, isFormalKit: true },
           fabric: null,
         },
@@ -169,7 +172,9 @@ describe("shopping-cart-actions", () => {
       const { getShoppingCartData } = await import("./shopping-cart-actions");
       const { projects } = await getShoppingCartData();
 
-      expect(projects[0]).toMatchObject({ stitchCount: 12500, stitchesWide: 0, stitchesHigh: 0 });
+      expect(projects[0]).toMatchObject({
+        total: { count: 12500, approximate: false, soFar: false },
+      });
       expect(projects.map((p) => [p.projectId, p.hasFabric])).toEqual([
         ["no-fabric", false],
         ["has-fabric", true],
@@ -231,12 +236,14 @@ describe("shopping-cart-actions", () => {
           ...project,
           id: "kit",
           chartId: "c1",
+          ...NO_PARTS,
           chart: { ...chart, name: "Boxed Kit", isFormalKit: true },
         },
         {
           ...project,
           id: "not-kit",
           chartId: "c2",
+          ...NO_PARTS,
           chart: { ...chart, name: "Pattern Only", isFormalKit: false },
         },
       ]);
@@ -271,6 +278,7 @@ describe("shopping-cart-actions", () => {
           chartId: "c1",
           userId: "user-1",
           status: "KITTING",
+          ...NO_PARTS,
           chart: {
             name: "Multi Supply Chart",
             stitchesWide: 100,
@@ -365,6 +373,7 @@ describe("shopping-cart-actions", () => {
           chartId: "c1",
           userId: "user-1",
           status: "IN_PROGRESS",
+          ...NO_PARTS,
           chart: {
             name: "Thread Chart",
             stitchesWide: 100,
@@ -420,6 +429,7 @@ describe("shopping-cart-actions", () => {
           chartId: "c1",
           userId: "user-1",
           status: "KITTING",
+          ...NO_PARTS,
           chart: {
             name: "Unknown Chart",
             stitchesWide: 100,
@@ -461,6 +471,7 @@ describe("shopping-cart-actions", () => {
           chartId: "c1",
           userId: "user-1",
           status: "UNSTARTED",
+          ...NO_PARTS,
           chart: {
             name: "Bead Chart",
             stitchesWide: 0,
@@ -515,6 +526,7 @@ describe("shopping-cart-actions", () => {
           chartId: "c1",
           userId: "user-1",
           status: "KITTING",
+          ...NO_PARTS,
           chart: {
             name: "Line Chart",
             stitchesWide: 0,
@@ -571,6 +583,7 @@ describe("shopping-cart-actions", () => {
           chartId: "c1",
           userId: "user-1",
           status: "KITTING",
+          ...NO_PARTS,
           chart: {
             name: "Lavender Chart",
             stitchesWide: 0,
@@ -653,6 +666,7 @@ describe("shopping-cart-actions", () => {
           chartId: "c1",
           userId: "user-1",
           status: "KITTED",
+          ...NO_PARTS,
           chart: {
             name: "Specialty Chart",
             stitchesWide: 50,
@@ -707,6 +721,7 @@ describe("shopping-cart-actions", () => {
           chartId: "c1",
           userId: "user-1",
           status: "UNSTARTED",
+          ...NO_PARTS,
           chart: {
             name: "Needs Fabric",
             stitchesWide: 200,
@@ -724,6 +739,7 @@ describe("shopping-cart-actions", () => {
           chartId: "c2",
           userId: "user-1",
           status: "KITTING",
+          ...NO_PARTS,
           chart: {
             name: "Has Fabric",
             stitchesWide: 100,
@@ -741,6 +757,7 @@ describe("shopping-cart-actions", () => {
           chartId: "c3",
           userId: "user-1",
           status: "UNSTARTED",
+          ...NO_PARTS,
           chart: {
             name: "No Dimensions",
             stitchesWide: 0,

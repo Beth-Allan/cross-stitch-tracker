@@ -10,9 +10,10 @@
  *
  * 100 means finished: a figure that only rounds up to it stops at 99 while anything is left.
  *
- * **For stitches, the denominator is `chartTotalStitches(chart)`, on every screen** (SES-003): the stitch
- * count, or width × height when none was entered. This helper guarantees the arithmetic; passing
- * the raw `chart.stitchCount` instead would read 0% for a chart with only its dimensions.
+ * **For stitches, the denominator is `chartTotalStitches(chart, project)`, on every screen**
+ * (SES-003): 0, for unknown, while only some of a project's parts are counted. This helper
+ * guarantees the arithmetic; passing the raw `chart.stitchCount` instead would read 0% for a chart
+ * sized by its dimensions or its parts.
  *
  * @param completed how much is done — the stitches logged against the project
  * @param total the whole — the chart's total; 0 or less means "unknown", which shows 0%

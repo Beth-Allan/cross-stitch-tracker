@@ -1212,18 +1212,18 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
 
 ### F-32 Small faults on charts and the error screen — **created by Beth's ruling D-132; ungated; UI-touching: Beth gives her word before merge**
 
-- **Objective:** nine ledger rows, each row's text the spec: 12-24 "Try again" never asks the server
+- **Objective:** eight ledger rows, each row's text the spec: 12-24 "Try again" never asks the server
   again · 12-24 a finished project can show a future "Est. completion" · 12-25 a negative size's message ·
   12-25 Cancel leaves what was typed in the small add dialogs · 12-23 those three dialogs trim the name ·
   12-06 a working copy finished in a batch is held back · 12-22 a restored draft keeps the old fabric
-  count · 12-06 the unused `chartId` prop · 12-23 the form works out the total by hand.
-- **Traps:** ① Nine rows is a full session: split at the size check if it runs long. ② A negative
+  count · 12-06 the unused `chartId` prop.
+- **Traps:** ① Eight rows is a full session: split at the size check if it runs long. ② A negative
   size's wording is Beth's; a negative stitch count already says "Enter a stitch count or both width and
   height" (`use-chart-form.ts`), so that half of the row is wrong. ③ Hold the estimate back in the chart
   page, not in the review-gated `completion-estimates.ts`. ④ Check `retry` in `node_modules/next`
   (hard rule 8). ⑤ The trimming row changes a pinned test: ask Beth if its title changes.
 - **Gate changes:** none. Review-gated paths touched: none.
-- **Done-when:** each behaviour row has a test seen to fail first; all nine rows Resolved; gate green,
+- **Done-when:** each behaviour row has a test seen to fail first; all eight rows Resolved; gate green,
   layer 1 passed.
 
 ### F-33 Small faults in stitching sessions — **created by Beth's ruling D-132; ungated; UI-touching: Beth gives her word before merge**
@@ -2602,10 +2602,10 @@ hers to say — the planning session's guess that several are is not a fact. Nee
 picture, finish date and colours. Any project can have parts, ticked as a SAL or not; one without
 them looks and works exactly as it does today.
 
-**Order:** DS-7 → S-1 → S-2 → S-2b → S-2c, then S-3 to S-12 as numbered. DS-7 goes first because a layout can ask for a
+**Order:** DS-7 → S-1 → S-2 → S-2b → S-2c → S-3 → S-3b → S-3c, then S-4 to S-12 as numbered. DS-7 goes first because a layout can ask for a
 column, and a second migration is a second `/review`. S-6 needs S-4's splits. Finishing arrives whole in
 S-6, so no part is ever marked finished before that counts for anything. S-13 and S-14 came from DS-7's
-canon and run last: S-13 needs S-5, S-6, S-8 and S-9, and S-14 needs S-3 and S-6.
+canon and run last: S-13 needs S-5, S-6, S-8 and S-9, and S-14 needs S-3b and S-6.
 
 **Out of scope, and Beth knows:** turning charts already entered into parts. She has almost none and will
 re-add them (D-139 ⑫).
@@ -2755,30 +2755,54 @@ From D-136 and D-139. An item cites these by number and never restates them.
 - **Done-when:** the order, changed as Beth picks, is the same after a reload; the new action is test-first: signed
   out, not hers, another project's part, invalid, happy path, stats refreshed.
 
-### S-3 The parts fill in the total — **gated (`src/lib/queries/stats/`); `/review S-3`; UI-touching**
+### S-3 The parts fill in the total — **gated (`src/lib/queries/stats/`); `/review S-3`; UI-touching; split 2026-12-28: the unsized chart and "so far" are S-3b, the notice is S-3c**
 
-- **Objective:** a blank total follows S-R2 on every screen alike, and a chart can be saved with no size.
-- **Cited specs:** S-0 (S-R2, S-R9) · D-139 ②, ⑨ · D-141 ⑤ · D-142 · SES-003, SES-012 · VOC-012 · canon §10
-- **Scope:** the notice on the Parts tab, "Keep 10,000" and "Use 12,400", and "so far" on the hero and the
-  Overview (canon §10); one rule in `size-category.ts`; every select that feeds it carries the parts and the expected number;
-  `hero-stats.ts:39` and `dashboard-actions.ts:201`, which bypass it, brought in; the refusal at
-  `validations/chart.ts:84` lifted, since a SAL with nothing printed on it cannot be saved today.
-- **Traps:** ① About 35 call sites in two helpers and three bypasses (`chart-merged-form.tsx:310` is the third):
-  make a missed select a type error. `chart-merged-form.tsx` is also an F-32 row: strike it there. ② `SIZED_BUT_UNCOUNTED` misses a chart whose only sizes are on
-  parts. ③ `calculateSizeCategory(0)` answers "Mini", which every unsized chart would now show. ④ A "so
-  far" total reaching `calculateProgressPercent` reads 100%: pass it as unknown. ⑤ If the sites
-  outgrow one session, the unsized chart splits off first. ⑥ **"Use 12,400" clears her typed count**
-  (D-142 ①), so the total follows the parts from then on: it never types 12,400 in for her. ⑦ "Keep" writes
-  S-1's `partsSumKept`, and the notice returns when the parts' sum differs from it (D-142 ②). ⑧ The notice
-  shows only when S-R2 would use the parts' sum, every expected part in and sized (canon, call 17): 3 of 12 in
-  never offers "Use 3,000". ⑨ "Keep" and "Use" are writes like any other: each checks the project is hers and
-  has its `revalidateTag("stats")` test.
+- **Objective:** a blank total follows S-R2 on every screen alike.
+- **Cited specs:** S-0 (S-R2) · D-139 ②, ⑨ · SES-003, SES-012 · VOC-012
+- **Scope:** one rule in `size-category.ts` (`chartTotal`); every select that feeds it carries the parts and the
+  expected number; the collection's total and the largest project, which looked only at charts with a width and
+  height, brought in; the chart form's empty count box.
+- **Traps:** ① Make a missed select a type error. ② A query for charts with no count must not also ask for a width
+  and height: it misses a chart whose only sizes are on parts. ③ A "so far" total reaching
+  `calculateProgressPercent` reads 100%: pass it as unknown. No screen can show one until S-3b, since a chart
+  cannot be saved with no size.
 - **Done-when:** test-first on worked figures, parts of 1,000: typed 10,000 with parts adding to 12,400 → 10,000; twelve of twelve sized
   → their sum, over width × height; three of twelve, with width × height → that; three of twelve, without →
   3,000 "so far", no percentage, warning, estimate or badge; a trio with no expected number → 3,000, final; twelve in with
-  one unsized → "so far"; none → unknown. The same answer on the
-  gallery, project page, lists, dashboards, session picker and Stats. An unsized chart saves, reopens and renames.
-  "Keep" survives a reload and the notice returns when a part's size changes; after "Use", her count is blank,
+  one unsized → "so far"; none → unknown. The same answer on the gallery, project page, lists, dashboards,
+  session picker, shopping and Stats.
+
+### S-3b A chart with no size, and "so far" on screen — **split from S-3 2026-12-28; ungated; UI-touching; preview before merge**
+
+- **Objective:** a chart can be saved with no size, and a total that is only so far says so wherever it shows.
+- **Cited specs:** S-0 (S-R2, S-R9) · D-139 ②, ⑨ · D-141 ⑤ · VOC-012 · canon §10, "So far"
+- **Needs:** S-3's `chartTotal`, whose `soFar` marks such a total.
+- **Scope:** the refusal at `validations/chart.ts` ("Provide stitch count or dimensions") lifted, with the form's own copy
+  of it (`use-chart-form.ts`) and the "required" mark on Dimensions; "so far" on the hero and the Overview as canon §10 draws
+  them, and on every list and card that prints a total; no size on an unsized chart.
+- **Traps:** ① `calculateSizeCategory(0)` answers "Mini", which every unsized gallery card would show, sort and filter by
+  (`gallery-utils.ts`): it needs a "no size" answer. ② The dashboards, the picker and What's Next hand their cards a bare
+  number that is 0 for a "so far" total, so each needs the mark too. ③ An unknown total counts as 0% in the project
+  dashboard's average progress, its buckets and "closest to completion" (`project-dashboard-actions.ts`), and S-R2 gives it no
+  percentage: leave it out. ④ The largest project skips a "so far" total today; decide with the mark in hand. ⑤ The
+  Overview's "Remaining" row has no meaning without a final total. ⑥ The refusal's tests change: ask Beth before a title
+  goes (`test-removal.md`). ⑦ The word on S-14's What's Next line is S-14's.
+- **Done-when:** test-first: an unsized chart saves, reopens and renames, with no size label and no percentage anywhere; three
+  of twelve parts of 1,000 in and no width or height → "3,000 so far" and "3 of 12 parts in" on the hero and the Overview,
+  with canon §10's line in place of the bar, and "so far" on the gallery, the lists, the dashboards and the shopping list.
+
+### S-3c When her count and the parts disagree — **split from S-3 2026-12-28; ungated; UI-touching; preview before merge**
+
+- **Objective:** Beth is told when the parts add up to something other than the count she typed, and picks which one holds.
+- **Cited specs:** S-0 (S-R2, S-R9) · D-141 ⑤ · D-142 · canon §10, "Her count and the parts disagree", and call 17
+- **Needs:** S-3b: "Use 12,400" can leave a chart with no size of its own, which the form refuses until then.
+- **Scope:** the notice on the Parts tab, with "Keep 10,000" and "Use 12,400", and an action for each.
+- **Traps:** ① **"Use 12,400" clears her typed count** (D-142 ①), so the total follows the parts from then on: it never types
+  12,400 in for her. ② "Keep" writes S-1's `partsSumKept`, and the notice returns when the parts' sum differs from it
+  (D-142 ②). ③ The notice shows only when S-R2 would use the parts' sum, every expected part in and sized (canon,
+  call 17): 3 of 12 in never offers "Use 3,000". ④ "Keep" and "Use" are writes like any other: each checks the project is hers
+  and has its `revalidateTag("stats")` test.
+- **Done-when:** "Keep" survives a reload and the notice returns when a part's size changes; after "Use", her count is blank,
   the total is 12,400 and a part resized by 100 makes it 12,500. Each of the two test-first: signed out, not hers,
   happy path, and its stats invalidation, with a refused write invalidating nothing. No notice with 3 of 12 parts
   in, or with twelve in and one unsized.
@@ -2977,7 +3001,7 @@ From D-136 and D-139. An item cites these by number and never restates them.
 
 - **Objective:** the gallery, What's Next and the dashboards say how a project's parts stand without opening it.
 - **Cited specs:** S-0 (S-R2, S-R9) · D-141 ⑦ · canon §12
-- **Needs:** S-3 (the "so far" stitches line), S-6 (finished).
+- **Needs:** S-3b (the "so far" stitches line), S-6 (finished).
 - **Scope:** one line, "2 of 12 parts finished", on the gallery card and on the dashboards' Currently Stitching
   cards (`currently-stitching-card.tsx`); one on the What's Next card, "12 parts" or "3 of 12 parts in", and that
   card's stitches line reading "so far" where S-R2 says so.

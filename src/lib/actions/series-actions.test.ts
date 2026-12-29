@@ -445,8 +445,7 @@ describe("series-actions", () => {
       expect(chart1.focalPointX).toBe(40);
       expect(chart1.focalPointY).toBe(60);
       expect(chart1.coverImageUrl).toBe("/cover.jpg");
-      expect(chart1.stitchesWide).toBe(200);
-      expect(chart1.stitchesHigh).toBe(150);
+      expect(chart1.total).toEqual({ count: 10000, approximate: false, soFar: false });
       expect(chart1.status).toBe("IN_PROGRESS");
       expect(chart1.stitchesCompleted).toBe(3000);
 

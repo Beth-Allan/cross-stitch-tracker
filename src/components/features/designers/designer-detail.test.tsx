@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, userEvent } from "@/__tests__/test-utils";
 import { DesignerDetail } from "./designer-detail";
-import { createMockDesignerChart } from "@/__tests__/mocks";
+import { createMockDesignerChart, createMockTotal } from "@/__tests__/mocks";
 import type { DesignerDetail as DesignerDetailType } from "@/types/designer";
 
 const mockDeleteDesigner = vi.fn();
@@ -34,9 +34,7 @@ function createDesignerDetail(overrides?: Partial<DesignerDetailType>): Designer
       createMockDesignerChart({
         id: "c1",
         name: "Autumn Fairy",
-        stitchCount: 15000,
-        stitchesWide: 150,
-        stitchesHigh: 100,
+        total: createMockTotal(15000),
         status: "IN_PROGRESS",
         stitchesCompleted: 5000,
         genres: [{ name: "Fantasy" }],
@@ -44,9 +42,7 @@ function createDesignerDetail(overrides?: Partial<DesignerDetailType>): Designer
       createMockDesignerChart({
         id: "c2",
         name: "Spring Garden",
-        stitchCount: 8000,
-        stitchesWide: 120,
-        stitchesHigh: 80,
+        total: createMockTotal(8000),
         status: "FINISHED",
         stitchesCompleted: 8000,
         genres: [{ name: "Landscape" }],
@@ -54,9 +50,7 @@ function createDesignerDetail(overrides?: Partial<DesignerDetailType>): Designer
       createMockDesignerChart({
         id: "c3",
         name: "Winter Cottage",
-        stitchCount: 45000,
-        stitchesWide: 300,
-        stitchesHigh: 150,
+        total: createMockTotal(45000),
         status: null,
         stitchesCompleted: 0,
         genres: [],
@@ -276,9 +270,7 @@ describe("DesignerDetail", () => {
         createMockDesignerChart({
           id: "c1",
           name: "Over-logged",
-          stitchCount: 20000,
-          stitchesWide: 200,
-          stitchesHigh: 100,
+          total: createMockTotal(20000),
           status: "IN_PROGRESS",
           stitchesCompleted: 27400,
           genres: [],

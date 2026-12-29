@@ -1,6 +1,6 @@
 import type { ProjectStatus } from "@/generated/prisma/client";
 import type { SizeCategory } from "@/lib/utils/size-category";
-import { calculateSizeCategory, getEffectiveStitchCount } from "@/lib/utils/size-category";
+import { calculateSizeCategory, chartTotal, measurableStitches } from "@/lib/utils/size-category";
 import { NOT_STARTED_STATUSES } from "@/lib/utils/status";
 import { canKitUpFirst } from "@/lib/utils/kitting";
 import { calculateProgressPercent } from "@/lib/utils/progress";
@@ -69,15 +69,12 @@ export function transformToGalleryCard(
   const status: ProjectStatus = chart.project?.status ?? "UNSTARTED";
   const statusGroup = getStatusGroup(status);
 
-  const { count: stitchCount, approximate: stitchCountApproximate } = getEffectiveStitchCount(
-    chart.stitchCount,
-    chart.stitchesWide,
-    chart.stitchesHigh,
-  );
+  const total = chartTotal(chart, chart.project);
+  const { count: stitchCount, approximate: stitchCountApproximate } = total;
   const sizeCategory = calculateSizeCategory(stitchCount);
 
   const stitchesCompleted = chart.project?.stitchesCompleted ?? 0;
-  const progressPercent = calculateProgressPercent(stitchesCompleted, stitchCount);
+  const progressPercent = calculateProgressPercent(stitchesCompleted, measurableStitches(total));
 
   // Kitting dots — default to not-applicable when no project (no supplies linked)
   let fabricStatus: KittingItemStatus = "needed";

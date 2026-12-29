@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
-import { createMockPrisma } from "@/__tests__/mocks";
+import { createMockPrisma, NO_PARTS } from "@/__tests__/mocks";
 import type { ProjectDashboardData } from "@/types/dashboard";
 
 // Mock auth - default to authenticated
@@ -77,6 +77,7 @@ function mockProject(overrides: {
     stitchesCompleted,
     startDate,
     finishDate,
+    ...NO_PARTS,
     chart: {
       id: `chart-${id}`,
       name: chartName,

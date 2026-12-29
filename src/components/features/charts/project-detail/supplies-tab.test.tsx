@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
+import { NO_PARTS } from "@/__tests__/mocks";
 import { act, render, screen, waitFor, userEvent } from "@/__tests__/test-utils";
 import { calculateSkeins } from "@/lib/utils/skein-calculator";
 import { DEFAULT_CALC_PARAMS } from "@/components/features/supply-table/types";
@@ -170,6 +171,7 @@ const defaultProject: NonNullable<ProjectDetailProps["chart"]["project"]> = {
   storageLocation: null,
   stitchingApp: null,
   plannedFabricCount: null,
+  ...NO_PARTS,
   fabric: null,
 };
 

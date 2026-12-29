@@ -1,3 +1,4 @@
+import type { StitchTotal } from "@/lib/utils/size-category";
 import type { ProjectStatus } from "@/generated/prisma/client";
 import type { OptionalFocalPoint } from "@/types/focal-point";
 
@@ -14,9 +15,7 @@ export type DesignerChart = OptionalFocalPoint & {
   name: string;
   coverThumbnailUrl: string | null;
   coverImageUrl: string | null;
-  stitchCount: number;
-  stitchesWide: number;
-  stitchesHigh: number;
+  total: StitchTotal;
   status: ProjectStatus | null;
   stitchesCompleted: number;
   genres: { name: string }[];

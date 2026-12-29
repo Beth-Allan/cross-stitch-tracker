@@ -9,6 +9,7 @@ import {
   createMockSupplyBrand,
   createMockThread,
   createMockThreadLine,
+  NO_PARTS,
 } from "@/__tests__/mocks";
 import type { SupplyLine } from "@/lib/utils/kitting";
 import { OverviewTab } from "./overview-tab";
@@ -59,6 +60,7 @@ function makeChart(
       overCount: 2,
       wastePercent: 20,
       plannedFabricCount: null,
+      ...NO_PARTS,
       storageLocation: { id: "sl-1", name: "Craft Room" },
       stitchingApp: { id: "sa-1", name: "Pattern Keeper" },
       fabric: { id: "f-1", name: "White Aida", count: 14, brand: { name: "Charles Craft" } },

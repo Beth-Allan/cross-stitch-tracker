@@ -181,8 +181,6 @@ describe("getHeroStats", () => {
     expect(mockPrisma.chart.findMany.mock.calls[0][0].where).toEqual({
       project: { userId: "user-1" },
       stitchCount: { lte: 0 },
-      stitchesWide: { gt: 0 },
-      stitchesHigh: { gt: 0 },
     });
   });
 

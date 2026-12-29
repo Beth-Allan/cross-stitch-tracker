@@ -4,6 +4,7 @@ import {
   createMockStitchSession,
   assertSuccess,
   assertFailure,
+  NO_PARTS,
 } from "@/__tests__/mocks";
 
 // Mock auth - default to authenticated
@@ -727,6 +728,7 @@ describe("session-actions", () => {
         chartId: "chart-1",
         startingStitches: 0,
         stitchesCompleted: 900,
+        ...NO_PARTS,
         chart: { stitchCount: null },
       });
 
@@ -1599,6 +1601,7 @@ describe("session-actions", () => {
           chartId: "chart-2",
           status: "KITTED",
           stitchesCompleted: 0,
+          ...NO_PARTS,
           chart: {
             id: "chart-2",
             name: "Kitted Pattern",
@@ -1625,6 +1628,7 @@ describe("session-actions", () => {
           id: "proj-1",
           status: "IN_PROGRESS",
           stitchesCompleted: 500,
+          ...NO_PARTS,
           chart: {
             id: "chart-1",
             name: "Uncounted",
@@ -1900,6 +1904,7 @@ describe("session-actions — calendar-date convention", () => {
         chartId: "chart-1",
         startingStitches: 0,
         stitchesCompleted: 4900,
+        ...NO_PARTS,
         chart: uncounted,
       });
 
@@ -1925,6 +1930,7 @@ describe("session-actions — calendar-date convention", () => {
           chartId: "chart-1",
           startingStitches: 0,
           stitchesCompleted: 4900,
+          ...NO_PARTS,
           chart: uncounted,
         },
       });

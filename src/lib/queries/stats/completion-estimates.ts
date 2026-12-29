@@ -5,7 +5,7 @@ import { getUserTimezone, getTodayCalendarDate, getCurrentPeriod } from "./timez
 import { dailyAverage } from "./daily-average";
 import { buildDateFilter, type Scope, STATS_CACHE_VOLATILE, STATS_CACHE_STABLE } from "./utils";
 import { calculateProgressPercent } from "@/lib/utils/progress";
-import { chartTotalStitches } from "@/lib/utils/size-category";
+import { chartTotalStitches, PART_SIZE_SELECT, type ProjectParts } from "@/lib/utils/size-category";
 import type { CompletionEstimate } from "@/types/stats";
 
 const MIN_SESSIONS = 3;
@@ -15,7 +15,7 @@ const MIN_SESSIONS = 3;
 // glacial project from throwing the whole estimates panel away.
 const MAX_PROJECTION_DAYS = 365_000;
 
-interface EstimableProject {
+interface EstimableProject extends ProjectParts {
   id: string;
   stitchesCompleted: number;
   chart: {
@@ -36,7 +36,7 @@ function estimateCompletion(
 ): { estimate: CompletionEstimate; daysRemaining: number } | null {
   if (project.sessions.length < MIN_SESSIONS) return null;
 
-  const totalStitches = chartTotalStitches(project.chart);
+  const totalStitches = chartTotalStitches(project.chart, project);
   if (totalStitches <= 0) return null;
 
   const totalSessionStitches = project.sessions.reduce((sum, s) => sum + s.stitchCount, 0);
@@ -89,6 +89,7 @@ async function computeCompletionEstimates(
             stitchesHigh: true,
           },
         },
+        parts: { select: PART_SIZE_SELECT },
         sessions: {
           select: { date: true, stitchCount: true },
           orderBy: { date: "asc" },
@@ -140,6 +141,7 @@ export async function getProjectCompletionEstimate(
             stitchesHigh: true,
           },
         },
+        parts: { select: PART_SIZE_SELECT },
         sessions: {
           select: { date: true, stitchCount: true },
           orderBy: { date: "asc" },

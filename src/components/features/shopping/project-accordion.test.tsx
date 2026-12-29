@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
+import { createMockTotal } from "@/__tests__/mocks";
 import { render, screen, userEvent, within } from "@/__tests__/test-utils";
 import { ProjectAccordion } from "./project-accordion";
 import type { ShoppingCartProject, ShoppingSupplyNeed } from "@/types/dashboard";
@@ -41,9 +42,7 @@ function makeProject(overrides?: Partial<ShoppingCartProject>): ShoppingCartProj
     hasFabric: true,
     kitUpFirst: false,
     canKitUpFirst: true,
-    stitchCount: 0,
-    stitchesWide: 0,
-    stitchesHigh: 0,
+    total: createMockTotal(0),
     ...overrides,
   } as ShoppingCartProject;
 }
@@ -755,7 +754,7 @@ describe("ProjectAccordion", () => {
       render(
         <ProjectAccordion
           {...defaultProps}
-          projects={[makeProject({ stitchCount: 12500 })]}
+          projects={[makeProject({ total: createMockTotal(12500) })]}
           imageUrls={{}}
         />,
       );
@@ -768,7 +767,7 @@ describe("ProjectAccordion", () => {
       render(
         <ProjectAccordion
           {...defaultProps}
-          projects={[makeProject({ stitchesWide: 200, stitchesHigh: 150 })]}
+          projects={[makeProject({ total: createMockTotal(30000, { approximate: true }) })]}
           imageUrls={{}}
         />,
       );

@@ -1,3 +1,4 @@
+import type { ProjectParts, StitchTotal } from "@/lib/utils/size-category";
 import type {
   Chart,
   Project,
@@ -83,6 +84,14 @@ export function createMockSeriesWithStats(overrides?: Partial<SeriesWithStats>):
   };
 }
 
+/** What the total's queries read of a project that has no parts. */
+export const NO_PARTS: ProjectParts = { partsExpected: null, parts: [] };
+
+/** A total she typed herself, unless told otherwise. */
+export function createMockTotal(count: number, overrides?: Partial<StitchTotal>): StitchTotal {
+  return { count, approximate: false, soFar: false, ...overrides };
+}
+
 export function createMockSeriesChart(
   overrides: FocalPointOverrides<SeriesChart> = {},
 ): SeriesChart {
@@ -94,9 +103,7 @@ export function createMockSeriesChart(
     coverImageUrl: null,
     focalPointX: null,
     focalPointY: null,
-    stitchCount: 5000,
-    stitchesWide: 100,
-    stitchesHigh: 50,
+    total: createMockTotal(5000),
     status: null,
     stitchesCompleted: 0,
     ...overrides,
@@ -126,9 +133,7 @@ export function createMockDesignerChart(
     coverImageUrl: null,
     focalPointX: null,
     focalPointY: null,
-    stitchCount: 5000,
-    stitchesWide: 100,
-    stitchesHigh: 50,
+    total: createMockTotal(5000),
     status: null,
     stitchesCompleted: 0,
     genres: [],
@@ -162,9 +167,7 @@ export function createMockGenreChart(overrides: FocalPointOverrides<GenreChart> 
     coverThumbnailUrl: null,
     focalPointX: null,
     focalPointY: null,
-    stitchCount: 5000,
-    stitchesWide: 100,
-    stitchesHigh: 50,
+    total: createMockTotal(5000),
     status: null,
     stitchesCompleted: 0,
     ...overrides,

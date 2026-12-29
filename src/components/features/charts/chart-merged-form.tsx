@@ -600,6 +600,14 @@ export function ChartMergedForm({
               stitchesWide={form.values.stitchesWide}
               stitchesHigh={form.values.stitchesHigh}
               stitchCount={form.values.stitchCount}
+              project={
+                initialData?.project
+                  ? {
+                      parts: initialData.project.parts,
+                      partsExpected: form.values.isSAL ? form.values.partsExpected : null,
+                    }
+                  : null
+              }
               supplyStitchTotal={isEdit ? initialSupplyStitchTotal : supplyStitchTotal}
               onWidthChange={(v) => form.setField("stitchesWide", parseInt(v) || 0)}
               onHeightChange={(v) => form.setField("stitchesHigh", parseInt(v) || 0)}

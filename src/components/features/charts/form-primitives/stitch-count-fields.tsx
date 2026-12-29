@@ -4,7 +4,9 @@ import { Input } from "@/components/ui/input";
 import { FormField } from "./form-field";
 import {
   calculateSizeCategory,
-  getEffectiveStitchCount,
+  chartTotal,
+  measurableStitches,
+  type ProjectParts,
   SIZE_COLORS,
 } from "@/lib/utils/size-category";
 
@@ -12,6 +14,8 @@ interface StitchCountFieldsProps {
   stitchesWide: number;
   stitchesHigh: number;
   stitchCount: number;
+  /** The saved project, for the total its parts add up to. Null on a new chart. */
+  project: ProjectParts | null;
   onWidthChange: (value: string) => void;
   onHeightChange: (value: string) => void;
   onCountChange: (value: string) => void;
@@ -28,22 +32,25 @@ export function StitchCountFields({
   stitchesWide,
   stitchesHigh,
   stitchCount,
+  project,
   onWidthChange,
   onHeightChange,
   onCountChange,
   supplyStitchTotal,
   errors,
 }: StitchCountFieldsProps) {
-  const { count: effectiveCount, approximate: isAutoCalculated } = getEffectiveStitchCount(
-    stitchCount,
-    stitchesWide,
-    stitchesHigh,
-  );
+  const total = chartTotal({ stitchCount, stitchesWide, stitchesHigh }, project);
+  const effectiveCount = measurableStitches(total);
+  const partsAlone = chartTotal({ stitchCount: 0, stitchesWide: 0, stitchesHigh: 0 }, project);
+  const isFromParts = stitchCount <= 0 && measurableStitches(partsAlone) > 0;
+  const isAutoCalculated = isFromParts || (stitchCount <= 0 && effectiveCount > 0);
   const sizeCategory = effectiveCount > 0 ? calculateSizeCategory(effectiveCount) : null;
 
-  const hint = isAutoCalculated
-    ? `Auto-calculated from ${stitchesWide.toLocaleString()} × ${stitchesHigh.toLocaleString()}. Clear to enter an exact count.`
-    : "Leave empty to auto-calculate from dimensions";
+  const hint = isFromParts
+    ? "Added up from the parts. Enter a count to use that instead."
+    : isAutoCalculated
+      ? `Auto-calculated from ${stitchesWide.toLocaleString()} × ${stitchesHigh.toLocaleString()}. Clear to enter an exact count.`
+      : "Leave empty to auto-calculate from dimensions";
 
   const dimensionsError =
     [errors?.stitchesWide, errors?.stitchesHigh].filter(Boolean).join(" ") || undefined;

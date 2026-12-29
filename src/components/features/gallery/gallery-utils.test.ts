@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { NO_PARTS } from "@/__tests__/mocks";
 import {
   getStatusGroup,
   computeKittingDots,
@@ -255,6 +256,7 @@ describe("transformToGalleryCard", () => {
       startDate: new Date("2026-02-01"),
       finishDate: null,
       ffoDate: null,
+      ...NO_PARTS,
       fabric: { id: "f1" },
       supplies: createProjectSupplies({
         threads: Array.from({ length: 12 }, () => ({

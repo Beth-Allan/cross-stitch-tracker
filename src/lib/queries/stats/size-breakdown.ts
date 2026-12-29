@@ -2,7 +2,9 @@ import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/db";
 import {
   calculateSizeCategory,
-  getEffectiveStitchCount,
+  chartTotalStitches,
+  PART_SIZE_SELECT,
+  PROJECT_PARTS_SELECT,
   type SizeCategory,
 } from "@/lib/utils/size-category";
 import { sizeCategoryConfig } from "@/lib/chart-configs";
@@ -15,7 +17,7 @@ async function computeSizeBreakdown(userId: string): Promise<SizeBreakdownItem[]
   try {
     const charts = await prisma.chart.findMany({
       where: { project: { userId } },
-      select: { stitchCount: true, stitchesWide: true, stitchesHigh: true },
+      select: { ...PART_SIZE_SELECT, project: { select: PROJECT_PARTS_SELECT } },
     });
 
     const buckets: Record<SizeCategory, number> = {
@@ -27,11 +29,7 @@ async function computeSizeBreakdown(userId: string): Promise<SizeBreakdownItem[]
     };
 
     for (const chart of charts) {
-      const { count } = getEffectiveStitchCount(
-        chart.stitchCount,
-        chart.stitchesWide,
-        chart.stitchesHigh,
-      );
+      const count = chartTotalStitches(chart, chart.project);
       if (count === 0) continue;
       const category = calculateSizeCategory(count);
       buckets[category]++;

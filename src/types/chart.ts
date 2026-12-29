@@ -1,3 +1,4 @@
+import type { SizeFigures } from "@/lib/utils/size-category";
 import type { ProjectSupplies } from "@/types/supplies";
 import type {
   Chart,
@@ -50,6 +51,8 @@ export type GalleryProjectData = {
   finishDate: Date | null;
   ffoDate: Date | null;
   fabric: { id: string } | null;
+  partsExpected: number | null;
+  parts: SizeFigures[];
   supplies: ProjectSupplies;
 };
 

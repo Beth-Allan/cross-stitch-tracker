@@ -1,17 +1,12 @@
 import {
   calculateSizeCategory,
-  getEffectiveStitchCount,
   SIZE_COLORS,
+  measurableStitches,
+  type StitchTotal,
 } from "@/lib/utils/size-category";
 
-interface SizeBadgeProps {
-  stitchCount: number;
-  stitchesWide?: number;
-  stitchesHigh?: number;
-}
-
-export function SizeBadge({ stitchCount, stitchesWide = 0, stitchesHigh = 0 }: SizeBadgeProps) {
-  const { count } = getEffectiveStitchCount(stitchCount, stitchesWide, stitchesHigh);
+export function SizeBadge({ total }: { total: StitchTotal }) {
+  const count = measurableStitches(total);
 
   if (count === 0) return null;
 

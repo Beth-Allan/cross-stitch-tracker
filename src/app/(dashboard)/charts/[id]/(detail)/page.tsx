@@ -42,7 +42,11 @@ function completionEstimateState(
   if (estimate || !chart.project) return estimate;
 
   const { status, stitchesCompleted } = chart.project;
-  if (FINISHED_STATUSES.has(status) || stitchesCompleted >= chartTotalStitches(chart)) return null;
+  if (
+    FINISHED_STATUSES.has(status) ||
+    stitchesCompleted >= chartTotalStitches(chart, chart.project)
+  )
+    return null;
 
   return result.status === "rejected" ? "failed" : "not-enough-logged";
 }

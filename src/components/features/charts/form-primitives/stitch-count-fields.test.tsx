@@ -6,6 +6,7 @@ const defaultProps = {
   stitchesWide: 200,
   stitchesHigh: 300,
   stitchCount: 0,
+  project: null,
   onWidthChange: vi.fn(),
   onHeightChange: vi.fn(),
   onCountChange: vi.fn(),
@@ -31,6 +32,50 @@ describe("StitchCountFields", () => {
 
       // 200 * 300 = 60000, which should be a BAP
       expect(screen.getByText(/bap/i)).toBeInTheDocument();
+    });
+  });
+
+  describe("a project with parts", () => {
+    const part = (stitchCount: number | null) => ({
+      stitchCount,
+      stitchesWide: null,
+      stitchesHigh: null,
+    });
+    const countBox = () => screen.getByLabelText(/total stitch count/i);
+
+    it("shows the parts' sum in the empty count box once every part is in and sized", () => {
+      render(
+        <StitchCountFields
+          {...defaultProps}
+          project={{ partsExpected: 2, parts: [part(6000), part(6400)] }}
+        />,
+      );
+
+      expect(countBox()).toHaveAttribute("placeholder", "12,400");
+      expect(screen.getByText(/added up from the parts/i)).toBeInTheDocument();
+      expect(screen.queryByText(/auto-calculated from/i)).not.toBeInTheDocument();
+      expect(screen.getByText("Medium")).toBeInTheDocument();
+    });
+
+    it("stays with width × height while a part is still to come", () => {
+      render(
+        <StitchCountFields {...defaultProps} project={{ partsExpected: 3, parts: [part(6000)] }} />,
+      );
+
+      expect(countBox()).toHaveAttribute("placeholder", "60,000");
+      expect(screen.getByText(/auto-calculated from 200 × 300/i)).toBeInTheDocument();
+    });
+
+    it("says nothing of the parts once she types a count of her own", () => {
+      render(
+        <StitchCountFields
+          {...defaultProps}
+          stitchCount={10000}
+          project={{ partsExpected: null, parts: [part(6000), part(6400)] }}
+        />,
+      );
+
+      expect(screen.queryByText(/added up from the parts/i)).not.toBeInTheDocument();
     });
   });
 
@@ -96,6 +141,7 @@ describe("StitchCountFields — supply total failed to load", () => {
     stitchesWide: 100,
     stitchesHigh: 100,
     stitchCount: 10000,
+    project: null,
     onWidthChange: vi.fn(),
     onHeightChange: vi.fn(),
     onCountChange: vi.fn(),
