@@ -45,6 +45,12 @@ export const movePartSchema = z.object({
   afterPartId: partId(PICK_A_PLACE).nullable(),
 });
 
+/** The parts' sum her tap was about, so a page gone stale never acts on a different one. */
+export const partsSumSchema = z.object({
+  partsSum: wholeNumber("The parts' sum").min(1),
+});
+
 export type PartInput = z.input<typeof partSchema>;
 export type AddPartsInput = z.input<typeof addPartsSchema>;
 export type MovePartInput = z.input<typeof movePartSchema>;
+export type PartsSumInput = z.input<typeof partsSumSchema>;

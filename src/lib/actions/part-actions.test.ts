@@ -19,7 +19,8 @@ vi.mock("next/cache", () => ({
   revalidateTag: mockRevalidateTag,
 }));
 
-const { addPart, addParts, movePart, removePart, updatePart } = await import("./part-actions");
+const { addPart, addParts, followPartsSum, keepOwnCount, movePart, removePart, updatePart } =
+  await import("./part-actions");
 
 const HERS = { userId: "user-1", chartId: "chart-1" };
 const SOMEONE_ELSES = { userId: "user-2", chartId: "chart-9" };
@@ -44,6 +45,8 @@ function expectNothingWritten() {
   expect(mockPrisma.projectPart.update).not.toHaveBeenCalled();
   expect(mockPrisma.projectPart.updateMany).not.toHaveBeenCalled();
   expect(mockPrisma.projectPart.delete).not.toHaveBeenCalled();
+  expect(mockPrisma.project.update).not.toHaveBeenCalled();
+  expect(mockPrisma.chart.update).not.toHaveBeenCalled();
   expect(mockRevalidateTag).not.toHaveBeenCalled();
 }
 
@@ -353,5 +356,152 @@ describe("movePart", () => {
     assertFailure(result);
     expect(result.error).toBe("Failed to move part");
     expect(mockRevalidateTag).not.toHaveBeenCalled();
+  });
+});
+
+describe("when her count and the parts disagree", () => {
+  const counted = (stitchCount: number | null) => ({
+    stitchCount,
+    stitchesWide: null,
+    stitchesHigh: null,
+  });
+  const DISAGREEING = {
+    ...HERS,
+    partsExpected: 2,
+    parts: [counted(6000), counted(6400)],
+    chart: { stitchCount: 10000, stitchesWide: 100, stitchesHigh: 150 },
+  };
+  const REFUSED = [
+    {
+      what: "a project that is not hers",
+      found: { ...DISAGREEING, ...SOMEONE_ELSES },
+      error: "Project not found",
+    },
+    { what: "a project that is gone", found: null, error: "Project not found" },
+    {
+      what: "parts that add up to something else by now",
+      found: { ...DISAGREEING, parts: [counted(6100), counted(6400)] },
+      error: "The parts have changed. Reload the page and look again.",
+    },
+    {
+      what: "parts that are not all in any more",
+      found: { ...DISAGREEING, partsExpected: 3 },
+      error: "The parts have changed. Reload the page and look again.",
+    },
+  ];
+
+  beforeEach(() => {
+    mockPrisma.project.findUnique.mockResolvedValue(DISAGREEING);
+    mockPrisma.project.update.mockResolvedValue({});
+    mockPrisma.chart.update.mockResolvedValue({});
+  });
+
+  describe("keepOwnCount", () => {
+    it("refuses when signed out", async () => {
+      mockAuth.mockResolvedValueOnce(null);
+      await expect(keepOwnCount("proj-1", { partsSum: 12400 })).rejects.toThrow("Unauthorized");
+      expectNothingWritten();
+    });
+
+    it("remembers the sum she kept her count against, and leaves the count alone", async () => {
+      assertSuccess(await keepOwnCount("proj-1", { partsSum: 12400 }));
+
+      expect(mockPrisma.project.update).toHaveBeenCalledWith({
+        where: { id: "proj-1" },
+        data: { partsSumKept: 12400 },
+      });
+      expect(mockPrisma.chart.update).not.toHaveBeenCalled();
+    });
+
+    it("works on a chart with no width × height", async () => {
+      const chart = { stitchCount: 10000, stitchesWide: 0, stitchesHigh: 0 };
+      mockPrisma.project.findUnique.mockResolvedValueOnce({ ...DISAGREEING, chart });
+      assertSuccess(await keepOwnCount("proj-1", { partsSum: 12400 }));
+    });
+
+    it.each(REFUSED)("refuses $what", async ({ found, error }) => {
+      mockPrisma.project.findUnique.mockResolvedValueOnce(found);
+      const result = await keepOwnCount("proj-1", { partsSum: 12400 });
+
+      assertFailure(result);
+      expect(result.error).toBe(error);
+      expectNothingWritten();
+    });
+
+    it("refuses a sum that is not a number", async () => {
+      assertFailure(await keepOwnCount("proj-1", unvalidatedPayload({ partsSum: "12400" })));
+      expectNothingWritten();
+    });
+
+    it("keepOwnCount calls revalidateTag('stats') after saving", async () => {
+      await keepOwnCount("proj-1", { partsSum: 12400 });
+      expectRefreshed();
+    });
+
+    it("says so when the save fails", async () => {
+      vi.spyOn(console, "error").mockImplementationOnce(() => {});
+      mockPrisma.project.update.mockRejectedValueOnce(new Error("down"));
+      const result = await keepOwnCount("proj-1", { partsSum: 12400 });
+
+      assertFailure(result);
+      expect(result.error).toBe("Failed to keep the stitch count");
+      expect(mockRevalidateTag).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("followPartsSum", () => {
+    it("refuses when signed out", async () => {
+      mockAuth.mockResolvedValueOnce(null);
+      await expect(followPartsSum("proj-1", { partsSum: 12400 })).rejects.toThrow("Unauthorized");
+      expectNothingWritten();
+    });
+
+    it("clears the count she typed, and never types the sum in for her", async () => {
+      assertSuccess(await followPartsSum("proj-1", { partsSum: 12400 }));
+
+      expect(mockPrisma.chart.update).toHaveBeenCalledWith({
+        where: { id: "chart-1" },
+        data: { stitchCount: 0, stitchCountApproximate: false },
+      });
+    });
+
+    it.each([
+      ...REFUSED,
+      {
+        what: "a chart with no width × height, which could not be saved again without its count",
+        found: {
+          ...DISAGREEING,
+          chart: { stitchCount: 10000, stitchesWide: 100, stitchesHigh: 0 },
+        },
+        error: "Add the chart's width × height first",
+      },
+    ])("refuses $what", async ({ found, error }) => {
+      mockPrisma.project.findUnique.mockResolvedValueOnce(found);
+      const result = await followPartsSum("proj-1", { partsSum: 12400 });
+
+      assertFailure(result);
+      expect(result.error).toBe(error);
+      expectNothingWritten();
+    });
+
+    it("refuses a sum that is not a number", async () => {
+      assertFailure(await followPartsSum("proj-1", unvalidatedPayload({ partsSum: null })));
+      expectNothingWritten();
+    });
+
+    it("followPartsSum calls revalidateTag('stats') after saving", async () => {
+      await followPartsSum("proj-1", { partsSum: 12400 });
+      expectRefreshed();
+    });
+
+    it("says so when the save fails", async () => {
+      vi.spyOn(console, "error").mockImplementationOnce(() => {});
+      mockPrisma.chart.update.mockRejectedValueOnce(new Error("down"));
+      const result = await followPartsSum("proj-1", { partsSum: 12400 });
+
+      assertFailure(result);
+      expect(result.error).toBe("Failed to use the parts' total");
+      expect(mockRevalidateTag).not.toHaveBeenCalled();
+    });
   });
 });

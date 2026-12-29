@@ -2792,9 +2792,9 @@ Every chart has a width × height (VOC-014), so a project's total never reads "s
 
 - **Objective:** Beth is told when the parts add up to something other than the count she typed, and picks which one holds.
 - **Cited specs:** S-0 (S-R2, S-R9) · D-141 ⑤ · D-142 · canon §10, "Her count and the parts disagree", and call 17
-- **Needs:** S-3. **Settle with Beth first (D-164):** a chart may be saved with a count and no width × height, and "Use
-  12,400" would then leave it with neither, which the form refuses at her next edit. Recommended: such a chart's notice
-  asks for its width × height, and offers "Use" once it has one.
+- **Needs:** S-3. **Settled with Beth (D-165):** a chart may be saved with a count and no width × height, and "Use
+  12,400" would then leave it with neither, which the form refuses at her next edit. Such a chart's notice asks for its
+  width × height, and offers "Use" once it has one.
 - **Scope:** the notice on the Parts tab, with "Keep 10,000" and "Use 12,400", and an action for each.
 - **Traps:** ① **"Use 12,400" clears her typed count** (D-142 ①), so the total follows the parts from then on: it never types
   12,400 in for her. ② "Keep" writes S-1's `partsSumKept`, and the notice returns when the parts' sum differs from it

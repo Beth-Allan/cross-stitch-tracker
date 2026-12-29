@@ -44,7 +44,7 @@ CLAUDE.md's "Session discipline".
 The queue is **Beth's to reorder anytime** — say the word in any session, or at `/cleanup`.
 `/progress` reads this queue and never changes it. **Opus is the default** lane; a row says when it is another (protocol §1).
 
-1. `/work-item S-3c` — **when her count and the parts disagree**; S-4 to S-14 follow
+1. `/work-item S-4` — **one session, split between parts**; S-5 to S-14 follow
 2. `/design-session` — **DS-8, how shared projects look**. **Lane: Fable**
 3. `/work-item G-1` — **the shared-projects tables**; G-2 to G-14 follow
 4. `/plan-feature statistics` — **More interesting statistics**, a stage of its own, after SALs and series (backlog)
@@ -146,12 +146,13 @@ Briefs: `docs/process/build-plan.md`. Finished lines leave after 30 days (above)
   - **C-3** the Anchor catalogue · queued
   - **C-4a** Weeks Dye Works' floss (split from C-4; D-138) · built · 2026-12-26 · Opus 5.6 · PR #304
   - **C-4** the rest of the brands she buys · not yet briefed
-- **Stage S — SALs and sets, in parts** (D-139) · S-3c to S-14 queued
+- **Stage S — SALs and sets, in parts** (D-139) · S-4 to S-14 queued
   - **S-1** the parts tables · reviewed · 2026-12-27 · Fable 5.2 · PR #316
   - **S-2** parts on a project · built · 2026-12-27 · Opus 5.6 · PR #317
   - **S-2b** parts expected (S-2c split off) · built · 2026-12-27 · Opus 5.6 · PR #318
   - **S-2c** the parts' order (D-147) · built · 2026-12-27 · Opus 5.6 · PR #319
   - **S-3** parts fill in the total (D-163) · reviewed · 2026-12-28 · Fable 5.2 · PR #351
+  - **S-3c** her count or the parts' (D-165) · built · 2026-12-28 · Opus 5.6 · PR #352
   - **DS-7** the parts canon, layout only (D-140 to D-142) · built · 2026-12-27 · Fable 5.2 · PR #306
 - **Stage G — shared projects** (D-148) · DS-8, G-1 to G-14 queued
 - **Stage M — maintenance recurrences** · M-1 and M-2 finished; their lines have left. Live:

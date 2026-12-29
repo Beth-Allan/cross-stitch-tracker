@@ -29,7 +29,7 @@ const { getMainDashboardData, getSpotlightProject } =
   await import("@/lib/actions/dashboard-actions");
 const { getDesigner } = await import("@/lib/actions/designer-actions");
 const { getGenre } = await import("@/lib/actions/genre-actions");
-const { updatePart } = await import("@/lib/actions/part-actions");
+const { followPartsSum, keepOwnCount, updatePart } = await import("@/lib/actions/part-actions");
 const { getFabricRequirements, getWhatsNextProjects } =
   await import("@/lib/actions/pattern-dive-actions");
 const { getProjectDashboardData } = await import("@/lib/actions/project-dashboard-actions");
@@ -42,7 +42,7 @@ const { getFastestCompletions } = await import("@/lib/queries/stats/fastest-comp
 const { getHeroStats } = await import("@/lib/queries/stats/hero-stats");
 const { getSizeBreakdown } = await import("@/lib/queries/stats/size-breakdown");
 const { transformToGalleryCard } = await import("@/components/features/gallery/gallery-utils");
-const { chartTotalStitches } = await import("@/lib/utils/size-category");
+const { chartTotalStitches, countDisagreement } = await import("@/lib/utils/size-category");
 
 beforeAll(async () => {
   database = await startStatsDatabase();
@@ -211,6 +211,45 @@ describe("a project's total is the same on every screen", () => {
 
     const totals = await totalsOnScreen(seeded);
     expect(new Set(Object.values(totals))).toEqual(new Set([12500]));
+  });
+});
+
+describe("when her count and the parts disagree", () => {
+  const disagreeing: Example = { stitchCount: 10000, dimensions: [100, 150], parts: [6000, 6400] };
+
+  async function reload({ chartId }: Seeded) {
+    const chart = await getChart(chartId);
+    return {
+      typed: chart!.stitchCount,
+      total: chartTotalStitches(chart!, chart!.project),
+      notice: countDisagreement(chart!, chart!.project)?.partsSum ?? null,
+    };
+  }
+
+  async function resizeFirstPart({ projectId, partIds }: Seeded, stitchCount: number) {
+    const size = { stitchCount, stitchesWide: null, stitchesHigh: null };
+    assertSuccess(await updatePart(projectId, partIds[0], { name: "Part 1", ...size }));
+  }
+
+  it("keeping hers survives a reload, and the notice returns when a part's size changes", async () => {
+    const seeded = await chartWith(disagreeing);
+    expect(await reload(seeded)).toEqual({ typed: 10000, total: 10000, notice: 12400 });
+
+    assertSuccess(await keepOwnCount(seeded.projectId, { partsSum: 12400 }));
+    expect(await reload(seeded)).toEqual({ typed: 10000, total: 10000, notice: null });
+
+    await resizeFirstPart(seeded, 6100);
+    expect(await reload(seeded)).toEqual({ typed: 10000, total: 10000, notice: 12500 });
+  });
+
+  it("using the parts' clears her count, and the total follows them from then on", async () => {
+    const seeded = await chartWith(disagreeing);
+
+    assertSuccess(await followPartsSum(seeded.projectId, { partsSum: 12400 }));
+    expect(await reload(seeded)).toEqual({ typed: 0, total: 12400, notice: null });
+
+    await resizeFirstPart(seeded, 6100);
+    expect(await reload(seeded)).toEqual({ typed: 0, total: 12500, notice: null });
   });
 });
 

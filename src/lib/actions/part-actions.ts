@@ -6,18 +6,28 @@ import { requireAuth } from "@/lib/auth-guard";
 import { prisma } from "@/lib/db";
 import { firstValidationMessage, isNoMatchingRowError } from "@/lib/utils/action-errors";
 import {
+  countedPartsSum,
+  hasDimensions,
+  PART_SIZE_SELECT,
+  PROJECT_PARTS_SELECT,
+} from "@/lib/utils/size-category";
+import {
   addPartsSchema,
   movePartSchema,
   partIdSchema,
   partSchema,
+  partsSumSchema,
   type AddPartsInput,
   type MovePartInput,
   type PartInput,
+  type PartsSumInput,
 } from "@/lib/validations/part";
 
 const PROJECT_NOT_FOUND = "Project not found";
 const PART_NOT_FOUND = "Part not found";
 const PLACE_NOT_FOUND = "That place is gone. Reload the page and pick again.";
+const PARTS_CHANGED = "The parts have changed. Reload the page and look again.";
+const NEEDS_DIMENSIONS = "Add the chart's width × height first";
 
 type NewPart = z.output<typeof partSchema> | { name: string };
 
@@ -213,5 +223,74 @@ export async function removePart(projectId: string, partId: string) {
     return { success: true as const };
   } catch (error) {
     return failure("removePart", error, "Failed to remove part");
+  }
+}
+
+/** Her project with the figures that disagree, or null when it is missing or someone else's. */
+async function findOwnProjectSizes(userId: string, projectId: string) {
+  const project = await prisma.project.findUnique({
+    where: { id: projectId },
+    select: {
+      userId: true,
+      chartId: true,
+      chart: { select: PART_SIZE_SELECT },
+      ...PROJECT_PARTS_SELECT,
+    },
+  });
+  return project?.userId === userId ? project : null;
+}
+
+/** Keeps the count she typed, and remembers the parts' sum she kept it against. */
+export async function keepOwnCount(projectId: string, input: PartsSumInput) {
+  const user = await requireAuth();
+
+  try {
+    const id = partIdSchema.parse(projectId);
+    const { partsSum } = partsSumSchema.parse(input);
+
+    const project = await findOwnProjectSizes(user.id, id);
+    if (!project) return { success: false as const, error: PROJECT_NOT_FOUND };
+    if (countedPartsSum(project) !== partsSum) {
+      return { success: false as const, error: PARTS_CHANGED };
+    }
+
+    await prisma.project.update({ where: { id }, data: { partsSumKept: partsSum } });
+
+    refreshProject(project.chartId);
+    return { success: true as const };
+  } catch (error) {
+    return failure("keepOwnCount", error, "Failed to keep the stitch count");
+  }
+}
+
+/**
+ * Clears the count she typed, so the total follows the parts from then on. A chart with no width ×
+ * height is refused: the chart form will not save one that has neither.
+ */
+export async function followPartsSum(projectId: string, input: PartsSumInput) {
+  const user = await requireAuth();
+
+  try {
+    const id = partIdSchema.parse(projectId);
+    const { partsSum } = partsSumSchema.parse(input);
+
+    const project = await findOwnProjectSizes(user.id, id);
+    if (!project) return { success: false as const, error: PROJECT_NOT_FOUND };
+    if (countedPartsSum(project) !== partsSum) {
+      return { success: false as const, error: PARTS_CHANGED };
+    }
+    if (!hasDimensions(project.chart)) {
+      return { success: false as const, error: NEEDS_DIMENSIONS };
+    }
+
+    await prisma.chart.update({
+      where: { id: project.chartId },
+      data: { stitchCount: 0, stitchCountApproximate: false },
+    });
+
+    refreshProject(project.chartId);
+    return { success: true as const };
+  } catch (error) {
+    return failure("followPartsSum", error, "Failed to use the parts' total");
   }
 }

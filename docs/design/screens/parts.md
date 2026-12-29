@@ -247,7 +247,9 @@ Stitching Progress and Pattern Details follow it, unchanged.
   then on and the notice does not come back (D-142 ①). The notice shows only once every expected
   part is in and has a stitch count (call ⑰). **"Keep 10,000" puts the notice away until
   the parts add up to a different number,** on every device, and then it asks once more (D-142
-  ②).
+  ②). **A chart with no width × height** is asked for it first (D-165): a third line, "To use 12,400,
+  add the chart's width × height first.", and an "Add width × height" button to the chart's edit form
+  where "Use 12,400" would be. The wording is S-3c's own.
 - **"So far": not built (D-164).** Every chart has a width × height, so a project's total never reads it.
   As drawn: `s=numbers&v=sofar`. The hero reads "Stitch Count: 3,950 so far" and "3 of 12 parts
   in", with no size label and no percentage. Stitching Progress has no bar: "Completed 3,420

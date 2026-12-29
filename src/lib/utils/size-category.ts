@@ -60,6 +60,20 @@ export interface StitchTotal {
   soFar: boolean;
 }
 
+const partCounts = (project: ProjectParts) => project.parts.map((part) => part.stitchCount ?? 0);
+
+const sumOf = (counts: number[]) => counts.reduce((total, count) => total + count, 0);
+
+/** The parts' sum, or null until every part she expects is in and has a count of its own. */
+export function countedPartsSum(project: ProjectParts | null): number | null {
+  if (!project || project.parts.length === 0) return null;
+
+  const counts = partCounts(project);
+  const allIn = counts.length >= (project.partsExpected ?? 0);
+  const allCounted = counts.every((count) => count > 0);
+  return allIn && allCounted ? sumOf(counts) : null;
+}
+
 /**
  * A chart's total stitches, on every screen (SES-003): her own count; else its parts' sum, once
  * every part she expects is in and has a count; else width × height; else the parts so far. Only a
@@ -76,14 +90,39 @@ export function chartTotal(chart: SizeFigures, project: ProjectParts | null): St
   const hasOwnCount = own.count > 0 && !own.approximate;
   if (hasOwnCount || !project || project.parts.length === 0) return { ...own, soFar: false };
 
-  const counts = project.parts.map((part) => part.stitchCount ?? 0);
-  const sum = counts.reduce((total, count) => total + count, 0);
-  const allIn = counts.length >= (project.partsExpected ?? 0);
-  const allCounted = counts.every((count) => count > 0);
-  if (allIn && allCounted) return { count: sum, approximate: false, soFar: false };
+  const counted = countedPartsSum(project);
+  if (counted !== null) return { count: counted, approximate: false, soFar: false };
 
   if (own.count > 0) return { ...own, soFar: false };
+  const sum = sumOf(partCounts(project));
   return { count: sum, approximate: false, soFar: sum > 0 };
+}
+
+/** Whether a chart has a width × height, which it needs before its own count can be cleared. */
+export function hasDimensions({ stitchesWide, stitchesHigh }: SizeFigures): boolean {
+  return (stitchesWide ?? 0) > 0 && (stitchesHigh ?? 0) > 0;
+}
+
+export interface CountDisagreement {
+  ownCount: number;
+  partsSum: number;
+  hasDimensions: boolean;
+}
+
+/**
+ * Her own count and the parts' sum, when they differ and she has not kept hers against that same
+ * sum. Null while the parts could not give the total anyway: a set still coming in is no argument.
+ */
+export function countDisagreement(
+  chart: SizeFigures,
+  project: (ProjectParts & { partsSumKept: number | null }) | null,
+): CountDisagreement | null {
+  const ownCount = chart.stitchCount ?? 0;
+  const partsSum = countedPartsSum(project);
+  if (ownCount <= 0 || partsSum === null || partsSum === ownCount) return null;
+  if (partsSum === project?.partsSumKept) return null;
+
+  return { ownCount, partsSum, hasDimensions: hasDimensions(chart) };
 }
 
 /** The part of a total that progress can be measured against: 0, for unknown, while it is so far. */

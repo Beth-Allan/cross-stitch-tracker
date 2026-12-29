@@ -6,6 +6,7 @@ import {
   createMockChartWithRelations,
   createMockFabric,
   createMockFabricBrand,
+  createMockPart,
   createMockProjectThread,
   createMockSupplyBrand,
   createMockThread,
@@ -17,6 +18,7 @@ import type { ProjectDetailProps } from "./types";
 // Import mocked modules for spy assertions
 import { ProjectDetailHero } from "./project-detail-hero";
 import { OverviewTab } from "./overview-tab";
+import { PartsTab } from "./parts-tab";
 import { ProjectSessionsTab } from "@/components/features/sessions/project-sessions-tab";
 
 // Mock child components as stubs to isolate composition logic
@@ -28,15 +30,18 @@ vi.mock("./project-tabs", () => ({
   ProjectTabs: vi.fn(
     ({
       overviewContent,
+      partsContent,
       suppliesContent,
       sessionsContent,
     }: {
       overviewContent: React.ReactNode;
+      partsContent?: React.ReactNode;
       suppliesContent: React.ReactNode;
       sessionsContent: React.ReactNode;
     }) => (
       <div data-testid="project-tabs">
         <div data-testid="overview-content">{overviewContent}</div>
+        <div data-testid="parts-content">{partsContent}</div>
         <div data-testid="supplies-content">{suppliesContent}</div>
         <div data-testid="sessions-content">{sessionsContent}</div>
       </div>
@@ -53,7 +58,7 @@ vi.mock("./overview-tab", () => ({
 }));
 
 vi.mock("./add-parts-dialog", () => ({ AddPartsDialog: () => null }));
-vi.mock("./parts-tab", () => ({ PartsTab: () => null }));
+vi.mock("./parts-tab", () => ({ PartsTab: vi.fn(() => null) }));
 
 vi.mock("./supplies-tab", () => ({
   SuppliesTab: vi.fn(() => <div data-testid="supplies-tab" />),
@@ -113,6 +118,37 @@ describe("ProjectDetailPage", () => {
     expect(ProjectDetailHero).toHaveBeenCalledWith(
       expect.objectContaining({
         chart: expect.objectContaining({ name: "Autumn Meadow" }),
+      }),
+      undefined,
+    );
+  });
+
+  it("tells the Parts tab when her count and the parts disagree", () => {
+    const counted = { stitchesWide: null, stitchesHigh: null };
+    const chart = createMockChartWithRelations({
+      stitchCount: 10000,
+      stitchesWide: 100,
+      stitchesHigh: 150,
+      project: {
+        parts: [
+          createMockPart({ id: "p1", stitchCount: 6000, ...counted }),
+          createMockPart({ id: "p2", stitchCount: 6400, ...counted }),
+        ],
+      },
+    });
+
+    render(
+      <ProjectDetailPage
+        chart={chart}
+        imageUrls={{}}
+        supplies={makeSupplies()}
+        {...defaultSessionProps}
+      />,
+    );
+
+    expect(PartsTab).toHaveBeenCalledWith(
+      expect.objectContaining({
+        disagreement: { ownCount: 10000, partsSum: 12400, hasDimensions: true },
       }),
       undefined,
     );

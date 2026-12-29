@@ -11,7 +11,7 @@ import { PartsTab } from "./parts-tab";
 import { AddPartsDialog } from "./add-parts-dialog";
 import { ProjectSessionsTab } from "@/components/features/sessions/project-sessions-tab";
 import { canKitUpFirst } from "@/lib/utils/kitting";
-import { chartTotalStitches } from "@/lib/utils/size-category";
+import { chartTotalStitches, countDisagreement } from "@/lib/utils/size-category";
 import type { ProjectDetailProps } from "./types";
 import type { ChartWithProject } from "@/types/chart";
 import type { ProjectStatus } from "@/generated/prisma/client";
@@ -116,8 +116,10 @@ export function ProjectDetailPage({
           hasPartsTab ? (
             <PartsTab
               projectId={project.id}
+              chartId={chart.id}
               parts={parts}
               partsExpected={project.partsExpected}
+              disagreement={countDisagreement(chart, project)}
               justAdded={justAdded}
               onAddParts={openAddParts}
             />

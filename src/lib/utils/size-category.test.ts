@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   calculateSizeCategory,
   chartTotal,
+  countDisagreement,
   chartTotalStitches,
   getEffectiveStitchCount,
   SIZE_COLORS,
@@ -137,6 +138,57 @@ describe("chartTotal", () => {
     expect(chartTotal(blank, { partsExpected: 12, parts: [] })).toEqual(known(0));
     expect(chartTotal(blank, { partsExpected: null, parts: [unsized] })).toEqual(known(0));
     expect(chartTotal(blank, null)).toEqual(known(0));
+  });
+});
+
+describe("countDisagreement", () => {
+  const twelve = [1000, 1000, 1000, 1000, 1100, 1100, 1000, 1000, 1100, 1100, 1000, 1000];
+  const counted = (counts: (number | null)[]) =>
+    counts.map((stitchCount) => ({ stitchCount, stitchesWide: null, stitchesHigh: null }));
+  const typed = { stitchCount: 10000, stitchesWide: 100, stitchesHigh: 150 };
+  const all = { partsExpected: 12, parts: counted(twelve), partsSumKept: null };
+
+  it("names both figures when twelve counted parts add up to something else", () => {
+    expect(countDisagreement(typed, all)).toEqual({
+      ownCount: 10000,
+      partsSum: 12400,
+      hasDimensions: true,
+    });
+  });
+
+  it.each([
+    ["neither is known", 0, 0],
+    ["only the width is known", 100, 0],
+  ])("says the chart has no width × height when %s", (_, stitchesWide, stitchesHigh) => {
+    const chart = { stitchCount: 10000, stitchesWide, stitchesHigh };
+    expect(countDisagreement(chart, all)?.hasDimensions).toBe(false);
+  });
+
+  it("stays away for the sum she kept her count against, and returns for another", () => {
+    expect(countDisagreement(typed, { ...all, partsSumKept: 12400 })).toBeNull();
+    expect(countDisagreement(typed, { ...all, partsSumKept: 12300 })?.partsSum).toBe(12400);
+  });
+
+  it.each([
+    ["she typed no count", { ...typed, stitchCount: 0 }, all],
+    ["the parts add up to her count", { ...typed, stitchCount: 12400 }, all],
+    ["three of twelve are in", typed, { ...all, parts: counted([1000, 1000, 1000]) }],
+    ["one of twelve has no count", typed, { ...all, parts: counted([...twelve.slice(1), null]) }],
+    [
+      "one of twelve has only a width × height",
+      typed,
+      {
+        ...all,
+        parts: [
+          ...counted(twelve.slice(1)),
+          { stitchCount: null, stitchesWide: 100, stitchesHigh: 150 },
+        ],
+      },
+    ],
+    ["there are no parts", typed, { ...all, partsExpected: null, parts: [] }],
+    ["there is no project", typed, null],
+  ])("is nothing when %s", (_, chart, project) => {
+    expect(countDisagreement(chart, project)).toBeNull();
   });
 });
 
