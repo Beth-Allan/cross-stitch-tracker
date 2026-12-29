@@ -107,10 +107,7 @@ async function computeHeroStats(userId: string): Promise<StatsHeroData> {
   }
 }
 
-/**
- * The number in the key is the answer's shape: raise it whenever `StatsHeroData` gains a field. A
- * cached answer outlives a deploy, so under the old key the page would read one without the field.
- */
+/** Raise the number in the key when `StatsHeroData` changes shape (docs/ARCHITECTURE.md, Layer 6). */
 export function getHeroStats(userId: string) {
   return unstable_cache(() => computeHeroStats(userId), [`stats-hero-2-${userId}`], {
     tags: ["stats"],

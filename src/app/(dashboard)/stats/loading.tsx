@@ -21,13 +21,14 @@ export default function StatsLoading() {
         {/* Lifetime */}
         <div>
           <Skeleton className="mb-4 h-5 w-20" />
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-            {Array.from({ length: 4 }).map((_, i) => (
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-5">
+            {Array.from({ length: 5 }).map((_, i) => (
               <div
                 key={i}
                 className={cn(
-                  "bg-card ring-foreground/10 h-20 rounded-xl p-4 ring-1",
-                  i < 2 && "max-sm:h-24",
+                  "bg-card ring-foreground/10 min-h-20 rounded-xl p-4 ring-1",
+                  i < 2 && "max-sm:min-h-24",
+                  i === 4 && "col-span-2 min-h-[98px] sm:col-span-1",
                 )}
               >
                 <Skeleton className="h-3 w-24" />
