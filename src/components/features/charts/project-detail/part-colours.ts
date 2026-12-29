@@ -55,11 +55,13 @@ export function projectColours({
   return oneBrand ? colours.map((colour) => ({ ...colour, brand: null })) : colours;
 }
 
-/** The part before this one, to copy colours from; null for the first, or when it has none. */
-export function partBefore(parts: PartData[], partId: string): PartData | null {
-  const before = parts[parts.findIndex(({ id }) => id === partId) - 1];
-  return before && before.colourIds.length > 0 ? before : null;
-}
+/** The part "Same as" copies, or null when it has no colours: a copy would only empty the other. */
+export const toCopy = (part: PartData | undefined): PartData | null =>
+  part && part.colourIds.length > 0 ? part : null;
+
+/** The part before this one, to copy colours from; null for the first. */
+export const partBefore = (parts: PartData[], partId: string): PartData | null =>
+  toCopy(parts[parts.findIndex(({ id }) => id === partId) - 1]);
 
 export function countText(colourIds: readonly string[], colours: ProjectColour[]): string {
   const used = colours.filter(({ id }) => colourIds.includes(id)).length;

@@ -180,8 +180,7 @@ S-10's own calls, for her to see on its preview: the list runs threads by number
 names the brand beside each only where the project has more than one; the box's shortcuts only fill in the ticks,
 and "Done" saves, while "Same as February" and "All colours" on the open part save at once, and in Edit everything
 waits for "Save"; "Same as" is left off where the part before has no colours, so one tap never empties a part, and "Add
-part" then starts on "I'll choose later"; a part with none reads "None of the project's 24"; a project with no
-colours reads "No colours on the project yet"; "Remove part" says "Its colour ticks go too, and the colours stay on the
+part" then starts on "I'll choose later"; a part with none reads "None of the project's 24"; a project with no colours reads "No colours on the project yet", and "Add part" then asks nothing about them; "Remove part" says "Its colour ticks go too, and the colours stay on the
 project's Supplies list."
 
 ## 6. Finishing

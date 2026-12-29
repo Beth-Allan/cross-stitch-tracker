@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, userEvent, waitFor, within } from "@/__tests__/test-utils";
+import { act, render, screen, userEvent, waitFor, within } from "@/__tests__/test-utils";
 import { createMockPart } from "@/__tests__/mocks";
 import { addPart, changePartColours, updatePart } from "@/lib/actions/part-actions";
 import type { PartData } from "@/types/chart";
@@ -115,6 +115,38 @@ describe("an open part's Colours line", () => {
     await press("March", "All colours");
 
     expect(await panelOf("March").findByRole("alert")).toHaveTextContent("A colour has gone.");
+  });
+
+  it("holds Edit and the finish step back until a tap has saved", async () => {
+    let answer!: (result: { success: true }) => void;
+    vi.mocked(changePartColours).mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    renderTab();
+    await userEvent.click(row("March"));
+    await press("March", "All colours");
+
+    const button = (name: string) => panelOf("March").getByRole("button", { name });
+    for (const name of ["Edit", "Mark finished", "Add a size"]) {
+      expect(button(name)).toBeDisabled();
+    }
+    await act(async () => answer({ success: true }));
+    for (const name of ["Edit", "Mark finished", "Add a size"]) {
+      expect(button(name)).toBeEnabled();
+    }
+  });
+
+  it("drops a refusal once she opens the box to try again", async () => {
+    vi.mocked(changePartColours).mockResolvedValueOnce({ success: false, error: "No luck." });
+    renderTab();
+    await userEvent.click(row("March"));
+    await press("March", "All colours");
+    expect(await panelOf("March").findByRole("alert")).toHaveTextContent("No luck.");
+
+    await press("March", "Choose");
+    await userEvent.click((await box()).getByRole("button", { name: "All colours" }));
+    await userEvent.click((await box()).getByRole("button", { name: "Done" }));
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(panelOf("March").queryByRole("alert")).not.toBeInTheDocument();
   });
 
   it("offers nothing to tick on a project with no colours", async () => {

@@ -24,7 +24,7 @@ import { countedStitches, partLine, partPercent, partSizeText, stitchesText } fr
 import { RemovePartDialog } from "./remove-part-dialog";
 import { useGiveUploads } from "./use-give-uploads";
 import { useChangePicture } from "./use-part-picture";
-import { usePartWrite } from "./use-part-write";
+import { usePartWrite, type PartWrite } from "./use-part-write";
 import { filesOfPart, openWorkingCopy } from "./working-copies";
 
 const FINISHED = STATUS_CONFIG.FINISHED;
@@ -65,11 +65,14 @@ export function PartRow({
   const markedAt = part.finishedAt?.getTime() ?? null;
   const [formMarkedAt, setFormMarkedAt] = useState(markedAt);
   const undo = usePartWrite();
+  const colourWrite = usePartWrite();
   const [moving, setMoving] = useState(false);
   const [removing, setRemoving] = useState(false);
   const files = filesOfPart(chartFiles, part.id);
   const { isUploading, picker } = useGiveUploads(chartId, projectId, part);
   const picture = useChangePicture(projectId, part);
+  // Edit starts from what is saved, and any step in place of these lines would hide a refusal
+  const isSaving = picture.isUploading || colourWrite.isPending;
   const savedPicture = part.pictureKey ? { pictureKey: part.pictureKey, url: pictureUrl } : null;
   const percent = partPercent(part);
   const finished = part.finishedAt !== null;
@@ -159,14 +162,18 @@ export function PartRow({
                 )}
                 <DetailRow
                   label="Size"
-                  value={
-                    <SizeValue part={part} onEdit={setEditing} disabled={picture.isUploading} />
-                  }
+                  value={<SizeValue part={part} onEdit={setEditing} disabled={isSaving} />}
                 />
                 <DetailRow label="Stitched" value={<StitchedValue part={part} />} />
                 <DetailRow
                   label="Finished"
-                  value={<FinishedValue part={part} onEdit={() => setFinishing(true)} />}
+                  value={
+                    <FinishedValue
+                      part={part}
+                      onEdit={() => setFinishing(true)}
+                      disabled={isSaving}
+                    />
+                  }
                 />
                 <DetailRow
                   label="Pattern"
@@ -182,6 +189,7 @@ export function PartRow({
                       part={part}
                       before={partBefore(parts, part.id)}
                       colours={colours}
+                      write={colourWrite}
                     />
                   }
                 />
@@ -210,7 +218,7 @@ export function PartRow({
               ) : (
                 <Button
                   onClick={() => setFinishing(true)}
-                  disabled={picture.isUploading}
+                  disabled={isSaving}
                   className="min-h-11 md:min-h-0"
                 >
                   <Check className="size-4" data-icon="inline-start" />
@@ -221,7 +229,7 @@ export function PartRow({
                 variant="outline"
                 onClick={() => setEditing("name")}
                 // Two pictures on their way at once would leave whichever lands last
-                disabled={picture.isUploading}
+                disabled={isSaving}
                 className="min-h-11 md:min-h-0"
               >
                 <Pencil className="size-4" data-icon="inline-start" />
@@ -340,16 +348,19 @@ function ColoursValue({
   part,
   before,
   colours,
+  write,
 }: {
   projectId: string;
   part: PartData;
   before: PartData | null;
   colours: ProjectColour[];
+  /** The row's own, so its other buttons can wait for a save */
+  write: PartWrite;
 }) {
   const [choosing, setChoosing] = useState(false);
   // What the box opened on, so a tick another tab makes meanwhile is not taken for one of hers
   const [openedOn, setOpenedOn] = useState(part.colourIds);
-  const { error, isPending, run } = usePartWrite();
+  const { error, isPending, run, guardClose } = write;
 
   if (colours.length === 0) {
     return <span className="text-muted-foreground">No colours on the project yet</span>;
@@ -381,7 +392,7 @@ function ColoursValue({
         <EditLink
           onClick={() => {
             setOpenedOn(part.colourIds);
-            setChoosing(true);
+            guardClose(setChoosing)(true);
           }}
           disabled={isPending}
         >
@@ -511,14 +522,24 @@ function StitchedValue({ part }: { part: PartData }) {
   );
 }
 
-function FinishedValue({ part, onEdit }: { part: PartData; onEdit: () => void }) {
+function FinishedValue({
+  part,
+  onEdit,
+  disabled,
+}: {
+  part: PartData;
+  onEdit: () => void;
+  disabled: boolean;
+}) {
   if (!part.finishedAt) return <span className="text-muted-foreground">Not yet</span>;
   return (
     <>
       <span className="block">
         {part.finishDate ? formatCalendarDate(part.finishDate) : "Finished, no date"}
       </span>
-      <EditLink onClick={onEdit}>{part.finishDate ? "Change date" : "Add date"}</EditLink>
+      <EditLink onClick={onEdit} disabled={disabled}>
+        {part.finishDate ? "Change date" : "Add date"}
+      </EditLink>
     </>
   );
 }

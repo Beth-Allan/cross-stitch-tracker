@@ -151,6 +151,7 @@ Briefs: `docs/process/build-plan.md`. Finished lines leave after 30 days (above)
   - **S-3c** to **S-5** her count or the parts' (D-165), sessions split between parts, progress · built · 2026-12-28 · Opus 5.6 · PR #352 to #354
   - **S-5b** to **S-8b** parts in session lists, finishing, starting stitches, files (D-166 to D-169) · built · 2026-12-29 · Opus 5.6 · PR #355 to #360
   - **S-9** a part's picture · reviewed · 2026-12-29 · Fable 5.2 · PR #361
+  - **S-10** a part's colours · built · 2026-12-29 · Opus 5.6 · PR #362
   - **DS-7** the parts canon, layout only (D-140 to D-142) · built · 2026-12-27 · Fable 5.2 · PR #306
 - **Stage G — shared projects** (D-148) · DS-8, G-1 to G-14 queued
 - **Stage M — maintenance recurrences** · M-1 and M-2 finished; their lines have left. Live:
