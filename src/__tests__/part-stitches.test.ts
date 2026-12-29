@@ -66,7 +66,7 @@ beforeEach(async () => {
   vi.mocked(revalidatePath).mockClear();
 });
 
-afterAll(() => database?.close());
+afterAll(() => database?.close(), 60_000);
 
 interface ThreadRow {
   stitchCount?: number;
