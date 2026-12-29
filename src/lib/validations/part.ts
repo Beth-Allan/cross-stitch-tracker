@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { parseStorageKey, PICTURE_NOT_ON_PART_ERROR } from "@/lib/validations/upload";
 import { optionalDateBox, tooLong, wholeNumber } from "@/lib/validations/fields";
 
 /** The text limit, exported so a name box stops at the same length its schema does. */
@@ -58,11 +59,24 @@ export const giveFilesToPartsSchema = z.object({
 /** A new part, and the files on the chart that are its pattern. */
 export const addPartSchema = partSchema.extend({ fileIds: chartFileIds.default([]) });
 
+const pictureKey = z
+  .string(PICTURE_NOT_ON_PART_ERROR)
+  .refine((key) => parseStorageKey(key)?.category === "parts", PICTURE_NOT_ON_PART_ERROR);
+
+/** What a save says of the picture: a new one, null to take it off, or nothing to leave it alone. */
+const pictureChange = pictureKey.nullable().optional();
+
+/** The picture she just uploaded, in place of any the part has. */
+export const changePartPictureSchema = z.object({ pictureKey });
+
 /**
  * A part's changes. The files are what she gave and took away, never the whole list, so a page gone
  * stale cannot undo what another tab did.
  */
-export const updatePartSchema = addPartSchema.extend({ takenFileIds: chartFileIds.default([]) });
+export const updatePartSchema = addPartSchema.extend({
+  takenFileIds: chartFileIds.default([]),
+  pictureKey: pictureChange,
+});
 
 export const addPartsSchema = z.object({
   names: z.array(partName).min(1, "Add at least one part").max(MAX_PARTS_PER_ADD, TOO_MANY_PARTS),
@@ -76,13 +90,16 @@ export const movePartSchema = z.object({
 });
 
 /** The day she finished it, which can be left blank. */
-export const finishPartSchema = z.object({ finishDate: optionalDateBox("Finish date") });
+const finishDay = z.object({ finishDate: optionalDateBox("Finish date") });
+
+/** One part finished, with her photo of it when she adds one: it takes the picture's place. */
+export const finishPartSchema = finishDay.extend({ pictureKey: pictureChange });
 
 /** A bound on one request, far past any project's parts */
 const MAX_PARTS_PER_FINISH = 1000;
 
 /** Several parts finished on one day, or on no day she remembers. */
-export const finishPartsSchema = finishPartSchema.extend({
+export const finishPartsSchema = finishDay.extend({
   partIds: z
     .array(partIdSchema)
     .min(1, "Pick at least one part")
@@ -90,7 +107,7 @@ export const finishPartsSchema = finishPartSchema.extend({
 });
 
 /** The day she finished the whole project, which can be left blank. */
-export const finishProjectSchema = finishPartSchema;
+export const finishProjectSchema = finishDay;
 
 /** The two figures the notice showed, so a page gone stale never settles a different pair. */
 export const seenCountsSchema = z.object({
@@ -103,6 +120,7 @@ export type AddPartInput = z.input<typeof addPartSchema>;
 export type UpdatePartInput = z.input<typeof updatePartSchema>;
 export type GivePartFilesInput = z.input<typeof givePartFilesSchema>;
 export type GiveFilesToPartsInput = z.input<typeof giveFilesToPartsSchema>;
+export type ChangePartPictureInput = z.input<typeof changePartPictureSchema>;
 export type AddPartsInput = z.input<typeof addPartsSchema>;
 export type MovePartInput = z.input<typeof movePartSchema>;
 export type FinishPartInput = z.input<typeof finishPartSchema>;

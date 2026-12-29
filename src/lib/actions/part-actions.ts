@@ -4,8 +4,10 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import type { Prisma } from "@/generated/prisma/client";
 import { holdProject, writeThenRecalculate } from "@/lib/actions/project-progress";
+import { PartPictureError, withPartPicture } from "@/lib/actions/storage/part-picture";
 import { requireAuth } from "@/lib/auth-guard";
 import { prisma } from "@/lib/db";
+import { discardStoredObjects } from "@/lib/r2";
 import { firstValidationMessage, isNoMatchingRowError } from "@/lib/utils/action-errors";
 import {
   latestCalendarDateAnywhere,
@@ -21,6 +23,7 @@ import {
 import {
   addPartSchema,
   addPartsSchema,
+  changePartPictureSchema,
   finishPartSchema,
   finishPartsSchema,
   finishProjectSchema,
@@ -32,6 +35,7 @@ import {
   updatePartSchema,
   type AddPartInput,
   type AddPartsInput,
+  type ChangePartPictureInput,
   type FinishPartInput,
   type FinishPartsInput,
   type FinishProjectInput,
@@ -68,6 +72,9 @@ function failure(action: string, error: unknown, message: string) {
   }
   if (error instanceof FilesChangedError) {
     return { success: false as const, error: FILES_CHANGED };
+  }
+  if (error instanceof PartPictureError) {
+    return { success: false as const, error: error.message };
   }
   if (isNoMatchingRowError(error)) return { success: false as const, error: PART_NOT_FOUND };
   console.error(`${action} error:`, error);
@@ -182,32 +189,64 @@ export async function addPart(projectId: string, input: AddPartInput) {
   }
 }
 
-/** Saves a part's name and size, and the files she gave it and took away. */
+/** Saves a part's name and size, the files she gave it and took away, and a changed picture. */
 export async function updatePart(projectId: string, partId: string, input: UpdatePartInput) {
   const user = await requireAuth();
 
   try {
     const where = { id: partIdSchema.parse(partId), projectId: partIdSchema.parse(projectId) };
-    const { fileIds, takenFileIds, ...part } = updatePartSchema.parse(input);
+    const { fileIds, takenFileIds, pictureKey, ...part } = updatePartSchema.parse(input);
 
     const project = await findOwnPartsProject(user.id, where.projectId, where.id);
     if (!project) return { success: false as const, error: PART_NOT_FOUND };
 
-    await writeThenRecalculate(where.projectId, async (tx) => {
-      await tx.projectPart.update({ where, data: part });
-      if (takenFileIds.length > 0) {
-        await tx.chartFile.updateMany({
-          where: { id: { in: takenFileIds }, chartId: project.chartId, partId: where.id },
-          data: { partId: null },
-        });
-      }
-      await giveFiles(tx, { chartId: project.chartId, partId: where.id, fileIds });
-    });
+    await withPartPicture(where.id, pictureKey, (setPicture) =>
+      writeThenRecalculate(where.projectId, async (tx) => {
+        await tx.projectPart.update({ where, data: part });
+        await setPicture(tx);
+        if (takenFileIds.length > 0) {
+          await tx.chartFile.updateMany({
+            where: { id: { in: takenFileIds }, chartId: project.chartId, partId: where.id },
+            data: { partId: null },
+          });
+        }
+        await giveFiles(tx, { chartId: project.chartId, partId: where.id, fileIds });
+      }),
+    );
 
     refreshProject(project.chartId);
     return { success: true as const };
   } catch (error) {
     return failure("updatePart", error, "Failed to save part");
+  }
+}
+
+/** Gives a part the picture she just uploaded, in place of any it has. */
+export async function changePartPicture(
+  projectId: string,
+  partId: string,
+  input: ChangePartPictureInput,
+) {
+  const user = await requireAuth();
+
+  try {
+    const where = { id: partIdSchema.parse(partId), projectId: partIdSchema.parse(projectId) };
+    const { pictureKey } = changePartPictureSchema.parse(input);
+
+    const project = await findOwnPartsProject(user.id, where.projectId, where.id);
+    if (!project) return { success: false as const, error: PART_NOT_FOUND };
+
+    await withPartPicture(where.id, pictureKey, (setPicture) =>
+      prisma.$transaction(async (tx) => {
+        await holdProject(tx, where.projectId);
+        await setPicture(tx);
+      }),
+    );
+
+    refreshProject(project.chartId);
+    return { success: true as const };
+  } catch (error) {
+    return failure("changePartPicture", error, "Failed to save the picture");
   }
 }
 
@@ -363,7 +402,7 @@ async function offerToFinishProject(tx: Prisma.TransactionClient, projectId: str
 }
 
 /**
- * Marks a part finished, with the day or without. On a part already finished it changes the day
+ * Marks a part finished, with the day or without, and with her photo of it when she adds one. On a part already finished it changes the day
  * alone, so the moment she first marked it still orders the finishes that have none, and offers
  * nothing: only a finish can be the last one.
  */
@@ -372,23 +411,26 @@ export async function finishPart(projectId: string, partId: string, input: Finis
 
   try {
     const where = { id: partIdSchema.parse(partId), projectId: partIdSchema.parse(projectId) };
-    const { finishDate } = finishPartSchema.parse(input);
+    const { finishDate, pictureKey } = finishPartSchema.parse(input);
     if (isInFuture(finishDate)) return { success: false as const, error: FINISH_IN_FUTURE };
 
     const project = await findOwnPartsProject(user.id, where.projectId, where.id);
     if (!project) return { success: false as const, error: PART_NOT_FOUND };
 
-    const { result: projectOffer } = await writeThenRecalculate(where.projectId, async (tx) => {
-      const marked = await tx.projectPart.updateMany({
-        where: { ...where, finishedAt: null },
-        data: { finishedAt: new Date() },
-      });
-      await tx.projectPart.update({
-        where,
-        data: { finishDate: finishDateToSave(finishDate) },
-      });
-      return marked.count > 0 ? offerToFinishProject(tx, where.projectId) : null;
-    });
+    const { result: projectOffer } = await withPartPicture(where.id, pictureKey, (setPicture) =>
+      writeThenRecalculate(where.projectId, async (tx) => {
+        const marked = await tx.projectPart.updateMany({
+          where: { ...where, finishedAt: null },
+          data: { finishedAt: new Date() },
+        });
+        await tx.projectPart.update({
+          where,
+          data: { finishDate: finishDateToSave(finishDate) },
+        });
+        await setPicture(tx);
+        return marked.count > 0 ? offerToFinishProject(tx, where.projectId) : null;
+      }),
+    );
 
     refreshProject(project.chartId);
     return { success: true as const, projectOffer };
@@ -483,7 +525,10 @@ export async function undoFinishPart(projectId: string, partId: string) {
   }
 }
 
-/** Removes a part. The database keeps its sessions and its file, and drops its splits and ticks. */
+/**
+ * Removes a part and its picture. The database keeps its sessions and its files, and drops its
+ * splits and ticks.
+ */
 export async function removePart(projectId: string, partId: string) {
   const user = await requireAuth();
 
@@ -493,9 +538,10 @@ export async function removePart(projectId: string, partId: string) {
     const project = await findOwnPartsProject(user.id, where.projectId, where.id);
     if (!project) return { success: false as const, error: PART_NOT_FOUND };
 
-    await writeThenRecalculate(where.projectId, async (tx) => {
-      await tx.projectPart.delete({ where });
-    });
+    const { result: removed } = await writeThenRecalculate(where.projectId, (tx) =>
+      tx.projectPart.delete({ where }),
+    );
+    await discardStoredObjects([removed.pictureKey, removed.thumbnailKey], `part ${where.id}`);
 
     refreshProject(project.chartId);
     return { success: true as const };

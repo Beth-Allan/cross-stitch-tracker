@@ -8,8 +8,10 @@ import { MAX_PART_NAME_LENGTH } from "@/lib/validations/part";
 import type { ChartFileData, PartData } from "@/types/chart";
 import { FormField } from "../form-primitives/form-field";
 import { EditPartFilesField } from "./part-files-field";
+import { PictureField, type SavedPictureData } from "./part-picture";
 import { sizeInputOf, sizeTextOf } from "./part-size";
 import { usePartFiles } from "./use-part-files";
+import { usePictureChoice } from "./use-part-picture";
 import { usePartWrite } from "./use-part-write";
 import { filesOfPart } from "./working-copies";
 
@@ -21,6 +23,8 @@ interface PartEditFormProps {
   part: PartData;
   parts: PartData[];
   chartFiles: ChartFileData[];
+  /** Null when the part has none */
+  savedPicture: SavedPictureData | null;
   /** The box the cursor starts in: the one the link she tapped was about. */
   startIn: PartField;
   onClose: () => void;
@@ -33,6 +37,7 @@ export function PartEditForm({
   part,
   parts,
   chartFiles,
+  savedPicture,
   startIn,
   onClose,
   onRemove,
@@ -41,6 +46,7 @@ export function PartEditForm({
   const [name, setName] = useState(part.name);
   const [size, setSize] = useState(() => sizeTextOf(part));
   const files = usePartFiles(chartId, filesOfPart(chartFiles, part.id));
+  const picture = usePictureChoice(part.id);
   const formRef = useRef<HTMLFormElement>(null);
   const write = usePartWrite();
   const { error, isPending } = write;
@@ -51,6 +57,7 @@ export function PartEditForm({
       part: { name, ...sizeInputOf(size) },
       partName: part.name,
       formRef,
+      picture,
       write,
       action: (input) => updatePart(projectId, part.id, input),
       onDone: onClose,
@@ -119,6 +126,14 @@ export function PartEditForm({
             chartFiles={chartFiles}
           />
         </div>
+        <PictureField
+          choice={picture}
+          disabled={isPending}
+          label="Picture (optional)"
+          addLabel="Add picture"
+          pickerLabel="Choose a picture"
+          saved={savedPicture ? { picture: savedPicture, name: part.name } : undefined}
+        />
       </div>
       {error && (
         <p role="alert" className="text-destructive mt-3 text-sm">

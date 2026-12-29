@@ -542,7 +542,13 @@ export async function deleteChart(chartId: string) {
         // `Project.finishPhotoUrl` is the one storage column left out: nothing in
         // the app writes it today. Wiring it up means adding it here, or deleting
         // a chart will orphan the photo (maintenance ledger, 2026-08-17).
-        project: { select: { userId: true, sessions: { select: { photoKey: true } } } },
+        project: {
+          select: {
+            userId: true,
+            sessions: { select: { photoKey: true } },
+            parts: { select: { pictureKey: true, thumbnailKey: true } },
+          },
+        },
       },
     });
     if (!existing?.project || existing.project.userId !== user.id) {
@@ -554,6 +560,7 @@ export async function deleteChart(chartId: string) {
       existing.coverThumbnailUrl,
       ...existing.files.map((file) => file.url),
       ...existing.project.sessions.map((session) => session.photoKey),
+      ...existing.project.parts.flatMap((part) => [part.pictureKey, part.thumbnailKey]),
     ].filter((key): key is string => Boolean(key));
 
     await prisma.chart.delete({ where: { id: chartId } });
@@ -681,7 +688,7 @@ export async function getChart(chartId: string) {
           storageLocation: { select: { id: true, name: true } },
           stitchingApp: { select: { id: true, name: true } },
           fabric: { include: { brand: true } },
-          parts: { orderBy: PARTS_ORDER, select: PART_FIGURES_SELECT },
+          parts: { orderBy: PARTS_ORDER, select: { ...PART_FIGURES_SELECT, pictureKey: true } },
         },
       },
       designer: true,

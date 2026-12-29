@@ -16,10 +16,12 @@ import { FileTypeIcon } from "./file-type-icon";
 import { FinishPartForm } from "./finish-part-form";
 import type { ProjectOffer } from "./finish-project-dialog";
 import { MovePartDialog } from "./move-part-dialog";
+import { PartPicture } from "./part-picture";
 import { PartEditForm, RemovePartButton, type PartField } from "./part-edit-form";
 import { countedStitches, partLine, partPercent, partSizeText, stitchesText } from "./part-size";
 import { RemovePartDialog } from "./remove-part-dialog";
 import { useGiveUploads } from "./use-give-uploads";
+import { useChangePicture } from "./use-part-picture";
 import { usePartWrite } from "./use-part-write";
 import { filesOfPart, openWorkingCopy } from "./working-copies";
 
@@ -34,6 +36,8 @@ interface PartRowProps {
   /** Every part of the project, in order: the places this one can move to. */
   parts: PartData[];
   chartFiles: ChartFileData[];
+  /** Null when the part has no picture, or its address could not be made */
+  pictureUrl: string | null;
   /** Set while she is picking parts to finish together; a finished part cannot be picked. */
   selection?: { checked: boolean; onToggle: () => void };
   onFinished: (offer: ProjectOffer | null) => void;
@@ -46,6 +50,7 @@ export function PartRow({
   number,
   parts,
   chartFiles,
+  pictureUrl,
   selection,
   onFinished,
 }: PartRowProps) {
@@ -60,6 +65,8 @@ export function PartRow({
   const [removing, setRemoving] = useState(false);
   const files = filesOfPart(chartFiles, part.id);
   const { isUploading, picker } = useGiveUploads(chartId, projectId, part);
+  const picture = useChangePicture(projectId, part);
+  const savedPicture = part.pictureKey ? { pictureKey: part.pictureKey, url: pictureUrl } : null;
   const percent = partPercent(part);
   const finished = part.finishedAt !== null;
 
@@ -115,6 +122,7 @@ export function PartRow({
             part={part}
             parts={parts}
             chartFiles={chartFiles}
+            savedPicture={savedPicture}
             startIn={editing}
             onClose={() => setEditing(null)}
             onRemove={() => setRemoving(true)}
@@ -128,24 +136,41 @@ export function PartRow({
           />
         ) : (
           <>
-            {percent !== null && (
-              <ProgressBar
-                value={countedStitches(part)}
-                max={partSize(part).count}
-                color={finished ? FINISHED.dotClass : undefined}
-                className="mb-2"
+            <div className="grid gap-4 sm:grid-cols-[180px_1fr]">
+              <PartPicture
+                name={part.name}
+                picture={savedPicture}
+                isUploading={picture.isUploading}
+                onChange={picture.picker.open}
               />
-            )}
-            <DetailRow label="Size" value={<SizeValue part={part} onEdit={setEditing} />} />
-            <DetailRow label="Stitched" value={<StitchedValue part={part} />} />
-            <DetailRow
-              label="Finished"
-              value={<FinishedValue part={part} onEdit={() => setFinishing(true)} />}
-            />
-            <DetailRow
-              label="Pattern"
-              value={<PatternValue files={files} isUploading={isUploading} onAdd={picker.open} />}
-            />
+              <div>
+                {percent !== null && (
+                  <ProgressBar
+                    value={countedStitches(part)}
+                    max={partSize(part).count}
+                    color={finished ? FINISHED.dotClass : undefined}
+                    className="mb-2"
+                  />
+                )}
+                <DetailRow
+                  label="Size"
+                  value={
+                    <SizeValue part={part} onEdit={setEditing} disabled={picture.isUploading} />
+                  }
+                />
+                <DetailRow label="Stitched" value={<StitchedValue part={part} />} />
+                <DetailRow
+                  label="Finished"
+                  value={<FinishedValue part={part} onEdit={() => setFinishing(true)} />}
+                />
+                <DetailRow
+                  label="Pattern"
+                  value={
+                    <PatternValue files={files} isUploading={isUploading} onAdd={picker.open} />
+                  }
+                />
+              </div>
+            </div>
             {undo.error && (
               <p role="alert" className="text-destructive mt-3 text-sm">
                 {undo.error}
@@ -167,7 +192,11 @@ export function PartRow({
                   {undo.isPending ? "Undoing..." : "Undo finish"}
                 </Button>
               ) : (
-                <Button onClick={() => setFinishing(true)} className="min-h-11 md:min-h-0">
+                <Button
+                  onClick={() => setFinishing(true)}
+                  disabled={picture.isUploading}
+                  className="min-h-11 md:min-h-0"
+                >
                   <Check className="size-4" data-icon="inline-start" />
                   Mark finished
                 </Button>
@@ -175,6 +204,8 @@ export function PartRow({
               <Button
                 variant="outline"
                 onClick={() => setEditing("name")}
+                // Two pictures on their way at once would leave whichever lands last
+                disabled={picture.isUploading}
                 className="min-h-11 md:min-h-0"
               >
                 <Pencil className="size-4" data-icon="inline-start" />
@@ -197,6 +228,7 @@ export function PartRow({
       </div>
 
       {picker.input}
+      {picture.picker.input}
       <MovePartDialog
         open={moving}
         onOpenChange={setMoving}
@@ -403,14 +435,24 @@ function FinishedValue({ part, onEdit }: { part: PartData; onEdit: () => void })
   );
 }
 
-function SizeValue({ part, onEdit }: { part: PartData; onEdit: (field: PartField) => void }) {
+function SizeValue({
+  part,
+  onEdit,
+  disabled,
+}: {
+  part: PartData;
+  onEdit: (field: PartField) => void;
+  disabled: boolean;
+}) {
   const { count, approximate } = partSize(part);
 
   if (count === 0) {
     return (
       <>
         <span className="text-muted-foreground block">No stitch count yet</span>
-        <EditLink onClick={() => onEdit("width")}>Add a size</EditLink>
+        <EditLink onClick={() => onEdit("width")} disabled={disabled}>
+          Add a size
+        </EditLink>
       </>
     );
   }
@@ -421,7 +463,9 @@ function SizeValue({ part, onEdit }: { part: PartData; onEdit: (field: PartField
       {approximate && (
         <span className="text-muted-foreground block text-xs">
           from {part.stitchesWide}w × {part.stitchesHigh}h ·{" "}
-          <EditLink onClick={() => onEdit("count")}>Add exact count</EditLink>
+          <EditLink onClick={() => onEdit("count")} disabled={disabled}>
+            Add exact count
+          </EditLink>
         </span>
       )}
     </>

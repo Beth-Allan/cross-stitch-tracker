@@ -38,6 +38,7 @@ function chartWithObjects(overrides: Record<string, unknown> = {}) {
         { photoKey: "sessions/session-2/opt-two.webp" },
         { photoKey: null },
       ],
+      parts: [],
     },
     ...overrides,
   };
@@ -93,7 +94,7 @@ describe("deleteChart storage cleanup", () => {
 
   it("removes nothing when the chart belongs to someone else", async () => {
     mockPrisma.chart.findUnique.mockResolvedValueOnce(
-      chartWithObjects({ project: { userId: "someone-else", sessions: [] } }),
+      chartWithObjects({ project: { userId: "someone-else", sessions: [], parts: [] } }),
     );
     const { deleteChart } = await import("./chart-actions");
 
@@ -107,7 +108,7 @@ describe("deleteChart storage cleanup", () => {
       coverImageUrl: null,
       coverThumbnailUrl: null,
       files: [],
-      project: { userId: "user-1", sessions: [] },
+      project: { userId: "user-1", sessions: [], parts: [] },
     });
     mockPrisma.chart.delete.mockResolvedValueOnce({ id: "chart-1" });
     const { deleteChart } = await import("./chart-actions");

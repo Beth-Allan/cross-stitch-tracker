@@ -1,6 +1,5 @@
 import { toast } from "sonner";
 import { addChartFile, getChartFileDownloadUrl } from "@/lib/actions/storage/chart-file-actions";
-import { getPresignedUploadUrl } from "@/lib/actions/storage/upload-actions";
 import {
   ACCEPTED_CHART_FILE_LABEL,
   ALLOWED_CHART_FILE_EXTENSIONS,
@@ -10,13 +9,13 @@ import {
   resolveChartFileContentType,
 } from "@/lib/validations/upload";
 import type { ChartFileData } from "@/types/chart";
+import { UPLOAD_FAILED, uploadToStorage } from "./upload-to-storage";
 
 /** What a file box on the project's page lets her choose. */
 export const WORKING_COPY_ACCEPT = ALLOWED_CHART_FILE_EXTENSIONS.join(",");
 
 export type UploadResult = { success: true; fileId: string } | { success: false; error: string };
 
-const UPLOAD_FAILED = "Upload failed. Please try again.";
 const refused = (error: string): UploadResult => ({ success: false, error });
 
 /** Uploads one file and records it on the chart. It belongs to no part until it is given to one. */
@@ -30,28 +29,20 @@ export async function uploadWorkingCopy(chartId: string, file: File): Promise<Up
   if (file.size === 0) return refused(EMPTY_FILE);
   if (file.size > MAX_FILE_SIZE) return refused(`File exceeds ${MAX_FILE_SIZE_LABEL} limit.`);
 
+  const uploaded = await uploadToStorage({
+    file,
+    contentType,
+    category: "files",
+    ownerId: chartId,
+  });
+  if (!uploaded.success) return uploaded;
+
   try {
-    const presigned = await getPresignedUploadUrl({
-      fileName: file.name,
-      contentType,
-      fileSize: file.size,
-      category: "files",
-      projectId: chartId,
-    });
-    if (!presigned.success) return refused(presigned.error || UPLOAD_FAILED);
-
-    const response = await fetch(presigned.url, {
-      method: "PUT",
-      body: file,
-      headers: { "Content-Type": contentType },
-    });
-    if (!response.ok) return refused(UPLOAD_FAILED);
-
     // Size and type are read back from the stored object by the server: what the browser knows
     // about the file is not evidence
     const added = await addChartFile({
       chartId,
-      url: presigned.key,
+      url: uploaded.key,
       filename: file.name,
       label: null,
     });

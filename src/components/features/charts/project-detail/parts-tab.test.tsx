@@ -47,6 +47,7 @@ function renderTab(
       projectId="proj-1"
       chartId="chart-1"
       files={[]}
+      imageUrls={{}}
       parts={parts}
       disagreement={disagreement}
       partsExpected={partsExpected}

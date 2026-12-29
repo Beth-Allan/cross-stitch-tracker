@@ -60,7 +60,11 @@ export default async function ChartDetailPage({ params }: { params: Promise<{ id
 
   const [projectSupplies, imageUrls, projectsResult, projectData] = await Promise.all([
     project ? getProjectSupplies(project.id) : null,
-    getPresignedImageUrls([chart.coverImageUrl, chart.coverThumbnailUrl]),
+    getPresignedImageUrls([
+      chart.coverImageUrl,
+      chart.coverThumbnailUrl,
+      ...(project?.parts.map((part) => part.pictureKey) ?? []),
+    ]),
     getActiveProjectsForPicker(),
     project
       ? Promise.allSettled([

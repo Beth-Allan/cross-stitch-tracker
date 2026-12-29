@@ -1,6 +1,6 @@
 /**
- * What happens to a stored image once it has been uploaded: whether a session may record it,
- * the smaller copy made from it, and its removal.
+ * What happens to a stored image once it has been uploaded: whether a session or a part may record
+ * it, the smaller copy made from it, and its removal.
  *
  * Deliberately **not** a `"use server"` module: every export of one of those is a
  * callable POST endpoint, and these re-encode and remove the objects they are handed.
@@ -16,18 +16,20 @@ import { discardStoredObjects, getReadTarget, getWriteTarget, isNotFound } from 
 import {
   ALLOWED_IMAGE_FORMATS,
   COVER_NOT_ON_CHART_ERROR,
+  IMAGE_TOO_LARGE_ERROR,
   INVALID_STORAGE_KEY_ERROR,
   keyOwnerSchema,
   MAX_FILE_SIZE,
   OPTIMIZED_MAX_WIDTH,
   OPTIMIZED_QUALITY,
   parseStorageKey,
+  PICTURE_NOT_ON_PART_ERROR,
+  type StorageCategory,
   storageKeySchema,
   THUMBNAIL_QUALITY,
   THUMBNAIL_SIZE,
+  UNREADABLE_IMAGE_ERROR,
 } from "@/lib/validations/upload";
-
-const UNREADABLE_IMAGE_ERROR = "That file is not a PNG, JPEG or WebP image";
 
 function invalidKey() {
   return { success: false as const, error: INVALID_STORAGE_KEY_ERROR };
@@ -59,6 +61,21 @@ export async function isSessionsOwnPhoto(
     prisma.stitchSession.findFirst({ where: { photoKey: key }, select: { id: true } }),
   ]);
   return project !== null && recordedBy === null;
+}
+
+/**
+ * Whether a key is a fresh upload filed under this part. The one its row already names is refused:
+ * saving a picture removes the upload it was made from, which would then be the picture on show.
+ */
+export async function isPartsOwnUpload(partId: string, key: string): Promise<boolean> {
+  const parsed = parseStorageKey(key);
+  if (parsed?.category !== "parts" || parsed.owner !== partId) return false;
+
+  const part = await prisma.projectPart.findUnique({
+    where: { id: partId },
+    select: { pictureKey: true, thumbnailKey: true },
+  });
+  return part !== null && key !== part.pictureKey && key !== part.thumbnailKey;
 }
 
 /**
@@ -96,7 +113,7 @@ async function fetchImageBuffer(
     // leaving it open until it times out. (Breaking out of the loop below does
     // this for us; returning before the loop does not.)
     (response.Body as { destroy?: () => void }).destroy?.();
-    return { success: false, error: "Image is too large to process" };
+    return { success: false, error: IMAGE_TOO_LARGE_ERROR };
   }
 
   const chunks: Uint8Array[] = [];
@@ -106,7 +123,7 @@ async function fetchImageBuffer(
     bytesRead += chunk.byteLength;
     // ContentLength is a header; the stream is the fact. Bound both.
     if (bytesRead > MAX_FILE_SIZE) {
-      return { success: false, error: "Image is too large to process" };
+      return { success: false, error: IMAGE_TOO_LARGE_ERROR };
     }
     chunks.push(chunk);
   }
@@ -154,11 +171,14 @@ export async function deleteFile(key: string) {
   }
 }
 
+const IMAGE_CATEGORIES = ["covers", "sessions", "parts"] as const satisfies StorageCategory[];
+type ImageCategory = (typeof IMAGE_CATEGORIES)[number];
+
 // On failure the raw original is preserved so the upload is still usable.
 export async function processAndStoreImage(
   entityId: string,
   rawKey: string,
-  category: "covers" | "sessions",
+  category: ImageCategory,
 ): Promise<
   | { success: true; optimizedKey: string; thumbnailKey: string | null }
   | { success: false; error: string }
@@ -166,12 +186,12 @@ export async function processAndStoreImage(
   const user = await requireAuth();
 
   if (!keyOwnerSchema.safeParse(entityId).success) return invalidKey();
-  if (!z.enum(["covers", "sessions"]).safeParse(category).success) return invalidKey();
+  if (!z.enum(IMAGE_CATEGORIES).safeParse(category).success) return invalidKey();
   const parsedKey = parseStorageKey(rawKey);
   if (!parsedKey || parsedKey.category !== category) return invalidKey();
 
   // Ownership comes from the row, and so does the key: the raw upload must be the
-  // one the entity already records, so a caller cannot have an arbitrary object in
+  // one the entity already records, or for a part one filed under it, so a caller cannot have an arbitrary object in
   // this namespace read, re-encoded and stored under something it happens to own.
   if (category === "covers") {
     const chart = await prisma.chart.findUnique({
@@ -183,6 +203,18 @@ export async function processAndStoreImage(
     }
     if (chart.coverImageUrl !== rawKey) {
       return { success: false as const, error: COVER_NOT_ON_CHART_ERROR };
+    }
+  } else if (category === "parts") {
+    const part = await prisma.projectPart.findUnique({
+      where: { id: entityId },
+      select: { project: { select: { userId: true } } },
+    });
+    if (part?.project.userId !== user.id) {
+      return { success: false as const, error: "Part not found" };
+    }
+    // Its row does not name the upload yet: a part records only the smaller copies
+    if (!(await isPartsOwnUpload(entityId, rawKey))) {
+      return { success: false as const, error: PICTURE_NOT_ON_PART_ERROR };
     }
   } else {
     const session = await prisma.stitchSession.findUnique({
@@ -206,22 +238,26 @@ export async function processAndStoreImage(
 
     // A derivative nothing records is an orphan from the moment it is stored, and
     // nothing can ever name it again. A chart records two keys (`coverImageUrl`
-    // and `coverThumbnailUrl`); a session records one, so one is all it gets.
-    const wantsThumbnail = category === "covers";
+    // and `coverThumbnailUrl`), and so does a part; a session records one, so one
+    // is all it gets.
+    const wantsThumbnail = category !== "sessions";
 
     const optimizedKey = `${category}/${entityId}/opt-${nanoid()}.webp`;
     const thumbnailKey = wantsThumbnail ? `${category}/${entityId}/thumb-${nanoid()}.webp` : null;
 
     let encoded: Buffer[];
     try {
+      // Turned first: a phone stores a photo on its side with a note saying which way is up, and
+      // the copies carry no notes
+      const upright = () => sharp(buffer, { autoOrient: true });
       encoded = await Promise.all([
-        sharp(buffer)
+        upright()
           .resize(OPTIMIZED_MAX_WIDTH, null, { withoutEnlargement: true })
           .webp({ quality: OPTIMIZED_QUALITY })
           .toBuffer(),
         ...(thumbnailKey
           ? [
-              sharp(buffer)
+              upright()
                 .resize(THUMBNAIL_SIZE, THUMBNAIL_SIZE, { fit: "cover", withoutEnlargement: true })
                 .webp({ quality: THUMBNAIL_QUALITY })
                 .toBuffer(),

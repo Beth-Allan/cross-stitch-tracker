@@ -19,6 +19,8 @@ interface PartsTabProps {
   parts: PartData[];
   /** Every file on the chart, whichever part it is given to, if any. */
   files: ChartFileData[];
+  /** Addresses for the pictures, by storage key */
+  imageUrls: Record<string, string>;
   /** Null when she has not said how many; the parts entered are then all of them. */
   partsExpected: number | null;
   /** Null when there is nothing to settle: `countDisagreement` says when. */
@@ -37,6 +39,7 @@ export function PartsTab({
   chartId,
   parts,
   files,
+  imageUrls,
   partsExpected,
   disagreement,
   justAdded,
@@ -143,6 +146,7 @@ export function PartsTab({
             number={index + 1}
             parts={parts}
             chartFiles={files}
+            pictureUrl={part.pictureKey ? (imageUrls[part.pictureKey] ?? null) : null}
             selection={
               selectedIds
                 ? { checked: selectedIds.has(part.id), onToggle: () => toggle(part.id) }

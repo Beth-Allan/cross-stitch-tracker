@@ -48,7 +48,7 @@ function FileChoices({ files, disabled }: FieldProps) {
   );
 }
 
-function FileChoice({
+export function FileChoice({
   filename,
   icon,
   onRemove,
