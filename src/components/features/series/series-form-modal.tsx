@@ -14,43 +14,29 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FormField } from "@/components/features/charts/form-primitives/form-field";
-import { SearchableSelect } from "@/components/features/charts/form-primitives/searchable-select";
-import { InlineDesignerDialog } from "@/components/features/charts/inline-designer-dialog";
 import { MAX_SERIES_NAME_LENGTH } from "@/lib/validations/series";
 import { tooBigToSave } from "@/lib/validations/fields";
-import { createDesigner } from "@/lib/actions/designer-actions";
 import { createSeries, updateSeries } from "@/lib/actions/series-actions";
-import type { SeriesDesigner, SeriesWithStats } from "@/types/series";
+import type { SeriesWithStats } from "@/types/series";
 
 interface SeriesFormModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  designers: SeriesDesigner[];
   /** The series being edited; left out, the form adds a new one */
-  series?: Pick<SeriesWithStats, "id" | "name" | "totalCount" | "designerId" | "notes">;
+  series?: Pick<SeriesWithStats, "id" | "name" | "totalCount" | "notes">;
 }
 
-export function SeriesFormModal({ open, onOpenChange, designers, series }: SeriesFormModalProps) {
+export function SeriesFormModal({ open, onOpenChange, series }: SeriesFormModalProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
   const [name, setName] = useState("");
   const [totalCount, setTotalCount] = useState("");
-  const [designerId, setDesignerId] = useState<string | null>(null);
   const [notes, setNotes] = useState("");
   const [nameError, setNameError] = useState<string | null>(null);
   const [totalCountError, setTotalCountError] = useState<string | null>(null);
 
-  const [addedDesigners, setAddedDesigners] = useState<SeriesDesigner[]>([]);
-  const [designerDialogOpen, setDesignerDialogOpen] = useState(false);
-  const [designerDialogName, setDesignerDialogName] = useState("");
-  const designerOptions = [
-    ...designers,
-    ...addedDesigners.filter((added) => !designers.some((d) => d.id === added.id)),
-  ].map((d) => ({ value: d.id, label: d.name }));
-
-  // Filled when the form opens, never by a refreshed series alone: adding a designer from inside
-  // the form can refresh the page behind it, and would wipe what Beth has typed
+  // Filled when the form opens, never by a refreshed series alone: that would wipe what Beth has typed
   const openFor = open ? (series?.id ?? "new") : null;
   const [filledFor, setFilledFor] = useState<string | null>(null);
   if (openFor !== filledFor) {
@@ -58,20 +44,10 @@ export function SeriesFormModal({ open, onOpenChange, designers, series }: Serie
     if (openFor !== null) {
       setName(series?.name ?? "");
       setTotalCount(series?.totalCount?.toString() ?? "");
-      setDesignerId(series?.designerId ?? null);
       setNotes(series?.notes ?? "");
       setNameError(null);
       setTotalCountError(null);
-      setDesignerDialogOpen(false);
-      setDesignerDialogName("");
     }
-  }
-
-  async function handleAddDesigner(designerName: string, website: string) {
-    const result = await createDesigner({ name: designerName, website });
-    if (!result.success) throw new Error(result.error);
-    setAddedDesigners((prev) => [...prev, result.designer]);
-    setDesignerId(result.designer.id);
   }
 
   function handleSubmit(e: React.FormEvent) {
@@ -95,7 +71,6 @@ export function SeriesFormModal({ open, onOpenChange, designers, series }: Serie
         parsedTotalCount !== null && !isNaN(parsedTotalCount) && parsedTotalCount > 0
           ? parsedTotalCount
           : null,
-      designerId,
       notes,
     };
 
@@ -150,25 +125,6 @@ export function SeriesFormModal({ open, onOpenChange, designers, series }: Serie
               placeholder="e.g. Mini Bottles"
               maxLength={MAX_SERIES_NAME_LENGTH}
               autoFocus
-            />
-          </FormField>
-
-          <FormField label="Designer" htmlFor="series-designer">
-            <SearchableSelect
-              options={designerOptions}
-              value={designerId}
-              onChange={setDesignerId}
-              onAddNew={(searchTerm) => {
-                setDesignerDialogName(searchTerm);
-                setDesignerDialogOpen(true);
-              }}
-              placeholder="Select designer..."
-            />
-            <InlineDesignerDialog
-              open={designerDialogOpen}
-              onOpenChange={setDesignerDialogOpen}
-              initialName={designerDialogName}
-              onSubmit={handleAddDesigner}
             />
           </FormField>
 

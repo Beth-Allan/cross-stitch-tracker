@@ -8,6 +8,7 @@ import { firstValidationMessage, isDuplicateKeyError } from "@/lib/utils/action-
 import { seriesSchema } from "@/lib/validations/series";
 import type { SeriesInput } from "@/lib/validations/series";
 import { pickCoverCharts } from "@/lib/utils/series-covers";
+import { designersOfCharts } from "@/lib/utils/series-designers";
 import { computeSeriesProgress } from "@/lib/utils/series-progress";
 import { mapFocalPoint } from "@/types/focal-point";
 import type { ChartToAdd, SeriesWithStats, SeriesChart, SeriesDetail } from "@/types/series";
@@ -17,15 +18,9 @@ export async function createSeries(formData: SeriesInput) {
 
   try {
     const validated = seriesSchema.parse(formData);
-    const { designer, ...series } = await prisma.series.create({
-      data: validated,
-      include: { designer: { select: { name: true } } },
-    });
+    const series = await prisma.series.create({ data: validated });
     revalidatePath("/series");
-    return {
-      success: true as const,
-      series: { ...series, designerName: designer?.name ?? null },
-    };
+    return { success: true as const, series };
   } catch (error) {
     if (error instanceof z.ZodError) {
       return { success: false as const, error: firstValidationMessage(error) };
@@ -102,10 +97,10 @@ export async function getSeriesWithStats(): Promise<SeriesWithStats[]> {
             focalPointX: true,
             focalPointY: true,
             project: { select: { status: true } },
+            designer: { select: { id: true, name: true } },
           },
           orderBy: { name: "asc" },
         },
-        designer: { select: { name: true } },
       },
       orderBy: { name: "asc" },
     });
@@ -114,8 +109,7 @@ export async function getSeriesWithStats(): Promise<SeriesWithStats[]> {
       id: s.id,
       name: s.name,
       totalCount: s.totalCount,
-      designerId: s.designerId,
-      designerName: s.designer?.name ?? null,
+      designers: designersOfCharts(s.charts),
       notes: s.notes,
       progress: computeSeriesProgress(s.charts, s.totalCount),
       coverCharts: pickCoverCharts(s.charts),
@@ -136,7 +130,6 @@ export async function getSeriesDetail(id: string): Promise<SeriesDetail | null> 
     const series = await prisma.series.findUnique({
       where: { id },
       include: {
-        designer: { select: { id: true, name: true } },
         charts: {
           select: {
             id: true,
@@ -149,6 +142,7 @@ export async function getSeriesDetail(id: string): Promise<SeriesDetail | null> 
             stitchesWide: true,
             stitchesHigh: true,
             project: { select: { status: true, stitchesCompleted: true } },
+            designer: { select: { id: true, name: true } },
           },
         },
       },
@@ -173,8 +167,7 @@ export async function getSeriesDetail(id: string): Promise<SeriesDetail | null> 
       id: series.id,
       name: series.name,
       totalCount: series.totalCount,
-      designerId: series.designerId,
-      designerName: series.designer?.name ?? null,
+      designers: designersOfCharts(series.charts),
       notes: series.notes,
       progress: computeSeriesProgress(series.charts, series.totalCount),
       charts,

@@ -86,46 +86,9 @@ describe("series-actions", () => {
         data: {
           name: "Nora Corbett Fairies",
           totalCount: null,
-          designerId: null,
           notes: "Beautiful fairy designs",
         },
-        include: { designer: { select: { name: true } } },
       });
-    });
-
-    it("returns the created series' designer name", async () => {
-      mockPrisma.series.create.mockResolvedValueOnce({
-        ...createMockSeries({ name: "Mirabilia Fairies", designerId: "des-1" }),
-        designer: { name: "Mirabilia" },
-      });
-      const { createSeries } = await import("./series-actions");
-
-      const result = await createSeries({ name: "Mirabilia Fairies", designerId: "des-1" });
-
-      assertSuccess(result);
-      expect(result.series.designerName).toBe("Mirabilia");
-      expect(mockPrisma.series.create).toHaveBeenCalledWith({
-        data: {
-          name: "Mirabilia Fairies",
-          totalCount: null,
-          designerId: "des-1",
-          notes: null,
-        },
-        include: { designer: { select: { name: true } } },
-      });
-    });
-
-    it("returns a null designer name when the series has no designer", async () => {
-      mockPrisma.series.create.mockResolvedValueOnce({
-        ...createMockSeries({ name: "Unattributed" }),
-        designer: null,
-      });
-      const { createSeries } = await import("./series-actions");
-
-      const result = await createSeries({ name: "Unattributed" });
-
-      assertSuccess(result);
-      expect(result.series.designerName).toBeNull();
     });
 
     it("returns validation error for empty name", async () => {
@@ -172,7 +135,7 @@ describe("series-actions", () => {
       assertSuccess(result);
       expect(mockPrisma.series.update).toHaveBeenCalledWith({
         where: { id: "s1" },
-        data: { name: "Updated Name", totalCount: null, designerId: null, notes: null },
+        data: { name: "Updated Name", totalCount: null, notes: null },
       });
     });
 
@@ -257,9 +220,7 @@ describe("series-actions", () => {
           id: "s1",
           name: "Fantasy Series",
           totalCount: 10,
-          designerId: "d1",
           notes: "A great series",
-          designer: { name: "Shannon Christine" },
           charts: [
             {
               id: "c1",
@@ -269,6 +230,7 @@ describe("series-actions", () => {
               focalPointX: 0.5,
               focalPointY: 0.2,
               project: { status: "FINISHED" },
+              designer: { id: "d1", name: "Shannon Christine" },
             },
             {
               id: "c2",
@@ -278,6 +240,7 @@ describe("series-actions", () => {
               focalPointX: null,
               focalPointY: null,
               project: { status: "IN_PROGRESS" },
+              designer: { id: "d2", name: "Aimee Stewart" },
             },
             {
               id: "c3",
@@ -287,6 +250,7 @@ describe("series-actions", () => {
               focalPointX: null,
               focalPointY: null,
               project: null,
+              designer: { id: "d1", name: "Shannon Christine" },
             },
           ],
         },
@@ -294,9 +258,7 @@ describe("series-actions", () => {
           id: "s2",
           name: "Animal Series",
           totalCount: null,
-          designerId: null,
           notes: null,
-          designer: null,
           charts: [],
         },
       ];
@@ -314,8 +276,10 @@ describe("series-actions", () => {
         id: "s1",
         name: "Fantasy Series",
         totalCount: 10,
-        designerId: "d1",
-        designerName: "Shannon Christine",
+        designers: [
+          { id: "d1", name: "Shannon Christine" },
+          { id: "d2", name: "Aimee Stewart" },
+        ],
         notes: "A great series",
         progress: { ownedCount: 3, finishedCount: 1, totalCount: 10 },
         coverCharts: [
@@ -328,8 +292,7 @@ describe("series-actions", () => {
         id: "s2",
         name: "Animal Series",
         totalCount: null,
-        designerId: null,
-        designerName: null,
+        designers: [],
         notes: null,
         progress: { ownedCount: 0, finishedCount: 0, totalCount: null },
         coverCharts: [],
@@ -368,14 +331,12 @@ describe("series-actions", () => {
       expect(result).toBeNull();
     });
 
-    it("returns enriched series with charts, progress, and designerName", async () => {
+    it("returns enriched series with charts, progress, and its designers", async () => {
       const dbSeries = {
         id: "s1",
         name: "Fairy Collection",
         totalCount: 12,
-        designerId: "d1",
         notes: "Beautiful series",
-        designer: { id: "d1", name: "Nora Corbett" },
         charts: [
           {
             id: "c1",
@@ -388,6 +349,7 @@ describe("series-actions", () => {
             stitchesWide: 150,
             stitchesHigh: 200,
             project: { status: "FINISHED", stitchesCompleted: 15000 },
+            designer: { id: "d1", name: "Nora Corbett" },
           },
           {
             id: "c2",
@@ -400,6 +362,7 @@ describe("series-actions", () => {
             stitchesWide: 100,
             stitchesHigh: 80,
             project: null,
+            designer: { id: "d2", name: "Aimee Stewart" },
           },
         ],
       };
@@ -416,8 +379,10 @@ describe("series-actions", () => {
       expect(result).not.toBeNull();
       expect(result!.id).toBe("s1");
       expect(result!.name).toBe("Fairy Collection");
-      expect(result!.designerName).toBe("Nora Corbett");
-      expect(result!.designerId).toBe("d1");
+      expect(result!.designers).toEqual([
+        { id: "d2", name: "Aimee Stewart" },
+        { id: "d1", name: "Nora Corbett" },
+      ]);
       expect(result!.notes).toBe("Beautiful series");
       expect(result!.totalCount).toBe(12);
       expect(result!.progress).toEqual({
@@ -433,9 +398,7 @@ describe("series-actions", () => {
         id: "s1",
         name: "Test Series",
         totalCount: null,
-        designerId: null,
         notes: null,
-        designer: null,
         charts: [
           {
             id: "c1",
@@ -448,6 +411,7 @@ describe("series-actions", () => {
             stitchesWide: 200,
             stitchesHigh: 150,
             project: { status: "IN_PROGRESS", stitchesCompleted: 3000 },
+            designer: null,
           },
           {
             id: "c2",
@@ -460,6 +424,7 @@ describe("series-actions", () => {
             stitchesWide: 100,
             stitchesHigh: 50,
             project: null,
+            designer: null,
           },
         ],
       };
@@ -495,9 +460,7 @@ describe("series-actions", () => {
         id: "s1",
         name: "Test",
         totalCount: 5,
-        designerId: null,
         notes: null,
-        designer: null,
         charts: [
           {
             id: "c1",
@@ -510,6 +473,7 @@ describe("series-actions", () => {
             stitchesWide: 50,
             stitchesHigh: 50,
             project: { status: "FINISHED", stitchesCompleted: 1000 },
+            designer: null,
           },
         ],
       };

@@ -12,15 +12,14 @@ import { SeriesSortPills } from "./series-sort-pills";
 import { useSeriesSort } from "./use-series-sort";
 import { DeleteConfirmationDialog } from "../designers/delete-confirmation-dialog";
 import { deleteSeries } from "@/lib/actions/series-actions";
-import type { SeriesDesigner, SeriesWithStats } from "@/types/series";
+import type { SeriesWithStats } from "@/types/series";
 
 interface SeriesListProps {
   series: SeriesWithStats[];
-  designers: SeriesDesigner[];
   imageUrls: Record<string, string>;
 }
 
-export function SeriesList({ series, designers, imageUrls }: SeriesListProps) {
+export function SeriesList({ series, imageUrls }: SeriesListProps) {
   const router = useRouter();
   const { sort, handleSort, sortedSeries } = useSeriesSort(series);
   const [createModalOpen, setCreateModalOpen] = useState(false);
@@ -59,11 +58,7 @@ export function SeriesList({ series, designers, imageUrls }: SeriesListProps) {
             Add Series
           </Button>
         </EmptyState>
-        <SeriesFormModal
-          open={createModalOpen}
-          onOpenChange={setCreateModalOpen}
-          designers={designers}
-        />
+        <SeriesFormModal open={createModalOpen} onOpenChange={setCreateModalOpen} />
       </div>
     );
   }
@@ -91,11 +86,7 @@ export function SeriesList({ series, designers, imageUrls }: SeriesListProps) {
         ))}
       </div>
 
-      <SeriesFormModal
-        open={createModalOpen}
-        onOpenChange={setCreateModalOpen}
-        designers={designers}
-      />
+      <SeriesFormModal open={createModalOpen} onOpenChange={setCreateModalOpen} />
 
       <DeleteConfirmationDialog
         open={!!deletingSeries}

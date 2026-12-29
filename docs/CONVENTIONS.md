@@ -145,8 +145,10 @@ The reader side is review-gated (below); its history is why.
 
 ## Series
 
-Series is a first-class entity, not a chart attribute. `Series` has a unique `name`, a nullable
-`totalCount`, and an optional `Designer`; charts join via `Chart.seriesId`. **Progress is computed
+Series is a first-class entity, not a chart attribute. `Series` has a unique `name` and a nullable
+`totalCount`; charts join via `Chart.seriesId`. **Its designers are its charts' designers** (D-162),
+worked out by `designersOfCharts` in `src/lib/utils/series-designers.ts`; `Series.designerId` is no
+longer read or written. **Progress is computed
 at query time** — `computeSeriesProgress` in `src/lib/utils/series-progress.ts`, with
 `FINISHED_STATUSES` as the single definition of "done" (`FINISHED` and `FFO`) — and never stored,
 per the calculated-fields-at-query-time rule. Validation is `seriesSchema`

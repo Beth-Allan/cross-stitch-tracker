@@ -18,8 +18,8 @@ export type SeriesWithStats = {
   id: string;
   name: string;
   totalCount: number | null;
-  designerId: string | null;
-  designerName: string | null;
+  /** Whoever designed the charts in it, worked out from them */
+  designers: SeriesDesigner[];
   notes: string | null;
   progress: SeriesProgress;
   coverCharts: SeriesCoverChart[];

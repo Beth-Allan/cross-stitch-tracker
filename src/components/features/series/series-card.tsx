@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Trash2 } from "lucide-react";
 import { SeriesCovers } from "./series-covers";
+import { shortDesignerNames } from "@/lib/utils/series-designers";
 import type { SeriesWithStats } from "@/types/series";
 
 export function getCompletionPercent(series: SeriesWithStats): number {
@@ -30,8 +31,10 @@ export function SeriesCard({ series, imageUrls, onDelete }: SeriesCardProps) {
       <div className="mt-4 flex items-start justify-between">
         <div className="min-w-0 flex-1">
           <p className="font-heading text-foreground text-sm font-semibold">{series.name}</p>
-          {series.designerName && (
-            <p className="text-muted-foreground mt-0.5 text-xs">by {series.designerName}</p>
+          {series.designers.length > 0 && (
+            <p className="text-muted-foreground mt-0.5 text-xs">
+              by {shortDesignerNames(series.designers)}
+            </p>
           )}
         </div>
         {onDelete && (
