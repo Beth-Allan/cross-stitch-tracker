@@ -8,6 +8,7 @@ import { PartsTab } from "./parts-tab";
 
 vi.mock("@/lib/actions/storage/chart-file-actions", () => ({}));
 vi.mock("@/lib/actions/storage/upload-actions", () => ({}));
+vi.mock("@/lib/actions/supply-actions", () => ({}));
 vi.mock("@/lib/actions/part-actions", () => ({
   addPart: vi.fn(),
   changePartColours: vi.fn(),

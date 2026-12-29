@@ -187,6 +187,13 @@ S-10b's own calls, for her to see on its preview: on the Supplies tab, removing 
 off the project, and off the parts that use it: January and February. This cannot be undone."; a colour no part uses goes
 in one tap. The Supplies page's delete box adds "and from every part it's ticked for" where a part uses the item.
 
+S-10c's own calls, for her to see on its preview: the search has the Supplies tab's Thread, Beads and Specialty buttons above it,
+which the drawing leaves out, because a new colour has to be made as one of the three; it is that tab's own search, brand headings
+and "Create" included; a colour joins the project the moment it is picked, in Edit too, and stays there on "Cancel", while its tick
+waits for "Done" or "Save"; the box then says "415 Pearl Gray is on the project's Supplies list now, and ticked here."; one already
+on the project reads "On the project" in the list, and picking it only ticks it; a project with no colours still offers "Choose"; the
+foot of the box stays in view while the rest scrolls.
+
 ## 6. Finishing
 
 - **One part (8).** `s=finish`. "Mark finished" turns the open part's panel into "Finish March":

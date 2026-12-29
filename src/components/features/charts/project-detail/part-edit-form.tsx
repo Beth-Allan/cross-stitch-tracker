@@ -144,6 +144,7 @@ export function PartEditForm({
         />
         <div className="min-w-0 sm:col-span-2">
           <EditColoursField
+            projectId={projectId}
             partName={part.name}
             colours={colours}
             before={partBefore(parts, part.id)}

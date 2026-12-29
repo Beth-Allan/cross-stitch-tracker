@@ -9,6 +9,7 @@ import { InlineCreateDialog } from "./inline-create-dialog";
 import { ColorSwatch } from "@/components/features/supplies/color-swatch";
 import { AutoCalcSparkle } from "./auto-calc-sparkle";
 import { useSupplyTable } from "./use-supply-table";
+import { SupplySearchInput } from "./supply-search-input";
 import { orderByBrand } from "./search-order";
 import type { SupplyTableAdapter, CalcParams } from "./types";
 import { roundedUp } from "@/lib/utils/rounded-up";
@@ -34,6 +35,7 @@ export function SupplyTableAddRow({
   existingSupplyIds,
   onRowAdded,
 }: SupplyTableAddRowProps) {
+  const table = useSupplyTable(adapter, calcParams, existingSupplyIds);
   const {
     supplyType,
     setSupplyType,
@@ -58,10 +60,10 @@ export function SupplyTableAddRow({
     setCreateSearchText,
     handleCreateSupply,
     getFocusTarget,
+    hasAnswer,
     highlightIndex,
-    moveHighlight,
     hasUsedArrowKeys,
-  } = useSupplyTable(adapter, calcParams, existingSupplyIds);
+  } = table;
 
   // A stable function, so the dialog fetches the brands once per opening, not once per render
   const loadThreadBrands = useCallback(() => adapter.loadThreadBrands(), [adapter]);
@@ -126,24 +128,6 @@ export function SupplyTableAddRow({
     [searchResults, searchedFor, existingSupplyIds],
   );
 
-  function handleSearchKeyDown(e: React.KeyboardEvent) {
-    if (e.key === "ArrowDown") {
-      e.preventDefault();
-      moveHighlight(1, displayItems, existingSupplyIds);
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      moveHighlight(-1, displayItems, existingSupplyIds);
-    } else if (e.key === "Enter" && highlightIndex >= 0 && displayItems[highlightIndex]) {
-      e.preventDefault();
-      if (!existingSupplyIds.has(displayItems[highlightIndex].id)) {
-        selectItem(displayItems[highlightIndex]);
-      }
-    } else if (e.key === "Escape") {
-      e.preventDefault();
-      handleEscape();
-    }
-  }
-
   function handleCreateRequest(text: string) {
     setCreateSearchText(text);
     setShowCreateDialog(true);
@@ -156,11 +140,7 @@ export function SupplyTableAddRow({
     });
   }
 
-  const isAutocompleteOpen =
-    !selectedItem &&
-    searchText.trim().length > 0 &&
-    // An empty list offers to create the colour, so it waits for the answer to what is typed
-    (searchResults.length > 0 || (searchedFor === searchText && !isSearching));
+  const isAutocompleteOpen = !selectedItem && hasAnswer;
 
   const inputClassName =
     "w-full border border-border rounded px-2 py-1 text-sm bg-card text-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none transition-colors";
@@ -203,24 +183,20 @@ export function SupplyTableAddRow({
             <div className="flex flex-col gap-1.5">
               <SegmentedTypeToggle value={supplyType} onChange={setSupplyType} />
               <div className="relative min-w-0">
-                <input
+                <SupplySearchInput
+                  as="input"
                   ref={searchInputRef}
-                  type="text"
-                  value={searchText}
-                  onChange={(e) => setSearchText(e.target.value)}
-                  onKeyDown={handleSearchKeyDown}
+                  search={table}
+                  isOpen={isAutocompleteOpen}
+                  displayItems={displayItems}
+                  skippedIds={existingSupplyIds}
+                  onPick={selectItem}
+                  onEscape={(e) => {
+                    e.preventDefault();
+                    handleEscape();
+                  }}
                   placeholder="Search by code or name..."
                   className={inputClassName}
-                  autoComplete="off"
-                  role="combobox"
-                  aria-expanded={isAutocompleteOpen}
-                  aria-controls="portal-autocomplete-listbox"
-                  aria-activedescendant={
-                    hasUsedArrowKeys && highlightIndex >= 0 && displayItems[highlightIndex]
-                      ? `portal-autocomplete-item-${displayItems[highlightIndex].id}`
-                      : undefined
-                  }
-                  aria-autocomplete="list"
                 />
               </div>
             </div>

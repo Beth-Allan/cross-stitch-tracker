@@ -72,6 +72,10 @@ interface InlineCreateDialogProps {
   defaultCode?: string;
   /** The thread brands a new thread can be filed under, fetched each time the dialog opens. */
   loadThreadBrands: () => Promise<SupplyBrandWithLines[]>;
+  /** Where the new one goes, as the box words it */
+  addsTo?: string;
+  /** Why the last try was not saved, for a caller that says so here rather than in a toast */
+  refusal?: string | null;
 }
 
 export function InlineCreateDialog({
@@ -81,6 +85,8 @@ export function InlineCreateDialog({
   supplyType,
   defaultCode,
   loadThreadBrands,
+  addsTo = "the table",
+  refusal,
 }: InlineCreateDialogProps) {
   const [name, setName] = useState("");
   const [code, setCode] = useState(defaultCode ?? "");
@@ -193,7 +199,9 @@ export function InlineCreateDialog({
       <DialogContent showCloseButton={false}>
         <DialogHeader>
           <DialogTitle>{labels.title}</DialogTitle>
-          <DialogDescription>Create a new {typeLabel} and add it to the table.</DialogDescription>
+          <DialogDescription>
+            Create a new {typeLabel} and add it to {addsTo}.
+          </DialogDescription>
         </DialogHeader>
 
         <div className="flex flex-col gap-3">
@@ -337,6 +345,12 @@ export function InlineCreateDialog({
             </div>
           )}
         </div>
+
+        {refusal && (
+          <p role="alert" className="text-destructive text-sm">
+            {refusal}
+          </p>
+        )}
 
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onClose}>

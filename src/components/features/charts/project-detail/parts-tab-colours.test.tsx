@@ -1,7 +1,15 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen, userEvent, waitFor, within } from "@/__tests__/test-utils";
 import { createMockPart } from "@/__tests__/mocks";
 import { addPart, changePartColours, updatePart } from "@/lib/actions/part-actions";
+import {
+  addBeadToProject,
+  addThreadToProject,
+  createAndAddThread,
+  getSupplyBrands,
+  updateProjectSupplyQuantity,
+} from "@/lib/actions/supply-actions";
+import type { SupplySearchResult } from "@/components/features/supply-table";
 import type { PartData } from "@/types/chart";
 import type { ProjectColour } from "./part-colours";
 import { PartsTab } from "./parts-tab";
@@ -12,36 +20,76 @@ vi.mock("@/lib/actions/part-actions", () => ({
   removePart: vi.fn(),
   updatePart: vi.fn(),
 }));
+vi.mock("@/lib/actions/supply-actions", () => ({
+  addBeadToProject: vi.fn(),
+  addSpecialtyToProject: vi.fn(),
+  addThreadToProject: vi.fn(),
+  createAndAddThread: vi.fn(),
+  getSupplyBrands: vi.fn(),
+  updateProjectSupplyQuantity: vi.fn(),
+}));
+const refresh = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
 vi.mock("@/lib/actions/storage/chart-file-actions", () => ({}));
 vi.mock("@/lib/actions/storage/upload-actions", () => ({}));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const COLOURS: ProjectColour[] = [
-  { id: "black", code: "310", name: "Black", brand: null, hexColor: "#000000" },
-  { id: "red", code: "321", name: "Red", brand: null, hexColor: "#c72b3b" },
-  { id: "teal", code: "3808", name: "Teal", brand: null, hexColor: "#366970" },
+  { id: "black", supplyId: "t-310", code: "310", name: "Black", brand: null, hexColor: "#000000" },
+  { id: "red", supplyId: "t-321", code: "321", name: "Red", brand: null, hexColor: "#c72b3b" },
+  { id: "teal", supplyId: "t-3808", code: "3808", name: "Teal", brand: null, hexColor: "#366970" },
 ];
 const JANUARY = createMockPart({ id: "p1", name: "January", colourIds: ["black", "teal"] });
 const FEBRUARY = createMockPart({ id: "p2", name: "February", colourIds: ["red"] });
 const MARCH = createMockPart({ id: "p3", name: "March" });
+const supply = (over: Partial<SupplySearchResult>): SupplySearchResult => ({
+  id: "t-415",
+  type: "THREAD",
+  code: "415",
+  name: "Pearl Gray",
+  brandName: "DMC",
+  lineName: null,
+  brandId: "dmc",
+  hexColor: "#c9c9c9",
+  line: null,
+  ...over,
+});
+/** Every supply Beth has, as the search is sent it */
+const CATALOGUE = [
+  supply({ id: "t-310", code: "310", name: "Black" }),
+  supply({}),
+  supply({ id: "k-415", code: "4150", name: "Blue", brandName: "Anchor", brandId: "anchor" }),
+  supply({ id: "b-123", type: "BEAD", code: "00123", name: "Cream", brandId: "mh" }),
+];
+const GRAY: ProjectColour = {
+  id: "gray",
+  supplyId: "t-415",
+  code: "415",
+  name: "Pearl Gray",
+  brand: null,
+  hexColor: "#c9c9c9",
+};
 const NO_SIZE = { stitchCount: null, stitchesWide: null, stitchesHigh: null };
 
 function renderTab(parts: PartData[] = [JANUARY, FEBRUARY, MARCH], colours = COLOURS) {
-  render(
+  const tab = (shown: ProjectColour[]) => (
     <PartsTab
       projectId="proj-1"
       chartId="chart-1"
       parts={parts}
       files={[]}
-      colours={colours}
+      colours={shown}
       imageUrls={{}}
       disagreement={null}
       partsExpected={null}
       justAdded={0}
       onAddParts={vi.fn()}
       onFinished={vi.fn()}
-    />,
+    />
   );
+  const { rerender } = render(tab(colours));
+  /** The page as the refresh after an add brings it back */
+  return { refreshedWith: (added: ProjectColour) => rerender(tab([...colours, added])) };
 }
 
 const row = (name: string) => screen.getByRole("button", { name: new RegExp(`^\\d+\\s*${name}`) });
@@ -61,7 +109,13 @@ beforeEach(() => {
   vi.mocked(addPart).mockResolvedValue({ success: true });
   vi.mocked(changePartColours).mockResolvedValue({ success: true });
   vi.mocked(updatePart).mockResolvedValue({ success: true });
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => Response.json(CATALOGUE)),
+  );
 });
+
+afterEach(() => vi.unstubAllGlobals());
 
 describe("an open part's Colours line", () => {
   it("says how many of the project's colours the part uses", async () => {
@@ -154,7 +208,11 @@ describe("an open part's Colours line", () => {
     await userEvent.click(row("February"));
 
     expect(panelOf("February").getByText("No colours on the project yet")).toBeInTheDocument();
-    expect(panelOf("February").queryByRole("button", { name: "Choose" })).not.toBeInTheDocument();
+    for (const name of [/^Same as/, "All colours"]) {
+      expect(panelOf("February").queryByRole("button", { name })).not.toBeInTheDocument();
+    }
+    await press("February", "Choose");
+    expect((await box()).queryByRole("checkbox")).not.toBeInTheDocument();
   });
 });
 
@@ -232,14 +290,232 @@ describe("the colours box", () => {
     renderTab(
       [MARCH],
       [
-        { id: "a", code: "310", name: "Black", brand: "DMC", hexColor: "#000000" },
-        { id: "b", code: "310", name: "Black", brand: "Kreinik", hexColor: null },
+        { id: "a", supplyId: "t-1", code: "310", name: "Black", brand: "DMC", hexColor: "#000000" },
+        { id: "b", supplyId: "t-2", code: "310", name: "Black", brand: "Kreinik", hexColor: null },
       ],
     );
     const colours = await choose("March");
 
     expect(colours.getByRole("checkbox", { name: /310.*DMC/ })).toBeInTheDocument();
     expect(colours.getByRole("checkbox", { name: /310.*Kreinik/ })).toBeInTheDocument();
+  });
+});
+
+describe("a colour not on the project yet", () => {
+  // Only what the box reads of a saved row; the actions answer with all of it
+  const added = (id: string) => ({ success: true, record: { id } }) as never;
+  const search = () => screen.getByRole("combobox", { name: "A colour not on the project yet" });
+  const find = async (text: string) => {
+    await userEvent.type(search(), text);
+    return within(await screen.findByRole("listbox"));
+  };
+  const done = async () => userEvent.click((await box()).getByRole("button", { name: "Done" }));
+
+  async function choose(name: string) {
+    await userEvent.click(row(name));
+    await press(name, "Choose");
+    return box();
+  }
+
+  it("joins the project's list, and is ticked with the rest on Done", async () => {
+    vi.mocked(addThreadToProject).mockResolvedValue(added("gray"));
+    const { refreshedWith } = renderTab();
+    const colours = await choose("January");
+    await userEvent.click((await find("415")).getByRole("option", { name: /Pearl Gray/ }));
+
+    expect(addThreadToProject).toHaveBeenCalledWith(
+      expect.objectContaining({ projectId: "proj-1", threadId: "t-415" }),
+    );
+    expect(await colours.findByRole("status")).toHaveTextContent(
+      "415 Pearl Gray is on the project's Supplies list now, and ticked here.",
+    );
+    expect(refresh).toHaveBeenCalled();
+    expect(search()).toHaveValue("");
+
+    refreshedWith(GRAY);
+    expect(ticked(colours)).toEqual(["310Black", "3808Teal", "415Pearl Gray"]);
+    expect(changePartColours).not.toHaveBeenCalled();
+
+    await done();
+    expect(changePartColours).toHaveBeenCalledWith("proj-1", "p1", { colourIds: ["gray"] });
+  });
+
+  it("lists every match under its brand, one the project has included", async () => {
+    renderTab();
+    await choose("January");
+    const list = await find("4");
+
+    expect(list.getByRole("group", { name: "DMC" })).toBeInTheDocument();
+    expect(list.getByRole("group", { name: "Anchor" })).toBeInTheDocument();
+    await userEvent.clear(search());
+    expect((await find("310")).getByRole("option")).toHaveTextContent("310 · BlackOn the project");
+  });
+
+  it("only ticks a colour that is on the project already", async () => {
+    renderTab();
+    const colours = await choose("February");
+    await userEvent.click((await find("310")).getByRole("option"));
+
+    expect(ticked(colours)).toEqual(["310Black", "321Red"]);
+    expect(colours.getByRole("status")).toHaveTextContent(
+      "310 Black was on the project already. It's ticked here.",
+    );
+    expect(addThreadToProject).not.toHaveBeenCalled();
+  });
+
+  it("adds a bead as a bead", async () => {
+    vi.mocked(addBeadToProject).mockResolvedValue(added("cream"));
+    renderTab();
+    await choose("March");
+    await userEvent.click(screen.getByRole("radio", { name: "Beads" }));
+    await userEvent.click((await find("123")).getByRole("option"));
+    await waitFor(() =>
+      expect(addBeadToProject).toHaveBeenCalledWith(
+        expect.objectContaining({ projectId: "proj-1", beadId: "b-123" }),
+      ),
+    );
+    await done();
+
+    expect(changePartColours).toHaveBeenCalledWith("proj-1", "p3", { colourIds: ["cream"] });
+  });
+
+  it("picks with the keyboard, and Escape clears the search before it closes the box", async () => {
+    vi.mocked(addThreadToProject).mockResolvedValue(added("gray"));
+    renderTab();
+    await choose("March");
+    await find("415");
+    await userEvent.keyboard("{Escape}");
+    expect(search()).toHaveValue("");
+
+    await find("415");
+    await userEvent.keyboard("{ArrowDown}{Enter}");
+    await waitFor(() => expect(addThreadToProject).toHaveBeenCalledTimes(1));
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+
+  it("keeps her ticks when the add is refused, and says why", async () => {
+    vi.mocked(addThreadToProject).mockResolvedValue({
+      success: false,
+      error: "This thread is already linked to this project",
+    });
+    renderTab();
+    const colours = await choose("January");
+    await userEvent.click(colours.getByRole("checkbox", { name: /321/ }));
+    await userEvent.click((await find("415")).getByRole("option", { name: /Pearl Gray/ }));
+
+    expect(await colours.findByRole("alert")).toHaveTextContent(
+      "This thread is already linked to this project",
+    );
+    expect(ticked(colours)).toEqual(["310Black", "321Red", "3808Teal"]);
+    // Another tab may have added it: the fresh list then has it to tick
+    expect(refresh).toHaveBeenCalled();
+  });
+
+  it("holds Done and Cancel until the add has answered", async () => {
+    let answer!: (result: never) => void;
+    vi.mocked(addThreadToProject).mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    renderTab();
+    const colours = await choose("January");
+    await userEvent.click((await find("415")).getByRole("option", { name: /Pearl Gray/ }));
+
+    expect(colours.getByRole("button", { name: "Done" })).toBeDisabled();
+    await userEvent.keyboard("{Escape}");
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    await act(async () => answer(added("gray")));
+    expect(colours.getByRole("button", { name: "Done" })).toBeEnabled();
+  });
+
+  it("opens on a project with no colours, and keeps the tick as the first one arrives", async () => {
+    vi.mocked(addThreadToProject).mockResolvedValue(added("gray"));
+    const { refreshedWith } = renderTab([MARCH], []);
+    const colours = await choose("March");
+    expect(colours.queryByRole("button", { name: "All colours" })).not.toBeInTheDocument();
+    await userEvent.click((await find("415")).getByRole("option", { name: /Pearl Gray/ }));
+    await colours.findByRole("status");
+
+    refreshedWith(GRAY);
+    expect(ticked(colours)).toEqual(["415Pearl Gray"]);
+    expect(colours.getByText("1 of 1 ticked")).toBeInTheDocument();
+  });
+
+  it("in Edit, adds it at once and leaves its tick for Save", async () => {
+    vi.mocked(addThreadToProject).mockResolvedValue(added("gray"));
+    const { refreshedWith } = renderTab([MARCH], []);
+    await userEvent.click(row("March"));
+    await press("March", "Edit");
+    await press("March", "Choose");
+    await userEvent.click((await find("415")).getByRole("option", { name: /Pearl Gray/ }));
+    await (await box()).findByRole("status");
+    refreshedWith(GRAY);
+    await done();
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(panelOf("March").getByText("1 of the project's 1")).toBeInTheDocument();
+    expect(updatePart).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() =>
+      expect(updatePart).toHaveBeenCalledWith("proj-1", "p3", {
+        name: "March",
+        ...NO_SIZE,
+        colourIds: ["gray"],
+      }),
+    );
+  });
+
+  describe("one she has nowhere yet", () => {
+    async function create(name: string) {
+      await choose("March");
+      await userEvent.click((await find("9999")).getByRole("button", { name: 'Create "9999"' }));
+      const form = within(await screen.findByRole("dialog", { name: "Create Thread" }));
+      await userEvent.type(form.getByLabelText("Color Name"), name);
+      await userEvent.selectOptions(form.getByLabelText("Color Family"), "GRAY");
+      await userEvent.click(form.getByRole("button", { name: "Create & Add" }));
+      return form;
+    }
+
+    beforeEach(() => vi.mocked(getSupplyBrands).mockResolvedValue([]));
+
+    it("is made, joins the project's list and is ticked", async () => {
+      vi.mocked(createAndAddThread).mockResolvedValue({
+        success: true,
+        record: {
+          thread: {
+            id: "t-new",
+            colorCode: "9999",
+            colorName: "Mist",
+            hexColor: null,
+            brandId: "custom",
+            brand: { name: "Custom (Thread)" },
+            line: { name: "" },
+          },
+          link: { id: "mist" },
+        },
+      } as never);
+      vi.mocked(updateProjectSupplyQuantity).mockResolvedValue({ success: true } as never);
+      renderTab();
+      await create("Mist");
+
+      expect(await screen.findByRole("status")).toHaveTextContent("9999 Mist is on the project's");
+      expect(addThreadToProject).not.toHaveBeenCalled();
+      await waitFor(() =>
+        expect(screen.queryByRole("dialog", { name: "Create Thread" })).not.toBeInTheDocument(),
+      );
+      await done();
+      expect(changePartColours).toHaveBeenCalledWith("proj-1", "p3", { colourIds: ["mist"] });
+    });
+
+    it("keeps what she typed when it is refused", async () => {
+      vi.mocked(createAndAddThread).mockResolvedValue({
+        success: false,
+        error: "You already have a thread numbered 9999",
+      });
+      renderTab();
+      const form = await create("Mist");
+
+      expect(await form.findByRole("alert")).toHaveTextContent("You already have a thread");
+      expect(form.getByLabelText("Color Name")).toHaveValue("Mist");
+    });
   });
 });
 

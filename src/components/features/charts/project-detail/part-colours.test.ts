@@ -23,7 +23,7 @@ const thread = (id: string, colorCode: string, brandName = "DMC", lineName = "")
 const bead: ProjectBeadWithBead = {
   ...createMockProjectBead({ id: "pb-1" }),
   bead: {
-    ...createMockBead({ productCode: "00123", colorName: "Cream", hexColor: null }),
+    ...createMockBead({ id: "b-1", productCode: "00123", colorName: "Cream", hexColor: null }),
     brand: createMockSupplyBrand({ name: "Mill Hill" }),
   },
 };
@@ -46,6 +46,7 @@ describe("projectColours", () => {
     expect(colours.map(({ id }) => id)).toEqual(["t-310", "t-3761", "pb-1", "ps-1"]);
     expect(colours[2]).toEqual({
       id: "pb-1",
+      supplyId: "b-1",
       code: "00123",
       name: "Cream",
       brand: "Mill Hill",

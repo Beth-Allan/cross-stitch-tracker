@@ -1,10 +1,10 @@
-import { useState, useEffect, useCallback, useTransition } from "react";
+import { useState, useCallback } from "react";
 import { toast } from "sonner";
 import { tooBigToSave } from "@/lib/validations/fields";
 import { threadNeed } from "./thread-need";
 import { SupplyCreateRefused } from "./supply-create-refused";
+import { useSupplySearch } from "./use-supply-search";
 import type {
-  SupplyType,
   SupplyTableAdapter,
   SupplySearchResult,
   CalcParams,
@@ -15,7 +15,7 @@ import type {
 /**
  * Custom hook managing the add-row state machine for the supply table.
  *
- * Handles: type selection, search as each letter is typed, item selection with focus hints,
+ * Handles: type selection and search (`useSupplySearch`), item selection with focus hints,
  * auto-calculation from the selected thread's own line, commit with correct adapter call,
  * and reset with sticky type toggle.
  */
@@ -24,109 +24,14 @@ export function useSupplyTable(
   calcParams: CalcParams,
   existingSupplyIds: Set<string>,
 ) {
-  const [supplyType, setSupplyType] = useState<SupplyType>("THREAD");
-  const [searchText, setSearchTextRaw] = useState("");
-  const [searchResults, setSearchResults] = useState<SupplySearchResult[]>([]);
-  // What the results answer, which the box has moved on from while the next search is on its way
-  const [searchedFor, setSearchedFor] = useState("");
-  const [isSearching, setIsSearching] = useState(false);
+  const search = useSupplySearch(adapter);
+  const { supplyType, setSearchText } = search;
   const [selectedItem, setSelectedItem] = useState<SupplySearchResult | null>(null);
   const [stitchCount, setStitchCountRaw] = useState(0);
   const [need, setNeed] = useState<number | null>(1);
   const [isAutoCalc, setIsAutoCalc] = useState(true);
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [createSearchText, setCreateSearchText] = useState("");
-  const [highlightIndex, setHighlightIndex] = useState(-1);
-  const [hasUsedArrowKeys, setHasUsedArrowKeys] = useState(false);
-  const [isSearchError, setIsSearchError] = useState(false);
-
-  // useTransition for non-blocking search state updates
-  const [, startTransition] = useTransition();
-
-  useEffect(() => {
-    const prepare = () => adapter.prepareSearch();
-    prepare();
-    // A supply may have been added or changed in another tab in the meantime
-    window.addEventListener("focus", prepare);
-    document.addEventListener("visibilitychange", prepare);
-    return () => {
-      window.removeEventListener("focus", prepare);
-      document.removeEventListener("visibilitychange", prepare);
-    };
-  }, [adapter]);
-
-  useEffect(() => {
-    // Empty search text clears results immediately
-    if (!searchText.trim()) {
-      setSearchResults([]);
-      setSearchedFor("");
-      setIsSearching(false);
-      return;
-    }
-
-    // Each search has its own flag: a slow answer must not land over a later search's
-    let cancelled = false;
-    setIsSearchError(false);
-    startTransition(() => {
-      setIsSearching(true);
-    });
-
-    async function search() {
-      let results: SupplySearchResult[] = [];
-      let failed = false;
-      try {
-        results = await adapter.searchSupplies(supplyType, searchText);
-      } catch (error) {
-        if (!cancelled) console.error("Supply search failed:", error);
-        failed = true;
-      }
-      if (cancelled) return;
-      setSearchResults(results);
-      setSearchedFor(searchText);
-      setIsSearchError(failed);
-      setIsSearching(false);
-    }
-    void search();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [searchText, supplyType, adapter]);
-
-  useEffect(() => {
-    setHighlightIndex(-1);
-    setHasUsedArrowKeys(false);
-  }, [searchResults]);
-
-  const moveHighlight = useCallback(
-    (direction: 1 | -1, displayItems: SupplySearchResult[], existingIds: Set<string>) => {
-      setHasUsedArrowKeys(true);
-      setHighlightIndex((prev) => {
-        if (direction === 1 && prev < 0) {
-          // Find first addable item
-          for (let i = 0; i < displayItems.length; i++) {
-            if (!existingIds.has(displayItems[i].id)) return i;
-          }
-          return prev;
-        }
-        if (direction === -1 && prev < 0) return prev;
-        let idx = prev + direction;
-        while (idx >= 0 && idx < displayItems.length) {
-          if (!existingIds.has(displayItems[idx].id)) return idx;
-          idx += direction;
-        }
-        return prev;
-      });
-    },
-    [],
-  );
-
-  const setSearchText = useCallback((text: string) => {
-    setSearchTextRaw(text);
-    if (!text.trim()) {
-      setSearchResults([]);
-    }
-  }, []);
 
   const setStitchCount = useCallback(
     (value: number) => {
@@ -150,15 +55,17 @@ export function useSupplyTable(
     setIsAutoCalc(false);
   }, []);
 
-  const selectItem = useCallback((item: SupplySearchResult) => {
-    setSelectedItem(item);
-    setSearchTextRaw("");
-    setSearchResults([]);
-    // Reset qty fields to defaults
-    setStitchCountRaw(0);
-    setNeed(1);
-    setIsAutoCalc(true);
-  }, []);
+  const selectItem = useCallback(
+    (item: SupplySearchResult) => {
+      setSelectedItem(item);
+      setSearchText("");
+      // Reset qty fields to defaults
+      setStitchCountRaw(0);
+      setNeed(1);
+      setIsAutoCalc(true);
+    },
+    [setSearchText],
+  );
 
   const commitRow = useCallback(async (): Promise<{
     success: boolean;
@@ -203,7 +110,7 @@ export function useSupplyTable(
     if (result.success) {
       // Reset for next add -- type stays sticky (SUPTBL-02)
       setSelectedItem(null);
-      setSearchTextRaw("");
+      setSearchText("");
       setStitchCountRaw(0);
       setNeed(1);
       setIsAutoCalc(true);
@@ -211,16 +118,15 @@ export function useSupplyTable(
     }
 
     return { success: false, focusTarget: "search", error: result.error };
-  }, [selectedItem, stitchCount, need, isAutoCalc, supplyType, adapter]);
+  }, [selectedItem, stitchCount, need, isAutoCalc, supplyType, adapter, setSearchText]);
 
   const resetAddRow = useCallback(() => {
     setSelectedItem(null);
-    setSearchTextRaw("");
-    setSearchResults([]);
+    setSearchText("");
     setStitchCountRaw(0);
     setNeed(1);
     setIsAutoCalc(true);
-  }, []);
+  }, [setSearchText]);
 
   const handleCreateSupply = useCallback(
     async (data: CreateSupplyData): Promise<void> => {
@@ -246,16 +152,8 @@ export function useSupplyTable(
   }, [selectedItem, supplyType]);
 
   return {
-    // Type
-    supplyType,
-    setSupplyType,
-    // Search
-    searchText,
-    setSearchText,
-    searchResults,
-    searchedFor,
-    isSearching,
-    isSearchError,
+    // Type and search
+    ...search,
     // Selection
     selectedItem,
     selectItem,
@@ -278,9 +176,5 @@ export function useSupplyTable(
     getFocusTarget,
     // Existing IDs passthrough for autocomplete
     existingSupplyIds,
-    highlightIndex,
-    setHighlightIndex,
-    moveHighlight,
-    hasUsedArrowKeys,
   };
 }
