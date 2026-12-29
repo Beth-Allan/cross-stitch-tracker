@@ -81,7 +81,8 @@ export function canKitUpFirst(project: {
  * fabric are one item of equal weight, and a part-bought line counts in proportion.
  *
  * With no supplies recorded it is 0%, fabric or not (KIT-004). A line whose need is unknown is one
- * of the items and adds nothing until its need is known (KIT-007). It reads 100% only when nothing
+ * of the items and adds nothing until its need is known (KIT-007), and so is a thread whose need is
+ * only so far (KIT-009). It reads 100% only when nothing
  * is missing, which `calculateProgressPercent` guarantees, and 0% only when nothing counts as in
  * hand: a kit that has been started never rounds down to "Not kitted".
  *

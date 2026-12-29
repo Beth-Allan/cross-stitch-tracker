@@ -242,7 +242,49 @@ describe("summariseProjectSupplies", () => {
     expect(result.has("p2")).toBe(false);
   });
 
+  it("KIT-009: leaves nothing in hand, not a rounding crumb, when every line is only so far", async () => {
+    // 1/10 + 2/10 is not quite 3/10, and a crumb either side of zero would read as 1% kitted.
+    const threads: Row[] = [
+      { projectId: "p1", quantityRequired: 10, quantityAcquired: 1 },
+      { projectId: "p1", quantityRequired: 10, quantityAcquired: 2 },
+    ];
+    mockJunctions({ threads });
+    mockPrisma.projectThread.findMany.mockResolvedValue(
+      threads.map((row) => ({
+        ...row,
+        stitchCount: 0,
+        isNeedOverridden: false,
+        parts: [{ stitchCount: 420 }, { stitchCount: null }],
+        project: { partsExpected: null, _count: { parts: 2 } },
+      })),
+    );
+
+    const { summariseProjectSupplies } = await import("./project-supplies");
+    const result = await summariseProjectSupplies({ userId: "user-1" });
+
+    expect(result.get("p1")?.threads).toEqual({
+      count: 2,
+      inHand: 0,
+      unknown: 0,
+      allFulfilled: false,
+      anyAcquired: true,
+    });
+  });
+
   describe("security", () => {
+    it("scopes the read for so-far lines to the caller's projects", async () => {
+      mockJunctions({});
+
+      const { summariseProjectSupplies } = await import("./project-supplies");
+      await summariseProjectSupplies({ userId: "user-1" });
+
+      expect(mockPrisma.projectThread.findMany).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({
+          where: expect.objectContaining({ project: { userId: "user-1" } }),
+        }),
+      );
+    });
+
     it("scopes all six reads to the caller's projects", async () => {
       mockJunctions({});
 

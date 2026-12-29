@@ -722,6 +722,8 @@ export function mockProjectSupplyGroups(
     };
 
   mockPrisma.projectThread.groupBy.mockImplementation(answer((p) => p.threads));
+  // The read for lines whose need is only so far: these rows stand for none, as they name no parts
+  mockPrisma.projectThread.findMany.mockResolvedValue([]);
   mockPrisma.projectBead.groupBy.mockImplementation(answer((p) => p.beads));
   mockPrisma.projectSpecialty.groupBy.mockImplementation(answer((p) => p.specialty));
 }

@@ -398,5 +398,32 @@ describe("ProjectDetailPage", () => {
         undefined,
       );
     });
+
+    it("KIT-009: when a thread in hand is counted for only one of its two parts", () => {
+      const chart = createMockChartWithRelations({
+        project: {
+          status: "KITTING",
+          fabric,
+          parts: [
+            createMockPart({ colourIds: ["pt-1"], colourStitches: { "pt-1": 420 } }),
+            createMockPart({ id: "part-2", colourIds: ["pt-1"] }),
+          ],
+        },
+      });
+
+      render(
+        <ProjectDetailPage
+          chart={chart}
+          imageUrls={{}}
+          supplies={threadWith(2)}
+          {...defaultSessionProps}
+        />,
+      );
+
+      expect(ProjectDetailHero).toHaveBeenCalledWith(
+        expect.objectContaining({ canKitUpFirst: true }),
+        undefined,
+      );
+    });
   });
 });

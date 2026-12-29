@@ -24,6 +24,19 @@ function sumOfParts(partCounts: ColourLine["partCounts"]): number {
   return partCounts.reduce<number>((sum, count) => sum + (count ?? 0), 0);
 }
 
+/** Why a saved line's need is only so far, by `colourStitches`; null when it is final. */
+export function soFarOf(
+  line: {
+    stitchCount: number;
+    isNeedOverridden: boolean;
+    parts: { stitchCount: number | null }[];
+  },
+  parts: PartsIn,
+): string | null {
+  const partCounts = line.parts.map(({ stitchCount }) => stitchCount);
+  return colourStitches({ ...line, partCounts }, parts).soFar;
+}
+
 /** A saved line's stitches: her own count, else its parts' sum. */
 export function stitchesOf(line: {
   stitchCount: number;

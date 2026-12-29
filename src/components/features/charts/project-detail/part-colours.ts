@@ -1,3 +1,4 @@
+import { colourStitches } from "@/lib/utils/colour-stitches";
 import { naturalSortByCode } from "@/lib/utils/natural-sort";
 import { brandWithLine } from "@/lib/utils/supply-label";
 import type { ChangePartColoursInput } from "@/lib/validations/part";
@@ -75,6 +76,35 @@ export function projectColours({
   ];
   const oneBrand = new Set(colours.map(({ brand }) => brand)).size === 1;
   return oneBrand ? colours.map((colour) => ({ ...colour, brand: null })) : colours;
+}
+
+type Supplies = NonNullable<ProjectDetailProps["supplies"]>;
+
+export type ProjectParts = Pick<
+  NonNullable<ProjectDetailProps["chart"]["project"]>,
+  "parts" | "partsExpected"
+>;
+
+/** A thread's stitches, by the parts it is ticked on and how many parts she expects. */
+export function threadStitches(
+  thread: Supplies["threads"][number],
+  { parts, partsExpected }: ProjectParts,
+) {
+  const partCounts = parts
+    .filter(({ colourIds }) => colourIds.includes(thread.id))
+    .map((part) => part.colourStitches[thread.id] ?? null);
+  return colourStitches({ ...thread, partCounts }, { partsIn: parts.length, partsExpected });
+}
+
+/** The supplies as the kitting rule reads them: a need that is only so far is still to buy. */
+export function suppliesToKit(supplies: Supplies, project: ProjectParts) {
+  return {
+    ...supplies,
+    threads: supplies.threads.map((thread) => ({
+      ...thread,
+      soFar: threadStitches(thread, project).soFar,
+    })),
+  };
 }
 
 /** The part "Same as" copies, or null when it has no colours: a copy would only empty the other. */

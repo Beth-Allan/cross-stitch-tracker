@@ -64,6 +64,16 @@ four of five. So a project cannot read 100% while one is there.
 
 [stated by Beth 2026-12-23]
 
+### KIT-009 — A colour whose need is only "so far" counts for nothing until the need is known
+
+A thread whose skeins come from stitches typed part by part has a need that is only **so far** until
+each part it is ticked on is counted and every part she expects is in. Until then it adds
+**nothing** to the kitting percentage, as KIT-007 has it for an unknown need, and skeins already
+bought for it do not show there yet. A formal kit's floss is in hand all the same (KIT-008). Chosen
+over counting the skeins in hand (drift D-170).
+
+[stated by Beth 2026-12-29]
+
 ### KIT-008 — A formal kit comes with its fabric and its floss
 
 A chart marked **formal kit** always has its **fabric and its thread checked off**, even when no
