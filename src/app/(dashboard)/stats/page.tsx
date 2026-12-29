@@ -158,6 +158,7 @@ export default async function StatsPage({
           fastestCompletions={fastestCompletions}
           completionEstimates={completionEstimates}
           totalSessionStitches={heroStats?.totalLifetimeStitches ?? null}
+          untrackedStitches={heroStats?.untrackedStitches ?? 0}
           hasNoSessions={hasNoSessions}
         />
       }

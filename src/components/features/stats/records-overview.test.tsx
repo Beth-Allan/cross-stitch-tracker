@@ -62,6 +62,7 @@ function renderRecords(overrides: Partial<Parameters<typeof RecordsOverview>[0]>
       fastestCompletions={mockFastestCompletions}
       completionEstimates={mockCompletionEstimates}
       totalSessionStitches={125000}
+      untrackedStitches={0}
       hasNoSessions={false}
       {...overrides}
     />,
@@ -85,6 +86,28 @@ describe("RecordsOverview", () => {
 
     expect(screen.getByText("STITCHES LOGGED")).toBeInTheDocument();
     expect(screen.getByText("125,000")).toBeInTheDocument();
+  });
+
+  it("names the stitches no session logged, under the ones that were", () => {
+    renderRecords({ totalSessionStitches: 42500, untrackedStitches: 3000 });
+
+    const card = screen.getByText("STITCHES LOGGED").parentElement;
+    expect(card).toHaveTextContent("42,500");
+    expect(card).toHaveTextContent("plus 3,000 untracked");
+  });
+
+  it("has no such line when every stitch was logged", () => {
+    renderRecords({ untrackedStitches: 0 });
+
+    expect(screen.queryByText(/untracked/)).not.toBeInTheDocument();
+  });
+
+  it("names neither figure while there are no sessions", () => {
+    renderRecords({ hasNoSessions: true, totalSessionStitches: 0, untrackedStitches: 3000 });
+
+    expect(screen.getByText("No records yet")).toBeInTheDocument();
+    expect(screen.queryByText("STITCHES LOGGED")).not.toBeInTheDocument();
+    expect(screen.queryByText(/untracked/)).not.toBeInTheDocument();
   });
 
   it("renders RecordsTable when personalBests and fastestCompletions provided", () => {

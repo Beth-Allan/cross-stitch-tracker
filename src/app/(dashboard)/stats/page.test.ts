@@ -102,6 +102,9 @@ const mockHeroStats: StatsHeroData = {
   totalSessions: 200,
   totalTimeMinutes: 6000,
   projectsCompleted: 5,
+  partsFinished: 19,
+  partsFinishedThisYear: 7,
+  untrackedStitches: 3000,
   collectionTotalStitches: 500000,
 };
 

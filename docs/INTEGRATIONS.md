@@ -189,7 +189,7 @@ deliberately absent.
   - TTL: 300s for the fast-moving queries (hero stats, pace, day-of-week, session history,
     designer/genre/thread insights); 3600s for the slower breakdowns (size, genre, designer,
     collection). Several modules take their `revalidate` as a computed value
-  - Cache keys: `stats-hero-<userId>`, `stats-pace-<userId>`, `stats-dayofweek-<userId>`, etc.
+  - Cache keys: `stats-hero-2-<userId>`, `stats-pace-<userId>`, `stats-dayofweek-<userId>`, etc.
   - Location: `src/lib/queries/stats/`. Most modules wrap their compute function with
     `unstable_cache`; `record-detection.ts`, `stitching-days.ts`, `timezone.ts`, `utils.ts`, and `index.ts` do not —
     they are helpers and re-exports, not cached queries

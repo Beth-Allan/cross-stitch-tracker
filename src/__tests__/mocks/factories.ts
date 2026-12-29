@@ -780,6 +780,7 @@ export function createMockPrisma() {
       update: vi.fn(noProgress) as Mock,
       updateMany: vi.fn(),
       count: vi.fn(),
+      aggregate: vi.fn(),
       groupBy: vi.fn(),
     },
     projectPart: {

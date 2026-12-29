@@ -57,6 +57,8 @@ export function StatsOverview({
             totalSessions={heroStats.totalSessions}
             totalTimeMinutes={heroStats.totalTimeMinutes}
             projectsCompleted={heroStats.projectsCompleted}
+            partsFinished={heroStats.partsFinished}
+            partsFinishedThisYear={heroStats.partsFinishedThisYear}
           />
         </>
       ) : (
