@@ -50,7 +50,7 @@ export function PartsDisagreeNotice({
       <div className="flex flex-wrap items-center gap-2">
         <Button
           variant="ghost"
-          onClick={() => run(() => keepOwnCount(projectId, { partsSum }), nothingToClose)}
+          onClick={() => run(() => keepOwnCount(projectId, { ownCount, partsSum }), nothingToClose)}
           disabled={isPending}
           className="min-h-11 md:min-h-0"
         >
@@ -58,7 +58,9 @@ export function PartsDisagreeNotice({
         </Button>
         {hasDimensions ? (
           <Button
-            onClick={() => run(() => followPartsSum(projectId, { partsSum }), nothingToClose)}
+            onClick={() =>
+              run(() => followPartsSum(projectId, { ownCount, partsSum }), nothingToClose)
+            }
             disabled={isPending}
             className="min-h-11 md:min-h-0"
           >

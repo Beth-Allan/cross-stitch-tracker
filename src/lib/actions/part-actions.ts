@@ -16,17 +16,17 @@ import {
   movePartSchema,
   partIdSchema,
   partSchema,
-  partsSumSchema,
+  seenCountsSchema,
   type AddPartsInput,
   type MovePartInput,
   type PartInput,
-  type PartsSumInput,
+  type SeenCountsInput,
 } from "@/lib/validations/part";
 
 const PROJECT_NOT_FOUND = "Project not found";
 const PART_NOT_FOUND = "Part not found";
 const PLACE_NOT_FOUND = "That place is gone. Reload the page and pick again.";
-const PARTS_CHANGED = "The parts have changed. Reload the page and look again.";
+const COUNTS_CHANGED = "These numbers have changed. Reload the page and look again.";
 const NEEDS_DIMENSIONS = "Add the chart's width × height first";
 
 type NewPart = z.output<typeof partSchema> | { name: string };
@@ -240,21 +240,27 @@ async function findOwnProjectSizes(userId: string, projectId: string) {
   return project?.userId === userId ? project : null;
 }
 
+/** Without this, a tap on a stale page could clear a count she has since corrected elsewhere. */
+function stillAsSeen(
+  project: NonNullable<Awaited<ReturnType<typeof findOwnProjectSizes>>>,
+  seen: SeenCountsInput,
+) {
+  return project.chart.stitchCount === seen.ownCount && countedPartsSum(project) === seen.partsSum;
+}
+
 /** Keeps the count she typed, and remembers the parts' sum she kept it against. */
-export async function keepOwnCount(projectId: string, input: PartsSumInput) {
+export async function keepOwnCount(projectId: string, input: SeenCountsInput) {
   const user = await requireAuth();
 
   try {
     const id = partIdSchema.parse(projectId);
-    const { partsSum } = partsSumSchema.parse(input);
+    const seen = seenCountsSchema.parse(input);
 
     const project = await findOwnProjectSizes(user.id, id);
     if (!project) return { success: false as const, error: PROJECT_NOT_FOUND };
-    if (countedPartsSum(project) !== partsSum) {
-      return { success: false as const, error: PARTS_CHANGED };
-    }
+    if (!stillAsSeen(project, seen)) return { success: false as const, error: COUNTS_CHANGED };
 
-    await prisma.project.update({ where: { id }, data: { partsSumKept: partsSum } });
+    await prisma.project.update({ where: { id }, data: { partsSumKept: seen.partsSum } });
 
     refreshProject(project.chartId);
     return { success: true as const };
@@ -267,18 +273,16 @@ export async function keepOwnCount(projectId: string, input: PartsSumInput) {
  * Clears the count she typed, so the total follows the parts from then on. A chart with no width ×
  * height is refused: the chart form will not save one that has neither.
  */
-export async function followPartsSum(projectId: string, input: PartsSumInput) {
+export async function followPartsSum(projectId: string, input: SeenCountsInput) {
   const user = await requireAuth();
 
   try {
     const id = partIdSchema.parse(projectId);
-    const { partsSum } = partsSumSchema.parse(input);
+    const seen = seenCountsSchema.parse(input);
 
     const project = await findOwnProjectSizes(user.id, id);
     if (!project) return { success: false as const, error: PROJECT_NOT_FOUND };
-    if (countedPartsSum(project) !== partsSum) {
-      return { success: false as const, error: PARTS_CHANGED };
-    }
+    if (!stillAsSeen(project, seen)) return { success: false as const, error: COUNTS_CHANGED };
     if (!hasDimensions(project.chart)) {
       return { success: false as const, error: NEEDS_DIMENSIONS };
     }

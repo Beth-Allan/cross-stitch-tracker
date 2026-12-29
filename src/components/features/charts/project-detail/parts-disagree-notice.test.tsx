@@ -37,7 +37,7 @@ describe("PartsDisagreeNotice", () => {
     renderNotice();
     await userEvent.click(button("Keep 10,000"));
 
-    expect(keepOwnCount).toHaveBeenCalledWith("proj-1", { partsSum: 12400 });
+    expect(keepOwnCount).toHaveBeenCalledWith("proj-1", { ownCount: 10000, partsSum: 12400 });
     expect(followPartsSum).not.toHaveBeenCalled();
   });
 
@@ -45,7 +45,7 @@ describe("PartsDisagreeNotice", () => {
     renderNotice();
     await userEvent.click(button("Use 12,400"));
 
-    expect(followPartsSum).toHaveBeenCalledWith("proj-1", { partsSum: 12400 });
+    expect(followPartsSum).toHaveBeenCalledWith("proj-1", { ownCount: 10000, partsSum: 12400 });
     expect(keepOwnCount).not.toHaveBeenCalled();
   });
 
@@ -68,12 +68,12 @@ describe("PartsDisagreeNotice", () => {
   it("says so when the save is refused, and lets her try again", async () => {
     vi.mocked(followPartsSum).mockResolvedValueOnce({
       success: false,
-      error: "The parts have changed. Reload the page and look again.",
+      error: "These numbers have changed. Reload the page and look again.",
     });
     renderNotice();
     await userEvent.click(button("Use 12,400"));
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("The parts have changed.");
+    expect(await screen.findByRole("alert")).toHaveTextContent("These numbers have changed.");
     expect(button("Use 12,400")).toBeEnabled();
   });
 

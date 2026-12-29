@@ -235,7 +235,7 @@ describe("when her count and the parts disagree", () => {
     const seeded = await chartWith(disagreeing);
     expect(await reload(seeded)).toEqual({ typed: 10000, total: 10000, notice: 12400 });
 
-    assertSuccess(await keepOwnCount(seeded.projectId, { partsSum: 12400 }));
+    assertSuccess(await keepOwnCount(seeded.projectId, { ownCount: 10000, partsSum: 12400 }));
     expect(await reload(seeded)).toEqual({ typed: 10000, total: 10000, notice: null });
 
     await resizeFirstPart(seeded, 6100);
@@ -245,7 +245,7 @@ describe("when her count and the parts disagree", () => {
   it("using the parts' clears her count, and the total follows them from then on", async () => {
     const seeded = await chartWith(disagreeing);
 
-    assertSuccess(await followPartsSum(seeded.projectId, { partsSum: 12400 }));
+    assertSuccess(await followPartsSum(seeded.projectId, { ownCount: 10000, partsSum: 12400 }));
     expect(await reload(seeded)).toEqual({ typed: 0, total: 12400, notice: null });
 
     await resizeFirstPart(seeded, 6100);
