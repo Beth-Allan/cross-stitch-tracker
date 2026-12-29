@@ -97,7 +97,7 @@ Shadcn/Base UI component wrappers. No business logic. Key files:
 
 ### Layer 5: Server Actions (`src/lib/actions/`)
 
-Twenty-three files, one per domain; six of them, the R2 storage family, sit in `storage/`. All but five start with `"use server"` — `cover-optimization.ts`, `chart-file-verification.ts`, `image-storage.ts`, `thread-need-rework.ts` and `project-progress.ts` deliberately do not: the first's one export re-points a chart's row at keys it is handed, the second and third remove stored objects they are handed, the last two's take a transaction client, and all five belong to their callers, not to a POST endpoint. Pattern: `requireAuth()` → Zod validation → Prisma mutation → `revalidatePath()` / `revalidateTag("stats", { expire: 0 })` — the Next 16 two-argument form.
+Twenty-four files, one per domain; six of them, the R2 storage family, sit in `storage/`. All but five start with `"use server"` — `cover-optimization.ts`, `chart-file-verification.ts`, `image-storage.ts`, `thread-need-rework.ts` and `project-progress.ts` deliberately do not: the first's one export re-points a chart's row at keys it is handed, the second and third remove stored objects they are handed, the last two's take a transaction client, and all five belong to their callers, not to a POST endpoint. Pattern: `requireAuth()` → Zod validation → Prisma mutation → `revalidatePath()` / `revalidateTag("stats", { expire: 0 })` — the Next 16 two-argument form.
 
 Key files:
 
