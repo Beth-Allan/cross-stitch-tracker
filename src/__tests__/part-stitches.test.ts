@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { startStatsDatabase, type StatsDatabase } from "@/__tests__/stats-database";
-import { assertFailure, assertSuccess } from "@/__tests__/mocks";
+import { assertFailure, assertSuccess, DMC_LINE } from "@/__tests__/mocks";
 
 /**
  * A colour's stitches typed part by part, and the skeins that follow, through the real actions and a
@@ -34,14 +34,10 @@ const { updateProjectSupplyQuantity, updateSupplyBrand, updateThread } =
 const { getShoppingCartData, updateSupplyAcquired } =
   await import("@/lib/actions/shopping-cart-actions");
 const { getChart, updateProjectSettings } = await import("@/lib/actions/chart-actions");
+const { default: EditChartPage } = await import("@/app/(dashboard)/charts/[id]/edit/page");
 const { getThreadInsights } = await import("@/lib/queries/stats/thread-insights");
 
 const NO_SIZE = { stitchCount: null, stitchesWide: null, stitchesHigh: null };
-const DMC_LINE = {
-  skeinLengthMm: 8000,
-  strandStructure: "SIX_STRAND",
-  cutLengthInches: 24,
-} as const;
 
 let brandId: string;
 let lineId: string;
@@ -233,6 +229,64 @@ describe("typing a colour's stitches for a part", () => {
     expect(await need()).toBe(5);
   });
 
+  it("works the need out from the parts as they are now, whatever a page gone stale sends", async () => {
+    const { black, count, need } = await projectWith(["January", "February"], {
+      thread: { stitchCount: 700, quantityRequired: 4 },
+    });
+    await count("January", 420);
+    await count("February", 260);
+
+    // The page loaded when only January was counted
+    assertSuccess(
+      await updateProjectSupplyQuantity(black, "thread", { stitchCount: 0, quantityRequired: 2 }),
+    );
+    expect(await need()).toBe(3);
+
+    await updateProjectSupplyQuantity(black, "thread", {
+      quantityRequired: 9,
+      isNeedOverridden: true,
+    });
+    await updateProjectSupplyQuantity(black, "thread", {
+      quantityRequired: 2,
+      isNeedOverridden: false,
+    });
+    expect(await need()).toBe(3);
+  });
+
+  it("saves two hundred counts at once, a 0 as none", async () => {
+    const { prisma } = database;
+    const { projectId, part } = await projectWith(["January"]);
+    const codes = Array.from({ length: 200 }, (_, n) => `many-${n}`);
+    await prisma.thread.createMany({
+      data: codes.map((colorCode) => ({ brandId, lineId, colorCode, colorName: "Many" })),
+    });
+    try {
+      const threads = await prisma.thread.findMany({ where: { colorCode: { in: codes } } });
+      await prisma.projectThread.createMany({
+        data: threads.map(({ id }) => ({ projectId, threadId: id })),
+      });
+      const rows = await prisma.projectThread.findMany({
+        where: { projectId, thread: { colorCode: { in: codes } } },
+      });
+      const ids = rows.map(({ id }) => id);
+
+      assertSuccess(
+        await changePartColours(projectId, part.January, {
+          colourIds: ids,
+          stitches: ids.map((colourId, n) => ({ colourId, stitchCount: n })),
+        }),
+      );
+
+      const saved = await prisma.projectPartThread.findMany({
+        where: { partId: part.January, projectThreadId: { in: ids } },
+      });
+      const countOf = new Map(saved.map((tick) => [tick.projectThreadId, tick.stitchCount]));
+      expect(ids.map((id) => countOf.get(id))).toEqual(ids.map((_, n) => n || null));
+    } finally {
+      await prisma.thread.deleteMany({ where: { colorCode: { in: codes } } });
+    }
+  });
+
   it("refuses stitches for a colour the part does not use, and saves nothing", async () => {
     const { projectId, part, black, bead, need } = await projectWith(["January", "February"]);
     await changePartColours(projectId, part.February, { untickedColourIds: [black] });
@@ -339,8 +393,10 @@ describe("a colour counted for only some of its parts", () => {
     expect((await row()).quantityAcquired).toBe(5);
 
     await count("February", 260);
-    assertSuccess(await updateSupplyAcquired("thread", black, 5));
-    expect((await row()).quantityAcquired).toBe(3);
+    assertSuccess(await updateSupplyAcquired("thread", black, 6));
+    expect((await row()).quantityAcquired).toBe(5);
+    assertSuccess(await updateSupplyAcquired("thread", black, 4));
+    expect((await row()).quantityAcquired).toBe(4);
   });
 
   it("is settled by a count or a need she types for the whole project", async () => {
@@ -371,5 +427,28 @@ describe("the Stats page's stitches per colour", () => {
 
     expect(black).toMatchObject({ projectCount: 2, totalStitches: 1380 });
     expect(await getThreadInsights("user-2", [])).toEqual([]);
+  });
+});
+
+describe("the chart form's supply total", () => {
+  it("adds the parts' stitches to the counts typed for whole projects", async () => {
+    const { chartId, projectId, count } = await projectWith(["January", "February"]);
+    await count("January", 420);
+    await count("February", 260);
+    const { prisma } = database;
+    const red = await prisma.thread.create({
+      data: { brandId, lineId, colorCode: "321", colorName: "Red" },
+    });
+
+    try {
+      await prisma.projectThread.create({
+        data: { projectId, threadId: red.id, stitchCount: 100 },
+      });
+      const page = await EditChartPage({ params: Promise.resolve({ id: chartId }) });
+
+      expect(page.props.supplyStitchTotal).toBe(780);
+    } finally {
+      await prisma.thread.delete({ where: { id: red.id } });
+    }
   });
 });

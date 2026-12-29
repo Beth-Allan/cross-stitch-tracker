@@ -417,6 +417,15 @@ describe("a colour's stitches in one part", () => {
     await userEvent.type(stitches("3808")!, "9.5");
     await userEvent.click(colours.getByRole("button", { name: "Done" }));
 
+    expect(await colours.findByRole("alert")).toHaveTextContent(
+      "3808: Stitches must be a whole number.",
+    );
+    await userEvent.clear(stitches("3808")!);
+    await userEvent.type(stitches("3808")!, "2147483648");
+    await userEvent.click(colours.getByRole("button", { name: "Done" }));
+
+    expect(await colours.findByText(/3808: Stitches is too big to save/)).toBeInTheDocument();
+
     expect(changePartColours).not.toHaveBeenCalled();
     expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
@@ -434,6 +443,19 @@ describe("a colour's stitches in one part", () => {
       colourIds: ["red"],
       untickedColourIds: ["black", "teal", "bead"],
     });
+  });
+
+  it("in Edit too, opens the box when one tap would take a typed count away", async () => {
+    renderTab([FEBRUARY, COUNTED], COLOURS);
+    await userEvent.click(row("January"));
+    await press("January", "Edit");
+    await press("January", "Same as February");
+
+    expect(ticked(await box())).toEqual(["321Red"]);
+    await userEvent.click((await box()).getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await press("January", "Save");
+    expect(updatePart).toHaveBeenCalledWith("proj-1", "p1", { name: "January", ...NO_SIZE });
   });
 
   it("in Edit, keeps them in the form until Save", async () => {

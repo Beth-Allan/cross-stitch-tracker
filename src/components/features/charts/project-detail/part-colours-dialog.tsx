@@ -11,7 +11,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { LARGEST_SAVED_NUMBER } from "@/lib/validations/fields";
+import { firstValidationMessage } from "@/lib/utils/action-errors";
+import { partStitchesSchema } from "@/lib/validations/part";
 import type { PartData } from "@/types/chart";
 import { ColorSwatch } from "../../supplies/color-swatch";
 import { AddColourField } from "./add-colour-field";
@@ -92,17 +93,30 @@ function ColourTicks({
     });
   }
 
-  function handleDone() {
-    // Not in a form, so nothing else would hold a figure the browser marks as no whole number
-    const boxes = listRef.current?.querySelectorAll("input") ?? [];
-    if (![...boxes].every((input) => input.reportValidity())) return;
+  /** What the save would refuse, in its own words: not a form, so nothing else would hold it here. */
+  function refusal(): string | null {
+    const misread = [...(listRef.current?.querySelectorAll("input") ?? [])].some(
+      (input) => input.validity.badInput,
+    );
+    if (misread) return "Stitches must be a whole number.";
+    for (const { id, code } of colours) {
+      if (!ticked.has(id) || !stitchText[id]) continue;
+      const { error } = partStitchesSchema.safeParse(Number(stitchText[id]));
+      if (error) return `${code}: ${firstValidationMessage(error)}`;
+    }
+    return null;
+  }
+
+  async function saveColours(): Promise<WriteResult> {
+    const refused = refusal();
+    if (refused) return { success: false, error: refused };
 
     const stitches = Object.fromEntries(
       Object.entries(stitchText)
         .map(([id, text]) => [id, Number(text)] as const)
         .filter(([, count]) => count > 0),
     );
-    void run(() => onDone({ ids: [...ticked], stitches }), onSaved);
+    return onDone({ ids: [...ticked], stitches });
   }
 
   return (
@@ -161,7 +175,6 @@ function ColourTicks({
                   <Input
                     type="number"
                     min={0}
-                    max={LARGEST_SAVED_NUMBER}
                     value={stitchText[id] ?? ""}
                     onChange={(e) => setStitchText({ ...stitchText, [id]: e.target.value })}
                     placeholder="stitches"
@@ -207,7 +220,11 @@ function ColourTicks({
         >
           Cancel
         </Button>
-        <Button onClick={handleDone} disabled={isPending} className="min-h-11 md:min-h-0">
+        <Button
+          onClick={() => run(saveColours, onSaved)}
+          disabled={isPending}
+          className="min-h-11 md:min-h-0"
+        >
           {isSaving ? "Saving..." : "Done"}
         </Button>
       </DialogFooter>

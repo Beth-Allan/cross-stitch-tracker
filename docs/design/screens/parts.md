@@ -195,9 +195,9 @@ on the project reads "On the project" in the list, and picking it only ticks it;
 foot of the box stays in view while the rest scrolls.
 
 S-11's own calls, for her to see on its preview: beads and specialty items get no stitches box, because no skeins are worked
-out from them; "Same as February" on the open part opens the box, ticks already changed, when it would take away stitches she
+out from them; "Same as February", on the open part and in Edit, opens the box, ticks already changed, when it would take away stitches she
 typed, and saves nothing until "Done"; the Supplies tab's Stitches column shows the parts' sum where she has typed no count for the
-whole project, a count typed there wins, and typing 0 goes back to the parts; there a need reads "2 sk so far" with the reason under the colour's name;
+whole project, a count typed there wins, and typing 0, or the parts' own sum again, leaves it to the parts; there a need reads "2 sk so far" with the reason under the colour's name;
 "Remove part" says "The stitches you typed for them go as well, so any skeins worked out from their stitches change."
 
 ## 6. Finishing
@@ -339,7 +339,8 @@ Stitching Progress and Pattern Details follow it, unchanged.
   Call ⑪. It stays so until every part she expects is in, reading then "3 of 12 parts in. More may be needed."
   **Where another project's need for the colour is unknown, the figure reads "0/2 + unknown"** over the same line
   (D-170). S-11's own calls: the line names its project where the colour is in several, and the Shopping List tab
-  reads "2 skeins so far", never less than 0.
+  reads "2 skeins so far", never less than 0, and a line ticked off there comes back unticked when its figure grows; skeins
+  bought past a need that then comes out lower stay on the record.
 
 ## 11. Earlier sessions
 

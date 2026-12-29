@@ -1025,6 +1025,7 @@ describe("shopping-cart-actions", () => {
         table.findUnique.mockResolvedValueOnce({
           id: "junction-1",
           quantityRequired: 3,
+          quantityAcquired: 0,
           stitchCount: 0,
           isNeedOverridden: false,
           parts: [],
@@ -1048,6 +1049,7 @@ describe("shopping-cart-actions", () => {
         parts: [],
         id: "junction-1",
         quantityRequired: 3,
+        quantityAcquired: 0,
         project: { userId: "other-user", partsExpected: null, _count: { parts: 0 } },
       });
       const { updateSupplyAcquired } = await import("./shopping-cart-actions");

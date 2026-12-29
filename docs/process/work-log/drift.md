@@ -54,7 +54,7 @@ already bought for it would not show in the percentage yet, or "Count what I hav
 
 **Her ruling, 2026-12-29:** the recommended answer to all three.
 
-1. The figure reads "0/2 + unknown", and the line under it says which parts are not counted.
+1. The figure reads "0/2 + unknown", and the line under it says how many parts are counted.
 2. A colour stays "so far" until every part she expects is in, as the project's total does (S-R2).
 3. A "so far" colour adds nothing to the kitting percentage until its need is known, as KIT-007 has it for an unknown one.
 

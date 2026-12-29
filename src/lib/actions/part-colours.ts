@@ -39,13 +39,21 @@ async function countStitches(
   tx: Prisma.TransactionClient,
   { projectId, partId, stitches = [] }: ColourChange,
 ): Promise<void> {
-  for (const { colourId, stitchCount } of stitches) {
-    const { count } = await tx.projectPartThread.updateMany({
-      where: { projectId, partId, projectThreadId: colourId },
-      data: { stitchCount },
-    });
-    if (count === 0) throw new ColoursChangedError();
-  }
+  if (stitches.length === 0) return;
+  const countOf = new Map(stitches.map(({ colourId, stitchCount }) => [colourId, stitchCount]));
+  // One statement, since a write for each colour of a large part would outlast the transaction. The
+  // list of counts cannot carry a null, so none travels as 0, which no count can be
+  const saved = await tx.$executeRaw`
+    UPDATE "ProjectPartThread" AS tick
+    SET "stitchCount" = NULLIF(typed.count, 0), "updatedAt" = now() AT TIME ZONE 'UTC'
+    FROM unnest(
+      ${[...countOf.keys()]}::text[],
+      ${[...countOf.values()].map((count) => count ?? 0)}::int[]
+    ) AS typed(id, count)
+    WHERE tick."projectThreadId" = typed.id
+      AND tick."partId" = ${partId}
+      AND tick."projectId" = ${projectId}`;
+  if (saved !== countOf.size) throw new ColoursChangedError();
 }
 
 async function tickColours(

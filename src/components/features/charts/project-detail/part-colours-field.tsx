@@ -4,7 +4,7 @@ import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { PartData } from "@/types/chart";
 import { FormField } from "../form-primitives/form-field";
-import { countText, type PartColours, type ProjectColour } from "./part-colours";
+import { countText, dropsStitches, type PartColours, type ProjectColour } from "./part-colours";
 import { PartColoursDialog } from "./part-colours-dialog";
 
 interface EditColoursFieldProps {
@@ -28,7 +28,17 @@ export function EditColoursField({
   disabled,
 }: EditColoursFieldProps) {
   const [choosing, setChoosing] = useState(false);
+  const [startIds, setStartIds] = useState(picked.ids);
   const hasColours = colours.length > 0;
+
+  function openBox(ids: readonly string[]) {
+    setStartIds(ids);
+    setChoosing(true);
+  }
+  function copyTicks(ids: readonly string[]) {
+    if (dropsStitches(picked, ids)) openBox(ids);
+    else onChange({ ...picked, ids });
+  }
 
   return (
     <FormField
@@ -46,7 +56,7 @@ export function EditColoursField({
           <Button
             type="button"
             variant="outline"
-            onClick={() => onChange({ ...picked, ids: before.colourIds })}
+            onClick={() => copyTicks(before.colourIds)}
             disabled={disabled}
             className="min-h-11 max-w-full md:min-h-0"
           >
@@ -67,7 +77,7 @@ export function EditColoursField({
         <Button
           type="button"
           variant="outline"
-          onClick={() => setChoosing(true)}
+          onClick={() => openBox(picked.ids)}
           disabled={disabled}
           className="min-h-11 md:min-h-0"
         >
@@ -81,7 +91,7 @@ export function EditColoursField({
         partName={partName}
         colours={colours}
         before={before}
-        picked={picked}
+        picked={{ ...picked, ids: startIds }}
         onDone={async (now) => {
           onChange(now);
           return { success: true };

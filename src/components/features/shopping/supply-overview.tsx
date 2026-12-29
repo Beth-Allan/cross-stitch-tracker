@@ -78,6 +78,23 @@ function aggregateSupplies(supplies: ShoppingSupplyNeed[]): AggregatedSupply[] {
   return Array.from(map.values(), (supply) => ({ ...supply, soFar: soFarReasons(supply.items) }));
 }
 
+/** How many of `removed` each line gives up: what one holds past its known need goes first. */
+function takeBack(items: ShoppingSupplyNeed[], removed: number): Map<ShoppingSupplyNeed, number> {
+  const shares = new Map<ShoppingSupplyNeed, number>();
+  let remaining = removed;
+  const take = (item: ShoppingSupplyNeed, spare: number) => {
+    const share = Math.min(spare, remaining);
+    if (share <= 0) return;
+    shares.set(item, (shares.get(item) ?? 0) + share);
+    remaining -= share;
+  };
+  for (const item of items) {
+    if (item.quantityRequired !== null) take(item, item.quantityAcquired - item.quantityRequired);
+  }
+  for (const item of items) take(item, item.quantityAcquired - (shares.get(item) ?? 0));
+  return shares;
+}
+
 function soFarReasons(items: ShoppingSupplyNeed[]): string[] {
   return items.flatMap(({ soFar, projectName }) => {
     if (!soFar) return [];
@@ -340,13 +357,8 @@ function AggregatedSupplyRow({
                   onUpdateAcquired(type, item.junctionId, item.quantityAcquired + share);
                 }
               } else if (remaining < 0) {
-                let toRemove = -remaining;
-                for (const item of supply.items) {
-                  if (toRemove <= 0) break;
-                  if (item.quantityAcquired <= 0) continue;
-                  const allocated = Math.min(item.quantityAcquired, toRemove);
-                  onUpdateAcquired(type, item.junctionId, item.quantityAcquired - allocated);
-                  toRemove -= allocated;
+                for (const [item, share] of takeBack(supply.items, -remaining)) {
+                  onUpdateAcquired(type, item.junctionId, item.quantityAcquired - share);
                 }
               }
             }

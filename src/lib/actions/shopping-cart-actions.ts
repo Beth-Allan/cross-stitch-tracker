@@ -197,6 +197,7 @@ export async function updateSupplyAcquired(
     let record: {
       id: string;
       quantityRequired: number | null;
+      quantityAcquired: number;
       soFar?: string | null;
       project: { userId: string };
     } | null = null;
@@ -207,6 +208,7 @@ export async function updateSupplyAcquired(
         select: {
           id: true,
           quantityRequired: true,
+          quantityAcquired: true,
           stitchCount: true,
           isNeedOverridden: true,
           parts: { select: { stitchCount: true } },
@@ -225,12 +227,22 @@ export async function updateSupplyAcquired(
     } else if (type === "bead") {
       record = await prisma.projectBead.findUnique({
         where: { id: junctionId },
-        select: { id: true, quantityRequired: true, project: { select: { userId: true } } },
+        select: {
+          id: true,
+          quantityRequired: true,
+          quantityAcquired: true,
+          project: { select: { userId: true } },
+        },
       });
     } else {
       record = await prisma.projectSpecialty.findUnique({
         where: { id: junctionId },
-        select: { id: true, quantityRequired: true, project: { select: { userId: true } } },
+        select: {
+          id: true,
+          quantityRequired: true,
+          quantityAcquired: true,
+          project: { select: { userId: true } },
+        },
       });
     }
 
@@ -245,9 +257,10 @@ export async function updateSupplyAcquired(
 
     // A thread line whose need is unknown (THR-011) has no ceiling: `Math.min(n, null)` is 0, so it
     // would silently throw away what was bought. Nor has one that is only so far, which may need
-    // more. The floor of 0 is the schema's, above.
+    // more. What is already in hand is never cut back: a need can come out lower than what was
+    // bought while it was open. The floor of 0 is the schema's, above.
     const clamped = hasCeiling(record)
-      ? Math.min(acquiredQuantity, record.quantityRequired)
+      ? Math.min(acquiredQuantity, Math.max(record.quantityRequired, record.quantityAcquired))
       : acquiredQuantity;
 
     // Update quantity

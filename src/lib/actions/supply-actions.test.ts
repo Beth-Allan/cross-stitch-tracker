@@ -3533,6 +3533,7 @@ describe("supply-actions", () => {
         expect(mockPrisma.projectThread.findUnique).toHaveBeenCalledWith({
           where: { id: "pt1" },
           select: {
+            projectId: true,
             project: { select: { userId: true } },
             thread: {
               select: {

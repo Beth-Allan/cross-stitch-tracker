@@ -31,7 +31,7 @@ export function QuantityControl({
   // fulfilled and never clamped.
   const ceiling = required === null || plusUnknown || soFar ? null : required;
   const isFulfilled = !isStillToBuy({ quantityRequired: ceiling, quantityAcquired: acquired });
-  // Both at once read "+ unknown", and the line that gives the reason says the rest (D-170)
+  // Both at once read "+ unknown", and the line that gives the reason says the rest
   const openEnd = required === null ? "" : plusUnknown ? " + unknown" : soFar ? " so far" : "";
   const needLabel = required === null ? "unknown" : `${required}${openEnd}`;
   const [isEditing, setIsEditing] = useState(false);
@@ -67,7 +67,8 @@ export function QuantityControl({
     setIsEditing(false);
     const n = parseInt(editValue, 10);
     if (!isNaN(n) && n >= 0) {
-      onChange(ceiling === null ? n : Math.min(ceiling, n));
+      // A need can come out lower than what was bought for it, which is still hers
+      onChange(ceiling === null ? n : Math.min(Math.max(ceiling, acquired), n));
     }
   }
 

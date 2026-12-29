@@ -203,4 +203,13 @@ describe("QuantityControl", () => {
       );
     });
   });
+
+  it("never cuts what is in hand back to a need that has since come out lower", async () => {
+    const onChange = vi.fn();
+    render(<QuantityControl {...defaultProps} acquired={5} required={3} onChange={onChange} />);
+    await userEvent.click(screen.getByRole("button", { name: /click to edit/ }));
+    await userEvent.type(screen.getByRole("spinbutton"), "{enter}");
+
+    expect(onChange).toHaveBeenCalledWith(5);
+  });
 });

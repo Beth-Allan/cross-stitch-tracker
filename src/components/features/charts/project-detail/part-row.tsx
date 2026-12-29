@@ -16,6 +16,7 @@ import {
   colourChange,
   coloursOf,
   countText,
+  dropsStitches,
   partBefore,
   type PartColours,
   type ProjectColour,
@@ -385,11 +386,11 @@ function ColoursValue({
     guardClose(setChoosing)(true);
   }
   function saveNow(ids: readonly string[]) {
-    if (Object.keys(part.colourStitches).some((id) => !ids.includes(id))) {
+    const now = coloursOf(part);
+    if (dropsStitches(now, ids)) {
       openBox(ids);
       return;
     }
-    const now = coloursOf(part);
     void run(
       () => save(now, { ...now, ids }),
       () => {},

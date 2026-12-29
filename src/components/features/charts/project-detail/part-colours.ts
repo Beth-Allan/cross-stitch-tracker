@@ -90,6 +90,11 @@ export function countText(colourIds: readonly string[], colours: ProjectColour[]
   return `${used === 0 ? "None" : used} of the project's ${colours.length}`;
 }
 
+/** Whether these ticks would take away stitches she typed, which one tap never does unasked. */
+export function dropsStitches({ ids, stitches }: PartColours, newIds: readonly string[]): boolean {
+  return ids.some((id) => stitches[id] !== undefined && !newIds.includes(id));
+}
+
 /** What to save: only the ticks and stitches that changed, and nothing at all where none did. */
 export function colourChange(before: PartColours, after: PartColours): ChangePartColoursInput {
   const colourIds = after.ids.filter((id) => !before.ids.includes(id));

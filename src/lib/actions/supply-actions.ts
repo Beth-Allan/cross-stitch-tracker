@@ -44,7 +44,8 @@ import {
   isDuplicateKeyError,
 } from "@/lib/utils/action-errors";
 import type { SkeinLine } from "@/types/supply";
-import { HAS_STITCHES, reworkLineNeeds } from "./thread-need-rework";
+import { holdProject } from "./project-progress";
+import { HAS_STITCHES, reworkLineNeeds, reworkNeedFromParts } from "./thread-need-rework";
 import { customBrandName } from "@/lib/utils/supply-label";
 
 /**
@@ -885,6 +886,7 @@ export async function updateProjectSupplyQuantity(
       const record = await prisma.projectThread.findUnique({
         where: { id },
         select: {
+          projectId: true,
           project: { select: { userId: true } },
           thread: {
             select: {
@@ -908,10 +910,17 @@ export async function updateProjectSupplyQuantity(
             "This thread's line now has a length, strands and a cut, so its need can be worked out. Reload the page, then enter the stitch count again.",
         };
       }
-      await prisma.projectThread.update({
-        where: { id },
-        data: { quantityRequired, quantityAcquired, stitchCount, isNeedOverridden },
-      });
+      const data = { quantityRequired, quantityAcquired, stitchCount, isNeedOverridden };
+      if (stitchCount === 0 || isNeedOverridden === false) {
+        // The need may now be the parts' to give, and the page could be older than their stitches
+        await prisma.$transaction(async (tx) => {
+          await holdProject(tx, record.projectId);
+          await tx.projectThread.update({ where: { id }, data });
+          await reworkNeedFromParts(tx, record.projectId, id);
+        });
+      } else {
+        await prisma.projectThread.update({ where: { id }, data });
+      }
     } else {
       // A bead or specialty item has no line to be unknown about: its need is always a number
       if (quantityRequired === null) {

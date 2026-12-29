@@ -834,6 +834,16 @@ describe("SupplyOverview", () => {
       expect(screen.getByText(`Test Project: ${REASON}`)).toBeInTheDocument();
     });
 
+    it("takes a spare skein back before one another project needs", async () => {
+      const { onUpdateAcquired } = renderThreads([
+        { ...firm, quantityAcquired: 3 },
+        soFar({ quantityAcquired: 3 }),
+      ]);
+      await userEvent.click(screen.getByRole("button", { name: "Decrement quantity" }));
+
+      expect(onUpdateAcquired.mock.calls).toEqual([["thread", "junction-1", 2]]);
+    });
+
     it("fills every known figure first, then keeps the rest on the open one", async () => {
       const { onUpdateAcquired } = renderThreads([soFar({ quantityAcquired: 1 }), firm]);
       await userEvent.click(figure());

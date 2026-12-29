@@ -3024,15 +3024,15 @@ Every chart has a width × height (VOC-014), so a project's total never reads "s
   100% kitted while the shopping list still wants more of it.
 - **Cited specs:** D-170 ③ (2026-12-29): "Nothing until it's known (Recommended)" · KIT-005, KIT-007, KIT-008 · S-0 (S-R2)
 - **Scope:** `summariseProjectSupplies` (`src/lib/queries/project-supplies.ts`) and everything that reads its rollup: the percentage,
-  the gallery card's dots and "Kit up first". The fact is recorded through `/stitch-fact`, beside KIT-007.
+  the gallery card's dots and "Kit up first", and the Supplies tick in the Overview's Kitting Checklist. The fact is recorded through `/stitch-fact`, beside KIT-007.
 - **Traps:** ① The rollup groups rows in the database and never sees a part, so a "so far" line has to be found by a read of its own
   and taken out of what is in hand; the whole table must not come back to be counted in code. ② The rule is
   `colourStitches` (`src/lib/utils/colour-stitches.ts`): a count of her own, or a need she typed, is never "so far", and
   neither is a colour with no count anywhere. ③ `shopping-cart-actions.ts` hands `canKitUpFirst` the rows without their "so far", so
-  the shopping page's "Kit up first" must change with the gallery's. ④ A formal kit's floss is in hand whatever is known (KIT-008).
+  the shopping page's "Kit up first" must change with the gallery's; `overview-tab.tsx` hands `areSuppliesReady` the same bare rows. ④ A formal kit's floss is in hand whatever is known (KIT-008).
 - **Done-when:** test-first against a real database: fabric, three threads bought and one "so far" with its skeins in hand read
   80%; counting its last part makes it 100%; a SAL with parts still to come stays below 100%; "Kit up first" is offered on the gallery
-  and the shopping page alike; a formal kit is unchanged.
+  and the shopping page alike, and the Overview's Supplies tick waits with them; a formal kit is unchanged.
 
 ### S-12 Parts finished, on Stats — **gated (`src/lib/queries/stats/`); `/review S-12`; UI-touching**
 

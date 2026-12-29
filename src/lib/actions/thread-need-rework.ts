@@ -1,6 +1,6 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { projectCalcParams, threadNeed } from "@/components/features/supply-table/thread-need";
-import { sumOfParts } from "@/lib/utils/colour-stitches";
+import { stitchesOf } from "@/lib/utils/colour-stitches";
 
 /** A line with stitches to work from: a count of its own, or one typed for a part. */
 export const HAS_STITCHES = {
@@ -11,10 +11,6 @@ const STITCHES_SELECT = {
   stitchCount: true,
   parts: { select: { stitchCount: true } },
 } as const;
-
-function stitchesOf(line: { stitchCount: number; parts: { stitchCount: number | null }[] }) {
-  return line.stitchCount || sumOfParts(line.parts.map(({ stitchCount }) => stitchCount));
-}
 
 /**
  * Works a project's calculated thread needs out again from the fabric, count and settings it holds
@@ -60,6 +56,22 @@ export async function reworkChangedPartSums<Result>(
     });
   }
   return result;
+}
+
+/** Works one colour's need out from its parts' stitches, where those are what it has. */
+export async function reworkNeedFromParts(
+  tx: Prisma.TransactionClient,
+  projectId: string,
+  projectThreadId: string,
+): Promise<void> {
+  await reworkProjectNeeds(tx, projectId, {
+    which: {
+      id: projectThreadId,
+      stitchCount: 0,
+      parts: { some: { stitchCount: { not: null } } },
+    },
+    unreadable: "turns Unknown",
+  });
 }
 
 async function partSums(

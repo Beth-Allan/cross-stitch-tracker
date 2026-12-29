@@ -20,9 +20,16 @@ interface ColourStitches {
   soFar: string | null;
 }
 
-/** The parts' sum, for a colour that has no count of its own (S-R2). */
-export function sumOfParts(partCounts: ColourLine["partCounts"]): number {
+function sumOfParts(partCounts: ColourLine["partCounts"]): number {
   return partCounts.reduce<number>((sum, count) => sum + (count ?? 0), 0);
+}
+
+/** A saved line's stitches: her own count, else its parts' sum. */
+export function stitchesOf(line: {
+  stitchCount: number;
+  parts: { stitchCount: number | null }[];
+}): number {
+  return line.stitchCount || sumOfParts(line.parts.map(({ stitchCount }) => stitchCount));
 }
 
 /**

@@ -65,9 +65,11 @@ const projectSupplyIds = z
   .max(MAX_COLOURS_PER_SAVE, "You can tick up to 1,000 colours at a time")
   .default([]);
 
+export const partStitchesSchema = optionalFigure("Stitches");
+
 /** The stitches typed for a part's threads: null takes one back. */
 const colourStitches = z
-  .array(z.object({ colourId: partIdSchema, stitchCount: optionalFigure("Stitches") }))
+  .array(z.object({ colourId: partIdSchema, stitchCount: partStitchesSchema }))
   .max(MAX_COLOURS_PER_SAVE, "You can count up to 1,000 colours at a time")
   .default([]);
 

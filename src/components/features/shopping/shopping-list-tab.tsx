@@ -30,7 +30,8 @@ interface ListItem {
 
 function toListItem(type: "thread" | "bead" | "specialty", supply: ShoppingSupplyNeed): ListItem {
   return {
-    key: `${type}-${supply.junctionId}`,
+    // The figure is part of it while it may grow, so a tick never covers skeins added since
+    key: `${type}-${supply.junctionId}${supply.soFar ? `-${supply.quantityRequired}` : ""}`,
     type,
     label: `${brandWithLine(supply.brandName, supply.lineName)} ${supply.code} ${supply.colorName}`,
     detail: supply.projectName,
