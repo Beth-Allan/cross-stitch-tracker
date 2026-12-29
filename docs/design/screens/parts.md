@@ -151,6 +151,7 @@ chart's files" · Picture (optional): "Add picture" · Colours: "Same as January
   under Total Stitch Count, on any chart, new or edited: "Starting Stitches", the words the project's page
   already uses, with "Stitches you'd already done before adding this project to the app." under it. S-7's own
   words, for her to see on its preview: "Starting stitches must be 0 or more, or left empty".
+  An Unstarted, Kitting or Kitted project with stitches done shows the Stitching Progress card first on its page.
 
 ## 5. A part's colours
 

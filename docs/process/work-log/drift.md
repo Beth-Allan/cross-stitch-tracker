@@ -48,11 +48,15 @@ chart never saves the number (F-29's, from when no box existed), the opposite of
 
 **Surfaced to Beth:** for the place, "Under Total Stitch Count (Recommended)", on new and edited charts alike, or
 "Beside the dates and status"; for the name, "Starting Stitches (Recommended)", which the project's page already
-says, or "Stitches Already Done"; for the test, "Yes, replace it (Recommended)", new ones proving the number is
+says, with the note "Stitches you'd already done before adding this project to the app." under it, or "Stitches Already Done"; for the test, "Yes, replace it (Recommended)", new ones proving the number is
 saved and the progress right straight away, or "No, keep it", which leaves the box to new charts only.
 
 **Her ruling, 2026-12-29:** "Under Total Stitch Count (Recommended)", "Starting Stitches (Recommended)" and "Yes,
 replace it (Recommended)".
+
+**Asked once the review found it:** a project page shows its progress card only while being stitched or on hold, so a
+number typed on an Unstarted, Kitting or Kitted chart showed nowhere on it. Her ruling, the same day: "Show the
+progress card (Recommended)", first on the page, whenever such a project has stitches done; its status stays hers to set.
 
 **What it changed.** Canon §4 and "Not drawn". **Test removal:** "updateChart never writes the starting count, which the
 progress total is worked out from", replaced by "updateChart writes the starting count, and works the progress total

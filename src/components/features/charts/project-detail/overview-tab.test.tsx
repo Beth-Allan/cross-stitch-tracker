@@ -176,6 +176,22 @@ describe("OverviewTab", () => {
       expect(screen.getByText("Project Setup")).toBeInTheDocument();
     });
 
+    it.each(["UNSTARTED", "KITTING", "KITTED"] as const)(
+      "puts the progress card first for %s once stitches are done, its starting stitches in it",
+      (status) => {
+        const chart = makeChart({
+          project: { status, startingStitches: 3000, stitchesCompleted: 3000 },
+        });
+        render(<OverviewTab chart={chart} supplies={makeSupplies()} sessionCount={0} />);
+
+        expect(screen.getAllByRole("heading", { level: 3 })[0]).toHaveTextContent(
+          "Stitching Progress",
+        );
+        expect(screen.getByText("Starting Stitches")).toBeInTheDocument();
+        expect(screen.getByText("3,000 stitches")).toBeInTheDocument();
+      },
+    );
+
     it("does NOT render Progress or Kitting for KITTED", () => {
       const chart = makeChart({ project: { status: "KITTED", stitchesCompleted: 0 } });
       render(<OverviewTab chart={chart} supplies={makeSupplies()} sessionCount={0} />);
