@@ -112,9 +112,8 @@ count can be required, for a part or for the whole.
 
 ### VOC-013 — A SAL's first part can be its frame, the size of the whole design
 
-One of Beth's SALs, just added, begins with its frame: _"the first part had the full size of the design
-because it was the SAL frame"_, with eight other parts beside it. So a part's width × height can
-cover the other parts, and adding it to theirs counts them twice. What the app does about it is her ruling
-D-163: _"only real stitch counts add up"_.
+One of Beth's SALs begins with its frame: _"the first part had the full size of the design because it was
+the SAL frame. So adding it plus the 8 other parts would be very much the wrong number?"_ What the app
+does about it is her ruling D-163: _"only real stitch counts add up"_.
 
 [stated by Beth 2026-12-28]
