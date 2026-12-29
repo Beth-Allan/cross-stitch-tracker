@@ -8,7 +8,7 @@ import { isInCalendarDateRange, toCalendarDate } from "@/lib/utils/calendar-date
 import { dailyAverage } from "@/lib/queries/stats/daily-average";
 import { getUserTimezone, getCurrentPeriod } from "@/lib/queries/stats/timezone";
 import { calculateProgressPercent } from "@/lib/utils/progress";
-import { chartTotalStitches } from "@/lib/utils/size-category";
+import { chartTotalStitches, PART_SIZE_SELECT } from "@/lib/utils/size-category";
 import { mapFocalPoint } from "@/types/focal-point";
 import type {
   ProjectDashboardData,
@@ -95,6 +95,7 @@ export async function getProjectDashboardData(): Promise<ProjectDashboardData> {
             genres: { select: { name: true } },
           },
         },
+        parts: { select: PART_SIZE_SELECT },
         _count: {
           select: { projectThreads: true, projectBeads: true, projectSpecialty: true },
         },
@@ -119,7 +120,7 @@ export async function getProjectDashboardData(): Promise<ProjectDashboardData> {
   const { year: currentYear } = getCurrentPeriod(getUserTimezone(user.id));
 
   const wipProgressValues = wips.map((p) =>
-    calculateProgressPercent(p.stitchesCompleted, chartTotalStitches(p.chart)),
+    calculateProgressPercent(p.stitchesCompleted, chartTotalStitches(p.chart, p)),
   );
 
   const averageProgress =
@@ -132,7 +133,7 @@ export async function getProjectDashboardData(): Promise<ProjectDashboardData> {
     let maxPercent = -1;
     let maxProject: (typeof wips)[number] | null = null;
     for (const p of wips) {
-      const pct = calculateProgressPercent(p.stitchesCompleted, chartTotalStitches(p.chart));
+      const pct = calculateProgressPercent(p.stitchesCompleted, chartTotalStitches(p.chart, p));
       if (pct > maxPercent) {
         maxPercent = pct;
         maxProject = p;
@@ -168,7 +169,7 @@ export async function getProjectDashboardData(): Promise<ProjectDashboardData> {
   for (const p of projects) {
     const progressPercent = calculateProgressPercent(
       p.stitchesCompleted,
-      chartTotalStitches(p.chart),
+      chartTotalStitches(p.chart, p),
     );
     const bucketId = assignBucketId(p.status, progressPercent);
     if (bucketId === null) continue; // finished — excluded from buckets
@@ -184,7 +185,7 @@ export async function getProjectDashboardData(): Promise<ProjectDashboardData> {
       ...mapFocalPoint(p.chart.focalPointX, p.chart.focalPointY),
       status: p.status,
       progressPercent,
-      totalStitches: chartTotalStitches(p.chart),
+      totalStitches: chartTotalStitches(p.chart, p),
       stitchesCompleted: p.stitchesCompleted,
       lastSessionDate: days?.lastDate ?? null,
       stitchingDays: days?.days ?? 0,
@@ -222,7 +223,7 @@ export async function getProjectDashboardData(): Promise<ProjectDashboardData> {
         finishDate: p.finishDate,
         startToFinishDays,
         stitchingDays: days?.days ?? 0,
-        totalStitches: chartTotalStitches(p.chart),
+        totalStitches: chartTotalStitches(p.chart, p),
         threadCount: p._count.projectThreads,
         beadCount: p._count.projectBeads,
         specialtyCount: p._count.projectSpecialty,

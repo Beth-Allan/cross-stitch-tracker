@@ -25,6 +25,7 @@ import type { UpdateProjectSettingsInput } from "@/lib/validations/supply";
 import { updateProjectSettingsSchema } from "@/lib/validations/supply";
 import { parseCalendarDate } from "@/lib/utils/calendar-date";
 import { PROJECT_STATUSES } from "@/lib/utils/status";
+import { PROJECT_PARTS_SELECT } from "@/lib/utils/size-category";
 
 /** Thrown inside a transaction so it rolls back, then returned as its own message. */
 class FabricAlreadyLinkedError extends Error {
@@ -761,6 +762,7 @@ export async function getChartsForGallery() {
             finishDate: true,
             ffoDate: true,
             fabric: { select: { id: true } },
+            ...PROJECT_PARTS_SELECT,
           },
         },
         designer: true,

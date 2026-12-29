@@ -11,13 +11,13 @@ import { StartNextStar } from "@/components/features/charts/start-next-star";
 import { StatusBadge } from "@/components/features/charts/status-badge";
 import { useSteadyImageUrl } from "@/components/hooks/use-steady-image-url";
 import { STATUS_CONFIG } from "@/lib/utils/status";
-import { SIZE_COLORS } from "@/lib/utils/size-category";
 import { STATUS_GRADIENT_CLASSES, canStartNext } from "./gallery-utils";
 import { KittingDotIcon, getKittingTooltipText } from "./kitting-dots";
 import { GalleryCard } from "./gallery-card";
 import { formatNumber } from "@/lib/utils/format-number";
 import { seriesLabel } from "@/lib/utils/series-label";
-import { SIZE_TOOLTIP_TEXT, formatDesignerAndSeries } from "./gallery-format";
+import { formatDesignerAndSeries } from "./gallery-format";
+import { GallerySizeLabel } from "./gallery-size-label";
 import { formatCalendarDate } from "@/lib/utils/calendar-date";
 import type {
   GalleryCardData,
@@ -324,15 +324,10 @@ function ListView({ cards }: { cards: GalleryCardData[] }) {
           </span>
 
           <div className="hidden sm:block">
-            <Tooltip>
-              <TooltipTrigger
-                render={<span />}
-                className={`${SIZE_COLORS[card.sizeCategory].bg} ${SIZE_COLORS[card.sizeCategory].text} cursor-default rounded-full px-2 py-0.5 text-center text-[10px] font-bold tracking-widest uppercase`}
-              >
-                {card.sizeCategory}
-              </TooltipTrigger>
-              <TooltipContent>{SIZE_TOOLTIP_TEXT[card.sizeCategory]}</TooltipContent>
-            </Tooltip>
+            <GallerySizeLabel
+              size={card.sizeCategory}
+              className="text-center text-[10px] font-bold tracking-widest uppercase"
+            />
           </div>
 
           <div className="flex items-center justify-end transition-opacity group-focus-within:opacity-100 sm:opacity-40 sm:group-hover:opacity-100">
@@ -462,15 +457,7 @@ function TableView({
                 </span>
               </td>
               <td className="px-4 py-2.5 max-sm:hidden">
-                <Tooltip>
-                  <TooltipTrigger
-                    render={<span />}
-                    className={`${SIZE_COLORS[card.sizeCategory].bg} ${SIZE_COLORS[card.sizeCategory].text} cursor-default rounded-full px-2 py-0.5 text-xs`}
-                  >
-                    {card.sizeCategory}
-                  </TooltipTrigger>
-                  <TooltipContent>{SIZE_TOOLTIP_TEXT[card.sizeCategory]}</TooltipContent>
-                </Tooltip>
+                <GallerySizeLabel size={card.sizeCategory} className="text-xs" />
               </td>
               <td className="px-4 py-2.5 max-sm:hidden">
                 {card.statusGroup === "wip" ? (

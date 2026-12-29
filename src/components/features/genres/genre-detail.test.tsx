@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, userEvent } from "@/__tests__/test-utils";
 import { GenreDetail } from "./genre-detail";
-import { createMockGenreChart } from "@/__tests__/mocks";
+import { createMockGenreChart, createMockTotal } from "@/__tests__/mocks";
 import type { GenreDetail as GenreDetailType } from "@/types/genre";
 
 const mockDeleteGenre = vi.fn();
@@ -29,27 +29,21 @@ function createGenreDetail(overrides?: Partial<GenreDetailType>): GenreDetailTyp
       createMockGenreChart({
         id: "c1",
         name: "Dragon's Lair",
-        stitchCount: 25000,
-        stitchesWide: 200,
-        stitchesHigh: 150,
+        total: createMockTotal(25000),
         status: "IN_PROGRESS",
         stitchesCompleted: 10000,
       }),
       createMockGenreChart({
         id: "c2",
         name: "Fairy Forest",
-        stitchCount: 12000,
-        stitchesWide: 150,
-        stitchesHigh: 100,
+        total: createMockTotal(12000),
         status: "FINISHED",
         stitchesCompleted: 12000,
       }),
       createMockGenreChart({
         id: "c3",
         name: "Unicorn Meadow",
-        stitchCount: 5000,
-        stitchesWide: 80,
-        stitchesHigh: 60,
+        total: createMockTotal(5000),
         status: null,
         stitchesCompleted: 0,
       }),
@@ -162,9 +156,7 @@ describe("GenreDetail", () => {
         createMockGenreChart({
           id: "c1",
           name: "Over-logged",
-          stitchCount: 20000,
-          stitchesWide: 200,
-          stitchesHigh: 100,
+          total: createMockTotal(20000),
           status: "IN_PROGRESS",
           stitchesCompleted: 27400,
         }),

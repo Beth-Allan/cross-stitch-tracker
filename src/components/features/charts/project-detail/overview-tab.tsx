@@ -12,7 +12,7 @@ import {
 import { InfoCard } from "@/components/features/charts/info-card";
 import { DetailRow } from "@/components/features/charts/detail-row";
 import { ProgressBar } from "@/components/features/charts/progress-bar";
-import { getEffectiveStitchCount } from "@/lib/utils/size-category";
+import { chartTotal, measurableStitches } from "@/lib/utils/size-category";
 import { formatTimestamp } from "@/components/features/gallery/gallery-format";
 import { formatNumber } from "@/lib/utils/format-number";
 import { formatCalendarDate } from "@/lib/utils/calendar-date";
@@ -45,11 +45,8 @@ export function OverviewTab({ chart, supplies, sessionCount }: OverviewTabProps)
     );
   }
 
-  const { count: effectiveStitchCount, approximate } = getEffectiveStitchCount(
-    chart.stitchCount ?? 0,
-    chart.stitchesWide ?? 0,
-    chart.stitchesHigh ?? 0,
-  );
+  const total = chartTotal(chart, project);
+  const measurable = measurableStitches(total);
 
   const sectionOrder = SECTION_ORDER[project.status];
 
@@ -61,11 +58,7 @@ export function OverviewTab({ chart, supplies, sessionCount }: OverviewTabProps)
     progress: () => (
       <InfoCard key="progress" icon={Scissors} title="Stitching Progress">
         <div className="space-y-1">
-          <ProgressBar
-            value={project.stitchesCompleted}
-            max={effectiveStitchCount}
-            className="mb-4"
-          />
+          <ProgressBar value={project.stitchesCompleted} max={measurable} className="mb-4" />
           <div>
             <DetailRow
               label="Completed"
@@ -87,7 +80,7 @@ export function OverviewTab({ chart, supplies, sessionCount }: OverviewTabProps)
           </div>
           <DetailRow
             label="Remaining"
-            value={`${formatNumber(Math.max(0, effectiveStitchCount - project.stitchesCompleted))} stitches`}
+            value={`${formatNumber(Math.max(0, total.count - project.stitchesCompleted))} stitches`}
           />
           {project.startingStitches > 0 && (
             <DetailRow label="Starting Stitches" value={formatNumber(project.startingStitches)} />
@@ -137,10 +130,7 @@ export function OverviewTab({ chart, supplies, sessionCount }: OverviewTabProps)
     completion: () => (
       <InfoCard key="completion" icon={CheckCircle} title="Completion">
         <div>
-          <DetailRow
-            label="Total Stitches"
-            value={`${formatNumber(effectiveStitchCount)} stitches`}
-          />
+          <DetailRow label="Total Stitches" value={`${formatNumber(total.count)} stitches`} />
           {project.finishDate && (
             <DetailRow label="Finished" value={formatDateOnly(project.finishDate)} />
           )}
@@ -158,10 +148,10 @@ export function OverviewTab({ chart, supplies, sessionCount }: OverviewTabProps)
     patternDetails: () => (
       <InfoCard key="patternDetails" icon={BookOpen} title="Pattern Details">
         <div>
-          {effectiveStitchCount > 0 && (
+          {total.count > 0 && (
             <DetailRow
               label="Stitch Count"
-              value={`${formatNumber(effectiveStitchCount)}${approximate ? " (approx.)" : ""}`}
+              value={`${formatNumber(total.count)}${total.approximate ? " (approx.)" : ""}`}
             />
           )}
           {(chart.stitchesWide ?? 0) > 0 && (chart.stitchesHigh ?? 0) > 0 && (

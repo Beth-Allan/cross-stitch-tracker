@@ -152,7 +152,7 @@ export function ProjectDetailPage({
                 stitchesCompleted: project.stitchesCompleted,
                 // The same total the picker and the server's over-total check use, so the
                 // session box asks exactly when the server would warn
-                totalStitches: chartTotalStitches(chart),
+                totalStitches: chartTotalStitches(chart, project),
               }}
               completionEstimate={completionEstimate}
             />

@@ -2,7 +2,12 @@ import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/db";
 import { getUserTimezone, getLocalDayBoundaries } from "./timezone";
 import { STATS_CACHE_VOLATILE } from "./utils";
-import { chartTotalStitches, SIZED_BUT_UNCOUNTED } from "@/lib/utils/size-category";
+import {
+  chartTotal,
+  PART_SIZE_SELECT,
+  PROJECT_PARTS_SELECT,
+  UNCOUNTED,
+} from "@/lib/utils/size-category";
 import type { StatsHeroData } from "@/types/stats";
 
 async function computeHeroStats(userId: string): Promise<StatsHeroData> {
@@ -41,12 +46,16 @@ async function computeHeroStats(userId: string): Promise<StatsHeroData> {
           _sum: { stitchCount: true },
         }),
         prisma.chart.findMany({
-          where: { project: { userId }, ...SIZED_BUT_UNCOUNTED },
-          select: { stitchCount: true, stitchesWide: true, stitchesHigh: true },
+          where: { project: { userId }, ...UNCOUNTED },
+          select: { ...PART_SIZE_SELECT, project: { select: PROJECT_PARTS_SELECT } },
         }),
       ]);
 
-    const uncountedTotal = uncountedCharts.reduce((sum, c) => sum + chartTotalStitches(c), 0);
+    // A sum of what is known and not a measurement, so a total that is only so far counts too.
+    const uncountedTotal = uncountedCharts.reduce(
+      (sum, c) => sum + chartTotal(c, c.project).count,
+      0,
+    );
 
     return {
       stitchesToday: today._sum.stitchCount ?? 0,

@@ -11,6 +11,7 @@ import type { ShoppingCartData } from "@/types/dashboard";
 import { firstValidationMessage } from "@/lib/utils/action-errors";
 import { wholeNumber, ZOD3_WORDING } from "@/lib/validations/fields";
 import { lineNameOf } from "@/lib/utils/supply-label";
+import { chartTotal, PART_SIZE_SELECT } from "@/lib/utils/size-category";
 
 const updateSupplyAcquiredSchema = z.object({
   type: z.enum(["thread", "bead", "specialty"]),
@@ -53,6 +54,7 @@ export async function getShoppingCartData(): Promise<ShoppingCartData> {
         include: { specialtyItem: { include: { brand: true } } },
       },
       fabric: { select: { name: true } },
+      parts: { select: PART_SIZE_SELECT },
     },
   });
 
@@ -86,9 +88,7 @@ export async function getShoppingCartData(): Promise<ShoppingCartData> {
     hasFabric: hasFabric(p),
     canKitUpFirst: somethingToKit(p),
     kitUpFirst: p.kitUpFirst && somethingToKit(p),
-    stitchCount: p.chart.stitchCount,
-    stitchesWide: p.chart.stitchesWide,
-    stitchesHigh: p.chart.stitchesHigh,
+    total: chartTotal(p.chart, p),
   }));
 
   const threads = projects.flatMap((p) =>

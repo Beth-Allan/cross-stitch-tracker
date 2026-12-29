@@ -3,7 +3,11 @@ import { prisma } from "@/lib/db";
 import { toCalendarDate, daysBetweenCalendarDates } from "@/lib/utils/calendar-date";
 import { getUserTimezone, getCurrentPeriod } from "./timezone";
 import { buildDateFilter, type Scope, STATS_CACHE_VOLATILE, STATS_CACHE_STABLE } from "./utils";
-import { calculateSizeCategory, getEffectiveStitchCount } from "@/lib/utils/size-category";
+import {
+  calculateSizeCategory,
+  chartTotalStitches,
+  PART_SIZE_SELECT,
+} from "@/lib/utils/size-category";
 import type { FastestCompletion, SizeCategory } from "@/types/stats";
 
 async function computeFastestCompletions(
@@ -30,6 +34,7 @@ async function computeFastestCompletions(
             stitchesHigh: true,
           },
         },
+        parts: { select: PART_SIZE_SELECT },
         sessions: {
           select: { date: true },
           orderBy: { date: "asc" },
@@ -51,11 +56,7 @@ async function computeFastestCompletions(
       const daysToComplete = daysBetweenCalendarDates(finishDate, startDate);
       if (daysToComplete < 0) continue;
 
-      const { count } = getEffectiveStitchCount(
-        project.chart.stitchCount,
-        project.chart.stitchesWide,
-        project.chart.stitchesHigh,
-      );
+      const count = chartTotalStitches(project.chart, project);
       if (count === 0) continue;
 
       const category = calculateSizeCategory(count);

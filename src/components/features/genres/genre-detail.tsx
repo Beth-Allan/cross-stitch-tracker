@@ -20,7 +20,7 @@ import { GenreFormModal } from "./genre-form-modal";
 import { DeleteConfirmationDialog } from "@/components/features/designers/delete-confirmation-dialog";
 import { deleteGenre } from "@/lib/actions/genre-actions";
 import { getObjectPositionStyle } from "@/lib/utils/focal-point";
-import { getEffectiveStitchCount } from "@/lib/utils/size-category";
+import { measurableStitches } from "@/lib/utils/size-category";
 import { formatNumber } from "@/lib/utils/format-number";
 import { calculateProgressPercent } from "@/lib/utils/progress";
 import type { GenreDetail as GenreDetailType, GenreChart } from "@/types/genre";
@@ -65,19 +65,8 @@ export function GenreDetail({ genre, imageUrls }: GenreDetailProps) {
       switch (chartSort.key) {
         case "name":
           return dir * a.name.localeCompare(b.name);
-        case "stitchCount": {
-          const aCount = getEffectiveStitchCount(
-            a.stitchCount,
-            a.stitchesWide,
-            a.stitchesHigh,
-          ).count;
-          const bCount = getEffectiveStitchCount(
-            b.stitchCount,
-            b.stitchesWide,
-            b.stitchesHigh,
-          ).count;
-          return dir * (aCount - bCount);
-        }
+        case "stitchCount":
+          return dir * (a.total.count - b.total.count);
         case "status": {
           const aOrd = a.status ? (STATUS_ORDER[a.status] ?? 99) : 99;
           const bOrd = b.status ? (STATUS_ORDER[b.status] ?? 99) : 99;
@@ -217,15 +206,11 @@ export function GenreDetail({ genre, imageUrls }: GenreDetailProps) {
 }
 
 function ChartRow({ chart, imageUrls }: { chart: GenreChart; imageUrls: Record<string, string> }) {
-  const { count: effectiveCount } = getEffectiveStitchCount(
-    chart.stitchCount,
-    chart.stitchesWide,
-    chart.stitchesHigh,
-  );
+  const measurable = measurableStitches(chart.total);
 
   const progressPercent =
-    chart.status === "IN_PROGRESS" && effectiveCount > 0
-      ? calculateProgressPercent(chart.stitchesCompleted, effectiveCount)
+    chart.status === "IN_PROGRESS" && measurable > 0
+      ? calculateProgressPercent(chart.stitchesCompleted, measurable)
       : null;
 
   const thumbnailSrc = chart.coverThumbnailUrl ? imageUrls[chart.coverThumbnailUrl] : null;
@@ -253,14 +238,8 @@ function ChartRow({ chart, imageUrls }: { chart: GenreChart; imageUrls: Record<s
       <div className="min-w-0 flex-1">
         <p className="text-foreground truncate text-sm font-semibold">{chart.name}</p>
         <div className="text-muted-foreground flex items-center gap-2 text-xs">
-          <span>{formatNumber(effectiveCount)} stitches</span>
-          {effectiveCount > 0 && (
-            <SizeBadge
-              stitchCount={chart.stitchCount}
-              stitchesWide={chart.stitchesWide}
-              stitchesHigh={chart.stitchesHigh}
-            />
-          )}
+          <span>{formatNumber(chart.total.count)} stitches</span>
+          <SizeBadge total={chart.total} />
         </div>
       </div>
 

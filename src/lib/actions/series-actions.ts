@@ -12,6 +12,7 @@ import { designersOfCharts } from "@/lib/utils/series-designers";
 import { computeSeriesProgress } from "@/lib/utils/series-progress";
 import { mapFocalPoint } from "@/types/focal-point";
 import type { ChartToAdd, SeriesWithStats, SeriesChart, SeriesDetail } from "@/types/series";
+import { chartTotal, PROJECT_PARTS_SELECT } from "@/lib/utils/size-category";
 
 export async function createSeries(formData: SeriesInput) {
   await requireAuth();
@@ -141,7 +142,7 @@ export async function getSeriesDetail(id: string): Promise<SeriesDetail | null> 
             stitchCount: true,
             stitchesWide: true,
             stitchesHigh: true,
-            project: { select: { status: true, stitchesCompleted: true } },
+            project: { select: { status: true, stitchesCompleted: true, ...PROJECT_PARTS_SELECT } },
             designer: { select: { id: true, name: true } },
           },
         },
@@ -157,9 +158,7 @@ export async function getSeriesDetail(id: string): Promise<SeriesDetail | null> 
       coverThumbnailUrl: c.coverThumbnailUrl,
       coverImageUrl: c.coverImageUrl,
       ...mapFocalPoint(c.focalPointX, c.focalPointY),
-      stitchCount: c.stitchCount,
-      stitchesWide: c.stitchesWide,
-      stitchesHigh: c.stitchesHigh,
+      total: chartTotal(c, c.project),
       status: c.project?.status ?? null,
       stitchesCompleted: c.project?.stitchesCompleted ?? 0,
     }));

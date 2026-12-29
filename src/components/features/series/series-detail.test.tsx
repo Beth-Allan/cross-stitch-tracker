@@ -2,7 +2,11 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, userEvent, waitFor, within } from "@/__tests__/test-utils";
 import { toast } from "sonner";
 import { SeriesDetail } from "./series-detail";
-import { createMockSeriesWithStats, createMockSeriesChart } from "@/__tests__/mocks";
+import {
+  createMockSeriesWithStats,
+  createMockSeriesChart,
+  createMockTotal,
+} from "@/__tests__/mocks";
 import type { SeriesDetail as SeriesDetailType } from "@/types/series";
 
 const mockUpdateSeries = vi.fn();
@@ -39,27 +43,21 @@ function createSeriesDetail(overrides?: Partial<SeriesDetailType>): SeriesDetail
       createMockSeriesChart({
         id: "c1",
         name: "Autumn Fairy",
-        stitchCount: 15000,
-        stitchesWide: 150,
-        stitchesHigh: 100,
+        total: createMockTotal(15000),
         status: "IN_PROGRESS",
         stitchesCompleted: 5000,
       }),
       createMockSeriesChart({
         id: "c2",
         name: "Spring Garden",
-        stitchCount: 8000,
-        stitchesWide: 120,
-        stitchesHigh: 80,
+        total: createMockTotal(8000),
         status: "FINISHED",
         stitchesCompleted: 8000,
       }),
       createMockSeriesChart({
         id: "c3",
         name: "Winter Cottage",
-        stitchCount: 45000,
-        stitchesWide: 300,
-        stitchesHigh: 150,
+        total: createMockTotal(45000),
         status: null,
         stitchesCompleted: 0,
       }),
@@ -260,9 +258,7 @@ describe("SeriesDetail", () => {
         createMockSeriesChart({
           id: "c1",
           name: "Over-logged",
-          stitchCount: 20000,
-          stitchesWide: 200,
-          stitchesHigh: 100,
+          total: createMockTotal(20000),
           status: "IN_PROGRESS",
           stitchesCompleted: 27400,
         }),

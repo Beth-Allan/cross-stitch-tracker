@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { createMockPrisma } from "@/__tests__/mocks";
+import { createMockPrisma, NO_PARTS } from "@/__tests__/mocks";
 
 const mockPrisma = createMockPrisma();
 vi.mock("@/lib/db", () => ({ prisma: mockPrisma }));
@@ -86,6 +86,7 @@ describe("getCompletionEstimates", () => {
         chartId: "c1",
         status: "IN_PROGRESS",
         stitchesCompleted: 500,
+        ...NO_PARTS,
         chart: { id: "c1", name: "No Count", stitchCount: 0 },
         sessions: [
           { date: new Date("2026-01-01"), stitchCount: 100 },
@@ -253,6 +254,7 @@ describe("getProjectCompletionEstimate", () => {
       chartId: "c1",
       status: "IN_PROGRESS",
       stitchesCompleted: 500,
+      ...NO_PARTS,
       chart: { id: "c1", name: "No Count", stitchCount: 0 },
       sessions: [
         { date: new Date("2026-01-01"), stitchCount: 100 },
@@ -427,6 +429,7 @@ describe("completion estimates — a chart with no stitch count", () => {
     chartId: "c1",
     status: "IN_PROGRESS",
     stitchesCompleted: 3000,
+    ...NO_PARTS,
     chart: { id: "c1", name: "Uncounted", stitchCount: 0, stitchesWide: 100, stitchesHigh: 100 },
     sessions: [
       { date: daysBeforeToday(30), stitchCount: 1000 },

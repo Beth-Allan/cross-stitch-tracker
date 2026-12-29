@@ -5,6 +5,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { NO_PARTS } from "@/__tests__/mocks";
 import { act, render, screen, userEvent } from "@/__tests__/test-utils";
 import { SuppliesTab } from "./supplies-tab";
 import type { ProjectDetailProps } from "./types";
@@ -82,6 +83,7 @@ const baseProject: NonNullable<ProjectDetailProps["chart"]["project"]> = {
   storageLocation: null,
   stitchingApp: null,
   plannedFabricCount: null,
+  ...NO_PARTS,
   fabric: null,
 };
 

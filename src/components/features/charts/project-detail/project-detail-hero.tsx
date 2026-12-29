@@ -11,7 +11,7 @@ import { LinkButton } from "@/components/ui/link-button";
 import { Pencil } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { NOT_STARTED_STATUSES } from "@/lib/utils/status";
-import { getEffectiveStitchCount } from "@/lib/utils/size-category";
+import { chartTotal, measurableStitches } from "@/lib/utils/size-category";
 import { formatNumber } from "@/lib/utils/format-number";
 import { seriesLabel } from "@/lib/utils/series-label";
 import { calculateProgressPercent } from "@/lib/utils/progress";
@@ -56,18 +56,15 @@ export function ProjectDetailHero({
 }: ProjectDetailHeroProps) {
   const project = chart.project;
   const status = project?.status ?? "UNSTARTED";
-  const { count: effectiveStitchCount, approximate } = getEffectiveStitchCount(
-    chart.stitchCount,
-    chart.stitchesWide,
-    chart.stitchesHigh,
-  );
+  const total = chartTotal(chart, project);
+  const measurable = measurableStitches(total);
 
   const coverImageUrl = imageUrls[chart.coverImageUrl ?? ""] ?? null;
 
   const showProgress = project && PROGRESS_STATUSES.has(status);
   const progressPercent =
-    showProgress && effectiveStitchCount > 0
-      ? calculateProgressPercent(project.stitchesCompleted, effectiveStitchCount)
+    showProgress && measurable > 0
+      ? calculateProgressPercent(project.stitchesCompleted, measurable)
       : null;
 
   const designerAndSeries = [
@@ -131,20 +128,14 @@ export function ProjectDetailHero({
           />
         )}
 
-        {effectiveStitchCount > 0 && (
+        {total.count > 0 && (
           <span className="text-muted-foreground text-sm">
-            Stitch Count: {formatNumber(effectiveStitchCount)}
-            {approximate && " (approx.)"}
+            Stitch Count: {formatNumber(total.count)}
+            {total.approximate && " (approx.)"}
           </span>
         )}
 
-        {effectiveStitchCount > 0 && (
-          <SizeBadge
-            stitchCount={chart.stitchCount}
-            stitchesWide={chart.stitchesWide}
-            stitchesHigh={chart.stitchesHigh}
-          />
-        )}
+        <SizeBadge total={total} />
 
         {progressPercent !== null && (
           <span className="text-muted-foreground text-sm">{progressPercent}%</span>

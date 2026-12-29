@@ -109,3 +109,20 @@ and others will show total stitches for all the parts, but not the breakdown per
 count can be required, for a part or for the whole.
 
 [stated by Beth 2026-12-26]
+
+### VOC-013 — A SAL's first part can be its frame, the size of the whole design
+
+One of Beth's SALs begins with its frame: _"the first part had the full size of the design because it was
+the SAL frame. So adding it plus the 8 other parts would be very much the wrong number?"_ What the app
+does about it is her ruling D-163: _"only real stitch counts add up"_.
+
+[stated by Beth 2026-12-28]
+
+### VOC-014 — Every chart has a width × height
+
+_"Any SAL will have a w x h because people need to know what size fabric to buy."_ Then of every chart:
+_"every chart will have a width x height because that's the only way of knowing what size fabric to put it
+on"_. Where the designs of a set are each stitched on their own fabric, like 12 windows changed monthly,
+each one's own size matters the same way. She enters such a set as a series (VOC-005), a chart each (D-164).
+
+[stated by Beth 2026-12-28]

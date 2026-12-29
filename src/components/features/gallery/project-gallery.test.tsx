@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
+import { NO_PARTS } from "@/__tests__/mocks";
 import { render, screen } from "@/__tests__/test-utils";
 import { createMockGalleryCard, createProjectSupplies } from "@/__tests__/mocks/factories";
 import type { GalleryCardData } from "./gallery-types";
@@ -90,6 +91,7 @@ function createMockGalleryChartData(overrides?: Partial<GalleryChartData>): Gall
       startDate: null,
       finishDate: null,
       ffoDate: null,
+      ...NO_PARTS,
       fabric: null,
       supplies: createProjectSupplies(),
     },

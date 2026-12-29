@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { createMockTotal } from "@/__tests__/mocks";
 import { render, screen, waitFor, within, userEvent } from "@/__tests__/test-utils";
 import { ShoppingCart } from "./shopping-cart";
 import { updateSupplyAcquired } from "@/lib/actions/shopping-cart-actions";
@@ -59,9 +60,7 @@ const mockData: ShoppingCartData = {
       kitUpFirst: false,
       canKitUpFirst: true,
       hasFabric: false,
-      stitchCount: 0,
-      stitchesWide: 0,
-      stitchesHigh: 0,
+      total: createMockTotal(0),
     },
     {
       projectId: "p2",
@@ -79,9 +78,7 @@ const mockData: ShoppingCartData = {
       kitUpFirst: false,
       canKitUpFirst: true,
       hasFabric: true,
-      stitchCount: 0,
-      stitchesWide: 0,
-      stitchesHigh: 0,
+      total: createMockTotal(0),
     },
     {
       projectId: "p3",
@@ -99,9 +96,7 @@ const mockData: ShoppingCartData = {
       kitUpFirst: false,
       canKitUpFirst: true,
       hasFabric: false,
-      stitchCount: 0,
-      stitchesWide: 0,
-      stitchesHigh: 0,
+      total: createMockTotal(0),
     },
     {
       projectId: "p4",
@@ -119,9 +114,7 @@ const mockData: ShoppingCartData = {
       kitUpFirst: false,
       canKitUpFirst: true,
       hasFabric: true,
-      stitchCount: 0,
-      stitchesWide: 0,
-      stitchesHigh: 0,
+      total: createMockTotal(0),
     },
   ],
   threads: [
@@ -471,9 +464,7 @@ describe("ShoppingCart", () => {
           kitUpFirst: false,
           canKitUpFirst: true,
           hasFabric: true,
-          stitchCount: 0,
-          stitchesWide: 0,
-          stitchesHigh: 0,
+          total: createMockTotal(0),
         },
       ],
       threads: [

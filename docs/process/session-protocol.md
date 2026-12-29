@@ -129,8 +129,8 @@ adds:
          how a line leaves by date: a build session, which reads the slice, reads it here
 6. **Ship.** Push; open the PR; then `git-workflow.md`'s before-merge list, in order. Layer 1's
    findings are fixed or ledgered (§5); a UI change's preview goes to Beth in §5 layer 2's shape.
-   Review-gated (§5 layer 3)? → stop, set work-log status `built, awaiting review`, and tell Beth
-   a fresh `/review` session is next. Otherwise: merge on green (`git-workflow.md`, "Merging"),
+   Review-gated (§5 layer 3)? → stop, set work-log status `built, awaiting review`, queue its `/review`
+   row, and tell Beth a fresh `/review` session is next. Otherwise: merge on green (`git-workflow.md`, "Merging"),
    set status `built`.
 
 ## 3. TDD + test policy

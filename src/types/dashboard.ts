@@ -1,6 +1,6 @@
 import type { ProjectStatus } from "@/generated/prisma/client";
 import type { OptionalFocalPoint } from "@/types/focal-point";
-import type { ChartSize } from "@/lib/utils/size-category";
+import type { StitchTotal } from "@/lib/utils/size-category";
 
 // ─── Currently Stitching ───────────────────────────────────────────────────
 
@@ -154,25 +154,25 @@ export interface ProjectDashboardData {
 
 // ─── Shopping Cart Types ───────────────────────────────────────────────────
 
-export type ShoppingCartProject = OptionalFocalPoint &
-  ChartSize & {
-    projectId: string;
-    chartId: string;
-    projectName: string;
-    designerName: string | null;
-    coverThumbnailUrl: string | null;
-    status: ProjectStatus;
-    threadCount: number;
-    beadCount: number;
-    specialtyCount: number;
-    /** There is fabric to buy and its size is known, so it is a line on the list. */
-    fabricNeeded: boolean;
-    /** Fabric is assigned, or the chart is a formal kit, which comes with it. */
-    hasFabric: boolean;
-    /** Marked, and something is still missing. */
-    kitUpFirst: boolean;
-    canKitUpFirst: boolean;
-  };
+export type ShoppingCartProject = OptionalFocalPoint & {
+  total: StitchTotal;
+  projectId: string;
+  chartId: string;
+  projectName: string;
+  designerName: string | null;
+  coverThumbnailUrl: string | null;
+  status: ProjectStatus;
+  threadCount: number;
+  beadCount: number;
+  specialtyCount: number;
+  /** There is fabric to buy and its size is known, so it is a line on the list. */
+  fabricNeeded: boolean;
+  /** Fabric is assigned, or the chart is a formal kit, which comes with it. */
+  hasFabric: boolean;
+  /** Marked, and something is still missing. */
+  kitUpFirst: boolean;
+  canKitUpFirst: boolean;
+};
 
 export interface ShoppingSupplyNeed {
   junctionId: string;

@@ -27,7 +27,7 @@ import type { ChartWithProject } from "@/types/chart";
 import type { SeriesWithStats } from "@/types/series";
 import type { StorageLocationWithStats, StitchingAppWithStats } from "@/types/storage";
 import { PROJECT_STATUSES, STATUS_CONFIG } from "@/lib/utils/status";
-import { useChartForm, type ChartFormValues } from "./use-chart-form";
+import { expectedParts, useChartForm, type ChartFormValues } from "./use-chart-form";
 import { saveDraftV2, loadDraftV2, clearDraft } from "./use-draft-persistence";
 import { FormField } from "./form-primitives/form-field";
 import { SearchableSelect } from "./form-primitives/searchable-select";
@@ -600,6 +600,14 @@ export function ChartMergedForm({
               stitchesWide={form.values.stitchesWide}
               stitchesHigh={form.values.stitchesHigh}
               stitchCount={form.values.stitchCount}
+              project={
+                initialData?.project
+                  ? {
+                      parts: initialData.project.parts,
+                      partsExpected: expectedParts(form.values),
+                    }
+                  : null
+              }
               supplyStitchTotal={isEdit ? initialSupplyStitchTotal : supplyStitchTotal}
               onWidthChange={(v) => form.setField("stitchesWide", parseInt(v) || 0)}
               onHeightChange={(v) => form.setField("stitchesHigh", parseInt(v) || 0)}

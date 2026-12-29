@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { calculateSizeCategory, getEffectiveStitchCount, SIZE_COLORS } from "./size-category";
+import {
+  calculateSizeCategory,
+  chartTotal,
+  chartTotalStitches,
+  getEffectiveStitchCount,
+  SIZE_COLORS,
+} from "./size-category";
 
 describe("calculateSizeCategory", () => {
   it("returns Mini for 0 stitches", () => expect(calculateSizeCategory(0)).toBe("Mini"));
@@ -38,6 +44,99 @@ describe("getEffectiveStitchCount", () => {
       count: 0,
       approximate: false,
     });
+  });
+});
+
+describe("chartTotal", () => {
+  const blank = { stitchCount: 0, stitchesWide: 0, stitchesHigh: 0 };
+  const sized = { ...blank, stitchesWide: 100, stitchesHigh: 150 };
+  const counted = (stitchCount: number) => ({
+    stitchCount,
+    stitchesWide: null,
+    stitchesHigh: null,
+  });
+  const unsized = { stitchCount: null, stitchesWide: null, stitchesHigh: null };
+  const thousands = (howMany: number) => Array.from({ length: howMany }, () => counted(1000));
+  const known = (count: number) => ({ count, approximate: false, soFar: false });
+  const byDimensions = { count: 15000, approximate: true, soFar: false };
+
+  it("keeps her own count over parts that add up to something else", () => {
+    const project = { partsExpected: 2, parts: [counted(6000), counted(6400)] };
+    expect(chartTotal({ ...sized, stitchCount: 10000 }, project)).toEqual(known(10000));
+  });
+
+  it("is the parts' sum over width × height once all twelve are in and counted", () => {
+    expect(chartTotal(sized, { partsExpected: 12, parts: thousands(12) })).toEqual(known(12000));
+  });
+
+  it("is width × height while three of twelve are in", () => {
+    expect(chartTotal(sized, { partsExpected: 12, parts: thousands(3) })).toEqual(byDimensions);
+  });
+
+  it("is the parts so far while three of twelve are in and nothing else is known", () => {
+    const project = { partsExpected: 12, parts: thousands(3) };
+    expect(chartTotal(blank, project)).toEqual({ count: 3000, approximate: false, soFar: true });
+    expect(chartTotalStitches(blank, project)).toBe(0);
+  });
+
+  it("is final for a trio with no expected number", () => {
+    const project = { partsExpected: null, parts: thousands(3) };
+    expect(chartTotal(blank, project)).toEqual(known(3000));
+    expect(chartTotalStitches(blank, project)).toBe(3000);
+  });
+
+  it("waits for a part with no size, even with all twelve in", () => {
+    const project = { partsExpected: 12, parts: [...thousands(11), unsized] };
+    expect(chartTotal(blank, project)).toEqual({ count: 11000, approximate: false, soFar: true });
+    expect(chartTotal(sized, project)).toEqual(byDimensions);
+  });
+
+  it("counts every part when more are in than expected", () => {
+    expect(chartTotal(blank, { partsExpected: 2, parts: thousands(3) })).toEqual(known(3000));
+  });
+
+  describe("a SAL whose first part, the frame, carries the whole design's width × height", () => {
+    const design = { ...blank, stitchesWide: 200, stitchesHigh: 300 };
+    const frame = (stitchCount: number | null) => ({
+      stitchCount,
+      stitchesWide: 200,
+      stitchesHigh: 300,
+    });
+    const others = Array.from({ length: 8 }, () => counted(5000));
+
+    it("is the design's width × height while the frame has no count", () => {
+      const project = { partsExpected: 9, parts: [frame(null), ...others] };
+      expect(chartTotal(design, project)).toEqual({
+        count: 60000,
+        approximate: true,
+        soFar: false,
+      });
+    });
+
+    it("is the parts' sum once the frame has a count", () => {
+      const project = { partsExpected: 9, parts: [frame(9000), ...others] };
+      expect(chartTotal(design, project)).toEqual(known(49000));
+    });
+
+    it("leaves the frame out of a total that is so far", () => {
+      const project = { partsExpected: 9, parts: [frame(null), ...others] };
+      expect(chartTotal(blank, project)).toEqual({
+        count: 40000,
+        approximate: false,
+        soFar: true,
+      });
+    });
+  });
+
+  it("is unknown when the only size anywhere is a part's width × height", () => {
+    const part = { stitchCount: null, stitchesWide: 50, stitchesHigh: 40 };
+    expect(chartTotal(blank, { partsExpected: null, parts: [part] })).toEqual(known(0));
+  });
+
+  it("is unknown with no size anywhere", () => {
+    expect(chartTotal(blank, { partsExpected: 12, parts: [] })).toEqual(known(0));
+    expect(chartTotal(blank, { partsExpected: null, parts: [unsized] })).toEqual(known(0));
+    expect(chartTotal(blank, null)).toEqual(known(0));
   });
 });
 

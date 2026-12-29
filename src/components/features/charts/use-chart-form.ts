@@ -175,6 +175,11 @@ function buildInitialValues(data?: ChartWithProject): ChartFormValues {
   };
 }
 
+/** The box shows, and saves, only while SAL is ticked. */
+export function expectedParts(values: Pick<ChartFormValues, "isSAL" | "partsExpected">) {
+  return values.isSAL ? values.partsExpected : null;
+}
+
 /**
  * True when anything a new chart's form shows has been filled in. A season, color count or parts
  * expected whose checkbox was unticked is hidden but still held, and a fabric count is a calculator
@@ -185,7 +190,7 @@ function hasVisibleEntries(values: ChartFormValues): boolean {
     ...values,
     preferredStartSeason: values.wantToStartNext ? values.preferredStartSeason : null,
     kitColorCount: values.isFormalKit ? values.kitColorCount : null,
-    partsExpected: values.isSAL ? values.partsExpected : null,
+    partsExpected: expectedParts(values),
     plannedFabricCount: null,
   };
   return JSON.stringify(shown) !== JSON.stringify(buildInitialValues());
@@ -294,7 +299,7 @@ export function useChartForm({
         wantToStartNext: values.wantToStartNext,
         preferredStartSeason: values.preferredStartSeason,
         startingStitches: values.startingStitches,
-        partsExpected: values.isSAL ? values.partsExpected : null,
+        partsExpected: expectedParts(values),
         ...(calcParams && {
           strandCount: calcParams.strandCount,
           overCount: calcParams.overCount,

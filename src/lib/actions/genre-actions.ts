@@ -10,6 +10,7 @@ import { mapFocalPoint } from "@/types/focal-point";
 import { genreSchema } from "@/lib/validations/chart";
 import type { GenreInput } from "@/lib/validations/chart";
 import type { GenreWithStats, GenreDetail } from "@/types/genre";
+import { chartTotal, PROJECT_PARTS_SELECT } from "@/lib/utils/size-category";
 
 export async function createGenre(formData: GenreInput) {
   await requireAuth();
@@ -105,7 +106,7 @@ export async function getGenre(id: string): Promise<GenreDetail | null> {
           stitchCount: true,
           stitchesWide: true,
           stitchesHigh: true,
-          project: { select: { status: true, stitchesCompleted: true } },
+          project: { select: { status: true, stitchesCompleted: true, ...PROJECT_PARTS_SELECT } },
         },
       },
     },
@@ -122,9 +123,7 @@ export async function getGenre(id: string): Promise<GenreDetail | null> {
       name: c.name,
       coverThumbnailUrl: listCoverKey(c),
       ...mapFocalPoint(c.focalPointX, c.focalPointY),
-      stitchCount: c.stitchCount,
-      stitchesWide: c.stitchesWide,
-      stitchesHigh: c.stitchesHigh,
+      total: chartTotal(c, c.project),
       status: c.project?.status ?? null,
       stitchesCompleted: c.project?.stitchesCompleted ?? 0,
     })),

@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { NO_PARTS } from "@/__tests__/mocks";
 import {
   getStatusGroup,
   computeKittingDots,
@@ -255,6 +256,7 @@ describe("transformToGalleryCard", () => {
       startDate: new Date("2026-02-01"),
       finishDate: null,
       ffoDate: null,
+      ...NO_PARTS,
       fabric: { id: "f1" },
       supplies: createProjectSupplies({
         threads: Array.from({ length: 12 }, () => ({
@@ -538,6 +540,13 @@ describe("compareFn", () => {
     const bap = createMockGalleryCard({ sizeCategory: "BAP" });
     const sorter = compareFn("size", "desc");
     expect(sorter(bap, mini)).toBeLessThan(0);
+  });
+
+  it("sorts a card with no size below Mini", () => {
+    const none = createMockGalleryCard({ sizeCategory: null });
+    const mini = createMockGalleryCard({ sizeCategory: "Mini" });
+    expect(compareFn("size", "asc")(none, mini)).toBeLessThan(0);
+    expect(compareFn("size", "desc")(none, mini)).toBeGreaterThan(0);
   });
 
   it("sorts by size ascending (Mini < Small < Medium < Large < BAP)", () => {

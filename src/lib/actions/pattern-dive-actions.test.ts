@@ -7,6 +7,7 @@ import {
   mockProjectSupplyGroups,
   mockTransaction,
   unvalidatedPayload,
+  NO_PARTS,
 } from "@/__tests__/mocks";
 
 // Mock auth - default to authenticated
@@ -735,6 +736,7 @@ describe("pattern-dive-actions", () => {
           dateAdded: new Date("2026-01-15"),
           designer: null,
           project: {
+            ...NO_PARTS,
             id: "p1",
             status: "UNSTARTED",
             wantToStartNext: true,
@@ -762,7 +764,7 @@ describe("pattern-dive-actions", () => {
           stitchesWide: 100,
           stitchesHigh: 80,
           designer: null,
-          project: { id: "p1", overCount: 1, fabric: null },
+          project: { id: "p1", overCount: 1, fabric: null, ...NO_PARTS },
         },
       ]);
       mockPrisma.fabric.findMany.mockResolvedValue([]);

@@ -30,7 +30,7 @@ words where possible. Rows are never deleted.
 
 ## Open — awaiting Beth's ruling
 
-_(None: the last open row, W-17's, was ruled the day it was opened, D-129.)_
+_(None: the last open row, S-3b's, was ruled the day it was opened, D-164.)_
 
 ## Also open — the question known to be coming
 
@@ -40,6 +40,43 @@ no assigned fabric — was **answered by Beth on 2026-08-17 inside P7** and is r
 on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; see Ruled below.)_
 
 ## Ruled
+
+### 2026-12-28 · D-164 · S-3b is dropped, and a set on separate fabrics is a series — ruled at `/work-item S-3`
+
+**What needed a ruling.** S-3b would have let a chart be saved with no size, and shown a project's total as "so far"
+while its parts came in. Saving a chart with no size was the planning session's own call, told to Beth and not ruled
+(D-139). Asked at S-3 what a project with no width × height should show, she said every SAL has one, "because people
+need to know what size fabric to buy", and then every chart (VOC-014). She raised the other side herself: 12 months
+of windows, each on its own piece of fabric, where each window's own size matters.
+
+**Put to her:** designs on one fabric are one project with parts, sized by the whole; designs each on their own fabric
+are a series, a chart each, with its own size, fabric and finish. The price was named: 12 entries, and 12 in the
+finished count. The other way, a different fabric for each part, would be a new feature.
+
+**Her ruling, 2026-12-28:** "Yes, a series works for those, drop S-3b".
+
+**What it changed.** S-3b leaves the queue and its brief is a stub. A chart still needs a width × height or a count, as
+today. S-3c, S-14 and canon §10 and §12 no longer lean on it. `chartTotal` keeps its "so far" answer as a safeguard: a
+chart saved with a count alone could still reach it if that count were cleared, which S-3c settles. A colour's "so
+far" (S-11) is separate and stays. No test removal.
+
+### 2026-12-28 · D-163 · Only real stitch counts add up into a project's total — ruled at `/review S-3`
+
+**What needed a ruling.** S-3 as built adds up every part's size, and a part's size is its count or its width ×
+height (S-R2, SES-012). On the preview Beth said: "The only thing I worry about with this - one SAL I just added -
+the first part had the full size of the design because it was the SAL frame. So adding it plus the 8 other parts
+would be very much the wrong number?" It would: the frame's rectangle covers the other parts, so they count twice.
+Her rulings (D-139 ②, ⑨, ⑪) never covered a part whose rectangle overlaps the others.
+
+**Her ruling, 2026-12-28:** offered that rule, a "leave this one out" tick on a part, or leaving the frame's size
+blank, she said: "only real stitch counts add up - that's a good suggestion."
+
+**As put to her:** the parts' sum is used only when every part has an actual count; if any part has only width ×
+height, the project keeps its own width × height. **The reviewer's reading, not her words:** a width × height never
+enters a parts' sum at all, "so far" included, and a part still shows its own width × height as its own size.
+
+**What it changes.** S-3 goes back to its builder (brief, "Back from review") and S-R2's wording follows; PR #351 was
+not merged, and no layer-3 record was posted. The fact about a SAL's frame is for `/stitch-fact`. No test removal.
 
 ### 2026-12-28 · D-162 · A series' designers are its charts' designers, and the Designer box goes — ruled at `/tweak`
 

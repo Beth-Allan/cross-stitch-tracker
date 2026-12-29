@@ -17,7 +17,13 @@ import { findOwnedProject } from "@/lib/queries/project-owner";
 import { detectBrokenRecords } from "@/lib/queries/stats/record-detection";
 import { latestCalendarDateAnywhere, parseCalendarDate } from "@/lib/utils/calendar-date";
 import { sessionOrderBy } from "@/lib/utils/session-order";
-import { chartTotalStitches, type ChartSize } from "@/lib/utils/size-category";
+import {
+  chartTotalStitches,
+  PART_SIZE_SELECT,
+  PROJECT_PARTS_SELECT,
+  type ProjectParts,
+  type SizeFigures,
+} from "@/lib/utils/size-category";
 import { sessionFormSchema, sessionListSchema } from "@/lib/validations/session";
 import type { SessionFormInput, SessionListInput } from "@/lib/validations/session";
 import type {
@@ -63,8 +69,8 @@ function isFutureDate(date: string): boolean {
   return date > latestCalendarDateAnywhere();
 }
 
-function exceedsTotal(stitches: number, chart: ChartSize): boolean {
-  const total = chartTotalStitches(chart);
+function exceedsTotal(stitches: number, project: ProjectParts & { chart: SizeFigures }): boolean {
+  const total = chartTotalStitches(project.chart, project);
   return total > 0 && stitches > total;
 }
 
@@ -102,7 +108,8 @@ export async function createSession(formData: SessionFormInput) {
         chartId: true,
         startingStitches: true,
         stitchesCompleted: true,
-        chart: { select: { stitchCount: true, stitchesWide: true, stitchesHigh: true } },
+        chart: { select: PART_SIZE_SELECT },
+        ...PROJECT_PARTS_SELECT,
       },
     });
     if (!project || project.userId !== user.id) {
@@ -163,7 +170,7 @@ export async function createSession(formData: SessionFormInput) {
     }
 
     let warning: "overTotal" | undefined;
-    if (exceedsTotal(project.stitchesCompleted + validated.stitchCount, project.chart)) {
+    if (exceedsTotal(project.stitchesCompleted + validated.stitchCount, project)) {
       warning = "overTotal";
     }
 
@@ -200,7 +207,8 @@ export async function updateSession(sessionId: string, formData: SessionFormInpu
             chartId: true,
             startingStitches: true,
             stitchesCompleted: true,
-            chart: { select: { stitchCount: true, stitchesWide: true, stitchesHigh: true } },
+            chart: { select: PART_SIZE_SELECT },
+            ...PROJECT_PARTS_SELECT,
           },
         },
       },
@@ -267,7 +275,7 @@ export async function updateSession(sessionId: string, formData: SessionFormInpu
 
     let warning: "overTotal" | undefined;
     const stitchDelta = validated.stitchCount - existing.stitchCount;
-    if (exceedsTotal(existing.project.stitchesCompleted + stitchDelta, existing.project.chart)) {
+    if (exceedsTotal(existing.project.stitchesCompleted + stitchDelta, existing.project)) {
       warning = "overTotal";
     }
 
@@ -439,6 +447,7 @@ export const getActiveProjectsForPicker = cache(async function getActiveProjects
             stitchesHigh: true,
           },
         },
+        parts: { select: PART_SIZE_SELECT },
       },
       orderBy: { chart: { name: "asc" } },
     });
@@ -450,7 +459,7 @@ export const getActiveProjectsForPicker = cache(async function getActiveProjects
       coverThumbnailUrl: listCoverKey(p.chart),
       status: p.status,
       stitchesCompleted: p.stitchesCompleted,
-      totalStitches: chartTotalStitches(p.chart),
+      totalStitches: chartTotalStitches(p.chart, p),
     }));
 
     return { success: true as const, projects: mapped };

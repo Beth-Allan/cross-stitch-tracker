@@ -16,6 +16,7 @@ export function calculateSizeCategory(stitchCount: number): SizeCategory {
   return "Mini";
 }
 
+/** One size by itself, a part's or the boxes of a form. A chart's total is `chartTotal`. */
 export function getEffectiveStitchCount(
   stitchCount: number,
   stitchesWide: number,
@@ -27,27 +28,76 @@ export function getEffectiveStitchCount(
   return { count: 0, approximate: false };
 }
 
-/** The columns a chart's total is worked out from: select all three wherever a total is shown. */
-export interface ChartSize {
-  stitchCount: number;
-  stitchesWide: number;
-  stitchesHigh: number;
+/** A size as it is stored: a part's boxes are null when unknown, a chart's are 0. */
+export interface SizeFigures {
+  stitchCount: number | null;
+  stitchesWide: number | null;
+  stitchesHigh: number | null;
+}
+
+/** What a project's parts say about its total: select it with `PROJECT_PARTS_SELECT`. */
+export interface ProjectParts {
+  partsExpected: number | null;
+  parts: SizeFigures[];
+}
+
+export const PART_SIZE_SELECT = {
+  stitchCount: true,
+  stitchesWide: true,
+  stitchesHigh: true,
+} as const;
+
+export const PROJECT_PARTS_SELECT = {
+  partsExpected: true,
+  parts: { select: PART_SIZE_SELECT },
+} as const;
+
+export interface StitchTotal {
+  count: number;
+  /** Worked out from width × height. */
+  approximate: boolean;
+  /** Only the parts known today: more stitches will come, so nothing is measured against it. */
+  soFar: boolean;
 }
 
 /**
- * A chart's total stitches, the one figure progress is measured against: its stitch count, or
- * width × height when none was entered (SES-003). 0 means neither is known.
+ * A chart's total stitches, on every screen (SES-003): her own count; else its parts' sum, once
+ * every part she expects is in and has a count; else width × height; else the parts so far. Only a
+ * part's own count is ever added up: a SAL's frame has the whole design's width × height, which
+ * would count the parts inside it twice. A count of 0 means nothing is known. The project is asked
+ * for, not optional, so that a query which forgets the parts does not compile.
  */
-export function chartTotalStitches(chart: ChartSize): number {
-  return getEffectiveStitchCount(chart.stitchCount, chart.stitchesWide, chart.stitchesHigh).count;
+export function chartTotal(chart: SizeFigures, project: ProjectParts | null): StitchTotal {
+  const own = getEffectiveStitchCount(
+    chart.stitchCount ?? 0,
+    chart.stitchesWide ?? 0,
+    chart.stitchesHigh ?? 0,
+  );
+  const hasOwnCount = own.count > 0 && !own.approximate;
+  if (hasOwnCount || !project || project.parts.length === 0) return { ...own, soFar: false };
+
+  const counts = project.parts.map((part) => part.stitchCount ?? 0);
+  const sum = counts.reduce((total, count) => total + count, 0);
+  const allIn = counts.length >= (project.partsExpected ?? 0);
+  const allCounted = counts.every((count) => count > 0);
+  if (allIn && allCounted) return { count: sum, approximate: false, soFar: false };
+
+  if (own.count > 0) return { ...own, soFar: false };
+  return { count: sum, approximate: false, soFar: sum > 0 };
+}
+
+/** The part of a total that progress can be measured against: 0, for unknown, while it is so far. */
+export function measurableStitches(total: StitchTotal): number {
+  return total.soFar ? 0 : total.count;
+}
+
+/** The one figure a chart's progress is measured against. 0 means it is not known. */
+export function chartTotalStitches(chart: SizeFigures, project: ProjectParts | null): number {
+  return measurableStitches(chartTotal(chart, project));
 }
 
 /**
- * Matches the charts whose total comes from width × height, for a query that sums or orders the
- * stored count and so has to work these ones out itself.
+ * Matches the charts with no count of their own, for a query that sums or orders the stored count
+ * and so has to work these ones out itself.
  */
-export const SIZED_BUT_UNCOUNTED = {
-  stitchCount: { lte: 0 },
-  stitchesWide: { gt: 0 },
-  stitchesHigh: { gt: 0 },
-};
+export const UNCOUNTED = { stitchCount: { lte: 0 } };

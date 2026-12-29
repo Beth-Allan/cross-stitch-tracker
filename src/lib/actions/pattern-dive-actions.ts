@@ -10,7 +10,7 @@ import {
   canKitUpFirst,
 } from "@/lib/utils/kitting";
 import { FINISHED_STATUSES } from "@/lib/utils/series-progress";
-import { chartTotalStitches } from "@/lib/utils/size-category";
+import { chartTotalStitches, PROJECT_PARTS_SELECT } from "@/lib/utils/size-category";
 import { reworkCalculatedNeeds } from "@/lib/actions/thread-need-rework";
 import { countFor } from "@/components/features/supply-table/thread-need";
 import { NOT_STARTED_STATUSES } from "@/lib/utils/status";
@@ -76,6 +76,7 @@ export async function getWhatsNextProjects(): Promise<WhatsNextProject[]> {
             wantToStartNext: true,
             kitUpFirst: true,
             fabric: { select: { id: true } },
+            ...PROJECT_PARTS_SELECT,
           },
         },
       },
@@ -115,7 +116,7 @@ export async function getWhatsNextProjects(): Promise<WhatsNextProject[]> {
         list: readyToStart ? ("start" as const) : ("kit" as const),
         kittingPercent,
         dateAdded: c.dateAdded,
-        totalStitches: chartTotalStitches(c),
+        totalStitches: chartTotalStitches(c, p),
       };
     })
     .filter((p) => p.list === "start" || p.kitUpFirst);
@@ -184,6 +185,7 @@ export async function getFabricRequirements(): Promise<FabricRequirementRow[]> {
             id: true,
             overCount: true,
             plannedFabricCount: true,
+            ...PROJECT_PARTS_SELECT,
             fabric: {
               select: {
                 id: true,
@@ -303,7 +305,7 @@ export async function getFabricRequirements(): Promise<FabricRequirementRow[]> {
         designerName: c.designer?.name ?? null,
         stitchesWide: c.stitchesWide,
         stitchesHigh: c.stitchesHigh,
-        totalStitches: chartTotalStitches(c),
+        totalStitches: chartTotalStitches(c, p),
         fabricCount,
         overCount,
         fabricName: p.fabric?.name ?? null,
