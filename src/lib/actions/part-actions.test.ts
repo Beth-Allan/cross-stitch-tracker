@@ -19,10 +19,19 @@ vi.mock("next/cache", () => ({
   revalidateTag: mockRevalidateTag,
 }));
 
-const { addPart, addParts, followPartsSum, keepOwnCount, movePart, removePart, updatePart } =
-  await import("./part-actions");
+const {
+  addPart,
+  addParts,
+  finishPart,
+  followPartsSum,
+  keepOwnCount,
+  movePart,
+  removePart,
+  undoFinishPart,
+  updatePart,
+} = await import("./part-actions");
 
-const HERS = { userId: "user-1", chartId: "chart-1" };
+const HERS = { userId: "user-1", chartId: "chart-1", startingStitches: 0, parts: [] };
 const SOMEONE_ELSES = { userId: "user-2", chartId: "chart-9" };
 const MONTHS = [
   "January",
@@ -64,6 +73,8 @@ beforeEach(() => {
   mockPrisma.projectPart.createMany.mockResolvedValue({ count: 1 });
   mockPrisma.projectPart.update.mockResolvedValue({});
   mockPrisma.projectPart.delete.mockResolvedValue({});
+  mockPrisma.stitchSession.aggregate.mockResolvedValue({ _sum: { stitchCount: 0 } });
+  mockPrisma.project.update.mockResolvedValue({ stitchesCompleted: 0 });
 });
 
 describe("addParts", () => {
@@ -293,6 +304,74 @@ describe("removePart", () => {
   it("removePart calls revalidateTag('stats') after removing", async () => {
     await removePart("proj-1", "part-1");
     expectRefreshed();
+  });
+});
+
+// What a finish does to the project's progress is proved on a real database, in
+// `src/__tests__/part-finish.test.ts`
+describe.each([
+  ["finishPart", () => finishPart("proj-1", "part-1", { finishDate: "2026-03-28" })],
+  ["undoFinishPart", () => undoFinishPart("proj-1", "part-1")],
+])("%s", (_, write) => {
+  it("refuses when signed out", async () => {
+    mockAuth.mockResolvedValueOnce(null);
+    await expect(write()).rejects.toThrow("Unauthorized");
+    expectNothingWritten();
+  });
+
+  it.each([
+    ["a part that is gone", null],
+    ["another project's part", { projectId: "proj-2", project: HERS }],
+    ["a part of someone else's project", { projectId: "proj-1", project: SOMEONE_ELSES }],
+  ])("refuses %s", async (_, found) => {
+    mockPrisma.projectPart.findUnique.mockResolvedValueOnce(found);
+    const result = await write();
+
+    assertFailure(result);
+    expect(result.error).toBe("Part not found");
+    expectNothingWritten();
+  });
+});
+
+describe("cache invalidation on a finish", () => {
+  it("finishPart calls revalidateTag('stats') after saving", async () => {
+    assertSuccess(await finishPart("proj-1", "part-1", { finishDate: null }));
+    expectRefreshed();
+  });
+
+  it("undoFinishPart calls revalidateTag('stats') after saving", async () => {
+    assertSuccess(await undoFinishPart("proj-1", "part-1"));
+    expectRefreshed();
+  });
+});
+
+// A move holds the project and then its parts. A write that took a part first could leave the two
+// waiting on each other, and the database would refuse one of them
+describe("a write that moves the project's progress holds the project first", () => {
+  it.each([
+    ["finishPart", () => finishPart("proj-1", "part-1", { finishDate: null }), "updateMany"],
+    ["undoFinishPart", () => undoFinishPart("proj-1", "part-1"), "update"],
+    ["updatePart", () => updatePart("proj-1", "part-1", { name: "May", ...NO_SIZE }), "update"],
+    ["removePart", () => removePart("proj-1", "part-1"), "delete"],
+  ] as const)("%s", async (_, write, firstWrite) => {
+    assertSuccess(await write());
+
+    const [held] = mockPrisma.$queryRaw.mock.invocationCallOrder;
+    const [written] = mockPrisma.projectPart[firstWrite].mock.invocationCallOrder;
+    expect(held).toBeLessThan(written);
+  });
+});
+
+describe("finishPart's date", () => {
+  it.each([
+    ["one that is not a day", "2026-02-31", "Finish date doesn't look right. Check the year."],
+    ["one in the future", "2999-01-01", "Finish date cannot be in the future"],
+  ])("refuses %s", async (_, finishDate, error) => {
+    const result = await finishPart("proj-1", "part-1", { finishDate });
+
+    assertFailure(result);
+    expect(result.error).toBe(error);
+    expectNothingWritten();
   });
 });
 

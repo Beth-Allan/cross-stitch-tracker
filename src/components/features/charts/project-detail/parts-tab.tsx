@@ -51,6 +51,7 @@ export function PartsTab({
     );
   }
 
+  const finishedCount = parts.filter(({ finishedAt }) => finishedAt !== null).length;
   const toCome = Math.max((partsExpected ?? 0) - parts.length, 0);
 
   return (
@@ -77,6 +78,7 @@ export function PartsTab({
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <p className="text-muted-foreground text-sm">
           {toCome > 0 ? `${parts.length} of ${partsExpected} in` : partCount(parts.length)}
+          {finishedCount > 0 && ` · ${finishedCount} finished`}
         </p>
         <Button size="sm" onClick={() => setAdding(true)} className="min-h-11 md:min-h-0">
           <Plus className="size-3.5" data-icon="inline-start" />

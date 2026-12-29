@@ -65,6 +65,7 @@ function project(id: string) {
     chartId: `chart-of-${id}`,
     startingStitches: 0,
     stitchesCompleted: 0,
+    parts: [],
     chart: { stitchCount: 10000, stitchesWide: 0, stitchesHigh: 0 },
   };
 }
@@ -107,6 +108,7 @@ describe("a session's photo belongs to it", () => {
       saveRow({ ...rows.get(where.id), ...data, id: where.id }),
     );
     mockPrisma.stitchSession.aggregate.mockResolvedValue({ _sum: { stitchCount: 100 } });
+    mockPrisma.project.update.mockResolvedValue({ stitchesCompleted: 100 });
     mockPrisma.$transaction.mockImplementation(async (work: (tx: unknown) => unknown) =>
       work(mockPrisma),
     );

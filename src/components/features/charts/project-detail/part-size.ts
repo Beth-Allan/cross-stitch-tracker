@@ -1,4 +1,5 @@
 import type { PartData } from "@/types/chart";
+import { formatCalendarDate } from "@/lib/utils/calendar-date";
 import { formatNumber } from "@/lib/utils/format-number";
 import { calculateProgressPercent } from "@/lib/utils/progress";
 import { partSize } from "@/lib/utils/size-category";
@@ -41,16 +42,26 @@ export function partSizeText(part: PartData): string {
   return `${stitchesText(count)}${approximate ? " (approx.)" : ""}`;
 }
 
-/** The one line under a part's name: its size, and how far into it she is once she has started. */
+/** The one line under a part's name: when it was finished, or its size and how far into it she is. */
 export function partLine(part: PartData): string {
+  if (part.finishedAt) {
+    return part.finishDate
+      ? `Finished ${formatCalendarDate(part.finishDate)}`
+      : "Finished · no date";
+  }
   if (part.stitched === 0) return partSizeText(part);
   const { count } = partSize(part);
   if (count === 0) return `${stitchesText(part.stitched)} · no stitch count yet`;
   return `${formatNumber(part.stitched)} of ${stitchesText(count)}`;
 }
 
+/** What counts as stitched: a finished part is all of its size, whatever its sessions say. */
+export function countedStitches(part: PartData): number {
+  return part.finishedAt ? Math.max(part.stitched, partSize(part).count) : part.stitched;
+}
+
 /** Null for a part with no size: there is nothing to measure it against. */
 export function partPercent(part: PartData): number | null {
   const { count } = partSize(part);
-  return count === 0 ? null : calculateProgressPercent(part.stitched, count);
+  return count === 0 ? null : calculateProgressPercent(countedStitches(part), count);
 }

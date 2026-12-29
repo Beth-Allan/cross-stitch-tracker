@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, userEvent, waitFor, within } from "@/__tests__/test-utils";
 import { toast } from "sonner";
+import { deviceCalendarDate } from "@/lib/utils/calendar-date";
 import type { ActiveProjectForPicker, LoggingPart } from "@/types/session";
 import { LogSessionModal } from "./log-session-modal";
 
@@ -18,7 +19,7 @@ vi.mock("sonner", () => ({
   toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), warning: vi.fn() }),
 }));
 
-const NO_FIGURES = { stitched: 0, size: 0 };
+const NO_FIGURES = { stitched: 0, untracked: 0, size: 0, finishDay: null };
 const unfinished = (id: string, name: string, figures = NO_FIGURES): LoggingPart => ({
   id,
   name,
@@ -190,13 +191,94 @@ describe("logging to a project with parts", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
+  describe("a finished part whose sessions fell short", () => {
+    // 850 logged of 1,000, so 150 of the project's stitches are its top-up
+    const FULL = {
+      ...MONTHLY,
+      stitchesCompleted: 1000,
+      totalStitches: 1000,
+      parts: [
+        {
+          ...finished("jan", "January"),
+          stitched: 850,
+          untracked: 150,
+          size: 1000,
+          finishDay: "2026-01-31",
+        },
+      ],
+    };
+
+    it("asks nothing about stitches that only fill its top-up in", async () => {
+      const { user } = await renderBox({ lockedProjectId: "monthly", activeProjects: [FULL] });
+      await user.click(screen.getByRole("button", { name: /1 finished/ }));
+
+      await user.type(box("January"), "150");
+      await user.click(screen.getByRole("button", { name: "Log Stitches" }));
+
+      await waitFor(() => expect(mockCreateSession).toHaveBeenCalled());
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    });
+
+    it("counts only what goes beyond the top-up", async () => {
+      const { user } = await renderBox({ lockedProjectId: "monthly", activeProjects: [FULL] });
+      await user.click(screen.getByRole("button", { name: /1 finished/ }));
+
+      await user.type(box("January"), "170");
+      await user.click(screen.getByRole("button", { name: "Log Stitches" }));
+
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        "Twelve Months past 100% — 1,020 of 1,000 stitches.",
+      );
+    });
+
+    it("lets stitches for no part fill it in too, up to the day it was finished", async () => {
+      const finishedToday = {
+        ...FULL,
+        parts: [{ ...FULL.parts[0], finishDay: deviceCalendarDate() }],
+      };
+      const { user } = await renderBox({
+        lockedProjectId: "monthly",
+        activeProjects: [finishedToday],
+      });
+
+      await user.type(box("Not for a part"), "150");
+      await user.click(screen.getByRole("button", { name: "Log Stitches" }));
+
+      await waitFor(() => expect(mockCreateSession).toHaveBeenCalled());
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    });
+
+    it("asks about stitches for no part logged after that day", async () => {
+      const { user } = await renderBox({ lockedProjectId: "monthly", activeProjects: [FULL] });
+
+      await user.type(box("Not for a part"), "150");
+      await user.click(screen.getByRole("button", { name: "Log Stitches" }));
+
+      expect(await screen.findByRole("alert")).toHaveTextContent("1,150 of 1,000");
+    });
+
+    it("gives the top-up back when an edit takes stitches off the part", async () => {
+      const { user } = await renderBox({
+        lockedProjectId: "monthly",
+        activeProjects: [FULL],
+        editSession: { ...SHARED, stitchCount: 100, parts: [{ partId: "jan", stitches: 100 }] },
+      });
+
+      await user.clear(box("January"));
+      await user.type(box("Not for a part"), "30");
+      await user.click(screen.getByRole("button", { name: "Save Changes" }));
+
+      expect(await screen.findByRole("alert")).toHaveTextContent("1,030 of 1,000");
+    });
+  });
+
   describe("a part going past its own size", () => {
     const SIZED = {
       ...MONTHLY,
       parts: [
-        unfinished("mar", "March", { stitched: 2600, size: 2700 }),
-        unfinished("apr", "April", { stitched: 1950, size: 2000 }),
-        unfinished("may", "May", { stitched: 5000, size: 0 }),
+        unfinished("mar", "March", { stitched: 2600, untracked: 0, size: 2700, finishDay: null }),
+        unfinished("apr", "April", { stitched: 1950, untracked: 0, size: 2000, finishDay: null }),
+        unfinished("may", "May", { stitched: 5000, untracked: 0, size: 0, finishDay: null }),
       ],
     };
 
@@ -282,7 +364,14 @@ describe("logging to a project with parts", () => {
           ...SHARED,
           stitchCount: 150,
           parts: [{ partId: "mar", stitches: 150 }],
-          projectParts: [unfinished("mar", "March", { stitched: 2800, size: 2700 })],
+          projectParts: [
+            unfinished("mar", "March", {
+              stitched: 2800,
+              untracked: 0,
+              size: 2700,
+              finishDay: null,
+            }),
+          ],
         },
       });
 

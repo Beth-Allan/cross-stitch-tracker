@@ -1,16 +1,25 @@
 "use client";
 
 import { useId, useState } from "react";
-import { ArrowUpDown, ChevronDown, ChevronRight, Pencil } from "lucide-react";
+import { ArrowUpDown, Check, ChevronDown, ChevronRight, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { undoFinishPart } from "@/lib/actions/part-actions";
+import { cn } from "@/lib/utils";
+import { formatCalendarDate } from "@/lib/utils/calendar-date";
+import { formatNumber } from "@/lib/utils/format-number";
 import { partSize } from "@/lib/utils/size-category";
+import { STATUS_CONFIG } from "@/lib/utils/status";
 import { DetailRow } from "../detail-row";
 import { ProgressBar } from "../progress-bar";
 import type { PartData } from "@/types/chart";
+import { FinishPartForm } from "./finish-part-form";
 import { MovePartDialog } from "./move-part-dialog";
 import { PartEditForm, RemovePartButton, type PartField } from "./part-edit-form";
-import { partLine, partPercent, partSizeText, stitchesText } from "./part-size";
+import { countedStitches, partLine, partPercent, partSizeText, stitchesText } from "./part-size";
 import { RemovePartDialog } from "./remove-part-dialog";
+import { usePartWrite } from "./use-part-write";
+
+const FINISHED = STATUS_CONFIG.FINISHED;
 
 interface PartRowProps {
   projectId: string;
@@ -24,9 +33,12 @@ export function PartRow({ projectId, part, number, parts }: PartRowProps) {
   const panelId = useId();
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<PartField | null>(null);
+  const [finishing, setFinishing] = useState(false);
+  const undo = usePartWrite();
   const [moving, setMoving] = useState(false);
   const [removing, setRemoving] = useState(false);
   const percent = partPercent(part);
+  const finished = part.finishedAt !== null;
   const Chevron = open ? ChevronDown : ChevronRight;
 
   return (
@@ -38,14 +50,19 @@ export function PartRow({ projectId, part, number, parts }: PartRowProps) {
         onClick={() => setOpen(!open)}
         className="focus-visible:ring-ring flex min-h-11 w-full items-center gap-3 rounded-md py-2 text-left outline-none focus-visible:ring-2 md:py-3"
       >
-        <span className="bg-muted text-muted-foreground flex h-8 min-w-8 shrink-0 items-center justify-center rounded-lg px-1 font-mono text-xs font-bold">
-          {number}
+        <span
+          className={cn(
+            "flex h-8 min-w-8 shrink-0 items-center justify-center rounded-lg px-1 font-mono text-xs font-bold",
+            finished ? [FINISHED.bgClass, FINISHED.textClass] : "bg-muted text-muted-foreground",
+          )}
+        >
+          {finished ? <Check className="size-4" strokeWidth={2.5} aria-hidden="true" /> : number}
         </span>{" "}
         <span className="min-w-0 flex-1">
           <span className="text-foreground block truncate text-sm font-medium">{part.name}</span>{" "}
           <span className="text-muted-foreground block truncate text-xs">{partLine(part)}</span>
         </span>{" "}
-        {percent !== null && <RowProgress percent={percent} />}
+        {percent !== null && <RowProgress percent={percent} finished={finished} />}
         <Chevron className="text-muted-foreground size-4 shrink-0" aria-hidden="true" />
       </button>
 
@@ -59,14 +76,50 @@ export function PartRow({ projectId, part, number, parts }: PartRowProps) {
             onClose={() => setEditing(null)}
             onRemove={() => setRemoving(true)}
           />
+        ) : finishing ? (
+          <FinishPartForm projectId={projectId} part={part} onClose={() => setFinishing(false)} />
         ) : (
           <>
             {percent !== null && (
-              <ProgressBar value={part.stitched} max={partSize(part).count} className="mb-2" />
+              <ProgressBar
+                value={countedStitches(part)}
+                max={partSize(part).count}
+                color={finished ? FINISHED.dotClass : undefined}
+                className="mb-2"
+              />
             )}
             <DetailRow label="Size" value={<SizeValue part={part} onEdit={setEditing} />} />
             <DetailRow label="Stitched" value={<StitchedValue part={part} />} />
+            <DetailRow
+              label="Finished"
+              value={<FinishedValue part={part} onEdit={() => setFinishing(true)} />}
+            />
+            {undo.error && (
+              <p role="alert" className="text-destructive mt-3 text-sm">
+                {undo.error}
+              </p>
+            )}
             <div className="mt-4 flex flex-wrap items-center gap-2">
+              {finished ? (
+                <Button
+                  variant="outline"
+                  onClick={() =>
+                    undo.run(
+                      () => undoFinishPart(projectId, part.id),
+                      () => {},
+                    )
+                  }
+                  disabled={undo.isPending}
+                  className="min-h-11 md:min-h-0"
+                >
+                  {undo.isPending ? "Undoing..." : "Undo finish"}
+                </Button>
+              ) : (
+                <Button onClick={() => setFinishing(true)} className="min-h-11 md:min-h-0">
+                  <Check className="size-4" data-icon="inline-start" />
+                  Mark finished
+                </Button>
+              )}
               <Button
                 variant="outline"
                 onClick={() => setEditing("name")}
@@ -103,20 +156,24 @@ export function PartRow({ projectId, part, number, parts }: PartRowProps) {
         onOpenChange={setRemoving}
         projectId={projectId}
         part={part}
+        parts={parts}
       />
     </li>
   );
 }
 
 /** On a phone the percentage stands alone: the bar would leave the name no room. */
-function RowProgress({ percent }: { percent: number }) {
+function RowProgress({ percent, finished }: { percent: number; finished: boolean }) {
   return (
     <span className="flex shrink-0 items-center gap-2 sm:w-36">
       <span
         aria-hidden="true"
         className="bg-muted hidden h-1.5 flex-1 overflow-hidden rounded-full sm:block"
       >
-        <span className="bg-primary block h-full rounded-full" style={{ width: `${percent}%` }} />
+        <span
+          className={cn("block h-full rounded-full", finished ? FINISHED.dotClass : "bg-primary")}
+          style={{ width: `${percent}%` }}
+        />
       </span>
       <span className="text-muted-foreground text-right font-mono text-xs tabular-nums sm:w-9">
         {percent}%
@@ -129,11 +186,38 @@ function StitchedValue({ part }: { part: PartData }) {
   const stitched = stitchesText(part.stitched);
   const percent = partPercent(part);
 
+  if (percent !== null && part.finishedAt) {
+    return (
+      <>
+        <span className="block">
+          {formatNumber(countedStitches(part))} · {percent}%
+        </span>
+        {part.stitched < partSize(part).count && (
+          <span className="text-muted-foreground block text-xs">
+            {formatNumber(part.stitched)} logged in sessions
+            {part.untracked > 0 && `, ${formatNumber(part.untracked)}\u00a0untracked`}
+          </span>
+        )}
+      </>
+    );
+  }
   if (percent !== null) return `${stitched} · ${percent}%`;
   return (
     <>
       <span className="block">{stitched}</span>
       <span className="text-muted-foreground block text-xs">No percentage until it has a size</span>
+    </>
+  );
+}
+
+function FinishedValue({ part, onEdit }: { part: PartData; onEdit: () => void }) {
+  if (!part.finishedAt) return <span className="text-muted-foreground">Not yet</span>;
+  return (
+    <>
+      <span className="block">
+        {part.finishDate ? formatCalendarDate(part.finishDate) : "Finished, no date"}
+      </span>
+      <EditLink onClick={onEdit}>{part.finishDate ? "Change date" : "Add date"}</EditLink>
     </>
   );
 }

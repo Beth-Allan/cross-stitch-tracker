@@ -7,7 +7,7 @@ const FEBRUARY = { id: "feb", name: "February" };
 const MARCH = { id: "mar", name: "March" };
 const APRIL = { id: "apr", name: "April" };
 const MAY = { id: "may", name: "May" };
-const NO_FIGURES = { stitched: 0, size: 0 };
+const NO_FIGURES = { stitched: 0, untracked: 0, finishDay: null, size: 0 };
 
 /** A part whose newest session is the one given, or that no session names. */
 function part(

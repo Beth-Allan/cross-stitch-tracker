@@ -102,7 +102,17 @@ describe("SessionsPageClient", () => {
   it("hands the dialog the session's split and its project's parts, so an edit keeps them", async () => {
     const user = userEvent.setup();
     const parts = [{ partId: "mar", stitches: 150 }];
-    const projectParts = [{ id: "mar", name: "March", finished: true, stitched: 150, size: 0 }];
+    const projectParts = [
+      {
+        id: "mar",
+        name: "March",
+        finished: true,
+        stitched: 150,
+        untracked: 0,
+        finishDay: null,
+        size: 0,
+      },
+    ];
     renderClient([{ ...session, parts, projectParts }]);
 
     await user.click(screen.getByRole("button", { name: "Edit first session" }));

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { tooLong, wholeNumber } from "@/lib/validations/fields";
+import { optionalDateBox, tooLong, wholeNumber } from "@/lib/validations/fields";
 
 /** The text limit, exported so a name box stops at the same length its schema does. */
 export const MAX_PART_NAME_LENGTH = 200;
@@ -45,6 +45,9 @@ export const movePartSchema = z.object({
   afterPartId: partId(PICK_A_PLACE).nullable(),
 });
 
+/** The day she finished it, which can be left blank. */
+export const finishPartSchema = z.object({ finishDate: optionalDateBox("Finish date") });
+
 /** The two figures the notice showed, so a page gone stale never settles a different pair. */
 export const seenCountsSchema = z.object({
   ownCount: wholeNumber("Stitch count").min(1, "Stitch count must be at least 1"),
@@ -54,4 +57,5 @@ export const seenCountsSchema = z.object({
 export type PartInput = z.input<typeof partSchema>;
 export type AddPartsInput = z.input<typeof addPartsSchema>;
 export type MovePartInput = z.input<typeof movePartSchema>;
+export type FinishPartInput = z.input<typeof finishPartSchema>;
 export type SeenCountsInput = z.input<typeof seenCountsSchema>;

@@ -25,9 +25,9 @@ import type { UpdateProjectSettingsInput } from "@/lib/validations/supply";
 import { updateProjectSettingsSchema } from "@/lib/validations/supply";
 import { parseCalendarDate } from "@/lib/utils/calendar-date";
 import { PROJECT_STATUSES } from "@/lib/utils/status";
-import { loadPartStitches } from "@/lib/queries/part-stitches";
-import { PARTS_ORDER, STITCHED_PART_SELECT } from "@/lib/utils/logging-parts";
-import { PART_SIZE_SELECT, PROJECT_PARTS_SELECT } from "@/lib/utils/size-category";
+import { loadPartFigures } from "@/lib/queries/part-stitches";
+import { PART_FIGURES_SELECT, PARTS_ORDER } from "@/lib/utils/logging-parts";
+import { PROJECT_PARTS_SELECT } from "@/lib/utils/size-category";
 
 /** Thrown inside a transaction so it rolls back, then returned as its own message. */
 class FabricAlreadyLinkedError extends Error {
@@ -679,10 +679,7 @@ export async function getChart(chartId: string) {
           storageLocation: { select: { id: true, name: true } },
           stitchingApp: { select: { id: true, name: true } },
           fabric: { include: { brand: true } },
-          parts: {
-            orderBy: PARTS_ORDER,
-            select: { ...STITCHED_PART_SELECT, ...PART_SIZE_SELECT },
-          },
+          parts: { orderBy: PARTS_ORDER, select: PART_FIGURES_SELECT },
         },
       },
       designer: true,
@@ -708,8 +705,8 @@ export async function getChart(chartId: string) {
     return null;
   }
   const { project } = chart;
-  const withStitches = await loadPartStitches(user.id, project.parts);
-  return { ...chart, project: { ...project, parts: withStitches(project.parts) } };
+  const withFigures = await loadPartFigures(user.id, [project]);
+  return { ...chart, project: { ...project, parts: withFigures(project.parts) } };
 }
 
 export async function getCharts() {
