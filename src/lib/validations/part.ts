@@ -48,6 +48,20 @@ export const movePartSchema = z.object({
 /** The day she finished it, which can be left blank. */
 export const finishPartSchema = z.object({ finishDate: optionalDateBox("Finish date") });
 
+/** A bound on one request, far past any project's parts */
+const MAX_PARTS_PER_FINISH = 1000;
+
+/** Several parts finished on one day, or on no day she remembers. */
+export const finishPartsSchema = finishPartSchema.extend({
+  partIds: z
+    .array(partIdSchema)
+    .min(1, "Pick at least one part")
+    .max(MAX_PARTS_PER_FINISH, "You can finish up to 1,000 parts at a time"),
+});
+
+/** The day she finished the whole project, which can be left blank. */
+export const finishProjectSchema = finishPartSchema;
+
 /** The two figures the notice showed, so a page gone stale never settles a different pair. */
 export const seenCountsSchema = z.object({
   ownCount: wholeNumber("Stitch count").min(1, "Stitch count must be at least 1"),
@@ -58,4 +72,6 @@ export type PartInput = z.input<typeof partSchema>;
 export type AddPartsInput = z.input<typeof addPartsSchema>;
 export type MovePartInput = z.input<typeof movePartSchema>;
 export type FinishPartInput = z.input<typeof finishPartSchema>;
+export type FinishPartsInput = z.input<typeof finishPartsSchema>;
+export type FinishProjectInput = z.input<typeof finishProjectSchema>;
 export type SeenCountsInput = z.input<typeof seenCountsSchema>;

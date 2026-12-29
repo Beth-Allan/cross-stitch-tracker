@@ -13,6 +13,7 @@ import { DetailRow } from "../detail-row";
 import { ProgressBar } from "../progress-bar";
 import type { PartData } from "@/types/chart";
 import { FinishPartForm } from "./finish-part-form";
+import type { ProjectOffer } from "./finish-project-dialog";
 import { MovePartDialog } from "./move-part-dialog";
 import { PartEditForm, RemovePartButton, type PartField } from "./part-edit-form";
 import { countedStitches, partLine, partPercent, partSizeText, stitchesText } from "./part-size";
@@ -20,6 +21,7 @@ import { RemovePartDialog } from "./remove-part-dialog";
 import { usePartWrite } from "./use-part-write";
 
 const FINISHED = STATUS_CONFIG.FINISHED;
+const ROW_CLASSES = "flex min-h-11 items-center gap-3 py-2 md:py-3";
 
 interface PartRowProps {
   projectId: string;
@@ -27,47 +29,57 @@ interface PartRowProps {
   number: number;
   /** Every part of the project, in order: the places this one can move to. */
   parts: PartData[];
+  /** Set while she is picking parts to finish together; a finished part cannot be picked. */
+  selection?: { checked: boolean; onToggle: () => void };
+  onFinished: (offer: ProjectOffer | null) => void;
 }
 
-export function PartRow({ projectId, part, number, parts }: PartRowProps) {
+export function PartRow({ projectId, part, number, parts, selection, onFinished }: PartRowProps) {
   const panelId = useId();
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<PartField | null>(null);
   const [finishing, setFinishing] = useState(false);
+  const markedAt = part.finishedAt?.getTime() ?? null;
+  const [formMarkedAt, setFormMarkedAt] = useState(markedAt);
   const undo = usePartWrite();
   const [moving, setMoving] = useState(false);
   const [removing, setRemoving] = useState(false);
   const percent = partPercent(part);
   const finished = part.finishedAt !== null;
+
+  // A step left open here would otherwise turn into a change of date, holding a date she never chose
+  if (markedAt !== formMarkedAt) {
+    setFormMarkedAt(markedAt);
+    setFinishing(false);
+  }
   const Chevron = open ? ChevronDown : ChevronRight;
 
   return (
     <li>
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={panelId}
-        onClick={() => setOpen(!open)}
-        className="focus-visible:ring-ring flex min-h-11 w-full items-center gap-3 rounded-md py-2 text-left outline-none focus-visible:ring-2 md:py-3"
-      >
-        <span
+      {selection ? (
+        <SelectRow part={part} number={number} {...selection} />
+      ) : (
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={panelId}
+          onClick={() => setOpen(!open)}
           className={cn(
-            "flex h-8 min-w-8 shrink-0 items-center justify-center rounded-lg px-1 font-mono text-xs font-bold",
-            finished ? [FINISHED.bgClass, FINISHED.textClass] : "bg-muted text-muted-foreground",
+            ROW_CLASSES,
+            "focus-visible:ring-ring w-full rounded-md text-left outline-none focus-visible:ring-2",
           )}
         >
-          {finished ? <Check className="size-4" strokeWidth={2.5} aria-hidden="true" /> : number}
-        </span>{" "}
-        <span className="min-w-0 flex-1">
-          <span className="text-foreground block truncate text-sm font-medium">{part.name}</span>{" "}
-          <span className="text-muted-foreground block truncate text-xs">{partLine(part)}</span>
-        </span>{" "}
-        {percent !== null && <RowProgress percent={percent} finished={finished} />}
-        <Chevron className="text-muted-foreground size-4 shrink-0" aria-hidden="true" />
-      </button>
+          <RowSummary part={part} number={number} />
+          <Chevron className="text-muted-foreground size-4 shrink-0" aria-hidden="true" />
+        </button>
+      )}
 
-      {/* Hidden rather than unmounted, so folding the row never drops an edit in progress */}
-      <div id={panelId} hidden={!open} className="bg-muted/50 mb-3 rounded-lg p-4">
+      {/* Hidden rather than unmounted, so neither folding the row nor picking drops an edit in progress */}
+      <div
+        id={panelId}
+        hidden={!open || selection !== undefined}
+        className="bg-muted/50 mb-3 rounded-lg p-4"
+      >
         {editing ? (
           <PartEditForm
             projectId={projectId}
@@ -77,7 +89,12 @@ export function PartRow({ projectId, part, number, parts }: PartRowProps) {
             onRemove={() => setRemoving(true)}
           />
         ) : finishing ? (
-          <FinishPartForm projectId={projectId} part={part} onClose={() => setFinishing(false)} />
+          <FinishPartForm
+            projectId={projectId}
+            part={part}
+            onClose={() => setFinishing(false)}
+            onFinished={onFinished}
+          />
         ) : (
           <>
             {percent !== null && (
@@ -159,6 +176,63 @@ export function PartRow({ projectId, part, number, parts }: PartRowProps) {
         parts={parts}
       />
     </li>
+  );
+}
+
+/** The row while she is picking: all of it is the tick box, and a finished part has none. */
+function SelectRow({
+  part,
+  number,
+  checked,
+  onToggle,
+}: {
+  part: PartData;
+  number: number;
+  checked: boolean;
+  onToggle: () => void;
+}) {
+  if (part.finishedAt !== null) {
+    return (
+      <div className={ROW_CLASSES}>
+        <span className="size-4 shrink-0" aria-hidden="true" />
+        <RowSummary part={part} number={number} />
+      </div>
+    );
+  }
+  return (
+    <label className={cn(ROW_CLASSES, "cursor-pointer")}>
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={onToggle}
+        aria-label={`Select ${part.name}`}
+        className="border-border accent-primary size-4 shrink-0 rounded"
+      />
+      <RowSummary part={part} number={number} />
+    </label>
+  );
+}
+
+function RowSummary({ part, number }: { part: PartData; number: number }) {
+  const percent = partPercent(part);
+  const finished = part.finishedAt !== null;
+
+  return (
+    <>
+      <span
+        className={cn(
+          "flex h-8 min-w-8 shrink-0 items-center justify-center rounded-lg px-1 font-mono text-xs font-bold",
+          finished ? [FINISHED.bgClass, FINISHED.textClass] : "bg-muted text-muted-foreground",
+        )}
+      >
+        {finished ? <Check className="size-4" strokeWidth={2.5} aria-hidden="true" /> : number}
+      </span>{" "}
+      <span className="min-w-0 flex-1">
+        <span className="text-foreground block truncate text-sm font-medium">{part.name}</span>{" "}
+        <span className="text-muted-foreground block truncate text-xs">{partLine(part)}</span>
+      </span>{" "}
+      {percent !== null && <RowProgress percent={percent} finished={finished} />}
+    </>
   );
 }
 

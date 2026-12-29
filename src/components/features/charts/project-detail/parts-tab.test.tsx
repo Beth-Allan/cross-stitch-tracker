@@ -10,6 +10,8 @@ vi.mock("@/lib/actions/part-actions", () => ({
   addPart: vi.fn(),
   addParts: vi.fn(),
   finishPart: vi.fn(),
+  finishParts: vi.fn(),
+  finishProject: vi.fn(),
   followPartsSum: vi.fn(),
   keepOwnCount: vi.fn(),
   movePart: vi.fn(),
@@ -47,6 +49,7 @@ function renderTab(
       partsExpected={partsExpected}
       justAdded={justAdded}
       onAddParts={onAddParts}
+      onFinished={vi.fn()}
     />,
   );
   return { onAddParts };

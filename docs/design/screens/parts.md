@@ -171,7 +171,11 @@ chart's files" · Picture (optional): "Add picture" · Colours: "Same as January
   finished" and "Cancel". The date and the photo are asked together and either can be skipped.
 - **Several in one step (6; call ⑯).** `s=project&v=select`. "Select" puts a tick box on every row and
   takes away the file buttons and chevrons. The header becomes a bar: "3 selected" · "Finish date
-  (optional)" · "Cancel" · "Mark 3 finished".
+  (optional)" · "Cancel" · "Mark 3 finished". A finished part has no tick box (D-167).
+- **After the last part she expects** (D-167; not drawn, Beth picked it from a description). A box: "Every part is
+  finished", "Mark Twelve Months finished too?", "Finish date (optional)" filled in with the latest of the parts'
+  dates (where none has one, any date the project already has), "Mark project finished" and "Not now". It asks once, at that moment, after one part or several, and
+  never on a project already Finished or FFO. "Not now" changes nothing.
 - **Undo:** "Undo finish" on the open part (§3). A finished part with no date reads so, with "Add
   date".
 - **S-6's own calls, for her to see on its preview:** "Change date" beside a date; a "Clear date" button by
@@ -181,6 +185,12 @@ chart's files" · Picture (optional): "Add picture" · Colours: "Same as January
   since its stitches may then count for another part.", or the second sentence alone, "can drop", for a part with none untracked. Where a part is finished, the bar of §11 ends "The
   project's progress can change, since a finished part already counts in full." in place of "Only the part
   changes."
+- **S-6b's own calls, for her to see on its preview:** "Select" starts with nothing ticked and no date, and is
+  left off once every part is finished; a line under the bar reads "No date. They will read “Finished · no
+  date”.", or "Every part you tick gets this date."; the box's empty date reads "No date. You can add one later
+  from the project's edit page."; and if a picked part was removed or finished in another tab, none is changed:
+  "The parts have changed. Reload the page and pick again." A box left open while the project moved on
+  elsewhere is refused the same way: "This project has changed. Reload the page and look again."
 
 ## 7. Pattern files
 
@@ -367,7 +377,6 @@ rule 4), with the recommendation given here where there is one.
   Count.
 - **The button that opens "Add pattern files"** (S-8). Recommended: beside "Select" on the Parts
   tab.
-- **The offer to finish the project** when its last expected part is finished (S-6b, S-R5).
 - **"Open pattern" when the last part stitched has no file** (S-13). Recommended: the button is
   left off.
 - **A shopping figure that is both "so far" and "+ unknown"** (S-11).

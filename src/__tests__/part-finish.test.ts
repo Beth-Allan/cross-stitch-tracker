@@ -32,7 +32,7 @@ const {
   giveSessionsToPart,
   updateSession,
 } = await import("@/lib/actions/session-actions");
-const { finishPart, removePart, undoFinishPart, updatePart } =
+const { finishPart, finishParts, finishProject, removePart, undoFinishPart, updatePart } =
   await import("@/lib/actions/part-actions");
 const { getChart } = await import("@/lib/actions/chart-actions");
 const { getMainDashboardData } = await import("@/lib/actions/dashboard-actions");
@@ -52,7 +52,11 @@ afterAll(() => database?.close(), 60_000);
 /** A project whose parts are 1,000 stitches each unless the test says otherwise. */
 async function projectWith(
   partCount: number,
-  { startingStitches = 0, stitchCount = 1000 as number | null } = {},
+  {
+    startingStitches = 0,
+    stitchCount = 1000 as number | null,
+    partsExpected = null as number | null,
+  } = {},
 ) {
   const chart = await database.prisma.chart.create({
     data: {
@@ -64,6 +68,7 @@ async function projectWith(
           status: "IN_PROGRESS",
           startingStitches,
           stitchesCompleted: startingStitches,
+          partsExpected,
           parts: {
             create: Array.from({ length: partCount }, (_, sortOrder) => ({
               name: `Part ${sortOrder + 1}`,
@@ -314,5 +319,178 @@ describe("finishPart", () => {
     assertFailure(result);
     expect(result.error).toBe("Finish date cannot be in the future");
     expect(await progressOf(projectId)).toBe(0);
+  });
+});
+
+describe("finishing several parts in one step", () => {
+  const finishedOf = async (projectId: string) =>
+    (
+      await database.prisma.projectPart.findMany({
+        where: { projectId, finishedAt: { not: null } },
+        orderBy: { sortOrder: "asc" },
+      })
+    ).map(({ id, finishDate }) => ({ id, finishDate }));
+
+  it.each([
+    ["one date for all of them", "2026-03-31", new Date("2026-03-31T00:00:00Z")],
+    ["no date", null, null],
+  ])("marks five of twelve, with %s", async (_, finishDate, saved) => {
+    const { projectId, partIds } = await projectWith(12);
+    const five = partIds.slice(0, 5);
+
+    assertSuccess(await finishParts(projectId, { partIds: five, finishDate }));
+
+    expect(await finishedOf(projectId)).toEqual(five.map((id) => ({ id, finishDate: saved })));
+    expect(await progressOf(projectId)).toBe(5000);
+  });
+
+  it("gives the progress that finishing them one by one gives", async () => {
+    // 850 logged to part 1, 400 to no part before the day and 300 after it, 1,300 to part 3:
+    // parts 1 to 3 fall short by 1,150, of which the 400 and part 3's extra 300 cover 700
+    async function logged() {
+      const project = await projectWith(4);
+      await log(project.projectId, "2026-03-10", 850, project.partIds[0]);
+      await log(project.projectId, "2026-03-11", 400);
+      await log(project.projectId, "2026-03-12", 1300, project.partIds[2]);
+      await log(project.projectId, "2026-04-05", 300);
+      return project;
+    }
+    const together = await logged();
+    const oneByOne = await logged();
+
+    assertSuccess(
+      await finishParts(together.projectId, {
+        partIds: together.partIds.slice(0, 3),
+        finishDate: "2026-03-31",
+      }),
+    );
+    for (const partId of oneByOne.partIds.slice(0, 3)) {
+      await finish(oneByOne.projectId, partId, "2026-03-31");
+    }
+
+    expect(await progressOf(together.projectId)).toBe(3300);
+    expect(await progressOf(oneByOne.projectId)).toBe(3300);
+  });
+
+  it("changes none of them when one is gone, or was finished in another tab", async () => {
+    const { projectId, partIds } = await projectWith(4);
+    assertSuccess(await removePart(projectId, partIds[0]));
+    await finish(projectId, partIds[1], "2026-02-28");
+
+    for (const stale of [partIds[0], partIds[1]]) {
+      const result = await finishParts(projectId, {
+        partIds: [stale, partIds[2], partIds[3]],
+        finishDate: "2026-03-31",
+      });
+      assertFailure(result);
+      expect(result.error).toBe("The parts have changed. Reload the page and pick again.");
+    }
+
+    expect(await finishedOf(projectId)).toEqual([
+      { id: partIds[1], finishDate: new Date("2026-02-28T00:00:00Z") },
+    ]);
+    expect(await progressOf(projectId)).toBe(1000);
+  });
+
+  it("never touches another project's part", async () => {
+    const { projectId, partIds } = await projectWith(1);
+    const other = await projectWith(1);
+
+    assertFailure(
+      await finishParts(projectId, { partIds: [partIds[0], other.partIds[0]], finishDate: null }),
+    );
+    expect(await finishedOf(projectId)).toEqual([]);
+    expect(await finishedOf(other.projectId)).toEqual([]);
+  });
+});
+
+describe("the offer to finish the project", () => {
+  async function offerAfter(projectId: string, partId: string, finishDate: string | null = null) {
+    const result = await finishPart(projectId, partId, { finishDate });
+    assertSuccess(result);
+    return result.projectOffer;
+  }
+
+  it("comes with the last part, filled in with the latest of the parts' dates", async () => {
+    const { projectId, partIds } = await projectWith(3);
+
+    expect(await offerAfter(projectId, partIds[0], "2026-03-31")).toBeNull();
+    expect(await offerAfter(projectId, partIds[1], "2026-01-31")).toBeNull();
+    expect(await offerAfter(projectId, partIds[2])).toEqual({ finishDate: "2026-03-31" });
+  });
+
+  it("comes when several finished together are the last", async () => {
+    const { projectId, partIds } = await projectWith(3);
+    await finish(projectId, partIds[0], null);
+
+    const some = await finishParts(projectId, { partIds: [partIds[1]], finishDate: null });
+    assertSuccess(some);
+    expect(some.projectOffer).toBeNull();
+    const rest = await finishParts(projectId, { partIds: [partIds[2]], finishDate: null });
+    assertSuccess(rest);
+    expect(rest.projectOffer).toEqual({ finishDate: null });
+  });
+
+  it("keeps the date the project already has when no part gives one", async () => {
+    const { projectId, partIds } = await projectWith(1);
+    await database.prisma.project.update({
+      where: { id: projectId },
+      data: { finishDate: new Date("2026-02-14T00:00:00Z") },
+    });
+    expect(await offerAfter(projectId, partIds[0])).toEqual({ finishDate: "2026-02-14" });
+  });
+
+  it("waits for the parts still expected", async () => {
+    const { projectId, partIds } = await projectWith(2, { partsExpected: 3 });
+    const result = await finishParts(projectId, { partIds, finishDate: "2026-03-31" });
+    assertSuccess(result);
+    expect(result.projectOffer).toBeNull();
+  });
+
+  it("does not come from a changed date", async () => {
+    const { projectId, partIds } = await projectWith(1);
+    expect(await offerAfter(projectId, partIds[0])).not.toBeNull();
+    expect(await offerAfter(projectId, partIds[0], "2026-03-31")).toBeNull();
+  });
+
+  it.each(["FINISHED", "FFO"] as const)("does not come on a project already %s", async (status) => {
+    const { projectId, partIds } = await projectWith(1);
+    await database.prisma.project.update({ where: { id: projectId }, data: { status } });
+    expect(await offerAfter(projectId, partIds[0])).toBeNull();
+  });
+
+  it("changes the project only once she says yes", async () => {
+    const { projectId, partIds } = await projectWith(1);
+    await offerAfter(projectId, partIds[0], "2026-03-31");
+    const project = () => database.prisma.project.findUniqueOrThrow({ where: { id: projectId } });
+    expect(await project()).toMatchObject({ status: "IN_PROGRESS", finishDate: null });
+
+    assertSuccess(await finishProject(projectId, { finishDate: "2026-04-02" }));
+
+    expect(await project()).toMatchObject({
+      status: "FINISHED",
+      finishDate: new Date("2026-04-02T00:00:00Z"),
+      stitchesCompleted: 1000,
+    });
+  });
+
+  it.each([
+    ["the project was finished or framed since", { status: "FFO" as const }],
+    ["another part is expected since", { partsExpected: 2 }],
+  ])("is refused once %s, and changes nothing", async (_, since) => {
+    const { projectId, partIds } = await projectWith(1);
+    expect(await offerAfter(projectId, partIds[0])).not.toBeNull();
+    const finishDate = new Date("2026-04-10T00:00:00Z");
+    await database.prisma.project.update({
+      where: { id: projectId },
+      data: { ...since, finishDate },
+    });
+
+    const result = await finishProject(projectId, { finishDate: "2026-04-02" });
+
+    assertFailure(result);
+    expect(result.error).toBe("This project has changed. Reload the page and look again.");
+    const project = await database.prisma.project.findUniqueOrThrow({ where: { id: projectId } });
+    expect(project).toMatchObject({ status: "IN_PROGRESS", ...since, finishDate });
   });
 });

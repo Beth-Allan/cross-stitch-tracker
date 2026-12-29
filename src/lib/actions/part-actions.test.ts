@@ -23,6 +23,8 @@ const {
   addPart,
   addParts,
   finishPart,
+  finishParts,
+  finishProject,
   followPartsSum,
   keepOwnCount,
   movePart,
@@ -72,6 +74,7 @@ beforeEach(() => {
   mockPrisma.projectPart.aggregate.mockResolvedValue({ _max: { sortOrder: null } });
   mockPrisma.projectPart.createMany.mockResolvedValue({ count: 1 });
   mockPrisma.projectPart.update.mockResolvedValue({});
+  mockPrisma.projectPart.updateMany.mockResolvedValue({ count: 1 });
   mockPrisma.projectPart.delete.mockResolvedValue({});
   mockPrisma.stitchSession.aggregate.mockResolvedValue({ _sum: { stitchCount: 0 } });
   mockPrisma.project.update.mockResolvedValue({ stitchesCompleted: 0 });
@@ -343,6 +346,16 @@ describe("cache invalidation on a finish", () => {
     assertSuccess(await undoFinishPart("proj-1", "part-1"));
     expectRefreshed();
   });
+
+  it("finishParts calls revalidateTag('stats') after saving", async () => {
+    assertSuccess(await finishParts("proj-1", { partIds: ["part-1"], finishDate: null }));
+    expectRefreshed();
+  });
+
+  it("finishProject calls revalidateTag('stats') after saving", async () => {
+    assertSuccess(await finishProject("proj-1", { finishDate: null }));
+    expectRefreshed();
+  });
 });
 
 // A move holds the project and then its parts. A write that took a part first could leave the two
@@ -350,6 +363,11 @@ describe("cache invalidation on a finish", () => {
 describe("a write that moves the project's progress holds the project first", () => {
   it.each([
     ["finishPart", () => finishPart("proj-1", "part-1", { finishDate: null }), "updateMany"],
+    [
+      "finishParts",
+      () => finishParts("proj-1", { partIds: ["part-1"], finishDate: null }),
+      "updateMany",
+    ],
     ["undoFinishPart", () => undoFinishPart("proj-1", "part-1"), "update"],
     ["updatePart", () => updatePart("proj-1", "part-1", { name: "May", ...NO_SIZE }), "update"],
     ["removePart", () => removePart("proj-1", "part-1"), "delete"],
@@ -373,6 +391,50 @@ describe("finishPart's date", () => {
     expect(result.error).toBe(error);
     expectNothingWritten();
   });
+});
+
+// What they save, and when the offer comes, is proved on a real database, in
+// `src/__tests__/part-finish.test.ts`
+describe.each([
+  [
+    "finishParts",
+    (finishDate: string | null) => finishParts("proj-1", { partIds: ["part-1"], finishDate }),
+  ],
+  ["finishProject", (finishDate: string | null) => finishProject("proj-1", { finishDate })],
+])("%s", (_, write) => {
+  it("refuses when signed out", async () => {
+    mockAuth.mockResolvedValueOnce(null);
+    await expect(write(null)).rejects.toThrow("Unauthorized");
+    expectNothingWritten();
+  });
+
+  it.each([
+    ["a project that is gone", null],
+    ["someone else's project", SOMEONE_ELSES],
+  ])("refuses %s", async (_, found) => {
+    mockPrisma.project.findUnique.mockResolvedValueOnce(found);
+    const result = await write(null);
+
+    assertFailure(result);
+    expect(result.error).toBe("Project not found");
+    expectNothingWritten();
+  });
+
+  it("refuses a day in the future", async () => {
+    const result = await write("2999-01-01");
+
+    assertFailure(result);
+    expect(result.error).toBe("Finish date cannot be in the future");
+    expectNothingWritten();
+  });
+});
+
+it("finishParts refuses an empty pick", async () => {
+  const result = await finishParts("proj-1", { partIds: [], finishDate: null });
+
+  assertFailure(result);
+  expect(result.error).toBe("Pick at least one part");
+  expectNothingWritten();
 });
 
 // Where the parts end up is proved on a real database, in `src/__tests__/parts-order.test.ts`

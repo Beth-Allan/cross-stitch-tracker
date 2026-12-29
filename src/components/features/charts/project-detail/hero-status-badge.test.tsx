@@ -49,4 +49,10 @@ describe("HeroStatusBadge", () => {
     expect(dot).toBeInTheDocument();
     expect(dot?.className).toContain("bg-[var(--status-kitted-dot)]");
   });
+
+  it("follows a status changed somewhere else on the page", () => {
+    const { rerender } = render(<HeroStatusBadge chartId="c1" currentStatus="IN_PROGRESS" />);
+    rerender(<HeroStatusBadge chartId="c1" currentStatus="FINISHED" />);
+    expect(screen.getByText("Finished")).toBeInTheDocument();
+  });
 });

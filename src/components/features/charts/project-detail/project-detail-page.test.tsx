@@ -58,6 +58,7 @@ vi.mock("./overview-tab", () => ({
 }));
 
 vi.mock("./add-parts-dialog", () => ({ AddPartsDialog: () => null }));
+vi.mock("./finish-project-dialog", () => ({ FinishProjectDialog: () => null }));
 vi.mock("./parts-tab", () => ({ PartsTab: vi.fn(() => null) }));
 
 vi.mock("./supplies-tab", () => ({

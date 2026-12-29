@@ -8,6 +8,8 @@ import { PartsTab } from "./parts-tab";
 vi.mock("@/lib/actions/part-actions", () => ({
   addPart: vi.fn(),
   finishPart: vi.fn(),
+  finishParts: vi.fn(),
+  finishProject: vi.fn(),
   followPartsSum: vi.fn(),
   keepOwnCount: vi.fn(),
   movePart: vi.fn(),
@@ -38,6 +40,7 @@ function renderTab(parts: PartData[]) {
       partsExpected={null}
       justAdded={0}
       onAddParts={vi.fn()}
+      onFinished={vi.fn()}
     />,
   );
 }
@@ -53,7 +56,7 @@ async function open(part: PartData) {
 beforeEach(() => {
   vi.clearAllMocks();
   vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-04-02T18:00:00Z") });
-  vi.mocked(finishPart).mockResolvedValue({ success: true });
+  vi.mocked(finishPart).mockResolvedValue({ success: true, projectOffer: null });
   vi.mocked(undoFinishPart).mockResolvedValue({ success: true });
 });
 
