@@ -54,36 +54,36 @@ export const PROJECT_PARTS_SELECT = {
 
 export interface StitchTotal {
   count: number;
-  /** Worked out from width × height, wholly or for some of the parts. */
+  /** Worked out from width × height. */
   approximate: boolean;
   /** Only the parts known today: more stitches will come, so nothing is measured against it. */
   soFar: boolean;
 }
 
-function sizeOf({ stitchCount, stitchesWide, stitchesHigh }: SizeFigures) {
-  return getEffectiveStitchCount(stitchCount ?? 0, stitchesWide ?? 0, stitchesHigh ?? 0);
-}
-
 /**
- * A chart's total stitches, on every screen (SES-003, SES-012): her own count; else its parts'
- * sum, once every part she expects is in and sized; else width × height; else the parts so far.
- * A count of 0 means nothing is known. The project is asked for, not optional, so that a query
- * which forgets the parts does not compile.
+ * A chart's total stitches, on every screen (SES-003): her own count; else its parts' sum, once
+ * every part she expects is in and has a count; else width × height; else the parts so far. Only a
+ * part's own count is ever added up: a SAL's frame has the whole design's width × height, which
+ * would count the parts inside it twice. A count of 0 means nothing is known. The project is asked
+ * for, not optional, so that a query which forgets the parts does not compile.
  */
 export function chartTotal(chart: SizeFigures, project: ProjectParts | null): StitchTotal {
-  const own = sizeOf(chart);
+  const own = getEffectiveStitchCount(
+    chart.stitchCount ?? 0,
+    chart.stitchesWide ?? 0,
+    chart.stitchesHigh ?? 0,
+  );
   const hasOwnCount = own.count > 0 && !own.approximate;
   if (hasOwnCount || !project || project.parts.length === 0) return { ...own, soFar: false };
 
-  const sizes = project.parts.map(sizeOf);
-  const sum = {
-    count: sizes.reduce((total, size) => total + size.count, 0),
-    approximate: sizes.some((size) => size.approximate),
-  };
-  const allIn = sizes.length >= (project.partsExpected ?? 0);
-  if (allIn && sizes.every((size) => size.count > 0)) return { ...sum, soFar: false };
+  const counts = project.parts.map((part) => part.stitchCount ?? 0);
+  const sum = counts.reduce((total, count) => total + count, 0);
+  const allIn = counts.length >= (project.partsExpected ?? 0);
+  const allCounted = counts.every((count) => count > 0);
+  if (allIn && allCounted) return { count: sum, approximate: false, soFar: false };
 
-  return own.count > 0 ? { ...own, soFar: false } : { ...sum, soFar: sum.count > 0 };
+  if (own.count > 0) return { ...own, soFar: false };
+  return { count: sum, approximate: false, soFar: sum > 0 };
 }
 
 /** The part of a total that progress can be measured against: 0, for unknown, while it is so far. */

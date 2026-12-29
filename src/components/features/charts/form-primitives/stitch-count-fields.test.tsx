@@ -43,7 +43,7 @@ describe("StitchCountFields", () => {
     });
     const countBox = () => screen.getByLabelText(/total stitch count/i);
 
-    it("shows the parts' sum in the empty count box once every part is in and sized", () => {
+    it("shows the parts' sum in the empty count box once every part is in and counted", () => {
       render(
         <StitchCountFields
           {...defaultProps}
@@ -64,6 +64,20 @@ describe("StitchCountFields", () => {
 
       expect(countBox()).toHaveAttribute("placeholder", "60,000");
       expect(screen.getByText(/auto-calculated from 200 × 300/i)).toBeInTheDocument();
+    });
+
+    it("stays with width × height while a part has only a width and height", () => {
+      const frame = { stitchCount: null, stitchesWide: 200, stitchesHigh: 300 };
+      render(
+        <StitchCountFields
+          {...defaultProps}
+          project={{ partsExpected: 2, parts: [frame, part(5000)] }}
+        />,
+      );
+
+      expect(countBox()).toHaveAttribute("placeholder", "60,000");
+      expect(screen.getByText(/auto-calculated from 200 × 300/i)).toBeInTheDocument();
+      expect(screen.queryByText(/added up from the parts/i)).not.toBeInTheDocument();
     });
 
     it("says nothing of the parts once she types a count of her own", () => {

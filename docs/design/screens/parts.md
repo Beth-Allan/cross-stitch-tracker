@@ -245,14 +245,15 @@ Stitching Progress and Pattern Details follow it, unchanged.
   10,000 is the one in use." · "Keep 10,000" · "Use 12,400". Her number stays in use until she taps
   the second. **"Use 12,400" clears the number she typed,** so the total follows the parts from
   then on and the notice does not come back (D-142 ①). The notice shows only once every expected
-  part is in and sized (call ⑰). **"Keep 10,000" puts the notice away until
+  part is in and has a stitch count (call ⑰). **"Keep 10,000" puts the notice away until
   the parts add up to a different number,** on every device, and then it asks once more (D-142
   ②).
 - **"So far".** `s=numbers&v=sofar`. The hero reads "Stitch Count: 3,950 so far" and "3 of 12 parts
   in", with no size label and no percentage. Stitching Progress has no bar: "Completed 3,420
   stitches", "Stitch Count 3,950 so far" over "3 of 12 parts in", and "No percentage yet. It shows
-  once all 12 parts are in and sized, or once the project has a stitch count of its own." Pattern
-  Details reads "3,950 so far".
+  once all 12 parts are in with their stitch counts, or once the project has a stitch count of its
+  own." Pattern Details reads "3,950 so far". Drawn as "in and sized"; changed because only real
+  stitch counts add up (D-163), and for Beth to see on S-3b's preview.
 - **"So far" on the shopping list.** `s=numbers&v=shopping`. A colour counted for only some of its
   parts reads "0/2 so far", with a line under it: "2 of its 3 parts counted. More may be needed."
   Call ⑪.
@@ -334,7 +335,7 @@ the rest when the second look closed.
     about files only.
 16. Finishing several parts in one step from "Select" (§6). Drawn at question 6, the same.
 17. The notice of §10 shows only when the parts' sum is one S-R2 would use: every expected part is
-    in and has a size. A SAL with 3 of 12 in never offers "Use 3,000".
+    in and has a stitch count (D-163). A SAL with 3 of 12 in never offers "Use 3,000".
 
 ## Not drawn
 

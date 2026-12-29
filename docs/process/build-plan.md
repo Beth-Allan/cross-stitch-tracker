@@ -2619,10 +2619,12 @@ From D-136 and D-139. An item cites these by number and never restates them.
 
 - **S-R1 One project.** One status, one fabric, one supply list, and one place in the finished count.
 - **S-R2 The total.** The chart's own count wins. Blank, it is the parts' sum once every expected part is
-  in and has a size; until then it is width × height (SES-003); with neither, it is the parts' sum
-  marked **"so far"**, which gives no percentage, no past-100% warning, no finish estimate and no size
-  badge. No "parts expected" number means the parts entered are all of them. A part's size is its
-  count, or its width × height (SES-012), and can be changed at any time, finished or not.
+  in and has a stitch count of its own; until then it is width × height (SES-003); with neither, it is the
+  sum of the parts that have a count, marked **"so far"**, which gives no percentage, no past-100% warning,
+  no finish estimate and no size badge. **Only real stitch counts add up** (D-163): a part's width × height
+  never enters the sum, since a SAL's frame can be the size of the whole design (VOC-013). No "parts
+  expected" number means the parts entered are all of them. A part's own size is still its count, or its
+  width × height (SES-012), and can be changed at any time, finished or not.
 - **S-R3 Logging.** Picking a part is never forced: stitches given to no part count for the project only. A
   session shared between parts stays **one** session, with one date, time, photo and total.
 - **S-R4 Finished means finished** (SES-011). A finished part reads 100%, and what its sessions fall short by is
@@ -2758,7 +2760,7 @@ From D-136 and D-139. An item cites these by number and never restates them.
 ### S-3 The parts fill in the total — **gated (`src/lib/queries/stats/`); `/review S-3`; UI-touching; split 2026-12-28: the unsized chart and "so far" are S-3b, the notice is S-3c**
 
 - **Objective:** a blank total follows S-R2 on every screen alike.
-- **Cited specs:** S-0 (S-R2) · D-139 ②, ⑨ · SES-003, SES-012 · VOC-012
+- **Cited specs:** S-0 (S-R2) · D-139 ②, ⑨ · D-163 · SES-003, SES-012 · VOC-012, VOC-013
 - **Scope:** one rule in `size-category.ts` (`chartTotal`); every select that feeds it carries the parts and the
   expected number; the collection's total and the largest project, which looked only at charts with a width and
   height, brought in; the chart form's empty count box.
@@ -2766,13 +2768,13 @@ From D-136 and D-139. An item cites these by number and never restates them.
   and height: it misses a chart whose only sizes are on parts. ③ A "so far" total reaching
   `calculateProgressPercent` reads 100%: pass it as unknown. No screen can show one until S-3b, since a chart
   cannot be saved with no size.
-- **Done-when:** test-first on worked figures, parts of 1,000: typed 10,000 with parts adding to 12,400 → 10,000; twelve of twelve sized
+- **Done-when:** test-first on worked figures, parts of 1,000: typed 10,000 with parts adding to 12,400 → 10,000; twelve of twelve counted
   → their sum, over width × height; three of twelve, with width × height → that; three of twelve, without →
   3,000 "so far", no percentage, warning, estimate or badge; a trio with no expected number → 3,000, final; twelve in with
-  one unsized → "so far"; none → unknown. The same answer on the gallery, project page, lists, dashboards,
+  one uncounted → "so far"; none → unknown. The same answer on the gallery, project page, lists, dashboards,
   session picker, shopping and Stats.
 - **Back from review, 2026-12-28 (D-163; PR #351 open, branch `item/S-3-parts-fill-total`, reviewed at `e7ec9c1e` and
-  passing but for this):** Beth: "only real stitch counts add up". A SAL's frame part carries the whole design's width
+  passing but for this; built 2026-12-28, awaiting the delta's `/review`):** Beth: "only real stitch counts add up". A SAL's frame part carries the whole design's width
   × height, so adding it to the other parts counts them twice. **To build, test-first:** in `chartTotal`, a part enters
   the sum only by its own stitch count; the sum is final once every expected part is in and has a count; a part with
   only a width × height holds the total at the project's own width × height, as an unsized part does. Worked: a 200 ×
@@ -2798,7 +2800,7 @@ From D-136 and D-139. An item cites these by number and never restates them.
   goes (`test-removal.md`). ⑦ The word on S-14's What's Next line is S-14's.
 - **Done-when:** test-first: an unsized chart saves, reopens and renames, with no size label and no percentage anywhere; three
   of twelve parts of 1,000 in and no width or height → "3,000 so far" and "3 of 12 parts in" on the hero and the Overview,
-  with canon §10's line in place of the bar, and "so far" on the gallery, the lists, the dashboards and the shopping list.
+  with canon §10's line in place of the bar (its wording follows D-163: show Beth), and "so far" on the gallery, the lists, the dashboards and the shopping list.
 
 ### S-3c When her count and the parts disagree — **split from S-3 2026-12-28; ungated; UI-touching; preview before merge**
 
@@ -2808,13 +2810,13 @@ From D-136 and D-139. An item cites these by number and never restates them.
 - **Scope:** the notice on the Parts tab, with "Keep 10,000" and "Use 12,400", and an action for each.
 - **Traps:** ① **"Use 12,400" clears her typed count** (D-142 ①), so the total follows the parts from then on: it never types
   12,400 in for her. ② "Keep" writes S-1's `partsSumKept`, and the notice returns when the parts' sum differs from it
-  (D-142 ②). ③ The notice shows only when S-R2 would use the parts' sum, every expected part in and sized (canon,
+  (D-142 ②). ③ The notice shows only when S-R2 would use the parts' sum, every expected part in and counted (canon,
   call 17): 3 of 12 in never offers "Use 3,000". ④ "Keep" and "Use" are writes like any other: each checks the project is hers
   and has its `revalidateTag("stats")` test.
 - **Done-when:** "Keep" survives a reload and the notice returns when a part's size changes; after "Use", her count is blank,
   the total is 12,400 and a part resized by 100 makes it 12,500. Each of the two test-first: signed out, not hers,
   happy path, and its stats invalidation, with a refused write invalidating nothing. No notice with 3 of 12 parts
-  in, or with twelve in and one unsized.
+  in, or with twelve in and one with no count, its width × height known or not (D-163).
 
 ### S-4 One session, split between parts: the logging box — **ungated; UI-touching; preview before merge**
 

@@ -55,15 +55,16 @@ beforeEach(async () => {
   await database.prisma.series.deleteMany();
 });
 
-afterAll(() => database?.close());
+// Closing takes longer with every case here, past the default ten seconds
+afterAll(() => database?.close(), 60_000);
 
 interface Example {
   status?: ProjectStatus;
   stitchCount?: number;
   dimensions?: [number, number];
   partsExpected?: number | null;
-  /** Each part's own count, null for a part with no size yet. */
-  parts: (number | null)[];
+  /** Each part's own count, or its [width, height] where that is all it has. */
+  parts: (number | [number, number])[];
   stitchesCompleted?: number;
   wantToStartNext?: boolean;
   finishDate?: Date;
@@ -96,10 +97,12 @@ async function chartWith({
           finishDate,
           ...project,
           parts: {
-            create: parts.map((count, index) => ({
+            create: parts.map((size, index) => ({
               name: `Part ${index + 1}`,
               sortOrder: index,
-              stitchCount: count,
+              ...(typeof size === "number"
+                ? { stitchCount: size }
+                : { stitchesWide: size[0], stitchesHigh: size[1] }),
             })),
           },
         },
@@ -173,6 +176,15 @@ describe("a project's total is the same on every screen", () => {
         parts: [1000, 1000, 1000],
       },
       total: 15000,
+    },
+    {
+      what: "width × height, with all nine in and the frame sized only by width × height",
+      example: {
+        dimensions: [200, 300] as [number, number],
+        partsExpected: 9,
+        parts: [[200, 300] as [number, number], ...Array.from({ length: 8 }, () => 5000)],
+      },
+      total: 60000,
     },
     {
       what: "the parts' sum alone, for a trio with no expected number",
