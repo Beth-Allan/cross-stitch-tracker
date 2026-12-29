@@ -26,6 +26,8 @@ export type PartData = StitchedPart &
     untracked: number;
     /** The day it counts as finished, null while it is not (`finishDay`) */
     finishDay: string | null;
+    /** The project's colours it uses, by their rows on the project's supply list */
+    colourIds: string[];
   };
 
 export type ProjectWithRelations = Project & {

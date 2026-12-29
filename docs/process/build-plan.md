@@ -2602,7 +2602,7 @@ hers to say — the planning session's guess that several are is not a fact. Nee
 picture, finish date and colours. Any project can have parts, ticked as a SAL or not; one without
 them looks and works exactly as it does today.
 
-**Order:** DS-7 → S-1 → S-2 → S-2b → S-2c → S-3 → S-3c (S-3b dropped, D-164), then S-4 to S-12 as numbered, S-5b after S-5 and S-6b after S-6. DS-7 goes first because a layout can ask for a
+**Order:** DS-7 → S-1 → S-2 → S-2b → S-2c → S-3 → S-3c (S-3b dropped, D-164), then S-4 to S-12 as numbered, S-5b after S-5, S-6b after S-6, S-10b and S-10c after S-10. DS-7 goes first because a layout can ask for a
 column, and a second migration is a second `/review`. S-6 needs S-4's splits. What a finish counts for
 arrives with S-6, so no part is ever marked finished before that counts for anything. S-13 and S-14 came from DS-7's
 canon and run last: S-13 needs S-5, S-6, S-8 and S-9, and S-14 needs S-6.
@@ -2959,19 +2959,44 @@ Every chart has a width × height (VOC-014), so a project's total never reads "s
 - **Done-when:** test-first: add, replace, remove, remove the part, delete the chart, and no stored object left behind;
   another project's key refused.
 
-### S-10 A part's colours — **ungated; UI-touching; preview before merge**
+### S-10 A part's colours — **ungated; UI-touching; preview before merge; split 2026-12-29: the warnings before a tick is lost are S-10b, a colour not on the project yet is S-10c**
 
-- **Objective:** Beth ticks which of the project's threads, beads and specialty items a part uses, and a colour added
-  from a part joins the project's list.
+- **Objective:** Beth ticks which of the project's threads, beads and specialty items a part uses.
 - **Cited specs:** S-0 (S-R1, S-R9) · D-136 ② · D-139 ③ · D-141 ③ · canon §5, §4
-- **Scope:** the colours box, opened by "Choose", with its tick list, its search and "Same as", "All colours" and
-  "None"; the Colours lines of the open part and of Edit; the colours choice in "Add part"; the canon's
-  "and its colours" in the note after adding, which S-2 left off.
-- **Traps:** ① A colour already on the list is ticked, never added twice. ② Removing one from the project removes its
-  ticks: the dialog names the parts first. ③ Deleting a catalogue colour cascades the same way, and its
-  dialog must say so. ④ The project's search lists every match by brand (D-150).
-- **Done-when:** test-first: tick, untick, all, same as another part, add new, add existing; a colour in six parts is one
-  shopping line; another project's supply row refused.
+- **Scope:** the colours box, opened by "Choose", with its tick list and "Same as", "All colours" and "None"; the
+  Colours lines of the open part and of Edit; the colours choice in "Add part"; the canon's "and its colours" in the
+  note after adding, which S-2 left off; "Remove part" says the ticks go.
+- **Traps:** ① A colour already ticked keeps its row, and with it the stitches S-11 will put there. ② A save sends what
+  changed, never the whole list, so a stale page undoes nothing.
+- **Done-when:** test-first: tick, untick, all, same as another part; a colour in six parts is one shopping line;
+  another project's supply row refused.
+
+### S-10b A warning before a colour's ticks are lost — **split from S-10 2026-12-29; ungated; UI-touching; preview before merge**
+
+- **Objective:** Beth never loses a part's ticks without being told which parts they were on.
+- **Cited specs:** S-0 (S-R1, S-R9) · D-136 ②
+- **Scope:** on the project's Supplies tab, removing a colour some part uses asks first and names the parts; deleting a
+  thread, bead or specialty item on the Supplies page says that it goes from parts too.
+- **Traps:** ① The Supplies tab's remove button has no dialog today (`supply-table.tsx`, `handleDelete`): a colour no part
+  uses keeps going in one tap. ② The table is shared with a new chart's supplies step, which has no parts. ③ The
+  catalogue's dialog (`supply-catalog.tsx`) is the same cascade from the other end. ④ Part names come from the page's own
+  `colourIds` (`PartData`), so no new query is needed on the project's page.
+- **Done-when:** test-first: a colour in two parts names both, and Cancel keeps it; a colour in none goes in one tap; the
+  catalogue's dialog says so for all three kinds, and only when a part uses the item.
+
+### S-10c A colour not on the project yet — **split from S-10 2026-12-29; ungated; UI-touching; preview before merge**
+
+- **Objective:** a colour added from a part joins the project's list, so Beth never enters it twice.
+- **Cited specs:** S-0 (S-R1, S-R9) · D-136 ② · D-141 ③ · D-150 · canon §5
+- **Scope:** under the colours box's tick list, "A colour not on the project yet": a search by number or name, with "It
+  joins the project's Supplies list too, so you never enter a colour twice."; and the box opening on a project with no
+  colours, which S-10 leaves at "No colours on the project yet".
+- **Traps:** ① A colour already on the list is ticked, never added twice. ② The project's search lists every match by
+  brand (D-150): use the same list and order (`supply-search-list.ts`, `search-order.ts`), never a second search. ③ The
+  box is not a form, because Edit opens it from inside its own. ④ In Edit nothing is saved until "Save", so a colour added
+  there needs a decision: on the project at once, or with the form.
+- **Done-when:** test-first: add an existing colour, add a new one, add one already on the list (ticked, no second row); a
+  refused add keeps her ticks; the Supplies tab shows the colour.
 
 ### S-11 Stitches per colour, per part — **gated (`src/lib/queries/stats/thread-insights.ts`); `/review S-11`; UI-touching**
 

@@ -22,6 +22,7 @@ vi.mock("next/cache", () => ({
 const {
   addPart,
   addParts,
+  changePartColours,
   finishPart,
   finishParts,
   finishProject,
@@ -248,6 +249,57 @@ describe("givePartFiles", () => {
 
     assertFailure(await givePartFiles("proj-1", "part-1", { fileIds: ["file-1"] }));
     expect(mockRevalidateTag).not.toHaveBeenCalled();
+  });
+});
+
+describe("changePartColours", () => {
+  beforeEach(() => {
+    mockPrisma.projectThread.findMany.mockResolvedValue([{ id: "pt-1" }]);
+    mockPrisma.projectBead.findMany.mockResolvedValue([]);
+    mockPrisma.projectSpecialty.findMany.mockResolvedValue([]);
+  });
+
+  it("refuses when signed out", async () => {
+    mockAuth.mockResolvedValueOnce(null);
+    await expect(changePartColours("proj-1", "part-1", { colourIds: ["pt-1"] })).rejects.toThrow(
+      "Unauthorized",
+    );
+    expect(mockPrisma.projectPartThread.createMany).not.toHaveBeenCalled();
+    expectNothingWritten();
+  });
+
+  it("changePartColours calls revalidateTag('stats') after saving", async () => {
+    assertSuccess(await changePartColours("proj-1", "part-1", { colourIds: ["pt-1"] }));
+    expectRefreshed();
+  });
+
+  it("changes nothing on the page when a colour has gone", async () => {
+    mockPrisma.projectThread.findMany.mockResolvedValue([]);
+    const result = await changePartColours("proj-1", "part-1", { colourIds: ["pt-1"] });
+
+    assertFailure(result);
+    expect(result.error).toBe("A colour has gone. Reload the page and pick again.");
+    expect(mockRevalidateTag).not.toHaveBeenCalled();
+  });
+
+  it("refuses more colours than one save takes, in words she can read", async () => {
+    const colourIds = Array.from({ length: 1001 }, (_, index) => `pt-${index}`);
+    const result = await changePartColours("proj-1", "part-1", { colourIds });
+
+    assertFailure(result);
+    expect(result.error).toBe("You can tick up to 1,000 colours at a time");
+    expect(mockPrisma.projectPartThread.createMany).not.toHaveBeenCalled();
+  });
+
+  it("refuses an id that is not text", async () => {
+    const result = await changePartColours(
+      "proj-1",
+      "part-1",
+      unvalidatedPayload({ colourIds: [{ not: "x" }] }),
+    );
+
+    assertFailure(result);
+    expect(mockPrisma.projectThread.findMany).not.toHaveBeenCalled();
   });
 });
 

@@ -7,6 +7,7 @@ import { ProjectDetailHero } from "./project-detail-hero";
 import { ProjectTabs } from "./project-tabs";
 import { OverviewTab } from "./overview-tab";
 import { SuppliesTab } from "./supplies-tab";
+import { projectColours } from "./part-colours";
 import { PartsTab } from "./parts-tab";
 import { AddPartsDialog } from "./add-parts-dialog";
 import { FinishProjectDialog, type ProjectOffer } from "./finish-project-dialog";
@@ -122,6 +123,7 @@ export function ProjectDetailPage({
               chartId={chart.id}
               parts={parts}
               files={chart.files}
+              colours={supplies ? projectColours(supplies) : []}
               imageUrls={imageUrls}
               partsExpected={project.partsExpected}
               disagreement={countDisagreement(chart, project)}

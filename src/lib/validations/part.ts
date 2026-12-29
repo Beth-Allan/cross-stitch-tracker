@@ -56,8 +56,26 @@ export const giveFilesToPartsSchema = z.object({
     .max(MAX_FILES_PER_SAVE, TOO_MANY_FILES),
 });
 
-/** A new part, and the files on the chart that are its pattern. */
-export const addPartSchema = partSchema.extend({ fileIds: chartFileIds.default([]) });
+/** A bound on one request, far past any project's colours */
+const MAX_COLOURS_PER_SAVE = 1000;
+
+/** Colours by their row on the project's supply list: a thread's, a bead's or a specialty item's. */
+const projectSupplyIds = z
+  .array(partIdSchema)
+  .max(MAX_COLOURS_PER_SAVE, "You can tick up to 1,000 colours at a time")
+  .default([]);
+
+/** What she ticked and unticked, never the whole list, for the reason `updatePartSchema` gives. */
+export const changePartColoursSchema = z.object({
+  colourIds: projectSupplyIds,
+  untickedColourIds: projectSupplyIds,
+});
+
+/** A new part, the files on the chart that are its pattern, and the project's colours it uses. */
+export const addPartSchema = partSchema.extend({
+  fileIds: chartFileIds.default([]),
+  colourIds: projectSupplyIds,
+});
 
 const pictureKey = z
   .string(PICTURE_NOT_ON_PART_ERROR)
@@ -70,11 +88,12 @@ const pictureChange = pictureKey.nullable().optional();
 export const changePartPictureSchema = z.object({ pictureKey });
 
 /**
- * A part's changes. The files are what she gave and took away, never the whole list, so a page gone
- * stale cannot undo what another tab did.
+ * A part's changes. The files and colours are what she gave and took away, never the whole list, so a
+ * page gone stale cannot undo what another tab did.
  */
 export const updatePartSchema = addPartSchema.extend({
   takenFileIds: chartFileIds.default([]),
+  untickedColourIds: projectSupplyIds,
   pictureKey: pictureChange,
 });
 
@@ -120,6 +139,7 @@ export type AddPartInput = z.input<typeof addPartSchema>;
 export type UpdatePartInput = z.input<typeof updatePartSchema>;
 export type GivePartFilesInput = z.input<typeof givePartFilesSchema>;
 export type GiveFilesToPartsInput = z.input<typeof giveFilesToPartsSchema>;
+export type ChangePartColoursInput = z.input<typeof changePartColoursSchema>;
 export type ChangePartPictureInput = z.input<typeof changePartPictureSchema>;
 export type AddPartsInput = z.input<typeof addPartsSchema>;
 export type MovePartInput = z.input<typeof movePartSchema>;

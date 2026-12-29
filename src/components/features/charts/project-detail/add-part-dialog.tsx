@@ -14,7 +14,10 @@ import { Input } from "@/components/ui/input";
 import { addPart } from "@/lib/actions/part-actions";
 import { nextPartName } from "@/lib/utils/part-names";
 import { MAX_PART_NAME_LENGTH } from "@/lib/validations/part";
+import type { PartData } from "@/types/chart";
 import { FormField } from "../form-primitives/form-field";
+import { toCopy, type ProjectColour } from "./part-colours";
+import { NewPartColoursField, type NewPartColours } from "./part-colours-field";
 import { NewPartFilesField } from "./part-files-field";
 import { NO_SIZE_TEXT, sizeInputOf } from "./part-size";
 import { usePartFiles } from "./use-part-files";
@@ -25,8 +28,9 @@ interface AddPartDialogProps {
   onOpenChange: (open: boolean) => void;
   projectId: string;
   chartId: string;
-  /** The last part's name, which the new one's carries on from. */
-  lastName: string;
+  /** The last part, whose name the new one's carries on from. */
+  lastPart: PartData;
+  colours: ProjectColour[];
   /** Which part this will be, "Part 4 of 12", while more are expected. */
   place?: string;
 }
@@ -56,21 +60,30 @@ export function AddPartDialog({ open, onOpenChange, place, ...rest }: AddPartDia
 function AddPartForm({
   projectId,
   chartId,
-  lastName,
+  lastPart,
+  colours,
   write,
   onCancel,
   onSaved,
-}: Pick<AddPartDialogProps, "projectId" | "chartId" | "lastName"> & {
+}: Pick<AddPartDialogProps, "projectId" | "chartId" | "lastPart" | "colours"> & {
   write: PartWrite;
   onCancel: () => void;
   onSaved: () => void;
 }) {
   const id = useId();
-  const [name, setName] = useState(() => nextPartName(lastName));
+  const [name, setName] = useState(() => nextPartName(lastPart.name));
   const [size, setSize] = useState(NO_SIZE_TEXT);
+  const before = toCopy(lastPart);
+  const [picked, setPicked] = useState<NewPartColours>(before ? "same" : "later");
   const files = usePartFiles(chartId);
   const formRef = useRef<HTMLFormElement>(null);
   const { error, isPending } = write;
+
+  const colourIds = {
+    same: before?.colourIds ?? [],
+    all: colours.map(({ id }) => id),
+    later: [],
+  }[picked];
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -79,7 +92,8 @@ function AddPartForm({
       partName: name,
       formRef,
       write,
-      action: (input) => addPart(projectId, input),
+      action: (input) =>
+        addPart(projectId, { ...input, ...(colourIds.length > 0 && { colourIds }) }),
       onDone: onSaved,
     });
   }
@@ -128,6 +142,14 @@ function AddPartForm({
           />
         </div>
       </FormField>
+      {colours.length > 0 && (
+        <NewPartColoursField
+          before={before}
+          picked={picked}
+          onPick={setPicked}
+          disabled={isPending}
+        />
+      )}
       {error && (
         <p role="alert" className="text-destructive text-sm">
           {error}

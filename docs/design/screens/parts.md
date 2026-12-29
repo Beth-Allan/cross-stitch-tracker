@@ -176,6 +176,13 @@ chart's files" (D-169 lists the files it has above them, each with a cross that 
   a stitches box at the end of its row, and the box says "Type the stitches where the pattern gives
   them for this part. Leave a box empty where it doesn't." Call ⑧.
 
+S-10's own calls, for her to see on its preview: the list runs threads by number, then beads, then specialty items, and
+names the brand beside each only where the project has more than one; the box's shortcuts only fill in the ticks,
+and "Done" saves, while "Same as February" and "All colours" on the open part save at once, and in Edit everything
+waits for "Save"; "Same as" is left off where the part before has no colours, so one tap never empties a part, and "Add
+part" then starts on "I'll choose later"; a part with none reads "None of the project's 24"; a project with no colours reads "No colours on the project yet", and "Add part" then asks nothing about them; "Remove part" says "Its colour ticks go too, and the colours stay on the
+project's Supplies list."
+
 ## 6. Finishing
 
 - **One part (8).** `s=finish`. "Mark finished" turns the open part's panel into "Finish March":
@@ -417,25 +424,26 @@ stitches. Log it anyway?", one sentence for each part and one for the project, a
 
 ## Which item builds what
 
-| Section                                                                      | Item |
-| ---------------------------------------------------------------------------- | ---- |
-| §2 rows, §3 the open part and Edit (name, size), §4                          | S-2  |
-| §2 "3 of 12 in" and "9 more to come", §4 "Part 4 of 12" and "Parts expected" | S-2b |
-| §3 "Move"                                                                    | S-2c |
-| §10 the notice                                                               | S-3c |
-| §8                                                                           | S-4  |
-| §2 and §3 progress                                                           | S-5  |
-| §11                                                                          | S-5b |
-| §6 one part and undo, the "· 2 finished" count, "Undo finish", "Add date"    | S-6  |
-| §6 several in one step, the offer to finish the project                      | S-6b |
-| §4 the "Starting Stitches" box                                               | S-7  |
-| the file button, "+ File", the Pattern lines, the Pattern box in "Add part"  | S-8  |
-| §7 the "Add pattern files" box, 10B                                          | S-8b |
-| §3 the picture, "Change photo", §6's photo box                               | S-9  |
-| §5 ticks, §4's colours choices, the Colours lines                            | S-10 |
-| §5 stitches per colour, §10 the shopping list                                | S-11 |
-| §13                                                                          | S-12 |
-| §1 the "Last stitched" strip, §9                                             | S-13 |
-| §12                                                                          | S-14 |
+| Section                                                                      | Item  |
+| ---------------------------------------------------------------------------- | ----- |
+| §2 rows, §3 the open part and Edit (name, size), §4                          | S-2   |
+| §2 "3 of 12 in" and "9 more to come", §4 "Part 4 of 12" and "Parts expected" | S-2b  |
+| §3 "Move"                                                                    | S-2c  |
+| §10 the notice                                                               | S-3c  |
+| §8                                                                           | S-4   |
+| §2 and §3 progress                                                           | S-5   |
+| §11                                                                          | S-5b  |
+| §6 one part and undo, the "· 2 finished" count, "Undo finish", "Add date"    | S-6   |
+| §6 several in one step, the offer to finish the project                      | S-6b  |
+| §4 the "Starting Stitches" box                                               | S-7   |
+| the file button, "+ File", the Pattern lines, the Pattern box in "Add part"  | S-8   |
+| §7 the "Add pattern files" box, 10B                                          | S-8b  |
+| §3 the picture, "Change photo", §6's photo box                               | S-9   |
+| §5 ticks, §4's colours choices, the Colours lines                            | S-10  |
+| §5 "A colour not on the project yet"                                         | S-10c |
+| §5 stitches per colour, §10 the shopping list                                | S-11  |
+| §13                                                                          | S-12  |
+| §1 the "Last stitched" strip, §9                                             | S-13  |
+| §12                                                                          | S-14  |
 
 A control whose item has not landed is left off, never shown doing nothing.

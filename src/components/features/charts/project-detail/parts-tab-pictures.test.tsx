@@ -45,6 +45,7 @@ function renderTab(imageUrls: Record<string, string> = { [PICTURE_KEY]: PICTURE_
       chartId="chart-1"
       parts={[JANUARY, FEBRUARY]}
       files={[]}
+      colours={[]}
       imageUrls={imageUrls}
       disagreement={null}
       partsExpected={null}

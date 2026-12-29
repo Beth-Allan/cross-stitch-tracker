@@ -97,7 +97,7 @@ Shadcn/Base UI component wrappers. No business logic. Key files:
 
 ### Layer 5: Server Actions (`src/lib/actions/`)
 
-Twenty-five files, one per domain; seven of them, the R2 storage family, sit in `storage/`. All but six start with `"use server"` — `cover-optimization.ts`, `chart-file-verification.ts`, `image-storage.ts`, `part-picture.ts`, `thread-need-rework.ts` and `project-progress.ts` deliberately do not: the first's one export re-points a chart's row at keys it is handed, the next three remove stored objects they are handed, the last two's take a transaction client, and all six belong to their callers, not to a POST endpoint. Pattern: `requireAuth()` → Zod validation → Prisma mutation → `revalidatePath()` / `revalidateTag("stats", { expire: 0 })` — the Next 16 two-argument form.
+Twenty-six files, one per domain; seven of them, the R2 storage family, sit in `storage/`. All but seven start with `"use server"` — `cover-optimization.ts`, `chart-file-verification.ts`, `image-storage.ts`, `part-picture.ts`, `thread-need-rework.ts`, `project-progress.ts` and `part-colours.ts` deliberately do not: the first's one export re-points a chart's row at keys it is handed, the next three remove stored objects they are handed, the last three's take a transaction client, and all seven belong to their callers, not to a POST endpoint. Pattern: `requireAuth()` → Zod validation → Prisma mutation → `revalidatePath()` / `revalidateTag("stats", { expire: 0 })` — the Next 16 two-argument form.
 
 Key files:
 
@@ -109,6 +109,7 @@ Key files:
 - `storage/part-picture.ts` — `withPartPicture`, which shrinks a part's new picture, runs the write that records it and then clears out the old one (not `"use server"`, see above)
 - `storage/cover-optimization.ts` — `optimizeCoverImage`, the cover pipeline step shared by the save path and the backfill (not `"use server"`, see above)
 - `project-progress.ts` — `writeThenRecalculate`, the transaction around every write that moves a project's completed stitches: any session write, a part finished, unfinished, resized or removed, and a chart's edit, which holds its starting stitches (not `"use server"`, see above)
+- `part-colours.ts` — `tickColours`, which ticks and unticks the project's colours on a part inside the caller's transaction (not `"use server"`, see above)
 - `thread-need-rework.ts` — `reworkCalculatedNeeds`, called inside the transaction of every write that changes a project's fabric, its own count or its settings (not `"use server"`, see above)
 - `storage/cover-backfill-actions.ts` — The one-off conversion of covers saved before the pipeline existed: the work list derived from the rows, one chart per call, run from Settings
 - `session-actions.ts` — StitchSession CRUD, progress recalculation

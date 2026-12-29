@@ -3,6 +3,7 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import type { Prisma } from "@/generated/prisma/client";
+import { ColoursChangedError, tickColours } from "@/lib/actions/part-colours";
 import { holdProject, writeThenRecalculate } from "@/lib/actions/project-progress";
 import { PartPictureError, withPartPicture } from "@/lib/actions/storage/part-picture";
 import { requireAuth } from "@/lib/auth-guard";
@@ -23,6 +24,7 @@ import {
 import {
   addPartSchema,
   addPartsSchema,
+  changePartColoursSchema,
   changePartPictureSchema,
   finishPartSchema,
   finishPartsSchema,
@@ -35,6 +37,7 @@ import {
   updatePartSchema,
   type AddPartInput,
   type AddPartsInput,
+  type ChangePartColoursInput,
   type ChangePartPictureInput,
   type FinishPartInput,
   type FinishPartsInput,
@@ -56,7 +59,7 @@ const COUNTS_CHANGED = "These numbers have changed. Reload the page and look aga
 const FINISH_IN_FUTURE = "Finish date cannot be in the future";
 const NEEDS_DIMENSIONS = "Add the chart's width × height first";
 
-type NewPart = Omit<z.output<typeof addPartSchema>, "fileIds"> | { name: string };
+type NewPart = Omit<z.output<typeof addPartSchema>, "fileIds" | "colourIds"> | { name: string };
 
 function refreshProject(chartId: string) {
   revalidatePath(`/charts/${chartId}`);
@@ -73,7 +76,7 @@ function failure(action: string, error: unknown, message: string) {
   if (error instanceof FilesChangedError) {
     return { success: false as const, error: FILES_CHANGED };
   }
-  if (error instanceof PartPictureError) {
+  if (error instanceof PartPictureError || error instanceof ColoursChangedError) {
     return { success: false as const, error: error.message };
   }
   if (isNoMatchingRowError(error)) return { success: false as const, error: PART_NOT_FOUND };
@@ -161,25 +164,26 @@ export async function addParts(projectId: string, input: AddPartsInput) {
   }
 }
 
-/** Adds one part, with its size and files when she has them, after any already there. */
+/** Adds one part, with its size, files and colours when she has them, after any already there. */
 export async function addPart(projectId: string, input: AddPartInput) {
   const user = await requireAuth();
 
   try {
     const id = partIdSchema.parse(projectId);
-    const { fileIds, ...part } = addPartSchema.parse(input);
+    const { fileIds, colourIds, ...part } = addPartSchema.parse(input);
 
     const project = await findOwnProject(user.id, id);
     if (!project) return { success: false as const, error: PROJECT_NOT_FOUND };
 
     await prisma.$transaction(async (tx) => {
       const sortOrder = await appendParts(tx, id, [part]);
-      if (fileIds.length === 0) return;
+      if (fileIds.length === 0 && colourIds.length === 0) return;
       const added = await tx.projectPart.findFirstOrThrow({
         where: { projectId: id, sortOrder },
         select: { id: true },
       });
       await giveFiles(tx, { chartId: project.chartId, partId: added.id, fileIds });
+      await tickColours(tx, { projectId: id, partId: added.id, colourIds });
     });
 
     refreshProject(project.chartId);
@@ -189,13 +193,14 @@ export async function addPart(projectId: string, input: AddPartInput) {
   }
 }
 
-/** Saves a part's name and size, the files she gave it and took away, and a changed picture. */
+/** Saves a part's name and size, the files and colours she gave it and took away, and a changed picture. */
 export async function updatePart(projectId: string, partId: string, input: UpdatePartInput) {
   const user = await requireAuth();
 
   try {
     const where = { id: partIdSchema.parse(partId), projectId: partIdSchema.parse(projectId) };
-    const { fileIds, takenFileIds, pictureKey, ...part } = updatePartSchema.parse(input);
+    const { fileIds, takenFileIds, colourIds, untickedColourIds, pictureKey, ...part } =
+      updatePartSchema.parse(input);
 
     const project = await findOwnPartsProject(user.id, where.projectId, where.id);
     if (!project) return { success: false as const, error: PART_NOT_FOUND };
@@ -211,6 +216,12 @@ export async function updatePart(projectId: string, partId: string, input: Updat
           });
         }
         await giveFiles(tx, { chartId: project.chartId, partId: where.id, fileIds });
+        await tickColours(tx, {
+          projectId: where.projectId,
+          partId: where.id,
+          colourIds,
+          untickedColourIds,
+        });
       }),
     );
 
@@ -218,6 +229,32 @@ export async function updatePart(projectId: string, partId: string, input: Updat
     return { success: true as const };
   } catch (error) {
     return failure("updatePart", error, "Failed to save part");
+  }
+}
+
+/** Ticks and unticks which of the project's colours a part uses. */
+export async function changePartColours(
+  projectId: string,
+  partId: string,
+  input: ChangePartColoursInput,
+) {
+  const user = await requireAuth();
+
+  try {
+    const where = { id: partIdSchema.parse(partId), projectId: partIdSchema.parse(projectId) };
+    const change = changePartColoursSchema.parse(input);
+
+    const project = await findOwnPartsProject(user.id, where.projectId, where.id);
+    if (!project) return { success: false as const, error: PART_NOT_FOUND };
+
+    await prisma.$transaction((tx) =>
+      tickColours(tx, { projectId: where.projectId, partId: where.id, ...change }),
+    );
+
+    refreshProject(project.chartId);
+    return { success: true as const };
+  } catch (error) {
+    return failure("changePartColours", error, "Failed to save the colours");
   }
 }
 

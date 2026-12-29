@@ -7,6 +7,8 @@ import { updatePart } from "@/lib/actions/part-actions";
 import { MAX_PART_NAME_LENGTH } from "@/lib/validations/part";
 import type { ChartFileData, PartData } from "@/types/chart";
 import { FormField } from "../form-primitives/form-field";
+import { colourChange, partBefore, type ProjectColour } from "./part-colours";
+import { EditColoursField } from "./part-colours-field";
 import { EditPartFilesField } from "./part-files-field";
 import { PictureField, type SavedPictureData } from "./part-picture";
 import { sizeInputOf, sizeTextOf } from "./part-size";
@@ -23,6 +25,7 @@ interface PartEditFormProps {
   part: PartData;
   parts: PartData[];
   chartFiles: ChartFileData[];
+  colours: ProjectColour[];
   /** Null when the part has none */
   savedPicture: SavedPictureData | null;
   /** The box the cursor starts in: the one the link she tapped was about. */
@@ -37,6 +40,7 @@ export function PartEditForm({
   part,
   parts,
   chartFiles,
+  colours,
   savedPicture,
   startIn,
   onClose,
@@ -45,6 +49,9 @@ export function PartEditForm({
   const id = useId();
   const [name, setName] = useState(part.name);
   const [size, setSize] = useState(() => sizeTextOf(part));
+  // What she started from, so a tick another tab makes meanwhile is not taken for one of hers
+  const [startedWith] = useState(part.colourIds);
+  const [tickedIds, setTickedIds] = useState(part.colourIds);
   const files = usePartFiles(chartId, filesOfPart(chartFiles, part.id));
   const picture = usePictureChoice(part.id);
   const formRef = useRef<HTMLFormElement>(null);
@@ -59,7 +66,8 @@ export function PartEditForm({
       formRef,
       picture,
       write,
-      action: (input) => updatePart(projectId, part.id, input),
+      action: (input) =>
+        updatePart(projectId, part.id, { ...input, ...colourChange(startedWith, tickedIds) }),
       onDone: onClose,
     });
   }
@@ -134,6 +142,16 @@ export function PartEditForm({
           pickerLabel="Choose a picture"
           saved={savedPicture ? { picture: savedPicture, name: part.name } : undefined}
         />
+        <div className="min-w-0 sm:col-span-2">
+          <EditColoursField
+            partName={part.name}
+            colours={colours}
+            before={partBefore(parts, part.id)}
+            tickedIds={tickedIds}
+            onChange={setTickedIds}
+            disabled={isPending}
+          />
+        </div>
       </div>
       {error && (
         <p role="alert" className="text-destructive mt-3 text-sm">
