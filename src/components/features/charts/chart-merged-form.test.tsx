@@ -320,6 +320,53 @@ describe("ChartMergedForm", () => {
     });
   });
 
+  describe("starting stitches", () => {
+    const startingBox = () => screen.getByLabelText("Starting Stitches");
+
+    async function createWith(user: ReturnType<typeof userEvent.setup>, startingStitches: string) {
+      mockCreateChart.mockResolvedValue({ success: true, chartId: "new-id" });
+      render(<ChartMergedForm {...defaultFormProps} />);
+      await user.type(screen.getByLabelText(/chart name/i), "Winter Sampler");
+      await user.type(screen.getByLabelText(/total stitch count/i), "10000");
+      await user.type(startingBox(), startingStitches);
+      await user.click(screen.getByRole("button", { name: "Create" }));
+    }
+
+    it("is asked on any new chart, and saved with it", async () => {
+      await createWith(userEvent.setup(), "3000");
+
+      await waitFor(() => expect(mockCreateChart).toHaveBeenCalledTimes(1));
+      expect(mockCreateChart.mock.calls[0][0].project).toMatchObject({ startingStitches: 3000 });
+    });
+
+    it("says beside the box that a number below 0 won't do", async () => {
+      await createWith(userEvent.setup(), "-3");
+
+      expect(
+        await screen.findByText("Starting stitches must be 0 or more, or left empty"),
+      ).toHaveAttribute("id", "starting-stitches-error");
+      expect(startingBox()).toHaveAttribute("aria-describedby", "starting-stitches-error");
+      expect(mockCreateChart).not.toHaveBeenCalled();
+    });
+
+    it("reopens on the edit screen, where clearing it saves none", async () => {
+      mockUpdateChart.mockResolvedValue({ success: true });
+      const user = userEvent.setup();
+      const chart = createMockChartWithRelations({
+        stitchCount: 10000,
+        project: { startingStitches: 3000 },
+      });
+      render(<ChartMergedForm {...defaultFormProps} mode="edit" initialData={chart} />);
+      expect(startingBox()).toHaveValue(3000);
+
+      await user.clear(startingBox());
+      await user.click(screen.getByRole("button", { name: /save changes/i }));
+
+      await waitFor(() => expect(mockUpdateChart).toHaveBeenCalledTimes(1));
+      expect(mockUpdateChart.mock.calls[0][1].project).toMatchObject({ startingStitches: 0 });
+    });
+  });
+
   it("shows the server's refusal while the supplies view is showing", async () => {
     mockCreateChart.mockResolvedValue({ success: false, error: "Failed to create chart" });
     const user = userEvent.setup();

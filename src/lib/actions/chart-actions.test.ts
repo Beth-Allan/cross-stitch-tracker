@@ -603,8 +603,10 @@ describe("calculator settings", () => {
     expect(written.partsExpected).toBe(partsExpected);
   });
 
-  it("updateChart never writes the starting count, which the progress total is worked out from", async () => {
+  it("updateChart writes the starting count, and works the progress total out again with it", async () => {
     mockUpdateTransaction();
+    mockPrisma.stitchSession.aggregate.mockResolvedValueOnce({ _sum: { stitchCount: 200 } });
+    mockPrisma.project.findUnique.mockResolvedValueOnce({ startingStitches: 500, parts: [] });
     const { updateChart } = await import("./chart-actions");
 
     const result = await updateChart("chart-1", {
@@ -614,7 +616,11 @@ describe("calculator settings", () => {
 
     assertSuccess(result);
     const written = projectWrite(mockPrisma.chart.update.mock.calls[0][0], "update");
-    expect(written).not.toHaveProperty("startingStitches");
+    expect(written).toMatchObject({ startingStitches: 500 });
+    expect(mockPrisma.project.update).toHaveBeenCalledWith({
+      where: { id: "proj-1" },
+      data: { stitchesCompleted: 700 },
+    });
   });
 
   it("updateChart asks for nothing back but the id", async () => {

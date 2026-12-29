@@ -1,4 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
+import { TOP_UP_SELECT } from "@/lib/queries/part-top-ups";
 import type { ChartFormInput } from "@/lib/validations/chart";
 import {
   createMockPrisma,
@@ -454,7 +455,14 @@ describe("updateChart fabric link/unlink", () => {
       update: vi.fn().mockResolvedValue({}),
     };
     const chart = { update: vi.fn().mockResolvedValue({ id: "chart-1" }) };
-    mockTransaction(mockPrisma, { ...tx, fabric, chart });
+    mockTransaction(mockPrisma, {
+      ...tx,
+      project: { ...tx.project, update: mockPrisma.project.update },
+      stitchSession: mockPrisma.stitchSession,
+      $queryRaw: mockPrisma.$queryRaw,
+      fabric,
+      chart,
+    });
 
     await updateChart("chart-1", {
       ...validFormData,
@@ -520,7 +528,10 @@ describe("updateChart fabric link/unlink", () => {
     });
 
     expect(mockPrisma.projectThread.updateMany).not.toHaveBeenCalled();
-    expect(mockPrisma.project.findUnique).not.toHaveBeenCalled();
+    // The rework reads the project too; the one read here is the progress total's.
+    expect(mockPrisma.project.findUnique.mock.calls).toEqual([
+      [{ where: { id: "proj-1" }, select: TOP_UP_SELECT }],
+    ]);
   });
 
   it("links a new fabric when no previous fabric exists", async () => {

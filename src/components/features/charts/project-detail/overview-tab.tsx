@@ -17,7 +17,7 @@ import { formatTimestamp } from "@/components/features/gallery/gallery-format";
 import { formatNumber } from "@/lib/utils/format-number";
 import { formatCalendarDate } from "@/lib/utils/calendar-date";
 import { areSuppliesReady } from "@/lib/utils/kitting";
-import { SECTION_ORDER, type OverviewSection } from "./types";
+import { overviewSections, type OverviewSection } from "./types";
 import type { ProjectDetailProps } from "./types";
 import { ChartFileList } from "./chart-file-list";
 
@@ -48,7 +48,7 @@ export function OverviewTab({ chart, supplies, sessionCount }: OverviewTabProps)
   const total = chartTotal(chart, project);
   const measurable = measurableStitches(total);
 
-  const sectionOrder = SECTION_ORDER[project.status];
+  const sectionOrder = overviewSections(project.status, project.stitchesCompleted);
 
   const supplyCount = supplies
     ? supplies.threads.length + supplies.beads.length + supplies.specialty.length

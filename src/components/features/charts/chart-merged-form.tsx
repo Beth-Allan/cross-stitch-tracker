@@ -600,6 +600,7 @@ export function ChartMergedForm({
               stitchesWide={form.values.stitchesWide}
               stitchesHigh={form.values.stitchesHigh}
               stitchCount={form.values.stitchCount}
+              startingStitches={form.values.startingStitches}
               project={
                 initialData?.project
                   ? {
@@ -612,10 +613,12 @@ export function ChartMergedForm({
               onWidthChange={(v) => form.setField("stitchesWide", parseInt(v) || 0)}
               onHeightChange={(v) => form.setField("stitchesHigh", parseInt(v) || 0)}
               onCountChange={(v) => form.setField("stitchCount", parseInt(v) || 0)}
+              onStartingChange={(v) => form.setField("startingStitches", parseInt(v) || 0)}
               errors={{
                 stitchesWide: form.errors["chart.stitchesWide"],
                 stitchesHigh: form.errors["chart.stitchesHigh"],
                 stitchCount: form.errors["chart.stitchCount"],
+                startingStitches: form.errors["project.startingStitches"],
               }}
             />
 

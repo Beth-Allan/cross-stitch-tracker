@@ -147,6 +147,11 @@ chart's files" · Picture (optional): "Add picture" · Colours: "Same as January
   Kit. Ticking it shows "Parts expected" under the cards, a short number box, with "How many parts it
   will have when it is all released. Leave empty if you don't know. You add the parts themselves on
   the project's page, after saving." Call ⑥.
+- **Stitches done before the app** (D-168; not drawn, Beth picked it from a description). On the chart form,
+  under Total Stitch Count, on any chart, new or edited: "Starting Stitches", the words the project's page
+  already uses, with "Stitches you'd already done before adding this project to the app." under it. S-7's own
+  words, for her to see on its preview: "Starting stitches must be 0 or more, or left empty".
+  An Unstarted, Kitting or Kitted project with stitches done shows the Stitching Progress card first on its page.
 
 ## 5. A part's colours
 
@@ -372,9 +377,6 @@ the rest when the second look closed.
 No drawing covers these. Each is met by the item named, which asks Beth before it builds one (hard
 rule 4), with the recommendation given here where there is one.
 
-- **The box for stitches done before the app** (S-7). DesignOS drew a "Starting stitches" line on
-  the project's page and no box to type it in. Recommended: on the chart form, under Total Stitch
-  Count.
 - **The button that opens "Add pattern files"** (S-8). Recommended: beside "Select" on the Parts
   tab.
 - **"Open pattern" when the last part stitched has no file** (S-13). Recommended: the button is
@@ -399,6 +401,7 @@ stitches. Log it anyway?", one sentence for each part and one for the project, a
 | §11                                                                             | S-5b |
 | §6 one part and undo, the "· 2 finished" count, "Undo finish", "Add date"       | S-6  |
 | §6 several in one step, the offer to finish the project                         | S-6b |
+| §4 the "Starting Stitches" box                                                  | S-7  |
 | §7, the file button, "+ File", the Pattern lines, the Pattern box in "Add part" | S-8  |
 | §3 the picture, "Change photo", §6's photo box                                  | S-9  |
 | §5 ticks, §4's colours choices, the Colours lines                               | S-10 |

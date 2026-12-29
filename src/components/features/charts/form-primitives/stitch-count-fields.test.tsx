@@ -6,10 +6,12 @@ const defaultProps = {
   stitchesWide: 200,
   stitchesHigh: 300,
   stitchCount: 0,
+  startingStitches: 0,
   project: null,
   onWidthChange: vi.fn(),
   onHeightChange: vi.fn(),
   onCountChange: vi.fn(),
+  onStartingChange: vi.fn(),
 };
 
 describe("StitchCountFields", () => {
@@ -155,10 +157,12 @@ describe("StitchCountFields — supply total failed to load", () => {
     stitchesWide: 100,
     stitchesHigh: 100,
     stitchCount: 10000,
+    startingStitches: 0,
     project: null,
     onWidthChange: vi.fn(),
     onHeightChange: vi.fn(),
     onCountChange: vi.fn(),
+    onStartingChange: vi.fn(),
   };
 
   it("says the supply total could not load rather than silently showing nothing", () => {

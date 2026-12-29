@@ -28,7 +28,7 @@ import type { GalleryCardData } from "@/components/features/gallery/gallery-type
 import type { ProjectSupplies, SupplyRollup } from "@/types/supplies";
 import type { SkeinLine, SupplyBrandWithLines } from "@/types/supply";
 import type { OptionalFocalPoint } from "@/types/focal-point";
-import { vi } from "vitest";
+import { vi, type Mock } from "vitest";
 
 /**
  * Test data factories for domain objects.
@@ -722,6 +722,14 @@ export function createMockStitchSession(
 }
 
 /**
+ * What the mock answers when a project's progress is worked out again (`writeThenRecalculate`) and
+ * the test says nothing of it: no session logged, nothing stitched. Given to `vi.fn` itself, so a
+ * reset between tests puts them back.
+ */
+const nothingLogged = async () => ({ _sum: { stitchCount: null } });
+const noProgress = async () => ({ stitchesCompleted: 0 });
+
+/**
  * Creates a mock Prisma client object for use inside vi.mock("@/lib/db") factories.
  * Returns an object matching the prisma client shape used in server actions.
  */
@@ -743,7 +751,7 @@ export function createMockPrisma() {
       findUnique: vi.fn(),
       findFirst: vi.fn(),
       findMany: vi.fn(),
-      update: vi.fn(),
+      update: vi.fn(noProgress) as Mock,
       updateMany: vi.fn(),
       count: vi.fn(),
       groupBy: vi.fn(),
@@ -909,7 +917,7 @@ export function createMockPrisma() {
       findUnique: vi.fn(),
       update: vi.fn(),
       delete: vi.fn(),
-      aggregate: vi.fn(),
+      aggregate: vi.fn(nothingLogged) as Mock,
       groupBy: vi.fn(),
       count: vi.fn(),
     },

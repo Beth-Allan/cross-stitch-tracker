@@ -67,7 +67,7 @@ export interface ProjectDetailProps {
 export type OverviewSection =
   "kitting" | "progress" | "completion" | "patternDetails" | "dates" | "projectSetup";
 
-export const SECTION_ORDER: Record<ProjectStatus, OverviewSection[]> = {
+const SECTION_ORDER: Record<ProjectStatus, OverviewSection[]> = {
   UNSTARTED: ["kitting", "patternDetails", "dates", "projectSetup"],
   KITTING: ["kitting", "patternDetails", "dates", "projectSetup"],
   KITTED: ["patternDetails", "projectSetup", "dates"],
@@ -76,3 +76,16 @@ export const SECTION_ORDER: Record<ProjectStatus, OverviewSection[]> = {
   FINISHED: ["completion", "patternDetails", "dates", "projectSetup"],
   FFO: ["completion", "patternDetails", "dates", "projectSetup"],
 };
+
+/**
+ * The page's cards in order. A project not yet marked as being stitched has no progress card, unless
+ * stitches are done on it: a number she typed or logged is never hidden.
+ */
+export function overviewSections(
+  status: ProjectStatus,
+  stitchesCompleted: number,
+): OverviewSection[] {
+  const sections = SECTION_ORDER[status];
+  const showsStitches = sections.includes("progress") || sections.includes("completion");
+  return stitchesCompleted > 0 && !showsStitches ? ["progress", ...sections] : sections;
+}
