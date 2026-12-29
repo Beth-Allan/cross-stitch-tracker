@@ -153,6 +153,7 @@ export async function getSeriesDetail(id: string): Promise<SeriesDetail | null> 
     const charts: SeriesChart[] = series.charts.map((c) => ({
       id: c.id,
       name: c.name,
+      designerName: c.designer?.name ?? null,
       coverThumbnailUrl: c.coverThumbnailUrl,
       coverImageUrl: c.coverImageUrl,
       ...mapFocalPoint(c.focalPointX, c.focalPointY),

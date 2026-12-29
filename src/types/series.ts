@@ -28,6 +28,7 @@ export type SeriesWithStats = {
 export type SeriesChart = OptionalFocalPoint & {
   id: string;
   name: string;
+  designerName: string | null;
   coverThumbnailUrl: string | null;
   coverImageUrl: string | null;
   stitchCount: number;

@@ -390,7 +390,10 @@ describe("series-actions", () => {
         finishedCount: 1,
         totalCount: 12,
       });
-      expect(result!.charts).toHaveLength(2);
+      expect(result!.charts.map((chart) => chart.designerName)).toEqual([
+        "Nora Corbett",
+        "Aimee Stewart",
+      ]);
     });
 
     it("charts include focalPoint, coverImageUrl, dimensions, and mapped status", async () => {

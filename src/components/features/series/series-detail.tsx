@@ -318,15 +318,20 @@ function ChartRow({ chart, seriesId, imageUrls }: ChartRowProps) {
 
         <div className="min-w-0 flex-1">
           <p className="text-foreground truncate text-sm font-semibold">{chart.name}</p>
-          <div className="text-muted-foreground flex items-center gap-2 text-xs">
-            <span>{formatNumber(effectiveCount)} stitches</span>
-            {effectiveCount > 0 && (
-              <SizeBadge
-                stitchCount={chart.stitchCount}
-                stitchesWide={chart.stitchesWide}
-                stitchesHigh={chart.stitchesHigh}
-              />
+          <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs">
+            {chart.designerName && (
+              <span className="max-w-full truncate">{chart.designerName}</span>
             )}
+            <span className="flex items-center gap-2">
+              <span>{formatNumber(effectiveCount)} stitches</span>
+              {effectiveCount > 0 && (
+                <SizeBadge
+                  stitchCount={chart.stitchCount}
+                  stitchesWide={chart.stitchesWide}
+                  stitchesHigh={chart.stitchesHigh}
+                />
+              )}
+            </span>
           </div>
         </div>
 

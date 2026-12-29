@@ -190,7 +190,8 @@ the spacing half of 23 under Design-track inputs), and 25 is a fault (maintenanc
 14. **Taken 2026-12-28, D-162, PR #350 · Several designers on one series** · _"Allowing series to have multiple
     designers"_; at `/tweak`: _"letting a series have mutliple designers."_ Offered names she picks, the charts' own
     designers or both, she chose "From its charts": a series names whoever designed the charts in it, and the Designer
-    box 11 added is gone. No schema change after all.
+    box 11 added is gone. No schema change after all. On the preview: _"have the designer also on the series tiles
+    when I click on a series"_, so each chart's row on a series' page names its designer, as DesignOS draws it.
 
 ## Tweaks taken on the spot
 

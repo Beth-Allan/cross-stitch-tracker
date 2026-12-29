@@ -89,6 +89,7 @@ export function createMockSeriesChart(
   return {
     id: "chart-1",
     name: "Test Chart",
+    designerName: null,
     coverThumbnailUrl: null,
     coverImageUrl: null,
     focalPointX: null,

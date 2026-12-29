@@ -146,6 +146,24 @@ describe("SeriesDetail", () => {
     expect(springLink).toHaveAttribute("href", "/charts/c2");
   });
 
+  it("each chart's row names its designer, and nothing when the chart has none", () => {
+    const series = createSeriesDetail({
+      designers: [],
+      charts: [
+        createMockSeriesChart({ id: "c1", name: "Peony", designerName: "Teresa Wentzler" }),
+        createMockSeriesChart({ id: "c2", name: "Pumpkins", designerName: null }),
+      ],
+    });
+    render(<SeriesDetail series={series} chartsToAdd={[]} imageUrls={{}} />);
+
+    expect(screen.getByRole("link", { name: /peony/i })).toHaveTextContent(
+      "PeonyTeresa Wentzler5,000 stitches",
+    );
+    expect(screen.getByRole("link", { name: /pumpkins/i })).toHaveTextContent(
+      "Pumpkins5,000 stitches",
+    );
+  });
+
   it("chart rows show StatusBadge for charts with status", () => {
     render(<SeriesDetail series={createSeriesDetail()} chartsToAdd={[]} imageUrls={{}} />);
     expect(screen.getByText("Stitching")).toBeInTheDocument();
