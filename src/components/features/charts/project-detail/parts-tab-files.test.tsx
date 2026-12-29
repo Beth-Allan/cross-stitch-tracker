@@ -2,7 +2,7 @@ import { startTransition, useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, userEvent, waitFor, within } from "@/__tests__/test-utils";
 import { createMockChartFile, createMockPart } from "@/__tests__/mocks";
-import { addPart, givePartFiles, updatePart } from "@/lib/actions/part-actions";
+import { addPart, giveFilesToParts, givePartFiles, updatePart } from "@/lib/actions/part-actions";
 import { addChartFile, getChartFileDownloadUrl } from "@/lib/actions/storage/chart-file-actions";
 import { getPresignedUploadUrl } from "@/lib/actions/storage/upload-actions";
 import { toast } from "sonner";
@@ -11,6 +11,7 @@ import { PartsTab } from "./parts-tab";
 
 vi.mock("@/lib/actions/part-actions", () => ({
   addPart: vi.fn(),
+  giveFilesToParts: vi.fn(),
   givePartFiles: vi.fn(),
   removePart: vi.fn(),
   updatePart: vi.fn(),
@@ -102,6 +103,7 @@ beforeEach(() => {
     filename: "jan.pdf",
     mimeType: "application/pdf",
   });
+  vi.mocked(giveFilesToParts).mockResolvedValue({ success: true });
   vi.mocked(givePartFiles).mockResolvedValue({ success: true });
   vi.mocked(updatePart).mockResolvedValue({ success: true });
   vi.mocked(addPart).mockResolvedValue({ success: true });
@@ -436,4 +438,154 @@ it("says a part's files stay when the part goes", async () => {
   expect(await screen.findByRole("dialog")).toHaveTextContent(
     "Its files stay in Working Copies on the Overview.",
   );
+});
+
+describe("adding many pattern files at once", () => {
+  const BOX = "Add pattern files";
+  const add = (...names: string[]) => pick("Upload pattern files", ...names.map(pdf));
+  const addMore = (...names: string[]) => pick("Upload more pattern files", ...names.map(pdf));
+  const picker = (part: string) => screen.getByLabelText(`File for ${part}`);
+  const give = (part: string, filename: string) =>
+    userEvent.selectOptions(
+      picker(part),
+      within(picker(part)).getByRole("option", { name: new RegExp(`^${filename}`) }),
+    );
+  const picked = (part: string) => (picker(part) as HTMLSelectElement).selectedOptions[0].text;
+  const boxIsOpen = () => screen.queryByRole("dialog", { name: BOX }) !== null;
+
+  it("fills in what the names say, and saves nothing until Save", async () => {
+    renderTab([]);
+    expect(screen.getByRole("button", { name: BOX })).toBeInTheDocument();
+    expect(boxIsOpen()).toBe(false);
+
+    add("february_FINAL.pdf", "scan0043.pdf");
+
+    expect(picked("February")).toBe("february_FINAL.pdf");
+    expect(picked("January")).toBe("Choose a file");
+    expect(screen.getByText(/2 files added, 1 not given to a part yet\./)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(boxIsOpen()).toBe(false);
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
+
+  it("uploads every file, and gives each to the part it was picked for in one save", async () => {
+    renderTab([]);
+    add("february.pdf", "scan0043.pdf", "key.pdf");
+    await give("January", "scan0043.pdf");
+    await save();
+
+    await waitFor(() => expect(boxIsOpen()).toBe(false));
+    expect(addChartFile).toHaveBeenCalledTimes(3);
+    expect(giveFilesToParts).toHaveBeenCalledExactlyOnceWith("proj-1", {
+      gifts: [
+        { partId: "p1", fileId: "new-scan0043.pdf" },
+        { partId: "p2", fileId: "new-february.pdf" },
+      ],
+    });
+  });
+
+  it("keeps the files on the chart when none is given to a part", async () => {
+    renderTab([]);
+    add("scan0043.pdf");
+    await save();
+
+    await waitFor(() => expect(boxIsOpen()).toBe(false));
+    expect(addChartFile).toHaveBeenCalledTimes(1);
+    expect(giveFilesToParts).not.toHaveBeenCalled();
+  });
+
+  it("lets her change a guess, and moves a file picked for a second part", async () => {
+    renderTab([]);
+    add("february.pdf");
+
+    await give("January", "february.pdf");
+    expect(picked("January")).toBe("february.pdf");
+    expect(picked("February")).toBe("Choose a file");
+
+    await give("January", "Choose a file");
+    expect(picked("January")).toBe("Choose a file");
+    expect(picked("February")).toBe("Choose a file");
+  });
+
+  it("adds more files without losing what she picked", async () => {
+    renderTab([]);
+    add("scan0043.pdf");
+    await give("January", "scan0043.pdf");
+
+    addMore("january.pdf", "february.pdf");
+
+    expect(picked("January")).toBe("scan0043.pdf");
+    expect(picked("February")).toBe("february.pdf");
+    expect(screen.getByText(/3 files added, 1 not given to a part yet\./)).toBeInTheDocument();
+  });
+
+  it("says which parts have files already", () => {
+    renderTab([JAN_PDF, JAN_SAGA]);
+    add("scan0043.pdf");
+
+    const box = within(screen.getByRole("dialog", { name: BOX }));
+    expect(box.getByText("Has 2 files")).toBeInTheDocument();
+    expect(box.getAllByText(/^Has/)).toHaveLength(1);
+  });
+
+  it("refuses more files than one save can take", () => {
+    renderTab([]);
+    add(...Array.from({ length: 101 }, (_, i) => `scan${i}.pdf`));
+
+    expect(boxIsOpen()).toBe(false);
+    expect(toast.error).toHaveBeenCalledWith("You can add up to 100 files at a time");
+  });
+
+  it("saves the files that land, and keeps the one that did not for another try", async () => {
+    renderTab([]);
+    add("january.pdf", "february.pdf");
+    mockFetch.mockResolvedValueOnce({ ok: false });
+    await save();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "january.pdf: Upload failed. Please try again. Everything else is saved.",
+    );
+    expect(giveFilesToParts).toHaveBeenCalledExactlyOnceWith("proj-1", {
+      gifts: [{ partId: "p2", fileId: "new-february.pdf" }],
+    });
+    expect(picked("January")).toBe("january.pdf");
+
+    await save();
+    await waitFor(() => expect(boxIsOpen()).toBe(false));
+    expect(giveFilesToParts).toHaveBeenLastCalledWith("proj-1", {
+      gifts: [{ partId: "p1", fileId: "new-january.pdf" }],
+    });
+    expect(addChartFile).toHaveBeenCalledTimes(2);
+  });
+
+  it("says where the uploads are when the save is refused, and does not send them twice", async () => {
+    vi.mocked(giveFilesToParts).mockResolvedValueOnce({
+      success: false,
+      error: "The parts have changed. Reload the page and pick again.",
+    });
+    renderTab([]);
+    add("january.pdf", "february.pdf");
+    await save();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "january.pdf and february.pdf are saved in Working Copies on the Overview, but they aren't given to a part yet.",
+    );
+
+    await save();
+    await waitFor(() => expect(boxIsOpen()).toBe(false));
+    expect(addChartFile).toHaveBeenCalledTimes(2);
+  });
+
+  it("says a failure elsewhere when she has left the page", async () => {
+    const upload = heldUpload();
+    const { unmount } = renderTab([]);
+    add("january.pdf");
+    await save();
+    unmount();
+    await upload.answer(false);
+
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith("january.pdf: Upload failed. Please try again."),
+    );
+  });
 });

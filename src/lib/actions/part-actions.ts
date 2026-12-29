@@ -24,6 +24,7 @@ import {
   finishPartSchema,
   finishPartsSchema,
   finishProjectSchema,
+  giveFilesToPartsSchema,
   givePartFilesSchema,
   movePartSchema,
   partIdSchema,
@@ -34,6 +35,7 @@ import {
   type FinishPartInput,
   type FinishPartsInput,
   type FinishProjectInput,
+  type GiveFilesToPartsInput,
   type GivePartFilesInput,
   type MovePartInput,
   type SeenCountsInput,
@@ -60,6 +62,9 @@ function refreshProject(chartId: string) {
 function failure(action: string, error: unknown, message: string) {
   if (error instanceof z.ZodError) {
     return { success: false as const, error: firstValidationMessage(error) };
+  }
+  if (error instanceof PartsChangedError) {
+    return { success: false as const, error: PARTS_CHANGED };
   }
   if (error instanceof FilesChangedError) {
     return { success: false as const, error: FILES_CHANGED };
@@ -229,6 +234,42 @@ export async function givePartFiles(projectId: string, partId: string, input: Gi
 }
 
 /**
+ * Gives several parts files that are already on the chart, all in one save. When a part or a file is
+ * gone, or is another project's, none is given.
+ */
+export async function giveFilesToParts(projectId: string, input: GiveFilesToPartsInput) {
+  const user = await requireAuth();
+
+  try {
+    const id = partIdSchema.parse(projectId);
+    const { gifts } = giveFilesToPartsSchema.parse(input);
+
+    const project = await findOwnProject(user.id, id);
+    if (!project) return { success: false as const, error: PROJECT_NOT_FOUND };
+
+    const filesByPart = new Map<string, string[]>();
+    for (const { partId, fileId } of gifts) {
+      filesByPart.set(partId, [...(filesByPart.get(partId) ?? []), fileId]);
+    }
+
+    await prisma.$transaction(async (tx) => {
+      const found = await tx.projectPart.count({
+        where: { projectId: id, id: { in: [...filesByPart.keys()] } },
+      });
+      if (found !== filesByPart.size) throw new PartsChangedError();
+      for (const [partId, fileIds] of filesByPart) {
+        await giveFiles(tx, { chartId: project.chartId, partId, fileIds });
+      }
+    });
+
+    refreshProject(project.chartId);
+    return { success: true as const };
+  } catch (error) {
+    return failure("giveFilesToParts", error, "Failed to give the files to their parts");
+  }
+}
+
+/**
  * Moves a part straight after another one, or to the front. The place is named by the part before it,
  * never by a number, so a list that has changed since the page loaded cannot send it somewhere else.
  */
@@ -384,9 +425,6 @@ export async function finishParts(projectId: string, input: FinishPartsInput) {
     refreshProject(project.chartId);
     return { success: true as const, projectOffer };
   } catch (error) {
-    if (error instanceof PartsChangedError) {
-      return { success: false as const, error: PARTS_CHANGED };
-    }
     return failure("finishParts", error, "Failed to mark the parts finished");
   }
 }

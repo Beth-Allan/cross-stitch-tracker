@@ -26,6 +26,7 @@ const {
   finishParts,
   finishProject,
   followPartsSum,
+  giveFilesToParts,
   givePartFiles,
   keepOwnCount,
   movePart,
@@ -247,6 +248,47 @@ describe("givePartFiles", () => {
 
     assertFailure(await givePartFiles("proj-1", "part-1", { fileIds: ["file-1"] }));
     expect(mockRevalidateTag).not.toHaveBeenCalled();
+  });
+});
+
+describe("giveFilesToParts", () => {
+  const GIFT = { partId: "part-1", fileId: "file-1" };
+
+  beforeEach(() => {
+    mockPrisma.projectPart.count.mockResolvedValue(1);
+  });
+
+  it("refuses when signed out", async () => {
+    mockAuth.mockResolvedValueOnce(null);
+    await expect(giveFilesToParts("proj-1", { gifts: [GIFT] })).rejects.toThrow("Unauthorized");
+    expectNothingWritten();
+  });
+
+  it("giveFilesToParts calls revalidateTag('stats') after saving", async () => {
+    assertSuccess(await giveFilesToParts("proj-1", { gifts: [GIFT] }));
+    expectRefreshed();
+  });
+
+  it.each([
+    ["no file", [], "Pick at least one file"],
+    [
+      "over a hundred",
+      Array.from({ length: 101 }, (_, i) => ({ partId: "part-1", fileId: `file-${i}` })),
+      "You can add up to 100 files at a time",
+    ],
+  ])("refuses %s", async (_, gifts, error) => {
+    const result = await giveFilesToParts("proj-1", { gifts });
+
+    assertFailure(result);
+    expect(result.error).toBe(error);
+    expectNothingWritten();
+  });
+
+  it("changes nothing on the page when a part has gone", async () => {
+    mockPrisma.projectPart.count.mockResolvedValueOnce(0);
+
+    assertFailure(await giveFilesToParts("proj-1", { gifts: [GIFT] }));
+    expectNothingWritten();
   });
 });
 

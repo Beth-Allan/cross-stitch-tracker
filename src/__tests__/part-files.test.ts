@@ -20,7 +20,7 @@ vi.mock("@/lib/db", () => ({
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), revalidateTag: vi.fn() }));
 
-const { addPart, givePartFiles, removePart, updatePart } =
+const { addPart, giveFilesToParts, givePartFiles, removePart, updatePart } =
   await import("@/lib/actions/part-actions");
 const { getChart } = await import("@/lib/actions/chart-actions");
 
@@ -136,6 +136,73 @@ describe("giving a part its files", () => {
     assertFailure(stolen);
     expect(stolen.error).toBe("Part not found");
     expect(await mine.given()).toEqual({ "mine.pdf": null });
+    expect(await theirs.given()).toEqual({ "theirs.pdf": null });
+  });
+});
+
+describe("giving many parts their files in one save", () => {
+  it("gives each file to the part picked beside it, and leaves the rest on the chart", async () => {
+    const { projectId, part, file, given } = await projectWith(
+      ["January", "February", "March"],
+      ["scan1.pdf", "scan2.pdf", "key.pdf"],
+    );
+
+    assertSuccess(
+      await giveFilesToParts(projectId, {
+        gifts: [
+          { partId: part.February, fileId: file["scan1.pdf"] },
+          { partId: part.January, fileId: file["scan2.pdf"] },
+        ],
+      }),
+    );
+    expect(await given()).toEqual({
+      "scan1.pdf": "February",
+      "scan2.pdf": "January",
+      "key.pdf": null,
+    });
+  });
+
+  it("adds to the files a part has", async () => {
+    const { projectId, part, file, given } = await projectWith(["January"], ["old.pdf", "new.pdf"]);
+    await givePartFiles(projectId, part.January, { fileIds: [file["old.pdf"]] });
+
+    assertSuccess(
+      await giveFilesToParts(projectId, {
+        gifts: [{ partId: part.January, fileId: file["new.pdf"] }],
+      }),
+    );
+    expect(await given()).toEqual({ "old.pdf": "January", "new.pdf": "January" });
+  });
+
+  it("refuses another project's file or part, and gives nothing sent with it", async () => {
+    const mine = await projectWith(["January", "February"], ["a.pdf", "b.pdf"]);
+    const other = await projectWith(["X"], ["other.pdf"]);
+    const good = { partId: mine.part.January, fileId: mine.file["a.pdf"] };
+
+    const strangeFile = await giveFilesToParts(mine.projectId, {
+      gifts: [good, { partId: mine.part.February, fileId: other.file["other.pdf"] }],
+    });
+    const strangePart = await giveFilesToParts(mine.projectId, {
+      gifts: [good, { partId: other.part.X, fileId: mine.file["b.pdf"] }],
+    });
+
+    assertFailure(strangeFile);
+    expect(strangeFile.error).toBe(GONE);
+    assertFailure(strangePart);
+    expect(strangePart.error).toBe("The parts have changed. Reload the page and pick again.");
+    expect(await mine.given()).toEqual({ "a.pdf": null, "b.pdf": null });
+    expect(await other.given()).toEqual({ "other.pdf": null });
+  });
+
+  it("refuses someone else's project", async () => {
+    const theirs = await projectWith(["Y"], ["theirs.pdf"], "user-2");
+
+    const result = await giveFilesToParts(theirs.projectId, {
+      gifts: [{ partId: theirs.part.Y, fileId: theirs.file["theirs.pdf"] }],
+    });
+
+    assertFailure(result);
+    expect(result.error).toBe("Project not found");
     expect(await theirs.given()).toEqual({ "theirs.pdf": null });
   });
 });

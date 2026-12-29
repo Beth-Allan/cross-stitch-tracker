@@ -35,3 +35,42 @@ export function nextPartName(lastName: string): string {
   const numbered = /^(.*\S\s+)(\d{1,6})$/.exec(lastName);
   return numbered ? `${numbered[1]}${Number(numbered[2]) + 1}` : "";
 }
+
+/** Only the letters and digits, in one case, with accents dropped: a Mac spells them its own way. */
+const lettersAndDigits = (text: string) =>
+  text
+    .normalize("NFKD")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]/gu, "");
+
+/** Whether a file's name holds a part's, and not as a piece of a longer number. */
+function namesPart(filename: string, partName: string): boolean {
+  if (partName === "") return false;
+  const before = /^\d/.test(partName) ? "(?<!\\d)" : "";
+  return new RegExp(`${before}${partName}(?!\\d)`, "u").test(filename);
+}
+
+/**
+ * For each part, the place in `filenames` of the one file that names it, or null. A file that could
+ * be two parts', or a part two files name, is left for her to pick.
+ */
+export function guessPartFiles(partNames: string[], filenames: string[]): (number | null)[] {
+  const parts = partNames.map(lettersAndDigits);
+  const partOfFile = filenames.map((filename) => {
+    const file = lettersAndDigits(filename.replace(/\.[^.]*$/, ""));
+    const named = parts.flatMap((name, index) => (namesPart(file, name) ? [index] : []));
+    // "Flower Border" is not also "Flower"
+    const longest = named.filter(
+      (index) =>
+        !named.some(
+          (other) => parts[other] !== parts[index] && parts[other].includes(parts[index]),
+        ),
+    );
+    return longest.length === 1 ? longest[0] : null;
+  });
+
+  return parts.map((_, part) => {
+    const file = partOfFile.indexOf(part);
+    return file !== -1 && file === partOfFile.lastIndexOf(part) ? file : null;
+  });
+}

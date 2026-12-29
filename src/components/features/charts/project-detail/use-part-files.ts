@@ -31,7 +31,8 @@ interface PartSave {
   onDone: () => void;
 }
 
-const isOnScreen = (form: HTMLFormElement | null) => form !== null && !form.closest("[hidden]");
+export const isOnScreen = (form: HTMLFormElement | null) =>
+  form !== null && !form.closest("[hidden]");
 
 export type PartFiles = ReturnType<typeof usePartFiles>;
 
