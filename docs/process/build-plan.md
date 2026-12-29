@@ -2771,6 +2771,15 @@ From D-136 and D-139. An item cites these by number and never restates them.
   3,000 "so far", no percentage, warning, estimate or badge; a trio with no expected number → 3,000, final; twelve in with
   one unsized → "so far"; none → unknown. The same answer on the gallery, project page, lists, dashboards,
   session picker, shopping and Stats.
+- **Back from review, 2026-12-28 (D-163; PR #351 open, branch `item/S-3-parts-fill-total`, reviewed at `e7ec9c1e` and
+  passing but for this):** Beth: "only real stitch counts add up". A SAL's frame part carries the whole design's width
+  × height, so adding it to the other parts counts them twice. **To build, test-first:** in `chartTotal`, a part enters
+  the sum only by its own stitch count; the sum is final once every expected part is in and has a count; a part with
+  only a width × height holds the total at the project's own width × height, as an unsized part does. Worked: a 200 ×
+  300 frame and eight parts of 5,000, nine expected, project 200 × 300 → 60,000, approximate; the frame given a count
+  of 9,000 → 49,000. **Also:** S-R2's wording; the form hint's test; the PR's description; her SAL-frame fact through
+  `/stitch-fact`. **Say back to Beth on the preview**, as the reviewer's reading and not her words: with no project
+  width × height either, the counted parts read "so far". Then `/review S-3` again, the delta only.
 
 ### S-3b A chart with no size, and "so far" on screen — **split from S-3 2026-12-28; ungated; UI-touching; preview before merge**
 

@@ -41,6 +41,24 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-28 · D-163 · Only real stitch counts add up into a project's total — ruled at `/review S-3`
+
+**What needed a ruling.** S-3 as built adds up every part's size, and a part's size is its count or its width ×
+height (S-R2, SES-012). On the preview Beth said: "The only thing I worry about with this - one SAL I just added -
+the first part had the full size of the design because it was the SAL frame. So adding it plus the 8 other parts
+would be very much the wrong number?" It would: the frame's rectangle covers the other parts, so they count twice.
+Her rulings (D-139 ②, ⑨, ⑪) never covered a part whose rectangle overlaps the others.
+
+**Her ruling, 2026-12-28:** offered that rule, a "leave this one out" tick on a part, or leaving the frame's size
+blank, she said: "only real stitch counts add up - that's a good suggestion."
+
+**As put to her:** the parts' sum is used only when every part has an actual count; if any part has only width ×
+height, the project keeps its own width × height. **The reviewer's reading, not her words:** a width × height never
+enters a parts' sum at all, "so far" included, and a part still shows its own width × height as its own size.
+
+**What it changes.** S-3 goes back to its builder (brief, "Back from review") and S-R2's wording follows; PR #351 was
+not merged, and no layer-3 record was posted. The fact about a SAL's frame is for `/stitch-fact`. No test removal.
+
 ### 2026-12-28 · D-162 · A series' designers are its charts' designers, and the Designer box goes — ruled at `/tweak`
 
 **What needed a ruling.** Her wish (tweak list, 14) is several designers on one series. D-159 had just given a series
