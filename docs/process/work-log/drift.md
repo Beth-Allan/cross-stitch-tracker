@@ -30,19 +30,7 @@ words where possible. Rows are never deleted.
 
 ## Open — awaiting Beth's ruling
 
-### 2026-12-28 · Is S-3b needed, now that every SAL has a width × height? — raised at `/work-item S-3`
-
-**What disagrees.** S-3b lets a chart be saved with no size, and shows a total as "so far" while its parts come in.
-That a chart may be saved with no size was the planning session's own call, told to Beth and not ruled (D-139). Asked
-at S-3 what a project with no width × height should show, she said: "Any SAL will have a w x h because people need to
-know what size fabric to buy." (VOC-014). A total reads "so far" only with no width × height and no count of her own,
-so for a SAL it never would.
-
-**Not yet known:** whether the same holds for her other sets in parts (a trio, 12 months of windows).
-
-**Recommended:** if it does, drop S-3b and keep asking for a width × height or a count, as the app does today. S-3c
-then settles what "Use 12,400" does on a chart with a count and no width × height, and the items that lean on a
-project's "so far" lose that part (S-R2, canon §10, "Needs: S-3b"). A colour's "so far" (S-11) is separate and stays.
+_(None: the last open row, S-3b's, was ruled the day it was opened, D-164.)_
 
 ## Also open — the question known to be coming
 
@@ -52,6 +40,25 @@ no assigned fabric — was **answered by Beth on 2026-08-17 inside P7** and is r
 on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; see Ruled below.)_
 
 ## Ruled
+
+### 2026-12-28 · D-164 · S-3b is dropped, and a set on separate fabrics is a series — ruled at `/work-item S-3`
+
+**What needed a ruling.** S-3b would have let a chart be saved with no size, and shown a project's total as "so far"
+while its parts came in. Saving a chart with no size was the planning session's own call, told to Beth and not ruled
+(D-139). Asked at S-3 what a project with no width × height should show, she said every SAL has one, "because people
+need to know what size fabric to buy", and then every chart (VOC-014). She raised the other side herself: 12 months
+of windows, each on its own piece of fabric, where each window's own size matters.
+
+**Put to her:** designs on one fabric are one project with parts, sized by the whole; designs each on their own fabric
+are a series, a chart each, with its own size, fabric and finish. The price was named: 12 entries, and 12 in the
+finished count. The other way, a different fabric for each part, would be a new feature.
+
+**Her ruling, 2026-12-28:** "Yes, a series works for those, drop S-3b".
+
+**What it changed.** S-3b leaves the queue and its brief is a stub. A chart still needs a width × height or a count, as
+today. S-3c, S-14 and canon §10 and §12 no longer lean on it. `chartTotal` keeps its "so far" answer as a safeguard: a
+chart saved with a count alone could still reach it if that count were cleared, which S-3c settles. A colour's "so
+far" (S-11) is separate and stays. No test removal.
 
 ### 2026-12-28 · D-163 · Only real stitch counts add up into a project's total — ruled at `/review S-3`
 

@@ -248,12 +248,12 @@ Stitching Progress and Pattern Details follow it, unchanged.
   part is in and has a stitch count (call ⑰). **"Keep 10,000" puts the notice away until
   the parts add up to a different number,** on every device, and then it asks once more (D-142
   ②).
-- **"So far".** `s=numbers&v=sofar`. The hero reads "Stitch Count: 3,950 so far" and "3 of 12 parts
+- **"So far": not built (D-164).** Every chart has a width × height, so a project's total never reads it.
+  As drawn: `s=numbers&v=sofar`. The hero reads "Stitch Count: 3,950 so far" and "3 of 12 parts
   in", with no size label and no percentage. Stitching Progress has no bar: "Completed 3,420
   stitches", "Stitch Count 3,950 so far" over "3 of 12 parts in", and "No percentage yet. It shows
-  once all 12 parts are in with their stitch counts, or once the project has a stitch count of its
-  own." Pattern Details reads "3,950 so far". Drawn as "in and sized"; changed because only real
-  stitch counts add up (D-163), and for Beth to see on S-3b's preview.
+  once all 12 parts are in and sized, or once the project has a stitch count of its
+  own." Pattern Details reads "3,950 so far".
 - **"So far" on the shopping list.** `s=numbers&v=shopping`. A colour counted for only some of its
   parts reads "0/2 so far", with a line under it: "2 of its 3 parts counted. More may be needed."
   Call ⑪.
@@ -280,8 +280,8 @@ Sessions logged before the parts existed are for no part, and leaving them so is
 - **Gallery card**, for a project being stitched: one more line, "2 of 12 parts finished", between
   the stitches line and the colours line. Call ⑬.
 - **What's Next card:** it lists only projects not started yet, so its line says how many parts
-  there are: "12 parts", "3 parts", or "3 of 12 parts in". The stitches line above it reads "3,950
-  stitches so far" where the total is so far.
+  there are: "12 parts", "3 parts", or "3 of 12 parts in". The stitches line above it was
+  drawn reading "3,950 stitches so far"; that is not built (D-164).
 - **Both dashboards' Currently Stitching cards** carry the gallery's line. They were not drawn: the
   page said they would follow her pick.
 
@@ -365,7 +365,6 @@ today.
 | §2 rows, §3 the open part and Edit (name, size), §4                             | S-2  |
 | §2 "3 of 12 in" and "9 more to come", §4 "Part 4 of 12" and "Parts expected"    | S-2b |
 | §3 "Move"                                                                       | S-2c |
-| §10 "so far" on the project's page                                              | S-3b |
 | §10 the notice                                                                  | S-3c |
 | §8                                                                              | S-4  |
 | §2 and §3 progress, §11                                                         | S-5  |

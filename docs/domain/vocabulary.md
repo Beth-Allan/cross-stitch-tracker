@@ -118,9 +118,11 @@ does about it is her ruling D-163: _"only real stitch counts add up"_.
 
 [stated by Beth 2026-12-28]
 
-### VOC-014 — Every SAL has a width × height
+### VOC-014 — Every chart has a width × height
 
-_"Any SAL will have a w x h because people need to know what size fabric to buy."_ Said of SALs; whether it
-holds for her other sets in parts (a trio, 12 months of windows) was not said.
+_"Any SAL will have a w x h because people need to know what size fabric to buy."_ Then of every chart:
+_"every chart will have a width x height because that's the only way of knowing what size fabric to put it
+on"_. Where the designs of a set are each stitched on their own fabric, like 12 windows changed monthly,
+each one's own size matters the same way. She enters such a set as a series (VOC-005), a chart each (D-164).
 
 [stated by Beth 2026-12-28]

@@ -2602,10 +2602,10 @@ hers to say — the planning session's guess that several are is not a fact. Nee
 picture, finish date and colours. Any project can have parts, ticked as a SAL or not; one without
 them looks and works exactly as it does today.
 
-**Order:** DS-7 → S-1 → S-2 → S-2b → S-2c → S-3 → S-3b → S-3c, then S-4 to S-12 as numbered. DS-7 goes first because a layout can ask for a
+**Order:** DS-7 → S-1 → S-2 → S-2b → S-2c → S-3 → S-3c (S-3b dropped, D-164), then S-4 to S-12 as numbered. DS-7 goes first because a layout can ask for a
 column, and a second migration is a second `/review`. S-6 needs S-4's splits. Finishing arrives whole in
 S-6, so no part is ever marked finished before that counts for anything. S-13 and S-14 came from DS-7's
-canon and run last: S-13 needs S-5, S-6, S-8 and S-9, and S-14 needs S-3b and S-6.
+canon and run last: S-13 needs S-5, S-6, S-8 and S-9, and S-14 needs S-6.
 
 **Out of scope, and Beth knows:** turning charts already entered into parts. She has almost none and will
 re-add them (D-139 ⑫).
@@ -2757,7 +2757,7 @@ From D-136 and D-139. An item cites these by number and never restates them.
 - **Done-when:** the order, changed as Beth picks, is the same after a reload; the new action is test-first: signed
   out, not hers, another project's part, invalid, happy path, stats refreshed.
 
-### S-3 The parts fill in the total — **gated (`src/lib/queries/stats/`); `/review S-3`; UI-touching; split 2026-12-28: the unsized chart and "so far" are S-3b, the notice is S-3c**
+### S-3 The parts fill in the total — **gated (`src/lib/queries/stats/`); `/review S-3`; UI-touching; split 2026-12-28: the unsized chart and "so far" were S-3b, dropped (D-164); the notice is S-3c**
 
 - **Objective:** a blank total follows S-R2 on every screen alike.
 - **Cited specs:** S-0 (S-R2) · D-139 ②, ⑨ · D-163 · SES-003, SES-012 · VOC-012, VOC-013
@@ -2766,7 +2766,7 @@ From D-136 and D-139. An item cites these by number and never restates them.
   height, brought in; the chart form's empty count box.
 - **Traps:** ① Make a missed select a type error. ② A query for charts with no count must not also ask for a width
   and height: it misses a chart whose only sizes are on parts. ③ A "so far" total reaching
-  `calculateProgressPercent` reads 100%: pass it as unknown. No screen can show one until S-3b, since a chart
+  `calculateProgressPercent` reads 100%: pass it as unknown. No screen can show one, since a chart
   cannot be saved with no size.
 - **Done-when:** test-first on worked figures, parts of 1,000: typed 10,000 with parts adding to 12,400 → 10,000; twelve of twelve counted
   → their sum, over width × height; three of twelve, with width × height → that; three of twelve, without →
@@ -2782,34 +2782,19 @@ From D-136 and D-139. An item cites these by number and never restates them.
   of 9,000 → 49,000. **Also:** S-R2's wording; the form hint's test; the PR's description; her SAL-frame fact through
   `/stitch-fact`. **Say back to Beth on the preview**, as the reviewer's reading and not her words: with no project
   width × height either, the counted parts read "so far". **Said to her, 2026-12-28:** a SAL always has one
-  (VOC-014), so for a SAL it does not come up. Then `/review S-3` again, the delta only.
+  (VOC-014), and so does every chart, so it does not come up (D-164). Then `/review S-3` again, the delta only.
 
-### S-3b A chart with no size, and "so far" on screen — **split from S-3 2026-12-28; ungated; UI-touching; preview before merge**
+### S-3b A chart with no size, and "so far" on screen — **dropped 2026-12-28 by Beth's word (D-164), never built**
 
-- **Ask Beth before building (drift, Open, 2026-12-28):** a SAL always has a width × height (VOC-014), so this item may
-  not be needed.
-- **Objective:** a chart can be saved with no size, and a total that is only so far says so wherever it shows.
-- **Cited specs:** S-0 (S-R2, S-R9) · D-139 ②, ⑨ · D-141 ⑤ · VOC-012 · canon §10, "So far"
-- **Needs:** S-3's `chartTotal`, whose `soFar` marks such a total.
-- **Scope:** the refusal at `validations/chart.ts` ("Provide stitch count or dimensions") lifted, with the form's own copy
-  of it (`use-chart-form.ts`) and the "required" mark on Dimensions; "so far" on the hero and the Overview as canon §10 draws
-  them, and on every list and card that prints a total; no size on an unsized chart.
-- **Traps:** ① `calculateSizeCategory(0)` answers "Mini": every caller asks only once a total is known, as S-3 left the
-  gallery. ② The dashboards, the picker and What's Next hand their cards a bare
-  number that is 0 for a "so far" total, so each needs the mark too. ③ An unknown total counts as 0% in the project
-  dashboard's average progress, its buckets and "closest to completion" (`project-dashboard-actions.ts`), and S-R2 gives it no
-  percentage: leave it out. ④ The largest project skips a "so far" total today; decide with the mark in hand. ⑤ The
-  Overview's "Remaining" row has no meaning without a final total. ⑥ The refusal's tests change: ask Beth before a title
-  goes (`test-removal.md`). ⑦ The word on S-14's What's Next line is S-14's.
-- **Done-when:** test-first: an unsized chart saves, reopens and renames, with no size label and no percentage anywhere; three
-  of twelve parts of 1,000 in and no width or height → "3,000 so far" and "3 of 12 parts in" on the hero and the Overview,
-  with canon §10's line in place of the bar (its wording follows D-163: show Beth), and "so far" on the gallery, the lists, the dashboards and the shopping list.
+Every chart has a width × height (VOC-014), so a project's total never reads "so far". Its brief is in git.
 
 ### S-3c When her count and the parts disagree — **split from S-3 2026-12-28; ungated; UI-touching; preview before merge**
 
 - **Objective:** Beth is told when the parts add up to something other than the count she typed, and picks which one holds.
 - **Cited specs:** S-0 (S-R2, S-R9) · D-141 ⑤ · D-142 · canon §10, "Her count and the parts disagree", and call 17
-- **Needs:** S-3b: "Use 12,400" can leave a chart with no size of its own, which the form refuses until then.
+- **Needs:** S-3. **Settle with Beth first (D-164):** a chart may be saved with a count and no width × height, and "Use
+  12,400" would then leave it with neither, which the form refuses at her next edit. Recommended: such a chart's notice
+  asks for its width × height, and offers "Use" once it has one.
 - **Scope:** the notice on the Parts tab, with "Keep 10,000" and "Use 12,400", and an action for each.
 - **Traps:** ① **"Use 12,400" clears her typed count** (D-142 ①), so the total follows the parts from then on: it never types
   12,400 in for her. ② "Keep" writes S-1's `partsSumKept`, and the notice returns when the parts' sum differs from it
@@ -3015,10 +3000,9 @@ From D-136 and D-139. An item cites these by number and never restates them.
 
 - **Objective:** the gallery, What's Next and the dashboards say how a project's parts stand without opening it.
 - **Cited specs:** S-0 (S-R2, S-R9) · D-141 ⑦ · canon §12
-- **Needs:** S-3b (the "so far" stitches line), S-6 (finished).
+- **Needs:** S-6 (finished).
 - **Scope:** one line, "2 of 12 parts finished", on the gallery card and on the dashboards' Currently Stitching
-  cards (`currently-stitching-card.tsx`); one on the What's Next card, "12 parts" or "3 of 12 parts in", and that
-  card's stitches line reading "so far" where S-R2 says so.
+  cards (`currently-stitching-card.tsx`); one on the What's Next card, "12 parts" or "3 of 12 parts in".
 - **Traps:** ① What's Next is a tab of Pattern Dive and lists only projects not started yet (`UNSTARTED` and
   `KITTED`, `pattern-dive-actions.ts`), so its line says how many parts there are, never how many are finished. ② The gallery's line shows on a project
   being stitched and on no other status (canon, call 13). ③ The count rides on the query that already feeds
