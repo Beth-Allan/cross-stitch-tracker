@@ -6,6 +6,8 @@ import type { CountDisagreement } from "@/lib/utils/size-category";
 import type { PartData } from "@/types/chart";
 import { PartsTab } from "./parts-tab";
 
+vi.mock("@/lib/actions/storage/chart-file-actions", () => ({}));
+vi.mock("@/lib/actions/storage/upload-actions", () => ({}));
 vi.mock("@/lib/actions/part-actions", () => ({
   addPart: vi.fn(),
   addParts: vi.fn(),
@@ -44,6 +46,7 @@ function renderTab(
     <PartsTab
       projectId="proj-1"
       chartId="chart-1"
+      files={[]}
       parts={parts}
       disagreement={disagreement}
       partsExpected={partsExpected}

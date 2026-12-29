@@ -22,7 +22,12 @@ import type {
 import type { DesignerWithStats, DesignerChart } from "@/types/designer";
 import type { GenreWithStats, GenreChart } from "@/types/genre";
 import type { SessionPartStitches } from "@/types/session";
-import type { ChartWithProject, PartData, ProjectWithRelations } from "@/types/chart";
+import type {
+  ChartFileData,
+  ChartWithProject,
+  PartData,
+  ProjectWithRelations,
+} from "@/types/chart";
 import type { SeriesWithStats, SeriesChart } from "@/types/series";
 import type { GalleryCardData } from "@/components/features/gallery/gallery-types";
 import type { ProjectSupplies, SupplyRollup } from "@/types/supplies";
@@ -257,6 +262,22 @@ export function createMockPart(overrides?: Partial<PartData>): PartData {
     stitchCount: null,
     stitchesWide: null,
     stitchesHigh: null,
+    ...overrides,
+  };
+}
+
+export function createMockChartFile(overrides?: Partial<ChartFileData>): ChartFileData {
+  const filename = overrides?.filename ?? "pattern.pdf";
+  return {
+    id: "file-1",
+    url: `files/chart-1/${filename}`,
+    filename,
+    mimeType: "application/pdf",
+    fileSize: 5000,
+    label: null,
+    notes: null,
+    createdAt: new Date("2026-12-01T10:00:00Z"),
+    partId: null,
     ...overrides,
   };
 }
@@ -928,6 +949,7 @@ export function createMockPrisma() {
       findMany: vi.fn(),
       findUnique: vi.fn(),
       update: vi.fn(),
+      updateMany: vi.fn(),
       delete: vi.fn(),
     },
     $transaction: vi.fn(),

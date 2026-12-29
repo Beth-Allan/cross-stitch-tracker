@@ -34,7 +34,7 @@ export type ProjectWithRelations = Project & {
 
 export type ChartFileData = Pick<
   ChartFile,
-  "id" | "url" | "filename" | "mimeType" | "fileSize" | "label" | "notes" | "createdAt"
+  "id" | "url" | "filename" | "mimeType" | "fileSize" | "label" | "notes" | "createdAt" | "partId"
 >;
 
 export type ChartWithProject = Chart & {

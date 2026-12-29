@@ -724,3 +724,7 @@ longer lists it.
 total out again.
 
 - 2026-12-23 · `src/lib/actions/chart-actions.ts` (`createChartAndProject`) · **A new chart saved with a starting count would show no progress until its first session.** It writes `startingStitches` and leaves `stitchesCompleted` at 0, while the total is starting count plus sessions. No screen can meet it: the form always sends 0. F-29 stopped the edit side writing it; whoever gives Beth a box for it must set both. Owner: none yet. · F-29 (Opus 5.6)
+
+**Closed 2026-12-29 by S-8** (one row; PR #359). Recounted: 24 models, 20 with a factory, `ChartFile` among them since S-8.
+
+- 2026-12-27 · `docs/ARCHITECTURE.md` (the patterns table, "Factory Pattern") · **Says the factories cover "17 of the 18 Prisma models (`ChartFile` has none)".** The schema had 19 models before S-1 and has 24 since, so the count was already wrong; a recount of which models have a factory fixes it. Found by S-1's checklist pass. · S-1 (Opus 5.5)

@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { ArrowUpDown, Check, ChevronDown, ChevronRight, Pencil } from "lucide-react";
+import { ArrowUpDown, Check, ChevronDown, ChevronRight, Pencil, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { undoFinishPart } from "@/lib/actions/part-actions";
 import { cn } from "@/lib/utils";
@@ -11,30 +11,44 @@ import { partSize } from "@/lib/utils/size-category";
 import { STATUS_CONFIG } from "@/lib/utils/status";
 import { DetailRow } from "../detail-row";
 import { ProgressBar } from "../progress-bar";
-import type { PartData } from "@/types/chart";
+import type { ChartFileData, PartData } from "@/types/chart";
+import { FileTypeIcon } from "./file-type-icon";
 import { FinishPartForm } from "./finish-part-form";
 import type { ProjectOffer } from "./finish-project-dialog";
 import { MovePartDialog } from "./move-part-dialog";
 import { PartEditForm, RemovePartButton, type PartField } from "./part-edit-form";
 import { countedStitches, partLine, partPercent, partSizeText, stitchesText } from "./part-size";
 import { RemovePartDialog } from "./remove-part-dialog";
+import { useGiveUploads } from "./use-give-uploads";
 import { usePartWrite } from "./use-part-write";
+import { filesOfPart, openWorkingCopy } from "./working-copies";
 
 const FINISHED = STATUS_CONFIG.FINISHED;
 const ROW_CLASSES = "flex min-h-11 items-center gap-3 py-2 md:py-3";
 
 interface PartRowProps {
   projectId: string;
+  chartId: string;
   part: PartData;
   number: number;
   /** Every part of the project, in order: the places this one can move to. */
   parts: PartData[];
+  chartFiles: ChartFileData[];
   /** Set while she is picking parts to finish together; a finished part cannot be picked. */
   selection?: { checked: boolean; onToggle: () => void };
   onFinished: (offer: ProjectOffer | null) => void;
 }
 
-export function PartRow({ projectId, part, number, parts, selection, onFinished }: PartRowProps) {
+export function PartRow({
+  projectId,
+  chartId,
+  part,
+  number,
+  parts,
+  chartFiles,
+  selection,
+  onFinished,
+}: PartRowProps) {
   const panelId = useId();
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<PartField | null>(null);
@@ -44,6 +58,8 @@ export function PartRow({ projectId, part, number, parts, selection, onFinished 
   const undo = usePartWrite();
   const [moving, setMoving] = useState(false);
   const [removing, setRemoving] = useState(false);
+  const files = filesOfPart(chartFiles, part.id);
+  const { isUploading, picker } = useGiveUploads(chartId, projectId, part);
   const percent = partPercent(part);
   const finished = part.finishedAt !== null;
 
@@ -59,19 +75,31 @@ export function PartRow({ projectId, part, number, parts, selection, onFinished 
       {selection ? (
         <SelectRow part={part} number={number} {...selection} />
       ) : (
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls={panelId}
-          onClick={() => setOpen(!open)}
-          className={cn(
-            ROW_CLASSES,
-            "focus-visible:ring-ring w-full rounded-md text-left outline-none focus-visible:ring-2",
-          )}
-        >
-          <RowSummary part={part} number={number} />
-          <Chevron className="text-muted-foreground size-4 shrink-0" aria-hidden="true" />
-        </button>
+        <div className="relative">
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls={panelId}
+            onClick={() => setOpen(!open)}
+            className={cn(
+              ROW_CLASSES,
+              "focus-visible:ring-ring w-full rounded-md text-left outline-none focus-visible:ring-2",
+            )}
+          >
+            <RowSummary part={part} number={number} />
+            <span className="w-14 shrink-0" aria-hidden="true" />
+            <Chevron className="text-muted-foreground size-4 shrink-0" aria-hidden="true" />
+          </button>
+          {/* Laid over the gap above: a button cannot sit inside the one that opens the row */}
+          <span className="absolute inset-y-0 right-7 flex w-14 items-center justify-center">
+            <RowFileButton
+              part={part}
+              file={files[0]}
+              isUploading={isUploading}
+              onAdd={picker.open}
+            />
+          </span>
+        </div>
       )}
 
       {/* Hidden rather than unmounted, so neither folding the row nor picking drops an edit in progress */}
@@ -83,7 +111,10 @@ export function PartRow({ projectId, part, number, parts, selection, onFinished 
         {editing ? (
           <PartEditForm
             projectId={projectId}
+            chartId={chartId}
             part={part}
+            parts={parts}
+            chartFiles={chartFiles}
             startIn={editing}
             onClose={() => setEditing(null)}
             onRemove={() => setRemoving(true)}
@@ -110,6 +141,10 @@ export function PartRow({ projectId, part, number, parts, selection, onFinished 
             <DetailRow
               label="Finished"
               value={<FinishedValue part={part} onEdit={() => setFinishing(true)} />}
+            />
+            <DetailRow
+              label="Pattern"
+              value={<PatternValue files={files} isUploading={isUploading} onAdd={picker.open} />}
             />
             {undo.error && (
               <p role="alert" className="text-destructive mt-3 text-sm">
@@ -161,6 +196,7 @@ export function PartRow({ projectId, part, number, parts, selection, onFinished 
         )}
       </div>
 
+      {picker.input}
       <MovePartDialog
         open={moving}
         onOpenChange={setMoving}
@@ -174,8 +210,79 @@ export function PartRow({ projectId, part, number, parts, selection, onFinished 
         projectId={projectId}
         part={part}
         parts={parts}
+        fileCount={files.length}
       />
     </li>
+  );
+}
+
+/** Opens the part's pattern: the first file she added, where it has several. */
+function RowFileButton({
+  part,
+  file,
+  isUploading,
+  onAdd,
+}: {
+  part: PartData;
+  file: ChartFileData | undefined;
+  isUploading: boolean;
+  onAdd: () => void;
+}) {
+  if (file) {
+    return (
+      <button
+        type="button"
+        onClick={() => openWorkingCopy(file.id)}
+        aria-label={`Open ${part.name}'s pattern`}
+        className="hover:bg-accent focus-visible:ring-ring inline-flex size-11 items-center justify-center rounded-md outline-none focus-visible:ring-2 md:size-8"
+      >
+        <FileTypeIcon mimeType={file.mimeType} filename={file.filename} />
+      </button>
+    );
+  }
+  return (
+    <button
+      type="button"
+      onClick={onAdd}
+      disabled={isUploading}
+      aria-label={`Add file to ${part.name}`}
+      className="group focus-visible:ring-ring flex h-11 items-center rounded-md outline-none focus-visible:ring-2 disabled:opacity-50 md:h-8"
+    >
+      <span className="border-border text-muted-foreground group-hover:bg-accent inline-flex h-8 items-center gap-1 rounded-md border border-dashed px-2 text-xs">
+        <Plus className={cn("size-3", isUploading && "animate-pulse")} aria-hidden="true" />
+        File
+      </span>
+    </button>
+  );
+}
+
+function PatternValue({
+  files,
+  isUploading,
+  onAdd,
+}: {
+  files: ChartFileData[];
+  isUploading: boolean;
+  onAdd: () => void;
+}) {
+  return (
+    <span className="flex flex-col items-end">
+      {files.map((file) => (
+        <button
+          key={file.id}
+          type="button"
+          onClick={() => openWorkingCopy(file.id)}
+          aria-label={`Open ${file.filename}`}
+          className="text-primary focus-visible:ring-ring inline-flex min-h-11 items-center gap-1.5 rounded-md text-right font-medium outline-none hover:underline focus-visible:ring-2 md:min-h-6"
+        >
+          <FileTypeIcon mimeType={file.mimeType} filename={file.filename} />
+          <span className="min-w-0 wrap-anywhere">{file.filename}</span>
+        </button>
+      ))}
+      <EditLink onClick={onAdd} disabled={isUploading}>
+        {isUploading ? "Uploading..." : "Add file"}
+      </EditLink>
+    </span>
   );
 }
 
@@ -321,12 +428,21 @@ function SizeValue({ part, onEdit }: { part: PartData; onEdit: (field: PartField
   );
 }
 
-function EditLink({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
+function EditLink({
+  onClick,
+  disabled,
+  children,
+}: {
+  onClick: () => void;
+  disabled?: boolean;
+  children: React.ReactNode;
+}) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="text-primary focus-visible:ring-ring min-h-11 rounded-md text-sm font-medium outline-none hover:underline focus-visible:ring-2 md:min-h-0"
+      disabled={disabled}
+      className="text-primary focus-visible:ring-ring min-h-11 rounded-md text-sm font-medium outline-none hover:underline focus-visible:ring-2 disabled:opacity-50 md:min-h-0"
     >
       {children}
     </button>

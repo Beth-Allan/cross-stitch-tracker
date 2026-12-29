@@ -154,7 +154,7 @@ function AddPartsForm({
       </FormField>
 
       {count > 0 && (
-        <FormField label="Names" hint="Change any name here. Sizes come after.">
+        <FormField label="Names" hint="Change any name here. Sizes and files come after.">
           <div className="grid gap-2 sm:grid-cols-2">
             {names.map((name, index) => (
               <div key={index} className="flex items-center gap-2">

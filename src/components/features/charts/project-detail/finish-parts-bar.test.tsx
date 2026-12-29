@@ -7,6 +7,8 @@ import type { PartData } from "@/types/chart";
 import { FinishProjectDialog, type ProjectOffer } from "./finish-project-dialog";
 import { PartsTab } from "./parts-tab";
 
+vi.mock("@/lib/actions/storage/chart-file-actions", () => ({}));
+vi.mock("@/lib/actions/storage/upload-actions", () => ({}));
 vi.mock("@/lib/actions/part-actions", () => ({
   addPart: vi.fn(),
   finishPart: vi.fn(),
@@ -42,6 +44,7 @@ function Page({ parts, onProjectFinished }: { parts: PartData[]; onProjectFinish
       <PartsTab
         projectId="proj-1"
         chartId="chart-1"
+        files={[]}
         parts={parts}
         disagreement={null}
         partsExpected={null}
@@ -177,7 +180,7 @@ describe("finishing several parts from Select", () => {
 
   it("keeps an edit in progress on an open part", async () => {
     renderTab();
-    await userEvent.click(button(/March/));
+    await userEvent.click(button(/^(\d+\s*)?March/));
     await userEvent.click(button("Edit"));
     fireEvent.change(screen.getByLabelText("Name"), { target: { value: "March at sea" } });
 
@@ -192,7 +195,7 @@ describe("finishing several parts from Select", () => {
 describe("a finish step left open on a part", () => {
   it("closes once the part is finished from Select, so it cannot replace the date", async () => {
     const { show } = renderTab();
-    await userEvent.click(button(/February/));
+    await userEvent.click(button(/^(\d+\s*)?February/));
     await userEvent.click(button("Mark finished"));
     expect(screen.getByText("Finish February")).toBeInTheDocument();
     await pickFebruaryAndMarch();
@@ -201,7 +204,7 @@ describe("a finish step left open on a part", () => {
     const finished = { finishedAt: new Date("2026-04-02T18:00:00Z"), finishDate: null };
     show([JANUARY, { ...FEBRUARY, ...finished }, { ...MARCH, ...finished }, APRIL]);
 
-    expect(button(/February/)).toHaveTextContent("Finished · no date");
+    expect(button(/^(\d+\s*)?February/)).toHaveTextContent("Finished · no date");
     expect(screen.queryByText("When February was finished")).not.toBeInTheDocument();
   });
 });
@@ -229,7 +232,7 @@ describe("the offer to finish the project", () => {
       projectOffer: { finishDate: "2026-04-02" },
     });
     renderTab([JANUARY, FEBRUARY]);
-    await userEvent.click(button(/February/));
+    await userEvent.click(button(/^(\d+\s*)?February/));
     await userEvent.click(button("Mark finished"));
     await userEvent.click(button("Mark finished"));
 

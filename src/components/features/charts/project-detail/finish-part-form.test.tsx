@@ -5,6 +5,8 @@ import { finishPart, undoFinishPart } from "@/lib/actions/part-actions";
 import type { PartData } from "@/types/chart";
 import { PartsTab } from "./parts-tab";
 
+vi.mock("@/lib/actions/storage/chart-file-actions", () => ({}));
+vi.mock("@/lib/actions/storage/upload-actions", () => ({}));
 vi.mock("@/lib/actions/part-actions", () => ({
   addPart: vi.fn(),
   finishPart: vi.fn(),
@@ -35,6 +37,7 @@ function renderTab(parts: PartData[]) {
     <PartsTab
       projectId="proj-1"
       chartId="chart-1"
+      files={[]}
       parts={parts}
       disagreement={null}
       partsExpected={null}
@@ -45,7 +48,7 @@ function renderTab(parts: PartData[]) {
   );
 }
 
-const row = () => screen.getByRole("button", { name: /March/ });
+const row = () => screen.getByRole("button", { name: /^(\d+\s*)?March/ });
 const button = (name: string) => screen.getByRole("button", { name });
 
 async function open(part: PartData) {
