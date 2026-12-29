@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen } from "@/__tests__/test-utils";
+import { fireEvent, render, screen, userEvent } from "@/__tests__/test-utils";
+import { updateSession } from "@/lib/actions/session-actions";
 import { ProjectSessionsTab } from "./project-sessions-tab";
 import type {
   StitchSessionRow,
@@ -41,6 +42,7 @@ const mockSessions: StitchSessionRow[] = [
     timeSpentMinutes: 75,
     photoKey: null,
     createdAt: new Date("2026-03-19T10:00:00Z"),
+    parts: [],
   },
   {
     id: "s2",
@@ -51,6 +53,7 @@ const mockSessions: StitchSessionRow[] = [
     timeSpentMinutes: 90,
     photoKey: "photos/s2.jpg",
     createdAt: new Date("2026-03-18T10:00:00Z"),
+    parts: [],
   },
 ];
 
@@ -63,6 +66,7 @@ const mockActiveProjects: ActiveProjectForPicker[] = [
     status: "IN_PROGRESS",
     stitchesCompleted: 6801,
     totalStitches: 45200,
+    parts: [],
   },
 ];
 
@@ -111,6 +115,39 @@ describe("ProjectSessionsTab", () => {
     render(<ProjectSessionsTab {...defaultProps} />);
 
     expect(screen.getByText("2 sessions logged")).toBeInTheDocument();
+  });
+
+  it("keeps a session's split when only its date is edited", async () => {
+    const user = userEvent.setup();
+    const parts = [
+      { partId: "mar", stitches: 150 },
+      { partId: "apr", stitches: 80 },
+    ];
+    render(
+      <ProjectSessionsTab
+        {...defaultProps}
+        sessions={[{ ...mockSessions[0], stitchCount: 230, parts }]}
+        activeProjects={[]}
+        projectTotals={{
+          chartName: "Enchanted Forest",
+          stitchesCompleted: 230,
+          totalStitches: 45200,
+          parts: [
+            { id: "mar", name: "March", finished: false },
+            { id: "apr", name: "April", finished: false },
+          ],
+        }}
+      />,
+    );
+
+    await user.click(screen.getAllByRole("button", { name: /edit session/i })[0]);
+    fireEvent.change(await screen.findByLabelText("Date"), { target: { value: "2026-03-17" } });
+    await user.click(screen.getByRole("button", { name: "Save Changes" }));
+
+    expect(updateSession).toHaveBeenCalledWith(
+      "s1",
+      expect.objectContaining({ date: "2026-03-17", stitchCount: 230, parts }),
+    );
   });
 
   it("renders empty state when no sessions", () => {

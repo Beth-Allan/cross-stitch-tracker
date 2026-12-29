@@ -8,6 +8,7 @@ import { DataUnavailable } from "@/components/ui/data-unavailable";
 import { PageControls } from "@/components/ui/page-controls";
 import { cn } from "@/lib/utils";
 import { sessionsSearchParams } from "@/app/(dashboard)/sessions/search-params";
+import { editSessionOf, type EditSessionData } from "./edit-session";
 import { SessionTable } from "./session-table";
 import { LogSessionModal } from "./log-session-modal";
 import type {
@@ -32,15 +33,7 @@ export function SessionsPageClient({
   imageUrls,
 }: SessionsPageClientProps) {
   const [modalOpen, setModalOpen] = useState(false);
-  const [editSession, setEditSession] = useState<{
-    id: string;
-    projectId: string;
-    date: string;
-    stitchCount: number;
-    timeSpentMinutes: number | null;
-    photoKey: string | null;
-    projectName: string;
-  } | null>(null);
+  const [editSession, setEditSession] = useState<EditSessionData | null>(null);
 
   const listTopRef = useRef<HTMLDivElement>(null);
   const [isLoadingPage, startTransition] = useTransition();
@@ -60,15 +53,7 @@ export function SessionsPageClient({
   };
 
   const handleEditSession = (session: StitchSessionRow) => {
-    setEditSession({
-      id: session.id,
-      projectId: session.projectId,
-      date: session.date.toISOString().split("T")[0],
-      stitchCount: session.stitchCount,
-      timeSpentMinutes: session.timeSpentMinutes,
-      photoKey: session.photoKey,
-      projectName: session.projectName,
-    });
+    setEditSession(editSessionOf(session));
     setModalOpen(true);
   };
 

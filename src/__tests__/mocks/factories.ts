@@ -21,6 +21,7 @@ import type {
 } from "@/generated/prisma/client";
 import type { DesignerWithStats, DesignerChart } from "@/types/designer";
 import type { GenreWithStats, GenreChart } from "@/types/genre";
+import type { SessionPartStitches } from "@/types/session";
 import type { ChartWithProject, PartData, ProjectWithRelations } from "@/types/chart";
 import type { SeriesWithStats, SeriesChart } from "@/types/series";
 import type { GalleryCardData } from "@/components/features/gallery/gallery-types";
@@ -247,6 +248,8 @@ export function createMockPart(overrides?: Partial<PartData>): PartData {
   return {
     id: "part-1",
     name: "January",
+    finishedAt: null,
+    sessions: [],
     stitchCount: null,
     stitchesWide: null,
     stitchesHigh: null,
@@ -695,7 +698,11 @@ export function mockProjectSupplyGroups(
   mockPrisma.projectSpecialty.groupBy.mockImplementation(answer((p) => p.specialty));
 }
 
-export function createMockStitchSession(overrides?: Partial<StitchSession>): StitchSession {
+type StitchSessionWithParts = StitchSession & { parts: SessionPartStitches[] };
+
+export function createMockStitchSession(
+  overrides?: Partial<StitchSessionWithParts>,
+): StitchSessionWithParts {
   return {
     id: "session-1",
     projectId: "project-1",
@@ -703,6 +710,7 @@ export function createMockStitchSession(overrides?: Partial<StitchSession>): Sti
     stitchCount: 150,
     timeSpentMinutes: 60,
     photoKey: null,
+    parts: [],
     createdAt: new Date(),
     updatedAt: new Date(),
     ...overrides,

@@ -1475,11 +1475,11 @@ describe("session-actions", () => {
       const sessions = [
         {
           ...createMockStitchSession({ id: "s1", projectId: "proj-1" }),
-          project: { id: "proj-1", chart: { id: "chart-1", name: "Pattern A" } },
+          project: { id: "proj-1", parts: [], chart: { id: "chart-1", name: "Pattern A" } },
         },
         {
           ...createMockStitchSession({ id: "s2", projectId: "proj-2" }),
-          project: { id: "proj-2", chart: { id: "chart-2", name: "Pattern B" } },
+          project: { id: "proj-2", parts: [], chart: { id: "chart-2", name: "Pattern B" } },
         },
       ];
       mockPrisma.stitchSession.count.mockResolvedValueOnce(2);
@@ -1594,6 +1594,7 @@ describe("session-actions", () => {
           chartId: "chart-1",
           status: "IN_PROGRESS",
           stitchesCompleted: 500,
+          ...NO_PARTS,
           chart: { id: "chart-1", name: "WIP Pattern", coverThumbnailUrl: null, stitchCount: 5000 },
         },
         {

@@ -1,0 +1,289 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, userEvent, waitFor, within } from "@/__tests__/test-utils";
+import type { ActiveProjectForPicker, LoggingPart } from "@/types/session";
+import { LogSessionModal } from "./log-session-modal";
+
+const mockCreateSession = vi.fn();
+const mockUpdateSession = vi.fn();
+
+vi.mock("@/lib/actions/session-actions", () => ({
+  createSession: (...args: unknown[]) => mockCreateSession(...args),
+  updateSession: (...args: unknown[]) => mockUpdateSession(...args),
+  deleteSession: vi.fn(),
+}));
+vi.mock("@/lib/actions/storage/upload-actions", () => ({ getPresignedUploadUrl: vi.fn() }));
+vi.mock("@/components/features/stats/record-celebration", () => ({ fireCelebration: vi.fn() }));
+vi.mock("sonner", () => ({
+  toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), warning: vi.fn() }),
+}));
+
+const unfinished = (id: string, name: string): LoggingPart => ({ id, name, finished: false });
+const finished = (id: string, name: string): LoggingPart => ({ id, name, finished: true });
+
+/** As the server lists them: the last part stitched first, the finished ones at the end. */
+const MONTHS = [
+  unfinished("mar", "March"),
+  unfinished("apr", "April"),
+  unfinished("may", "May"),
+  unfinished("jun", "June"),
+  unfinished("jul", "July"),
+  finished("jan", "January"),
+  finished("feb", "February"),
+];
+
+const MONTHLY: ActiveProjectForPicker = {
+  projectId: "monthly",
+  chartId: "chart-monthly",
+  chartName: "Twelve Months",
+  coverThumbnailUrl: null,
+  status: "IN_PROGRESS",
+  stitchesCompleted: 1000,
+  totalStitches: 32_400,
+  parts: MONTHS,
+};
+const TRIO: ActiveProjectForPicker = {
+  ...MONTHLY,
+  projectId: "trio",
+  chartName: "Day of the Dead Trio",
+  parts: [unfinished("skull", "Sugar Skull")],
+};
+const PLAIN: ActiveProjectForPicker = {
+  ...MONTHLY,
+  projectId: "plain",
+  chartName: "Autumn Sampler",
+  parts: [],
+};
+
+const SHARED = {
+  id: "session-1",
+  projectId: "monthly",
+  date: "2026-04-10",
+  stitchCount: 250,
+  timeSpentMinutes: null,
+  photoKey: null,
+  projectName: "Twelve Months",
+  parts: [
+    { partId: "mar", stitches: 150 },
+    { partId: "jan", stitches: 80 },
+  ],
+};
+
+async function renderBox(overrides: Partial<React.ComponentProps<typeof LogSessionModal>> = {}) {
+  const onOpenChange = vi.fn();
+  render(
+    <LogSessionModal
+      isOpen
+      onOpenChange={onOpenChange}
+      activeProjects={[MONTHLY, TRIO, PLAIN]}
+      imageUrls={{}}
+      {...overrides}
+    />,
+  );
+  // The dialog takes focus once it has mounted, and anything typed before that goes astray
+  const dialog = await screen.findByRole("dialog");
+  await waitFor(() => expect(dialog).toContainElement(document.activeElement as HTMLElement));
+  return { user: userEvent.setup(), onOpenChange };
+}
+
+const amounts = () =>
+  within(screen.getByRole("group", { name: "Stitch Count" })).getAllByRole("spinbutton");
+const listed = () => amounts().map((box) => box.getAttribute("aria-label"));
+const box = (name: string) => screen.getByRole("spinbutton", { name: `${name} stitches` });
+const total = () => screen.getByRole("status", { name: "Total" });
+
+async function choose(user: ReturnType<typeof userEvent.setup>, from: string, to: string) {
+  await user.click(screen.getByRole("button", { name: from }));
+  await user.click(screen.getByRole("button", { name: new RegExp(to) }));
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  mockCreateSession.mockResolvedValue({ success: true, session: { id: "new" }, brokenRecords: [] });
+  mockUpdateSession.mockResolvedValue({ success: true, session: { id: "session-1" } });
+});
+
+describe("logging to a project with parts", () => {
+  it("offers three unfinished parts, the last one stitched first, and no part", async () => {
+    await renderBox({ lockedProjectId: "monthly" });
+
+    expect(listed()).toEqual([
+      "March stitches",
+      "April stitches",
+      "May stitches",
+      "Not for a part stitches",
+    ]);
+  });
+
+  it("keeps the rest, and every finished part, behind one line", async () => {
+    const { user } = await renderBox({ lockedProjectId: "monthly" });
+
+    await user.click(screen.getByRole("button", { name: "2 more parts · 2 finished" }));
+
+    expect(listed()).toEqual([
+      "March stitches",
+      "April stitches",
+      "May stitches",
+      "June stitches",
+      "July stitches",
+      "January stitches",
+      "February stitches",
+      "Not for a part stitches",
+    ]);
+    expect(screen.queryByRole("button", { name: /more parts/ })).not.toBeInTheDocument();
+  });
+
+  it("adds 150 and 80 up to one session of 230", async () => {
+    const { user } = await renderBox({ lockedProjectId: "monthly" });
+
+    await user.type(box("March"), "150");
+    await user.type(box("April"), "80");
+    expect(total()).toHaveTextContent("230");
+    await user.click(screen.getByRole("button", { name: "Log Stitches" }));
+
+    expect(mockCreateSession).toHaveBeenCalledWith(
+      expect.objectContaining({
+        stitchCount: 230,
+        parts: [
+          { partId: "mar", stitches: 150 },
+          { partId: "apr", stitches: 80 },
+        ],
+      }),
+    );
+  });
+
+  it("logs to no part when that is the only box filled in", async () => {
+    const { user } = await renderBox({ lockedProjectId: "monthly" });
+    expect(screen.getByRole("button", { name: "Log Stitches" })).toBeDisabled();
+
+    await user.type(box("Not for a part"), "60");
+    await user.click(screen.getByRole("button", { name: "Log Stitches" }));
+
+    expect(mockCreateSession).toHaveBeenCalledWith(
+      expect.objectContaining({ stitchCount: 60, parts: [] }),
+    );
+  });
+
+  it("asks about going past 100% with the rows' total", async () => {
+    const { user } = await renderBox({
+      lockedProjectId: "monthly",
+      activeProjects: [{ ...MONTHLY, totalStitches: 1200 }],
+    });
+
+    await user.type(box("March"), "150");
+    await user.type(box("April"), "80");
+    await user.click(screen.getByRole("button", { name: "Log Stitches" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("1,230 of 1,200");
+    await user.clear(box("April"));
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("keeps her typing when the save fails", async () => {
+    mockCreateSession.mockResolvedValue({ success: false, error: "Failed to create session" });
+    const { user, onOpenChange } = await renderBox({ lockedProjectId: "monthly" });
+
+    await user.type(box("March"), "150");
+    await user.type(box("April"), "80");
+    await user.click(screen.getByRole("button", { name: "Log Stitches" }));
+
+    await waitFor(() => expect(mockCreateSession).toHaveBeenCalled());
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(box("March")).toHaveValue(150);
+    expect(box("April")).toHaveValue(80);
+  });
+
+  it("clears the rows when she switches project", async () => {
+    const { user } = await renderBox();
+    await choose(user, "Project", "Twelve Months");
+    await user.type(box("March"), "150");
+    await user.type(box("Not for a part"), "20");
+
+    await choose(user, "Project", "Day of the Dead Trio");
+
+    expect(listed()).toEqual(["Sugar Skull stitches", "Not for a part stitches"]);
+    expect(amounts().map((input) => (input as HTMLInputElement).value)).toEqual(["", ""]);
+    expect(total()).toHaveTextContent("0");
+  });
+
+  it("keeps the single count on a project with no parts, and sends no list", async () => {
+    const { user } = await renderBox({ lockedProjectId: "plain" });
+
+    await user.type(screen.getByLabelText("Stitch Count"), "150");
+    await user.click(screen.getByRole("button", { name: "Log Stitches" }));
+
+    expect(screen.queryByRole("group", { name: "Stitch Count" })).not.toBeInTheDocument();
+    expect(mockCreateSession.mock.calls[0][0]).toMatchObject({ stitchCount: 150 });
+    expect(mockCreateSession.mock.calls[0][0]).not.toHaveProperty("parts");
+  });
+
+  it("offers the parts of a project the picker does not carry", async () => {
+    await renderBox({
+      lockedProjectId: "finished",
+      lockedProjectTotals: {
+        chartName: "Winter Cottage",
+        stitchesCompleted: 900,
+        totalStitches: 1000,
+        parts: [finished("jan", "January")],
+      },
+    });
+
+    expect(listed()).toEqual(["Not for a part stitches"]);
+    expect(screen.getByRole("button", { name: "1 finished" })).toBeInTheDocument();
+  });
+});
+
+describe("editing a session shared between parts", () => {
+  it("opens on what each part was given, finished ones included, and the rest for no part", async () => {
+    await renderBox({ lockedProjectId: "monthly", editSession: SHARED });
+
+    expect(box("March")).toHaveValue(150);
+    expect(box("January")).toHaveValue(80);
+    expect(box("Not for a part")).toHaveValue(20);
+    expect(total()).toHaveTextContent("250");
+    expect(screen.getByRole("button", { name: "2 more parts · 1 finished" })).toBeInTheDocument();
+  });
+
+  it("sends the same split when nothing in it changed", async () => {
+    const { user } = await renderBox({ lockedProjectId: "monthly", editSession: SHARED });
+
+    await user.click(screen.getByRole("button", { name: "Save Changes" }));
+
+    expect(mockUpdateSession).toHaveBeenCalledWith(
+      "session-1",
+      expect.objectContaining({ stitchCount: 250, parts: SHARED.parts }),
+    );
+  });
+
+  it("lowers the total by lowering a row", async () => {
+    const { user } = await renderBox({ lockedProjectId: "monthly", editSession: SHARED });
+
+    await user.clear(box("March"));
+    await user.type(box("March"), "100");
+    await user.click(screen.getByRole("button", { name: "Save Changes" }));
+
+    expect(mockUpdateSession.mock.calls[0][1]).toMatchObject({
+      stitchCount: 200,
+      parts: [
+        { partId: "mar", stitches: 100 },
+        { partId: "jan", stitches: 80 },
+      ],
+    });
+  });
+
+  it("keeps a finished project's split when only the date is edited, from the Sessions page", async () => {
+    const { user } = await renderBox({
+      activeProjects: [],
+      editSession: { ...SHARED, projectParts: MONTHS },
+    });
+    expect(box("March")).toHaveValue(150);
+    expect(total()).toHaveTextContent("250");
+
+    fireEvent.change(screen.getByLabelText("Date"), { target: { value: "2026-04-09" } });
+    await user.click(screen.getByRole("button", { name: "Save Changes" }));
+
+    expect(mockUpdateSession).toHaveBeenCalledWith(
+      "session-1",
+      expect.objectContaining({ date: "2026-04-09", stitchCount: 250, parts: SHARED.parts }),
+    );
+  });
+});

@@ -203,7 +203,10 @@ separate count to fill in:
 - a row per part, its name with a number box at the end: the last part she stitched first (call ⑭),
   then the unfinished ones in order, three in all
 - a last row, "Not for a part"
-- a line that unfolds the rest: "9 more parts · 2 finished". Finished parts are tucked away here.
+- a line that unfolds the rest: "7 more parts · 2 finished", which is what the drawing
+  itself reads for a set of twelve (this line said 9 until S-4). Finished parts are tucked away here.
+  S-4's own call, for her to see on its preview: editing a session already given to a tucked part
+  keeps that part's row in view.
 - "Total", which adds itself: 150 beside March and 80 beside April read 230
 - "Type beside each part you stitched. The total adds itself."
 

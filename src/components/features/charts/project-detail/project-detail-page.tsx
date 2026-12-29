@@ -11,6 +11,7 @@ import { PartsTab } from "./parts-tab";
 import { AddPartsDialog } from "./add-parts-dialog";
 import { ProjectSessionsTab } from "@/components/features/sessions/project-sessions-tab";
 import { canKitUpFirst } from "@/lib/utils/kitting";
+import { partsForLogging } from "@/lib/utils/logging-parts";
 import { chartTotalStitches, countDisagreement } from "@/lib/utils/size-category";
 import type { ProjectDetailProps } from "./types";
 import type { ChartWithProject } from "@/types/chart";
@@ -155,6 +156,7 @@ export function ProjectDetailPage({
                 // The same total the picker and the server's over-total check use, so the
                 // session box asks exactly when the server would warn
                 totalStitches: chartTotalStitches(chart, project),
+                parts: partsForLogging(parts),
               }}
               completionEstimate={completionEstimate}
             />

@@ -1,6 +1,21 @@
 import type { ProjectStatus } from "@/generated/prisma/client";
 import type { SessionListParams } from "@/lib/validations/session";
 
+// ─── Parts in the Logging Box ───────────────────────────────────────────────
+
+/** One of a project's parts, in the order the logging box lists them (`partsForLogging`). */
+export interface LoggingPart {
+  id: string;
+  name: string;
+  finished: boolean;
+}
+
+/** The stitches of one session given to one part. What no part was given is the project's alone. */
+export interface SessionPartStitches {
+  partId: string;
+  stitches: number;
+}
+
 // ─── Session Row (for table display) ────────────────────────────────────────
 
 export interface StitchSessionRow {
@@ -12,6 +27,9 @@ export interface StitchSessionRow {
   timeSpentMinutes: number | null;
   photoKey: string | null;
   createdAt: Date;
+  parts: SessionPartStitches[];
+  /** The project's parts, where the rows are of many projects and the picker may lack this one */
+  projectParts?: LoggingPart[];
 }
 
 // ─── One Page of the Session Log ────────────────────────────────────────────
@@ -38,6 +56,7 @@ export interface ActiveProjectForPicker {
   status: ProjectStatus;
   stitchesCompleted: number;
   totalStitches: number; // chartTotalStitches(chart, project)
+  parts: LoggingPart[];
 }
 
 // ─── Project Session Stats (mini-stat cards) ────────────────────────────────

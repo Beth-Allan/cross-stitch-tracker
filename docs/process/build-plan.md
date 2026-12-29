@@ -1228,13 +1228,13 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
 
 ### F-33 Small faults in stitching sessions — **created by Beth's ruling D-132; ungated; UI-touching: Beth gives her word before merge**
 
-- **Objective:** five ledger rows: 12-10 a late photo upload lands on the wrong session · 12-10 editing
+- **Objective:** four ledger rows: 12-10 a late photo upload lands on the wrong session · 12-10 editing
   a session offers a project change that is always refused · 12-23 quick clicks on Next move one page ·
-  12-10 the filter shows a raw id for a deleted project · 12-10 the edit-session shape is copied.
+  12-10 the filter shows a raw id for a deleted project. (A fifth, the copied edit shape, was fixed in S-4.)
 - **Traps:** ① The page-turning line goes in one home, used by Supplies, Sessions and the stats
   history. ② What the filter says for a missing project is Beth's choice.
 - **Gate changes:** none. Review-gated paths touched: none.
-- **Done-when:** each behaviour row has a test seen to fail first; all five Resolved; gate green, layer 1 passed.
+- **Done-when:** each behaviour row has a test seen to fail first; all four Resolved; gate green, layer 1 passed.
 
 ### F-34 The shopping bar and Quick Add — **created by Beth's ruling D-132; ungated; UI-touching: Beth gives her word before merge**
 

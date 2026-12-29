@@ -45,6 +45,7 @@ const session: StitchSessionRow = {
   timeSpentMinutes: 60,
   photoKey: null,
   createdAt: new Date("2026-08-17T00:00:00.000Z"),
+  parts: [],
 };
 
 const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>();
@@ -95,6 +96,19 @@ describe("SessionsPageClient", () => {
         isOpen: true,
         editSession: expect.objectContaining({ id: "s-1", projectName: "Autumn Sampler" }),
       }),
+    );
+  });
+
+  it("hands the dialog the session's split and its project's parts, so an edit keeps them", async () => {
+    const user = userEvent.setup();
+    const parts = [{ partId: "mar", stitches: 150 }];
+    const projectParts = [{ id: "mar", name: "March", finished: true }];
+    renderClient([{ ...session, parts, projectParts }]);
+
+    await user.click(screen.getByRole("button", { name: "Edit first session" }));
+
+    expect(mockLogSessionModal).toHaveBeenLastCalledWith(
+      expect.objectContaining({ editSession: expect.objectContaining({ parts, projectParts }) }),
     );
   });
 

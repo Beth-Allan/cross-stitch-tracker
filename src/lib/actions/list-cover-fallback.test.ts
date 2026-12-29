@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createMockPrisma, assertSuccess } from "@/__tests__/mocks";
+import { createMockPrisma, assertSuccess, NO_PARTS } from "@/__tests__/mocks";
 
 vi.mock("@/lib/auth", () => ({
   auth: vi.fn().mockResolvedValue({ user: { id: "user-1", name: "Test", email: "test@test.com" } }),
@@ -45,6 +45,7 @@ function projectRow(status: string) {
     projectThreads: [{ id: "pt-1", quantityRequired: 1, quantityAcquired: 0, thread }],
     projectBeads: [],
     projectSpecialty: [],
+    ...NO_PARTS,
     _count: { projectThreads: 0, projectBeads: 0, projectSpecialty: 0 },
     chart,
   };

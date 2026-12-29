@@ -58,6 +58,7 @@ const session: StitchSessionRow = {
   timeSpentMinutes: 60,
   photoKey: null,
   createdAt: new Date("2026-08-17T00:00:00.000Z"),
+  parts: [],
 };
 
 const stats: ProjectSessionStats = {

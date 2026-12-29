@@ -1,20 +1,40 @@
 import { z } from "zod";
 import { wholeNumber } from "@/lib/validations/fields";
+import { partIdSchema } from "@/lib/validations/part";
 import { isCalendarDate } from "@/lib/utils/calendar-date";
+import { sumOfStitches } from "@/lib/utils/session-parts";
 
-export const sessionFormSchema = z.object({
-  projectId: z.string().trim().min(1, "Project is required"),
-  // A session date is a calendar date, never an instant (docs/ARCHITECTURE.md).
-  // "Not in the future" depends on the clock, so it lives in the action and the
-  // logging box rather than in this shape check.
-  date: z.string().refine(isCalendarDate, "Invalid date"),
-  stitchCount: wholeNumber("Stitch count").min(1, "Stitch count must be at least 1"),
-  timeSpentMinutes: wholeNumber("Time spent")
-    .min(0, "Time cannot be negative")
-    .nullable()
-    .default(null),
-  photoKey: z.string().nullable().default(null),
-});
+const stitches = wholeNumber("Stitch count").min(1, "Stitch count must be at least 1");
+
+/** What a session gave each part. Left out, an edit keeps what is saved; empty, no part is given any. */
+const partStitches = z
+  .array(z.object({ partId: partIdSchema, stitches }))
+  .refine(
+    (parts) => new Set(parts.map(({ partId }) => partId)).size === parts.length,
+    "A part is listed twice",
+  )
+  .optional();
+
+export const sessionFormSchema = z
+  .object({
+    projectId: z.string().trim().min(1, "Project is required"),
+    // A session date is a calendar date, never an instant (docs/ARCHITECTURE.md).
+    // "Not in the future" depends on the clock, so it lives in the action and the
+    // logging box rather than in this shape check.
+    date: z.string().refine(isCalendarDate, "Invalid date"),
+    /** The session's whole total, whatever part of it went to which part. */
+    stitchCount: stitches,
+    parts: partStitches,
+    timeSpentMinutes: wholeNumber("Time spent")
+      .min(0, "Time cannot be negative")
+      .nullable()
+      .default(null),
+    photoKey: z.string().nullable().default(null),
+  })
+  .refine(({ parts, stitchCount }) => sumOfStitches(parts ?? []) <= stitchCount, {
+    path: ["parts"],
+    message: "The parts add up to more than this session's total",
+  });
 
 export type SessionFormInput = z.input<typeof sessionFormSchema>;
 
