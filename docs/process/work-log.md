@@ -44,26 +44,25 @@ CLAUDE.md's "Session discipline".
 The queue is **Beth's to reorder anytime** — say the word in any session, or at `/cleanup`.
 `/progress` reads this queue and never changes it. **Opus is the default** lane; a row says when it is another (protocol §1).
 
-1. `/review S-3` — merges **parts fill in the total**. **Lane: Fable**
-2. `/work-item S-3b` — **a chart with no size, and "so far"**
-3. `/work-item S-3c` — **when her count and the parts disagree**; S-4 to S-14 follow
-4. `/design-session` — **DS-8, how shared projects look**. **Lane: Fable**
-5. `/work-item G-1` — **the shared-projects tables**; G-2 to G-14 follow
-6. `/plan-feature statistics` — **More interesting statistics**, a stage of its own, after SALs and series (backlog)
-7. `/cleanup` — **the second half: eleven short questions**, written out (`notes.md`, "The rest of the 2026-12-25 cleanup"). The last is where F-31 to F-36 belong
-8. `/design-session` — **DS-1, the foundation session** — palette, type and token direction (D-06); output becomes D-1. **Lane: Fable.** Also carries P14's image question and D-23's Safari date-box question (backlog)
-9. `/work-item F-15` — **test-date cleanup** — test fixtures stop using times the app never stores
-10. `/work-item F-30` — **Every test starts with clean stand-ins** (D-122)
-11. `/review F-30` — merges F-30 — **Lane: Fable**
-12. `/work-item F-31` — **A cover you just changed is never lost** (D-132)
-13. `/work-item F-32` — **Small faults on charts and the error screen**: eight fixes
-14. `/work-item F-33` — **Small faults in stitching sessions**: five fixes
-15. `/work-item F-34` — **The shopping bar stops covering the page**, and Quick Add's links open their forms
-16. `/work-item F-35` — **Small faults in supplies and fabric**: six fixes
-17. `/work-item F-36` — **Behind-the-scenes tidying**: nothing changes on screen
-18. `/work-item M-6` — **Dependency maintenance, January** — **due 2027-01-24**
-19. `/work-item M-D1` — **Restore drill, March 2027** — **due 2027-03-04**. Opens by asking Beth for three screenshots.
-20. `/work-item C-3` — **The Anchor catalogue** (D-42) — opens with one licence question for Beth. Merges on her word. Last, by Beth's word
+1. `/work-item S-3b` — **a chart with no size, and "so far"**
+2. `/work-item S-3c` — **when her count and the parts disagree**; S-4 to S-14 follow
+3. `/design-session` — **DS-8, how shared projects look**. **Lane: Fable**
+4. `/work-item G-1` — **the shared-projects tables**; G-2 to G-14 follow
+5. `/plan-feature statistics` — **More interesting statistics**, a stage of its own, after SALs and series (backlog)
+6. `/cleanup` — **the second half: eleven short questions**, written out (`notes.md`, "The rest of the 2026-12-25 cleanup"). The last is where F-31 to F-36 belong
+7. `/design-session` — **DS-1, the foundation session** — palette, type and token direction (D-06); output becomes D-1. **Lane: Fable.** Also carries P14's image question and D-23's Safari date-box question (backlog)
+8. `/work-item F-15` — **test-date cleanup** — test fixtures stop using times the app never stores
+9. `/work-item F-30` — **Every test starts with clean stand-ins** (D-122)
+10. `/review F-30` — merges F-30 — **Lane: Fable**
+11. `/work-item F-31` — **A cover you just changed is never lost** (D-132)
+12. `/work-item F-32` — **Small faults on charts and the error screen**: eight fixes
+13. `/work-item F-33` — **Small faults in stitching sessions**: five fixes
+14. `/work-item F-34` — **The shopping bar stops covering the page**, and Quick Add's links open their forms
+15. `/work-item F-35` — **Small faults in supplies and fabric**: six fixes
+16. `/work-item F-36` — **Behind-the-scenes tidying**: nothing changes on screen
+17. `/work-item M-6` — **Dependency maintenance, January** — **due 2027-01-24**
+18. `/work-item M-D1` — **Restore drill, March 2027** — **due 2027-03-04**. Opens by asking Beth for three screenshots.
+19. `/work-item C-3` — **The Anchor catalogue** (D-42) — opens with one licence question for Beth. Merges on her word. Last, by Beth's word
 
 **Standing recurrences** (detail in `work-log/notes.md`, "Stage M — the two standing recurrences"): **dependency maintenance**, about monthly, in its own session, each run briefing the next as `M-<n>` — last M-5 (2026-12-06), next M-6, due 2027-01-24; from 2027-01-05 every `/cleanup` and `/progress` names M-6's date and asks Beth to move it up. **The restore drill**, quarterly — next M-D1, due 2027-03-04; a date-driven row sinks, so from February 2027 every `/cleanup` and `/progress` names M-D1's date, and within a month of it `/cleanup` moves the row up and `/progress` asks her to.
 
@@ -153,7 +152,7 @@ Briefs: `docs/process/build-plan.md`. Finished lines leave after 30 days (above)
   - **S-2** parts on a project · built · 2026-12-27 · Opus 5.6 · PR #317
   - **S-2b** parts expected (S-2c split off) · built · 2026-12-27 · Opus 5.6 · PR #318
   - **S-2c** the parts' order (D-147) · built · 2026-12-27 · Opus 5.6 · PR #319
-  - **S-3** the parts fill in the total (split) · built, awaiting review · 2026-12-28 · Opus 5.6 · PR #351
+  - **S-3** the parts fill in the total (split) · reviewed · 2026-12-28 · Fable 5.2 · PR #351
   - **DS-7** the parts canon, layout only (D-140 to D-142) · built · 2026-12-27 · Fable 5.2 · PR #306
 - **Stage G — shared projects** (D-148) · DS-8, G-1 to G-14 queued
 - **Stage M — maintenance recurrences** · M-1 and M-2 finished; their lines have left. Live:
