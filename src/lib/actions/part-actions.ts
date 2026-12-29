@@ -3,8 +3,9 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import type { Prisma } from "@/generated/prisma/client";
-import { ColoursChangedError, tickColours } from "@/lib/actions/part-colours";
+import { ColoursChangedError, changeColours } from "@/lib/actions/part-colours";
 import { holdProject, writeThenRecalculate } from "@/lib/actions/project-progress";
+import { reworkChangedPartSums } from "@/lib/actions/thread-need-rework";
 import { PartPictureError, withPartPicture } from "@/lib/actions/storage/part-picture";
 import { requireAuth } from "@/lib/auth-guard";
 import { prisma } from "@/lib/db";
@@ -63,6 +64,8 @@ type NewPart = Omit<z.output<typeof addPartSchema>, "fileIds" | "colourIds"> | {
 
 function refreshProject(chartId: string) {
   revalidatePath(`/charts/${chartId}`);
+  // A part's colours and their stitches decide what is still to buy
+  revalidatePath("/shopping");
   revalidateTag("stats", { expire: 0 });
 }
 
@@ -183,7 +186,7 @@ export async function addPart(projectId: string, input: AddPartInput) {
         select: { id: true },
       });
       await giveFiles(tx, { chartId: project.chartId, partId: added.id, fileIds });
-      await tickColours(tx, { projectId: id, partId: added.id, colourIds });
+      await changeColours(tx, { projectId: id, partId: added.id, colourIds });
     });
 
     refreshProject(project.chartId);
@@ -199,7 +202,7 @@ export async function updatePart(projectId: string, partId: string, input: Updat
 
   try {
     const where = { id: partIdSchema.parse(partId), projectId: partIdSchema.parse(projectId) };
-    const { fileIds, takenFileIds, colourIds, untickedColourIds, pictureKey, ...part } =
+    const { fileIds, takenFileIds, colourIds, untickedColourIds, stitches, pictureKey, ...part } =
       updatePartSchema.parse(input);
 
     const project = await findOwnPartsProject(user.id, where.projectId, where.id);
@@ -216,11 +219,12 @@ export async function updatePart(projectId: string, partId: string, input: Updat
           });
         }
         await giveFiles(tx, { chartId: project.chartId, partId: where.id, fileIds });
-        await tickColours(tx, {
+        await changeColours(tx, {
           projectId: where.projectId,
           partId: where.id,
           colourIds,
           untickedColourIds,
+          stitches,
         });
       }),
     );
@@ -232,7 +236,7 @@ export async function updatePart(projectId: string, partId: string, input: Updat
   }
 }
 
-/** Ticks and unticks which of the project's colours a part uses. */
+/** Which of the project's colours a part uses, and their stitches in it. */
 export async function changePartColours(
   projectId: string,
   partId: string,
@@ -247,9 +251,11 @@ export async function changePartColours(
     const project = await findOwnPartsProject(user.id, where.projectId, where.id);
     if (!project) return { success: false as const, error: PART_NOT_FOUND };
 
-    await prisma.$transaction((tx) =>
-      tickColours(tx, { projectId: where.projectId, partId: where.id, ...change }),
-    );
+    await prisma.$transaction(async (tx) => {
+      // Held so that two saves at once cannot each work the skeins out without the other's stitches
+      await holdProject(tx, where.projectId);
+      await changeColours(tx, { projectId: where.projectId, partId: where.id, ...change });
+    });
 
     refreshProject(project.chartId);
     return { success: true as const };
@@ -576,7 +582,7 @@ export async function removePart(projectId: string, partId: string) {
     if (!project) return { success: false as const, error: PART_NOT_FOUND };
 
     const { result: removed } = await writeThenRecalculate(where.projectId, (tx) =>
-      tx.projectPart.delete({ where }),
+      reworkChangedPartSums(tx, where.projectId, () => tx.projectPart.delete({ where })),
     );
     await discardStoredObjects([removed.pictureKey, removed.thumbnailKey], `part ${where.id}`);
 

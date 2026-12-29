@@ -65,10 +65,19 @@ const projectSupplyIds = z
   .max(MAX_COLOURS_PER_SAVE, "You can tick up to 1,000 colours at a time")
   .default([]);
 
-/** What she ticked and unticked, never the whole list, for the reason `updatePartSchema` gives. */
+export const partStitchesSchema = optionalFigure("Stitches");
+
+/** The stitches typed for a part's threads: null takes one back. */
+const colourStitches = z
+  .array(z.object({ colourId: partIdSchema, stitchCount: partStitchesSchema }))
+  .max(MAX_COLOURS_PER_SAVE, "You can count up to 1,000 colours at a time")
+  .default([]);
+
+/** What she changed, never the whole list, for the reason `updatePartSchema` gives. */
 export const changePartColoursSchema = z.object({
   colourIds: projectSupplyIds,
   untickedColourIds: projectSupplyIds,
+  stitches: colourStitches,
 });
 
 /** A new part, the files on the chart that are its pattern, and the project's colours it uses. */
@@ -94,6 +103,7 @@ export const changePartPictureSchema = z.object({ pictureKey });
 export const updatePartSchema = addPartSchema.extend({
   takenFileIds: chartFileIds.default([]),
   untickedColourIds: projectSupplyIds,
+  stitches: colourStitches,
   pictureKey: pictureChange,
 });
 

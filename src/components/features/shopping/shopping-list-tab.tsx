@@ -25,22 +25,29 @@ interface ListItem {
   hexColor: string | null;
   discontinued?: boolean;
   substituteNote?: string | null;
+  soFar?: string | null;
 }
 
 function toListItem(type: "thread" | "bead" | "specialty", supply: ShoppingSupplyNeed): ListItem {
   return {
-    key: `${type}-${supply.junctionId}`,
+    // The figure is part of it while it may grow, so a tick never covers skeins added since
+    key: `${type}-${supply.junctionId}${supply.soFar ? `-${supply.quantityRequired}` : ""}`,
     type,
     label: `${brandWithLine(supply.brandName, supply.lineName)} ${supply.code} ${supply.colorName}`,
     detail: supply.projectName,
-    quantity:
-      supply.quantityRequired === null
-        ? "Unknown"
-        : `${supply.quantityRequired - supply.quantityAcquired} ${supply.unit}`,
+    quantity: leftToBuy(supply),
     hexColor: supply.hexColor,
     discontinued: supply.discontinued,
     substituteNote: supply.substituteNote,
+    soFar: supply.soFar,
   };
+}
+
+function leftToBuy({ quantityRequired, quantityAcquired, unit, soFar }: ShoppingSupplyNeed) {
+  if (quantityRequired === null) return "Unknown";
+  // More than the figure can be in hand while it may still grow
+  const left = Math.max(0, quantityRequired - quantityAcquired);
+  return `${left} ${unit}${soFar ? " so far" : ""}`;
 }
 
 function buildListItems(
@@ -244,6 +251,9 @@ export function ShoppingListTab({ threads, beads, specialty, fabrics }: Shopping
                           discontinued={item.discontinued}
                           substituteNote={item.substituteNote}
                         />
+                        {item.soFar && (
+                          <p className="text-muted-foreground text-xs">{item.soFar}</p>
+                        )}
                       </div>
                     </div>
 

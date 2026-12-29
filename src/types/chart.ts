@@ -28,6 +28,8 @@ export type PartData = StitchedPart &
     finishDay: string | null;
     /** The project's colours it uses, by their rows on the project's supply list */
     colourIds: string[];
+    /** The stitches of those threads whose count she has for this part, by the same rows */
+    colourStitches: Record<string, number>;
   };
 
 export type ProjectWithRelations = Project & {

@@ -35,9 +35,33 @@ vi.mock("@/lib/actions/storage/upload-actions", () => ({}));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const COLOURS: ProjectColour[] = [
-  { id: "black", supplyId: "t-310", code: "310", name: "Black", brand: null, hexColor: "#000000" },
-  { id: "red", supplyId: "t-321", code: "321", name: "Red", brand: null, hexColor: "#c72b3b" },
-  { id: "teal", supplyId: "t-3808", code: "3808", name: "Teal", brand: null, hexColor: "#366970" },
+  {
+    id: "black",
+    supplyId: "t-310",
+    code: "310",
+    name: "Black",
+    brand: null,
+    hexColor: "#000000",
+    takesStitches: true,
+  },
+  {
+    id: "red",
+    supplyId: "t-321",
+    code: "321",
+    name: "Red",
+    brand: null,
+    hexColor: "#c72b3b",
+    takesStitches: true,
+  },
+  {
+    id: "teal",
+    supplyId: "t-3808",
+    code: "3808",
+    name: "Teal",
+    brand: null,
+    hexColor: "#366970",
+    takesStitches: true,
+  },
 ];
 const JANUARY = createMockPart({ id: "p1", name: "January", colourIds: ["black", "teal"] });
 const FEBRUARY = createMockPart({ id: "p2", name: "February", colourIds: ["red"] });
@@ -68,6 +92,7 @@ const GRAY: ProjectColour = {
   name: "Pearl Gray",
   brand: null,
   hexColor: "#c9c9c9",
+  takesStitches: true,
 };
 const NO_SIZE = { stitchCount: null, stitchesWide: null, stitchesHigh: null };
 
@@ -290,14 +315,176 @@ describe("the colours box", () => {
     renderTab(
       [MARCH],
       [
-        { id: "a", supplyId: "t-1", code: "310", name: "Black", brand: "DMC", hexColor: "#000000" },
-        { id: "b", supplyId: "t-2", code: "310", name: "Black", brand: "Kreinik", hexColor: null },
+        {
+          id: "a",
+          supplyId: "t-1",
+          code: "310",
+          name: "Black",
+          brand: "DMC",
+          hexColor: "#000000",
+          takesStitches: true,
+        },
+        {
+          id: "b",
+          supplyId: "t-2",
+          code: "310",
+          name: "Black",
+          brand: "Kreinik",
+          hexColor: null,
+          takesStitches: true,
+        },
       ],
     );
     const colours = await choose("March");
 
     expect(colours.getByRole("checkbox", { name: /310.*DMC/ })).toBeInTheDocument();
     expect(colours.getByRole("checkbox", { name: /310.*Kreinik/ })).toBeInTheDocument();
+  });
+});
+
+describe("a colour's stitches in one part", () => {
+  const BEAD: ProjectColour = {
+    id: "bead",
+    supplyId: "b-123",
+    code: "00123",
+    name: "Cream",
+    brand: null,
+    hexColor: null,
+    takesStitches: false,
+  };
+  const COUNTED = createMockPart({
+    ...JANUARY,
+    colourIds: ["black", "teal", "bead"],
+    colourStitches: { black: 420 },
+  });
+  const stitches = (code: string) =>
+    screen.queryByRole("spinbutton", { name: `Stitches of ${code} in January` });
+
+  async function choose() {
+    await userEvent.click(row("January"));
+    await press("January", "Choose");
+    return box();
+  }
+
+  it("has a box on each ticked thread, filled where she has typed one", async () => {
+    renderTab([COUNTED, FEBRUARY], [...COLOURS, BEAD]);
+    const colours = await choose();
+
+    expect(stitches("310")).toHaveValue(420);
+    expect(stitches("3808")).toHaveValue(null);
+    expect(stitches("321")).not.toBeInTheDocument();
+    expect(stitches("00123")).not.toBeInTheDocument();
+    expect(
+      colours.getByText(
+        "Type the stitches where the pattern gives them for this part. Leave a box empty where it doesn't.",
+      ),
+    ).toBeInTheDocument();
+
+    await userEvent.click(colours.getByRole("checkbox", { name: /321/ }));
+    expect(stitches("321")).toBeInTheDocument();
+  });
+
+  it("saves only the counts that changed, one taken back included", async () => {
+    renderTab([COUNTED], COLOURS);
+    const colours = await choose();
+    await userEvent.clear(stitches("310")!);
+    await userEvent.type(stitches("3808")!, "96");
+    await userEvent.click(colours.getByRole("button", { name: "Done" }));
+
+    expect(changePartColours).toHaveBeenCalledWith("proj-1", "p1", {
+      stitches: [
+        { colourId: "black", stitchCount: null },
+        { colourId: "teal", stitchCount: 96 },
+      ],
+    });
+  });
+
+  it("saves nothing for counts left as they were, nor for a colour unticked", async () => {
+    renderTab([COUNTED], COLOURS);
+    const colours = await choose();
+    await userEvent.type(stitches("3808")!, "96");
+    await userEvent.click(colours.getByRole("checkbox", { name: /3808/ }));
+    await userEvent.click(colours.getByRole("button", { name: "Done" }));
+
+    expect(changePartColours).toHaveBeenCalledWith("proj-1", "p1", {
+      untickedColourIds: ["teal"],
+    });
+  });
+
+  it("holds Done on a figure no count can be", async () => {
+    renderTab([COUNTED], COLOURS);
+    const colours = await choose();
+    await userEvent.type(stitches("3808")!, "9.5");
+    await userEvent.click(colours.getByRole("button", { name: "Done" }));
+
+    expect(await colours.findByRole("alert")).toHaveTextContent(
+      "3808: Stitches must be a whole number.",
+    );
+    await userEvent.clear(stitches("3808")!);
+    await userEvent.type(stitches("3808")!, "2147483648");
+    await userEvent.click(colours.getByRole("button", { name: "Done" }));
+
+    expect(await colours.findByText(/3808: Stitches is too big to save/)).toBeInTheDocument();
+
+    expect(changePartColours).not.toHaveBeenCalled();
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+
+  it("opens the box instead when one tap would take a typed count away", async () => {
+    renderTab([FEBRUARY, COUNTED], COLOURS);
+    await userEvent.click(row("January"));
+    await press("January", "Same as February");
+
+    expect(changePartColours).not.toHaveBeenCalled();
+    const colours = await box();
+    expect(ticked(colours)).toEqual(["321Red"]);
+    await userEvent.click(colours.getByRole("button", { name: "Done" }));
+    expect(changePartColours).toHaveBeenCalledWith("proj-1", "p1", {
+      colourIds: ["red"],
+      untickedColourIds: ["black", "teal", "bead"],
+    });
+  });
+
+  it("in Edit too, opens the box when one tap would take a typed count away", async () => {
+    renderTab([FEBRUARY, COUNTED], COLOURS);
+    await userEvent.click(row("January"));
+    await press("January", "Edit");
+    await press("January", "Same as February");
+
+    expect(ticked(await box())).toEqual(["321Red"]);
+    await userEvent.click((await box()).getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await press("January", "Save");
+    expect(updatePart).toHaveBeenCalledWith("proj-1", "p1", { name: "January", ...NO_SIZE });
+  });
+
+  it("in Edit, keeps them in the form until Save", async () => {
+    renderTab([COUNTED], COLOURS);
+    await userEvent.click(row("January"));
+    await press("January", "Edit");
+    await press("January", "Choose");
+    const colours = await box();
+    await userEvent.type(stitches("3808")!, "96");
+    await userEvent.click(colours.getByRole("button", { name: "Done" }));
+    expect(updatePart).not.toHaveBeenCalled();
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await press("January", "Save");
+
+    expect(updatePart).toHaveBeenCalledWith("proj-1", "p1", {
+      name: "January",
+      ...NO_SIZE,
+      stitches: [{ colourId: "teal", stitchCount: 96 }],
+    });
+  });
+
+  it("says a removed part's stitches go, and the skeins with them", async () => {
+    renderTab([COUNTED], COLOURS);
+    await userEvent.click(row("January"));
+    await press("January", "Remove part");
+
+    expect(
+      (await box()).getByText(/any skeins worked out from their stitches change/),
+    ).toBeInTheDocument();
   });
 });
 

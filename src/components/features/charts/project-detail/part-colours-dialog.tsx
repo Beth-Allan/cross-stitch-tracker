@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Dialog,
   DialogContent,
@@ -10,10 +11,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { firstValidationMessage } from "@/lib/utils/action-errors";
+import { partStitchesSchema } from "@/lib/validations/part";
 import type { PartData } from "@/types/chart";
 import { ColorSwatch } from "../../supplies/color-swatch";
 import { AddColourField } from "./add-colour-field";
-import type { ProjectColour } from "./part-colours";
+import type { PartColours, ProjectColour } from "./part-colours";
 import { usePartWrite, type PartWrite, type WriteResult } from "./use-part-write";
 
 interface PartColoursDialogProps {
@@ -24,10 +27,10 @@ interface PartColoursDialogProps {
   colours: ProjectColour[];
   /** The part "Same as" copies, or null when there is none to copy */
   before: PartData | null;
-  /** What is ticked when the box opens */
-  tickedIds: readonly string[];
-  /** Told every ticked colour on Done. A refusal keeps the box open with her ticks. */
-  onDone: (tickedIds: string[]) => Promise<WriteResult>;
+  /** What is ticked and counted when the box opens */
+  picked: PartColours;
+  /** Told all that is ticked and counted on Done. A refusal keeps the box open with it. */
+  onDone: (picked: PartColours) => Promise<WriteResult>;
 }
 
 export function PartColoursDialog({ open, onOpenChange, ...rest }: PartColoursDialogProps) {
@@ -57,22 +60,27 @@ export function PartColoursDialog({ open, onOpenChange, ...rest }: PartColoursDi
 /** Not a form: Edit opens this box from inside its own, and a submit here would save that one. */
 function ColourTicks({
   projectId,
+  partName,
   colours,
   before,
-  tickedIds,
+  picked,
   onDone,
   write,
   adding,
   onCancel,
   onSaved,
-}: Omit<PartColoursDialogProps, "open" | "onOpenChange" | "partName"> & {
+}: Omit<PartColoursDialogProps, "open" | "onOpenChange"> & {
   write: PartWrite;
   /** A colour on its way to the project's list. The ticks wait for it, as they do for a save. */
   adding: PartWrite;
   onCancel: () => void;
   onSaved: () => void;
 }) {
-  const [ticked, setTicked] = useState<ReadonlySet<string>>(() => new Set(tickedIds));
+  const [ticked, setTicked] = useState<ReadonlySet<string>>(() => new Set(picked.ids));
+  const [stitchText, setStitchText] = useState<Readonly<Record<string, string>>>(() =>
+    Object.fromEntries(Object.entries(picked.stitches).map(([id, count]) => [id, String(count)])),
+  );
+  const listRef = useRef<HTMLUListElement>(null);
   const { error, isPending: isSaving, run } = write;
   const isPending = isSaving || adding.isPending;
   const tickedCount = colours.filter(({ id }) => ticked.has(id)).length;
@@ -83,6 +91,32 @@ function ColourTicks({
       if (!next.delete(id)) next.add(id);
       return next;
     });
+  }
+
+  /** What the save would refuse, in its own words: not a form, so nothing else would hold it here. */
+  function refusal(): string | null {
+    const misread = [...(listRef.current?.querySelectorAll("input") ?? [])].some(
+      (input) => input.validity.badInput,
+    );
+    if (misread) return "Stitches must be a whole number.";
+    for (const { id, code } of colours) {
+      if (!ticked.has(id) || !stitchText[id]) continue;
+      const { error } = partStitchesSchema.safeParse(Number(stitchText[id]));
+      if (error) return `${code}: ${firstValidationMessage(error)}`;
+    }
+    return null;
+  }
+
+  async function saveColours(): Promise<WriteResult> {
+    const refused = refusal();
+    if (refused) return { success: false, error: refused };
+
+    const stitches = Object.fromEntries(
+      Object.entries(stitchText)
+        .map(([id, text]) => [id, Number(text)] as const)
+        .filter(([, count]) => count > 0),
+    );
+    return onDone({ ids: [...ticked], stitches });
   }
 
   return (
@@ -120,10 +154,10 @@ function ColourTicks({
               None
             </Button>
           </div>
-          <ul className="divide-border max-h-[45dvh] divide-y overflow-y-auto">
-            {colours.map(({ id, code, name, brand, hexColor }) => (
-              <li key={id}>
-                <label className="flex min-h-11 cursor-pointer items-center gap-2.5 py-1.5">
+          <ul ref={listRef} className="divide-border max-h-[45dvh] divide-y overflow-y-auto">
+            {colours.map(({ id, code, name, brand, hexColor, takesStitches }) => (
+              <li key={id} className="flex items-center gap-2.5">
+                <label className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-2.5 py-1.5">
                   <input
                     type="checkbox"
                     checked={ticked.has(id)}
@@ -137,6 +171,18 @@ function ColourTicks({
                     {brand ? `${name} · ${brand}` : name}
                   </span>
                 </label>
+                {takesStitches && ticked.has(id) && (
+                  <Input
+                    type="number"
+                    min={0}
+                    value={stitchText[id] ?? ""}
+                    onChange={(e) => setStitchText({ ...stitchText, [id]: e.target.value })}
+                    placeholder="stitches"
+                    aria-label={`Stitches of ${code} in ${partName}`}
+                    disabled={isPending}
+                    className="mr-1 w-24 shrink-0 text-right font-mono tabular-nums"
+                  />
+                )}
               </li>
             ))}
           </ul>
@@ -151,6 +197,12 @@ function ColourTicks({
         onTick={(id) => setTicked((now) => new Set(now).add(id))}
         disabled={isSaving}
       />
+      {colours.some(({ takesStitches }) => takesStitches) && (
+        <p className="text-muted-foreground text-xs">
+          Type the stitches where the pattern gives them for this part. Leave a box empty where it
+          doesn&apos;t.
+        </p>
+      )}
       {error && (
         <p role="alert" className="text-destructive text-sm">
           {error}
@@ -169,7 +221,7 @@ function ColourTicks({
           Cancel
         </Button>
         <Button
-          onClick={() => run(() => onDone([...ticked]), onSaved)}
+          onClick={() => run(saveColours, onSaved)}
           disabled={isPending}
           className="min-h-11 md:min-h-0"
         >

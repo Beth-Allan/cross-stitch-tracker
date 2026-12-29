@@ -109,8 +109,8 @@ Key files:
 - `storage/part-picture.ts` — `withPartPicture`, which shrinks a part's new picture, runs the write that records it and then clears out the old one (not `"use server"`, see above)
 - `storage/cover-optimization.ts` — `optimizeCoverImage`, the cover pipeline step shared by the save path and the backfill (not `"use server"`, see above)
 - `project-progress.ts` — `writeThenRecalculate`, the transaction around every write that moves a project's completed stitches: any session write, a part finished, unfinished, resized or removed, and a chart's edit, which holds its starting stitches (not `"use server"`, see above)
-- `part-colours.ts` — `tickColours`, which ticks and unticks the project's colours on a part inside the caller's transaction (not `"use server"`, see above)
-- `thread-need-rework.ts` — `reworkCalculatedNeeds`, called inside the transaction of every write that changes a project's fabric, its own count or its settings (not `"use server"`, see above)
+- `part-colours.ts` — `changeColours`, which ticks and unticks the project's colours on a part, and saves the stitches typed for them, inside the caller's transaction (not `"use server"`, see above)
+- `thread-need-rework.ts` — `reworkCalculatedNeeds`, called inside the transaction of every write that changes a project's fabric, its own count or its settings, and `reworkChangedPartSums`, around every write that may change what a part says of its colours' stitches. A thread's stitches are its own count, else its parts' sum: `lib/utils/colour-stitches.ts` is the rule (not `"use server"`, see above)
 - `storage/cover-backfill-actions.ts` — The one-off conversion of covers saved before the pipeline existed: the work list derived from the rows, one chart per call, run from Settings
 - `session-actions.ts` — StitchSession CRUD, progress recalculation
 - `supply-actions.ts` — Thread/bead/specialty supply mutations

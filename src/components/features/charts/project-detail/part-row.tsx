@@ -12,7 +12,15 @@ import { STATUS_CONFIG } from "@/lib/utils/status";
 import { DetailRow } from "../detail-row";
 import { ProgressBar } from "../progress-bar";
 import type { ChartFileData, PartData } from "@/types/chart";
-import { colourChange, countText, partBefore, type ProjectColour } from "./part-colours";
+import {
+  colourChange,
+  coloursOf,
+  countText,
+  dropsStitches,
+  partBefore,
+  type PartColours,
+  type ProjectColour,
+} from "./part-colours";
 import { PartColoursDialog } from "./part-colours-dialog";
 import { FileTypeIcon } from "./file-type-icon";
 import { FinishPartForm } from "./finish-part-form";
@@ -342,7 +350,10 @@ function PatternValue({
   );
 }
 
-/** "Same as" and "All colours" save straight away; "Choose" opens the box. */
+/**
+ * "Same as" and "All colours" save straight away, unless that would take away stitches she typed: the
+ * box then opens on the new ticks, for her to save. "Choose" opens it as things stand.
+ */
 function ColoursValue({
   projectId,
   part,
@@ -359,20 +370,32 @@ function ColoursValue({
 }) {
   const [choosing, setChoosing] = useState(false);
   // What the box opened on, so a tick another tab makes meanwhile is not taken for one of hers
-  const [openedOn, setOpenedOn] = useState(part.colourIds);
+  const [openedOn, setOpenedOn] = useState(() => coloursOf(part));
+  const [startIds, setStartIds] = useState<readonly string[]>(part.colourIds);
   const { error, isPending, run, guardClose } = write;
   const hasColours = colours.length > 0;
 
-  async function save(from: string[], to: string[]) {
+  async function save(from: PartColours, to: PartColours) {
     const change = colourChange(from, to);
     if (Object.keys(change).length === 0) return { success: true as const };
     return changePartColours(projectId, part.id, change);
   }
-  const saveNow = (to: string[]) =>
-    run(
-      () => save(part.colourIds, to),
+  function openBox(ids: readonly string[]) {
+    setOpenedOn(coloursOf(part));
+    setStartIds(ids);
+    guardClose(setChoosing)(true);
+  }
+  function saveNow(ids: readonly string[]) {
+    const now = coloursOf(part);
+    if (dropsStitches(now, ids)) {
+      openBox(ids);
+      return;
+    }
+    void run(
+      () => save(now, { ...now, ids }),
       () => {},
     );
+  }
 
   return (
     <>
@@ -392,13 +415,7 @@ function ColoursValue({
             All colours
           </EditLink>
         )}
-        <EditLink
-          onClick={() => {
-            setOpenedOn(part.colourIds);
-            guardClose(setChoosing)(true);
-          }}
-          disabled={isPending}
-        >
+        <EditLink onClick={() => openBox(part.colourIds)} disabled={isPending}>
           Choose
         </EditLink>
       </span>
@@ -414,8 +431,8 @@ function ColoursValue({
         partName={part.name}
         colours={colours}
         before={before}
-        tickedIds={openedOn}
-        onDone={(ticked) => save(openedOn, ticked)}
+        picked={{ ...openedOn, ids: startIds }}
+        onDone={(picked) => save(openedOn, picked)}
       />
     </>
   );

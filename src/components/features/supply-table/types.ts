@@ -54,7 +54,14 @@ export interface SupplyRow {
   lineName: string | null;
   /** Null when the maker publishes no colour value: the swatch shows its empty state. */
   hexColor: string | null;
-  stitchCount: number; // only meaningful for threads
+  /** Only meaningful for threads: her own count, or the parts' sum when she has typed none */
+  stitchCount: number;
+  /** What the project's parts say of a thread; absent where nothing has parts, as on a new chart */
+  partsSum?: number;
+  /** Whether `stitchCount` is that sum */
+  isPartsSum?: boolean;
+  /** Why the need may still grow, in words for the screen; null or absent when it is final */
+  soFar?: string | null;
   /**
    * quantityRequired. Null only for a thread whose line has no known length, strand structure
    * or cut: the need is unknown, never a figure from a default (THR-011, Q-009).

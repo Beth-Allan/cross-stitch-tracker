@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@/__tests__/test-utils";
+import { render, screen, userEvent } from "@/__tests__/test-utils";
 import { ShoppingListTab } from "./shopping-list-tab";
 import type { ShoppingSupplyNeed } from "@/types/dashboard";
 
@@ -212,5 +212,43 @@ describe("ShoppingListTab", () => {
       expect(screen.getByText("1 item to buy")).toBeInTheDocument();
       expect(screen.queryByText(/All supplies acquired/)).not.toBeInTheDocument();
     });
+  });
+
+  it("keeps a colour on the list while more may be needed, never as a figure below 0", () => {
+    const soFar = "2 of its 3 parts counted. More may be needed.";
+    render(
+      <ShoppingListTab
+        threads={[
+          createNeed({ soFar }),
+          createNeed({ junctionId: "jt-2", code: "321", quantityAcquired: 5, soFar }),
+        ]}
+        beads={[]}
+        specialty={[]}
+        fabrics={[]}
+      />,
+    );
+
+    expect(screen.getByText("2 skeins so far")).toBeInTheDocument();
+    expect(screen.getByText("0 skeins so far")).toBeInTheDocument();
+    expect(screen.getAllByText(soFar)).toHaveLength(2);
+  });
+
+  it("brings a colour ticked off so far back unticked when its need grows", async () => {
+    const soFar = "2 of its 3 parts counted. More may be needed.";
+    const list = (quantityRequired: number) => (
+      <ShoppingListTab
+        threads={[createNeed({ quantityRequired, quantityAcquired: 0, soFar })]}
+        beads={[]}
+        specialty={[]}
+        fabrics={[]}
+      />
+    );
+    const { rerender } = render(list(2));
+    await userEvent.click(screen.getByRole("button", { name: /310/ }));
+    expect(screen.getByRole("button", { name: /310/ })).toHaveAttribute("aria-pressed", "true");
+
+    rerender(list(5));
+
+    expect(screen.getByRole("button", { name: /310/ })).toHaveAttribute("aria-pressed", "false");
   });
 });

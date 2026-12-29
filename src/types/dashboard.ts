@@ -196,6 +196,11 @@ export interface ShoppingSupplyNeed {
    */
   quantityRequired: number | null;
   quantityAcquired: number;
+  /**
+   * Why the need may still grow, in words for the screen, on a thread whose parts are not all
+   * counted. Such a line is still to buy whatever is in hand. Absent on beads and specialty items.
+   */
+  soFar?: string | null;
   unit: string;
   projectId: string;
   projectName: string;

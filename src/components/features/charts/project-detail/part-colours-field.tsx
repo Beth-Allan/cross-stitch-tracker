@@ -4,7 +4,7 @@ import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { PartData } from "@/types/chart";
 import { FormField } from "../form-primitives/form-field";
-import { countText, type ProjectColour } from "./part-colours";
+import { countText, dropsStitches, type PartColours, type ProjectColour } from "./part-colours";
 import { PartColoursDialog } from "./part-colours-dialog";
 
 interface EditColoursFieldProps {
@@ -12,23 +12,33 @@ interface EditColoursFieldProps {
   partName: string;
   colours: ProjectColour[];
   before: PartData | null;
-  tickedIds: readonly string[];
-  onChange: (tickedIds: string[]) => void;
+  picked: PartColours;
+  onChange: (picked: PartColours) => void;
   disabled: boolean;
 }
 
-/** The Colours line of Edit. No tick is saved until the form is. */
+/** The Colours line of Edit. Nothing in it is saved until the form is. */
 export function EditColoursField({
   projectId,
   partName,
   colours,
   before,
-  tickedIds,
+  picked,
   onChange,
   disabled,
 }: EditColoursFieldProps) {
   const [choosing, setChoosing] = useState(false);
+  const [startIds, setStartIds] = useState(picked.ids);
   const hasColours = colours.length > 0;
+
+  function openBox(ids: readonly string[]) {
+    setStartIds(ids);
+    setChoosing(true);
+  }
+  function copyTicks(ids: readonly string[]) {
+    if (dropsStitches(picked, ids)) openBox(ids);
+    else onChange({ ...picked, ids });
+  }
 
   return (
     <FormField
@@ -36,9 +46,9 @@ export function EditColoursField({
       hint={
         !hasColours
           ? "No colours on the project yet"
-          : tickedIds.length === 0
+          : picked.ids.length === 0
             ? "None chosen yet. Leave this until you have the key if you like."
-            : countText(tickedIds, colours)
+            : countText(picked.ids, colours)
       }
     >
       <div className="flex flex-wrap items-center gap-2">
@@ -46,7 +56,7 @@ export function EditColoursField({
           <Button
             type="button"
             variant="outline"
-            onClick={() => onChange(before.colourIds)}
+            onClick={() => copyTicks(before.colourIds)}
             disabled={disabled}
             className="min-h-11 max-w-full md:min-h-0"
           >
@@ -57,7 +67,7 @@ export function EditColoursField({
           <Button
             type="button"
             variant="outline"
-            onClick={() => onChange(colours.map(({ id }) => id))}
+            onClick={() => onChange({ ...picked, ids: colours.map(({ id }) => id) })}
             disabled={disabled}
             className="min-h-11 md:min-h-0"
           >
@@ -67,7 +77,7 @@ export function EditColoursField({
         <Button
           type="button"
           variant="outline"
-          onClick={() => setChoosing(true)}
+          onClick={() => openBox(picked.ids)}
           disabled={disabled}
           className="min-h-11 md:min-h-0"
         >
@@ -81,9 +91,9 @@ export function EditColoursField({
         partName={partName}
         colours={colours}
         before={before}
-        tickedIds={tickedIds}
-        onDone={async (ids) => {
-          onChange(ids);
+        picked={{ ...picked, ids: startIds }}
+        onDone={async (now) => {
+          onChange(now);
           return { success: true };
         }}
       />

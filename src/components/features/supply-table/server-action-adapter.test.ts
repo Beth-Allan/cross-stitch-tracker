@@ -386,6 +386,8 @@ describe("ServerActionAdapter", () => {
     });
 
     describe("the row's own line", () => {
+      const PARAMS = { fabricCount: 14, strandCount: 2, overCount: 1, wastePercent: 20 } as const;
+
       function threadRow(line: SkeinLine | null) {
         return {
           id: "jt-1",
@@ -407,6 +409,37 @@ describe("ServerActionAdapter", () => {
       beforeEach(() => {
         mockUpdateQuantity.mockResolvedValue({ success: true });
         adapter.setCalcParams({ fabricCount: 14, strandCount: 2, overCount: 1, wastePercent: 20 });
+      });
+
+      describe("counted by the parts", () => {
+        const fromParts = {
+          ...threadRow(DMC_LINE),
+          stitchCount: 5000,
+          partsSum: 5000,
+          isPartsSum: true,
+        };
+
+        it("works the need out from the parts' sum when she clears her own count", async () => {
+          adapter.setRows([{ ...fromParts, stitchCount: 9000, isPartsSum: false }]);
+
+          await adapter.updateQuantity("THREAD", "jt-1", "stitchCount", 0);
+
+          expect(mockUpdateQuantity).toHaveBeenCalledWith("jt-1", "thread", {
+            stitchCount: 0,
+            quantityRequired: threadNeed(5000, PARAMS, DMC_LINE),
+          });
+        });
+
+        it("leaves the count the parts' when their own sum is entered again", async () => {
+          adapter.setRows([fromParts]);
+
+          await adapter.updateQuantity("THREAD", "jt-1", "stitchCount", 5000);
+
+          expect(mockUpdateQuantity).toHaveBeenCalledWith("jt-1", "thread", {
+            stitchCount: 0,
+            quantityRequired: threadNeed(5000, PARAMS, DMC_LINE),
+          });
+        });
       });
 
       it("sends quantityRequired null, never 1, when a stitch count lands on a line whose length is unknown", async () => {

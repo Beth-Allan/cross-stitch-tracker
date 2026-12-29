@@ -41,6 +41,26 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-29 · D-170 · A colour's need that is only "so far": beside "+ unknown", while parts are still to come, and in the kitting percentage — ruled at `/work-item S-11`
+
+**What needed a ruling.** Three things S-11's brief left open or did not say. No drawing covers a shopping figure that is both
+"so far" and "+ unknown" (canon, "Not drawn"). The brief called a colour final once each part it is ticked on is counted, which on a
+SAL with parts still to come would let her under-buy, the thing the mark is there to stop. And nothing said what such a colour adds to the
+kitting percentage, whose rule for an unknown need is KIT-007.
+
+**Surfaced to Beth**, as she saw them: ① "0/2 + unknown, note under (Recommended)", or "0/2 so far + unknown". ② With 3 of a SAL's 12 parts in and all 3
+counted: "Yes, until all 12 are in (Recommended)", or "No, 2 is the number". ③ "Nothing until it's known (Recommended)", told that skeins
+already bought for it would not show in the percentage yet, or "Count what I have".
+
+**Her ruling, 2026-12-29:** the recommended answer to all three.
+
+1. The figure reads "0/2 + unknown", and the line under it says how many parts are counted.
+2. A colour stays "so far" until every part she expects is in, as the project's total does (S-R2).
+3. A "so far" colour adds nothing to the kitting percentage until its need is known, as KIT-007 has it for an unknown one.
+
+**What it changed.** Canon §5, §10 and "Not drawn"; S-11 builds ① and ②; ③ is S-11b, which also records it in `docs/domain/`. G-9's third trap
+follows ①. No test removal.
+
 ### 2026-12-29 · D-169 · A part can have several pattern files, and where the "Add pattern files" button goes — ruled at `/work-item S-8`
 
 **What needed a ruling.** The parts drawings show one file on each part, while she keeps more than one kind of file for

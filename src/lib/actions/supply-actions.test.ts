@@ -15,6 +15,11 @@ import {
   unvalidatedPayload,
 } from "@/__tests__/mocks";
 
+/** A count of its own, or one typed for a part */
+const HAS_STITCHES = {
+  OR: [{ stitchCount: { gt: 0 } }, { parts: { some: { stitchCount: { not: null } } } }],
+};
+
 // Mock auth - default to authenticated
 const mockAuth = vi.fn();
 vi.mock("@/lib/auth", () => ({
@@ -1086,7 +1091,7 @@ describe("supply-actions", () => {
       });
       expect(mockPrisma.projectThread.findMany.mock.calls[0][0].where).toEqual({
         isNeedOverridden: false,
-        stitchCount: { gt: 0 },
+        ...HAS_STITCHES,
         thread: { lineId: { in: ["line-1"] } },
       });
     });
@@ -3132,7 +3137,7 @@ describe("supply-actions", () => {
 
             assertSuccess(result);
             expect(mockPrisma.projectThread.updateMany).toHaveBeenCalledWith({
-              where: { threadId: "t1", stitchCount: { gt: 0 }, isNeedOverridden: false },
+              where: { threadId: "t1", isNeedOverridden: false, ...HAS_STITCHES },
               data: { quantityRequired: null },
             });
           },
@@ -3191,7 +3196,7 @@ describe("supply-actions", () => {
 
           assertSuccess(result);
           expect(mockPrisma.projectThread.updateMany).toHaveBeenCalledWith({
-            where: { threadId: "t1", stitchCount: { gt: 0 }, isNeedOverridden: false },
+            where: { threadId: "t1", isNeedOverridden: false, ...HAS_STITCHES },
             data: { quantityRequired: null },
           });
           expect(vi.mocked(revalidatePath)).toHaveBeenCalledWith("/charts");
@@ -3528,6 +3533,7 @@ describe("supply-actions", () => {
         expect(mockPrisma.projectThread.findUnique).toHaveBeenCalledWith({
           where: { id: "pt1" },
           select: {
+            projectId: true,
             project: { select: { userId: true } },
             thread: {
               select: {

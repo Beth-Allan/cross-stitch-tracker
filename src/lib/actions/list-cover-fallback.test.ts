@@ -42,7 +42,17 @@ function projectRow(status: string) {
     storageLocationId: null,
     storageLocation: null,
     fabric: null,
-    projectThreads: [{ id: "pt-1", quantityRequired: 1, quantityAcquired: 0, thread }],
+    projectThreads: [
+      {
+        id: "pt-1",
+        stitchCount: 0,
+        isNeedOverridden: false,
+        parts: [],
+        quantityRequired: 1,
+        quantityAcquired: 0,
+        thread,
+      },
+    ],
     projectBeads: [],
     projectSpecialty: [],
     ...NO_PARTS,

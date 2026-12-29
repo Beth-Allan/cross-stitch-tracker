@@ -10,6 +10,7 @@ import {
   skeinLineOf,
 } from "@/components/features/supply-table";
 import { lineNameOf } from "@/lib/utils/supply-label";
+import { colourStitches } from "@/lib/utils/colour-stitches";
 import { naturalSortByCode } from "@/lib/utils/natural-sort";
 import type { SupplyRow, CalcParams, FabricOption } from "@/components/features/supply-table";
 import { ServerActionAdapter } from "@/components/features/supply-table/server-action-adapter";
@@ -33,7 +34,17 @@ interface SuppliesTabProps {
   calculator?: { fabricOptions: FabricOption[] | null; chartId: string };
 }
 
-function threadToSupplyRow(pt: ProjectThreadWithThread): SupplyRow {
+function threadToSupplyRow(
+  pt: ProjectThreadWithThread,
+  { parts, partsExpected }: Pick<SuppliesTabProps["project"], "parts" | "partsExpected">,
+): SupplyRow {
+  const partCounts = parts
+    .filter(({ colourIds }) => colourIds.includes(pt.id))
+    .map((part) => part.colourStitches[pt.id] ?? null);
+  const { count, partsSum, soFar } = colourStitches(
+    { ...pt, partCounts },
+    { partsIn: parts.length, partsExpected },
+  );
   return {
     id: pt.id,
     supplyId: pt.threadId,
@@ -43,7 +54,10 @@ function threadToSupplyRow(pt: ProjectThreadWithThread): SupplyRow {
     brandName: pt.thread.brand.name,
     lineName: lineNameOf(pt.thread.line.name),
     hexColor: pt.thread.hexColor,
-    stitchCount: pt.stitchCount,
+    stitchCount: count,
+    partsSum,
+    isPartsSum: pt.stitchCount === 0 && partsSum > 0,
+    soFar,
     need: pt.quantityRequired,
     have: pt.quantityAcquired,
     isNeedOverridden: pt.isNeedOverridden,
@@ -227,10 +241,16 @@ export function SuppliesTab({ project, supplies, calculator }: SuppliesTabProps)
     [projectId],
   );
 
+  const { parts, partsExpected } = project;
+
   // Transform + sort supply rows (parent pre-sorts, table is sort-unaware)
   const threads = useMemo(
-    () => sortSupplyRows(supplies.threads.map(threadToSupplyRow), sortOption),
-    [supplies.threads, sortOption],
+    () =>
+      sortSupplyRows(
+        supplies.threads.map((pt) => threadToSupplyRow(pt, { parts, partsExpected })),
+        sortOption,
+      ),
+    [supplies.threads, parts, partsExpected, sortOption],
   );
   const beads = useMemo(
     () => sortSupplyRows(supplies.beads.map(beadToSupplyRow), sortOption),
@@ -241,7 +261,6 @@ export function SuppliesTab({ project, supplies, calculator }: SuppliesTabProps)
     [supplies.specialty, sortOption],
   );
 
-  const { parts } = project;
   const partsUsing = useCallback(
     (rowId: string) =>
       parts.filter(({ colourIds }) => colourIds.includes(rowId)).map(({ name }) => name),

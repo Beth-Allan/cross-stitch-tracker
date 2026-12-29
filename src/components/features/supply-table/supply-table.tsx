@@ -198,7 +198,8 @@ export function SupplyTable({
         try {
           // Waiting means a refused count never gives a figure the stitches don't match
           const sent = sentStitchCounts.current.get(row.id);
-          const stitchCount = sent && (await sent.saved) ? sent.count : row.stitchCount;
+          const stitchCount =
+            sent && (await sent.saved) ? sent.count || (row.partsSum ?? 0) : row.stitchCount;
           const need = calculatedNeedFor({ ...row, stitchCount }, mergedCalcParams);
           if (need === null) return;
 
@@ -369,6 +370,7 @@ export function SupplyTable({
         totalSkeinsNeeded={totalSkeinsNeeded}
         totalItemsNeeded={totalItemsNeeded}
         unknownNeedCount={unknownNeedCount}
+        isSoFar={threads.some((t) => !!t.soFar)}
       />
       {removal && (
         <RemoveSupplyDialog

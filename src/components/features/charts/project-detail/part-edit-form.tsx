@@ -7,7 +7,7 @@ import { updatePart } from "@/lib/actions/part-actions";
 import { MAX_PART_NAME_LENGTH } from "@/lib/validations/part";
 import type { ChartFileData, PartData } from "@/types/chart";
 import { FormField } from "../form-primitives/form-field";
-import { colourChange, partBefore, type ProjectColour } from "./part-colours";
+import { colourChange, coloursOf, partBefore, type ProjectColour } from "./part-colours";
 import { EditColoursField } from "./part-colours-field";
 import { EditPartFilesField } from "./part-files-field";
 import { PictureField, type SavedPictureData } from "./part-picture";
@@ -50,8 +50,8 @@ export function PartEditForm({
   const [name, setName] = useState(part.name);
   const [size, setSize] = useState(() => sizeTextOf(part));
   // What she started from, so a tick another tab makes meanwhile is not taken for one of hers
-  const [startedWith] = useState(part.colourIds);
-  const [tickedIds, setTickedIds] = useState(part.colourIds);
+  const [startedWith] = useState(() => coloursOf(part));
+  const [picked, setPicked] = useState(startedWith);
   const files = usePartFiles(chartId, filesOfPart(chartFiles, part.id));
   const picture = usePictureChoice(part.id);
   const formRef = useRef<HTMLFormElement>(null);
@@ -67,7 +67,7 @@ export function PartEditForm({
       picture,
       write,
       action: (input) =>
-        updatePart(projectId, part.id, { ...input, ...colourChange(startedWith, tickedIds) }),
+        updatePart(projectId, part.id, { ...input, ...colourChange(startedWith, picked) }),
       onDone: onClose,
     });
   }
@@ -148,8 +148,8 @@ export function PartEditForm({
             partName={part.name}
             colours={colours}
             before={partBefore(parts, part.id)}
-            tickedIds={tickedIds}
-            onChange={setTickedIds}
+            picked={picked}
+            onChange={setPicked}
             disabled={isPending}
           />
         </div>

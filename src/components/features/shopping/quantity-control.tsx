@@ -11,6 +11,8 @@ interface QuantityControlProps {
   required: number | null;
   /** The known `required` total also covers lines whose need is unknown: shown "N + unknown". */
   plusUnknown?: boolean;
+  /** The need may still grow (`colourStitches`): shown "N so far", its reason beside the row. */
+  soFar?: boolean;
   isPending: boolean;
   hasError?: boolean;
   onChange: (newValue: number) => void;
@@ -20,16 +22,18 @@ export function QuantityControl({
   acquired,
   required,
   plusUnknown = false,
+  soFar = false,
   isPending,
   hasError = false,
   onChange,
 }: QuantityControlProps) {
-  // An unknown need is still to buy and has no ceiling, so it is never fulfilled and never
-  // clamped.
-  const ceiling = required === null || plusUnknown ? null : required;
+  // An unknown need, or one that may grow, is still to buy and has no ceiling, so it is never
+  // fulfilled and never clamped.
+  const ceiling = required === null || plusUnknown || soFar ? null : required;
   const isFulfilled = !isStillToBuy({ quantityRequired: ceiling, quantityAcquired: acquired });
-  const needLabel =
-    required === null ? "unknown" : plusUnknown ? `${required} + unknown` : String(required);
+  // Both at once read "+ unknown", and the line that gives the reason says the rest
+  const openEnd = required === null ? "" : plusUnknown ? " + unknown" : soFar ? " so far" : "";
+  const needLabel = required === null ? "unknown" : `${required}${openEnd}`;
   const [isEditing, setIsEditing] = useState(false);
   const [editValue, setEditValue] = useState("");
   const [shaking, setShaking] = useState(false);
@@ -63,7 +67,8 @@ export function QuantityControl({
     setIsEditing(false);
     const n = parseInt(editValue, 10);
     if (!isNaN(n) && n >= 0) {
-      onChange(ceiling === null ? n : Math.min(ceiling, n));
+      // A need can come out lower than what was bought for it, which is still hers
+      onChange(ceiling === null ? n : Math.min(Math.max(ceiling, acquired), n));
     }
   }
 
@@ -131,8 +136,8 @@ export function QuantityControl({
         >
           {acquired}/
           {required === null ? <span className="text-muted-foreground">Unknown</span> : required}
-          {required !== null && plusUnknown && (
-            <span className="text-muted-foreground"> + unknown</span>
+          {openEnd && (
+            <span className="text-muted-foreground font-sans whitespace-nowrap">{openEnd}</span>
           )}
         </button>
       )}

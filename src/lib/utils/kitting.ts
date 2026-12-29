@@ -7,6 +7,8 @@ import type { ProjectSupplies, SupplyRollup } from "@/types/supplies";
 export type SupplyLine = {
   quantityRequired: number | null;
   quantityAcquired: number;
+  /** Set while the need is only what its counted parts come to (`colourStitches`) */
+  soFar?: string | null;
 };
 
 /**
@@ -14,11 +16,19 @@ export type SupplyLine = {
  *
  * An unknown need (`null`, THR-011) is always still to buy, and the null check has to be said out
  * loud: JS calls both `acquired < null` false and `acquired >= null` true, so a bare comparison
- * would drop the line off the shopping list. The SQL counterpart is the shortfall read in
+ * would drop the line off the shopping list. A need that is only so far is still to buy too,
+ * whatever is in hand, because more may be needed. The SQL counterpart is the shortfall read in
  * `lib/queries/project-supplies.ts`.
  */
 export function isStillToBuy(line: SupplyLine): boolean {
-  return line.quantityRequired === null || line.quantityAcquired < line.quantityRequired;
+  return !hasCeiling(line) || line.quantityAcquired < line.quantityRequired;
+}
+
+/** Whether a line's need is a final figure: only then can too much be bought for it. */
+export function hasCeiling<Line extends Pick<SupplyLine, "quantityRequired" | "soFar">>(
+  line: Line,
+): line is Line & { quantityRequired: number } {
+  return line.quantityRequired !== null && !line.soFar;
 }
 
 /** One junction's lines, or the figures already rolled up from them. */

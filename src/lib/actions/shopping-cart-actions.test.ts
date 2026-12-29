@@ -49,6 +49,9 @@ describe("shopping-cart-actions", () => {
           },
           projectThreads: [
             {
+              stitchCount: 0,
+              isNeedOverridden: false,
+              parts: [],
               id: "pt-1",
               threadId: "t1",
               quantityRequired: 3,
@@ -100,6 +103,9 @@ describe("shopping-cart-actions", () => {
       const line = {
         id: "pt-1",
         threadId: "t1",
+        stitchCount: 0,
+        isNeedOverridden: false,
+        parts: [],
         quantityRequired: 3,
         quantityAcquired: 3,
         thread: {
@@ -195,6 +201,9 @@ describe("shopping-cart-actions", () => {
         status: "KITTING",
         projectThreads: [
           {
+            stitchCount: 0,
+            isNeedOverridden: false,
+            parts: [],
             id: "pt-1",
             threadId: "t1",
             quantityRequired: 3,
@@ -288,6 +297,9 @@ describe("shopping-cart-actions", () => {
           },
           projectThreads: [
             {
+              stitchCount: 0,
+              isNeedOverridden: false,
+              parts: [],
               id: "pt-1",
               threadId: "t1",
               quantityRequired: 2,
@@ -301,6 +313,9 @@ describe("shopping-cart-actions", () => {
               },
             },
             {
+              stitchCount: 0,
+              isNeedOverridden: false,
+              parts: [],
               id: "pt-2",
               threadId: "t2",
               quantityRequired: 1,
@@ -383,6 +398,9 @@ describe("shopping-cart-actions", () => {
           },
           projectThreads: [
             {
+              stitchCount: 0,
+              isNeedOverridden: false,
+              parts: [],
               id: "pt-1",
               threadId: "t1",
               quantityRequired: 3,
@@ -416,6 +434,7 @@ describe("shopping-cart-actions", () => {
         hexColor: "#000000",
         quantityRequired: 3,
         quantityAcquired: 1,
+        soFar: null,
         unit: "skeins",
         projectId: "p1",
         projectName: "Thread Chart",
@@ -439,6 +458,9 @@ describe("shopping-cart-actions", () => {
           },
           projectThreads: [
             {
+              stitchCount: 0,
+              isNeedOverridden: false,
+              parts: [],
               id: "pt-u",
               threadId: "t-u",
               quantityRequired: null,
@@ -536,6 +558,9 @@ describe("shopping-cart-actions", () => {
           },
           projectThreads: [
             {
+              stitchCount: 0,
+              isNeedOverridden: false,
+              parts: [],
               id: "pt-k",
               threadId: "t-k",
               quantityRequired: 1,
@@ -593,6 +618,9 @@ describe("shopping-cart-actions", () => {
           },
           projectThreads: [
             {
+              stitchCount: 0,
+              isNeedOverridden: false,
+              parts: [],
               id: "pt-3887",
               threadId: "t-3887",
               quantityRequired: 2,
@@ -821,11 +849,14 @@ describe("shopping-cart-actions", () => {
 
     it("rejects when project.userId does not match authenticated user (IDOR protection)", async () => {
       mockPrisma.projectThread.findUnique.mockResolvedValue({
+        stitchCount: 0,
+        isNeedOverridden: false,
+        parts: [],
         id: "junction-1",
         projectId: "project-1",
         quantityRequired: 3,
         quantityAcquired: 0,
-        project: { userId: "other-user" },
+        project: { userId: "other-user", partsExpected: null, _count: { parts: 0 } },
       });
 
       const { updateSupplyAcquired } = await import("./shopping-cart-actions");
@@ -853,11 +884,14 @@ describe("shopping-cart-actions", () => {
 
     it("updates quantityAcquired for thread type and revalidates /shopping path", async () => {
       mockPrisma.projectThread.findUnique.mockResolvedValue({
+        stitchCount: 0,
+        isNeedOverridden: false,
+        parts: [],
         id: "junction-1",
         projectId: "project-1",
         quantityRequired: 3,
         quantityAcquired: 0,
-        project: { userId: "user-1" },
+        project: { userId: "user-1", partsExpected: null, _count: { parts: 0 } },
       });
       mockPrisma.projectThread.update.mockResolvedValue({});
 
@@ -875,11 +909,14 @@ describe("shopping-cart-actions", () => {
 
     it("clamps a known need's acquired quantity at what it requires", async () => {
       mockPrisma.projectThread.findUnique.mockResolvedValue({
+        stitchCount: 0,
+        isNeedOverridden: false,
+        parts: [],
         id: "junction-1",
         projectId: "project-1",
         quantityRequired: 3,
         quantityAcquired: 0,
-        project: { userId: "user-1" },
+        project: { userId: "user-1", partsExpected: null, _count: { parts: 0 } },
       });
       mockPrisma.projectThread.update.mockResolvedValue({});
 
@@ -896,11 +933,14 @@ describe("shopping-cart-actions", () => {
     it("accepts any quantity of 0 or more on a thread line whose need is unknown", async () => {
       // No need to clamp to: Math.min(7, null) would silently store 0.
       mockPrisma.projectThread.findUnique.mockResolvedValue({
+        stitchCount: 0,
+        isNeedOverridden: false,
+        parts: [],
         id: "junction-u",
         projectId: "project-1",
         quantityRequired: null,
         quantityAcquired: 0,
-        project: { userId: "user-1" },
+        project: { userId: "user-1", partsExpected: null, _count: { parts: 0 } },
       });
       mockPrisma.projectThread.update.mockResolvedValue({});
 
@@ -916,11 +956,14 @@ describe("shopping-cart-actions", () => {
 
     it("still refuses a negative quantity on a thread line whose need is unknown", async () => {
       mockPrisma.projectThread.findUnique.mockResolvedValue({
+        stitchCount: 0,
+        isNeedOverridden: false,
+        parts: [],
         id: "junction-u",
         projectId: "project-1",
         quantityRequired: null,
         quantityAcquired: 2,
-        project: { userId: "user-1" },
+        project: { userId: "user-1", partsExpected: null, _count: { parts: 0 } },
       });
 
       const { updateSupplyAcquired } = await import("./shopping-cart-actions");
@@ -982,7 +1025,11 @@ describe("shopping-cart-actions", () => {
         table.findUnique.mockResolvedValueOnce({
           id: "junction-1",
           quantityRequired: 3,
-          project: { userId: "user-1" },
+          quantityAcquired: 0,
+          stitchCount: 0,
+          isNeedOverridden: false,
+          parts: [],
+          project: { userId: "user-1", partsExpected: null, _count: { parts: 0 } },
         });
         table.update.mockResolvedValueOnce({});
         const { updateSupplyAcquired } = await import("./shopping-cart-actions");
@@ -997,9 +1044,13 @@ describe("shopping-cart-actions", () => {
 
     it("updateSupplyAcquired does not invalidate when the project is not owned", async () => {
       mockPrisma.projectThread.findUnique.mockResolvedValueOnce({
+        stitchCount: 0,
+        isNeedOverridden: false,
+        parts: [],
         id: "junction-1",
         quantityRequired: 3,
-        project: { userId: "other-user" },
+        quantityAcquired: 0,
+        project: { userId: "other-user", partsExpected: null, _count: { parts: 0 } },
       });
       const { updateSupplyAcquired } = await import("./shopping-cart-actions");
       const { revalidateTag } = await import("next/cache");

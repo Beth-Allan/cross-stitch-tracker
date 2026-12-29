@@ -174,10 +174,14 @@ export class ServerActionAdapter implements SupplyTableAdapter {
     let mappedData: UpdateQuantityInput;
     switch (field) {
       case "stitchCount": {
-        mappedData = { stitchCount: value };
         const row = this.rows.find((r) => r.id === junctionId);
+        const partsSum = row?.partsSum ?? 0;
+        // The parts' own sum entered again asks for the need, not for a count of her own, which
+        // would stop following the parts
+        const own = row?.isPartsSum && value === partsSum ? 0 : value;
+        mappedData = { stitchCount: own };
         if (row && row.type === "THREAD" && !row.isNeedOverridden && this.calcParams) {
-          mappedData.quantityRequired = threadNeed(value, this.calcParams, row.line);
+          mappedData.quantityRequired = threadNeed(own || partsSum, this.calcParams, row.line);
         }
         break;
       }
