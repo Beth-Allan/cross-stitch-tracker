@@ -117,3 +117,10 @@ the SAL frame. So adding it plus the 8 other parts would be very much the wrong 
 does about it is her ruling D-163: _"only real stitch counts add up"_.
 
 [stated by Beth 2026-12-28]
+
+### VOC-014 — Every SAL has a width × height
+
+_"Any SAL will have a w x h because people need to know what size fabric to buy."_ Said of SALs; whether it
+holds for her other sets in parts (a trio, 12 months of windows) was not said.
+
+[stated by Beth 2026-12-28]

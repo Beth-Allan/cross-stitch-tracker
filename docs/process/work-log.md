@@ -45,7 +45,7 @@ The queue is **Beth's to reorder anytime** — say the word in any session, or a
 `/progress` reads this queue and never changes it. **Opus is the default** lane; a row says when it is another (protocol §1).
 
 1. `/review S-3` — merges it. **Lane: Fable**
-2. `/work-item S-3b` — **a chart with no size, and "so far"**
+2. `/work-item S-3b` — **may not be needed: ask Beth** (drift)
 3. `/work-item S-3c` — **when her count and the parts disagree**; S-4 to S-14 follow
 4. `/design-session` — **DS-8, how shared projects look**. **Lane: Fable**
 5. `/work-item G-1` — **the shared-projects tables**; G-2 to G-14 follow

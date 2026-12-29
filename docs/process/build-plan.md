@@ -2781,10 +2781,13 @@ From D-136 and D-139. An item cites these by number and never restates them.
   300 frame and eight parts of 5,000, nine expected, project 200 × 300 → 60,000, approximate; the frame given a count
   of 9,000 → 49,000. **Also:** S-R2's wording; the form hint's test; the PR's description; her SAL-frame fact through
   `/stitch-fact`. **Say back to Beth on the preview**, as the reviewer's reading and not her words: with no project
-  width × height either, the counted parts read "so far". Then `/review S-3` again, the delta only.
+  width × height either, the counted parts read "so far". **Said to her, 2026-12-28:** a SAL always has one
+  (VOC-014), so for a SAL it does not come up. Then `/review S-3` again, the delta only.
 
 ### S-3b A chart with no size, and "so far" on screen — **split from S-3 2026-12-28; ungated; UI-touching; preview before merge**
 
+- **Ask Beth before building (drift, Open, 2026-12-28):** a SAL always has a width × height (VOC-014), so this item may
+  not be needed.
 - **Objective:** a chart can be saved with no size, and a total that is only so far says so wherever it shows.
 - **Cited specs:** S-0 (S-R2, S-R9) · D-139 ②, ⑨ · D-141 ⑤ · VOC-012 · canon §10, "So far"
 - **Needs:** S-3's `chartTotal`, whose `soFar` marks such a total.

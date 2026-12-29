@@ -30,7 +30,19 @@ words where possible. Rows are never deleted.
 
 ## Open — awaiting Beth's ruling
 
-_(None: the last open row, W-17's, was ruled the day it was opened, D-129.)_
+### 2026-12-28 · Is S-3b needed, now that every SAL has a width × height? — raised at `/work-item S-3`
+
+**What disagrees.** S-3b lets a chart be saved with no size, and shows a total as "so far" while its parts come in.
+That a chart may be saved with no size was the planning session's own call, told to Beth and not ruled (D-139). Asked
+at S-3 what a project with no width × height should show, she said: "Any SAL will have a w x h because people need to
+know what size fabric to buy." (VOC-014). A total reads "so far" only with no width × height and no count of her own,
+so for a SAL it never would.
+
+**Not yet known:** whether the same holds for her other sets in parts (a trio, 12 months of windows).
+
+**Recommended:** if it does, drop S-3b and keep asking for a width × height or a count, as the app does today. S-3c
+then settles what "Use 12,400" does on a chart with a count and no width × height, and the items that lean on a
+project's "so far" lose that part (S-R2, canon §10, "Needs: S-3b"). A colour's "so far" (S-11) is separate and stays.
 
 ## Also open — the question known to be coming
 
