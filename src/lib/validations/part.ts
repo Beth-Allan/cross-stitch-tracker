@@ -38,11 +38,21 @@ export const partSchema = z.object({
 export const MAX_FILES_PER_SAVE = 100;
 export const TOO_MANY_FILES = `You can add up to ${MAX_FILES_PER_SAVE} files at a time`;
 
+const NO_FILES = "Pick at least one file";
+
 const chartFileIds = z.array(partIdSchema).max(MAX_FILES_PER_SAVE, TOO_MANY_FILES);
 
 /** Files already on the chart, to give to a part. */
 export const givePartFilesSchema = z.object({
-  fileIds: chartFileIds.min(1, "Pick at least one file"),
+  fileIds: chartFileIds.min(1, NO_FILES),
+});
+
+/** Files already on the chart, each with the part it goes to. */
+export const giveFilesToPartsSchema = z.object({
+  gifts: z
+    .array(z.object({ partId: partIdSchema, fileId: partIdSchema }))
+    .min(1, NO_FILES)
+    .max(MAX_FILES_PER_SAVE, TOO_MANY_FILES),
 });
 
 /** A new part, and the files on the chart that are its pattern. */
@@ -92,6 +102,7 @@ export type PartInput = z.input<typeof partSchema>;
 export type AddPartInput = z.input<typeof addPartSchema>;
 export type UpdatePartInput = z.input<typeof updatePartSchema>;
 export type GivePartFilesInput = z.input<typeof givePartFilesSchema>;
+export type GiveFilesToPartsInput = z.input<typeof giveFilesToPartsSchema>;
 export type AddPartsInput = z.input<typeof addPartsSchema>;
 export type MovePartInput = z.input<typeof movePartSchema>;
 export type FinishPartInput = z.input<typeof finishPartSchema>;

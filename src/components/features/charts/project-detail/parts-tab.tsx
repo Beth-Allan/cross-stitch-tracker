@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import type { CountDisagreement } from "@/lib/utils/size-category";
 import type { ChartFileData, PartData } from "@/types/chart";
 import { AddPartDialog } from "./add-part-dialog";
+import { AddPatternFiles } from "./add-pattern-files";
 import { FinishPartsBar } from "./finish-parts-bar";
 import type { ProjectOffer } from "./finish-project-dialog";
 import { PartRow } from "./part-row";
@@ -107,7 +108,7 @@ export function PartsTab({
             {toCome > 0 ? `${parts.length} of ${partsExpected} in` : partCount(parts.length)}
             {finishedCount > 0 && ` · ${finishedCount} finished`}
           </p>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {unfinished.length > 0 && (
               <Button
                 variant="outline"
@@ -118,6 +119,12 @@ export function PartsTab({
                 Select
               </Button>
             )}
+            <AddPatternFiles
+              projectId={projectId}
+              chartId={chartId}
+              parts={parts}
+              chartFiles={files}
+            />
             <Button size="sm" onClick={() => setAdding(true)} className="min-h-11 md:min-h-0">
               <Plus className="size-3.5" data-icon="inline-start" />
               Add part

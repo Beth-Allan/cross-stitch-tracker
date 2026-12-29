@@ -2940,9 +2940,9 @@ Every chart has a width × height (VOC-014), so a project's total never reads "s
   row: look at it at 390px.
 - **Done-when:** test-first: several files each given to the part picked beside it, in one save; one given to no part
   stays on the chart; another project's file or part refused and nothing given. The guess, which compares names
-  ignoring case and everything but letters and digits, and takes a part's name only where no further digit follows
-  it: `february_FINAL.pdf` → February; `chart Part 1 v2.pdf` → Part 1 and `QTLB-part-12.pdf` → Part 12, never
-  Part 1; `scan0043.pdf` → none; two files naming March → neither is guessed.
+  ignoring case and everything but letters and digits, keeps two numbers side by side apart, and takes a part's name
+  only where no further digit follows it: `february_FINAL.pdf` → February; `chart Part 1 v2.pdf` and `Part 1 (2).pdf`
+  → Part 1 and `QTLB-part-12.pdf` → Part 12, never Part 1; `scan0043.pdf` → none; two files naming March → neither is guessed.
 
 ### S-9 A part's picture — **gated (`src/lib/actions/storage/`); `/review S-9`; UI-touching**
 

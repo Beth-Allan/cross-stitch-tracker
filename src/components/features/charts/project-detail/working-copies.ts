@@ -98,9 +98,10 @@ export function filesOfPart(chartFiles: ChartFileData[], partId: string): ChartF
     .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime() || (a.id < b.id ? -1 : 1));
 }
 
-/** Why files that did upload are not the part's, and where she will find them. */
-export function savedButNotGiven(error: string, filenames: string[], partName: string): string {
+/** Why files that did upload are not the part's, or no part's, and where she will find them. */
+export function savedButNotGiven(error: string, filenames: string[], partName?: string): string {
+  const owner = partName === undefined ? "given to a part" : `${partName}'s`;
   const names = new Intl.ListFormat("en").format(filenames);
   const [are, arent] = filenames.length === 1 ? ["is", "it isn't"] : ["are", "they aren't"];
-  return `${error.replace(/\.$/, "")}. ${names} ${are} saved in Working Copies on the Overview, but ${arent} ${partName}'s yet.`;
+  return `${error.replace(/\.$/, "")}. ${names} ${are} saved in Working Copies on the Overview, but ${arent} ${owner} yet.`;
 }
