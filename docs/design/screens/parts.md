@@ -103,7 +103,7 @@ size), then five lines:
 | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Size     | "2,700 stitches". From width × height: "2,700 stitches (approx.)", "from 45w × 60h", and an "Add exact count" link. With none: "No stitch count yet" and "Add a size".                                         |
 | Stitched | "1,674 stitches · 62%". With no size: "620 stitches" and "No percentage until it has a size". Finished: "2,700 · 100%", and where its sessions fell short, "2,480 logged in sessions, 220 untracked" (call ⑤). |
-| Finished | "Not yet", the date, or "Finished, no date" with an "Add date" link.                                                                                                                                           |
+| Finished | "Not yet", the date with a "Change date" link, or "Finished, no date" with an "Add date" link.                                                                                                                 |
 | Pattern  | the file's name, which opens it, or an "Add file" link.                                                                                                                                                        |
 | Colours  | "9 of the project's 24", and three links: "Same as February" (the part before; absent on the first), "All colours", "Choose".                                                                                  |
 
@@ -174,6 +174,11 @@ chart's files" · Picture (optional): "Add picture" · Colours: "Same as January
   (optional)" · "Cancel" · "Mark 3 finished".
 - **Undo:** "Undo finish" on the open part (§3). A finished part with no date reads so, with "Add
   date".
+- **S-6's own calls, for her to see on its preview:** "Change date" beside a date; a "Clear date" button by
+  the box, and once it is empty the words "No date. It will read “Finished · no date”."; changing a date
+  later asks "When March was finished"; undoing a finish drops its date without asking; and the "Remove
+  part" box saying what goes: "Its 220 untracked stitches go with it. Progress can drop further, since its
+  sessions will belong to no part."
 
 ## 7. Pattern files
 
@@ -360,7 +365,7 @@ rule 4), with the recommendation given here where there is one.
   Count.
 - **The button that opens "Add pattern files"** (S-8). Recommended: beside "Select" on the Parts
   tab.
-- **The offer to finish the project** when its last expected part is finished (S-6, S-R5).
+- **The offer to finish the project** when its last expected part is finished (S-6b, S-R5).
 - **"Open pattern" when the last part stitched has no file** (S-13). Recommended: the button is
   left off.
 - **A shopping figure that is both "so far" and "+ unknown"** (S-11).
@@ -381,7 +386,8 @@ stitches. Log it anyway?", one sentence for each part and one for the project, a
 | §8                                                                              | S-4  |
 | §2 and §3 progress                                                              | S-5  |
 | §11                                                                             | S-5b |
-| §6, the "· 2 finished" count, "Undo finish", "Add date"                         | S-6  |
+| §6 one part and undo, the "· 2 finished" count, "Undo finish", "Add date"       | S-6  |
+| §6 several in one step, the offer to finish the project                         | S-6b |
 | §7, the file button, "+ File", the Pattern lines, the Pattern box in "Add part" | S-8  |
 | §3 the picture, "Change photo", §6's photo box                                  | S-9  |
 | §5 ticks, §4's colours choices, the Colours lines                               | S-10 |

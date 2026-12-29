@@ -44,7 +44,7 @@ CLAUDE.md's "Session discipline".
 The queue is **Beth's to reorder anytime** — say the word in any session, or at `/cleanup`.
 `/progress` reads this queue and never changes it. **Opus is the default** lane; a row says when it is another (protocol §1).
 
-1. `/work-item S-6` — **finishing a part**; S-7 to S-14 follow
+1. `/work-item S-6b` — **finishing several parts at once**; S-7 to S-14 follow
 2. `/design-session` — **DS-8, how shared projects look**. **Lane: Fable**
 3. `/work-item G-1` — **the shared-projects tables**; G-2 to G-14 follow
 4. `/plan-feature statistics` — **More interesting statistics**, its own stage, after SALs and series (backlog)
@@ -128,11 +128,11 @@ Briefs: `docs/process/build-plan.md`. Finished lines leave after 30 days (above)
 - **Stage C — the supply catalogues**
   - **C-1** the catalogue loader · reviewed · 2026-12-03 · Opus 5.5 · PR #163
   - **C-1a** the natural sort + two stale texts (D-99) · built · 2026-12-11 · Fable 5.2 · PR #222
-  - **C-1e** the line in the label (split from C-1a) · built · 2026-12-11 · Opus 5.5 · PR #223
+  - **C-1e** the line in the label · built · 2026-12-11 · Opus 5.5 · PR #223
   - **C-1m** the discontinued mark on the Supplies page (C-1n split off) · built · 2026-12-12 · Opus 5.5 · PR #225
-  - **C-1n** the discontinued mark on a project, the pickers and the shopping list (split from C-1m) · built · 2026-12-12 · Opus 5.5 · PR #230
+  - **C-1n** the discontinued mark on a project, the pickers and the shopping list · built · 2026-12-12 · Opus 5.5 · PR #230
   - **C-1c** corrections come from the list: the mark and the loader (C-1f split off; D-85, D-101) · reviewed · 2026-12-12 · Opus 5.5 · PR #231
-  - **C-1f** the list's colours on screen (split from C-1c) · built · 2026-12-12 · Opus 5.5 · PR #232
+  - **C-1f** the list's colours on screen · built · 2026-12-12 · Opus 5.5 · PR #232
   - **C-1b** the Kreinik catalogue · built · 2026-12-13 · Opus 5.5 · PR #233
   - **C-1d** DMC's discontinued colours · built · 2026-12-13 · Opus 5.5 · PR #235
   - **C-1g** Beth's own 3884 joins DMC's (from C-1d's preview, D-103) · reviewed · 2026-12-13 · Opus 5.5 · PR #236
@@ -141,18 +141,18 @@ Briefs: `docs/process/build-plan.md`. Finished lines leave after 30 days (above)
   - **C-1j** DMC's Light Effects colours (D-104, D-105) · built · 2026-12-13 · Opus 5.5 · PR #241
   - **C-2** the Mill Hill bead catalogue (D-107) · built · 2026-12-14 · Opus 5.5 · PR #243
   - **C-2b** the bead discontinued mark: the schema, the migration and the 22 (D-107, D-111) · reviewed · 2026-12-15 · Opus 5.5 · PR #247
-  - **C-2c** the bead discontinued mark on the Supplies page and its form (split from C-2b) · built · 2026-12-15 · Opus 5.5 · PR #248
+  - **C-2c** the bead discontinued mark on the Supplies page and its form · built · 2026-12-15 · Opus 5.5 · PR #248
   - **C-2d** the bead discontinued mark on a project, in the pickers and on the shopping list · built · 2026-12-15 · Opus 5.5 · PR #249
   - **C-3** the Anchor catalogue · queued
   - **C-4a** Weeks Dye Works' floss (split from C-4; D-138) · built · 2026-12-26 · Opus 5.6 · PR #304
   - **C-4** the rest of the brands she buys · not yet briefed
-- **Stage S — SALs and sets, in parts** (D-139) · S-6 to S-14 queued
+- **Stage S — SALs and sets, in parts** (D-139) · S-6b to S-14 queued
   - **S-1** the parts tables · reviewed · 2026-12-27 · Fable 5.2 · PR #316
   - **S-2**, **S-2b**, **S-2c** parts on a project, parts expected, their order (D-147) · built · 2026-12-27 · Opus 5.6 · PR #317 to #319
   - **S-3** parts fill in the total (D-163) · reviewed · 2026-12-28 · Fable 5.2 · PR #351
   - **S-3c** her count or the parts' (D-165) · built · 2026-12-28 · Opus 5.6 · PR #352
   - **S-4**, **S-5** one session split between parts, a part's progress · built · 2026-12-28 · Opus 5.6 · PR #353, #354
-  - **S-5b** parts in the session lists (D-166) · built · 2026-12-29 · Opus 5.6 · PR #355
+  - **S-5b**, **S-6** parts in the session lists (D-166), finishing a part · built · 2026-12-29 · Opus 5.6 · PR #355, #356
   - **DS-7** the parts canon, layout only (D-140 to D-142) · built · 2026-12-27 · Fable 5.2 · PR #306
 - **Stage G — shared projects** (D-148) · DS-8, G-1 to G-14 queued
 - **Stage M — maintenance recurrences** · M-1 and M-2 finished; their lines have left. Live:

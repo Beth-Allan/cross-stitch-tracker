@@ -16,9 +16,11 @@ import type {
 } from "@/generated/prisma/client";
 
 export type PartData = StitchedPart &
-  Pick<ProjectPart, "stitchCount" | "stitchesWide" | "stitchesHigh"> & {
+  Pick<ProjectPart, "finishDate" | "stitchCount" | "stitchesWide" | "stitchesHigh"> & {
     /** What its sessions gave it (`loadPartStitches`) */
     stitched: number;
+    /** What it counts beyond them now that it is finished (`partTopUps`), 0 when nothing */
+    untracked: number;
   };
 
 export type ProjectWithRelations = Project & {

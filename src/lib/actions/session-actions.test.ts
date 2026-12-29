@@ -283,8 +283,9 @@ describe("session-actions", () => {
             create: vi.fn().mockResolvedValue(mockSession),
             aggregate: vi.fn().mockResolvedValue({ _sum: { stitchCount: 600 } }),
           },
+          $queryRaw: vi.fn(),
           project: {
-            findUnique: vi.fn().mockResolvedValue({ startingStitches: 500 }),
+            findUnique: vi.fn().mockResolvedValue({ startingStitches: 500, parts: [] }),
             update: txProjectUpdate,
           },
         });
@@ -324,8 +325,9 @@ describe("session-actions", () => {
             create: vi.fn().mockResolvedValue(mockSession),
             aggregate: vi.fn().mockResolvedValue({ _sum: { stitchCount: 150 } }),
           },
+          $queryRaw: vi.fn(),
           project: {
-            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0 }),
+            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0, parts: [] }),
             update: vi.fn().mockResolvedValue({ stitchesCompleted: 150 }),
           },
         });
@@ -364,8 +366,9 @@ describe("session-actions", () => {
             create: vi.fn().mockResolvedValue(mockSession),
             aggregate: vi.fn().mockResolvedValue({ _sum: { stitchCount: 100 } }),
           },
+          $queryRaw: vi.fn(),
           project: {
-            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0 }),
+            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0, parts: [] }),
             update: vi.fn().mockResolvedValue({ stitchesCompleted: 100 }),
           },
         });
@@ -417,8 +420,9 @@ describe("session-actions", () => {
             create: vi.fn().mockResolvedValue(mockSession),
             aggregate: vi.fn().mockResolvedValue({ _sum: { stitchCount: 100 } }),
           },
+          $queryRaw: vi.fn(),
           project: {
-            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0 }),
+            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0, parts: [] }),
             update: vi.fn().mockResolvedValue({ stitchesCompleted: 100 }),
           },
         });
@@ -459,8 +463,9 @@ describe("session-actions", () => {
             create: vi.fn().mockResolvedValue(mockSession),
             aggregate: vi.fn().mockResolvedValue({ _sum: { stitchCount: 100 } }),
           },
+          $queryRaw: vi.fn(),
           project: {
-            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0 }),
+            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0, parts: [] }),
             update: vi.fn().mockResolvedValue({ stitchesCompleted: 100 }),
           },
         });
@@ -494,8 +499,9 @@ describe("session-actions", () => {
             create: vi.fn().mockResolvedValue(mockSession),
             aggregate: vi.fn().mockResolvedValue({ _sum: { stitchCount: 500 } }),
           },
+          $queryRaw: vi.fn(),
           project: {
-            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0 }),
+            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0, parts: [] }),
             update: vi.fn().mockResolvedValue({ stitchesCompleted: 500 }),
           },
         });
@@ -546,8 +552,9 @@ describe("session-actions", () => {
             create: vi.fn().mockResolvedValue(mockSession),
             aggregate: vi.fn().mockResolvedValue({ _sum: { stitchCount: 50 } }),
           },
+          $queryRaw: vi.fn(),
           project: {
-            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0 }),
+            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0, parts: [] }),
             update: vi.fn().mockResolvedValue({ stitchesCompleted: 50 }),
           },
         });
@@ -584,8 +591,9 @@ describe("session-actions", () => {
             create: vi.fn().mockResolvedValue(mockSession),
             aggregate: vi.fn().mockResolvedValue({ _sum: { stitchCount: 100 } }),
           },
+          $queryRaw: vi.fn(),
           project: {
-            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0 }),
+            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0, parts: [] }),
             update: vi.fn().mockResolvedValue({ stitchesCompleted: 100 }),
           },
         });
@@ -627,8 +635,9 @@ describe("session-actions", () => {
             create: vi.fn().mockResolvedValue(mockSession),
             aggregate: vi.fn().mockResolvedValue({ _sum: { stitchCount: 100 } }),
           },
+          $queryRaw: vi.fn(),
           project: {
-            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0 }),
+            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0, parts: [] }),
             update: vi.fn().mockResolvedValue({ stitchesCompleted: 100 }),
           },
         });
@@ -672,8 +681,9 @@ describe("session-actions", () => {
             create: vi.fn().mockResolvedValue(mockSession),
             aggregate: vi.fn().mockResolvedValue({ _sum: { stitchCount: 1100 } }),
           },
+          $queryRaw: vi.fn(),
           project: {
-            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0 }),
+            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0, parts: [] }),
             update: vi.fn().mockResolvedValue({ stitchesCompleted: 1100 }),
           },
         });
@@ -709,8 +719,9 @@ describe("session-actions", () => {
             create: vi.fn().mockResolvedValue(mockSession),
             aggregate: vi.fn().mockResolvedValue({ _sum: { stitchCount: 700 } }),
           },
+          $queryRaw: vi.fn(),
           project: {
-            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0 }),
+            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0, parts: [] }),
             update: vi.fn().mockResolvedValue({ stitchesCompleted: 700 }),
           },
         });
@@ -747,8 +758,9 @@ describe("session-actions", () => {
             create: vi.fn().mockResolvedValue(mockSession),
             aggregate: vi.fn().mockResolvedValue({ _sum: { stitchCount: 1100 } }),
           },
+          $queryRaw: vi.fn(),
           project: {
-            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0 }),
+            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0, parts: [] }),
             update: vi.fn().mockResolvedValue({ stitchesCompleted: 1100 }),
           },
         });
@@ -784,8 +796,9 @@ describe("session-actions", () => {
             create: vi.fn().mockResolvedValue(mockSession),
             aggregate: vi.fn().mockResolvedValue({ _sum: { stitchCount: 1100 } }),
           },
+          $queryRaw: vi.fn(),
           project: {
-            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0 }),
+            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0, parts: [] }),
             update: vi.fn().mockResolvedValue({ stitchesCompleted: 1100 }),
           },
         });
@@ -830,8 +843,9 @@ describe("session-actions", () => {
             update: vi.fn().mockResolvedValue(updatedSession),
             aggregate: vi.fn().mockResolvedValue({ _sum: { stitchCount: 450 } }),
           },
+          $queryRaw: vi.fn(),
           project: {
-            findUnique: vi.fn().mockResolvedValue({ startingStitches: 100 }),
+            findUnique: vi.fn().mockResolvedValue({ startingStitches: 100, parts: [] }),
             update: txProjectUpdate,
           },
         });
@@ -890,8 +904,9 @@ describe("session-actions", () => {
             update: vi.fn().mockResolvedValue(updatedSession),
             aggregate: vi.fn().mockResolvedValue({ _sum: { stitchCount: 150 } }),
           },
+          $queryRaw: vi.fn(),
           project: {
-            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0 }),
+            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0, parts: [] }),
             update: vi.fn().mockResolvedValue({ stitchesCompleted: 150 }),
           },
         });
@@ -931,8 +946,9 @@ describe("session-actions", () => {
             update: vi.fn().mockResolvedValue(updatedSession),
             aggregate: vi.fn().mockResolvedValue({ _sum: { stitchCount: 1100 } }),
           },
+          $queryRaw: vi.fn(),
           project: {
-            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0 }),
+            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0, parts: [] }),
             update: vi.fn().mockResolvedValue({ stitchesCompleted: 1100 }),
           },
         });
@@ -971,8 +987,9 @@ describe("session-actions", () => {
             update: vi.fn().mockResolvedValue(updatedSession),
             aggregate: vi.fn().mockResolvedValue({ _sum: { stitchCount: 550 } }),
           },
+          $queryRaw: vi.fn(),
           project: {
-            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0 }),
+            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0, parts: [] }),
             update: vi.fn().mockResolvedValue({ stitchesCompleted: 550 }),
           },
         });
@@ -1013,8 +1030,9 @@ describe("session-actions", () => {
             update: vi.fn().mockResolvedValue(updatedSession),
             aggregate: vi.fn().mockResolvedValue({ _sum: { stitchCount: 200 } }),
           },
+          $queryRaw: vi.fn(),
           project: {
-            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0 }),
+            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0, parts: [] }),
             update: vi.fn().mockResolvedValue({ stitchesCompleted: 200 }),
           },
         });
@@ -1069,8 +1087,9 @@ describe("session-actions", () => {
             update: vi.fn().mockResolvedValue(updatedSession),
             aggregate: vi.fn().mockResolvedValue({ _sum: { stitchCount: 200 } }),
           },
+          $queryRaw: vi.fn(),
           project: {
-            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0 }),
+            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0, parts: [] }),
             update: vi.fn().mockResolvedValue({ stitchesCompleted: 200 }),
           },
         });
@@ -1117,8 +1136,9 @@ describe("session-actions", () => {
             update: vi.fn().mockResolvedValue(updatedSession),
             aggregate: vi.fn().mockResolvedValue({ _sum: { stitchCount: 200 } }),
           },
+          $queryRaw: vi.fn(),
           project: {
-            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0 }),
+            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0, parts: [] }),
             update: vi.fn().mockResolvedValue({ stitchesCompleted: 200 }),
           },
         });
@@ -1156,8 +1176,9 @@ describe("session-actions", () => {
             update: vi.fn().mockResolvedValue(updatedSession),
             aggregate: vi.fn().mockResolvedValue({ _sum: { stitchCount: 200 } }),
           },
+          $queryRaw: vi.fn(),
           project: {
-            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0 }),
+            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0, parts: [] }),
             update: vi.fn().mockResolvedValue({ stitchesCompleted: 200 }),
           },
         });
@@ -1199,8 +1220,9 @@ describe("session-actions", () => {
             update: vi.fn().mockResolvedValue(updatedSession),
             aggregate: vi.fn().mockResolvedValue({ _sum: { stitchCount: 200 } }),
           },
+          $queryRaw: vi.fn(),
           project: {
-            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0 }),
+            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0, parts: [] }),
             update: vi.fn().mockResolvedValue({ stitchesCompleted: 200 }),
           },
         });
@@ -1242,8 +1264,9 @@ describe("session-actions", () => {
             delete: vi.fn().mockResolvedValue({}),
             aggregate: vi.fn().mockResolvedValue({ _sum: { stitchCount: 300 } }),
           },
+          $queryRaw: vi.fn(),
           project: {
-            findUnique: vi.fn().mockResolvedValue({ startingStitches: 200 }),
+            findUnique: vi.fn().mockResolvedValue({ startingStitches: 200, parts: [] }),
             update: txProjectUpdate,
           },
         });
@@ -1292,8 +1315,9 @@ describe("session-actions", () => {
             delete: vi.fn().mockResolvedValue({}),
             aggregate: vi.fn().mockResolvedValue({ _sum: { stitchCount: 0 } }),
           },
+          $queryRaw: vi.fn(),
           project: {
-            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0 }),
+            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0, parts: [] }),
             update: vi.fn().mockResolvedValue({ stitchesCompleted: 0 }),
           },
         });
@@ -1319,8 +1343,9 @@ describe("session-actions", () => {
             delete: vi.fn().mockResolvedValue({}),
             aggregate: vi.fn().mockResolvedValue({ _sum: { stitchCount: 0 } }),
           },
+          $queryRaw: vi.fn(),
           project: {
-            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0 }),
+            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0, parts: [] }),
             update: vi.fn().mockResolvedValue({ stitchesCompleted: 0 }),
           },
         });
@@ -1347,8 +1372,9 @@ describe("session-actions", () => {
             delete: vi.fn().mockResolvedValue({}),
             aggregate: vi.fn().mockResolvedValue({ _sum: { stitchCount: 0 } }),
           },
+          $queryRaw: vi.fn(),
           project: {
-            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0 }),
+            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0, parts: [] }),
             update: vi.fn().mockResolvedValue({ stitchesCompleted: 0 }),
           },
         });
@@ -1383,8 +1409,9 @@ describe("session-actions", () => {
             delete: vi.fn().mockResolvedValue({}),
             aggregate: vi.fn().mockResolvedValue({ _sum: { stitchCount: 0 } }),
           },
+          $queryRaw: vi.fn(),
           project: {
-            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0 }),
+            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0, parts: [] }),
             update: vi.fn().mockResolvedValue({ stitchesCompleted: 0 }),
           },
         });
@@ -1419,8 +1446,9 @@ describe("session-actions", () => {
             delete: vi.fn().mockResolvedValue({}),
             aggregate: vi.fn().mockResolvedValue({ _sum: { stitchCount: 0 } }),
           },
+          $queryRaw: vi.fn(),
           project: {
-            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0 }),
+            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0, parts: [] }),
             update: vi.fn().mockResolvedValue({ stitchesCompleted: 0 }),
           },
         });
@@ -1447,6 +1475,13 @@ describe("session-actions", () => {
         cb({
           $queryRaw: vi.fn().mockResolvedValue([{ id: "session-1", stitchCount: 230 }]),
           stitchSessionPart: { deleteMany: vi.fn(), createMany: vi.fn() },
+          stitchSession: {
+            aggregate: vi.fn().mockResolvedValue({ _sum: { stitchCount: 230 } }),
+          },
+          project: {
+            findUnique: vi.fn().mockResolvedValue({ startingStitches: 0, parts: [] }),
+            update: vi.fn().mockResolvedValue({ stitchesCompleted: 230 }),
+          },
         }),
       );
 
@@ -1802,7 +1837,7 @@ describe("session-actions — calendar-date convention", () => {
     });
   });
 
-  function stubTransaction(captured: { date?: Date }) {
+  function stubTransaction(captured: { date?: Date }, progress = 100) {
     mockPrisma.$transaction.mockImplementation(async (cb: (tx: unknown) => unknown) => {
       return cb({
         stitchSession: {
@@ -1816,9 +1851,10 @@ describe("session-actions — calendar-date convention", () => {
           }),
           aggregate: vi.fn().mockResolvedValue({ _sum: { stitchCount: 100 } }),
         },
+        $queryRaw: vi.fn(),
         project: {
-          findUnique: vi.fn().mockResolvedValue({ startingStitches: 0 }),
-          update: vi.fn().mockResolvedValue({ stitchesCompleted: 100 }),
+          findUnique: vi.fn().mockResolvedValue({ startingStitches: 0, parts: [] }),
+          update: vi.fn().mockResolvedValue({ stitchesCompleted: progress }),
         },
       });
     });
@@ -1968,7 +2004,7 @@ describe("session-actions — calendar-date convention", () => {
     };
 
     it("createSession measures against width × height", async () => {
-      stubTransaction({});
+      stubTransaction({}, 5100);
       mockPrisma.project.findUnique.mockResolvedValue({
         id: "proj-1",
         userId: "user-1",
@@ -1992,7 +2028,7 @@ describe("session-actions — calendar-date convention", () => {
     });
 
     it("updateSession measures against width × height", async () => {
-      stubTransaction({});
+      stubTransaction({}, 5050);
       mockPrisma.stitchSession.findUnique.mockResolvedValue({
         ...createMockStitchSession({ id: "session-1", stitchCount: 50 }),
         project: {

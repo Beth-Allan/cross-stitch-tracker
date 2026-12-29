@@ -2602,9 +2602,9 @@ hers to say — the planning session's guess that several are is not a fact. Nee
 picture, finish date and colours. Any project can have parts, ticked as a SAL or not; one without
 them looks and works exactly as it does today.
 
-**Order:** DS-7 → S-1 → S-2 → S-2b → S-2c → S-3 → S-3c (S-3b dropped, D-164), then S-4 to S-12 as numbered, S-5b after S-5. DS-7 goes first because a layout can ask for a
-column, and a second migration is a second `/review`. S-6 needs S-4's splits. Finishing arrives whole in
-S-6, so no part is ever marked finished before that counts for anything. S-13 and S-14 came from DS-7's
+**Order:** DS-7 → S-1 → S-2 → S-2b → S-2c → S-3 → S-3c (S-3b dropped, D-164), then S-4 to S-12 as numbered, S-5b after S-5 and S-6b after S-6. DS-7 goes first because a layout can ask for a
+column, and a second migration is a second `/review`. S-6 needs S-4's splits. What a finish counts for
+arrives with S-6, so no part is ever marked finished before that counts for anything. S-13 and S-14 came from DS-7's
 canon and run last: S-13 needs S-5, S-6, S-8 and S-9, and S-14 needs S-6.
 
 **Out of scope, and Beth knows:** turning charts already entered into parts. She has almost none and will
@@ -2857,14 +2857,13 @@ Every chart has a width × height (VOC-014), so a project's total never reads "s
   one row of 230 for that part; the project's Sessions tab reads "March 150 · April 80" for a shared session and
   "No part" for one given to none.
 
-### S-6 Finishing a part — **ungated; UI-touching; preview before merge**
+### S-6 Finishing a part — **ungated; UI-touching; preview before merge; split 2026-12-29: several at once and the offer to finish the project are S-6b**
 
 - **Objective:** Beth marks a part finished, with a date or without, and it counts in full.
-- **Cited specs:** S-0 (S-R4, S-R5, S-R9) · D-139 ⑩, ⑪, ⑬ · D-141 ② · SES-002, SES-008, SES-011 · canon §3, §6
-- **Scope:** "Mark finished" on the open part, which asks for the date in place; finish several from "Select";
-  "Undo finish"; add or change the date; the Parts tab's "· 2 finished" and the violet tick; "2,480 logged in
-  sessions, 220 untracked", whose second figure is that part's top-up (canon, call 5); S-R4's top-up; S-R5's
-  offer.
+- **Cited specs:** S-0 (S-R4, S-R9) · D-139 ⑩, ⑪, ⑬ · D-141 ② · SES-002, SES-008, SES-011 · canon §3, §6
+- **Scope:** "Mark finished" on the open part, which asks for the date in place; "Undo finish"; add or change the
+  date; the Parts tab's "· 2 finished" and the violet tick; "2,480 logged in
+  sessions, 220 untracked", whose second figure is that part's top-up (canon, call 5); S-R4's top-up.
 - **Traps:** ① `recalculateProgress` is private to a `"use server"` file: move it to a plain module, since an export
   there is an endpoint. ② It must run after every write that moves the top-up: finish, undo, a changed size,
   remove, and every session write. ③ **"Total Stitches" on both dashboards sums
@@ -2874,9 +2873,8 @@ Every chart has a width × height (VOC-014), so a project's total never reads "s
   nothing, and does once she gives it a size. ⑥ A date can be blank, never in the future (SES-002). ⑦ The
   remove dialog gains its line: a finished part's untracked stitches go with it, and progress can drop further, since
   its sessions now belong to no part. ⑧ `finishedAt` is an instant: compare it as her own calendar date (SES-002).
-  ⑨ The finish step's photo box is S-9's: until then the step asks for the date alone. ⑩ S-R5's offer is not
-  drawn: ask Beth before building it. ⑪ Safari draws today's date into an empty date box (backlog, design-track
-  inputs), so "Clear it if you don't remember the day" must visibly work there. ⑫ Where stitches given to no
+  ⑨ The finish step's photo box is S-9's: until then the step asks for the date alone. ⑩ Safari draws today's date into an empty date box (backlog, design-track
+  inputs), so "Clear it if you don't remember the day" must visibly work there. ⑪ Where stitches given to no
   part cover a finished part's shortfall, its top-up is nothing and its line names no untracked stitches: the
   parts' untracked figures always add up to S-12's line.
 - **Done-when:** test-first on worked figures, parts of 1,000: 850 logged then finished → 100%, project +150; 150 more
@@ -2884,6 +2882,21 @@ Every chart has a width × height (VOC-014), so a project's total never reads "s
   after S-5b gives them all to one part; twelve finished, none logged → 12,000; S-R4's January and March case → 2,500; a finished part's
   size changed 1,000 → 1,120 → progress follows; undo restores. Both dashboards' "Total Stitches" rise by the
   top-up; averages, this month, this year and biggest session do not move.
+
+### S-6b Finishing several parts at once — **split from S-6 2026-12-29; ungated; UI-touching; preview before merge**
+
+- **Objective:** Beth marks several parts finished in one step, and is offered the project's own finish after the last.
+- **Cited specs:** S-0 (S-R4, S-R5, S-R9) · D-139 ⑩, ⑬ · canon §6 and its call 16, "Not drawn"
+- **Scope:** "Select" on the Parts tab, which turns the header into "3 selected" · "Finish date (optional)" ·
+  "Cancel" · "Mark 3 finished"; S-R5's offer when the last expected part is finished, from here or from S-6's step.
+- **Traps:** ① S-R5's offer is not drawn: ask Beth before building it, and it never changes the project by itself.
+  ② One write for all of them, `recalculateProgress` once at its end: `finishPart` does both for one part.
+  ③ One date for all, blank or not in the future. Whether a part already finished can be ticked is not drawn: ask with ①.
+  ④ An emptied date box must look empty in Safari, as `finish-part-form.tsx` makes it. ⑤ `give-sessions-bar.tsx` is
+  the same bar on the Sessions tab.
+- **Done-when:** test-first: five of twelve finished in one step with one date, and with none; the project's progress
+  is what finishing them one by one gives; one part gone in another tab → none is changed; the offer shows only
+  once every expected part is finished, and refusing it changes nothing.
 
 ### S-7 Stitches done before the app — **ungated; UI-touching; preview before merge**
 

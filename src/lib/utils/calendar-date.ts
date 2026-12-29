@@ -74,6 +74,11 @@ export function currentCalendarDate(timeZone: string, now: Date = new Date()): s
   return `${part("year")}-${part("month")}-${part("day")}`;
 }
 
+/** The calendar date it is right now where this device is: Beth's own today, in the browser only. */
+export function deviceCalendarDate(now: Date = new Date()): string {
+  return currentCalendarDate(Intl.DateTimeFormat().resolvedOptions().timeZone, now);
+}
+
 /**
  * The latest calendar date it is right now anywhere on Earth: the furthest-ahead clocks run at
  * UTC+14. Any later date is in the future wherever the user happens to be.

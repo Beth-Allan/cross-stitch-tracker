@@ -10,6 +10,8 @@ export interface LoggingPart {
   finished: boolean;
   /** What its sessions have given it so far */
   stitched: number;
+  /** What it counts beyond them now that it is finished (`partTopUps`), 0 when nothing */
+  untracked: number;
   size: number; // partSize(part).count, 0 when it has none
 }
 

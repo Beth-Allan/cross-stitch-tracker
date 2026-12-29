@@ -138,8 +138,6 @@ The difference **counts in her lifetime stitches**: _"the top-ups would need to 
 stitches, since I stitched them, just forgot to log a session?"_ It stays out of daily averages, because
 nothing says which day it was stitched, the reasoning of SES-008.
 
-_Not yet true of the app:_ parts are Stage S, and this is item S-6.
-
 [stated by Beth 2026-12-26]
 
 ### SES-012 — A part's size is its count, or its width × height

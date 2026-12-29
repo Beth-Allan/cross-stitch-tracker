@@ -97,7 +97,7 @@ Shadcn/Base UI component wrappers. No business logic. Key files:
 
 ### Layer 5: Server Actions (`src/lib/actions/`)
 
-Twenty-two files, one per domain; six of them, the R2 storage family, sit in `storage/`. All but four start with `"use server"` — `cover-optimization.ts`, `chart-file-verification.ts`, `image-storage.ts` and `thread-need-rework.ts` deliberately do not: the first's one export re-points a chart's row at keys it is handed, the second and third remove stored objects they are handed, the fourth's takes a transaction client, and all four belong to their callers, not to a POST endpoint. Pattern: `requireAuth()` → Zod validation → Prisma mutation → `revalidatePath()` / `revalidateTag("stats", { expire: 0 })` — the Next 16 two-argument form.
+Twenty-three files, one per domain; six of them, the R2 storage family, sit in `storage/`. All but five start with `"use server"` — `cover-optimization.ts`, `chart-file-verification.ts`, `image-storage.ts`, `thread-need-rework.ts` and `project-progress.ts` deliberately do not: the first's one export re-points a chart's row at keys it is handed, the second and third remove stored objects they are handed, the last two's take a transaction client, and all five belong to their callers, not to a POST endpoint. Pattern: `requireAuth()` → Zod validation → Prisma mutation → `revalidatePath()` / `revalidateTag("stats", { expire: 0 })` — the Next 16 two-argument form.
 
 Key files:
 
@@ -107,6 +107,7 @@ Key files:
 - `storage/image-storage.ts` — what happens to an uploaded image: whether a session may record it (`isSessionsOwnPhoto`), the smaller copy (`processAndStoreImage`), its removal (`deleteFile`) (not `"use server"`, see above)
 - `storage/chart-file-verification.ts` — the check a chart file passes before a row records it, shared by `addChartFile` and the two create actions (not `"use server"`, see above)
 - `storage/cover-optimization.ts` — `optimizeCoverImage`, the cover pipeline step shared by the save path and the backfill (not `"use server"`, see above)
+- `project-progress.ts` — `recalculateProgress`, called last inside the transaction of every write that moves a project's completed stitches: any session write, and a part finished, unfinished, resized or removed (not `"use server"`, see above)
 - `thread-need-rework.ts` — `reworkCalculatedNeeds`, called inside the transaction of every write that changes a project's fabric, its own count or its settings (not `"use server"`, see above)
 - `storage/cover-backfill-actions.ts` — The one-off conversion of covers saved before the pipeline existed: the work list derived from the rows, one chart per call, run from Settings
 - `session-actions.ts` — StitchSession CRUD, progress recalculation
@@ -163,7 +164,7 @@ TypeScript interface/type files; no runtime code. Composed from Prisma-generated
 
 ### Layer 12: Utilities (`src/lib/utils/`)
 
-Pure functions, no side effects: `calendar-date.ts`, `skein-calculator.ts`, `fabric-calculator.ts`, `size-category.ts`, `status.ts`, `status-groups.ts`, `series-progress.ts`, `progress.ts`, `kitting.ts` (the kitting percentage and the one "still to buy" check), `logging-parts.ts` (the last part stitched, and the order the logging box lists a project's parts in), `session-parts.ts` (what a session's parts add up to), `settled.ts`, `focal-point.ts`, `format-file-size.ts`, `format-number.ts`, `format-time.ts`, `natural-sort.ts`, `action-errors.ts` (the two error arms every write action returns), `stats-years.ts` (the years the stats actions accept), `select-option.ts` (narrowing a native `<select>`'s value back to its own options).
+Pure functions, no side effects: `calendar-date.ts`, `skein-calculator.ts`, `fabric-calculator.ts`, `size-category.ts`, `status.ts`, `status-groups.ts`, `series-progress.ts`, `progress.ts`, `kitting.ts` (the kitting percentage and the one "still to buy" check), `logging-parts.ts` (the last part stitched, and the order the logging box lists a project's parts in), `session-parts.ts` (what a session's parts add up to), `part-top-ups.ts` (what a finished part counts beyond its sessions), `settled.ts`, `focal-point.ts`, `format-file-size.ts`, `format-number.ts`, `format-time.ts`, `natural-sort.ts`, `action-errors.ts` (the two error arms every write action returns), `stats-years.ts` (the years the stats actions accept), `select-option.ts` (narrowing a native `<select>`'s value back to its own options).
 
 `src/lib/constants.ts` holds literals shared across modules that belong to no single utility.
 

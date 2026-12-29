@@ -224,8 +224,8 @@ describe("SessionTable — calendar-date convention", () => {
 
 describe("SessionTable — which part each session was for", () => {
   const projectParts: LoggingPart[] = [
-    { id: "apr", name: "April", finished: false, stitched: 80, size: 2700 },
-    { id: "mar", name: "March", finished: false, stitched: 150, size: 2700 },
+    { id: "apr", name: "April", finished: false, stitched: 80, untracked: 0, size: 2700 },
+    { id: "mar", name: "March", finished: false, stitched: 150, untracked: 0, size: 2700 },
   ];
   const shared = createSession({
     stitchCount: 230,

@@ -13,11 +13,12 @@ import {
   isSessionsOwnPhoto,
   processAndStoreImage,
 } from "@/lib/actions/storage/image-storage";
+import { recalculateProgress } from "@/lib/actions/project-progress";
 import { findOwnedProject } from "@/lib/queries/project-owner";
-import { loadPartStitches } from "@/lib/queries/part-stitches";
+import { loadPartFigures } from "@/lib/queries/part-stitches";
 import { detectBrokenRecords } from "@/lib/queries/stats/record-detection";
 import { latestCalendarDateAnywhere, parseCalendarDate } from "@/lib/utils/calendar-date";
-import { partsForLogging, PARTS_ORDER, STITCHED_PART_SELECT } from "@/lib/utils/logging-parts";
+import { partsForLogging, PART_FIGURES_SELECT, PARTS_ORDER } from "@/lib/utils/logging-parts";
 import { sessionOrderBy } from "@/lib/utils/session-order";
 import { sumOfStitches } from "@/lib/utils/session-parts";
 import {
@@ -49,28 +50,6 @@ import type { BrokenRecord } from "@/types/stats";
 
 const SESSIONS_PAGE_SIZE = 25;
 
-// startingStitches fetched inside transaction to stay atomic with the sum
-async function recalculateProgress(tx: Prisma.TransactionClient, projectId: string): Promise<void> {
-  const [aggregation, project] = await Promise.all([
-    tx.stitchSession.aggregate({
-      where: { projectId },
-      _sum: { stitchCount: true },
-    }),
-    tx.project.findUnique({
-      where: { id: projectId },
-      select: { startingStitches: true },
-    }),
-  ]);
-
-  const sessionSum = aggregation._sum.stitchCount ?? 0;
-  const startingStitches = project?.startingStitches ?? 0;
-
-  await tx.project.update({
-    where: { id: projectId },
-    data: { stitchesCompleted: startingStitches + sessionSum },
-  });
-}
-
 const FOREIGN_PHOTO_ERROR =
   "The session was not saved. That photo does not belong to it. Choose the photo again, then save.";
 
@@ -85,8 +64,6 @@ const LOGGED_PROJECT_SELECT = {
   id: true,
   userId: true,
   chartId: true,
-  startingStitches: true,
-  stitchesCompleted: true,
   chart: { select: PART_SIZE_SELECT },
   ...PROJECT_PARTS_SELECT,
   parts: { select: { id: true, ...PART_SIZE_SELECT } },
@@ -168,7 +145,7 @@ export async function createSession(formData: SessionFormInput) {
       return { success: false as const, error: FOREIGN_PHOTO_ERROR };
     }
 
-    const session = await prisma.$transaction(async (tx) => {
+    const { session, progress } = await prisma.$transaction(async (tx) => {
       const created = await tx.stitchSession.create({
         data: {
           projectId: validated.projectId,
@@ -180,9 +157,7 @@ export async function createSession(formData: SessionFormInput) {
         },
       });
 
-      await recalculateProgress(tx, validated.projectId);
-
-      return created;
+      return { session: created, progress: await recalculateProgress(tx, validated.projectId) };
     });
 
     let returnSession = session;
@@ -219,7 +194,7 @@ export async function createSession(formData: SessionFormInput) {
     }
 
     let warning: "overTotal" | undefined;
-    if (exceedsTotal(project.stitchesCompleted + validated.stitchCount, project)) {
+    if (exceedsTotal(progress, project)) {
       warning = "overTotal";
     }
 
@@ -275,7 +250,7 @@ export async function updateSession(sessionId: string, formData: SessionFormInpu
       return { success: false as const, error: FOREIGN_PHOTO_ERROR };
     }
 
-    const session = await prisma.$transaction(async (tx) => {
+    const { session, progress } = await prisma.$transaction(async (tx) => {
       const updated = await tx.stitchSession.update({
         where: { id: sessionId },
         data: {
@@ -293,9 +268,7 @@ export async function updateSession(sessionId: string, formData: SessionFormInpu
       const given = sumOfStitches(updated.parts);
       if (given > validated.stitchCount) throw new SplitOverTotalError(given);
 
-      await recalculateProgress(tx, projectId);
-
-      return updated;
+      return { session: updated, progress: await recalculateProgress(tx, projectId) };
     });
 
     // Optimize session photo only when it's a NEW photo (not already optimized)
@@ -325,8 +298,7 @@ export async function updateSession(sessionId: string, formData: SessionFormInpu
     }
 
     let warning: "overTotal" | undefined;
-    const stitchDelta = validated.stitchCount - existing.stitchCount;
-    if (exceedsTotal(existing.project.stitchesCompleted + stitchDelta, existing.project)) {
+    if (exceedsTotal(progress, existing.project)) {
       warning = "overTotal";
     }
 
@@ -354,7 +326,7 @@ export async function deleteSession(sessionId: string) {
       where: { id: sessionId },
       include: {
         project: {
-          select: { id: true, userId: true, chartId: true, startingStitches: true },
+          select: { id: true, userId: true, chartId: true },
         },
       },
     });
@@ -389,7 +361,8 @@ export async function deleteSession(sessionId: string) {
 
 /**
  * Gives whole sessions to one part, in place of whatever parts they were for. Nothing else about a
- * session changes, so the project's progress does not either.
+ * session changes, but the project's progress can: a finished part's top-up shrinks as its sessions
+ * fill it in.
  */
 export async function giveSessionsToPart(projectId: string, input: GiveSessionsInput) {
   const user = await requireAuth();
@@ -432,6 +405,7 @@ export async function giveSessionsToPart(projectId: string, input: GiveSessionsI
           stitches: session.stitchCount,
         })),
       });
+      await recalculateProgress(tx, id);
       return true;
     });
     if (!given) return { success: false as const, error: SESSION_NOT_ON_PROJECT };
@@ -519,11 +493,11 @@ export async function getAllSessions(params: SessionListInput) {
         parts: SESSION_PARTS_SELECT,
         project: {
           select: {
+            id: true,
+            userId: true,
+            startingStitches: true,
             chart: { select: { name: true } },
-            parts: {
-              orderBy: PARTS_ORDER,
-              select: { ...STITCHED_PART_SELECT, ...PART_SIZE_SELECT },
-            },
+            parts: { orderBy: PARTS_ORDER, select: PART_FIGURES_SELECT },
           },
         },
       },
@@ -532,9 +506,9 @@ export async function getAllSessions(params: SessionListInput) {
       take: SESSIONS_PAGE_SIZE,
     });
 
-    const withStitches = await loadPartStitches(
+    const withFigures = await loadPartFigures(
       user.id,
-      sessions.flatMap((s) => s.project.parts),
+      sessions.map((s) => s.project),
     );
 
     const mapped: StitchSessionRow[] = sessions.map((s) => ({
@@ -547,7 +521,7 @@ export async function getAllSessions(params: SessionListInput) {
       photoKey: s.photoKey,
       createdAt: s.createdAt,
       parts: s.parts,
-      projectParts: partsForLogging(withStitches(s.project.parts)),
+      projectParts: partsForLogging(withFigures(s.project.parts)),
     }));
 
     return { success: true as const, sessions: mapped, total, page, totalPages };
@@ -581,15 +555,12 @@ export const getActiveProjectsForPicker = cache(async function getActiveProjects
             stitchesHigh: true,
           },
         },
-        parts: { orderBy: PARTS_ORDER, select: { ...STITCHED_PART_SELECT, ...PART_SIZE_SELECT } },
+        parts: { orderBy: PARTS_ORDER, select: PART_FIGURES_SELECT },
       },
       orderBy: { chart: { name: "asc" } },
     });
 
-    const withStitches = await loadPartStitches(
-      user.id,
-      projects.flatMap((p) => p.parts),
-    );
+    const withFigures = await loadPartFigures(user.id, projects);
 
     const mapped: ActiveProjectForPicker[] = projects.map((p) => ({
       projectId: p.id,
@@ -599,7 +570,7 @@ export const getActiveProjectsForPicker = cache(async function getActiveProjects
       status: p.status,
       stitchesCompleted: p.stitchesCompleted,
       totalStitches: chartTotalStitches(p.chart, p),
-      parts: partsForLogging(withStitches(p.parts)),
+      parts: partsForLogging(withFigures(p.parts)),
     }));
 
     return { success: true as const, projects: mapped };

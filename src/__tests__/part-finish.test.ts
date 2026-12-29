@@ -1,0 +1,312 @@
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { startStatsDatabase, type StatsDatabase } from "@/__tests__/stats-database";
+import { assertFailure, assertSuccess } from "@/__tests__/mocks";
+
+/**
+ * Finishing a part, on the real database: the project's progress is worked out from rows several
+ * actions write, so a mocked client could not show that each of them keeps it right.
+ */
+
+let database: StatsDatabase;
+
+vi.mock("@/lib/auth", () => ({
+  auth: vi.fn().mockResolvedValue({ user: { id: "user-1", name: "Test", email: "test@test.com" } }),
+}));
+vi.mock("@/lib/db", () => ({
+  get prisma() {
+    return database.prisma;
+  },
+}));
+vi.mock("next/cache", () => ({
+  revalidatePath: vi.fn(),
+  revalidateTag: vi.fn(),
+  unstable_cache: (query: () => unknown) => query,
+}));
+
+const {
+  createSession,
+  deleteSession,
+  getActiveProjectsForPicker,
+  getAllSessions,
+  getProjectSessionStats,
+  giveSessionsToPart,
+  updateSession,
+} = await import("@/lib/actions/session-actions");
+const { finishPart, removePart, undoFinishPart, updatePart } =
+  await import("@/lib/actions/part-actions");
+const { getChart } = await import("@/lib/actions/chart-actions");
+const { getMainDashboardData } = await import("@/lib/actions/dashboard-actions");
+const { getProjectDashboardData } = await import("@/lib/actions/project-dashboard-actions");
+const { getPersonalBests } = await import("@/lib/queries/stats");
+
+beforeAll(async () => {
+  database = await startStatsDatabase();
+}, 60_000);
+
+beforeEach(() => database.reset());
+
+afterAll(() => database?.close(), 60_000);
+
+/** A project whose parts are 1,000 stitches each unless the test says otherwise. */
+async function projectWith(
+  partCount: number,
+  { startingStitches = 0, stitchCount = 1000 as number | null } = {},
+) {
+  const chart = await database.prisma.chart.create({
+    data: {
+      name: "Twelve Months",
+      stitchCount: 12_000,
+      project: {
+        create: {
+          userId: "user-1",
+          status: "IN_PROGRESS",
+          startingStitches,
+          stitchesCompleted: startingStitches,
+          parts: {
+            create: Array.from({ length: partCount }, (_, sortOrder) => ({
+              name: `Part ${sortOrder + 1}`,
+              sortOrder,
+              stitchCount,
+            })),
+          },
+        },
+      },
+    },
+    include: { project: { include: { parts: { orderBy: { sortOrder: "asc" } } } } },
+  });
+  return {
+    chartId: chart.id,
+    projectId: chart.project!.id,
+    partIds: chart.project!.parts.map((part) => part.id),
+  };
+}
+
+async function log(projectId: string, date: string, stitchCount: number, partId?: string) {
+  const result = await createSession({
+    projectId,
+    date,
+    stitchCount,
+    parts: partId ? [{ partId, stitches: stitchCount }] : [],
+  });
+  assertSuccess(result);
+  return result;
+}
+
+async function finish(projectId: string, partId: string, finishDate: string | null) {
+  assertSuccess(await finishPart(projectId, partId, { finishDate }));
+}
+
+async function progressOf(projectId: string) {
+  const project = await database.prisma.project.findUniqueOrThrow({ where: { id: projectId } });
+  return project.stitchesCompleted;
+}
+
+const resize = (stitchCount: number | null) => ({
+  name: "Part 1",
+  stitchCount,
+  stitchesWide: null,
+  stitchesHigh: null,
+});
+
+describe("finishing a part tops the project up", () => {
+  it("by what its sessions fell short, and later stitches for no part still add", async () => {
+    const { projectId, partIds } = await projectWith(3);
+    await log(projectId, "2026-03-10", 850, partIds[0]);
+    expect(await progressOf(projectId)).toBe(850);
+
+    await finish(projectId, partIds[0], "2026-03-31");
+    expect(await progressOf(projectId)).toBe(1000);
+
+    await log(projectId, "2026-04-05", 150);
+    expect(await progressOf(projectId)).toBe(1150);
+  });
+
+  it("never counts 5,000 twice, however it is given out", async () => {
+    const { projectId, partIds } = await projectWith(5);
+    const { session } = await log(projectId, "2026-03-10", 5000);
+
+    for (const partId of partIds) await finish(projectId, partId, "2026-03-31");
+    expect(await progressOf(projectId)).toBe(5000);
+
+    assertSuccess(
+      await giveSessionsToPart(projectId, { partId: partIds[0], sessionIds: [session.id] }),
+    );
+    expect(await progressOf(projectId)).toBe(5000);
+  });
+
+  it("gives 12,000 for twelve finished with nothing logged", async () => {
+    const { projectId, partIds } = await projectWith(12);
+    for (const partId of partIds) await finish(projectId, partId, null);
+    expect(await progressOf(projectId)).toBe(12_000);
+  });
+
+  it("does not take another part's later extra for the finished one's", async () => {
+    const { projectId, partIds } = await projectWith(2);
+    await finish(projectId, partIds[0], "2026-01-31");
+    await log(projectId, "2026-03-05", 1500, partIds[1]);
+    expect(await progressOf(projectId)).toBe(2500);
+  });
+});
+
+describe("progress follows every write that moves a top-up", () => {
+  it("a changed size, and a size given at last", async () => {
+    const { projectId, partIds } = await projectWith(1, { stitchCount: null });
+    await log(projectId, "2026-03-10", 850, partIds[0]);
+    await finish(projectId, partIds[0], "2026-03-31");
+    expect(await progressOf(projectId)).toBe(850);
+
+    assertSuccess(await updatePart(projectId, partIds[0], resize(1000)));
+    expect(await progressOf(projectId)).toBe(1000);
+
+    assertSuccess(await updatePart(projectId, partIds[0], resize(1120)));
+    expect(await progressOf(projectId)).toBe(1120);
+  });
+
+  it("an undone finish, which also drops the date", async () => {
+    const { projectId, partIds } = await projectWith(1);
+    await log(projectId, "2026-03-10", 850, partIds[0]);
+    await finish(projectId, partIds[0], "2026-03-31");
+
+    assertSuccess(await undoFinishPart(projectId, partIds[0]));
+
+    expect(await progressOf(projectId)).toBe(850);
+    const part = await database.prisma.projectPart.findUniqueOrThrow({
+      where: { id: partIds[0] },
+    });
+    expect(part).toMatchObject({ finishedAt: null, finishDate: null });
+  });
+
+  it("a changed finish date, which keeps the moment it was marked", async () => {
+    const { projectId, partIds } = await projectWith(1);
+    await log(projectId, "2026-03-10", 300);
+    await finish(projectId, partIds[0], "2026-03-01");
+    expect(await progressOf(projectId)).toBe(1300);
+    const before = await database.prisma.projectPart.findUniqueOrThrow({
+      where: { id: partIds[0] },
+    });
+
+    await finish(projectId, partIds[0], "2026-03-31");
+
+    expect(await progressOf(projectId)).toBe(1000);
+    const after = await database.prisma.projectPart.findUniqueOrThrow({
+      where: { id: partIds[0] },
+    });
+    expect(after.finishedAt).toEqual(before.finishedAt);
+    expect(after.finishDate).toEqual(new Date("2026-03-31T00:00:00Z"));
+  });
+
+  it("a removed part, whose sessions can then cover another's top-up", async () => {
+    const { projectId, partIds } = await projectWith(2);
+    await log(projectId, "2026-03-10", 600, partIds[0]);
+    await finish(projectId, partIds[0], "2026-03-31");
+    await finish(projectId, partIds[1], "2026-03-31");
+    expect(await progressOf(projectId)).toBe(2000);
+
+    assertSuccess(await removePart(projectId, partIds[0]));
+    expect(await progressOf(projectId)).toBe(1000);
+  });
+
+  it("an edited and a deleted session", async () => {
+    const { projectId, partIds } = await projectWith(1);
+    const { session } = await log(projectId, "2026-03-10", 850, partIds[0]);
+    await finish(projectId, partIds[0], "2026-03-31");
+
+    assertSuccess(
+      await updateSession(session.id, {
+        projectId,
+        date: "2026-03-10",
+        stitchCount: 1200,
+        parts: [{ partId: partIds[0], stitches: 1200 }],
+      }),
+    );
+    expect(await progressOf(projectId)).toBe(1200);
+
+    assertSuccess(await deleteSession(session.id));
+    expect(await progressOf(projectId)).toBe(1000);
+  });
+});
+
+describe("what a finish does not touch", () => {
+  it("leaves the project's status, and the figures tied to days, as they were", async () => {
+    const { projectId, partIds } = await projectWith(2);
+    await log(projectId, "2026-03-10", 850, partIds[0]);
+    const statsBefore = await getProjectSessionStats(projectId);
+    const bestsBefore = await getPersonalBests("user-1", "all");
+
+    await finish(projectId, partIds[0], "2026-03-31");
+    await finish(projectId, partIds[1], null);
+
+    expect(await getProjectSessionStats(projectId)).toEqual(statsBefore);
+    expect(await getPersonalBests("user-1", "all")).toEqual(bestsBefore);
+    const project = await database.prisma.project.findUniqueOrThrow({ where: { id: projectId } });
+    expect(project).toMatchObject({ status: "IN_PROGRESS", finishDate: null });
+  });
+
+  it("does raise Total Stitches on both dashboards", async () => {
+    const { projectId, partIds } = await projectWith(2);
+    await log(projectId, "2026-03-10", 850, partIds[0]);
+    await finish(projectId, partIds[0], "2026-03-31");
+
+    const main = await getMainDashboardData();
+    const projects = await getProjectDashboardData();
+    expect(main.collectionStats.totalStitchesCompleted).toBe(1000);
+    expect(projects.heroStats.totalStitchesAllProjects).toBe(1000);
+  });
+});
+
+describe("what the screens are told", () => {
+  it("gives each part its finish date and its untracked stitches, on every list", async () => {
+    const { chartId, projectId, partIds } = await projectWith(3);
+    await log(projectId, "2026-03-10", 850, partIds[0]);
+    await finish(projectId, partIds[0], "2026-03-31");
+
+    const chart = await getChart(chartId);
+    expect(chart?.project?.parts).toEqual([
+      expect.objectContaining({
+        stitched: 850,
+        untracked: 150,
+        finishDate: new Date("2026-03-31T00:00:00Z"),
+      }),
+      expect.objectContaining({ stitched: 0, untracked: 0, finishDate: null }),
+      expect.objectContaining({ stitched: 0, untracked: 0, finishDate: null }),
+    ]);
+
+    const picker = await getActiveProjectsForPicker();
+    assertSuccess(picker);
+    expect(picker.projects[0].parts.find(({ id }) => id === partIds[0])?.untracked).toBe(150);
+    const all = await getAllSessions({ page: 1, sort: "date", dir: "desc" });
+    assertSuccess(all);
+    expect(all.sessions[0].projectParts?.find(({ id }) => id === partIds[0])?.untracked).toBe(150);
+  });
+
+  it("names no untracked stitches where stitches for no part cover the shortfall", async () => {
+    const { chartId, projectId, partIds } = await projectWith(1);
+    await log(projectId, "2026-03-10", 850, partIds[0]);
+    await log(projectId, "2026-03-11", 150);
+    await finish(projectId, partIds[0], "2026-03-31");
+
+    const chart = await getChart(chartId);
+    expect(chart?.project?.parts[0]).toMatchObject({ stitched: 850, untracked: 0 });
+  });
+
+  it("does not warn of going past 100% when a session only fills a top-up in", async () => {
+    const { projectId, partIds } = await projectWith(1);
+    await database.prisma.chart.updateMany({ data: { stitchCount: 1000 } });
+    await finish(projectId, partIds[0], "2026-03-31");
+
+    expect((await log(projectId, "2026-04-02", 1000, partIds[0])).warning).toBeUndefined();
+    expect((await log(projectId, "2026-04-03", 10, partIds[0])).warning).toBe("overTotal");
+  });
+});
+
+describe("finishPart", () => {
+  it("refuses a date no place on Earth has reached, and writes nothing", async () => {
+    const { projectId, partIds } = await projectWith(1);
+
+    const result = await finishPart(projectId, partIds[0], { finishDate: "2999-01-01" });
+
+    assertFailure(result);
+    expect(result.error).toBe("Finish date cannot be in the future");
+    expect(await progressOf(projectId)).toBe(0);
+  });
+});

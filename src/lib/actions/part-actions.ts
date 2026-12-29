@@ -2,9 +2,11 @@
 
 import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
+import { holdProject, recalculateProgress } from "@/lib/actions/project-progress";
 import { requireAuth } from "@/lib/auth-guard";
 import { prisma } from "@/lib/db";
 import { firstValidationMessage, isNoMatchingRowError } from "@/lib/utils/action-errors";
+import { latestCalendarDateAnywhere, parseCalendarDate } from "@/lib/utils/calendar-date";
 import {
   countedPartsSum,
   hasDimensions,
@@ -13,11 +15,13 @@ import {
 } from "@/lib/utils/size-category";
 import {
   addPartsSchema,
+  finishPartSchema,
   movePartSchema,
   partIdSchema,
   partSchema,
   seenCountsSchema,
   type AddPartsInput,
+  type FinishPartInput,
   type MovePartInput,
   type PartInput,
   type SeenCountsInput,
@@ -27,6 +31,7 @@ const PROJECT_NOT_FOUND = "Project not found";
 const PART_NOT_FOUND = "Part not found";
 const PLACE_NOT_FOUND = "That place is gone. Reload the page and pick again.";
 const COUNTS_CHANGED = "These numbers have changed. Reload the page and look again.";
+const FINISH_IN_FUTURE = "Finish date cannot be in the future";
 const NEEDS_DIMENSIONS = "Add the chart's width × height first";
 
 type NewPart = z.output<typeof partSchema> | { name: string };
@@ -63,19 +68,9 @@ async function findOwnPartsProject(userId: string, projectId: string, partId: st
   return part?.projectId === projectId && part.project.userId === userId ? part.project : null;
 }
 
-/**
- * Makes a second write to the same project's order wait for this one to finish. Without it, two tabs
- * could each read the order before the other's change and give two parts one place.
- *
- * Safe as raw SQL: the id is a bound parameter, and every caller has checked the project is hers.
- */
-async function holdPartsOrder(tx: Pick<typeof prisma, "$queryRaw">, projectId: string) {
-  await tx.$queryRaw`SELECT "id" FROM "Project" WHERE "id" = ${projectId} FOR NO KEY UPDATE`;
-}
-
 async function appendParts(projectId: string, parts: NewPart[]) {
   await prisma.$transaction(async (tx) => {
-    await holdPartsOrder(tx, projectId);
+    await holdProject(tx, projectId);
     const { _max } = await tx.projectPart.aggregate({
       where: { projectId },
       _max: { sortOrder: true },
@@ -140,7 +135,10 @@ export async function updatePart(projectId: string, partId: string, input: PartI
     const project = await findOwnPartsProject(user.id, where.projectId, where.id);
     if (!project) return { success: false as const, error: PART_NOT_FOUND };
 
-    await prisma.projectPart.update({ where, data: part });
+    await prisma.$transaction(async (tx) => {
+      await tx.projectPart.update({ where, data: part });
+      await recalculateProgress(tx, where.projectId);
+    });
 
     refreshProject(project.chartId);
     return { success: true as const };
@@ -164,7 +162,7 @@ export async function movePart(projectId: string, partId: string, input: MovePar
     if (!project) return { success: false as const, error: PART_NOT_FOUND };
 
     const moved = await prisma.$transaction(async (tx) => {
-      await holdPartsOrder(tx, where.projectId);
+      await holdProject(tx, where.projectId);
 
       if (afterPartId === null) {
         const { _min } = await tx.projectPart.aggregate({
@@ -207,6 +205,65 @@ export async function movePart(projectId: string, partId: string, input: MovePar
   }
 }
 
+/**
+ * Marks a part finished, with the day or without. On a part already finished it changes the day
+ * alone, so the moment she first marked it still orders the finishes that have none.
+ */
+export async function finishPart(projectId: string, partId: string, input: FinishPartInput) {
+  const user = await requireAuth();
+
+  try {
+    const where = { id: partIdSchema.parse(partId), projectId: partIdSchema.parse(projectId) };
+    const { finishDate } = finishPartSchema.parse(input);
+    // Refuses only a day no place on Earth has reached: the server cannot know where she is
+    if (finishDate !== null && finishDate > latestCalendarDateAnywhere()) {
+      return { success: false as const, error: FINISH_IN_FUTURE };
+    }
+
+    const project = await findOwnPartsProject(user.id, where.projectId, where.id);
+    if (!project) return { success: false as const, error: PART_NOT_FOUND };
+
+    await prisma.$transaction(async (tx) => {
+      await tx.projectPart.updateMany({
+        where: { ...where, finishedAt: null },
+        data: { finishedAt: new Date() },
+      });
+      await tx.projectPart.update({
+        where,
+        data: { finishDate: finishDate === null ? null : parseCalendarDate(finishDate) },
+      });
+      await recalculateProgress(tx, where.projectId);
+    });
+
+    refreshProject(project.chartId);
+    return { success: true as const };
+  } catch (error) {
+    return failure("finishPart", error, "Failed to mark the part finished");
+  }
+}
+
+/** Takes a finish back, its date with it. */
+export async function undoFinishPart(projectId: string, partId: string) {
+  const user = await requireAuth();
+
+  try {
+    const where = { id: partIdSchema.parse(partId), projectId: partIdSchema.parse(projectId) };
+
+    const project = await findOwnPartsProject(user.id, where.projectId, where.id);
+    if (!project) return { success: false as const, error: PART_NOT_FOUND };
+
+    await prisma.$transaction(async (tx) => {
+      await tx.projectPart.update({ where, data: { finishedAt: null, finishDate: null } });
+      await recalculateProgress(tx, where.projectId);
+    });
+
+    refreshProject(project.chartId);
+    return { success: true as const };
+  } catch (error) {
+    return failure("undoFinishPart", error, "Failed to undo the finish");
+  }
+}
+
 /** Removes a part. The database keeps its sessions and its file, and drops its splits and ticks. */
 export async function removePart(projectId: string, partId: string) {
   const user = await requireAuth();
@@ -217,7 +274,10 @@ export async function removePart(projectId: string, partId: string) {
     const project = await findOwnPartsProject(user.id, where.projectId, where.id);
     if (!project) return { success: false as const, error: PART_NOT_FOUND };
 
-    await prisma.projectPart.delete({ where });
+    await prisma.$transaction(async (tx) => {
+      await tx.projectPart.delete({ where });
+      await recalculateProgress(tx, where.projectId);
+    });
 
     refreshProject(project.chartId);
     return { success: true as const };

@@ -135,8 +135,8 @@ describe("ProjectSessionsTab", () => {
           stitchesCompleted: 230,
           totalStitches: 45200,
           parts: [
-            { id: "mar", name: "March", finished: false, stitched: 150, size: 2700 },
-            { id: "apr", name: "April", finished: false, stitched: 80, size: 2700 },
+            { id: "mar", name: "March", finished: false, stitched: 150, untracked: 0, size: 2700 },
+            { id: "apr", name: "April", finished: false, stitched: 80, untracked: 0, size: 2700 },
           ],
         }}
       />,
@@ -326,9 +326,9 @@ describe("ProjectSessionsTab — giving sessions to a part", () => {
       stitchesCompleted: 1130,
       totalStitches: 32_400,
       parts: [
-        { id: "mar", name: "March", finished: false, stitched: 2000, size: 2700 },
-        { id: "apr", name: "April", finished: false, stitched: 80, size: 2700 },
-        { id: "may", name: "May", finished: false, stitched: 0, size: 0 },
+        { id: "mar", name: "March", finished: false, stitched: 2000, untracked: 0, size: 2700 },
+        { id: "apr", name: "April", finished: false, stitched: 80, untracked: 0, size: 2700 },
+        { id: "may", name: "May", finished: false, stitched: 0, untracked: 0, size: 0 },
       ],
     },
   };

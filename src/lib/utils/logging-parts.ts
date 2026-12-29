@@ -1,6 +1,6 @@
 import type { Prisma } from "@/generated/prisma/client";
 import type { LoggingPart } from "@/types/session";
-import { partSize, type SizeFigures } from "./size-category";
+import { PART_SIZE_SELECT, partSize, type SizeFigures } from "./size-category";
 
 /** The parts' own order. The place is not unique, so ties are settled down to the id. */
 export const PARTS_ORDER = [
@@ -26,6 +26,13 @@ export const STITCHED_PART_SELECT = {
     take: 1,
     select: { stitches: true, session: { select: { id: true, date: true, createdAt: true } } },
   },
+} satisfies Prisma.ProjectPartSelect;
+
+/** What `loadPartFigures` works from, and the most a screen that lists parts reads of each. */
+export const PART_FIGURES_SELECT = {
+  ...STITCHED_PART_SELECT,
+  finishDate: true,
+  ...PART_SIZE_SELECT,
 } satisfies Prisma.ProjectPartSelect;
 
 export type StitchedPart = Prisma.ProjectPartGetPayload<{ select: typeof STITCHED_PART_SELECT }>;
@@ -61,7 +68,7 @@ export function lastStitchedPart<Part extends StitchedPart>(parts: Part[]): Part
  * ones in order, then the finished.
  */
 export function partsForLogging(
-  parts: (StitchedPart & SizeFigures & { stitched: number })[],
+  parts: (StitchedPart & SizeFigures & { stitched: number; untracked: number })[],
 ): LoggingPart[] {
   const last = lastStitchedPart(parts);
   const unfinished = parts.filter((part) => part.finishedAt === null && part !== last);
@@ -72,6 +79,7 @@ export function partsForLogging(
     name: part.name,
     finished: part.finishedAt !== null,
     stitched: part.stitched,
+    untracked: part.untracked,
     size: partSize(part).count,
   }));
 }

@@ -9,10 +9,12 @@ import { PartsTab } from "./parts-tab";
 vi.mock("@/lib/actions/part-actions", () => ({
   addPart: vi.fn(),
   addParts: vi.fn(),
+  finishPart: vi.fn(),
   followPartsSum: vi.fn(),
   keepOwnCount: vi.fn(),
   movePart: vi.fn(),
   removePart: vi.fn(),
+  undoFinishPart: vi.fn(),
   updatePart: vi.fn(),
 }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));

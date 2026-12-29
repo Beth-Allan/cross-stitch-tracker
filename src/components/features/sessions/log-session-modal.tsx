@@ -17,10 +17,11 @@ import { createSession, updateSession, deleteSession } from "@/lib/actions/sessi
 import { getPresignedUploadUrl } from "@/lib/actions/storage/upload-actions";
 import { EMPTY_FILE } from "@/lib/validations/upload";
 import { fireCelebration } from "@/components/features/stats/record-celebration";
+import { deviceCalendarDate } from "@/lib/utils/calendar-date";
 import { calculateProgressPercent } from "@/lib/utils/progress";
-import type { ActiveProjectForPicker, LoggingPart } from "@/types/session";
+import type { ActiveProjectForPicker, LoggingPart, SessionPartStitches } from "@/types/session";
 import type { EditSessionData } from "./edit-session";
-import { overTotalText, partPastSize, type OverTotal } from "./over-total";
+import { overTotalText, partPastSize, topUpChange, type OverTotal } from "./over-total";
 import { PartAmountRows } from "./part-amount-rows";
 import { hasNegative, savedAmounts, splitOf, totalOf, type PartAmounts } from "./part-amounts";
 
@@ -51,11 +52,6 @@ export interface LogSessionModalProps {
   lockedProjectTotals?: ProjectTotals;
 }
 
-function todayString(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
-
 export function LogSessionModal({
   isOpen,
   onOpenChange,
@@ -70,7 +66,7 @@ export function LogSessionModal({
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [selectedProjectId, setSelectedProjectId] = useState("");
-  const [date, setDate] = useState(todayString());
+  const [date, setDate] = useState(deviceCalendarDate());
   const [stitchCount, setStitchCount] = useState("");
   /** What she typed beside each part; null until she types, when the saved split shows */
   const [typedAmounts, setTypedAmounts] = useState<PartAmounts | null>(null);
@@ -133,7 +129,7 @@ export function LogSessionModal({
       setPhotoKey(editSession.photoKey);
     } else {
       setSelectedProjectId(lockedProjectId ?? "");
-      setDate(todayString());
+      setDate(deviceCalendarDate());
       setStitchCount("");
       setHours("");
       setMinutes("");
@@ -242,7 +238,10 @@ export function LogSessionModal({
     // project switch the subtraction would come off a total that never included them
     const withoutThisSession =
       selectedProject.stitchesCompleted - (editingThisProject ? editSession.stitchCount : 0);
-    const projected = withoutThisSession + total;
+    const projected =
+      withoutThisSession +
+      total +
+      partChanges().reduce((sum, { part, ...change }) => sum + topUpChange(part, change), 0);
     if (projected <= selectedProject.totalStitches) return null;
     return {
       name: selectedProject.chartName,
@@ -252,15 +251,27 @@ export function LogSessionModal({
     };
   }
 
+  /** Every part this session names or named before, with what it had given it and now gives it. */
+  function partChanges() {
+    const savedSplit = editingThisProject ? editSession.parts : [];
+    const split = splitOf(amounts, projectParts);
+    const stitchesIn = (given: SessionPartStitches[], partId: string) =>
+      given.find((share) => share.partId === partId)?.stitches ?? 0;
+
+    return projectParts
+      .map((part) => ({
+        part,
+        alreadyGiven: stitchesIn(savedSplit, part.id),
+        stitches: stitchesIn(split, part.id),
+      }))
+      .filter(({ alreadyGiven, stitches }) => alreadyGiven > 0 || stitches > 0);
+  }
+
   /** The same question for each part this session names, against the part's own size. */
   function partsPastSize(): OverTotal[] {
-    const savedSplit = editingThisProject ? editSession.parts : [];
-    return splitOf(amounts, projectParts).flatMap(({ partId, stitches }) => {
-      const part = projectParts.find(({ id }) => id === partId);
-      if (!part) return [];
-      const alreadyGiven = savedSplit.find((given) => given.partId === partId)?.stitches ?? 0;
-      return partPastSize(part, { alreadyGiven, stitches }) ?? [];
-    });
+    return partChanges()
+      .filter(({ stitches }) => stitches > 0)
+      .flatMap(({ part, ...change }) => partPastSize(part, change) ?? []);
   }
 
   function handleSave(confirmedOverTotal = false) {
@@ -268,7 +279,7 @@ export function LogSessionModal({
 
     // The date box's max stops the picker but not a typed date. An edit that leaves the date alone
     // passes: a session logged further east can still be dated tomorrow back home.
-    if (date > todayString() && date !== editSession?.date) {
+    if (date > deviceCalendarDate() && date !== editSession?.date) {
       toast.error("Date cannot be in the future");
       return;
     }
@@ -466,7 +477,7 @@ export function LogSessionModal({
               id="session-date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              max={todayString()}
+              max={deviceCalendarDate()}
             />
             <p className="text-muted-foreground mt-1 text-sm">
               Defaults to today. Change to backfill older sessions.
