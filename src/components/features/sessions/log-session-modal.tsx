@@ -17,22 +17,14 @@ import { createSession, updateSession, deleteSession } from "@/lib/actions/sessi
 import { getPresignedUploadUrl } from "@/lib/actions/storage/upload-actions";
 import { EMPTY_FILE } from "@/lib/validations/upload";
 import { fireCelebration } from "@/components/features/stats/record-celebration";
-import { formatNumber } from "@/lib/utils/format-number";
 import { calculateProgressPercent } from "@/lib/utils/progress";
 import type { ActiveProjectForPicker, LoggingPart } from "@/types/session";
 import type { EditSessionData } from "./edit-session";
+import { overTotalText, partPastSize, type OverTotal } from "./over-total";
 import { PartAmountRows } from "./part-amount-rows";
 import { hasNegative, savedAmounts, splitOf, totalOf, type PartAmounts } from "./part-amounts";
 
 const NO_PARTS: LoggingPart[] = [];
-
-/** One thing a session takes past 100%: a part, or the project itself. */
-interface OverTotal {
-  name: string;
-  isProject: boolean;
-  projected: number;
-  total: number;
-}
 
 /** What the box needs to know about whichever project is selected. */
 type ProjectTotals = Pick<
@@ -265,11 +257,9 @@ export function LogSessionModal({
     const savedSplit = editingThisProject ? editSession.parts : [];
     return splitOf(amounts, projectParts).flatMap(({ partId, stitches }) => {
       const part = projectParts.find(({ id }) => id === partId);
-      if (!part || part.size <= 0) return [];
-      const saved = savedSplit.find((given) => given.partId === partId)?.stitches ?? 0;
-      const projected = part.stitched - saved + stitches;
-      if (projected <= part.size) return [];
-      return [{ name: part.name, isProject: false, projected, total: part.size }];
+      if (!part) return [];
+      const alreadyGiven = savedSplit.find((given) => given.partId === partId)?.stitches ?? 0;
+      return partPastSize(part, { alreadyGiven, stitches }) ?? [];
     });
   }
 
@@ -612,13 +602,7 @@ export function LogSessionModal({
               role="alert"
               className="border-warning-border bg-warning-muted text-warning-muted-foreground rounded-lg border p-3 text-sm"
             >
-              {overTotals
-                .map(
-                  ({ name, projected, total: whole }) =>
-                    `This takes ${name} past 100% — ${formatNumber(projected)} of ${formatNumber(whole)} stitches.`,
-                )
-                .join(" ")}{" "}
-              {isEditing ? "Save" : "Log"} it anyway?
+              {overTotalText(overTotals)} {isEditing ? "Save" : "Log"} it anyway?
             </div>
           )}
         </div>

@@ -87,6 +87,14 @@ describe("session-actions", () => {
       await expect(deleteSession("session-1")).rejects.toThrow("Unauthorized");
     });
 
+    it("giveSessionsToPart rejects unauthenticated calls", async () => {
+      mockAuth.mockResolvedValueOnce(null);
+      const { giveSessionsToPart } = await import("./session-actions");
+      await expect(
+        giveSessionsToPart("proj-1", { partId: "march", sessionIds: ["session-1"] }),
+      ).rejects.toThrow("Unauthorized");
+    });
+
     it("getSessionsForProject rejects unauthenticated calls", async () => {
       mockAuth.mockResolvedValueOnce(null);
       const { getSessionsForProject } = await import("./session-actions");
@@ -1423,6 +1431,68 @@ describe("session-actions", () => {
 
       expect(result.success).toBe(true);
       expect(mockDeleteFile).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("giveSessionsToPart", () => {
+    const ownProject = { userId: "user-1", chartId: "chart-1", parts: [{ id: "march" }] };
+    const give = async (sessionIds = ["session-1"]) => {
+      const { giveSessionsToPart } = await import("./session-actions");
+      return giveSessionsToPart("proj-1", { partId: "march", sessionIds });
+    };
+
+    it("giveSessionsToPart calls revalidatePath and revalidateTag('stats') after giving them", async () => {
+      mockPrisma.project.findUnique.mockResolvedValueOnce(ownProject);
+      mockPrisma.$transaction.mockImplementationOnce(async (cb: (tx: unknown) => unknown) =>
+        cb({
+          $queryRaw: vi.fn().mockResolvedValue([{ id: "session-1", stitchCount: 230 }]),
+          stitchSessionPart: { deleteMany: vi.fn(), createMany: vi.fn() },
+        }),
+      );
+
+      assertSuccess(await give());
+
+      expect(mockRevalidatePath).toHaveBeenCalledWith("/charts/chart-1");
+      expect(mockRevalidatePath).toHaveBeenCalledWith("/sessions");
+      expect(mockRevalidateTag).toHaveBeenCalledWith("stats", { expire: 0 });
+    });
+
+    it("giveSessionsToPart refuses another user's project and does not invalidate", async () => {
+      mockPrisma.project.findUnique.mockResolvedValueOnce({ ...ownProject, userId: "other-user" });
+
+      const result = await give();
+
+      assertFailure(result);
+      expect(result.error).toBe("Project not found");
+      expect(mockPrisma.$transaction).not.toHaveBeenCalled();
+      expect(mockRevalidateTag).not.toHaveBeenCalled();
+    });
+
+    it("refuses an empty list before asking the database anything", async () => {
+      const result = await give([]);
+
+      assertFailure(result);
+      expect(result.error).toBe("Pick at least one session");
+      expect(mockPrisma.project.findUnique).not.toHaveBeenCalled();
+    });
+
+    it("refuses more than 1,000 sessions in one request", async () => {
+      const result = await give(Array.from({ length: 1001 }, (_, index) => `session-${index}`));
+
+      assertFailure(result);
+      expect(result.error).toBe("You can give up to 1,000 sessions at a time");
+      expect(mockPrisma.project.findUnique).not.toHaveBeenCalled();
+    });
+
+    it("answers with a message when the save fails", async () => {
+      vi.spyOn(console, "error").mockImplementationOnce(() => {});
+      mockPrisma.project.findUnique.mockResolvedValueOnce(ownProject);
+      mockPrisma.$transaction.mockRejectedValueOnce(new Error("connection lost"));
+
+      const result = await give();
+
+      assertFailure(result);
+      expect(result.error).toBe("Failed to give the sessions to that part");
     });
   });
 

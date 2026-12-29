@@ -2,14 +2,27 @@
 
 import { useState, useMemo } from "react";
 import { Camera, ChevronUp, ChevronDown, Pencil } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { formatCalendarDate } from "@/lib/utils/calendar-date";
-import type { SessionSort, StitchSessionRow } from "@/types/session";
+import type { LoggingPart, SessionSort, StitchSessionRow } from "@/types/session";
+import { SessionPartNames } from "./session-part-names";
 
 type SortField = SessionSort["field"];
 type SortDir = SessionSort["dir"];
 
+const NO_PARTS: LoggingPart[] = [];
+
+/** Tick boxes on every row, in place of the edit buttons. */
+interface SessionSelection {
+  ids: ReadonlySet<string>;
+  onToggle: (sessionId: string) => void;
+}
+
 interface SessionTableProps {
   sessions: StitchSessionRow[];
+  /** The one project's parts, where the rows are all its own; rows of many projects carry theirs */
+  parts?: LoggingPart[];
+  selection?: SessionSelection;
   showProjectName?: boolean;
   onEditSession?: (session: StitchSessionRow) => void;
   /**
@@ -69,8 +82,28 @@ function SortHeader({
   );
 }
 
+function SelectBox({
+  session,
+  selection,
+}: {
+  session: StitchSessionRow;
+  selection: SessionSelection;
+}) {
+  return (
+    <input
+      type="checkbox"
+      checked={selection.ids.has(session.id)}
+      onChange={() => selection.onToggle(session.id)}
+      aria-label={`Select the session of ${formatCalendarDate(session.date)}`}
+      className="border-border accent-primary size-4 shrink-0 rounded"
+    />
+  );
+}
+
 export function SessionTable({
   sessions,
+  parts = NO_PARTS,
+  selection,
   showProjectName = false,
   onEditSession,
   serverSort,
@@ -103,6 +136,9 @@ export function SessionTable({
     });
   }, [sessions, sort, isSortedByServer]);
 
+  const partsOf = (session: StitchSessionRow) => session.projectParts ?? parts;
+  const showParts = sessions.some((session) => partsOf(session).length > 0);
+
   if (sessions.length === 0) {
     return (
       <div className="py-12 text-center">
@@ -111,12 +147,16 @@ export function SessionTable({
     );
   }
 
+  // While picking, a tap anywhere on a phone's card ticks it
+  const Card = selection ? "label" : "div";
+
   return (
     <>
       <div className="bg-card border-border hidden overflow-x-auto rounded-xl border md:block">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-border border-b">
+              {selection && <th className="w-10" aria-label="Select" />}
               <SortHeader
                 field="date"
                 label="Date"
@@ -130,6 +170,14 @@ export function SessionTable({
                   className="text-muted-foreground px-4 py-3 text-left text-xs font-semibold tracking-wider uppercase"
                 >
                   Project
+                </th>
+              )}
+              {showParts && (
+                <th
+                  role="columnheader"
+                  className="text-muted-foreground px-4 py-3 text-left text-xs font-semibold tracking-wider uppercase"
+                >
+                  Part
                 </th>
               )}
               <SortHeader
@@ -153,7 +201,7 @@ export function SessionTable({
               >
                 <Camera className="size-3.5" />
               </th>
-              <th className="w-10" aria-label="Actions" />
+              {!selection && <th className="w-10" aria-label="Actions" />}
             </tr>
           </thead>
           <tbody>
@@ -162,11 +210,23 @@ export function SessionTable({
                 key={session.id}
                 className="group border-border/50 hover:bg-muted/50 border-b transition-colors last:border-b-0"
               >
+                {selection && (
+                  <td>
+                    <label className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center">
+                      <SelectBox session={session} selection={selection} />
+                    </label>
+                  </td>
+                )}
                 <td className="text-foreground px-4 py-3 whitespace-nowrap tabular-nums">
                   {formatCalendarDate(session.date)}
                 </td>
                 {showProjectName && (
                   <td className="text-foreground px-4 py-3">{session.projectName}</td>
+                )}
+                {showParts && (
+                  <td className="text-foreground px-4 py-3">
+                    <SessionPartNames session={session} projectParts={partsOf(session)} />
+                  </td>
                 )}
                 <td className="text-foreground px-4 py-3 whitespace-nowrap tabular-nums">
                   {session.stitchCount.toLocaleString()}
@@ -181,16 +241,18 @@ export function SessionTable({
                     <Camera className="size-3.5 text-emerald-500" strokeWidth={1.5} />
                   )}
                 </td>
-                <td className="px-4 py-3">
-                  <button
-                    type="button"
-                    onClick={() => onEditSession?.(session)}
-                    className="hover:bg-muted text-muted-foreground flex min-h-11 min-w-11 items-center justify-center rounded-md p-1.5 transition-all md:opacity-0 md:group-hover:opacity-100"
-                    aria-label="Edit session"
-                  >
-                    <Pencil className="size-3.5" strokeWidth={1.5} />
-                  </button>
-                </td>
+                {!selection && (
+                  <td className="px-4 py-3">
+                    <button
+                      type="button"
+                      onClick={() => onEditSession?.(session)}
+                      className="hover:bg-muted text-muted-foreground flex min-h-11 min-w-11 items-center justify-center rounded-md p-1.5 transition-all md:opacity-0 md:group-hover:opacity-100"
+                      aria-label="Edit session"
+                    >
+                      <Pencil className="size-3.5" strokeWidth={1.5} />
+                    </button>
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>
@@ -199,10 +261,14 @@ export function SessionTable({
 
       <div className="flex flex-col gap-2 md:hidden">
         {sortedSessions.map((session) => (
-          <div
+          <Card
             key={session.id}
-            className="bg-card border-border flex items-center gap-3 rounded-xl border px-4 py-3"
+            className={cn(
+              "bg-card border-border flex items-center gap-3 rounded-xl border px-4 py-3",
+              selection && "cursor-pointer",
+            )}
           >
+            {selection && <SelectBox session={session} selection={selection} />}
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
                 <span className="text-foreground text-sm font-medium tabular-nums">
@@ -217,6 +283,11 @@ export function SessionTable({
                   {session.projectName}
                 </p>
               )}
+              {partsOf(session).length > 0 && (
+                <p className="text-foreground mt-0.5 text-xs">
+                  <SessionPartNames session={session} projectParts={partsOf(session)} />
+                </p>
+              )}
               <div className="text-muted-foreground mt-1 flex items-center gap-3 text-xs tabular-nums">
                 <span>{session.stitchCount.toLocaleString()} stitches</span>
                 <span>
@@ -226,15 +297,17 @@ export function SessionTable({
                 </span>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() => onEditSession?.(session)}
-              className="hover:bg-muted text-muted-foreground flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md transition-colors"
-              aria-label="Edit session"
-            >
-              <Pencil className="size-4" strokeWidth={1.5} />
-            </button>
-          </div>
+            {!selection && (
+              <button
+                type="button"
+                onClick={() => onEditSession?.(session)}
+                className="hover:bg-muted text-muted-foreground flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md transition-colors"
+                aria-label="Edit session"
+              >
+                <Pencil className="size-4" strokeWidth={1.5} />
+              </button>
+            )}
+          </Card>
         ))}
       </div>
     </>

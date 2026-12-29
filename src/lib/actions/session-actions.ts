@@ -28,8 +28,17 @@ import {
   type SizeFigures,
 } from "@/lib/utils/size-category";
 import { formatNumber } from "@/lib/utils/format-number";
-import { sessionFormSchema, sessionListSchema } from "@/lib/validations/session";
-import type { SessionFormInput, SessionListInput } from "@/lib/validations/session";
+import { partIdSchema } from "@/lib/validations/part";
+import {
+  giveSessionsSchema,
+  sessionFormSchema,
+  sessionListSchema,
+} from "@/lib/validations/session";
+import type {
+  GiveSessionsInput,
+  SessionFormInput,
+  SessionListInput,
+} from "@/lib/validations/session";
 import type {
   StitchSessionRow,
   ActiveProjectForPicker,
@@ -68,6 +77,9 @@ const FOREIGN_PHOTO_ERROR =
 const PART_NOT_ON_PROJECT =
   "One of those parts is no longer on this project. Reload the page and try again.";
 
+const SESSION_NOT_ON_PROJECT =
+  "One of those sessions is no longer on this project. Reload the page and try again.";
+
 /** What both writes read of the project: its size for the over-total warning, and whose parts it has. */
 const LOGGED_PROJECT_SELECT = {
   id: true,
@@ -81,6 +93,7 @@ const LOGGED_PROJECT_SELECT = {
 } satisfies Prisma.ProjectSelect;
 
 const SESSION_PARTS_SELECT = {
+  orderBy: PARTS_ORDER.map((part) => ({ part })),
   select: { partId: true, stitches: true },
 } satisfies Prisma.StitchSession$partsArgs;
 
@@ -371,6 +384,68 @@ export async function deleteSession(sessionId: string) {
   } catch (error) {
     console.error("deleteSession error:", error);
     return { success: false as const, error: "Failed to delete session" };
+  }
+}
+
+/**
+ * Gives whole sessions to one part, in place of whatever parts they were for. Nothing else about a
+ * session changes, so the project's progress does not either.
+ */
+export async function giveSessionsToPart(projectId: string, input: GiveSessionsInput) {
+  const user = await requireAuth();
+
+  try {
+    const id = partIdSchema.parse(projectId);
+    const { partId, sessionIds } = giveSessionsSchema.parse(input);
+
+    const project = await prisma.project.findUnique({
+      where: { id },
+      select: {
+        userId: true,
+        chartId: true,
+        parts: { where: { id: partId }, select: { id: true } },
+      },
+    });
+    if (!project || project.userId !== user.id) {
+      return { success: false as const, error: "Project not found" };
+    }
+    if (project.parts.length === 0) {
+      return { success: false as const, error: PART_NOT_ON_PROJECT };
+    }
+
+    const wanted = [...new Set(sessionIds)];
+    const given = await prisma.$transaction(async (tx) => {
+      // Held, so an edit in another tab cannot change a session's total or split halfway through.
+      // Safe as raw SQL: both values are bound parameters, and the project is checked to be hers.
+      const sessions = await tx.$queryRaw<{ id: string; stitchCount: number }[]>`
+        SELECT "id", "stitchCount" FROM "StitchSession"
+        WHERE "projectId" = ${id} AND "id" = ANY(${wanted})
+        ORDER BY "id" FOR NO KEY UPDATE`;
+      if (sessions.length !== wanted.length) return false;
+
+      await tx.stitchSessionPart.deleteMany({ where: { sessionId: { in: wanted } } });
+      await tx.stitchSessionPart.createMany({
+        data: sessions.map((session) => ({
+          projectId: id,
+          sessionId: session.id,
+          partId,
+          stitches: session.stitchCount,
+        })),
+      });
+      return true;
+    });
+    if (!given) return { success: false as const, error: SESSION_NOT_ON_PROJECT };
+
+    revalidatePath(`/charts/${project.chartId}`);
+    revalidatePath("/sessions");
+    revalidateTag("stats", { expire: 0 });
+    return { success: true as const };
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return { success: false as const, error: firstValidationMessage(error) };
+    }
+    console.error("giveSessionsToPart error:", error);
+    return { success: false as const, error: "Failed to give the sessions to that part" };
   }
 }
 

@@ -5,6 +5,7 @@ import { Plus, Activity, Hash, TrendingUp, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DataUnavailable } from "@/components/ui/data-unavailable";
 import { editSessionOf, type EditSessionData } from "./edit-session";
+import { GiveSessionsBar } from "./give-sessions-bar";
 import { SessionTable } from "./session-table";
 import { LogSessionModal, type LogSessionModalProps } from "./log-session-modal";
 import type {
@@ -80,6 +81,19 @@ export function ProjectSessionsTab({
 }: ProjectSessionsTabProps) {
   const [modalOpen, setModalOpen] = useState(false);
   const [editSession, setEditSession] = useState<EditSessionData | null>(null);
+  /** The sessions ticked to give to a part; null while she is not picking any */
+  const [selectedIds, setSelectedIds] = useState<ReadonlySet<string> | null>(null);
+  const parts = projectTotals?.parts ?? [];
+  const hasParts = parts.length > 0;
+  const picking = hasParts ? selectedIds : null;
+
+  const handleToggle = (sessionId: string) => {
+    setSelectedIds((current) => {
+      const next = new Set(current);
+      if (!next.delete(sessionId)) next.add(sessionId);
+      return next;
+    });
+  };
 
   const handleEditSession = (session: StitchSessionRow) => {
     setEditSession(editSessionOf(session));
@@ -138,6 +152,10 @@ export function ProjectSessionsTab({
     );
   }
 
+  const forNoPart = sessions.filter(
+    (session) => !session.parts.some(({ partId }) => parts.some(({ id }) => id === partId)),
+  ).length;
+
   const summaryStats: MiniStatCardProps[] | null =
     stats === null
       ? null
@@ -192,17 +210,44 @@ export function ProjectSessionsTab({
         </div>
       )}
 
-      <div className="mb-3 flex items-center justify-between">
-        <p className="text-muted-foreground text-sm">
-          {sessions.length} session{sessions.length !== 1 ? "s" : ""} logged
-        </p>
-        <Button onClick={handleOpenLog} size="sm" className="min-h-11 md:min-h-0">
-          <Plus className="mr-1.5 size-3.5" />
-          Log Session
-        </Button>
-      </div>
+      {picking ? (
+        <GiveSessionsBar
+          projectId={projectId}
+          parts={parts}
+          selected={sessions.filter(({ id }) => picking.has(id))}
+          onClose={() => setSelectedIds(null)}
+        />
+      ) : (
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <p className="text-muted-foreground text-sm">
+            {sessions.length} session{sessions.length !== 1 ? "s" : ""} logged
+            {hasParts && forNoPart > 0 && ` · ${forNoPart} for no part`}
+          </p>
+          <div className="flex items-center gap-2">
+            {hasParts && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setSelectedIds(new Set())}
+                className="min-h-11 md:min-h-0"
+              >
+                Select
+              </Button>
+            )}
+            <Button onClick={handleOpenLog} size="sm" className="min-h-11 md:min-h-0">
+              <Plus className="mr-1.5 size-3.5" />
+              Log Session
+            </Button>
+          </div>
+        </div>
+      )}
 
-      <SessionTable sessions={sessions} onEditSession={handleEditSession} />
+      <SessionTable
+        sessions={sessions}
+        parts={parts}
+        selection={picking ? { ids: picking, onToggle: handleToggle } : undefined}
+        onEditSession={handleEditSession}
+      />
 
       <LogSessionModal
         isOpen={modalOpen}
