@@ -36,6 +36,14 @@ export const sessionFormSchema = z
     message: "The parts add up to more than this session's total",
   });
 
+/** Whole sessions given to one part. */
+export const giveSessionsSchema = z.object({
+  partId: partIdSchema,
+  sessionIds: z.array(z.string().trim().min(1)).min(1, "Pick at least one session"),
+});
+
+export type GiveSessionsInput = z.input<typeof giveSessionsSchema>;
+
 export type SessionFormInput = z.input<typeof sessionFormSchema>;
 
 export const SESSION_SORT_FIELDS = ["date", "stitches", "time"] as const;

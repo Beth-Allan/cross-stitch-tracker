@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent } from "@/__tests__/test-utils";
+import { render, screen, fireEvent, within } from "@/__tests__/test-utils";
 import { SessionTable } from "./session-table";
-import type { StitchSessionRow } from "@/types/session";
+import type { LoggingPart, StitchSessionRow } from "@/types/session";
 
 function createSession(overrides: Partial<StitchSessionRow> = {}): StitchSessionRow {
   return {
@@ -219,5 +219,75 @@ describe("SessionTable — calendar-date convention", () => {
     );
 
     expect(screen.getAllByText("Nov 1, 2026")).toHaveLength(2);
+  });
+});
+
+describe("SessionTable — which part each session was for", () => {
+  const projectParts: LoggingPart[] = [
+    { id: "apr", name: "April", finished: false, stitched: 80, size: 2700 },
+    { id: "mar", name: "March", finished: false, stitched: 150, size: 2700 },
+  ];
+  const shared = createSession({
+    stitchCount: 230,
+    parts: [
+      { partId: "mar", stitches: 150 },
+      { partId: "apr", stitches: 80 },
+    ],
+  });
+
+  /** The session's words under "Part", then the same session's whole phone card. */
+  const partCell = () => {
+    const headers = screen.getAllByRole("columnheader").map((header) => header.textContent);
+    return within(screen.getAllByRole("row")[1]).getAllByRole("cell")[headers.indexOf("Part")];
+  };
+
+  it("names each part of a shared session with its stitches, in the table and on a phone", () => {
+    const { container } = render(<SessionTable sessions={[shared]} parts={projectParts} />);
+
+    expect(screen.getByRole("columnheader", { name: "Part" })).toBeInTheDocument();
+    expect(partCell()).toHaveTextContent("March 150 · April 80");
+    expect(container.querySelector("p")).toHaveTextContent("March 150 · April 80");
+  });
+
+  it("names the part alone when the whole session was for it", () => {
+    const whole = createSession({ stitchCount: 230, parts: [{ partId: "mar", stitches: 230 }] });
+    render(<SessionTable sessions={[whole]} parts={projectParts} />);
+
+    expect(partCell().textContent).toBe("March");
+  });
+
+  it("says No part for a session given to none, and for what a split leaves over", () => {
+    const { rerender } = render(
+      <SessionTable sessions={[createSession({ parts: [] })]} parts={projectParts} />,
+    );
+    expect(partCell().textContent).toBe("No part");
+
+    const partly = createSession({ stitchCount: 230, parts: [{ partId: "mar", stitches: 150 }] });
+    rerender(<SessionTable sessions={[partly]} parts={projectParts} />);
+    expect(partCell()).toHaveTextContent("March 150 · No part 80");
+  });
+
+  it("leaves a project without parts as it was", () => {
+    render(<SessionTable sessions={[createSession()]} parts={[]} />);
+
+    expect(screen.queryByRole("columnheader", { name: "Part" })).not.toBeInTheDocument();
+    expect(screen.queryByText("No part")).not.toBeInTheDocument();
+  });
+
+  it("across projects, uses each project's own parts and stays blank where there are none", () => {
+    render(
+      <SessionTable
+        showProjectName
+        sessions={[
+          createSession({ id: "plain", projectName: "Sampler", projectParts: [] }),
+          { ...shared, id: "months", projectName: "Twelve Months", projectParts },
+        ]}
+        serverSort={{ sort: { field: "date", dir: "desc" }, onSortChange: vi.fn() }}
+      />,
+    );
+
+    expect(partCell()).toBeEmptyDOMElement();
+    expect(screen.getAllByRole("row")[2]).toHaveTextContent("Twelve MonthsMarch 150 · April 80");
+    expect(screen.queryByText("No part")).not.toBeInTheDocument();
   });
 });

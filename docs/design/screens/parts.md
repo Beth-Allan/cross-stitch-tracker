@@ -274,7 +274,15 @@ Stitching Progress and Pattern Details follow it, unchanged.
 - **Give several to a part in one step.** `s=sessions&v=give`. "Select" puts a tick box on every
   session and takes the edit buttons away. The header becomes a bar: "5 selected" · "Give to" and a
   part · "Cancel" · "Give 5 sessions" · "Each session keeps its date, time and stitches. Only the
-  part changes." Call ⑫.
+  part changes." Call ⑫. **Past the part's size it asks first, in the bar** (D-166): "This takes March past
+  100% — 2,780 of 2,700 stitches. Give them anyway?", and pressing the button again gives them.
+- **The Sessions page says it too** (D-166): the same "Part" words, after the project's name. A session on a
+  project with no parts is left blank, and the column is there only when a listed session's project has
+  parts. Giving sessions to a part stays on the project's own tab.
+
+S-5b's own calls, for her to see on its preview: a session given only partly to parts reads "March 150 · No
+part 80"; "28 for no part" counts the sessions given to no part at all, and goes when there are none; "Select"
+starts with nothing ticked.
 
 Sessions logged before the parts existed are for no part, and leaving them so is fine.
 
@@ -355,8 +363,6 @@ rule 4), with the recommendation given here where there is one.
 - **The offer to finish the project** when its last expected part is finished (S-6, S-R5).
 - **"Open pattern" when the last part stitched has no file** (S-13). Recommended: the button is
   left off.
-- **The Sessions page**, which lists every project's sessions (S-5b). Recommended: the same "Part"
-  words as the project's tab.
 - **A shopping figure that is both "so far" and "+ unknown"** (S-11).
 
 These follow a pattern the app already has, so they need no drawing: the "Remove part" dialog is

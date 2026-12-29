@@ -41,6 +41,20 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-29 · D-166 · The Sessions page says the part too, and the give-to-a-part warning sits in its bar — ruled at `/work-item S-5b`
+
+**What needed a ruling.** Two things the parts canon had not drawn: whether the Sessions page, which lists every
+project's sessions, gains the "Part" column, and where the "past 100%" question goes when several sessions given to
+a part take it past its size.
+
+**Surfaced to Beth:** for the page, "Yes, where there are parts (Recommended)", with a session on a project that has
+no parts left blank, or "No, only on the project's tab"; for the question, "In the bar at the top (Recommended)",
+where pressing the button again gives them, or "In a separate box".
+
+**Her ruling, 2026-12-29:** "Yes, where there are parts (Recommended)" and "In the bar at the top (Recommended)".
+
+**What it changed.** Canon §11 and "Not drawn". No test removal.
+
 ### 2026-12-28 · D-165 · A chart with no width × height is asked for it before "Use" is offered — ruled at `/work-item S-3c`
 
 **What needed a ruling.** "Use 12,400" clears the count Beth typed (D-142 ①). A chart may be saved with a count and

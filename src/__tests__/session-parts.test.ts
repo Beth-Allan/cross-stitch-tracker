@@ -31,6 +31,7 @@ const {
   getAllSessions,
   getProjectSessionStats,
   getSessionsForProject,
+  giveSessionsToPart,
   updateSession,
 } = await import("@/lib/actions/session-actions");
 const { getChart } = await import("@/lib/actions/chart-actions");
@@ -246,6 +247,113 @@ describe("editing and deleting a shared session", () => {
   });
 });
 
+describe("giving earlier sessions to a part", () => {
+  const savedSessions = (projectId: string) =>
+    database.prisma.stitchSession.findMany({ where: { projectId }, orderBy: { id: "asc" } });
+
+  it("gives five to March and leaves the project's total and every session as it was", async () => {
+    const { projectId, partIds } = await projectWith(["March", "April"], {
+      startingStitches: 1000,
+    });
+    const given = [];
+    for (const [index, stitchCount] of [240, 150, 420, 205, 310].entries()) {
+      given.push(
+        await logged(projectId, {
+          date: `2026-03-0${index + 1}`,
+          stitchCount,
+          timeSpentMinutes: 60 + index,
+          parts: [],
+        }),
+      );
+    }
+    const left = await logged(projectId, { stitchCount: 90, parts: [] });
+    const before = await savedSessions(projectId);
+
+    assertSuccess(await giveSessionsToPart(projectId, { partId: partIds[0], sessionIds: given }));
+
+    expect(await Promise.all(given.map(splitOf))).toEqual([
+      { March: 240 },
+      { March: 150 },
+      { March: 420 },
+      { March: 205 },
+      { March: 310 },
+    ]);
+    expect(await splitOf(left)).toEqual({});
+    expect(await savedSessions(projectId)).toEqual(before);
+    expect(await progressOf(projectId)).toBe(2415);
+  });
+
+  it("gives a session shared 150 and 80 to a third part as one row of 230", async () => {
+    const { projectId, partIds } = await projectWith(["March", "April", "May"]);
+    const [march, april, may] = partIds;
+    const id = await logged(projectId, {
+      stitchCount: 230,
+      parts: [
+        { partId: march, stitches: 150 },
+        { partId: april, stitches: 80 },
+      ],
+    });
+
+    assertSuccess(await giveSessionsToPart(projectId, { partId: may, sessionIds: [id] }));
+
+    expect(
+      await database.prisma.stitchSessionPart.findMany({
+        select: { sessionId: true, partId: true, stitches: true },
+      }),
+    ).toEqual([{ sessionId: id, partId: may, stitches: 230 }]);
+    expect(await progressOf(projectId)).toBe(230);
+  });
+
+  it("gives the whole of a session that was partly for the same part", async () => {
+    const { projectId, partIds } = await projectWith(["March"]);
+    const id = await logged(projectId, { parts: [{ partId: partIds[0], stitches: 150 }] });
+
+    assertSuccess(await giveSessionsToPart(projectId, { partId: partIds[0], sessionIds: [id] }));
+
+    expect(await splitOf(id)).toEqual({ March: 230 });
+  });
+
+  it("refuses them all when one is another project's, and changes nothing", async () => {
+    const mine = await projectWith(["March", "April"]);
+    const other = await projectWith(["Border"]);
+    const own = await logged(mine.projectId, {
+      parts: [{ partId: mine.partIds[1], stitches: 80 }],
+    });
+    const theirs = await logged(other.projectId, { parts: [] });
+
+    const result = await giveSessionsToPart(mine.projectId, {
+      partId: mine.partIds[0],
+      sessionIds: [own, theirs],
+    });
+
+    assertFailure(result);
+    expect(result.error).toBe(
+      "One of those sessions is no longer on this project. Reload the page and try again.",
+    );
+    expect(await splitOf(own)).toEqual({ April: 80 });
+    expect(await splitOf(theirs)).toEqual({});
+  });
+
+  it("refuses another project's part and changes nothing", async () => {
+    const mine = await projectWith(["March"]);
+    const other = await projectWith(["Border"]);
+    const own = await logged(mine.projectId, {
+      parts: [{ partId: mine.partIds[0], stitches: 80 }],
+    });
+
+    const result = await giveSessionsToPart(mine.projectId, {
+      partId: other.partIds[0],
+      sessionIds: [own],
+    });
+
+    assertFailure(result);
+    expect(result.error).toBe(
+      "One of those parts is no longer on this project. Reload the page and try again.",
+    );
+    expect(await splitOf(own)).toEqual({ March: 80 });
+  });
+});
+
 describe("what each part has been given so far", () => {
   const figures = (parts: { name: string; stitched: number }[]) =>
     Object.fromEntries(parts.map(({ name, stitched }) => [name, stitched]));
@@ -353,5 +461,28 @@ describe("what the logging box is given", () => {
     assertSuccess(all);
     expect(all.sessions[0].parts).toEqual(split);
     expect(names(all.sessions[0].projectParts)).toEqual(["April", "March"]);
+  });
+
+  it("lists a shared session's parts in the project's own order, by either list", async () => {
+    const { projectId, partIds } = await projectWith(["March", "April"]);
+    const [march, april] = partIds;
+    await logged(projectId, {
+      parts: [
+        { partId: april, stitches: 80 },
+        { partId: march, stitches: 150 },
+      ],
+    });
+    const inOrder = [
+      { partId: march, stitches: 150 },
+      { partId: april, stitches: 80 },
+    ];
+
+    const own = await getSessionsForProject(projectId);
+    assertSuccess(own);
+    expect(own.sessions[0].parts).toEqual(inOrder);
+
+    const all = await getAllSessions({ page: 1, sort: "date", dir: "desc" });
+    assertSuccess(all);
+    expect(all.sessions[0].parts).toEqual(inOrder);
   });
 });
