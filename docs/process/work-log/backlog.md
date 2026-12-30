@@ -391,23 +391,20 @@ leave them behind.
 
 ## From `/stage-review S`, 2026-12-30 — ideas, none applied
 
-What nine readers of the whole stage would make better. Nothing here is broken: the faults became S-15 to
-S-20 and ledger rows. For `/cleanup`, or `/tweak` if Beth wants one.
+What nine readers of the whole stage would make better. Each is smaller than a fault: the faults became S-15
+to S-21 and ledger rows. For `/cleanup`, or `/tweak` if Beth wants one.
 
 - **Parts tab and Sessions tab:** neither "N selected" bar stays in view on a long list; the give bar answers
   by toast and the finish bar in place; "Add parts" greys its button without a word when the count is blank;
-  the "Name them" buttons have no group name; a long part name in a box's title runs under its close button;
-  "Remove part" and "Remove colour" buttons are 32px on a phone where the rest are 44px; a dead strip round a
-  row's file button swallows the tap.
+  the "Name them" buttons have no group name; a dead strip round a row's file button swallows the tap.
 - **Parts card:** a square names its part on hover only, which a touch screen never shows; its percentages
   are 10px; one shared square for it and the part row.
 - **Logging and sessions:** typing 230 beside March on an old "no part" session leaves 230 in "Not for a
   part" too, so the total doubles unless that row is cleared (drawn so, canon 4B); the past-its-size question
   says "takes" when the part was past it already; giving sessions to a part can raise the project's progress
-  and warns only of the part's size; two sessions on one date have the same tick-box name.
-- **Edit and the notices:** Edit sends a part's name and size whole, so a stale tab can blank a size set in
-  another; after "Use 12,400" the kept sum stays behind, so a count typed later against that same sum raises
-  no notice (the letter of D-142 ②).
+  and warns only of the part's size.
+- **The notices:** after "Use 12,400" the kept sum stays behind, so a count typed later against that same sum
+  raises no notice (the letter of D-142 ②).
 - **Elsewhere:** "Delete Project" names supplies and not parts or their pictures; the chart form's "Supply
   total" hint adds in sums that are only "so far", unmarked; "STITCHES IN COLLECTION" may wrap at five
   cards across near 1280px, and a part row's line may be cut at 390px with five-digit counts (both need

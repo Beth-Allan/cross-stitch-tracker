@@ -2644,7 +2644,8 @@ From D-136 and D-139. An item cites these by number and never restates them.
   finished or the session is given to it. It never counts twice.
   She stitched them, so top-ups count in "Total Stitches" on both dashboards, and the Stats page names them once
   as untracked (S-12). No one knows the day, so they stay out of every figure tied to days: averages, today
-  to this year, streaks, biggest session (D-139 ⑬, ⑭).
+  to this year, streaks, biggest session (D-139 ⑬, ⑭). **D-173, 2026-12-30:** a part with only a width × height
+  tops up nothing; S-16 builds it and rewrites step 2.
 
 - **S-R5 Nothing about a part changes the project's status.** Finishing the last expected part offers to finish
   the project and never does it.
@@ -3102,7 +3103,8 @@ Every chart has a width × height (VOC-014), so a project's total never reads "s
   be" threw "clear() is only supported on editable elements" (`:423`): the box was still held by the save before
   it. Ledger, 2026-12-29 row for this file: its third sighting, and its first of the second test. S-14 did not
   touch the file; it passes three runs in a row on a quiet machine. The pending state is `isPending` in
-  `add-colour-field.tsx`; the test above the first one waits, and is the pattern.
+  `add-colour-field.tsx`; two tests above the first one, `await colours.findByRole("status")` waits, and is the
+  pattern.
 - **Standard:** the tests change and nothing else: no app code, no title changed, no assertion loosened or dropped
   (`test-removal.md`). Wait for what Beth would see (`findBy…`, or the box enabled again), never for a length of
   time. Read the whole file for the same shape, an assertion or typing straight after a click that starts a save,
@@ -3129,8 +3131,12 @@ Every chart has a width × height (VOC-014), so a project's total never reads "s
   it reads 100% (SES-011). S-R4's wording in S-0 follows; the fact is recorded through `/stitch-fact`, beside SES-011.
 - **Traps:** ① `part-top-ups.test.ts`, "sizes a part by width × height when it has no count", pins the old rule.
   Changing it rests on D-173, and the commit carries the trailer (`test-removal.md`). ② The parts' "untracked"
-  figures must still add up to the Stats page's line (S-6 trap ⑪).
-- **Done-when:** test-first, on D-163's example against a real database: project 200 × 300, nine expected, a frame
+  figures must still add up to the Stats page's line (S-6 trap ⑪). ③ **One field carries both sizes today:**
+  `LoggingPart.size` (`logging-parts.ts`) is `partSize(part).count`, and `over-total.ts` reads it for the top-up
+  (`topUpChange`) and for the part's own past-its-size question (`partPastSize`). Only the first changes: a part
+  of 45 × 40 still asks at 1,800, and `session-parts.test.ts`, "gives the logging box each part's figure and its
+  size, by either list", stays as it is.
+- **Done-when:** test-first, on the example S-3's brief worked for D-163, against a real database: project 200 × 300, nine expected, a frame
   sized only 200 × 300 with 9,000 logged and marked finished, eight parts of 5,000 → progress 9,000 of 60,000; the
   frame reads finished and 100% with no untracked line; Stats shows no untracked stitches; a further 5,000 logged to
   part 2 raises no past-100% question. The frame then given a count of 10,000 → its line reads "1,000 untracked",
@@ -3197,7 +3203,10 @@ Every chart has a width × height (VOC-014), so a project's total never reads "s
 - **Done-when:** test-first, by `toHaveFocus`: after "Select" the bar's first control has focus, and after "Cancel"
   or a finished step "Select" has it again, on both tabs; the same for the finish step, Edit, "Clear date" and "See
   all parts". The three pickers do not zoom the page on an iPhone; each link in the open part is 24px tall or
-  clear of its neighbour at 820px; a 60-character file name with no space wraps in all three error lines; preview seen.
+  clear of its neighbour at 820px; a 60-character file name with no space wraps in all three error lines; the
+  buttons of "Remove part" and "Remove colour" are 44px on a phone, as the stage's others are; a 200-character
+  part name in a box's title stays clear of its close button; two sessions on one date have tick boxes a screen
+  reader can tell apart; preview seen.
 
 ### S-19 The Parts card shows a part's small picture — **from `/stage-review S`; ungated while `src/lib/actions/storage/` is not touched; UI-touching; preview before merge**
 
@@ -3245,10 +3254,36 @@ Every chart has a width × height (VOC-014), so a project's total never reads "s
   1,000 → 850, the file on the chart with no part, the need 3 → 2 skeins, both stored pictures gone, Stats untracked
   150 → 0 and parts finished 1 → 0; "parts expected" set to 12 on a fully kitted project with part-counted colours →
   below 100%, "Kit up first" on the gallery and the shopping page alike, and blank again → 100%; starting stitches
-  2,500, three parts of 1,000 finished, then a session of 300 → 3,300 on the project and both dashboards, Stats 300
-  logged and 3,000 untracked; a session shared 150 and 80, the first part finished (1,080), the second removed →
+  2,500, three parts of 1,000 finished, then a session of 300 dated the day after the last finish → 3,300 on the
+  project and both dashboards, Stats 300 logged and 3,000 untracked; a session shared 150 and 80, the first part finished (1,080), the second removed →
   1,000; a part of 1,000 finished with nothing logged, then 300 for no part the day after (1,300), that
   session's date moved to before the finish → 1,000.
+
+### S-21 Small faults in the part and session writes — **from `/stage-review S`; ungated; nothing visible but two messages**
+
+- **Goal:** five small faults in the stage's own writes. None loses anything Beth would see today with one tab
+  open; each is a place where two tabs, or an odd row, get a wrong answer or a blank one.
+- **Evidence:** read in the code at `/stage-review S`, none reproduced on a screen:
+  - `countStitches` (`src/lib/actions/part-colours.ts`) is a raw SQL statement with no safety comment. Security
+    checklist §3: "No raw SQL without an ownership check and a safety comment". Nothing is exposed: every value is
+    a bound parameter and both callers have checked the part and project are hers. The stage's other two raw
+    statements carry one (`project-progress.ts`, `session-actions.ts`).
+  - `finishPart` (`part-actions.ts`) also serves "change the date", so "Mark finished" with the date blank, sent from
+    a tab loaded before another tab finished that part with a date, clears the date. `finishParts` refuses this
+    case: "its own date would be replaced unseen".
+  - `keepOwnCount` and `followPartsSum` check `stillAsSeen` and then write, with nothing held between the two.
+  - `updatePart` is sent a part's name and size whole, so an Edit left open can blank a size set in another tab.
+    Files and colours are sent as what changed (S-10 trap ②).
+  - `createSession` and `updateSession` check a session's parts before the transaction opens, so a part removed in
+    between meets the database's own refusal (S-1) and reads "Failed to update session". `giveSessionsToPart` on a
+    session of 0 stitches fails the same way, since a split of 0 is refused; the form has always asked for at
+    least 1, so such a row would have come in some other way.
+- **Standard:** S-R8. Each refusal says what happened in the words its neighbours use ("no longer on this
+  project"), and a refused write changes nothing and refreshes nothing.
+- **Done-when:** test-first: the comment; a part finished in another tab with a date keeps it when a stale "Mark
+  finished" arrives, and "change the date" still works; "Keep" and "Use" hold the project, pinned by the order of
+  calls; a stale Edit that changes only the name leaves a size set elsewhere alone; a part removed mid-save and a
+  session of 0 each get their own message.
 
 ## Stage G — shared projects: separate projects, one lot of supplies (created by the 2026-12-27 `/plan-feature sharing`; Beth's rulings D-136, D-148)
 

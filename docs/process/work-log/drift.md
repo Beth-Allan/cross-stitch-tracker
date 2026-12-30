@@ -46,7 +46,7 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 **What needed a ruling.** Two rulings met. D-163 keeps a part's width × height out of the project's **total**,
 because a SAL's frame can be the size of the whole design (VOC-013). The **top-up** a finished part gets (S-R4,
 SES-011) still sized the part as "its count, or its width × height" (SES-012), so finishing the frame put the
-rectangle back. On D-163's own example, a 200 × 300 project with nine parts expected, the frame sized only 200 ×
+rectangle back. On the example S-3's brief worked for D-163, a 200 × 300 project with nine parts expected, the frame sized only 200 ×
 300 and eight parts of 5,000: 9,000 logged to the frame, then marked finished, added 51,000 untracked stitches.
 The project read 60,000 of 60,000 with eight parts unstitched, both dashboards' "Total Stitches" and the Stats
 page's untracked line rose by 51,000, and the next session tripped the past-100% warning. Three of the stage
