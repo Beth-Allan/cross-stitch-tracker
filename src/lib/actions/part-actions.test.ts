@@ -557,6 +557,21 @@ describe("a save worked out from what is already there holds the project before 
   });
 });
 
+it.each([
+  ["a stale Mark finished", false],
+  ["a stale Change date", true],
+])("finishPart refreshes nothing when it refuses %s", async (_, changesDate) => {
+  mockPrisma.projectPart.updateMany.mockResolvedValueOnce({ count: 0 });
+
+  const result = await finishPart("proj-1", "part-1", { finishDate: null, changesDate });
+
+  assertFailure(result);
+  expect(result.error).toBe("The parts have changed. Reload the page and pick again.");
+  expect(mockPrisma.project.update).not.toHaveBeenCalled();
+  expect(mockRevalidatePath).not.toHaveBeenCalled();
+  expect(mockRevalidateTag).not.toHaveBeenCalled();
+});
+
 describe("finishPart's date", () => {
   it.each([
     ["one that is not a day", "2026-02-31", "Finish date doesn't look right. Check the year."],

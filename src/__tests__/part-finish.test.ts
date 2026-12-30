@@ -529,6 +529,16 @@ describe("an Edit left open while another tab saves", () => {
       await database.prisma.projectPart.findUnique({ where: { id: partIds[0] } }),
     ).toMatchObject({ name: "March", ...sized });
   });
+
+  it("saves when neither the name nor the size was changed", async () => {
+    const { projectId, partIds } = await projectWith(1);
+
+    assertSuccess(await updatePart(projectId, partIds[0], {}));
+
+    expect(
+      await database.prisma.projectPart.findUnique({ where: { id: partIds[0] } }),
+    ).toMatchObject({ name: "Part 1", stitchCount: 1000 });
+  });
 });
 
 describe("finishing several parts in one step", () => {

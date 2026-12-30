@@ -11,7 +11,7 @@ import { colourChange, coloursOf, partBefore, type ProjectColour } from "./part-
 import { EditColoursField } from "./part-colours-field";
 import { EditPartFilesField } from "./part-files-field";
 import { PictureField, type SavedPictureData } from "./part-picture";
-import { nameAndSizeChange, sizeInputOf, sizeTextOf } from "./part-size";
+import { nameAndSizeChange, sizeInputOf, sizeTextOf, type NameAndSize } from "./part-size";
 import { usePartFiles } from "./use-part-files";
 import { usePictureChoice } from "./use-part-picture";
 import { usePartWrite } from "./use-part-write";
@@ -50,6 +50,7 @@ export function PartEditForm({
   // What she started from, so what another tab saves meanwhile is not taken for a change of hers
   const [startedWith] = useState(part);
   const [startedColours] = useState(() => coloursOf(part));
+  const sentBefore = useRef<Partial<NameAndSize>>({});
   const [name, setName] = useState(part.name);
   const [size, setSize] = useState(() => sizeTextOf(part));
   const [picked, setPicked] = useState(startedColours);
@@ -68,12 +69,15 @@ export function PartEditForm({
       formRef,
       picture,
       write,
-      action: (changes) =>
-        updatePart(projectId, part.id, {
-          ...nameAndSizeChange(startedWith, typed),
+      action: (changes) => {
+        const nameAndSize = nameAndSizeChange(startedWith, typed, sentBefore.current);
+        sentBefore.current = nameAndSize;
+        return updatePart(projectId, part.id, {
+          ...nameAndSize,
           ...changes,
           ...colourChange(startedColours, picked),
-        }),
+        });
+      },
       onDone: onClose,
     });
   }

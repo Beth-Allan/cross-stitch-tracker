@@ -248,6 +248,28 @@ describe("one part, open", () => {
     ]);
   });
 
+  it("takes a figure back that a save whose answer was lost may have left there", async () => {
+    vi.spyOn(console, "error").mockImplementationOnce(() => {});
+    vi.mocked(updatePart).mockRejectedValueOnce(new Error("offline"));
+    vi.mocked(updatePart).mockResolvedValue({ success: true });
+    renderTab([MARCH]);
+    await userEvent.click(row("March"));
+    await userEvent.click(screen.getByRole("button", { name: "Edit" }));
+    await userEvent.type(screen.getByLabelText("Stitch count"), "26500");
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    await screen.findByRole("alert");
+
+    await userEvent.clear(screen.getByLabelText("Stitch count"));
+    await userEvent.click(await screen.findByRole("button", { name: "Save" }));
+
+    await waitFor(() => expect(updatePart).toHaveBeenCalledTimes(2));
+    expect(vi.mocked(updatePart).mock.calls[1]).toStrictEqual([
+      "proj-1",
+      "p3",
+      { stitchCount: null },
+    ]);
+  });
+
   it("can clear a size", async () => {
     vi.mocked(updatePart).mockResolvedValue({ success: true });
     renderTab([JANUARY]);
