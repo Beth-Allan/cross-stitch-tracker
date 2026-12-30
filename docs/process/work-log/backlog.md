@@ -253,6 +253,18 @@ leave them behind.
   a design session owns is what the browser is asked to draw. _(from the 2026-08-16
   maintenance-ledger row, which flagged this as a design-track question, not a lint opinion)_
 
+**Whole-app, the palette itself** — DS-1, the foundation session:
+
+- **Four pairs of today's colours fall short of the contrast a reader needs** (WCAG AA: 4.5 to 1 for text,
+  3 to 1 for a box's edge), worked out from the tokens in `src/app/globals.css` by the Impeccable audit at
+  `/stage-review S`, 2026-12-30, and not seen on a screen. A form's hint text (`text-muted-foreground/70`,
+  `form-primitives/form-field.tsx`) is 2.74 to 1 on a card and 3.97 in dark mode; Stage S leans on it, since
+  "No date. It will read…" is the only sign that an emptied date box is empty. `text-primary` as a small link
+  is 3.67 to 1 on a card, and so is white on the primary button; the open part's actions are such links.
+  Grey on grey (a part row's number square, "5 of 24 ticked") is 4.42. An input's border is 1.49, and the
+  destructive button's text 3.99. Whatever palette DS-1 lands should clear these by its tokens, not screen
+  by screen.
+
 **Chart form + detail** — redesign #1 (D-07), design item DS-2 → build item D-2:
 
 - **The cover's crop guide dims the whole page.** In focal-point edit mode the 4:3 guide dims
@@ -376,6 +388,33 @@ leave them behind.
 - **"Series - improve series page"** _(Beth's list, 2026-12-27, her item 7)_: her words in full; what else
   she has in mind was not asked. The three inputs above are DS-6's to show her. The series name on a chart's
   page and on cards, and the Series tab's covers, are built (tweak list, 6), as are 10 and 11 there; 14 is queued sooner.
+
+## From `/stage-review S`, 2026-12-30 — ideas, none applied
+
+What nine readers of the whole stage would make better. Nothing here is broken: the faults became S-15 to
+S-20 and ledger rows. For `/cleanup`, or `/tweak` if Beth wants one.
+
+- **Parts tab and Sessions tab:** neither "N selected" bar stays in view on a long list; the give bar answers
+  by toast and the finish bar in place; "Add parts" greys its button without a word when the count is blank;
+  the "Name them" buttons have no group name; a long part name in a box's title runs under its close button;
+  "Remove part" and "Remove colour" buttons are 32px on a phone where the rest are 44px; a dead strip round a
+  row's file button swallows the tap.
+- **Parts card:** a square names its part on hover only, which a touch screen never shows; its percentages
+  are 10px; one shared square for it and the part row.
+- **Logging and sessions:** typing 230 beside March on an old "no part" session leaves 230 in "Not for a
+  part" too, so the total doubles unless that row is cleared (drawn so, canon 4B); the past-its-size question
+  says "takes" when the part was past it already; giving sessions to a part can raise the project's progress
+  and warns only of the part's size; two sessions on one date have the same tick-box name.
+- **Edit and the notices:** Edit sends a part's name and size whole, so a stale tab can blank a size set in
+  another; after "Use 12,400" the kept sum stays behind, so a count typed later against that same sum raises
+  no notice (the letter of D-142 ②).
+- **Elsewhere:** "Delete Project" names supplies and not parts or their pictures; the chart form's "Supply
+  total" hint adds in sums that are only "so far", unmarked; "STITCHES IN COLLECTION" may wrap at five
+  cards across near 1280px, and a part row's line may be cut at 390px with five-digit counts (both need
+  seeing); `animate-pulse` in `part-row.tsx` is outside the reduced-motion rule.
+- **At the stage's seal:** `docs/design/screens/parts.md` still carries a dozen "its own calls, for her to
+  see on its preview" paragraphs as if pending. Each PR's preview is where she saw them; `/walkthrough S`
+  is the moment to mark them seen.
 
 ## Deferred hardening
 

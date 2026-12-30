@@ -3091,6 +3091,165 @@ Every chart has a width × height (VOC-014), so a project's total never reads "s
   12 in and a trio; twelve expected with fourteen in → "of 14" on the gallery and "14 parts" on What's Next; each
   dashboard card; preview seen.
 
+### S-15 The colours-box tests that fail now and then — **from `/stage-review S`; ungated; tests only; nothing visible**
+
+- **Goal:** two tests read the screen before a save has settled, and fail on a busy machine while the app is
+  right. They turned main red on 2026-12-30. A check that fails by chance teaches every session to run it again,
+  which is how a real failure gets through.
+- **Evidence:** main's run 52799383445 (S-14's merge, 2 of 5,725): in
+  `src/components/features/charts/project-detail/parts-tab-colours.test.tsx`, "only ticks a colour that is on the
+  project already" read "Adding..." where it expected the message (`:547`), and "holds Done on a figure no count can
+  be" threw "clear() is only supported on editable elements" (`:423`): the box was still held by the save before
+  it. Ledger, 2026-12-29 row for this file: its third sighting, and its first of the second test. S-14 did not
+  touch the file; it passes three runs in a row on a quiet machine. The pending state is `isPending` in
+  `add-colour-field.tsx`; the test above the first one waits, and is the pattern.
+- **Standard:** the tests change and nothing else: no app code, no title changed, no assertion loosened or dropped
+  (`test-removal.md`). Wait for what Beth would see (`findBy…`, or the box enabled again), never for a length of
+  time. Read the whole file for the same shape, an assertion or typing straight after a click that starts a save,
+  and fix each one found.
+- **Done-when:** both tests wait for the settled screen; the file passes twenty runs in a row while the whole suite
+  runs beside it; the ledger row is resolved.
+
+### S-16 A finished part with only a width × height tops up nothing — **from `/stage-review S`; ungated; no screen changes, the figures do**
+
+- **Goal:** marking a SAL's frame finished must not count the whole design as stitched. Today it does, and the
+  project reads 100% with eight parts to go.
+- **Evidence:** D-173 (Beth, 2026-12-30), picked as put to her: "A finished part with only a width × height still
+  reads 100% and shows as finished, but adds no untracked stitches to the project: only what you logged counts. The
+  moment you give it a real stitch count, the top-up applies as usual." It carries D-163 (2026-12-28), "only real
+  stitch counts add up", from the total to the top-up; VOC-013 is the frame. The code: `partTopUps` in
+  `src/lib/utils/part-top-ups.ts` sizes a part with `partSize(part).count`, which falls back to width × height, for
+  the shortfall and for "logged past its size". The same sizing is read by `topUpChange`
+  (`src/components/features/sessions/over-total.ts`, the question asked before a save), by the part row's
+  "untracked" line and by `whatElseChanges` in `remove-part-dialog.tsx`.
+- **Standard:** S-R4, with its second step reading "a part's shortfall is its **stitch count** less what was logged
+  to it". One helper says what a part can be topped up to, and every reader above uses it. The reviewer's reading
+  in D-173, not Beth's words: such a part is also never "logged past its size" in step 3. A part's own row is
+  unchanged: its width × height is still its size and its percentage until it is finished (SES-012), and finished
+  it reads 100% (SES-011). S-R4's wording in S-0 follows; the fact is recorded through `/stitch-fact`, beside SES-011.
+- **Traps:** ① `part-top-ups.test.ts`, "sizes a part by width × height when it has no count", pins the old rule.
+  Changing it rests on D-173, and the commit carries the trailer (`test-removal.md`). ② The parts' "untracked"
+  figures must still add up to the Stats page's line (S-6 trap ⑪).
+- **Done-when:** test-first, on D-163's example against a real database: project 200 × 300, nine expected, a frame
+  sized only 200 × 300 with 9,000 logged and marked finished, eight parts of 5,000 → progress 9,000 of 60,000; the
+  frame reads finished and 100% with no untracked line; Stats shows no untracked stitches; a further 5,000 logged to
+  part 2 raises no past-100% question. The frame then given a count of 10,000 → its line reads "1,000 untracked",
+  progress rises by 1,000 and the total is 50,000. A part sized only 50 × 60 with 3,500 logged covers no other part's shortfall. S-R4's five worked cases and
+  S-6's done-when figures are unchanged.
+
+### S-17 The removal boxes say everything that changes — **from `/stage-review S`; ungated; UI-touching; preview before merge**
+
+- **Goal:** S-R6 promises that the box Beth confirms a removal in "says all of that". Three items each added a
+  line and none added the total's, so it can tell her nothing else changes while her project's total drops.
+- **Evidence:** S-R6: "Removing a part keeps its sessions' stitches on the project and its file on the chart. Its
+  picture and colour ticks go, and a total, a top-up or a skein need that came from it changes. The dialog says
+  all of that." As built:
+  - `remove-part-dialog.tsx` (`whatElseChanges`) ends on "Everything else on the project stays as it is." It is
+    not given the chart, so with her own count blank and three parts of 1,000 it says so while the total goes
+    3,000 → 2,000, and with "parts expected" at 3 while it falls back to width × height. On a part with ticks the
+    same sentence is followed by "Its colour ticks go too". No line says the part's sessions stay on the project.
+  - Taking a part off a project whose expected parts were all in turns each part-counted colour back to "so far"
+    and lowers the kitting percentage (D-170 ②, KIT-009); the box speaks of colours only when that part had
+    stitches typed.
+  - `supply-table/remove-supply-dialog.tsx` and the catalogue's `designers/delete-confirmation-dialog.tsx`
+    (`supply`) name the parts a colour comes off and not the stitches typed for it there, which go with the ticks.
+    S-11 gave "Remove part" that sentence and not these two.
+  - `overview-tab.tsx` puts "Auto-calculated from N sessions" under "Completed", which since S-6 and S-7 is also
+    starting stitches and top-ups.
+  - `parts-tab.tsx` shows the "12 parts added" note whenever the number just added equals the number of parts, so
+    add twelve, remove one, add one brings it back.
+- **Standard:** every line shows only when it is true of that part or colour (S-2 trap ③), and the total line comes
+  from `chartTotal` before and after, never a second rule. The words are the builder's, shown to Beth on the preview.
+  The canon follows in the same PR where it gives a box's words, and four stale lines in
+  `docs/design/screens/parts.md` are corrected with it: §2's header lists "Select" and "Add part" without "Add
+  pattern files" (D-169, its own §7); §10 says "Every chart has a width × height" three lines under D-165's chart
+  without one; §4 says Stitching Progress shows "first" and §9 says the Parts card is first, which is what is built;
+  and the build-time asides ("this line said 9 until S-4", "A control whose item has not landed…") go.
+- **Done-when:** test-first: a trio with a blank count and three parts of 1,000, one removed → the box says the
+  total goes from 3,000 to 2,000; her own count typed → no total line; three expected and three in, one removed →
+  it names the width × height figure the total falls back to; "Everything else … stays" never sits beside a line
+  that says something changes; a part with sessions says their stitches stay on the project; a colour with 420 and
+  260 typed on two parts says those go, from the project's Supplies tab and from the catalogue; the Overview's
+  caption is true for a project with a top-up or starting stitches and unchanged for one with sessions alone; the
+  "added" note does not come back; the canon's four lines; preview seen.
+
+### S-18 Keyboard and touch on the Parts and Sessions tabs — **from `/stage-review S`; ungated; UI-touching; preview before merge**
+
+- **Goal:** Beth uses the app in Safari on a Mac, an iPad and an iPhone. Where a button replaces itself the
+  keyboard's place is lost, three pickers make an iPhone zoom in, and some links are a single line of text to tap
+  on an iPad.
+- **Evidence:** the Impeccable audit at `/stage-review S`, **read from the code and not seen on a screen**:
+  - Focus is dropped, with nothing handing it on, at "Select" and "Cancel" on Parts (`parts-tab.tsx`,
+    `finish-parts-bar.tsx`) and on Sessions (`project-sessions-tab.tsx`, `give-sessions-bar.tsx`); "Mark finished"
+    opening the finish step and its Save or Cancel (`part-row.tsx`); Edit's Save or Cancel; "Clear date", which
+    removes itself (`finish-date-box.tsx`); "See all parts" (`parts-card.tsx`). `part-amount-rows.tsx` hands focus
+    on for the logging box's "more parts" line, and is the pattern.
+  - Three pickers are 14px at every width: `add-pattern-files.tsx`, `add-parts-dialog.tsx`,
+    `give-sessions-bar.tsx`. The app's `Input` is `text-base md:text-sm` so that iPhone Safari does not zoom.
+  - `min-h-11 md:min-h-0` on a bare text button (`part-row.tsx`, `part-picture.tsx`, `parts-card.tsx`) leaves a
+    20px line from 768px up, and an iPad upright is 820px. The Colours links wrap with no gap between rows.
+  - "<file name>: Upload failed…" has no wrapping in `part-edit-form.tsx`, `add-part-dialog.tsx` and
+    `finish-part-form.tsx`; `add-pattern-files.tsx` has `wrap-anywhere`.
+- **Standard:** the canon's layout is unchanged, and no colour or typeface is touched (DS-1's; the audit's contrast
+  figures are in the backlog under it). Look in WebKit at 390, 820 and 1280.
+- **Traps:** ① Every line above was read, not seen: check each on a screen first, and drop one that does not
+  happen, saying so in the PR.
+- **Done-when:** test-first, by `toHaveFocus`: after "Select" the bar's first control has focus, and after "Cancel"
+  or a finished step "Select" has it again, on both tabs; the same for the finish step, Edit, "Clear date" and "See
+  all parts". The three pickers do not zoom the page on an iPhone; each link in the open part is 24px tall or
+  clear of its neighbour at 820px; a 60-character file name with no space wraps in all three error lines; preview seen.
+
+### S-19 The Parts card shows a part's small picture — **from `/stage-review S`; ungated while `src/lib/actions/storage/` is not touched; UI-touching; preview before merge**
+
+- **Goal:** S-9 makes and stores a small copy of every part's picture, and nothing shows it. The Overview's
+  squares load the full-size picture for a 36px square, so a SAL with twelve finished photos loads twelve.
+- **Evidence:** `thumbnailKey` is written at `storage/part-picture.ts` and `storage/image-storage.ts`, and read only
+  by the clean-up and the ownership check. `src/app/(dashboard)/charts/[id]/(detail)/page.tsx` signs `pictureKey`
+  alone; `parts-card.tsx` and Edit's small preview draw from it. A cover already has the two (`coverThumbnailUrl`).
+- **Standard:** the page signs the small copy through the function it already calls. A change inside
+  `src/lib/actions/storage/` makes this item gated: stop and say so. The look is unchanged.
+- **Done-when:** test-first: the Parts card's squares and Edit's preview use the small copy, and the full picture
+  where a part has none; the open part's large picture is still the full one; preview seen.
+
+### S-20 Tests for what the stage relies on — **from `/stage-review S`; ungated; tests only; nothing visible; runs after S-16**
+
+- **Goal:** the stage's tests are strong item by item. The review took lines out and found some no test notices,
+  and found no test in which several items meet. The code is right today; this is what keeps it right.
+- **Evidence:** each found by taking the line out, or by reading both ends, at `/stage-review S`:
+  - (a) `giveSessionsToPart` (`session-actions.ts`): `writeThenRecalculate` swapped for a bare transaction and all
+    5,725 pass. `part-finish.test.ts`, "never counts 5,000 twice", is 5,000 before the give and after.
+  - (b) `part-top-ups.ts`, the guard that skips a part with no size in "logged past its size": removed, all pass.
+  - (c) the same file's tie-break by the moment she marked a part, for two finished on one day: removed, all pass.
+  - (d) `holdProject` in `changePartColours` and `changePartPicture` (`part-actions.ts`) and
+    `updateProjectSupplyQuantity` (`supply-actions.ts`) can each be deleted. `part-pictures.test.ts`, "two are saved
+    at the same moment", cannot see it: the embedded database has one connection (`stats-database.ts`, `max: 1`), so
+    two transactions run one after the other whatever is held. `part-actions.test.ts`, "a write that moves the
+    project's progress holds the project first", pins the others by the order of calls.
+  - (e) `shopping/project-accordion.tsx`'s "so far" (S-11) has no test; the other two shopping views do.
+  - (f) `stats/page.tsx` hands `untrackedStitches` to `RecordsOverview`, which `page.test.ts` replaces with nothing:
+    `untrackedStitches={0}` passes everything and "plus 3,000 untracked" never shows.
+  - (g) `supplies-tab.test.tsx`, "shows a plain figure once each is counted, or she types her own", renders only
+    the typed case.
+  - (h) `server-action-adapter.test.ts` expects `threadNeed(5000, …)`, the code's own sum (D-65: "an expected value
+    comes from somewhere other than the code under test").
+- **Standard:** tests only. **A new test that fails on today's code is a finding: stop and say so, never bend the
+  test.** Figures are worked by hand. Each pin is shown to fail with its line taken out, as `/review S-12` did,
+  and the line put back. `docs/TESTING.md` gains one sentence: the embedded database is single-connection, so a
+  claim about two saves at once is pinned by the order of calls. Sized as two sessions; the split is (a) to (h),
+  then the cases where items meet.
+- **Done-when:** (a) 850 logged and finished → 1,000; 150 for no part the next month → 1,150; that session given to
+  the part → 1,000, the part "1,000 logged" with nothing untracked. (b) A of 1,000 finished with nothing logged, B
+  with no size and 400 logged earlier → A's top-up is 1,000. (c) two parts finished on one day, the earlier-marked
+  one covered first. (d) to (h) each pinned. Where items meet, against a real database: a part removed that was
+  finished with 850 of 1,000 logged, a picture, a file, and black counted 420 beside February's 260 → progress
+  1,000 → 850, the file on the chart with no part, the need 3 → 2 skeins, both stored pictures gone, Stats untracked
+  150 → 0 and parts finished 1 → 0; "parts expected" set to 12 on a fully kitted project with part-counted colours →
+  below 100%, "Kit up first" on the gallery and the shopping page alike, and blank again → 100%; starting stitches
+  2,500, three parts of 1,000 finished, then a session of 300 → 3,300 on the project and both dashboards, Stats 300
+  logged and 3,000 untracked; a session shared 150 and 80, the first part finished (1,080), the second removed →
+  1,000; a part of 1,000 finished with nothing logged, then 300 for no part the day after (1,300), that
+  session's date moved to before the finish → 1,000.
+
 ## Stage G — shared projects: separate projects, one lot of supplies (created by the 2026-12-27 `/plan-feature sharing`; Beth's rulings D-136, D-148)
 
 **What Beth gets:** projects she picks can be **shared projects**: each keeps its own chart, status,
