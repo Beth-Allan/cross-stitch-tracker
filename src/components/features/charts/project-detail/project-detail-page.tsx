@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useMemo } from "react";
+import { useState, useCallback, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryState } from "nuqs";
 import { ProjectDetailHero } from "./project-detail-hero";
@@ -78,6 +78,7 @@ export function ProjectDetailPage({
   );
 
   const [, setTab] = useQueryState("tab");
+  const partsTabRef = useRef<HTMLButtonElement>(null);
   const [addingParts, setAddingParts] = useState(false);
   const [justAdded, setJustAdded] = useState<{ count: number; isListed: boolean } | null>(null);
   const [offer, setOffer] = useState<ProjectOffer | null>(null);
@@ -92,6 +93,12 @@ export function ProjectDetailPage({
     setJustAdded(allListed ? { ...justAdded, isListed: true } : null);
   }
   const openAddParts = () => setAddingParts(true);
+
+  const handleSeeAllParts = () => {
+    void setTab("parts");
+    // The link goes with the Overview, so the keyboard is handed to the tab it opened
+    partsTabRef.current?.focus();
+  };
 
   const handlePartsAdded = (count: number) => {
     setJustAdded({ count, isListed: false });
@@ -144,6 +151,7 @@ export function ProjectDetailPage({
       )}
 
       <ProjectTabs
+        partsTabRef={partsTabRef}
         overviewContent={
           <OverviewTab
             chart={chartWithCurrentStatus}
@@ -157,7 +165,7 @@ export function ProjectDetailPage({
                   partsExpected={project.partsExpected}
                   lastStitched={lastStitched}
                   imageUrls={imageUrls}
-                  onSeeAll={() => void setTab("parts")}
+                  onSeeAll={handleSeeAllParts}
                 />
               )
             }

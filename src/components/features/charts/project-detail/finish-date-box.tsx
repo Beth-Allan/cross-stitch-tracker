@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { DateInput } from "@/components/ui/date-input";
 import { cn } from "@/lib/utils";
@@ -44,9 +44,23 @@ interface FinishDateBoxProps {
 /** Its hint, in the form around it, has the box's id and "-hint". */
 export function FinishDateBox({ id, finishDate, disabled, className }: FinishDateBoxProps) {
   const { date, change } = finishDate;
+  const groupRef = useRef<HTMLDivElement>(null);
+
+  function handleClear() {
+    change("");
+    // The button goes once it is used. The box is no place for the keyboard: see its note below
+    groupRef.current?.focus();
+  }
 
   return (
-    <div className="flex items-center gap-2">
+    <div
+      ref={groupRef}
+      role="group"
+      aria-label="Finish date"
+      aria-describedby={`${id}-hint`}
+      tabIndex={-1}
+      className="focus-visible:ring-ring flex items-center gap-2 rounded-lg outline-none focus-visible:ring-2"
+    >
       {/* Safari draws today's date in an empty box, so its text is hidden until she clicks in */}
       <DateInput
         id={id}
@@ -61,7 +75,7 @@ export function FinishDateBox({ id, finishDate, disabled, className }: FinishDat
         <Button
           type="button"
           variant="ghost"
-          onClick={() => change("")}
+          onClick={handleClear}
           disabled={disabled}
           className="min-h-11 md:min-h-0"
         >

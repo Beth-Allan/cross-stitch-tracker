@@ -26,8 +26,17 @@ vi.mock("./hero-cover-banner", () => ({ HeroCoverBanner: () => null }));
 vi.mock("./hero-status-badge", () => ({ HeroStatusBadge: () => null }));
 vi.mock("./last-stitched-strip", () => ({ LastStitchedStrip: () => null }));
 vi.mock("./overview-tab", () => ({
-  OverviewTab: ({ chart }: { chart: { project: { status: string } | null } }) => (
-    <p>Overview Content {chart.project?.status}</p>
+  OverviewTab: ({
+    chart,
+    partsCard,
+  }: {
+    chart: { project: { status: string } | null };
+    partsCard: React.ReactNode;
+  }) => (
+    <>
+      <p>Overview Content {chart.project?.status}</p>
+      {partsCard}
+    </>
   ),
 }));
 vi.mock("./supplies-tab", () => ({ SuppliesTab: () => null }));
@@ -89,6 +98,16 @@ describe("parts on a project's page", () => {
     await userEvent.click(screen.getByLabelText("Project actions"));
     await screen.findByRole("menuitem", { name: "Delete Project" });
     expect(screen.queryByRole("menuitem", { name: "Add parts" })).not.toBeInTheDocument();
+  });
+
+  it("hands the keyboard to the Parts tab from See all parts, which goes with the Overview", async () => {
+    render(page({ parts: [createMockPart()] }), { wrapper });
+
+    screen.getByRole("button", { name: "See all parts" }).focus();
+    await userEvent.keyboard("{Enter}");
+
+    expect(screen.queryByRole("button", { name: "See all parts" })).not.toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Parts" })).toHaveFocus();
   });
 
   it("carries the number expected to the count and to Add parts", async () => {

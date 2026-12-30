@@ -4,8 +4,9 @@ import { useState, useMemo } from "react";
 import { Camera, ChevronUp, ChevronDown, Pencil } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatCalendarDate } from "@/lib/utils/calendar-date";
+import { formatNumber } from "@/lib/utils/format-number";
 import type { LoggingPart, SessionSort, StitchSessionRow } from "@/types/session";
-import { SessionPartNames } from "./session-part-names";
+import { partsOfSession, SessionPartNames } from "./session-part-names";
 
 type SortField = SessionSort["field"];
 type SortDir = SessionSort["dir"];
@@ -82,11 +83,26 @@ function SortHeader({
   );
 }
 
+/** What the row shows, so that two sessions on one date do not sound the same. */
+function selectLabel(session: StitchSessionRow, projectParts: LoggingPart[]): string {
+  const names = partsOfSession(session, projectParts).map(({ name }) => name);
+  return [
+    `Select the session of ${formatCalendarDate(session.date)}`,
+    `${formatNumber(session.stitchCount)} stitches`,
+    session.timeSpentMinutes !== null && formatTime(session.timeSpentMinutes),
+    names.join(" and "),
+  ]
+    .filter(Boolean)
+    .join(", ");
+}
+
 function SelectBox({
   session,
+  projectParts,
   selection,
 }: {
   session: StitchSessionRow;
+  projectParts: LoggingPart[];
   selection: SessionSelection;
 }) {
   return (
@@ -94,7 +110,7 @@ function SelectBox({
       type="checkbox"
       checked={selection.ids.has(session.id)}
       onChange={() => selection.onToggle(session.id)}
-      aria-label={`Select the session of ${formatCalendarDate(session.date)}`}
+      aria-label={selectLabel(session, projectParts)}
       className="border-border accent-primary size-4 shrink-0 rounded"
     />
   );
@@ -213,7 +229,11 @@ export function SessionTable({
                 {selection && (
                   <td>
                     <label className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center">
-                      <SelectBox session={session} selection={selection} />
+                      <SelectBox
+                        session={session}
+                        projectParts={partsOf(session)}
+                        selection={selection}
+                      />
                     </label>
                   </td>
                 )}
@@ -268,7 +288,9 @@ export function SessionTable({
               selection && "cursor-pointer",
             )}
           >
-            {selection && <SelectBox session={session} selection={selection} />}
+            {selection && (
+              <SelectBox session={session} projectParts={partsOf(session)} selection={selection} />
+            )}
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
                 <span className="text-foreground text-sm font-medium tabular-nums">

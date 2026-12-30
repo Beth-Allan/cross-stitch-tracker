@@ -3,6 +3,16 @@ import { formatNumber } from "@/lib/utils/format-number";
 import { sumOfStitches } from "@/lib/utils/session-parts";
 import type { LoggingPart, StitchSessionRow } from "@/types/session";
 
+type PartedSession = Pick<StitchSessionRow, "stitchCount" | "parts">;
+
+/** The parts a session was for, by name, with the stitches each one got. */
+export function partsOfSession(session: PartedSession, projectParts: LoggingPart[]) {
+  return session.parts.flatMap(({ partId, stitches }) => {
+    const part = projectParts.find(({ id }) => id === partId);
+    return part ? [{ id: partId, name: part.name, stitches }] : [];
+  });
+}
+
 /**
  * The parts a session was for, with each one's stitches where it was shared. Nothing on a project
  * that has no parts.
@@ -11,15 +21,12 @@ export function SessionPartNames({
   session,
   projectParts,
 }: {
-  session: Pick<StitchSessionRow, "stitchCount" | "parts">;
+  session: PartedSession;
   projectParts: LoggingPart[];
 }) {
   if (projectParts.length === 0) return null;
 
-  const given = session.parts.flatMap(({ partId, stitches }) => {
-    const part = projectParts.find(({ id }) => id === partId);
-    return part ? [{ id: partId, name: part.name, stitches }] : [];
-  });
+  const given = partsOfSession(session, projectParts);
   if (given.length === 0) return <span className="text-muted-foreground">No part</span>;
 
   const left = session.stitchCount - sumOfStitches(given);

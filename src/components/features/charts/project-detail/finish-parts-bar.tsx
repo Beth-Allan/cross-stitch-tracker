@@ -2,6 +2,7 @@
 
 import { useId } from "react";
 import { Check } from "lucide-react";
+import { useFocusOnOpen } from "@/components/hooks/use-keyboard-place";
 import { Button } from "@/components/ui/button";
 import { finishParts } from "@/lib/actions/part-actions";
 import type { PartData } from "@/types/chart";
@@ -12,13 +13,14 @@ import { usePartWrite } from "./use-part-write";
 interface FinishPartsBarProps {
   projectId: string;
   selected: PartData[];
-  onClose: () => void;
+  onCancel: () => void;
   onFinished: (offer: ProjectOffer | null) => void;
 }
 
 /** Takes the place of the list's header while parts are being picked to finish together. */
-export function FinishPartsBar({ projectId, selected, onClose, onFinished }: FinishPartsBarProps) {
+export function FinishPartsBar({ projectId, selected, onCancel, onFinished }: FinishPartsBarProps) {
   const dateId = useId();
+  const barRef = useFocusOnOpen<HTMLFormElement>();
   const finishDate = useFinishDate(() => "");
   const { error, isPending, run } = usePartWrite();
   const problem = finishDate.problem ?? error;
@@ -32,18 +34,18 @@ export function FinishPartsBar({ projectId, selected, onClose, onFinished }: Fin
           partIds: selected.map(({ id }) => id),
           finishDate: finishDate.toSave,
         }),
-      ({ projectOffer }) => {
-        onClose();
-        onFinished(projectOffer);
-      },
+      ({ projectOffer }) => onFinished(projectOffer),
     );
   }
 
   return (
     <form
+      ref={barRef}
+      tabIndex={-1}
+      aria-label="Finish parts together"
       onSubmit={handleSubmit}
       noValidate
-      className="border-border bg-card mb-3 flex flex-wrap items-center gap-3 rounded-lg border p-3"
+      className="border-border bg-card focus-visible:ring-ring mb-3 flex flex-wrap items-center gap-3 rounded-lg border p-3 outline-none focus-visible:ring-2"
     >
       <span role="status" className="text-foreground text-sm font-medium">
         {selected.length} selected
@@ -63,7 +65,7 @@ export function FinishPartsBar({ projectId, selected, onClose, onFinished }: Fin
         <Button
           type="button"
           variant="ghost"
-          onClick={onClose}
+          onClick={onCancel}
           disabled={isPending}
           className="min-h-11 md:min-h-0"
         >
