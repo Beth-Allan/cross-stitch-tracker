@@ -79,7 +79,11 @@ function failure(action: string, error: unknown, message: string) {
   if (error instanceof FilesChangedError) {
     return { success: false as const, error: FILES_CHANGED };
   }
-  if (error instanceof PartPictureError || error instanceof ColoursChangedError) {
+  if (
+    error instanceof PartPictureError ||
+    error instanceof ColoursChangedError ||
+    error instanceof CountsRefusedError
+  ) {
     return { success: false as const, error: error.message };
   }
   if (isNoMatchingRowError(error)) return { success: false as const, error: PART_NOT_FOUND };
@@ -108,6 +112,8 @@ async function findOwnPartsProject(userId: string, projectId: string, partId: st
 /** Thrown inside the transaction, so whatever it had already written is taken back. */
 class PartsChangedError extends Error {}
 class FilesChangedError extends Error {}
+/** The message is one to show her. */
+class CountsRefusedError extends Error {}
 
 /** Puts parts after any already there, and answers with the first one's place. */
 async function appendParts(tx: Prisma.TransactionClient, projectId: string, parts: NewPart[]) {
@@ -196,7 +202,7 @@ export async function addPart(projectId: string, input: AddPartInput) {
   }
 }
 
-/** Saves a part's name and size, the files and colours she gave it and took away, and a changed picture. */
+/** Saves what she changed of a part: its name and size, files and colours given or taken away, its picture. */
 export async function updatePart(projectId: string, partId: string, input: UpdatePartInput) {
   const user = await requireAuth();
 
@@ -445,16 +451,18 @@ async function offerToFinishProject(tx: Prisma.TransactionClient, projectId: str
 }
 
 /**
- * Marks a part finished, with the day or without, and with her photo of it when she adds one. On a part already finished it changes the day
- * alone, so the moment she first marked it still orders the finishes that have none, and offers
- * nothing: only a finish can be the last one.
+ * Marks a part finished, with the day or without, and with her photo of it when she adds one. Asked
+ * to change the date of one already finished, it changes the day alone, so the moment she first
+ * marked it still orders the finishes that have none, and offers nothing: only a finish can be the
+ * last one. When another tab has finished the part since, or undone it, nothing changes: its own
+ * date would be replaced unseen, or its finish brought back.
  */
 export async function finishPart(projectId: string, partId: string, input: FinishPartInput) {
   const user = await requireAuth();
 
   try {
     const where = { id: partIdSchema.parse(partId), projectId: partIdSchema.parse(projectId) };
-    const { finishDate, pictureKey } = finishPartSchema.parse(input);
+    const { finishDate, pictureKey, changesDate } = finishPartSchema.parse(input);
     if (isInFuture(finishDate)) return { success: false as const, error: FINISH_IN_FUTURE };
 
     const project = await findOwnPartsProject(user.id, where.projectId, where.id);
@@ -462,16 +470,16 @@ export async function finishPart(projectId: string, partId: string, input: Finis
 
     const { result: projectOffer } = await withPartPicture(where.id, pictureKey, (setPicture) =>
       writeThenRecalculate(where.projectId, async (tx) => {
-        const marked = await tx.projectPart.updateMany({
-          where: { ...where, finishedAt: null },
-          data: { finishedAt: new Date() },
+        const saved = await tx.projectPart.updateMany({
+          where: { ...where, finishedAt: changesDate ? { not: null } : null },
+          data: {
+            finishDate: finishDateToSave(finishDate),
+            ...(!changesDate && { finishedAt: new Date() }),
+          },
         });
-        await tx.projectPart.update({
-          where,
-          data: { finishDate: finishDateToSave(finishDate) },
-        });
+        if (saved.count === 0) throw new PartsChangedError();
         await setPicture(tx);
-        return marked.count > 0 ? offerToFinishProject(tx, where.projectId) : null;
+        return changesDate ? null : offerToFinishProject(tx, where.projectId);
       }),
     );
 
@@ -593,26 +601,24 @@ export async function removePart(projectId: string, partId: string) {
   }
 }
 
-/** Her project with the figures that disagree, or null when it is missing or someone else's. */
-async function findOwnProjectSizes(userId: string, projectId: string) {
-  const project = await prisma.project.findUnique({
-    where: { id: projectId },
-    select: {
-      userId: true,
-      chartId: true,
-      chart: { select: PART_SIZE_SELECT },
-      ...PROJECT_PARTS_SELECT,
-    },
-  });
-  return project?.userId === userId ? project : null;
-}
-
-/** Without this, a tap on a stale page could clear a count she has since corrected elsewhere. */
-function stillAsSeen(
-  project: NonNullable<Awaited<ReturnType<typeof findOwnProjectSizes>>>,
+/**
+ * The chart's own figures, once the project is held and both counts are still the ones she saw. Without
+ * this, a tap on a stale page could clear a count she has since corrected elsewhere.
+ */
+async function holdCountsAsSeen(
+  tx: Prisma.TransactionClient,
+  projectId: string,
   seen: SeenCountsInput,
 ) {
-  return project.chart.stitchCount === seen.ownCount && countedPartsSum(project) === seen.partsSum;
+  await holdProject(tx, projectId);
+  const project = await tx.project.findUnique({
+    where: { id: projectId },
+    select: { chart: { select: PART_SIZE_SELECT }, ...PROJECT_PARTS_SELECT },
+  });
+  const asSeen =
+    project?.chart.stitchCount === seen.ownCount && countedPartsSum(project) === seen.partsSum;
+  if (!asSeen) throw new CountsRefusedError(COUNTS_CHANGED);
+  return project.chart;
 }
 
 /** Keeps the count she typed, and remembers the parts' sum she kept it against. */
@@ -623,11 +629,13 @@ export async function keepOwnCount(projectId: string, input: SeenCountsInput) {
     const id = partIdSchema.parse(projectId);
     const seen = seenCountsSchema.parse(input);
 
-    const project = await findOwnProjectSizes(user.id, id);
+    const project = await findOwnProject(user.id, id);
     if (!project) return { success: false as const, error: PROJECT_NOT_FOUND };
-    if (!stillAsSeen(project, seen)) return { success: false as const, error: COUNTS_CHANGED };
 
-    await prisma.project.update({ where: { id }, data: { partsSumKept: seen.partsSum } });
+    await prisma.$transaction(async (tx) => {
+      await holdCountsAsSeen(tx, id, seen);
+      await tx.project.update({ where: { id }, data: { partsSumKept: seen.partsSum } });
+    });
 
     refreshProject(project.chartId);
     return { success: true as const };
@@ -647,16 +655,16 @@ export async function followPartsSum(projectId: string, input: SeenCountsInput) 
     const id = partIdSchema.parse(projectId);
     const seen = seenCountsSchema.parse(input);
 
-    const project = await findOwnProjectSizes(user.id, id);
+    const project = await findOwnProject(user.id, id);
     if (!project) return { success: false as const, error: PROJECT_NOT_FOUND };
-    if (!stillAsSeen(project, seen)) return { success: false as const, error: COUNTS_CHANGED };
-    if (!hasDimensions(project.chart)) {
-      return { success: false as const, error: NEEDS_DIMENSIONS };
-    }
 
-    await prisma.chart.update({
-      where: { id: project.chartId },
-      data: { stitchCount: 0, stitchCountApproximate: false },
+    await prisma.$transaction(async (tx) => {
+      const chart = await holdCountsAsSeen(tx, id, seen);
+      if (!hasDimensions(chart)) throw new CountsRefusedError(NEEDS_DIMENSIONS);
+      await tx.chart.update({
+        where: { id: project.chartId },
+        data: { stitchCount: 0, stitchCountApproximate: false },
+      });
     });
 
     refreshProject(project.chartId);

@@ -11,7 +11,7 @@ import { colourChange, coloursOf, partBefore, type ProjectColour } from "./part-
 import { EditColoursField } from "./part-colours-field";
 import { EditPartFilesField } from "./part-files-field";
 import { PictureField, type SavedPictureData } from "./part-picture";
-import { sizeInputOf, sizeTextOf } from "./part-size";
+import { nameAndSizeChange, sizeInputOf, sizeTextOf } from "./part-size";
 import { usePartFiles } from "./use-part-files";
 import { usePictureChoice } from "./use-part-picture";
 import { usePartWrite } from "./use-part-write";
@@ -47,11 +47,12 @@ export function PartEditForm({
   onRemove,
 }: PartEditFormProps) {
   const id = useId();
+  // What she started from, so what another tab saves meanwhile is not taken for a change of hers
+  const [startedWith] = useState(part);
+  const [startedColours] = useState(() => coloursOf(part));
   const [name, setName] = useState(part.name);
   const [size, setSize] = useState(() => sizeTextOf(part));
-  // What she started from, so a tick another tab makes meanwhile is not taken for one of hers
-  const [startedWith] = useState(() => coloursOf(part));
-  const [picked, setPicked] = useState(startedWith);
+  const [picked, setPicked] = useState(startedColours);
   const files = usePartFiles(chartId, filesOfPart(chartFiles, part.id));
   const picture = usePictureChoice(part.id);
   const formRef = useRef<HTMLFormElement>(null);
@@ -60,14 +61,19 @@ export function PartEditForm({
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    const typed = { name, ...sizeInputOf(size) };
     void files.save({
-      part: { name, ...sizeInputOf(size) },
+      part: typed,
       partName: part.name,
       formRef,
       picture,
       write,
-      action: (input) =>
-        updatePart(projectId, part.id, { ...input, ...colourChange(startedWith, picked) }),
+      action: (changes) =>
+        updatePart(projectId, part.id, {
+          ...nameAndSizeChange(startedWith, typed),
+          ...changes,
+          ...colourChange(startedColours, picked),
+        }),
       onDone: onClose,
     });
   }

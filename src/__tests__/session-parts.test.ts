@@ -354,6 +354,28 @@ describe("giving earlier sessions to a part", () => {
   });
 });
 
+describe("a session of 0 stitches, which no form can save", () => {
+  it("is refused by name when given to a part, and none of the others are given", async () => {
+    const { projectId, partIds } = await projectWith(["March", "April"]);
+    const good = await logged(projectId, { parts: [{ partId: partIds[1], stitches: 80 }] });
+    const { id: empty } = await database.prisma.stitchSession.create({
+      data: { projectId, date: new Date("2026-04-09T00:00:00Z"), stitchCount: 0 },
+    });
+
+    const result = await giveSessionsToPart(projectId, {
+      partId: partIds[0],
+      sessionIds: [good, empty],
+    });
+
+    assertFailure(result);
+    expect(result.error).toBe(
+      "One of those sessions has 0 stitches, so there is nothing to give. Edit its stitches or leave it out, then try again.",
+    );
+    expect(await splitOf(good)).toEqual({ April: 80 });
+    expect(await splitOf(empty)).toEqual({});
+  });
+});
+
 describe("what each part has been given so far", () => {
   const figures = (parts: { name: string; stitched: number }[]) =>
     Object.fromEntries(parts.map(({ name, stitched }) => [name, stitched]));

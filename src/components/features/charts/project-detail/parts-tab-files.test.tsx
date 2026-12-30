@@ -287,8 +287,6 @@ describe("editing a part's files", () => {
 
     await save();
     expect(updatePart).toHaveBeenCalledWith("proj-1", "p2", {
-      name: "February",
-      ...NO_SIZE,
       fileIds: ["f1", "new-feb.pdf"],
     });
   });
@@ -303,8 +301,6 @@ describe("editing a part's files", () => {
 
     await save();
     expect(updatePart).toHaveBeenCalledWith("proj-1", "p1", {
-      name: "January",
-      ...NO_SIZE,
       takenFileIds: ["f1"],
     });
   });
@@ -317,7 +313,7 @@ describe("editing a part's files", () => {
     await userEvent.click(await screen.findByRole("menuitem", { name: "jan.pdf" }));
 
     await save();
-    expect(updatePart).toHaveBeenCalledWith("proj-1", "p1", { name: "January", ...NO_SIZE });
+    expect(updatePart).toHaveBeenCalledWith("proj-1", "p1", {});
   });
 
   it("has nothing to pick from when the chart has no other file", async () => {
@@ -342,8 +338,6 @@ describe("editing a part's files", () => {
     await save();
     expect(updatePart).toHaveBeenCalledTimes(2);
     expect(updatePart).toHaveBeenLastCalledWith("proj-1", "p2", {
-      name: "February",
-      ...NO_SIZE,
       fileIds: ["new-feb.pdf"],
     });
     expect(addChartFile).toHaveBeenCalledTimes(1);
@@ -370,8 +364,6 @@ describe("editing a part's files", () => {
 
     await save();
     expect(updatePart).toHaveBeenCalledWith("proj-1", "p1", {
-      name: "January",
-      ...NO_SIZE,
       fileIds: ["f1"],
     });
   });

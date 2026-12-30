@@ -87,13 +87,18 @@ function AddPartForm({
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    const part = { name, ...sizeInputOf(size) };
     void files.save({
-      part: { name, ...sizeInputOf(size) },
+      part,
       partName: name,
       formRef,
       write,
-      action: (input) =>
-        addPart(projectId, { ...input, ...(colourIds.length > 0 && { colourIds }) }),
+      action: ({ fileIds }) =>
+        addPart(projectId, {
+          ...part,
+          ...(fileIds && { fileIds }),
+          ...(colourIds.length > 0 && { colourIds }),
+        }),
       onDone: onSaved,
     });
   }

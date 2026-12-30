@@ -21,7 +21,10 @@ interface PickedFile {
   fileId: string | null;
 }
 
+type FileChanges = Pick<UpdatePartInput, "fileIds" | "takenFileIds" | "pictureKey">;
+
 interface PartSave {
+  /** The part as typed, checked before anything is uploaded */
   part: PartInput;
   /** What the part is called on the page, for a message about it */
   partName: string;
@@ -30,7 +33,8 @@ interface PartSave {
   /** Left out where the form has no picture */
   picture?: PictureChoice;
   write: PartWrite;
-  action: (input: UpdatePartInput) => Promise<WriteResult>;
+  /** Saves the part, with the files and picture that changed */
+  action: (changes: FileChanges) => Promise<WriteResult>;
   onDone: () => void;
 }
 
@@ -75,9 +79,9 @@ export function usePartFiles(chartId: string, current: ChartFileData[] = []) {
       return { success: false, error };
     };
 
-    /** Everything the action needs beside the part itself: what went to storage, and what goes. */
+    /** What the action needs beside the part itself: what went to storage, and what goes. */
     async function upload(): Promise<
-      { success: true; changes: Partial<UpdatePartInput> } | { success: false; error: string }
+      { success: true; changes: FileChanges } | { success: false; error: string }
     > {
       const checked = partSchema.safeParse(part);
       if (!checked.success) return fail(firstValidationMessage(checked.error));
@@ -109,7 +113,7 @@ export function usePartFiles(chartId: string, current: ChartFileData[] = []) {
     write.run(async () => {
       if (!uploaded.success) return uploaded;
       try {
-        const result = await action({ ...part, ...uploaded.changes });
+        const result = await action(uploaded.changes);
         return result.success ? result : fail(result.error);
       } catch (error) {
         console.error("Part write failed:", error);

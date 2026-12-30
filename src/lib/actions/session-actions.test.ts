@@ -1463,7 +1463,7 @@ describe("session-actions", () => {
   });
 
   describe("giveSessionsToPart", () => {
-    const ownProject = { userId: "user-1", chartId: "chart-1", parts: [{ id: "march" }] };
+    const ownProject = { userId: "user-1", chartId: "chart-1" };
     const give = async (sessionIds = ["session-1"]) => {
       const { giveSessionsToPart } = await import("./session-actions");
       return giveSessionsToPart("proj-1", { partId: "march", sessionIds });
@@ -1474,6 +1474,7 @@ describe("session-actions", () => {
       mockPrisma.$transaction.mockImplementationOnce(async (cb: (tx: unknown) => unknown) =>
         cb({
           $queryRaw: vi.fn().mockResolvedValue([{ id: "session-1", stitchCount: 230 }]),
+          projectPart: { count: vi.fn().mockResolvedValue(1) },
           stitchSessionPart: { deleteMany: vi.fn(), createMany: vi.fn() },
           stitchSession: {
             aggregate: vi.fn().mockResolvedValue({ _sum: { stitchCount: 230 } }),
@@ -1529,6 +1530,73 @@ describe("session-actions", () => {
       assertFailure(result);
       expect(result.error).toBe("Failed to give the sessions to that part");
     });
+  });
+
+  describe("a part removed in another tab while the save is on its way", () => {
+    const GONE = "One of those parts is no longer on this project. Reload the page and try again.";
+    const project = {
+      id: "proj-1",
+      userId: "user-1",
+      chartId: "chart-1",
+      chart: { stitchCount: 5000, stitchesWide: 0, stitchesHigh: 0 },
+      partsExpected: null,
+      parts: [{ id: "march", stitchCount: null, stitchesWide: null, stitchesHigh: null }],
+    };
+    const form = {
+      projectId: "proj-1",
+      date: "2026-04-10",
+      stitchCount: 230,
+      parts: [{ partId: "march", stitches: 150 }],
+    };
+    const refusedByDatabase = Object.assign(new Error("Foreign key constraint"), { code: "P2003" });
+
+    beforeEach(() => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      mockPrisma.project.findUnique.mockResolvedValue(project);
+      mockPrisma.stitchSession.findUnique.mockResolvedValue({ id: "session-1", project });
+      mockPrisma.$queryRaw.mockImplementation(async () => {
+        mockPrisma.projectPart.count.mockResolvedValue(0);
+        return [{ id: "session-1", stitchCount: 230 }];
+      });
+      mockPrisma.projectPart.count.mockResolvedValue(1);
+      mockPrisma.stitchSession.create.mockRejectedValue(refusedByDatabase);
+      mockPrisma.stitchSession.update.mockRejectedValue(refusedByDatabase);
+      mockPrisma.stitchSessionPart.createMany.mockRejectedValue(refusedByDatabase);
+    });
+
+    afterEach(() => {
+      vi.mocked(console.error).mockRestore();
+      mockPrisma.project.findUnique.mockReset();
+      mockPrisma.stitchSession.findUnique.mockReset();
+      mockPrisma.$queryRaw.mockReset();
+      mockPrisma.projectPart.count.mockReset();
+      mockPrisma.stitchSession.create.mockReset();
+      mockPrisma.stitchSession.update.mockReset();
+      mockPrisma.stitchSessionPart.createMany.mockReset();
+    });
+
+    it.each(["createSession", "updateSession", "giveSessionsToPart"] as const)(
+      "%s says so, and neither writes nor refreshes anything",
+      async (name) => {
+        const actions = await import("./session-actions");
+        const write = {
+          createSession: () => actions.createSession(form),
+          updateSession: () => actions.updateSession("session-1", form),
+          giveSessionsToPart: () =>
+            actions.giveSessionsToPart("proj-1", { partId: "march", sessionIds: ["session-1"] }),
+        }[name];
+
+        const result = await write();
+
+        assertFailure(result);
+        expect(result.error).toBe(GONE);
+        expect(mockPrisma.stitchSession.create).not.toHaveBeenCalled();
+        expect(mockPrisma.stitchSession.update).not.toHaveBeenCalled();
+        expect(mockPrisma.stitchSessionPart.createMany).not.toHaveBeenCalled();
+        expect(mockRevalidatePath).not.toHaveBeenCalled();
+        expect(mockRevalidateTag).not.toHaveBeenCalled();
+      },
+    );
   });
 
   describe("getSessionsForProject", () => {

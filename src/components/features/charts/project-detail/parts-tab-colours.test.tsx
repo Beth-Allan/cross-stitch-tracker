@@ -94,7 +94,6 @@ const GRAY: ProjectColour = {
   hexColor: "#c9c9c9",
   takesStitches: true,
 };
-const NO_SIZE = { stitchCount: null, stitchesWide: null, stitchesHigh: null };
 
 function renderTab(parts: PartData[] = [JANUARY, FEBRUARY, MARCH], colours = COLOURS) {
   const tab = (shown: ProjectColour[]) => (
@@ -467,9 +466,7 @@ describe("a colour's stitches in one part", () => {
     await userEvent.click((await box()).getByRole("button", { name: "Cancel" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     await press("January", "Save");
-    await waitFor(() =>
-      expect(updatePart).toHaveBeenCalledWith("proj-1", "p1", { name: "January", ...NO_SIZE }),
-    );
+    await waitFor(() => expect(updatePart).toHaveBeenCalledWith("proj-1", "p1", {}));
   });
 
   it("in Edit, keeps them in the form until Save", async () => {
@@ -489,8 +486,6 @@ describe("a colour's stitches in one part", () => {
 
     await waitFor(() =>
       expect(updatePart).toHaveBeenCalledWith("proj-1", "p1", {
-        name: "January",
-        ...NO_SIZE,
         colourIds: ["red"],
         stitches: [{ colourId: "teal", stitchCount: 96 }],
       }),
@@ -696,8 +691,6 @@ describe("a colour not on the project yet", () => {
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() =>
       expect(updatePart).toHaveBeenCalledWith("proj-1", "p3", {
-        name: "March",
-        ...NO_SIZE,
         colourIds: ["gray"],
       }),
     );
@@ -777,8 +770,6 @@ describe("Edit's Colours", () => {
     await save();
     await waitFor(() =>
       expect(updatePart).toHaveBeenCalledWith("proj-1", "p2", {
-        name: "February",
-        ...NO_SIZE,
         colourIds: ["black", "teal"],
         untickedColourIds: ["red"],
       }),
@@ -811,9 +802,7 @@ describe("Edit's Colours", () => {
     await press("January", "Edit");
     await save();
 
-    await waitFor(() =>
-      expect(updatePart).toHaveBeenCalledWith("proj-1", "p1", { name: "January", ...NO_SIZE }),
-    );
+    await waitFor(() => expect(updatePart).toHaveBeenCalledWith("proj-1", "p1", {}));
   });
 });
 

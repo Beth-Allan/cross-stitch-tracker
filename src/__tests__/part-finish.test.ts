@@ -289,7 +289,9 @@ describe("progress follows every write that moves a top-up", () => {
       where: { id: partIds[0] },
     });
 
-    await finish(projectId, partIds[0], "2026-03-31");
+    assertSuccess(
+      await finishPart(projectId, partIds[0], { finishDate: "2026-03-31", changesDate: true }),
+    );
 
     expect(await progressOf(projectId)).toBe(1000);
     const after = await database.prisma.projectPart.findUniqueOrThrow({
@@ -460,6 +462,73 @@ describe("finishPart", () => {
     expect(result.error).toBe("Finish date cannot be in the future");
     expect(await progressOf(projectId)).toBe(0);
   });
+
+  const finishOf = (id: string) =>
+    database.prisma.projectPart.findUniqueOrThrow({
+      where: { id },
+      select: { finishedAt: true, finishDate: true },
+    });
+
+  it.each([
+    ["no date", null],
+    ["another date", "2026-04-02"],
+  ])(
+    "keeps the date another tab gave it when a stale Mark finished arrives with %s",
+    async (_, finishDate) => {
+      const { projectId, partIds } = await projectWith(1);
+      await finish(projectId, partIds[0], "2026-03-28");
+      const before = await finishOf(partIds[0]);
+
+      const result = await finishPart(projectId, partIds[0], { finishDate });
+
+      assertFailure(result);
+      expect(result.error).toBe("The parts have changed. Reload the page and pick again.");
+      expect(before.finishDate).toEqual(new Date("2026-03-28T00:00:00Z"));
+      expect(await finishOf(partIds[0])).toEqual(before);
+    },
+  );
+
+  it.each([
+    ["to another day", "2026-03-30", new Date("2026-03-30T00:00:00Z")],
+    ["to no day", null, null],
+  ])("changes the date %s, and not when she marked it", async (_, finishDate, saved) => {
+    const { projectId, partIds } = await projectWith(1);
+    await finish(projectId, partIds[0], "2026-03-28");
+    const { finishedAt } = await finishOf(partIds[0]);
+
+    assertSuccess(await finishPart(projectId, partIds[0], { finishDate, changesDate: true }));
+
+    expect(await finishOf(partIds[0])).toEqual({ finishedAt, finishDate: saved });
+  });
+
+  it("does not finish a part again from a stale Change date, once another tab undid it", async () => {
+    const { projectId, partIds } = await projectWith(1);
+    await finish(projectId, partIds[0], "2026-03-28");
+    assertSuccess(await undoFinishPart(projectId, partIds[0]));
+
+    const result = await finishPart(projectId, partIds[0], {
+      finishDate: "2026-03-30",
+      changesDate: true,
+    });
+
+    assertFailure(result);
+    expect(await finishOf(partIds[0])).toEqual({ finishedAt: null, finishDate: null });
+    expect(await progressOf(projectId)).toBe(0);
+  });
+});
+
+describe("an Edit left open while another tab saves", () => {
+  it("leaves the size set there alone when only the name was changed here", async () => {
+    const { projectId, partIds } = await projectWith(1, { stitchCount: null });
+    const sized = { stitchCount: 2700, stitchesWide: 45, stitchesHigh: 60 };
+    assertSuccess(await updatePart(projectId, partIds[0], sized));
+
+    assertSuccess(await updatePart(projectId, partIds[0], { name: "March" }));
+
+    expect(
+      await database.prisma.projectPart.findUnique({ where: { id: partIds[0] } }),
+    ).toMatchObject({ name: "March", ...sized });
+  });
 });
 
 describe("finishing several parts in one step", () => {
@@ -590,7 +659,12 @@ describe("the offer to finish the project", () => {
   it("does not come from a changed date", async () => {
     const { projectId, partIds } = await projectWith(1);
     expect(await offerAfter(projectId, partIds[0])).not.toBeNull();
-    expect(await offerAfter(projectId, partIds[0], "2026-03-31")).toBeNull();
+    const changed = await finishPart(projectId, partIds[0], {
+      finishDate: "2026-03-31",
+      changesDate: true,
+    });
+    assertSuccess(changed);
+    expect(changed.projectOffer).toBeNull();
   });
 
   it.each(["FINISHED", "FFO"] as const)("does not come on a project already %s", async (status) => {

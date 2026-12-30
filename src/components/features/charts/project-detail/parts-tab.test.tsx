@@ -44,14 +44,14 @@ function renderTab(
   } = {},
 ) {
   const onAddParts = vi.fn();
-  render(
+  const tab = (shown: PartData[]) => (
     <PartsTab
       projectId="proj-1"
       chartId="chart-1"
       files={[]}
       colours={[]}
       imageUrls={{}}
-      parts={parts}
+      parts={shown}
       disagreement={disagreement}
       partsExpected={partsExpected}
       justAdded={justAdded}
@@ -59,9 +59,10 @@ function renderTab(
       threads={[]}
       onAddParts={onAddParts}
       onFinished={vi.fn()}
-    />,
+    />
   );
-  return { onAddParts };
+  const { rerender } = render(tab(parts));
+  return { onAddParts, refresh: (now: PartData[]) => rerender(tab(now)) };
 }
 
 const row = (name: string) => screen.getByRole("button", { name: new RegExp(`^\\d+\\s*${name}`) });
@@ -225,10 +226,26 @@ describe("one part, open", () => {
     expect(updatePart).toHaveBeenCalledWith("proj-1", "p2", {
       name: "Winter",
       stitchCount: 2650,
-      stitchesWide: 45,
-      stitchesHigh: 60,
     });
     await waitFor(() => expect(screen.queryByLabelText("Name")).not.toBeInTheDocument());
+  });
+
+  it("sends only the name she changed, even once the page shows a size set in another tab", async () => {
+    vi.mocked(updatePart).mockResolvedValue({ success: true });
+    const { refresh } = renderTab([MARCH]);
+    await userEvent.click(row("March"));
+    await userEvent.click(screen.getByRole("button", { name: "Edit" }));
+
+    refresh([{ ...MARCH, stitchCount: 2700 }]);
+    await userEvent.type(screen.getByLabelText("Name"), " 31");
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    await waitFor(() => expect(updatePart).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(updatePart).mock.calls[0]).toStrictEqual([
+      "proj-1",
+      "p3",
+      { name: "March 31" },
+    ]);
   });
 
   it("can clear a size", async () => {
@@ -240,12 +257,7 @@ describe("one part, open", () => {
     await userEvent.clear(screen.getByLabelText("Stitch count"));
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
 
-    expect(updatePart).toHaveBeenCalledWith("proj-1", "p1", {
-      name: "January",
-      stitchCount: null,
-      stitchesWide: null,
-      stitchesHigh: null,
-    });
+    expect(updatePart).toHaveBeenCalledWith("proj-1", "p1", { stitchCount: null });
   });
 
   it.each([
