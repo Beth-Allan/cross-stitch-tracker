@@ -41,6 +41,35 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-30 · D-173 · A finished part with only a width × height tops up nothing — ruled at `/stage-review S`
+
+**What needed a ruling.** Two rulings met. D-163 keeps a part's width × height out of the project's **total**,
+because a SAL's frame can be the size of the whole design (VOC-013). The **top-up** a finished part gets (S-R4,
+SES-011) still sized the part as "its count, or its width × height" (SES-012), so finishing the frame put the
+rectangle back. On the example S-3's brief worked for D-163, a 200 × 300 project with nine parts expected, the frame sized only 200 ×
+300 and eight parts of 5,000: 9,000 logged to the frame, then marked finished, added 51,000 untracked stitches.
+The project read 60,000 of 60,000 with eight parts unstitched, both dashboards' "Total Stitches" and the Stats
+page's untracked line rose by 51,000, and the next session tripped the past-100% warning. Three of the stage
+review's readers found it apart, two by running it. The code did what S-R4 and SES-012 say
+(`part-top-ups.ts`, and `part-top-ups.test.ts`, "sizes a part by width × height when it has no count"), so it
+was a contradiction between rulings and not a slip.
+
+**Her ruling, 2026-12-30:** offered that, leaving it as it is, or topping up but never past the total, she
+picked **"Top up nothing (Recommended)"**.
+
+**As put to her:** "A finished part with only a width × height still reads 100% and shows as finished, but adds
+no untracked stitches to the project: only what you logged counts. The moment you give it a real stitch count,
+the top-up applies as usual. Same rule as your D-163, so the total and the progress can never disagree. The
+cost: a small part you sized by width × height alone counts a little low until you type its count."
+
+**The reviewer's reading, not her words:** such a part is also never "logged past its size" in S-R4's third
+step, since its real count is not known: there it is treated as a part with no size. Its own row is unchanged:
+its width × height is still its size and its percentage until it is finished (SES-012; D-163).
+
+**What it changes.** Item S-16 builds it and carries S-R4's wording; the fact goes through `/stitch-fact`
+beside SES-011. The test named above pins the old rule, so changing it rests on this ruling (hard rule 2), and
+S-16's commit carries the trailer.
+
 ### 2026-12-30 · D-172 · Where a card says how many parts are finished: projects on hold, two places not drawn, and a started project on What's Next — ruled at `/work-item S-14`
 
 **What needed a ruling.** Canon §12 and its call 13 gave "2 of 12 parts finished" to projects being stitched and no other

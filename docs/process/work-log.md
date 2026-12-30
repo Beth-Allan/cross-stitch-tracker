@@ -44,7 +44,7 @@ CLAUDE.md's "Session discipline".
 The queue is **Beth's to reorder anytime** — say the word in any session, or at `/cleanup`.
 `/progress` reads this queue and never changes it. **Opus is the default** lane; a row says when it is another (protocol §1).
 
-1. `/stage-review S` — **SALs and sets, reviewed as one piece**; `/walkthrough S` follows. **Lane: Fable**
+1. `/work-item S-15` — **the stage review's seven fixes**; S-16 to S-21 follow, then `/walkthrough S`
 2. `/design-session` — **DS-8, how shared projects look**. **Lane: Fable**
 3. `/work-item G-1` — **the shared-projects tables**; G-2 to G-14 follow
 4. `/plan-feature statistics` — **More interesting statistics**, its own stage, after SALs and series (backlog)
@@ -148,11 +148,10 @@ Briefs: `docs/process/build-plan.md`. Finished lines leave after 30 days (above)
   - **S-2**, **S-2b**, **S-2c** parts on a project (D-147) · built · 2026-12-27 · Opus 5.6 · PR #317 to #319
   - **S-3** parts fill in the total (D-163) · reviewed · 2026-12-28 · Fable 5.2 · PR #351
   - **S-3c** to **S-8b** her count or the parts' (D-165), logging, progress, finishing, files (D-166 to D-169) · built · 2026-12-29 · Opus 5.6 · PR #352 to #360
-  - **S-9** a part's picture · reviewed · 2026-12-29 · Fable 5.2 · PR #361
   - **S-10** to **S-10c** a part's colours · built · 2026-12-29 · Opus 5.6 · PR #362 to #364
-  - **S-11** stitches per colour, per part (D-170) · reviewed · 2026-12-29 · Fable 5.2 · PR #365
   - **S-11b**, **S-13**, **S-14** a "so far" colour; the last part stitched; parts on cards (D-170 to D-172) · built · 2026-12-29 · Opus 5.6 · PR #366, #368, #369
-  - **S-12** parts finished, on Stats · reviewed · 2026-12-29 · Fable 5.2 · PR #367
+  - **S-9**, **S-11**, **S-12** a part's picture; stitches per colour (D-170); parts finished, on Stats · reviewed · 2026-12-29 · Fable 5.2 · PR #361, #365, #367
+  - **S-15** to **S-21** `/stage-review S`'s fixes (D-173) · queued
   - **DS-7** the parts canon, layout only (D-140 to D-142) · built · 2026-12-27 · Fable 5.2 · PR #306
 - **Stage G — shared projects** (D-148) · DS-8, G-1 to G-14 queued
 - **Stage M — maintenance recurrences** · M-1 and M-2 finished; their lines have left. Live:
