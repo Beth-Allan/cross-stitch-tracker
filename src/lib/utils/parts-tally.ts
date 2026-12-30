@@ -18,8 +18,8 @@ const allParts = (parts: unknown[], partsExpected: number | null) =>
 export const FINISHED_PARTS_COUNT = { parts: { where: { finishedAt: { not: null } } } } as const;
 
 /**
- * "2 of 12 parts finished", for a card that lists a project being stitched. Null on any other
- * status and for a project without parts. `_count.parts` is `FINISHED_PARTS_COUNT`.
+ * "2 of 12 parts finished", for a card that lists a project being stitched or on hold. Null on any
+ * other status and for a project without parts. `_count.parts` is `FINISHED_PARTS_COUNT`.
  */
 export function partsFinishedLine(project: {
   status: ProjectStatus;
@@ -27,7 +27,8 @@ export function partsFinishedLine(project: {
   parts: unknown[];
   _count: { parts: number };
 }): string | null {
-  if (project.status !== "IN_PROGRESS" || project.parts.length === 0) return null;
+  const started = project.status === "IN_PROGRESS" || project.status === "ON_HOLD";
+  if (!started || project.parts.length === 0) return null;
   const all = allParts(project.parts, project.partsExpected);
   return `${project._count.parts} of ${all} ${all === 1 ? "part" : "parts"} finished`;
 }

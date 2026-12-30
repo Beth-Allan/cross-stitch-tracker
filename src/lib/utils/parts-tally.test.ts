@@ -47,7 +47,11 @@ describe("partsFinishedLine", () => {
     expect(partsFinishedLine(project(0, 0, 12))).toBeNull();
   });
 
-  it.each<ProjectStatus>(["UNSTARTED", "KITTING", "KITTED", "ON_HOLD", "FINISHED", "FFO"])(
+  it("says the same for a project on hold", () => {
+    expect(partsFinishedLine(project(12, 2, 12, "ON_HOLD"))).toBe("2 of 12 parts finished");
+  });
+
+  it.each<ProjectStatus>(["UNSTARTED", "KITTING", "KITTED", "FINISHED", "FFO"])(
     "says nothing for a project that is %s",
     (status) => {
       expect(partsFinishedLine(project(12, 2, 12, status))).toBeNull();

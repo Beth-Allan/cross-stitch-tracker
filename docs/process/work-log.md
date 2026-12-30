@@ -151,7 +151,7 @@ Briefs: `docs/process/build-plan.md`. Finished lines leave after 30 days (above)
   - **S-9** a part's picture · reviewed · 2026-12-29 · Fable 5.2 · PR #361
   - **S-10** to **S-10c** a part's colours · built · 2026-12-29 · Opus 5.6 · PR #362 to #364
   - **S-11** stitches per colour, per part (D-170) · reviewed · 2026-12-29 · Fable 5.2 · PR #365
-  - **S-11b**, **S-13**, **S-14** a "so far" colour; the last part stitched; parts on cards (D-170, D-171) · built · 2026-12-29 · Opus 5.6 · PR #366, #368, #369
+  - **S-11b**, **S-13**, **S-14** a "so far" colour; the last part stitched; parts on cards (D-170 to D-172) · built · 2026-12-29 · Opus 5.6 · PR #366, #368, #369
   - **S-12** parts finished, on Stats · reviewed · 2026-12-29 · Fable 5.2 · PR #367
   - **DS-7** the parts canon, layout only (D-140 to D-142) · built · 2026-12-27 · Fable 5.2 · PR #306
 - **Stage G — shared projects** (D-148) · DS-8, G-1 to G-14 queued

@@ -384,6 +384,16 @@ describe("how many parts are finished, on the cards", () => {
       example: { partsExpected: 12, parts: fourteen, finishedParts: 2 },
       line: "2 of 14 parts finished",
     },
+    {
+      what: "a project on hold",
+      example: {
+        status: "ON_HOLD" as const,
+        partsExpected: 12,
+        parts: twelve,
+        finishedParts: 2,
+      },
+      line: "2 of 12 parts finished",
+    },
     { what: "no parts", example: { stitchCount: 10000, parts: [] }, line: null },
   ])("is the same on each one, for $what", async ({ example, line }) => {
     await chartWith(example);

@@ -3081,7 +3081,7 @@ Every chart has a width × height (VOC-014), so a project's total never reads "s
   cards (`currently-stitching-card.tsx`); one on the What's Next card, "12 parts" or "3 of 12 parts in".
 - **Traps:** ① What's Next is a tab of Pattern Dive and lists projects not started yet, and started ones marked "Kit up
   first" (`pattern-dive-actions.ts`), so its line says how many parts there are, never how many are finished. ② The gallery's line shows on a project
-  being stitched and on no other status (canon, call 13). ③ The count rides on the query that already feeds
+  being stitched or on hold and on no other status (canon, call 13; D-172). ③ The count rides on the query that already feeds
   each card: no query per card, and never the parts themselves, since `/charts` loads everything at once
   (backlog, design-track inputs). ④ Find every card that lists a project being stitched on both dashboards;
   `main-dashboard.tsx` is the one known. ⑤ A figure that can only come from `src/lib/queries/stats/` makes this
