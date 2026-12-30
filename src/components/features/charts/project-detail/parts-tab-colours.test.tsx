@@ -123,6 +123,13 @@ const panelOf = (name: string) =>
 const press = async (name: string, button: string) =>
   userEvent.click(panelOf(name).getByRole("button", { name: button }));
 const box = async () => within(await screen.findByRole("dialog"));
+type Within = Awaited<ReturnType<typeof box>>;
+/** A save holds the buttons until it has settled, a moment after its answer or refusal shows */
+const settled = (within: Within, button: string) =>
+  waitFor(() => expect(within.getByRole("button", { name: button })).toBeEnabled());
+/** The box's answer line is always there, "Adding..." while a colour joins, so wait for its words */
+const says = (within: Within, words: string) =>
+  waitFor(() => expect(within.getByRole("status")).toHaveTextContent(words));
 const ticked = (within: { getAllByRole: typeof screen.getAllByRole }) =>
   within
     .getAllByRole("checkbox")
@@ -208,6 +215,7 @@ describe("an open part's Colours line", () => {
       expect(button(name)).toBeDisabled();
     }
     await act(async () => answer({ success: true }));
+    await settled(panelOf("March"), "Edit");
     for (const name of ["Edit", "Mark finished", "Add a size"]) {
       expect(button(name)).toBeEnabled();
     }
@@ -220,6 +228,7 @@ describe("an open part's Colours line", () => {
     await press("March", "All colours");
     expect(await panelOf("March").findByRole("alert")).toHaveTextContent("No luck.");
 
+    await settled(panelOf("March"), "Choose");
     await press("March", "Choose");
     await userEvent.click((await box()).getByRole("button", { name: "All colours" }));
     await userEvent.click((await box()).getByRole("button", { name: "Done" }));
@@ -420,6 +429,7 @@ describe("a colour's stitches in one part", () => {
     expect(await colours.findByRole("alert")).toHaveTextContent(
       "3808: Stitches must be a whole number.",
     );
+    await waitFor(() => expect(stitches("3808")).toBeEnabled());
     await userEvent.clear(stitches("3808")!);
     await userEvent.type(stitches("3808")!, "2147483648");
     await userEvent.click(colours.getByRole("button", { name: "Done" }));
@@ -455,7 +465,9 @@ describe("a colour's stitches in one part", () => {
     await userEvent.click((await box()).getByRole("button", { name: "Cancel" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     await press("January", "Save");
-    expect(updatePart).toHaveBeenCalledWith("proj-1", "p1", { name: "January", ...NO_SIZE });
+    await waitFor(() =>
+      expect(updatePart).toHaveBeenCalledWith("proj-1", "p1", { name: "January", ...NO_SIZE }),
+    );
   });
 
   it("in Edit, keeps them in the form until Save", async () => {
@@ -465,16 +477,22 @@ describe("a colour's stitches in one part", () => {
     await press("January", "Choose");
     const colours = await box();
     await userEvent.type(stitches("3808")!, "96");
+    // The form shows no counts. A tick kept with one does show, so the test can see both arrive.
+    await userEvent.click(colours.getByRole("checkbox", { name: /321/ }));
     await userEvent.click(colours.getByRole("button", { name: "Done" }));
     expect(updatePart).not.toHaveBeenCalled();
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(await panelOf("January").findByText("3 of the project's 3")).toBeInTheDocument();
     await press("January", "Save");
 
-    expect(updatePart).toHaveBeenCalledWith("proj-1", "p1", {
-      name: "January",
-      ...NO_SIZE,
-      stitches: [{ colourId: "teal", stitchCount: 96 }],
-    });
+    await waitFor(() =>
+      expect(updatePart).toHaveBeenCalledWith("proj-1", "p1", {
+        name: "January",
+        ...NO_SIZE,
+        colourIds: ["red"],
+        stitches: [{ colourId: "teal", stitchCount: 96 }],
+      }),
+    );
   });
 
   it("says a removed part's stitches go, and the skeins with them", async () => {
@@ -513,9 +531,7 @@ describe("a colour not on the project yet", () => {
     expect(addThreadToProject).toHaveBeenCalledWith(
       expect.objectContaining({ projectId: "proj-1", threadId: "t-415" }),
     );
-    expect(await colours.findByRole("status")).toHaveTextContent(
-      "415 Pearl Gray is on the project's Supplies list now, and ticked here.",
-    );
+    await says(colours, "415 Pearl Gray is on the project's Supplies list now, and ticked here.");
     expect(refresh).toHaveBeenCalled();
     expect(search()).toHaveValue("");
 
@@ -543,17 +559,15 @@ describe("a colour not on the project yet", () => {
     const colours = await choose("February");
     await userEvent.click((await find("310")).getByRole("option"));
 
+    await says(colours, "310 Black was on the project already. It's ticked here.");
     expect(ticked(colours)).toEqual(["310Black", "321Red"]);
-    expect(colours.getByRole("status")).toHaveTextContent(
-      "310 Black was on the project already. It's ticked here.",
-    );
     expect(addThreadToProject).not.toHaveBeenCalled();
   });
 
   it("adds a bead as a bead", async () => {
     vi.mocked(addBeadToProject).mockResolvedValue(added("cream"));
     renderTab();
-    await choose("March");
+    const colours = await choose("March");
     await userEvent.click(screen.getByRole("radio", { name: "Beads" }));
     await userEvent.click((await find("123")).getByRole("option"));
     await waitFor(() =>
@@ -561,6 +575,7 @@ describe("a colour not on the project yet", () => {
         expect.objectContaining({ projectId: "proj-1", beadId: "b-123" }),
       ),
     );
+    await says(colours, "00123 Cream is on the project's Supplies list now");
     await done();
 
     expect(changePartColours).toHaveBeenCalledWith("proj-1", "p3", { colourIds: ["cream"] });
@@ -605,6 +620,7 @@ describe("a colour not on the project yet", () => {
     const refuse = async () => {
       await userEvent.click((await find("415")).getByRole("option", { name: /Pearl Gray/ }));
       expect(await screen.findByRole("alert")).toHaveTextContent("No luck.");
+      await settled(await box(), "Done");
     };
     await choose("January");
     await refuse();
@@ -644,7 +660,7 @@ describe("a colour not on the project yet", () => {
     await userEvent.keyboard("{Escape}");
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     await act(async () => answer(added("gray")));
-    expect(colours.getByRole("button", { name: "Done" })).toBeEnabled();
+    await settled(colours, "Done");
   });
 
   it("opens on a project with no colours, and keeps the tick as the first one arrives", async () => {
@@ -653,7 +669,7 @@ describe("a colour not on the project yet", () => {
     const colours = await choose("March");
     expect(colours.queryByRole("button", { name: "All colours" })).not.toBeInTheDocument();
     await userEvent.click((await find("415")).getByRole("option", { name: /Pearl Gray/ }));
-    await colours.findByRole("status");
+    await says(colours, "415 Pearl Gray is on the project's Supplies list now");
 
     refreshedWith(GRAY);
     expect(ticked(colours)).toEqual(["415Pearl Gray"]);
@@ -667,12 +683,12 @@ describe("a colour not on the project yet", () => {
     await press("March", "Edit");
     await press("March", "Choose");
     await userEvent.click((await find("415")).getByRole("option", { name: /Pearl Gray/ }));
-    await (await box()).findByRole("status");
+    await says(await box(), "415 Pearl Gray is on the project's Supplies list now");
     refreshedWith(GRAY);
     await done();
 
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
-    expect(panelOf("March").getByText("1 of the project's 1")).toBeInTheDocument();
+    expect(await panelOf("March").findByText("1 of the project's 1")).toBeInTheDocument();
     expect(updatePart).not.toHaveBeenCalled();
 
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
@@ -717,7 +733,9 @@ describe("a colour not on the project yet", () => {
       renderTab();
       await create("Mist");
 
-      expect(await screen.findByRole("status")).toHaveTextContent("9999 Mist is on the project's");
+      await waitFor(() =>
+        expect(screen.getByRole("status")).toHaveTextContent("9999 Mist is on the project's"),
+      );
       // It is on the project as it is made: a second save could only fail and leave it unticked
       expect(addThreadToProject).not.toHaveBeenCalled();
       expect(updateProjectSupplyQuantity).not.toHaveBeenCalled();
@@ -780,7 +798,7 @@ describe("Edit's Colours", () => {
     await userEvent.click(colours.getByRole("button", { name: "Done" }));
 
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
-    expect(panelOf("March").getByText("1 of the project's 3")).toBeInTheDocument();
+    expect(await panelOf("March").findByText("1 of the project's 3")).toBeInTheDocument();
     expect(updatePart).not.toHaveBeenCalled();
     expect(changePartColours).not.toHaveBeenCalled();
   });
