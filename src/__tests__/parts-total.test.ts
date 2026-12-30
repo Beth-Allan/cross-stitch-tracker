@@ -70,6 +70,7 @@ interface Example {
   finishedParts?: number;
   stitchesCompleted?: number;
   wantToStartNext?: boolean;
+  kitUpFirst?: boolean;
   finishDate?: Date;
 }
 
@@ -423,5 +424,11 @@ describe("how many parts there are, on What's Next", () => {
     await chartWith({ status: "UNSTARTED", wantToStartNext: true, ...example });
 
     expect((await getWhatsNextProjects())[0].partsLine).toBe(line);
+  });
+
+  it("for a project being stitched that is marked to kit up first", async () => {
+    await chartWith({ kitUpFirst: true, partsExpected: 12, parts: twelve, finishedParts: 2 });
+
+    expect((await getWhatsNextProjects())[0].partsLine).toBe("12 parts");
   });
 });
