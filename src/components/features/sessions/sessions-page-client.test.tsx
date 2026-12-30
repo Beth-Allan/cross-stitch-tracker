@@ -111,6 +111,7 @@ describe("SessionsPageClient", () => {
         untracked: 0,
         finishDay: null,
         size: 0,
+        stitchCount: null,
       },
     ];
     renderClient([{ ...session, parts, projectParts }]);

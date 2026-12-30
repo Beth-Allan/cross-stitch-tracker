@@ -83,5 +83,6 @@ export function partsForLogging(
     untracked: part.untracked,
     finishDay: part.finishDay,
     size: partSize(part).count,
+    stitchCount: part.stitchCount,
   }));
 }

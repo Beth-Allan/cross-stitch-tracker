@@ -232,6 +232,7 @@ describe("SessionTable — which part each session was for", () => {
       untracked: 0,
       finishDay: null,
       size: 2700,
+      stitchCount: 2700,
     },
     {
       id: "mar",
@@ -241,6 +242,7 @@ describe("SessionTable — which part each session was for", () => {
       untracked: 0,
       finishDay: null,
       size: 2700,
+      stitchCount: 2700,
     },
   ];
   const shared = createSession({

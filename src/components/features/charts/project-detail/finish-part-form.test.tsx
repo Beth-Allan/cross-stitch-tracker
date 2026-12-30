@@ -103,6 +103,13 @@ describe("a finished part, open", () => {
     expect(screen.getByText("2,480 logged in sessions")).toBeInTheDocument();
   });
 
+  it("reads 100% with none untracked when it has only a width × height", async () => {
+    const byDimensions = { stitchCount: null, stitchesWide: 200, stitchesHigh: 300 };
+    await open(createMockPart({ ...FINISHED, ...byDimensions, stitched: 9000, untracked: 0 }));
+    expect(screen.getByText("60,000 · 100%")).toBeInTheDocument();
+    expect(screen.getByText("9,000 logged in sessions")).toBeInTheDocument();
+  });
+
   it("adds nothing under the figure when it was logged in full", async () => {
     await open(createMockPart({ ...FINISHED, stitched: 2700, untracked: 0 }));
     expect(screen.queryByText(/logged in sessions/)).not.toBeInTheDocument();
@@ -231,6 +238,25 @@ describe("removing a part whose stitches the project counts", () => {
     await userEvent.click(screen.getAllByRole("button", { name: "Remove part" })[0]);
     expect(await screen.findByRole("dialog")).toHaveTextContent(
       "The project's progress can drop, since its stitches may then count for another part.",
+    );
+  });
+
+  it("does not say so for one with only a width × height, which nothing covers", async () => {
+    renderTab([
+      {
+        ...FINISHED,
+        stitchCount: null,
+        stitchesWide: 45,
+        stitchesHigh: 60,
+        stitched: 0,
+        untracked: 0,
+      },
+      { ...april, finishedAt: MARKED, untracked: 1000 },
+    ]);
+    await userEvent.click(row());
+    await userEvent.click(screen.getAllByRole("button", { name: "Remove part" })[0]);
+    expect(await screen.findByRole("dialog")).toHaveTextContent(
+      "Everything else on the project stays as it is.",
     );
   });
 
