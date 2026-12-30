@@ -10,7 +10,7 @@ import { stitchesText } from "./part-size";
 export interface PartFigures {
   chart: SizeFigures & { isFormalKit: boolean };
   partsExpected: number | null;
-  threads: (PartThread & Pick<ProjectThreadWithThread, "quantityAcquired">)[];
+  threads: (PartThread & Pick<ProjectThreadWithThread, "quantityRequired" | "quantityAcquired">)[];
 }
 
 /** The total by the one rule for it, asked with the part and without. */
@@ -62,9 +62,10 @@ function soFarChanges(
   const sentences: string[] = [];
   if (back.length > 0) {
     const [go, them] = back.length === 1 ? ["goes", "it"] : ["go", "them"];
-    // A formal kit's floss is in hand whatever is recorded (KIT-008)
+    // Skeins of an unknown need never counted (KIT-007), and a formal kit's floss always does (KIT-008)
     const losesKitting =
-      !chart.isFormalKit && back.some(({ thread }) => thread.quantityAcquired > 0);
+      !chart.isFormalKit &&
+      back.some(({ thread }) => thread.quantityRequired !== null && thread.quantityAcquired > 0);
     const kitting = losesKitting
       ? `, and skeins you have for ${them} don't count as kitted until then`
       : "";
@@ -81,7 +82,7 @@ function soFarChanges(
 }
 
 /**
- * What removing a part does to the rest of the project (S-R6), a sentence for each thing that is
+ * What removing a part does to the rest of the project, a sentence for each thing that is
  * true of it. Only when none is does it promise that the rest stays as it is.
  */
 export function removePartChanges(

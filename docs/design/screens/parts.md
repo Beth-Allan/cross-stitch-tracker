@@ -133,9 +133,7 @@ S-17's own calls, for her to see on its preview: the "Remove part" box says each
 the project."; where the project's total comes from its parts, "The project's total goes from 3,000 to 2,000 stitches.",
 ending ", its width × height." where it falls back to that; where every expected part was in, "2 of the project's colours
 go back to “so far” until every part is in, and skeins you have for them don't count as kitted until then."; and where
-the part was the last one with no figure for a colour, "1 of the project's colours is no longer “so far”." The Overview's
-caption under "Completed" names all it adds up: "Auto-calculated from 5 sessions, 3,000 starting stitches, and 220
-untracked stitches".
+the part was the last one with no figure for a colour, "1 of the project's colours is no longer “so far”."
 
 **Editing, as drawn (9).** `s=after&v=edit`. "Edit" turns the panel into a form, in place: Name ·
 Size, as width × height · Stitch count, with "Leave empty to work it out from width × height. Add the
@@ -168,7 +166,7 @@ chart's files" (D-169 lists the files it has above them, each with a cross that 
   under Total Stitch Count, on any chart, new or edited: "Starting Stitches", the words the project's page
   already uses, with "Stitches you'd already done before adding this project to the app." under it. S-7's own
   words, for her to see on its preview: "Starting stitches must be 0 or more, or left empty".
-  An Unstarted, Kitting or Kitted project with stitches done shows the Stitching Progress card first on its page, after the Parts card where it has parts (§9).
+  An Unstarted, Kitting or Kitted project with stitches done shows the Stitching Progress card first on its page, or straight after the Parts card where it has parts (§9).
 
 ## 5. A part's colours
 
@@ -322,7 +320,9 @@ Parts tab:
 - under each square, that part's percentage; nothing under a part with no size or one not out yet
 - "Last stitched: March · 62%", left off where there is no such part (call ⑭)
 
-Stitching Progress and Pattern Details follow it, unchanged.
+Stitching Progress and Pattern Details follow it, unchanged but for the caption under "Completed", which names all it adds
+up: "Auto-calculated from 5 sessions, 3,000 starting stitches, and 220 untracked stitches" (S-17's own call, for her to
+see on its preview).
 
 S-13's own calls, for her to see on its preview: a finished part's picture fills its square, cut to fit, and one that
 cannot be shown gives way to the tick; resting the pointer on a square names its part; no more than 100 squares are

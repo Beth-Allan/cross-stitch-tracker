@@ -12,7 +12,13 @@ const NOTHING_ELSE = "Everything else on the project stays as it is.";
 const NO_COUNT = { stitchCount: 0, stitchesWide: 200, stitchesHigh: 150, isFormalKit: false };
 const OWN_COUNT = { ...NO_COUNT, stitchCount: 5000 };
 /** A thread whose skeins come from the stitches typed part by part, with two in hand */
-const BLACK = { id: "black", stitchCount: 0, isNeedOverridden: false, quantityAcquired: 2 };
+const BLACK = {
+  id: "black",
+  stitchCount: 0,
+  isNeedOverridden: false,
+  quantityRequired: 3,
+  quantityAcquired: 2,
+};
 
 const trio = (over: Partial<PartData> = {}) =>
   ["January", "February", "March"].map((name) =>
@@ -116,6 +122,7 @@ describe("the colours counted part by part", () => {
 
   it.each([
     ["none are in hand", { threads: [{ ...BLACK, quantityAcquired: 0 }] }],
+    ["its need is unknown", { threads: [{ ...BLACK, quantityRequired: null }] }],
     [
       "the kit came with its floss",
       { threads: [BLACK], chart: { ...OWN_COUNT, isFormalKit: true } },
