@@ -248,7 +248,12 @@ describe("what a finish does not touch", () => {
 
     expect(await getProjectSessionStats(projectId)).toEqual(statsBefore);
     expect(await getPersonalBests("user-1", "all")).toEqual(bestsBefore);
-    expect(await getHeroStats("user-1")).toEqual(heroBefore);
+    expect(await getHeroStats("user-1")).toEqual({
+      ...heroBefore,
+      partsFinished: 2,
+      partsFinishedThisYear: 1,
+      untrackedStitches: 1150,
+    });
     const project = await database.prisma.project.findUniqueOrThrow({ where: { id: projectId } });
     expect(project).toMatchObject({ status: "IN_PROGRESS", finishDate: null });
   });

@@ -1,4 +1,4 @@
-import { render, screen } from "@/__tests__/test-utils";
+import { render, screen, within } from "@/__tests__/test-utils";
 import { describe, it, expect } from "vitest";
 import { LifetimeCounters } from "./lifetime-counters";
 
@@ -8,6 +8,8 @@ function createMockProps() {
     totalSessions: 128,
     totalTimeMinutes: 2535,
     projectsCompleted: 7,
+    partsFinished: 1019,
+    partsFinishedThisYear: 12,
   };
 }
 
@@ -30,6 +32,15 @@ describe("LifetimeCounters", () => {
     expect(screen.getByText("7")).toBeInTheDocument();
   });
 
+  it("shows parts finished on a card of its own, with this year's under it", () => {
+    render(<LifetimeCounters {...createMockProps()} />);
+
+    const card = screen.getByText("PARTS FINISHED").parentElement as HTMLElement;
+    expect(within(card).getByText("1,019")).toBeInTheDocument();
+    expect(within(card).getByText("12 this year")).toBeInTheDocument();
+    expect(screen.getAllByText(/this year/)).toHaveLength(1);
+  });
+
   it('shows "0" for counters and "0h" for time when all values are 0', () => {
     render(
       <LifetimeCounters
@@ -37,11 +48,13 @@ describe("LifetimeCounters", () => {
         totalSessions={0}
         totalTimeMinutes={0}
         projectsCompleted={0}
+        partsFinished={0}
+        partsFinishedThisYear={0}
       />,
     );
 
     const zeros = screen.getAllByText("0");
-    expect(zeros).toHaveLength(3);
+    expect(zeros).toHaveLength(4);
     expect(screen.getByText("0h")).toBeInTheDocument();
   });
 

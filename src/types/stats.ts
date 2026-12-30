@@ -12,6 +12,11 @@ export interface StatsHeroData {
   totalSessions: number;
   totalTimeMinutes: number;
   projectsCompleted: number;
+  partsFinished: number;
+  /** Only the parts with a finish date: one she left blank counts in `partsFinished` alone. */
+  partsFinishedThisYear: number;
+  /** Stitches her projects count that no session logged: starting stitches and finished parts' top-ups. */
+  untrackedStitches: number;
   collectionTotalStitches: number;
 }
 

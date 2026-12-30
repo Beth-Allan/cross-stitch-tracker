@@ -144,6 +144,6 @@ describe("the figures", () => {
       avgPerDay: 500,
     });
     expect(await getPersonalBests("user-1", "all")).toEqual(bestsBefore);
-    expect(await getHeroStats("user-1")).toEqual(heroBefore);
+    expect(await getHeroStats("user-1")).toEqual({ ...heroBefore, untrackedStitches: 3000 });
   });
 });

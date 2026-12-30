@@ -31,6 +31,8 @@ vi.mock("./lifetime-counters", () => ({
       data-sessions={props.totalSessions}
       data-time={props.totalTimeMinutes}
       data-completed={props.projectsCompleted}
+      data-parts={props.partsFinished}
+      data-parts-year={props.partsFinishedThisYear}
     />
   ),
 }));
@@ -87,6 +89,9 @@ const mockHeroStats: StatsHeroData = {
   totalSessions: 340,
   totalTimeMinutes: 15600,
   projectsCompleted: 12,
+  partsFinished: 19,
+  partsFinishedThisYear: 7,
+  untrackedStitches: 3000,
 };
 
 const mockCollectionBreakdown: CollectionBreakdownData = {
@@ -181,6 +186,8 @@ describe("StatsOverview", () => {
     expect(counters).toHaveAttribute("data-sessions", "340");
     expect(counters).toHaveAttribute("data-time", "15600");
     expect(counters).toHaveAttribute("data-completed", "12");
+    expect(counters).toHaveAttribute("data-parts", "19");
+    expect(counters).toHaveAttribute("data-parts-year", "7");
   });
 
   it("renders CollectionStatusChart with collectionBreakdown data", () => {

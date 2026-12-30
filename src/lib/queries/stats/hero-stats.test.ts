@@ -25,6 +25,8 @@ describe("getHeroStats", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockPrisma.chart.findMany.mockResolvedValue([]);
+    mockPrisma.projectPart.count.mockResolvedValue(0);
+    mockPrisma.project.aggregate.mockResolvedValue({ _sum: { stitchesCompleted: null } });
   });
 
   it("returns zero counts when no sessions exist", async () => {
@@ -50,6 +52,9 @@ describe("getHeroStats", () => {
       totalSessions: 0,
       totalTimeMinutes: 0,
       projectsCompleted: 0,
+      partsFinished: 0,
+      partsFinishedThisYear: 0,
+      untrackedStitches: 0,
       collectionTotalStitches: 0,
     });
   });

@@ -9,6 +9,8 @@ interface RecordsOverviewProps {
   fastestCompletions: FastestCompletion[] | null;
   completionEstimates: CompletionEstimate[] | null;
   totalSessionStitches: number | null;
+  /** Stitches her projects count that no session logged. */
+  untrackedStitches: number;
   hasNoSessions: boolean;
 }
 
@@ -17,6 +19,7 @@ export function RecordsOverview({
   fastestCompletions,
   completionEstimates,
   totalSessionStitches,
+  untrackedStitches,
   hasNoSessions,
 }: RecordsOverviewProps) {
   if (hasNoSessions) {
@@ -38,6 +41,12 @@ export function RecordsOverview({
           <p className="text-foreground mt-1 font-mono text-lg font-semibold tabular-nums">
             {totalSessionStitches.toLocaleString()}
           </p>
+          {untrackedStitches > 0 && (
+            <p className="text-muted-foreground mt-0.5 text-xs">
+              plus <span className="tabular-nums">{untrackedStitches.toLocaleString()}</span>{" "}
+              untracked
+            </p>
+          )}
         </div>
       ) : (
         <DataUnavailable label="Stitches logged" />
