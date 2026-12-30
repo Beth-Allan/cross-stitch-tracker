@@ -142,6 +142,14 @@ describe("the Parts card on the Overview", () => {
     expect(screen.getAllByText(/, not out yet$/)).toHaveLength(9);
   });
 
+  it("draws a hundred of the parts still to come, and says how many more there are", () => {
+    renderPage({ parts: partsNamed(["Part 1"]), partsExpected: 12000 });
+
+    expect(screen.getAllByText(/, not out yet$/)).toHaveLength(100);
+    expect(squares()).toHaveLength(102);
+    expect(squares()[101]).toHaveTextContent(/^\+11,899 more$/);
+  });
+
   it("counts against the parts entered where no number is expected", () => {
     renderPage({ parts: partsNamed(["Skull", "Cat", "Guitar"]) });
 

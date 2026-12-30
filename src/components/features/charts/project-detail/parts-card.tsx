@@ -5,12 +5,16 @@ import { Check, Layers } from "lucide-react";
 import { InfoCard } from "@/components/features/charts/info-card";
 import { useSteadyImageUrl } from "@/components/hooks/use-steady-image-url";
 import { cn } from "@/lib/utils";
+import { formatNumber } from "@/lib/utils/format-number";
 import { partsTally } from "@/lib/utils/parts-tally";
 import { STATUS_CONFIG } from "@/lib/utils/status";
 import type { PartData } from "@/types/chart";
 import { partPercent } from "./part-size";
 
 const FINISHED = STATUS_CONFIG.FINISHED;
+
+/** A slip in "Parts expected" can ask for millions of squares, which would hang the page. */
+const MAX_WAITING_SQUARES = 100;
 
 interface PartsCardProps {
   /** In the parts' own order */
@@ -32,6 +36,7 @@ export function PartsCard({
   onSeeAll,
 }: PartsCardProps) {
   const { finished, all, toGo, toCome } = partsTally(parts, partsExpected);
+  const waitingSquares = Math.min(toCome, MAX_WAITING_SQUARES);
   const lastPercent = lastStitched && partPercent(lastStitched);
 
   return (
@@ -66,16 +71,23 @@ export function PartsCard({
               pictureUrl={part.pictureKey ? (imageUrls[part.pictureKey] ?? null) : null}
             />
           ))}
-          {Array.from({ length: toCome }, (_, index) => parts.length + index + 1).map((number) => (
-            <Square
-              key={number}
-              label={`Part ${number}, not out yet`}
-              percent={null}
-              className="border-border text-muted-foreground border border-dashed font-normal"
-            >
-              {number}
-            </Square>
-          ))}
+          {Array.from({ length: waitingSquares }, (_, index) => parts.length + index + 1).map(
+            (number) => (
+              <Square
+                key={number}
+                label={`Part ${number}, not out yet`}
+                percent={null}
+                className="border-border text-muted-foreground border border-dashed font-normal"
+              >
+                {number}
+              </Square>
+            ),
+          )}
+          {toCome > waitingSquares && (
+            <li className="text-muted-foreground flex h-9 items-center text-sm">
+              +{formatNumber(toCome - waitingSquares)} more
+            </li>
+          )}
         </ol>
         {lastStitched && (
           <p className="text-muted-foreground text-sm">

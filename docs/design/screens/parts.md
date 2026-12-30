@@ -315,7 +315,8 @@ Parts tab:
 Stitching Progress and Pattern Details follow it, unchanged.
 
 S-13's own calls, for her to see on its preview: a finished part's picture fills its square, cut to fit, and one that
-cannot be shown gives way to the tick; resting the pointer on a square names its part.
+cannot be shown gives way to the tick; resting the pointer on a square names its part; no more than 100 squares are
+drawn for parts not out yet, then "+20 more", so a slip in "Parts expected" cannot hang the page.
 
 ## 10. Numbers that disagree or are partial
 
