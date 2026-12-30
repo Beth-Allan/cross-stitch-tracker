@@ -143,7 +143,9 @@ parts end up in after a move (`parts-order.test.ts`), which splits an edited ses
 what giving sessions to a part replaces, what each part adds up to (`session-parts.test.ts`), what a finish does to a
 project's progress (`part-finish.test.ts`), which part a chart's files are given to
 (`part-files.test.ts`), which colours a part uses (`part-colours.test.ts`), the skeins its
-stitches come to (`part-stitches.test.ts`), and what a part's picture leaves in storage (`part-pictures.test.ts`), which a mock cannot.
+stitches come to (`part-stitches.test.ts`), what a part's picture leaves in storage and what removing a
+finished part takes with it (`part-pictures.test.ts`), and how kitted a project reads while a colour is only so far
+(`so-far-kitting.test.ts`), which a mock cannot.
 It has a single connection, so it runs two saves at once one after the other: a claim about those is
 pinned by the order of calls, against the mock (`part-actions.test.ts`, `supply-actions.test.ts`).
 Everything else keeps the mock.

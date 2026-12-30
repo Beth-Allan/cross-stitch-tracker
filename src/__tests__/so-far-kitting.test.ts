@@ -28,7 +28,7 @@ vi.mock("next/cache", () => ({
 }));
 
 const { changePartColours } = await import("@/lib/actions/part-actions");
-const { getChartsForGallery } = await import("@/lib/actions/chart-actions");
+const { getChartsForGallery, updateChart } = await import("@/lib/actions/chart-actions");
 const { getWhatsNextProjects } = await import("@/lib/actions/pattern-dive-actions");
 const { summariseProjectSupplies } = await import("@/lib/queries/project-supplies");
 const { getShoppingCartData } = await import("@/lib/actions/shopping-cart-actions");
@@ -75,7 +75,7 @@ async function projectWith(
   } = {},
 ) {
   const { prisma } = database;
-  const { project } = await prisma.chart.create({
+  const { id: chartId, project } = await prisma.chart.create({
     data: {
       name: "Sampler",
       isFormalKit,
@@ -123,6 +123,7 @@ async function projectWith(
   });
 
   return {
+    chartId,
     projectId,
     colourId,
     count: async (name: string, stitchCount: number) =>
@@ -176,6 +177,29 @@ describe("a colour whose need is only so far, with its skeins in hand", () => {
     expect(await kitUpFirstOffered()).toEqual({ gallery: true, shopping: true });
 
     await count("February", 260);
+    expect(await kitUpFirstOffered()).toEqual({ gallery: false, shopping: false });
+  });
+
+  it("goes back to so far when the chart's edit says more parts are coming", async () => {
+    const { chartId, count } = await projectWith(["January", "February", "March"]);
+    const expectParts = async (partsExpected: number | null) =>
+      assertSuccess(
+        await updateChart(chartId, {
+          chart: { name: "Sampler", stitchCount: 12_000 },
+          project: { wantToStartNext: true, partsExpected },
+        }),
+      );
+    await count("January", 420);
+    await count("February", 200);
+    await count("March", 60);
+    expect(await percent()).toBe(100);
+
+    await expectParts(12);
+    expect(await percent()).toBe(80);
+    expect(await kitUpFirstOffered()).toEqual({ gallery: true, shopping: true });
+
+    await expectParts(null);
+    expect(await percent()).toBe(100);
     expect(await kitUpFirstOffered()).toEqual({ gallery: false, shopping: false });
   });
 
