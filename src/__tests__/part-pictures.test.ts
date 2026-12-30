@@ -3,7 +3,7 @@ import sharp from "sharp";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { startStatsDatabase, type StatsDatabase } from "@/__tests__/stats-database";
-import { assertFailure, assertSuccess, unvalidatedPayload } from "@/__tests__/mocks";
+import { assertFailure, assertSuccess, DMC_LINE, unvalidatedPayload } from "@/__tests__/mocks";
 
 /**
  * A part's picture, written by the real actions through the real shrinking, over a real database
@@ -52,11 +52,17 @@ vi.mock("@/lib/db", () => ({
     return database.prisma;
   },
 }));
-vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), revalidateTag: vi.fn() }));
+vi.mock("next/cache", () => ({
+  revalidatePath: vi.fn(),
+  revalidateTag: vi.fn(),
+  unstable_cache: (query: () => unknown) => query,
+}));
 
 const { auth } = await import("@/lib/auth");
-const { changePartPicture, finishPart, removePart, updatePart } =
+const { changePartColours, changePartPicture, finishPart, givePartFiles, removePart, updatePart } =
   await import("@/lib/actions/part-actions");
+const { createSession } = await import("@/lib/actions/session-actions");
+const { getHeroStats } = await import("@/lib/queries/stats");
 const { withPartPicture } = await import("@/lib/actions/storage/part-picture");
 const { deleteChart, getChart } = await import("@/lib/actions/chart-actions");
 
@@ -139,6 +145,35 @@ async function withPicture(names = ["January"]) {
   const pictureKey = upload(project.part.January, "designer.jpg");
   assertSuccess(await changePartPicture(project.projectId, project.part.January, { pictureKey }));
   return { ...project, before: await partRow(project.part.January) };
+}
+
+/**
+ * Black on the project, counted for each part given. On 11-count over 2, 6 strands and 9% waste a
+ * skein covers 229.6 stitches, so 680 are 3 skeins and 260 are 2.
+ */
+async function blackOn(projectId: string, counts: Record<string, number>) {
+  const { prisma } = database;
+  const brand = await prisma.supplyBrand.create({ data: { name: "DMC", supplyType: "THREAD" } });
+  const line = await prisma.threadLine.create({ data: { brandId: brand.id, ...DMC_LINE } });
+  const thread = await prisma.thread.create({
+    data: { brandId: brand.id, lineId: line.id, colorCode: "310", colorName: "Black" },
+  });
+  await prisma.project.update({
+    where: { id: projectId },
+    data: { plannedFabricCount: 11, overCount: 2, strandCount: 6, wastePercent: 9 },
+  });
+  const { id: colourId } = await prisma.projectThread.create({
+    data: { projectId, threadId: thread.id },
+  });
+  await prisma.projectPartThread.createMany({
+    data: Object.keys(counts).map((partId) => ({ projectId, partId, projectThreadId: colourId })),
+  });
+  for (const [partId, stitchCount] of Object.entries(counts)) {
+    assertSuccess(
+      await changePartColours(projectId, partId, { stitches: [{ colourId, stitchCount }] }),
+    );
+  }
+  return colourId;
 }
 
 describe("a part's picture", () => {
@@ -260,6 +295,70 @@ describe("a part's picture", () => {
 
     expect(await namedKeys()).toHaveLength(2);
     expect(storedKeys()).toEqual(await namedKeys());
+  });
+
+  it("goes with a finished part, whose stitches and file stay while its top-up and skeins go", async () => {
+    const { prisma } = database;
+    const { chartId, projectId, part } = await withPicture(["January", "February"]);
+    const january = part.January;
+
+    assertSuccess(await updatePart(projectId, january, { ...JANUARY, stitchCount: 1000 }));
+    assertSuccess(
+      await createSession({
+        projectId,
+        date: "2026-01-20",
+        stitchCount: 850,
+        parts: [{ partId: january, stitches: 850 }],
+      }),
+    );
+    assertSuccess(await finishPart(projectId, january, { finishDate: "2026-01-28" }));
+
+    const file = await prisma.chartFile.create({
+      data: {
+        chartId,
+        url: "files/x/jan.pdf",
+        filename: "jan.pdf",
+        mimeType: "application/pdf",
+        fileSize: 5000,
+      },
+    });
+    assertSuccess(await givePartFiles(projectId, january, { fileIds: [file.id] }));
+
+    const black = await blackOn(projectId, { [january]: 420, [part.February]: 260 });
+
+    const figures = async () => {
+      const { stitchesCompleted } = await prisma.project.findUniqueOrThrow({
+        where: { id: projectId },
+      });
+      const { quantityRequired } = await prisma.projectThread.findUniqueOrThrow({
+        where: { id: black },
+      });
+      const { untrackedStitches, partsFinished } = await getHeroStats("user-1");
+      const files = (await getChart(chartId))!.files.map(({ filename, partId }) => [
+        filename,
+        partId,
+      ]);
+      return { stitchesCompleted, quantityRequired, untrackedStitches, partsFinished, files };
+    };
+    expect(await figures()).toEqual({
+      stitchesCompleted: 1000,
+      quantityRequired: 3,
+      untrackedStitches: 150,
+      partsFinished: 1,
+      files: [["jan.pdf", january]],
+    });
+    expect(storedKeys()).toHaveLength(2);
+
+    assertSuccess(await removePart(projectId, january));
+
+    expect(await figures()).toEqual({
+      stitchesCompleted: 850,
+      quantityRequired: 2,
+      untrackedStitches: 0,
+      partsFinished: 0,
+      files: [["jan.pdf", null]],
+    });
+    expect(storedKeys()).toEqual([]);
   });
 
   it("goes with its chart, and another chart's stays", async () => {

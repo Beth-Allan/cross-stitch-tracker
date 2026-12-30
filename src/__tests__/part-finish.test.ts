@@ -171,6 +171,23 @@ describe("finishing a part tops the project up", () => {
     await log(projectId, "2026-03-05", 1500, partIds[1]);
     expect(await progressOf(projectId)).toBe(2500);
   });
+
+  it("only by what starting stitches leave uncovered, on the project, both dashboards and Stats", async () => {
+    const { projectId, partIds } = await projectWith(3, { startingStitches: 2500 });
+    for (const partId of partIds) await finish(projectId, partId, "2026-03-31");
+    await log(projectId, "2026-04-01", 300);
+
+    // Three parts are 3,000, of which 2,500 were there at the start; the 300 came after them
+    expect(await progressOf(projectId)).toBe(3300);
+    const main = await getMainDashboardData();
+    expect(main.collectionStats.totalStitchesCompleted).toBe(3300);
+    const projects = await getProjectDashboardData();
+    expect(projects.heroStats.totalStitchesAllProjects).toBe(3300);
+    expect(await getHeroStats("user-1")).toMatchObject({
+      totalLifetimeStitches: 300,
+      untrackedStitches: 3000,
+    });
+  });
 });
 
 describe("a SAL's frame, sized only by the whole design's width × height", () => {
@@ -290,6 +307,44 @@ describe("progress follows every write that moves a top-up", () => {
     expect(await progressOf(projectId)).toBe(2000);
 
     assertSuccess(await removePart(projectId, partIds[0]));
+    expect(await progressOf(projectId)).toBe(1000);
+  });
+
+  it("a removed part that shared a session with the finished one", async () => {
+    const { projectId, partIds } = await projectWith(2);
+    assertSuccess(
+      await createSession({
+        projectId,
+        date: "2026-03-10",
+        stitchCount: 230,
+        parts: [
+          { partId: partIds[0], stitches: 150 },
+          { partId: partIds[1], stitches: 80 },
+        ],
+      }),
+    );
+    await finish(projectId, partIds[0], "2026-03-31");
+    expect(await progressOf(projectId)).toBe(1080);
+
+    // Its 80 are now for no part, so they may be the finished part's
+    assertSuccess(await removePart(projectId, partIds[1]));
+    expect(await progressOf(projectId)).toBe(1000);
+  });
+
+  it("a session for no part, its date moved to before the finish", async () => {
+    const { projectId, partIds } = await projectWith(1);
+    await finish(projectId, partIds[0], "2026-03-31");
+    const { session } = await log(projectId, "2026-04-01", 300);
+    expect(await progressOf(projectId)).toBe(1300);
+
+    assertSuccess(
+      await updateSession(session.id, {
+        projectId,
+        date: "2026-03-30",
+        stitchCount: 300,
+        parts: [],
+      }),
+    );
     expect(await progressOf(projectId)).toBe(1000);
   });
 
