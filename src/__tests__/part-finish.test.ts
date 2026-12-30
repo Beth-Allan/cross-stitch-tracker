@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { startStatsDatabase, type StatsDatabase } from "@/__tests__/stats-database";
 import { assertFailure, assertSuccess } from "@/__tests__/mocks";
+import { partPercent } from "@/components/features/charts/project-detail/part-size";
 
 /**
  * Finishing a part, on the real database: the project's progress is worked out from rows several
@@ -152,6 +153,68 @@ describe("finishing a part tops the project up", () => {
     await finish(projectId, partIds[0], "2026-01-31");
     await log(projectId, "2026-03-05", 1500, partIds[1]);
     expect(await progressOf(projectId)).toBe(2500);
+  });
+});
+
+describe("a SAL's frame, sized only by the whole design's width × height", () => {
+  /** 200 × 300, nine parts expected: the frame, then eight parts of 5,000. */
+  async function salWithFrame() {
+    const { chartId, projectId, partIds } = await projectWith(9, {
+      stitchCount: 5000,
+      partsExpected: 9,
+    });
+    const frameSize = { stitchCount: null, stitchesWide: 200, stitchesHigh: 300 };
+    await database.prisma.chart.update({
+      where: { id: chartId },
+      data: { ...frameSize, stitchCount: 0 },
+    });
+    await database.prisma.projectPart.update({ where: { id: partIds[0] }, data: frameSize });
+    return { chartId, projectId, frame: partIds[0], partTwo: partIds[1] };
+  }
+
+  const pickedProject = async () => {
+    const picker = await getActiveProjectsForPicker();
+    assertSuccess(picker);
+    return picker.projects[0];
+  };
+  const untrackedOnStats = async () => (await getHeroStats("user-1")).untrackedStitches;
+
+  it("adds only what was logged to it, until it has a count of its own", async () => {
+    const { chartId, projectId, frame, partTwo } = await salWithFrame();
+    await log(projectId, "2026-03-10", 9000, frame);
+    await finish(projectId, frame, "2026-03-31");
+
+    expect(await pickedProject()).toMatchObject({ stitchesCompleted: 9000, totalStitches: 60_000 });
+    const framePart = async () => (await getChart(chartId))!.project!.parts[0];
+    expect(await framePart()).toMatchObject({ stitched: 9000, untracked: 0 });
+    expect(partPercent(await framePart())).toBe(100);
+    expect(await untrackedOnStats()).toBe(0);
+
+    expect((await log(projectId, "2026-04-02", 5000, partTwo)).warning).toBeUndefined();
+    expect(await progressOf(projectId)).toBe(14_000);
+
+    const counted = { stitchCount: 10_000, stitchesWide: 200, stitchesHigh: 300 };
+    assertSuccess(await updatePart(projectId, frame, { name: "Frame", ...counted }));
+
+    expect(await pickedProject()).toMatchObject({
+      stitchesCompleted: 15_000,
+      totalStitches: 50_000,
+    });
+    expect(await framePart()).toMatchObject({ stitched: 9000, untracked: 1000 });
+    expect(await untrackedOnStats()).toBe(1000);
+  });
+
+  it("covers no other part's shortfall with what goes past a width × height", async () => {
+    const { projectId, partIds } = await projectWith(2);
+    await database.prisma.projectPart.update({
+      where: { id: partIds[0] },
+      data: { stitchCount: null, stitchesWide: 50, stitchesHigh: 60 },
+    });
+    await log(projectId, "2026-03-10", 3500, partIds[0]);
+    await finish(projectId, partIds[1], "2026-03-31");
+
+    expect(await progressOf(projectId)).toBe(4500);
+    expect(await untrackedOnStats()).toBe(1000);
   });
 });
 

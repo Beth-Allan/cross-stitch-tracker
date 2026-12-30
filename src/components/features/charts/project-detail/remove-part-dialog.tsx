@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/dialog";
 import { removePart } from "@/lib/actions/part-actions";
 import { formatNumber } from "@/lib/utils/format-number";
-import { partSize } from "@/lib/utils/size-category";
+import { topUpSize } from "@/lib/utils/part-top-ups";
 import type { PartData } from "@/types/chart";
 import { usePartWrite } from "./use-part-write";
 
@@ -31,7 +31,7 @@ interface RemovePartDialogProps {
  * up by, and that top-up shrinks.
  */
 function whatElseChanges(part: PartData, parts: PartData[]): string {
-  const covered = part.finishedAt !== null && part.stitched + part.untracked < partSize(part).count;
+  const covered = part.finishedAt !== null && part.stitched + part.untracked < topUpSize(part);
   const canDropFurther =
     (part.stitched > 0 || covered) &&
     parts.some(({ id, untracked }) => id !== part.id && untracked > 0);

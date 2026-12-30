@@ -10,6 +10,7 @@ SES-004–SES-006 are her answers of 2026-12-10, to the questions the 2026-12-06
 (D-83) and the two F-17's brief asked beside them.
 SES-007–SES-010 are her answers of 2026-12-23 at item F-17b, to the edges those left (Q-010, D-116).
 SES-011 and SES-012 are her answers of 2026-12-26, planning parts (VOC-011, D-139).
+SES-013 is her answer of 2026-12-30, to what the review of those parts found (D-173).
 
 ---
 
@@ -136,7 +137,8 @@ logged.
 
 The difference **counts in her lifetime stitches**: _"the top-ups would need to be included in the lifetime
 stitches, since I stitched them, just forgot to log a session?"_ It stays out of daily averages, because
-nothing says which day it was stitched, the reasoning of SES-008.
+nothing says which day it was stitched, the reasoning of SES-008. A part with no stitch count of its own is
+SES-013's.
 
 [stated by Beth 2026-12-26]
 
@@ -147,3 +149,14 @@ gives, and the count wins when both are there. The count can be added or correct
 needs to be an option to add a more precise count when/if I have one (even if that's when I'm done)"_.
 
 [stated by Beth 2026-12-26]
+
+### SES-013 — A finished part with only a width × height counts what was logged to it
+
+Marked finished, it still reads 100% and shows as finished, but it adds nothing to the project beyond the
+stitches logged to it, until it is given a real stitch count. Then SES-011 applies as usual. A SAL's frame can
+be the size of the whole design (VOC-013), so its width × height says nothing of how many stitches it took. The
+cost put to her: a small part sized by width × height alone counts a little low until its count is typed. Her
+answer: _"Top up nothing (Recommended)"_, chosen over leaving it as it was, or topping up but never past the
+project's total (D-173).
+
+[stated by Beth 2026-12-30]

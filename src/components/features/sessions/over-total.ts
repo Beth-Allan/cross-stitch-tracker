@@ -1,4 +1,5 @@
 import { formatNumber } from "@/lib/utils/format-number";
+import { topUpSize } from "@/lib/utils/part-top-ups";
 import type { LoggingPart } from "@/types/session";
 
 /** One thing a save takes past 100%: a part, or the project itself. */
@@ -29,14 +30,14 @@ export interface PartChange {
   stitches: number;
 }
 
-const pastSize = (part: LoggingPart, stitched: number) =>
-  part.size > 0 ? Math.max(0, stitched - part.size) : 0;
+const pastCount = (part: LoggingPart, stitched: number) =>
+  topUpSize(part) > 0 ? Math.max(0, stitched - topUpSize(part)) : 0;
 
 /**
  * How far a project's top-ups move when a session is saved, which its figure moves by too
  * (`partTopUps` has the rule). Stitches logged to a finished part fill its top-up in before they
  * add anything, and stitches taken off it are topped up again. Then stitches given to no part, or
- * past a part's size, may be the ones a part finished on or after that day was topped up by.
+ * past a part's count, may be the ones a part finished on or after that day was topped up by.
  */
 export function topUpChange(
   parts: LoggingPart[],
@@ -53,7 +54,7 @@ export function topUpChange(
   const topUpAfter = (part: LoggingPart) => {
     if (!part.finished) return 0;
     const { alreadyGiven, stitches } = changeOf(part);
-    const shortfall = Math.max(0, part.size - stitchedAfter(part));
+    const shortfall = Math.max(0, topUpSize(part) - stitchedAfter(part));
     return Math.min(Math.max(0, part.untracked + alreadyGiven - stitches), shortfall);
   };
   const sum = (figure: (part: LoggingPart) => number, some = parts) =>
@@ -61,7 +62,9 @@ export function topUpChange(
 
   const mayCover =
     Math.max(0, forNoPart) +
-    sum((part) => Math.max(0, pastSize(part, stitchedAfter(part)) - pastSize(part, part.stitched)));
+    sum((part) =>
+      Math.max(0, pastCount(part, stitchedAfter(part)) - pastCount(part, part.stitched)),
+    );
   const coverable = sum(
     topUpAfter,
     parts.filter(({ finishDay }) => finishDay !== null && date <= finishDay),

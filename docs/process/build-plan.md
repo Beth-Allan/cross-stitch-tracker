@@ -2630,10 +2630,11 @@ From D-136 and D-139. An item cites these by number and never restates them.
 - **S-R4 Finished means finished** (SES-011). A finished part reads 100%, and what its sessions fall short by is
   topped up into the project's progress, unless stitches given to no part could be that shortfall:
   1. Take the finished parts in the order they were finished: by finish date, or the day she marked it when blank.
-  2. A part's shortfall is its size less what was logged to it, never below 0.
+  2. A part's shortfall is its **stitch count** less what was logged to it, never below 0. A part with only a
+     width × height has no shortfall (D-173, SES-013): it reads 100% and tops up nothing until it has a count.
   3. The stitches that may already cover it are: starting stitches, and, counting only
      sessions dated on or before that day, stitches given to no part and whatever any part, finished or not, was
-     logged beyond its size; less what earlier parts used up.
+     logged beyond its stitch count (one without a count is never beyond it); less what earlier parts used up.
   4. The top-up is the shortfall less those, never below 0.
 
   Worked, parts of 1,000 (run 2026-12-26): 850 logged then finished → 1,000; then 150 given to no part the next month →
@@ -2644,8 +2645,7 @@ From D-136 and D-139. An item cites these by number and never restates them.
   finished or the session is given to it. It never counts twice.
   She stitched them, so top-ups count in "Total Stitches" on both dashboards, and the Stats page names them once
   as untracked (S-12). No one knows the day, so they stay out of every figure tied to days: averages, today
-  to this year, streaks, biggest session (D-139 ⑬, ⑭). **D-173, 2026-12-30:** a part with only a width × height
-  tops up nothing; S-16 builds it and rewrites step 2.
+  to this year, streaks, biggest session (D-139 ⑬, ⑭).
 
 - **S-R5 Nothing about a part changes the project's status.** Finishing the last expected part offers to finish
   the project and never does it.

@@ -143,6 +143,7 @@ describe("ProjectSessionsTab", () => {
               untracked: 0,
               finishDay: null,
               size: 2700,
+              stitchCount: 2700,
             },
             {
               id: "apr",
@@ -152,6 +153,7 @@ describe("ProjectSessionsTab", () => {
               untracked: 0,
               finishDay: null,
               size: 2700,
+              stitchCount: 2700,
             },
           ],
         }}
@@ -350,6 +352,7 @@ describe("ProjectSessionsTab — giving sessions to a part", () => {
           untracked: 0,
           finishDay: null,
           size: 2700,
+          stitchCount: 2700,
         },
         {
           id: "apr",
@@ -359,6 +362,7 @@ describe("ProjectSessionsTab — giving sessions to a part", () => {
           untracked: 0,
           finishDay: null,
           size: 2700,
+          stitchCount: 2700,
         },
         {
           id: "may",
@@ -368,6 +372,7 @@ describe("ProjectSessionsTab — giving sessions to a part", () => {
           untracked: 0,
           finishDay: null,
           size: 0,
+          stitchCount: null,
         },
       ],
     },

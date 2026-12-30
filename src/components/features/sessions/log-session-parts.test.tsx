@@ -19,8 +19,22 @@ vi.mock("sonner", () => ({
   toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), warning: vi.fn() }),
 }));
 
-const NO_FIGURES = { stitched: 0, untracked: 0, size: 0, finishDay: null };
-const unfinished = (id: string, name: string, figures = NO_FIGURES): LoggingPart => ({
+type Figures = Omit<LoggingPart, "id" | "name" | "finished">;
+const NO_FIGURES: Figures = {
+  stitched: 0,
+  untracked: 0,
+  size: 0,
+  stitchCount: null,
+  finishDay: null,
+};
+/** A part whose size is its own stitch count. */
+const counted = (stitchCount: number, stitched: number): Figures => ({
+  ...NO_FIGURES,
+  stitched,
+  size: stitchCount,
+  stitchCount,
+});
+const unfinished = (id: string, name: string, figures: Figures = NO_FIGURES): LoggingPart => ({
   id,
   name,
   finished: false,
@@ -203,6 +217,7 @@ describe("logging to a project with parts", () => {
           stitched: 850,
           untracked: 150,
           size: 1000,
+          stitchCount: 1000,
           finishDay: "2026-01-31",
         },
       ],
@@ -272,13 +287,65 @@ describe("logging to a project with parts", () => {
     });
   });
 
+  describe("a part sized only by its width × height", () => {
+    // A SAL's frame: 200 × 300 is the whole design's size, so it says nothing of the frame's own count
+    const FRAME: LoggingPart = {
+      ...finished("frame", "Frame"),
+      stitched: 9000,
+      size: 60_000,
+      finishDay: "2026-03-31",
+    };
+
+    it("is given no top-up when an edit takes stitches off it", async () => {
+      const { user } = await renderBox({
+        lockedProjectId: "monthly",
+        activeProjects: [
+          { ...MONTHLY, stitchesCompleted: 9000, totalStitches: 9000, parts: [FRAME] },
+        ],
+        editSession: { ...SHARED, stitchCount: 100, parts: [{ partId: "frame", stitches: 100 }] },
+      });
+
+      await user.clear(box("Frame"));
+      await user.type(box("Not for a part"), "100");
+      await user.click(screen.getByRole("button", { name: "Save Changes" }));
+
+      await waitFor(() => expect(mockUpdateSession).toHaveBeenCalled());
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    });
+
+    it("still asks past that size, and covers no other part's top-up beyond it", async () => {
+      const april: LoggingPart = {
+        ...unfinished("apr", "April", { ...NO_FIGURES, stitched: 1700, size: 1800 }),
+      };
+      const january: LoggingPart = {
+        ...finished("jan", "January"),
+        ...counted(1000, 0),
+        untracked: 1000,
+        finishDay: deviceCalendarDate(),
+      };
+      const { user } = await renderBox({
+        lockedProjectId: "monthly",
+        activeProjects: [
+          { ...MONTHLY, stitchesCompleted: 2700, totalStitches: 3000, parts: [april, january] },
+        ],
+      });
+
+      await user.type(box("April"), "400");
+      await user.click(screen.getByRole("button", { name: "Log Stitches" }));
+
+      const question = await screen.findByRole("alert");
+      expect(question).toHaveTextContent("April past 100% — 2,100 of 1,800 stitches.");
+      expect(question).toHaveTextContent("Twelve Months past 100% — 3,100 of 3,000 stitches.");
+    });
+  });
+
   describe("a part going past its own size", () => {
     const SIZED = {
       ...MONTHLY,
       parts: [
-        unfinished("mar", "March", { stitched: 2600, untracked: 0, size: 2700, finishDay: null }),
-        unfinished("apr", "April", { stitched: 1950, untracked: 0, size: 2000, finishDay: null }),
-        unfinished("may", "May", { stitched: 5000, untracked: 0, size: 0, finishDay: null }),
+        unfinished("mar", "March", counted(2700, 2600)),
+        unfinished("apr", "April", counted(2000, 1950)),
+        unfinished("may", "May", { ...NO_FIGURES, stitched: 5000 }),
       ],
     };
 
@@ -320,7 +387,7 @@ describe("logging to a project with parts", () => {
           {
             ...SIZED,
             parts: [...SIZED.parts, finished("jan", "January")].map((part) =>
-              part.id === "jan" ? { ...part, stitched: 3000, size: 2700 } : part,
+              part.id === "jan" ? { ...part, ...counted(2700, 3000) } : part,
             ),
           },
         ],
@@ -364,14 +431,7 @@ describe("logging to a project with parts", () => {
           ...SHARED,
           stitchCount: 150,
           parts: [{ partId: "mar", stitches: 150 }],
-          projectParts: [
-            unfinished("mar", "March", {
-              stitched: 2800,
-              untracked: 0,
-              size: 2700,
-              finishDay: null,
-            }),
-          ],
+          projectParts: [unfinished("mar", "March", counted(2700, 2800))],
         },
       });
 

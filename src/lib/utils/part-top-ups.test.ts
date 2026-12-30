@@ -57,9 +57,20 @@ describe("partTopUps", () => {
     ).toEqual({});
   });
 
-  it("sizes a part by width × height when it has no count", () => {
-    const byDimensions = { stitchCount: null, stitchesWide: 40, stitchesHigh: 30 };
-    expect(topUps([finished("a", "2026-01-31", byDimensions)], [])).toEqual({ a: 1200 });
+  it("tops up nothing for a part with only a width × height, until it has a count", () => {
+    const frame = { stitchCount: null, stitchesWide: 40, stitchesHigh: 30 };
+    const logged = [session("2026-01-10", 500, "a")];
+    expect(topUps([finished("a", "2026-01-31", frame)], logged)).toEqual({});
+    expect(topUps([finished("a", "2026-01-31", { ...frame, stitchCount: 600 })], logged)).toEqual({
+      a: 100,
+    });
+  });
+
+  it("lets nothing logged past a width × height cover another part", () => {
+    const byDimensions = part("a", { stitchCount: null, stitchesWide: 50, stitchesHigh: 60 });
+    expect(
+      topUps([byDimensions, finished("b", "2026-01-31")], [session("2026-01-10", 3500, "a")]),
+    ).toEqual({ b: 1000 });
   });
 
   it("leaves a top-up alone when stitches are given to no part after the finish", () => {
