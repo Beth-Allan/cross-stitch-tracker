@@ -47,7 +47,11 @@ export function RemoveSupplyDialog({
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
+          <Button
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+            className="min-h-11 md:min-h-0"
+          >
             Cancel
           </Button>
           <Button
@@ -56,6 +60,7 @@ export function RemoveSupplyDialog({
               onOpenChange(false);
               onConfirm();
             }}
+            className="min-h-11 md:min-h-0"
           >
             Remove
           </Button>

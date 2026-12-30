@@ -189,7 +189,7 @@ function PartFilePicker({
         disabled={disabled}
         aria-label={`File for ${part.name}`}
         className={cn(
-          "text-foreground focus-visible:ring-ring h-11 w-full rounded-lg border px-2 text-sm outline-none focus-visible:ring-2 disabled:opacity-50 sm:w-56 md:h-9",
+          "text-foreground focus-visible:ring-ring h-11 w-full rounded-lg border px-2 text-base outline-none focus-visible:ring-2 disabled:opacity-50 sm:w-56 md:h-9 md:text-sm",
           standsOut ? "border-primary bg-primary/[0.03]" : "border-border bg-background",
         )}
       >

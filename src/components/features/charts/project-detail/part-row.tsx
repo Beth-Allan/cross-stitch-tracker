@@ -655,7 +655,7 @@ function EditLink({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="text-primary focus-visible:ring-ring min-h-11 rounded-md text-sm font-medium outline-none hover:underline focus-visible:ring-2 disabled:opacity-50 md:min-h-0"
+      className="text-primary focus-visible:ring-ring min-h-11 rounded-md text-sm font-medium outline-none hover:underline focus-visible:ring-2 disabled:opacity-50 md:min-h-6"
     >
       {children}
     </button>

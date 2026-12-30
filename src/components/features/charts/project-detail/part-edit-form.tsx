@@ -155,7 +155,7 @@ export function PartEditForm({
         </div>
       </div>
       {error && (
-        <p role="alert" className="text-destructive mt-3 text-sm">
+        <p role="alert" className="text-destructive mt-3 text-sm wrap-anywhere">
           {error}
         </p>
       )}

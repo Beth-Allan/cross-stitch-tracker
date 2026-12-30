@@ -93,7 +93,7 @@ export function GiveSessionsBar({ projectId, parts, selected, onClose }: GiveSes
           value={part.id}
           onChange={(e) => setPickedId(e.target.value)}
           disabled={isPending}
-          className="border-border bg-background text-foreground focus-visible:ring-ring h-11 max-w-44 min-w-0 flex-1 rounded-lg border px-2 text-sm outline-none focus-visible:ring-2 md:h-8"
+          className="border-border bg-background text-foreground focus-visible:ring-ring h-11 max-w-44 min-w-0 flex-1 rounded-lg border px-2 text-base outline-none focus-visible:ring-2 md:h-8 md:text-sm"
         >
           {parts.map(({ id, name }) => (
             <option key={id} value={id}>

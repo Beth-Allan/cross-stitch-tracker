@@ -108,7 +108,7 @@ export function FinishPartForm({ projectId, part, onCancel, onFinished }: Finish
         )}
       </div>
       {problem && (
-        <p role="alert" className="text-destructive mt-3 text-sm">
+        <p role="alert" className="text-destructive mt-3 text-sm wrap-anywhere">
           {problem}
         </p>
       )}
