@@ -40,10 +40,19 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
-function page({ isSAL = false, parts = [] as PartData[], partsExpected = null as number | null }) {
+function page({
+  isSAL = false,
+  parts = [] as PartData[],
+  partsExpected = null as number | null,
+  stitchCount = 10000,
+}) {
   return (
     <ProjectDetailPage
-      chart={createMockChartWithRelations({ isSAL, project: { parts, partsExpected } })}
+      chart={createMockChartWithRelations({
+        isSAL,
+        stitchCount,
+        project: { parts, partsExpected },
+      })}
       imageUrls={{}}
       supplies={{ threads: [], beads: [], specialty: [] }}
       sessions={[]}
@@ -106,6 +115,39 @@ describe("parts on a project's page", () => {
 
     expect(await screen.findByRole("status")).toHaveTextContent("12 parts added.");
     expect(screen.getByRole("tab", { name: "Parts" })).toHaveAttribute("data-active");
+  });
+
+  it("does not bring the note back when one part goes and another is added", async () => {
+    vi.mocked(addParts).mockResolvedValue({ success: true });
+    const months = (count: number) =>
+      Array.from({ length: count }, (_, i) => createMockPart({ id: `part-${i}` }));
+    const { rerender } = render(page({}), { wrapper });
+    await userEvent.click(screen.getByLabelText("Project actions"));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Add parts" }));
+    await userEvent.click(await screen.findByRole("button", { name: /^Add \d+ parts$/ }));
+    rerender(page({ parts: months(12) }));
+    expect(await screen.findByRole("status")).toHaveTextContent("12 parts added.");
+
+    rerender(page({ parts: months(11) }));
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    rerender(page({ parts: months(12) }));
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it("tells the remove box the project's own figures", async () => {
+    const parts = ["January", "February", "March"].map((name) =>
+      createMockPart({ id: name, name, stitchCount: 1000 }),
+    );
+    render(page({ parts, stitchCount: 0 }), { wrapper });
+    await userEvent.click(screen.getByRole("tab", { name: "Parts" }));
+    await userEvent.click(screen.getByRole("button", { name: /^(\d+\s*)?March/ }));
+    await userEvent.click(
+      screen.getAllByRole("button", { name: "Remove part" }).find((button) => {
+        return button.closest("[hidden]") === null;
+      })!,
+    );
+
+    expect(await screen.findByRole("dialog")).toHaveTextContent("from 3,000 to 2,000 stitches");
   });
 
   it("shows the project finished once she takes the offer", async () => {

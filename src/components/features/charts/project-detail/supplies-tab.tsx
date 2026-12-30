@@ -254,7 +254,9 @@ export function SuppliesTab({ project, supplies, calculator }: SuppliesTabProps)
 
   const partsUsing = useCallback(
     (rowId: string) =>
-      parts.filter(({ colourIds }) => colourIds.includes(rowId)).map(({ name }) => name),
+      parts
+        .filter(({ colourIds }) => colourIds.includes(rowId))
+        .map(({ name, colourStitches }) => ({ name, stitches: colourStitches[rowId] ?? 0 })),
     [parts],
   );
 

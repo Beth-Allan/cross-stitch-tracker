@@ -174,6 +174,12 @@ export interface SupplyTableAdapter {
   loadThreadBrands(): Promise<SupplyBrandWithLines[]>;
 }
 
+/** A part that uses a supply, with the stitches she typed for it there: 0 where she typed none. */
+export interface PartUsing {
+  name: string;
+  stitches: number;
+}
+
 export interface SupplyTableProps {
   threads: SupplyRow[];
   beads: SupplyRow[];
@@ -182,8 +188,8 @@ export interface SupplyTableProps {
   calcParams?: Partial<CalcParams>;
   existingSupplyIds?: Set<string>;
   /**
-   * The names of the parts that use a row, by its id. Removing a row that has any asks first and
-   * names them. Left out where there are no parts, as on a new chart: every row then goes at once.
+   * The parts that use a row, by its id. Removing a row that has any asks first, names them and says
+   * what goes with it. Left out where there are no parts, as on a new chart: every row then goes at once.
    */
-  partsUsing?: (rowId: string) => string[];
+  partsUsing?: (rowId: string) => PartUsing[];
 }

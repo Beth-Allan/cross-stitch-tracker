@@ -44,11 +44,21 @@ async function getList(query: SupplyCatalogQuery): Promise<SupplyCatalogList> {
         }),
         prisma.projectPartThread.findMany({
           where: { projectThread: { threadId: { in: ids } } },
-          select: { projectThread: { select: { threadId: true } } },
+          select: { stitchCount: true, projectThread: { select: { threadId: true } } },
         }),
       ]);
-      const usedByParts = [...new Set(ticks.map((tick) => tick.projectThread.threadId))];
-      return { tab: "threads", items: inOrder(items, ids), usedByParts, ...position };
+      const stitchesOnParts: Record<string, number> = {};
+      for (const { stitchCount, projectThread } of ticks) {
+        const { threadId } = projectThread;
+        stitchesOnParts[threadId] = (stitchesOnParts[threadId] ?? 0) + (stitchCount ?? 0);
+      }
+      return {
+        tab: "threads",
+        items: inOrder(items, ids),
+        usedByParts: Object.keys(stitchesOnParts),
+        stitchesOnParts,
+        ...position,
+      };
     }
     case "beads": {
       const rows = await prisma.bead.findMany({

@@ -46,6 +46,8 @@ function renderTab(parts: PartData[]) {
       disagreement={null}
       partsExpected={null}
       justAdded={0}
+      chart={{ stitchCount: 10000, stitchesWide: 200, stitchesHigh: 150, isFormalKit: false }}
+      threads={[]}
       onAddParts={vi.fn()}
       onFinished={vi.fn()}
     />,

@@ -45,7 +45,12 @@ export type SupplyCatalogList = {
   /** The ids of the page's supplies that a part of some project uses. */
   usedByParts: string[];
 } & (
-  | { tab: "threads"; items: ThreadWithBrand[] }
+  | {
+      tab: "threads";
+      items: ThreadWithBrand[];
+      /** The stitches typed for a thread on its parts, by the ids of `usedByParts` */
+      stitchesOnParts: Record<string, number>;
+    }
   | { tab: "beads"; items: BeadWithBrand[] }
   | { tab: "specialty"; items: SpecialtyItemWithBrand[] }
 );

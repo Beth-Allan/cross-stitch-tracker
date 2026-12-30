@@ -174,6 +174,24 @@ describe("DeleteConfirmationDialog", () => {
     });
   });
 
+  it("says a supply's stitches typed on parts go too, before saying it comes back", () => {
+    render(
+      <DeleteConfirmationDialog
+        {...defaultProps}
+        entityName="DMC 310"
+        entityType="supply"
+        catalogueBrand="DMC"
+        usedByParts
+        stitchesOnParts={680}
+      />,
+    );
+    expect(
+      screen.getByText(
+        /every part it's ticked for\. The 680 stitches you typed for it there go too\. It's on DMC's list/,
+      ),
+    ).toBeInTheDocument();
+  });
+
   it("keeps dialog open when onConfirm throws", async () => {
     const user = userEvent.setup();
     const onOpenChange = vi.fn();

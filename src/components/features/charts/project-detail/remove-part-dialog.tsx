@@ -10,9 +10,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { removePart } from "@/lib/actions/part-actions";
-import { formatNumber } from "@/lib/utils/format-number";
-import { topUpSize } from "@/lib/utils/part-top-ups";
 import type { PartData } from "@/types/chart";
+import { removePartChanges, type PartFigures } from "./remove-part-changes";
 import { usePartWrite } from "./use-part-write";
 
 interface RemovePartDialogProps {
@@ -20,29 +19,10 @@ interface RemovePartDialogProps {
   onOpenChange: (open: boolean) => void;
   projectId: string;
   part: PartData;
-  /** Every part of the project: whether its progress can drop turns on the others too. */
+  /** Every part of the project: what changes turns on the others too. */
   parts: PartData[];
+  figures: PartFigures;
   fileCount: number;
-}
-
-/**
- * What the project loses besides the part. Its sessions then belong to no part, and stitches for no
- * part that had covered it are free again, so either may be what another finished part was topped
- * up by, and that top-up shrinks.
- */
-function whatElseChanges(part: PartData, parts: PartData[]): string {
-  const covered = part.finishedAt !== null && part.stitched + part.untracked < topUpSize(part);
-  const canDropFurther =
-    (part.stitched > 0 || covered) &&
-    parts.some(({ id, untracked }) => id !== part.id && untracked > 0);
-  const because = "since its stitches may then count for another part";
-
-  if (part.untracked > 0) {
-    const goes = `Its ${formatNumber(part.untracked)} untracked ${part.untracked === 1 ? "stitch goes" : "stitches go"} with it.`;
-    return canDropFurther ? `${goes} The project's progress can drop further, ${because}.` : goes;
-  }
-  if (canDropFurther) return `The project's progress can drop, ${because}.`;
-  return "Everything else on the project stays as it is.";
 }
 
 export function RemovePartDialog({
@@ -51,6 +31,7 @@ export function RemovePartDialog({
   projectId,
   part,
   parts,
+  figures,
   fileCount,
 }: RemovePartDialogProps) {
   const { error, isPending, run, guardClose } = usePartWrite();
@@ -58,18 +39,14 @@ export function RemovePartDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Remove {part.name}?</DialogTitle>
           <DialogDescription>
             This takes the part{part.pictureKey ? ", its size and its picture" : " and its size"}{" "}
-            off this project. {whatElseChanges(part, parts)}{" "}
+            off this project. {removePartChanges(part, parts, figures).join(" ")}{" "}
             {fileCount > 0 &&
               `${fileCount === 1 ? "Its file stays" : "Its files stay"} in Working Copies on the Overview. `}
-            {part.colourIds.length > 0 &&
-              "Its colour ticks go too, and the colours stay on the project's Supplies list. "}
-            {Object.keys(part.colourStitches).length > 0 &&
-              "The stitches you typed for them go as well, so any skeins worked out from their stitches change. "}
             This cannot be undone.
           </DialogDescription>
         </DialogHeader>

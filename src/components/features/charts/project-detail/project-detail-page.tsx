@@ -79,15 +79,22 @@ export function ProjectDetailPage({
 
   const [, setTab] = useQueryState("tab");
   const [addingParts, setAddingParts] = useState(false);
-  const [justAdded, setJustAdded] = useState(0);
+  const [justAdded, setJustAdded] = useState<{ count: number; isListed: boolean } | null>(null);
   const [offer, setOffer] = useState<ProjectOffer | null>(null);
   const parts = project?.parts ?? [];
   const hasPartsTab = project !== null && (chart.isSAL || parts.length > 0);
   const lastStitched = lastStitchedPart(parts);
+
+  // Once the parts she added have come in, any other number means the list has changed since, and
+  // the note about them must not come back when the number does
+  const allListed = justAdded?.count === parts.length;
+  if (justAdded && allListed !== justAdded.isListed) {
+    setJustAdded(allListed ? { ...justAdded, isListed: true } : null);
+  }
   const openAddParts = () => setAddingParts(true);
 
   const handlePartsAdded = (count: number) => {
-    setJustAdded(count);
+    setJustAdded({ count, isListed: false });
     void setTab("parts");
   };
 
@@ -162,12 +169,14 @@ export function ProjectDetailPage({
               projectId={project.id}
               chartId={chart.id}
               parts={parts}
+              chart={chart}
+              threads={supplies?.threads ?? []}
               files={chart.files}
               colours={supplies ? projectColours(supplies) : []}
               imageUrls={imageUrls}
               partsExpected={project.partsExpected}
               disagreement={countDisagreement(chart, project)}
-              justAdded={justAdded}
+              justAdded={justAdded?.count ?? 0}
               onAddParts={openAddParts}
               onFinished={setOffer}
             />

@@ -67,7 +67,7 @@ beforeAll(async () => {
 
 beforeEach(() => database.reset());
 
-afterAll(() => database?.close());
+afterAll(() => database?.close(), 60_000);
 
 /** A project with parts, found by name, and one of each supply: two threads, a bead and a charm. */
 async function projectWith(names: string[], userId = "user-1") {
@@ -312,7 +312,7 @@ describe("a colour added from a part", () => {
 
 describe("what the Supplies page knows of parts", () => {
   /** The supplies on a tab that some part has ticked, as the page is given them */
-  async function usedByParts(tab: "threads" | "beads" | "specialty") {
+  async function listOf(tab: "threads" | "beads" | "specialty") {
     const { list } = await getSupplyCatalogPage({
       tab,
       brand: "",
@@ -322,8 +322,27 @@ describe("what the Supplies page knows of parts", () => {
       dir: "asc",
       page: 1,
     });
-    return list.usedByParts;
+    return list;
   }
+  const usedByParts = async (tab: "threads" | "beads" | "specialty") =>
+    (await listOf(tab)).usedByParts;
+
+  it("adds up the stitches typed for a thread on every part, on any project", async () => {
+    const one = await projectWith(["January", "February"]);
+    const two = await projectWith(["March"]);
+    const typed = (colourId: string, stitchCount: number) => ({
+      colourIds: [colourId],
+      stitches: [{ colourId, stitchCount }],
+    });
+    await changePartColours(one.projectId, one.part.January, typed(one.colour.black, 420));
+    await changePartColours(one.projectId, one.part.February, { colourIds: [one.colour.red] });
+    await changePartColours(two.projectId, two.part.March, typed(two.colour.black, 260));
+
+    expect(await listOf("threads")).toMatchObject({
+      usedByParts: expect.arrayContaining([catalogue.black, catalogue.red]),
+      stitchesOnParts: { [catalogue.black]: 680, [catalogue.red]: 0 },
+    });
+  });
 
   it("names a supply of each kind once a part has ticked it, and none that is only on a project", async () => {
     const { projectId, part, colour } = await projectWith(["January", "February"]);

@@ -51,6 +51,8 @@ function renderTab(imageUrls: Record<string, string> = { [PICTURE_KEY]: PICTURE_
       disagreement={null}
       partsExpected={null}
       justAdded={0}
+      chart={{ stitchCount: 10000, stitchesWide: 200, stitchesHigh: 150, isFormalKit: false }}
+      threads={[]}
       onAddParts={vi.fn()}
       onFinished={vi.fn()}
     />,

@@ -53,6 +53,8 @@ function Page({ parts, onProjectFinished }: { parts: PartData[]; onProjectFinish
         disagreement={null}
         partsExpected={null}
         justAdded={0}
+        chart={{ stitchCount: 10000, stitchesWide: 200, stitchesHigh: 150, isFormalKit: false }}
+        threads={[]}
         onAddParts={vi.fn()}
         onFinished={setOffer}
       />

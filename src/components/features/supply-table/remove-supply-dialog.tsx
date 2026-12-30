@@ -10,14 +10,15 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { brandWithLine } from "@/lib/utils/supply-label";
-import type { SupplyRow } from "./types";
+import { typedStitchesGo } from "./typed-stitches";
+import type { PartUsing, SupplyRow } from "./types";
 
 interface RemoveSupplyDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   row: SupplyRow;
   /** The parts that use it, which lose it too; at least one. */
-  partNames: string[];
+  parts: PartUsing[];
   onConfirm: () => void;
 }
 
@@ -26,10 +27,11 @@ export function RemoveSupplyDialog({
   open,
   onOpenChange,
   row,
-  partNames,
+  parts,
   onConfirm,
 }: RemoveSupplyDialogProps) {
-  const names = new Intl.ListFormat("en").format(partNames);
+  const names = new Intl.ListFormat("en").format(parts.map(({ name }) => name));
+  const typed = parts.reduce((sum, { stitches }) => sum + stitches, 0);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -40,8 +42,8 @@ export function RemoveSupplyDialog({
           </DialogTitle>
           <DialogDescription>
             This takes it off the project, and off the{" "}
-            {partNames.length === 1 ? "part that uses it" : "parts that use it"}: {names}. This
-            cannot be undone.
+            {parts.length === 1 ? "part that uses it" : "parts that use it"}: {names}.{" "}
+            {typedStitchesGo(typed)} This cannot be undone.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>

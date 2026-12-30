@@ -614,6 +614,31 @@ describe("OverviewTab", () => {
       expect(screen.getByText(/Auto-calculated from 1 session$/)).toBeInTheDocument();
     });
 
+    const finishedPart = (untracked: number) =>
+      createMockPart({
+        stitchCount: 2700,
+        finishedAt: new Date("2026-03-28T00:00:00Z"),
+        untracked,
+      });
+
+    it.each([
+      ["starting stitches", { startingStitches: 3000 }, "5 sessions and 3,000 starting stitches"],
+      ["a top-up", { parts: [finishedPart(220)] }, "5 sessions and 220 untracked stitches"],
+      [
+        "both, over two parts",
+        { startingStitches: 3000, parts: [finishedPart(220), finishedPart(80)] },
+        "5 sessions, 3,000 starting stitches, and 300 untracked stitches",
+      ],
+      ["parts with neither", { parts: [finishedPart(0)] }, "5 sessions"],
+    ])("says what else the figure is made of: %s", (_, project, sources) => {
+      const chart = makeChart({
+        project: { status: "IN_PROGRESS", stitchesCompleted: 12000, ...project },
+      });
+      render(<OverviewTab chart={chart} supplies={makeSupplies()} sessionCount={5} />);
+
+      expect(screen.getByText(`Auto-calculated from ${sources}`)).toBeInTheDocument();
+    });
+
     it("renders stitchesCompleted in styled read-only span when sessions exist", () => {
       const chart = makeChart({
         project: { status: "IN_PROGRESS", stitchesCompleted: 12000 },
