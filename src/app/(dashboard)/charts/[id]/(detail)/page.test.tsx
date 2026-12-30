@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { NO_PARTS } from "@/__tests__/mocks";
+import { createMockPart, NO_PARTS } from "@/__tests__/mocks";
 import type { ReactElement } from "react";
 import type { FabricOption } from "@/components/features/supply-table";
 import type { ProjectSessionStats, StitchSessionRow } from "@/types/session";
@@ -114,6 +114,23 @@ describe("ChartDetailPage — honest failure states", () => {
     expect(props.sessions).toEqual([session]);
     expect(props.sessionStats).toEqual(stats);
     expect(props.fabricOptions).toHaveLength(1);
+  });
+
+  it("asks for the address of each part's picture and of its small copy", async () => {
+    const january = { pictureKey: "parts/p1/opt-a.webp", thumbnailKey: "parts/p1/thumb-a.webp" };
+    mockGetChart.mockResolvedValue({
+      id: "chart-1",
+      name: "Autumn Sampler",
+      coverImageUrl: null,
+      coverThumbnailUrl: null,
+      project: { id: "proj-1", ...NO_PARTS, parts: [createMockPart(january)] },
+    });
+
+    await renderDetailProps();
+
+    expect(mockGetPresignedImageUrls).toHaveBeenCalledWith(
+      expect.arrayContaining([january.pictureKey, january.thumbnailKey]),
+    );
   });
 
   it("sends null sessions — not an empty list — when the session query fails", async () => {

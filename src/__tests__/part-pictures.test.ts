@@ -159,6 +159,19 @@ describe("a part's picture", () => {
     expect(storedKeys()).toEqual(await namedKeys());
   });
 
+  it("reaches the chart's page with its small copy", async () => {
+    const { chartId } = await withPicture(["January", "February"]);
+
+    const parts = (await getChart(chartId))!.project!.parts;
+    const [small, none] = parts.map((p) => p.thumbnailKey);
+    expect(none).toBeNull();
+    expect(await sharp(bucket.objects.get(small!)).metadata()).toMatchObject({
+      format: "webp",
+      width: 400,
+      height: 400,
+    });
+  });
+
   it("stands the right way up when the phone was held upright", async () => {
     const { projectId, part } = await projectWith(["January"]);
 

@@ -205,6 +205,26 @@ describe("the Parts card on the Overview", () => {
     expect(squares()[0]).toHaveTextContent("January, finished");
   });
 
+  it("draws the small copy of a picture in its square, and the full one where a part has none", () => {
+    const parts = partsNamed(["January", "February"], {
+      January: { ...FINISHED, pictureKey: "parts/jan.webp", thumbnailKey: "parts/jan-small.webp" },
+      February: { ...FINISHED, pictureKey: "parts/feb.webp", thumbnailKey: null },
+    });
+    renderPage({
+      parts,
+      imageUrls: {
+        "parts/jan.webp": "https://r2.example.com/jan.webp",
+        "parts/jan-small.webp": "https://r2.example.com/jan-small.webp",
+        "parts/feb.webp": "https://r2.example.com/feb.webp",
+      },
+    });
+
+    expect(squares().map((square) => square.querySelector("img")?.getAttribute("src"))).toEqual([
+      "https://r2.example.com/jan-small.webp",
+      "https://r2.example.com/feb.webp",
+    ]);
+  });
+
   it("opens the Parts tab from See all parts", async () => {
     renderPage({ parts: TWELVE });
 

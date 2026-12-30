@@ -68,7 +68,7 @@ export function PartsCard({
               part={part}
               number={index + 1}
               isLastStitched={part === lastStitched}
-              pictureUrl={part.pictureKey ? (imageUrls[part.pictureKey] ?? null) : null}
+              pictureUrl={imageUrls[part.thumbnailKey ?? part.pictureKey ?? ""] ?? null}
             />
           ))}
           {Array.from({ length: waitingSquares }, (_, index) => parts.length + index + 1).map(

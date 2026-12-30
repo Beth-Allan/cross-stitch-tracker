@@ -18,7 +18,7 @@ import type {
 export type PartData = StitchedPart &
   Pick<
     ProjectPart,
-    "finishDate" | "stitchCount" | "stitchesWide" | "stitchesHigh" | "pictureKey"
+    "finishDate" | "stitchCount" | "stitchesWide" | "stitchesHigh" | "pictureKey" | "thumbnailKey"
   > & {
     /** What its sessions gave it (`loadPartStitches`) */
     stitched: number;

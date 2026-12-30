@@ -63,7 +63,7 @@ export default async function ChartDetailPage({ params }: { params: Promise<{ id
     getPresignedImageUrls([
       chart.coverImageUrl,
       chart.coverThumbnailUrl,
-      ...(project?.parts.map((part) => part.pictureKey) ?? []),
+      ...(project?.parts.flatMap((part) => [part.pictureKey, part.thumbnailKey]) ?? []),
     ]),
     getActiveProjectsForPicker(),
     project
