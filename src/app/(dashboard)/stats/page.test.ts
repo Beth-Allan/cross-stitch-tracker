@@ -379,6 +379,16 @@ describe("StatsPage server component", () => {
     expect(page.props.activityContent.props.firstYear).toBe(2020);
   });
 
+  it("hands the records tab the stitches logged and, apart from them, the untracked ones", async () => {
+    const { default: StatsPage } = await import("./page");
+    const page = await StatsPage({ searchParams: Promise.resolve({}) });
+
+    expect(page.props.recordsContent.props).toMatchObject({
+      totalSessionStitches: 50000,
+      untrackedStitches: 3000,
+    });
+  });
+
   it("does not throw when project list query fails", async () => {
     mockFindMany.mockRejectedValue(new Error("project query failed"));
 

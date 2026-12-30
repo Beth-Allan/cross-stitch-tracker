@@ -73,6 +73,13 @@ describe("partTopUps", () => {
     ).toEqual({ b: 1000 });
   });
 
+  it("lets nothing logged to a part with no size at all cover another part", () => {
+    const unsized = part("b", { stitchCount: null });
+    expect(
+      topUps([finished("a", "2026-01-31"), unsized], [session("2026-01-10", 400, "b")]),
+    ).toEqual({ a: 1000 });
+  });
+
   it("leaves a top-up alone when stitches are given to no part after the finish", () => {
     expect(
       topUps(
@@ -117,6 +124,19 @@ describe("partTopUps", () => {
     expect(
       topUps([finished("later", "2026-02-28"), finished("earlier", "2026-01-31")], sessions),
     ).toEqual({ earlier: 400, later: 300 });
+  });
+
+  it("covers the one marked first when two were finished on one day", () => {
+    const markedAt = (time: string) => ({ finishedAt: new Date(`2026-02-02T${time}Z`) });
+    expect(
+      topUps(
+        [
+          finished("second", "2026-01-31", markedAt("19:05:00")),
+          finished("first", "2026-01-31", markedAt("19:00:00")),
+        ],
+        [session("2026-01-10", 1300, NO_PART)],
+      ),
+    ).toEqual({ second: 700 });
   });
 
   it("uses the day it was marked, on her calendar, when there is no finish date", () => {

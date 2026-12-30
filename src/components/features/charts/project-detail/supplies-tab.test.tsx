@@ -1011,7 +1011,7 @@ describe("SuppliesTab", () => {
     const thread = (over: Partial<ProjectThreadWithThread> = {}) =>
       makeThread({ stitchCount: 0, quantityRequired: 2, quantityAcquired: 2, ...over });
     function renderParts(parts: ReturnType<typeof counted>[], line = thread()) {
-      render(
+      return render(
         <SuppliesTab
           project={{ ...defaultProject, parts }}
           supplies={{ threads: [line], beads: [], specialty: [] }}
@@ -1030,6 +1030,11 @@ describe("SuppliesTab", () => {
     });
 
     it("shows a plain figure once each is counted, or she types her own", () => {
+      const { unmount } = renderParts([counted(420, "January"), counted(260, "February")]);
+      expect(screen.getByRole("button", { name: "Stitches for 310" })).toHaveTextContent("680");
+      expect(screen.queryByText(/so far|parts counted/)).not.toBeInTheDocument();
+      unmount();
+
       renderParts([counted(420, "January"), counted(null, "March")], thread({ stitchCount: 700 }));
 
       expect(screen.getByRole("button", { name: "Stitches for 310" })).toHaveTextContent("700");

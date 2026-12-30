@@ -19,10 +19,22 @@ vi.mock("next/cache", () => ({
   revalidateTag: mockRevalidateTag,
 }));
 
+// What a picture leaves in storage is proved over a real bucket, in `src/__tests__/part-pictures.test.ts`
+vi.mock("@/lib/actions/storage/image-storage", () => ({
+  isPartsOwnUpload: vi.fn().mockResolvedValue(true),
+  processAndStoreImage: vi.fn().mockResolvedValue({
+    success: true,
+    optimizedKey: "parts/part-1/optimized.webp",
+    thumbnailKey: "parts/part-1/thumbnail.webp",
+  }),
+}));
+vi.mock("@/lib/r2", () => ({ discardStoredObjects: vi.fn() }));
+
 const {
   addPart,
   addParts,
   changePartColours,
+  changePartPicture,
   finishPart,
   finishParts,
   finishProject,
@@ -511,6 +523,37 @@ describe("a write that moves the project's progress holds the project first", ()
     const [held] = mockPrisma.$queryRaw.mock.invocationCallOrder;
     const [written] = mockPrisma.projectPart[firstWrite].mock.invocationCallOrder;
     expect(held).toBeLessThan(written);
+  });
+});
+
+// Two saves at once would otherwise both start from the same skeins, or the same old picture. The real
+// database cannot show it: it has one connection, so one save always ends before the other starts
+describe("a save worked out from what is already there holds the project before reading it", () => {
+  it("changePartColours", async () => {
+    mockPrisma.projectThread.findMany.mockResolvedValueOnce([{ id: "pt-1" }]);
+    mockPrisma.projectBead.findMany.mockResolvedValueOnce([]);
+    mockPrisma.projectSpecialty.findMany.mockResolvedValueOnce([]);
+
+    assertSuccess(await changePartColours("proj-1", "part-1", { colourIds: ["pt-1"] }));
+
+    const [held] = mockPrisma.$queryRaw.mock.invocationCallOrder;
+    const [read] = mockPrisma.projectPartThread.groupBy.mock.invocationCallOrder;
+    expect(held).toBeLessThan(read);
+  });
+
+  it("changePartPicture", async () => {
+    mockPrisma.projectPart.findUniqueOrThrow.mockResolvedValueOnce({
+      pictureKey: null,
+      thumbnailKey: null,
+    });
+
+    assertSuccess(
+      await changePartPicture("proj-1", "part-1", { pictureKey: "parts/part-1/raw.jpg" }),
+    );
+
+    const [held] = mockPrisma.$queryRaw.mock.invocationCallOrder;
+    const [read] = mockPrisma.projectPart.findUniqueOrThrow.mock.invocationCallOrder;
+    expect(held).toBeLessThan(read);
   });
 });
 

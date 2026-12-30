@@ -142,6 +142,23 @@ describe("finishing a part tops the project up", () => {
     expect(await progressOf(projectId)).toBe(5000);
   });
 
+  it("works the top-up out again when a later session is given to the part", async () => {
+    const { chartId, projectId, partIds } = await projectWith(1);
+    await log(projectId, "2026-03-10", 850, partIds[0]);
+    await finish(projectId, partIds[0], "2026-03-31");
+    expect(await progressOf(projectId)).toBe(1000);
+    const { session } = await log(projectId, "2026-04-05", 150);
+    expect(await progressOf(projectId)).toBe(1150);
+
+    assertSuccess(
+      await giveSessionsToPart(projectId, { partId: partIds[0], sessionIds: [session.id] }),
+    );
+
+    expect(await progressOf(projectId)).toBe(1000);
+    const chart = await getChart(chartId);
+    expect(chart?.project?.parts[0]).toMatchObject({ stitched: 1000, untracked: 0 });
+  });
+
   it("gives 12,000 for twelve finished with nothing logged", async () => {
     const { projectId, partIds } = await projectWith(12);
     for (const partId of partIds) await finish(projectId, partId, null);
