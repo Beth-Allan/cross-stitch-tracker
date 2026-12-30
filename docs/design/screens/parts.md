@@ -375,11 +375,12 @@ Sessions logged before the parts existed are for no part, and leaving them so is
 
 - **Gallery card**, for a project being stitched: one more line, "2 of 12 parts finished", between
   the stitches line and the colours line. Call ⑬.
-- **What's Next card:** it lists only projects not started yet, so its line says how many parts
-  there are: "12 parts", "3 parts", or "3 of 12 parts in". The stitches line above it was
+- **What's Next card:** it lists projects not started yet, and started ones marked "Kit up first",
+  so its line says how many parts there are: "12 parts", "3 parts", or "3 of 12 parts in". The stitches line above it was
   drawn reading "3,950 stitches so far"; that is not built (D-164).
 - **Both dashboards' Currently Stitching cards** carry the gallery's line. They were not drawn: the
-  page said they would follow her pick.
+  page said they would follow her pick. As built, S-14: also on the spotlight and on the Project
+  Dashboard's progress rows, the only places there that list a project being stitched.
 
 ## 13. The Stats page
 

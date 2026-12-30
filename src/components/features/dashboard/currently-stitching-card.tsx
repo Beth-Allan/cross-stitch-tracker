@@ -46,7 +46,7 @@ export function CurrentlyStitchingCard({ project, imageUrl, today }: CurrentlySt
   return (
     <Link
       href={`/charts/${project.chartId}`}
-      className="group border-border block w-[280px] flex-shrink-0 overflow-hidden rounded-xl border transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transform-none"
+      className="group border-border bg-card block w-[280px] flex-shrink-0 overflow-hidden rounded-xl border transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transform-none"
       style={{ scrollSnapAlign: "start" }}
     >
       <div className="relative h-40 overflow-hidden">
@@ -78,7 +78,7 @@ export function CurrentlyStitchingCard({ project, imageUrl, today }: CurrentlySt
         </div>
       </div>
 
-      <div className="bg-card flex flex-col gap-1.5 p-3.5">
+      <div className="flex flex-col gap-1.5 p-3.5">
         <p className="font-heading text-foreground group-hover:text-selected-foreground line-clamp-1 text-sm leading-snug font-semibold transition-colors">
           {project.projectName}
         </p>
