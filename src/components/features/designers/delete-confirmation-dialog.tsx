@@ -10,6 +10,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { typedStitchesGo } from "@/components/features/supply-table/typed-stitches";
 import { brandStillHoldsSupplies } from "@/lib/utils/action-errors";
 
 interface DeleteConfirmationDialogProps {
@@ -23,6 +24,8 @@ interface DeleteConfirmationDialogProps {
   catalogueBrand?: string;
   /** A supply that parts of a project use says it goes from them too. */
   usedByParts?: boolean;
+  /** The stitches she typed for it on those parts, which go with the ticks */
+  stitchesOnParts?: number;
   onConfirm: () => Promise<void>;
 }
 
@@ -35,6 +38,7 @@ export function DeleteConfirmationDialog({
   entityType,
   catalogueBrand,
   usedByParts = false,
+  stitchesOnParts = 0,
   onConfirm,
 }: DeleteConfirmationDialogProps) {
   // The database refuses to delete a brand with supplies under it, so the dialog offers no delete
@@ -68,7 +72,8 @@ export function DeleteConfirmationDialog({
       case "supply": {
         // A project's supply line goes with its supply, and its parts' ticks with that line: the
         // junction rows cascade
-        const deleted = `This will permanently delete "${entityName}" from your supply catalog, and from every project that uses it${usedByParts ? ", and from every part it's ticked for" : ""}.`;
+        const goes = `This will permanently delete "${entityName}" from your supply catalog, and from every project that uses it${usedByParts ? ", and from every part it's ticked for" : ""}.`;
+        const deleted = stitchesOnParts > 0 ? `${goes} ${typedStitchesGo(stitchesOnParts)}` : goes;
         return catalogueBrand
           ? `${deleted} It's on ${catalogueBrand}'s list, so it comes back at the next app update, but not on those projects${usedByParts ? " or parts" : ""}.`
           : deleted;

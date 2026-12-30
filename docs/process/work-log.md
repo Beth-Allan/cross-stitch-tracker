@@ -44,7 +44,7 @@ CLAUDE.md's "Session discipline".
 The queue is **Beth's to reorder anytime** — say the word in any session, or at `/cleanup`.
 `/progress` reads this queue and never changes it. **Opus is the default** lane; a row says when it is another (protocol §1).
 
-1. `/work-item S-17` — **the stage review's fixes**; S-18 to S-21 follow, then `/walkthrough S`
+1. `/work-item S-18` — **the stage review's fixes**; S-19 to S-21 follow, then `/walkthrough S`
 2. `/design-session` — **DS-8, how shared projects look**. **Lane: Fable**
 3. `/work-item G-1` — **the shared-projects tables**; G-2 to G-14 follow
 4. `/plan-feature statistics` — **More interesting statistics**, its own stage, after SALs and series (backlog)
@@ -150,8 +150,8 @@ Briefs: `docs/process/build-plan.md`. Finished lines leave after 30 days (above)
   - **S-3c** to **S-8b**, **S-10** to **S-10c** her count or the parts' (D-165), logging, progress, finishing, files (D-166 to D-169); a part's colours · built · 2026-12-29 · Opus 5.6 · PR #352 to #360, #362 to #364
   - **S-11b**, **S-13**, **S-14** a "so far" colour; the last part stitched; parts on cards (D-170 to D-172) · built · 2026-12-29 · Opus 5.6 · PR #366, #368, #369
   - **S-9**, **S-11**, **S-12** a part's picture; stitches per colour (D-170); parts finished, on Stats · reviewed · 2026-12-29 · Fable 5.2 · PR #361, #365, #367
-  - **S-15**, **S-16** colours-box tests; finished frames (D-173) · built · 2026-12-30 · Opus 5.6 · PR #371, #372
-  - **S-17** to **S-21** review fixes · queued
+  - **S-15** to **S-17** tests; finished frames (D-173); removal boxes · built · 2026-12-30 · Opus 5.6 · PR #371 to #373
+  - **S-18** to **S-21** review fixes · queued
   - **DS-7** the parts canon, layout only (D-140 to D-142) · built · 2026-12-27 · Fable 5.2 · PR #306
 - **Stage G — shared projects** (D-148) · DS-8, G-1 to G-14 queued
 - **Stage M — maintenance recurrences** · M-1 and M-2 finished; their lines have left. Live:

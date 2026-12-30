@@ -11,7 +11,7 @@ import { RemoveSupplyDialog } from "./remove-supply-dialog";
 import { calculatedNeedFor, threadNeed } from "./thread-need";
 import { tooBigToSave } from "@/lib/validations/fields";
 import { EmptyState } from "@/components/ui/empty-state";
-import type { SupplyRow, SupplyTableProps, SupplyType } from "./types";
+import type { PartUsing, SupplyRow, SupplyTableProps, SupplyType } from "./types";
 import { DEFAULT_CALC_PARAMS } from "./types";
 
 interface SupplyTableInternalProps extends SupplyTableProps {
@@ -55,7 +55,7 @@ export function SupplyTable({
   const [newRowIds, setNewRowIds] = useState<Set<string>>(new Set());
   const [, startTransition] = useTransition();
   // The question outlives its closing, so its words stay put while the box fades out
-  const [removal, setRemoval] = useState<{ row: SupplyRow; partNames: string[] } | null>(null);
+  const [removal, setRemoval] = useState<{ row: SupplyRow; parts: PartUsing[] } | null>(null);
   const [isAskingRemoval, setIsAskingRemoval] = useState(false);
 
   const mergedCalcParams = useMemo(() => ({ ...DEFAULT_CALC_PARAMS, ...calcParams }), [calcParams]);
@@ -236,12 +236,12 @@ export function SupplyTable({
   const handleDelete = useCallback(
     (type: SupplyType, junctionId: string) => {
       const row = allRows.find(({ id }) => id === junctionId);
-      const partNames = partsUsing?.(junctionId) ?? [];
-      if (!row || partNames.length === 0) {
+      const parts = partsUsing?.(junctionId) ?? [];
+      if (!row || parts.length === 0) {
         removeRow(type, junctionId);
         return;
       }
-      setRemoval({ row, partNames });
+      setRemoval({ row, parts });
       setIsAskingRemoval(true);
     },
     [allRows, partsUsing, removeRow],
@@ -377,7 +377,7 @@ export function SupplyTable({
           open={isAskingRemoval}
           onOpenChange={setIsAskingRemoval}
           row={removal.row}
-          partNames={removal.partNames}
+          parts={removal.parts}
           onConfirm={() => removeRow(removal.row.type, removal.row.id)}
         />
       )}

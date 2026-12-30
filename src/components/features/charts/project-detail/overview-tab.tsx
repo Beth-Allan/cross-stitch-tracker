@@ -51,6 +51,21 @@ export function OverviewTab({ chart, supplies, sessionCount, partsCard }: Overvi
   const total = chartTotal(chart, project);
   const measurable = measurableStitches(total);
 
+  const startingStitches = project.startingStitches;
+  const untracked = project.parts.reduce((sum, part) => sum + part.untracked, 0);
+  /** What "Completed" adds up, for its caption */
+  const completedFrom = new Intl.ListFormat("en").format([
+    `${sessionCount} session${sessionCount !== 1 ? "s" : ""}`,
+    ...(startingStitches > 0
+      ? [
+          `${formatNumber(startingStitches)} starting ${startingStitches === 1 ? "stitch" : "stitches"}`,
+        ]
+      : []),
+    ...(untracked > 0
+      ? [`${formatNumber(untracked)} untracked ${untracked === 1 ? "stitch" : "stitches"}`]
+      : []),
+  ]);
+
   const sectionOrder = overviewSections(project.status, project.stitchesCompleted);
 
   const supplyCount = supplies
@@ -77,7 +92,7 @@ export function OverviewTab({ chart, supplies, sessionCount, partsCard }: Overvi
             />
             {sessionCount !== null && sessionCount > 0 && (
               <p className="text-muted-foreground mt-0.5 ml-auto text-xs">
-                Auto-calculated from {sessionCount} session{sessionCount !== 1 ? "s" : ""}
+                Auto-calculated from {completedFrom}
               </p>
             )}
           </div>

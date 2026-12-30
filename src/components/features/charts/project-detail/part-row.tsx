@@ -29,6 +29,7 @@ import { MovePartDialog } from "./move-part-dialog";
 import { PartPicture } from "./part-picture";
 import { PartEditForm, RemovePartButton, type PartField } from "./part-edit-form";
 import { countedStitches, partLine, partPercent, partSizeText, stitchesText } from "./part-size";
+import type { PartFigures } from "./remove-part-changes";
 import { RemovePartDialog } from "./remove-part-dialog";
 import { useGiveUploads } from "./use-give-uploads";
 import { useChangePicture } from "./use-part-picture";
@@ -45,6 +46,7 @@ interface PartRowProps {
   number: number;
   /** Every part of the project, in order: the places this one can move to. */
   parts: PartData[];
+  figures: PartFigures;
   chartFiles: ChartFileData[];
   colours: ProjectColour[];
   /** Null when the part has no picture, or its address could not be made */
@@ -60,6 +62,7 @@ export function PartRow({
   part,
   number,
   parts,
+  figures,
   chartFiles,
   colours,
   pictureUrl,
@@ -274,6 +277,7 @@ export function PartRow({
         projectId={projectId}
         part={part}
         parts={parts}
+        figures={figures}
         fileCount={files.length}
       />
     </li>

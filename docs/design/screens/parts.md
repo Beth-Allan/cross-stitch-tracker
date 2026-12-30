@@ -66,7 +66,7 @@ the app's own components.
 **2A: rows.** `s=project&v=tab`
 
 - **Header:** on the left, the count: "12 parts", or "3 of 12 in" while fewer are entered than
-  expected, then "· 2 finished" once any are. On the right, "Select" and "Add part".
+  expected, then "· 2 finished" once any are. On the right, "Select", "Add pattern files" (D-169, §7) and "Add part".
 - **The list:** one card, a row per part, in the parts' own order. A row holds:
   - a square with the part's number; a finished part's square is tinted and holds a tick (call ③)
   - its name, and under it one line:
@@ -128,6 +128,15 @@ that takes it off; a picture that cannot be shown says "The picture couldn't be 
 has a picture, the finish step says "It takes the place of the picture this part has now." before "You can add or
 change it later."; a photo that cannot be saved stops the finish and says why; "Remove part" says the picture goes too.
 
+S-17's own calls, for her to see on its preview: the "Remove part" box says each thing that is true of that part, and
+"Everything else on the project stays as it is." only when nothing else changes. "The 420 stitches logged for it stay on
+the project."; where the project's total comes from its parts, "The project's total goes from 3,000 to 2,000 stitches.",
+ending ", its width × height." where it falls back to that; where every expected part was in, "2 of the project's colours
+go back to “so far” until every part is in, and skeins you have for them don't count as kitted until then."; and where
+the part was the last one with no figure for a colour, "1 of the project's colours is no longer “so far”." The Overview's
+caption under "Completed" names all it adds up: "Auto-calculated from 5 sessions, 3,000 starting stitches, and 220
+untracked stitches".
+
 **Editing, as drawn (9).** `s=after&v=edit`. "Edit" turns the panel into a form, in place: Name ·
 Size, as width × height · Stitch count, with "Leave empty to work it out from width × height. Add the
 exact count any time, even after it's finished." · Pattern: "Upload a file" and "Pick from this
@@ -159,7 +168,7 @@ chart's files" (D-169 lists the files it has above them, each with a cross that 
   under Total Stitch Count, on any chart, new or edited: "Starting Stitches", the words the project's page
   already uses, with "Stitches you'd already done before adding this project to the app." under it. S-7's own
   words, for her to see on its preview: "Starting stitches must be 0 or more, or left empty".
-  An Unstarted, Kitting or Kitted project with stitches done shows the Stitching Progress card first on its page.
+  An Unstarted, Kitting or Kitted project with stitches done shows the Stitching Progress card first on its page, after the Parts card where it has parts (§9).
 
 ## 5. A part's colours
 
@@ -185,7 +194,8 @@ project's Supplies list."
 
 S-10b's own calls, for her to see on its preview: on the Supplies tab, removing a colour that parts use asks "Remove DMC 310?" and says "This takes it
 off the project, and off the parts that use it: January and February. This cannot be undone."; a colour no part uses goes
-in one tap. The Supplies page's delete box adds "and from every part it's ticked for" where a part uses the item.
+in one tap. The Supplies page's delete box adds "and from every part it's ticked for" where a part uses the item. Where she typed stitches for the colour on those parts, both boxes add "The 680 stitches
+you typed for it there go too." (S-17).
 
 S-10c's own calls, for her to see on its preview: the search has the Supplies tab's Thread, Beads and Specialty buttons above it,
 which the drawing leaves out, because a new colour has to be made as one of the three; it is that tab's own search, brand headings
@@ -279,7 +289,7 @@ separate count to fill in:
   then the unfinished ones in order, three in all
 - a last row, "Not for a part"
 - a line that unfolds the rest: "7 more parts · 2 finished", which is what the drawing
-  itself reads for a set of twelve (this line said 9 until S-4). Finished parts are tucked away here.
+  itself reads for a set of twelve. Finished parts are tucked away here.
   S-4's own call, for her to see on its preview: editing a session already given to a tucked part
   keeps that part's row in view.
 - "Total", which adds itself: 150 beside March and 80 beside April read 230
@@ -332,7 +342,8 @@ drawn for parts not out yet, then "+20 more", so a slip in "Parts expected" cann
   ②). **A chart with no width × height** is asked for it first (D-165): a third line, "To use 12,400,
   add the chart's width × height first.", and an "Add width × height" button to the chart's edit form
   where "Use 12,400" would be. The wording is S-3c's own.
-- **"So far": not built (D-164).** Every chart has a width × height, so a project's total never reads it.
+- **"So far": not built (D-164).** A chart entered with no width × height has a stitch count of its own
+  (D-165), so a project's total never reads it.
   As drawn: `s=numbers&v=sofar`. The hero reads "Stitch Count: 3,950 so far" and "3 of 12 parts
   in", with no size label and no percentage. Stitching Progress has no bar: "Completed 3,420
   stitches", "Stitch Count 3,950 so far" over "3 of 12 parts in", and "No percentage yet. It shows
@@ -413,7 +424,7 @@ the rest when the second look closed.
 6. "Parts expected" shows on the chart form only while SAL is ticked.
 7. A part's colours open as a box, not in place.
 8. The stitches boxes in the colours box: the drawing does not say what turns them on. The call:
-   once S-11 lands, every ticked colour has one, and it can always be left empty.
+   every ticked colour has one, and it can always be left empty.
 9. **Ruled, D-142 ①.** "Use 12,400" clears her typed count (§10).
 10. **Ruled, D-142 ②.** "Keep 10,000" lasts until the parts' sum next changes, which is why S-1 keeps
     the sum she said it against (§10).
@@ -469,5 +480,3 @@ stitches. Log it anyway?", one sentence for each part and one for the project, a
 | §13                                                                          | S-12  |
 | §1 the "Last stitched" strip, §9                                             | S-13  |
 | §12                                                                          | S-14  |
-
-A control whose item has not landed is left off, never shown doing nothing.

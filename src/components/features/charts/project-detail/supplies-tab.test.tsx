@@ -9,6 +9,7 @@ import {
   removeProjectThread,
 } from "@/lib/actions/supply-actions";
 import { SuppliesTab } from "./supplies-tab";
+import type { PartData } from "@/types/chart";
 import type { ProjectDetailProps } from "./types";
 import type {
   ProjectThreadWithThread,
@@ -906,19 +907,38 @@ describe("SuppliesTab", () => {
 
     const supplies = { threads: [makeThread()], beads: [makeBead()], specialty: [makeSpecialty()] };
 
-    function renderWithParts(...parts: { name: string; colourIds: string[] }[]) {
+    function renderWithParts(...parts: Partial<PartData>[]) {
       render(
         <SuppliesTab
           project={{
             ...defaultProject,
-            parts: parts.map(({ name, colourIds }) =>
-              createMockPart({ id: `part-${name}`, name, colourIds }),
-            ),
+            parts: parts.map((part) => createMockPart({ id: `part-${part.name}`, ...part })),
           }}
           supplies={supplies}
         />,
       );
     }
+
+    it("says the stitches typed for it on those parts go, and nothing where there are none", async () => {
+      const user = userEvent.setup();
+      renderWithParts(
+        {
+          name: "January",
+          colourIds: ["pt-1", "pb-1"],
+          colourStitches: { "pt-1": 420, "pt-2": 9 },
+        },
+        { name: "February", colourIds: ["pt-1"], colourStitches: { "pt-1": 260 } },
+      );
+
+      await user.click(screen.getByRole("button", { name: "Remove 310" }));
+      const dialog = await screen.findByRole("dialog");
+      expect(dialog).toHaveTextContent("The 680 stitches you typed for it there go too.");
+      await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+      await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+
+      await user.click(screen.getByRole("button", { name: "Remove 00123" }));
+      expect(await screen.findByRole("dialog")).not.toHaveTextContent("typed");
+    });
 
     it("names both parts a colour is ticked in, and removes it only once she says so", async () => {
       const user = userEvent.setup();

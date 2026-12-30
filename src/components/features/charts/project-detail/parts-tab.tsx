@@ -13,12 +13,17 @@ import { FinishPartsBar } from "./finish-parts-bar";
 import type { ProjectOffer } from "./finish-project-dialog";
 import type { ProjectColour } from "./part-colours";
 import { PartRow } from "./part-row";
+import type { PartFigures } from "./remove-part-changes";
 import { PartsDisagreeNotice } from "./parts-disagree-notice";
 
 interface PartsTabProps {
   projectId: string;
   chartId: string;
   parts: PartData[];
+  /** The chart's own size, which its total is worked out from beside the parts */
+  chart: PartFigures["chart"];
+  /** The project's threads, whose skeins may be worked out from the parts */
+  threads: PartFigures["threads"];
   /** Every file on the chart, whichever part it is given to, if any. */
   files: ChartFileData[];
   /** The project's colours, which a part's are ticked from */
@@ -29,7 +34,7 @@ interface PartsTabProps {
   partsExpected: number | null;
   /** Null when there is nothing to settle: `countDisagreement` says when. */
   disagreement: CountDisagreement | null;
-  /** How many "Add parts" put in since the page opened. The note goes once the list has changed. */
+  /** How many "Add parts" just put in: 0 once the list has changed since. */
   justAdded: number;
   onAddParts: () => void;
   /** Told what a finish brings. The page holds the offer: this tab may be gone before the answer. */
@@ -42,6 +47,8 @@ export function PartsTab({
   projectId,
   chartId,
   parts,
+  chart,
+  threads,
   files,
   colours,
   imageUrls,
@@ -150,6 +157,7 @@ export function PartsTab({
             part={part}
             number={index + 1}
             parts={parts}
+            figures={{ chart, partsExpected, threads }}
             chartFiles={files}
             colours={colours}
             pictureUrl={part.pictureKey ? (imageUrls[part.pictureKey] ?? null) : null}

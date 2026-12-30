@@ -85,11 +85,14 @@ export type ProjectParts = Pick<
   "parts" | "partsExpected"
 >;
 
+/** What a thread's stitches are read from besides its parts */
+export type PartThread = Pick<
+  Supplies["threads"][number],
+  "id" | "stitchCount" | "isNeedOverridden"
+>;
+
 /** A thread's stitches, by the parts it is ticked on and how many parts she expects. */
-export function threadStitches(
-  thread: Supplies["threads"][number],
-  { parts, partsExpected }: ProjectParts,
-) {
+export function threadStitches(thread: PartThread, { parts, partsExpected }: ProjectParts) {
   const partCounts = parts
     .filter(({ colourIds }) => colourIds.includes(thread.id))
     .map((part) => part.colourStitches[thread.id] ?? null);

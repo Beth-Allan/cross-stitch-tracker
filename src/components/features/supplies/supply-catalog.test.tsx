@@ -159,6 +159,8 @@ interface Catalogue {
   initialView?: "grid" | "table";
   /** The supplies some part has ticked */
   usedByParts?: string[];
+  /** The stitches typed on parts, by thread */
+  stitchesOnParts?: Record<string, number>;
 }
 
 /** Stands in for the page: reads the address and hands the catalogue that page's rows. */
@@ -169,6 +171,7 @@ function FakePage({
   brands,
   initialView,
   usedByParts = [],
+  stitchesOnParts = {},
 }: Catalogue) {
   const [query] = useQueryStates(suppliesSearchParams);
 
@@ -186,7 +189,11 @@ function FakePage({
   }
 
   const lists: Record<typeof query.tab, () => SupplyCatalogList> = {
-    threads: () => ({ tab: "threads", ...pageOf(threads, threads.map(supplyKeys.threads)) }),
+    threads: () => ({
+      tab: "threads",
+      stitchesOnParts,
+      ...pageOf(threads, threads.map(supplyKeys.threads)),
+    }),
     beads: () => ({ tab: "beads", ...pageOf(beads, beads.map(supplyKeys.beads)) }),
     specialty: () => ({
       tab: "specialty",
@@ -377,7 +384,14 @@ describe("SupplyCatalog", () => {
       render(
         <NuqsTestingAdapter onUrlUpdate={onUrlUpdate} hasMemory>
           <SupplyCatalog
-            list={{ tab: "threads", items: mockThreads, usedByParts: [], page: 1, totalPages: 9 }}
+            list={{
+              tab: "threads",
+              items: mockThreads,
+              usedByParts: [],
+              stitchesOnParts: {},
+              page: 1,
+              totalPages: 9,
+            }}
             counts={{ threads: 540, beads: 0, specialty: 0 }}
             brands={brands}
           />
@@ -773,6 +787,7 @@ describe("SupplyCatalog", () => {
           specialtyItems={mockSpecialty}
           brands={brands}
           usedByParts={usedByParts}
+          stitchesOnParts={{ t1: 680 }}
         />,
       );
       await user.click(screen.getByRole("tab", { name: tab }));
@@ -790,6 +805,16 @@ describe("SupplyCatalog", () => {
       );
       cleanup();
       expect(await openDelete(tab, name, ["another"])).not.toHaveTextContent(/part/);
+    });
+
+    it("says the stitches typed for a thread on parts go too, only when it has some", async () => {
+      expect(await openDelete(/Threads/, /^Delete 310/, ["t1", "t2"])).toHaveTextContent(
+        "The 680 stitches you typed for it there go too.",
+      );
+      cleanup();
+      expect(await openDelete(/Threads/, /^Delete 321/, ["t1", "t2"])).not.toHaveTextContent(
+        /typed/,
+      );
     });
 
     it("says a list thread comes back without its parts", async () => {

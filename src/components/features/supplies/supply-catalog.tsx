@@ -260,6 +260,7 @@ export function SupplyCatalog({ list, counts, brands, initialView }: SupplyCatal
     /** Set for a colour from its maker's list, whose delete the next deploy undoes. */
     catalogueBrand?: string;
     usedByParts: boolean;
+    stitchesOnParts?: number;
   } | null>(null);
 
   function setViewMode(mode: ViewMode) {
@@ -425,6 +426,7 @@ export function SupplyCatalog({ list, counts, brands, initialView }: SupplyCatal
         label: `${brandWithLine(thread.brand.name, thread.line.name)} ${thread.colorCode}`,
         catalogueBrand: thread.fromCatalogue ? thread.brand.name : undefined,
         usedByParts,
+        stitchesOnParts: list.stitchesOnParts[id],
       });
     } else if (list.tab === "beads") {
       const bead = list.items.find((b) => b.id === id);
@@ -719,6 +721,7 @@ export function SupplyCatalog({ list, counts, brands, initialView }: SupplyCatal
         entityType="supply"
         catalogueBrand={deletingItem?.catalogueBrand}
         usedByParts={deletingItem?.usedByParts}
+        stitchesOnParts={deletingItem?.stitchesOnParts}
         onConfirm={handleDelete}
       />
     </div>
