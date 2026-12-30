@@ -3064,7 +3064,7 @@ Every chart has a width × height (VOC-014), so a project's total never reads "s
 - **Traps:** ① "The last part stitched" is S-4's helper, never a second rule. ② No session names a part: no strip,
   and no "Last stitched" line in the card. ③ "To go" counts against the expected number, or against the parts
   entered where there is none or where more are in than expected: never a negative figure (canon §9). ④ No percentage under a part with no size or one not out yet. ⑤ "Open pattern"
-  when that part has no file is not drawn: ask Beth first, recommended left off. ⑥ A project with no parts has
+  is left off when that part has no file (D-171). ⑥ A project with no parts has
   neither the card nor the strip. ⑦ "Log Stitches" opens S-4's box on this project.
 - **Done-when:** test-first: twelve parts, two finished → "2 of 12 finished · 10 to go"; a SAL with 3 of 12 in and
   two finished → "· 9 not out yet" and nine dashed squares; a trio with no expected number → "0 of 3 finished · 3

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Check, Layers, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { partsTally } from "@/lib/utils/parts-tally";
 import type { CountDisagreement } from "@/lib/utils/size-category";
 import type { ChartFileData, PartData } from "@/types/chart";
 import { AddPartDialog } from "./add-part-dialog";
@@ -78,8 +79,7 @@ export function PartsTab({
   }
 
   const unfinished = parts.filter(({ finishedAt }) => finishedAt === null);
-  const finishedCount = parts.length - unfinished.length;
-  const toCome = Math.max((partsExpected ?? 0) - parts.length, 0);
+  const { finished: finishedCount, toCome } = partsTally(parts, partsExpected);
 
   return (
     <div>

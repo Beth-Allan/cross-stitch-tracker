@@ -58,7 +58,7 @@ the app's own components.
 - The tabs read Overview, Parts, Supplies, Sessions. The hero is unchanged.
 - **"Last stitched" strip**, between the hero and the tabs: a card with the label "Last stitched",
   the part's name, its line as a row shows it (§2) with its percentage, and two buttons, "Open
-  pattern" and "Log Stitches". Call ①.
+  pattern" and "Log Stitches". Call ①. A part with no file has no "Open pattern" (D-171).
 - A project with no parts keeps today's three tabs and has no strip. Call ②.
 
 ## 2. The Parts tab
@@ -314,6 +314,10 @@ Parts tab:
 
 Stitching Progress and Pattern Details follow it, unchanged.
 
+S-13's own calls, for her to see on its preview: a finished part's picture fills its square, cut to fit, and one that
+cannot be shown gives way to the tick; resting the pointer on a square names its part; no more than 100 squares are
+drawn for parts not out yet, then "+20 more", so a slip in "Parts expected" cannot hang the page.
+
 ## 10. Numbers that disagree or are partial
 
 **As drawn (11).** The rule is S-R2.
@@ -431,11 +435,8 @@ the rest when the second look closed.
 
 ## Not drawn
 
-No drawing covers this. The item named meets it and asks Beth before building it (hard rule 4), with the
-recommendation given here.
-
-- **"Open pattern" when the last part stitched has no file** (S-13). Recommended: the button is
-  left off.
+Nothing is left here: "Open pattern" where the last part stitched has no file was the last, and the button is left off
+(D-171). A case found later is asked of Beth before it is built (hard rule 4).
 
 These follow a pattern the app already has, so they need no drawing: the "Remove part" dialog is
 the app's delete dialog with S-R6's words; a part logged past its size warns as a project does

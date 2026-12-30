@@ -41,6 +41,18 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-29 · D-171 · "Open pattern" on the "Last stitched" strip, when the part has no file — ruled at `/work-item S-13`
+
+**What needed a ruling.** The drawings show the strip's "Open pattern" button only for a part that has a file, and the canon
+listed the other case under "Not drawn", to be asked before building.
+
+**Surfaced to Beth**, as she saw them: "Leave the button off (Recommended)", told that the file can still be added from the
+Parts tab and that the button comes once the part has one; or "Show "Add file" instead", in the same spot.
+
+**Her ruling, 2026-12-29: "Leave the button off (Recommended)".**
+
+**What it changed.** Canon §1 and "Not drawn"; S-13 builds it. No test removal.
+
 ### 2026-12-29 · D-170 · A colour's need that is only "so far": beside "+ unknown", while parts are still to come, and in the kitting percentage — ruled at `/work-item S-11`
 
 **What needed a ruling.** Three things S-11's brief left open or did not say. No drawing covers a shopping figure that is both

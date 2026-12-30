@@ -57,7 +57,10 @@ vi.mock("./overview-tab", () => ({
   OverviewTab: vi.fn(() => <div data-testid="overview-tab" />),
 }));
 
+vi.mock("@/lib/actions/storage/chart-file-actions", () => ({}));
+vi.mock("@/lib/actions/storage/upload-actions", () => ({}));
 vi.mock("./add-parts-dialog", () => ({ AddPartsDialog: () => null }));
+vi.mock("./last-stitched-strip", () => ({ LastStitchedStrip: () => null }));
 vi.mock("./finish-project-dialog", () => ({ FinishProjectDialog: () => null }));
 vi.mock("./parts-tab", () => ({ PartsTab: vi.fn(() => null) }));
 

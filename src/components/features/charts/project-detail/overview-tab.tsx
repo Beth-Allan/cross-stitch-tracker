@@ -35,9 +35,11 @@ interface OverviewTabProps {
   supplies: ProjectDetailProps["supplies"];
   /** null when the session query failed -- the auto-calculated note is then omitted, not faked */
   sessionCount: number | null;
+  /** The first card, on a project that has parts */
+  partsCard?: React.ReactNode;
 }
 
-export function OverviewTab({ chart, supplies, sessionCount }: OverviewTabProps) {
+export function OverviewTab({ chart, supplies, sessionCount, partsCard }: OverviewTabProps) {
   const project = chart.project;
 
   if (!project) {
@@ -238,6 +240,7 @@ export function OverviewTab({ chart, supplies, sessionCount }: OverviewTabProps)
   return (
     <div className="space-y-8">
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        {partsCard}
         {sectionOrder.map((section) => sectionRenderers[section]())}
       </div>
       <ChartFileList chartId={chart.id} files={chart.files} />
