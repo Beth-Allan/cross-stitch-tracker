@@ -41,6 +41,22 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-30 · D-174 · Edit shows a part's whole picture, not the small copy — ruled at `/work-item S-19`
+
+**What needed a ruling.** S-19's brief asked for two things that cannot both be: Edit's preview drawn from the
+stored small copy, and "the look is unchanged". The small copy is a 400 × 400 square with the edges cut off
+(`image-storage.ts`, `fit: "cover"`), and Edit shows the picture whole, never cut to fit (canon `parts.md`,
+S-9's calls, which she saw on its preview). A wide or tall photo would have lost its edges there. The Overview's
+squares already cut theirs to fit, so nothing changes in them.
+
+**Her ruling, 2026-12-30:** offered that, the cut square in Edit, or a second small copy that is not cut (gated
+storage code, and the pictures already stored converted), she picked **"Keep it whole (Recommended)"**.
+
+**As put to her:** "Edit looks exactly as it does now. Only the Overview's squares switch to the small copy, so
+the Overview loads faster."
+
+**What it changes.** S-19's done-when loses "and Edit's preview"; a test holds Edit to the whole picture.
+
 ### 2026-12-30 · D-173 · A finished part with only a width × height tops up nothing — ruled at `/stage-review S`
 
 **What needed a ruling.** Two rulings met. D-163 keeps a part's width × height out of the project's **total**,

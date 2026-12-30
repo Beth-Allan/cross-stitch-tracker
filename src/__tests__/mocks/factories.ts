@@ -256,6 +256,7 @@ export function createMockPart(overrides?: Partial<PartData>): PartData {
     finishedAt: null,
     finishDate: null,
     pictureKey: null,
+    thumbnailKey: null,
     sessions: [],
     stitched: 0,
     untracked: 0,

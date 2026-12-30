@@ -3227,8 +3227,9 @@ Every chart has a width × height (VOC-014), so a project's total never reads "s
   alone; `parts-card.tsx` and Edit's small preview draw from it. A cover already has the two (`coverThumbnailUrl`).
 - **Standard:** the page signs the small copy through the function it already calls. A change inside
   `src/lib/actions/storage/` makes this item gated: stop and say so. The look is unchanged.
-- **Done-when:** test-first: the Parts card's squares and Edit's preview use the small copy, and the full picture
-  where a part has none; the open part's large picture is still the full one; preview seen.
+- **Done-when:** test-first: the Parts card's squares use the small copy, and the full picture where a part has
+  none; the open part's large picture is still the full one, and so is Edit's preview (D-174: the small copy is cut
+  square, and Edit shows the whole picture); preview seen.
 
 ### S-20 Tests for what the stage relies on — **from `/stage-review S`; ungated; tests only; nothing visible; runs after S-16**
 

@@ -25,8 +25,15 @@ vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const PICTURE_KEY = "parts/p1/opt-designer.webp";
 const PICTURE_URL = "https://r2.example.com/designer.webp";
+const SMALL_KEY = "parts/p1/thumb-designer.webp";
+const SMALL_URL = "https://r2.example.com/designer-small.webp";
 const NEW_KEY = "parts/p2/abc-photo.jpg";
-const JANUARY = createMockPart({ id: "p1", name: "January", pictureKey: PICTURE_KEY });
+const JANUARY = createMockPart({
+  id: "p1",
+  name: "January",
+  pictureKey: PICTURE_KEY,
+  thumbnailKey: SMALL_KEY,
+});
 const FEBRUARY = createMockPart({ id: "p2", name: "February" });
 const NO_SIZE = { stitchCount: null, stitchesWide: null, stitchesHigh: null };
 const WRONG_TYPE = "Invalid file type. Please upload a PNG, JPG, or WebP image.";
@@ -39,7 +46,9 @@ const button = (name: string) => screen.getByRole("button", { name });
 const pick = (label: string, file: File) =>
   fireEvent.change(screen.getByLabelText(label), { target: { files: [file] } });
 
-function renderTab(imageUrls: Record<string, string> = { [PICTURE_KEY]: PICTURE_URL }) {
+function renderTab(
+  imageUrls: Record<string, string> = { [PICTURE_KEY]: PICTURE_URL, [SMALL_KEY]: SMALL_URL },
+) {
   render(
     <PartsTab
       projectId="proj-1"
@@ -186,6 +195,11 @@ describe("the open part's picture", () => {
 });
 
 describe("the picture in Edit", () => {
+  it("is the whole one, not the small copy, which is cut square", async () => {
+    await open("January", "Edit");
+    expect(screen.getByRole("img", { name: "January" })).toHaveAttribute("src", PICTURE_URL);
+  });
+
   it("uploads nothing until Save, then goes with the rest", async () => {
     await open("February", "Edit");
     pick("Choose a picture", photo("feb.jpg"));

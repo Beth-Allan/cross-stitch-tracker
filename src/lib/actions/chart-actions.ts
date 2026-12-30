@@ -694,6 +694,7 @@ export async function getChart(chartId: string) {
             select: {
               ...PART_FIGURES_SELECT,
               pictureKey: true,
+              thumbnailKey: true,
               threads: { select: { projectThreadId: true, stitchCount: true } },
               beads: { select: { projectBeadId: true } },
               specialty: { select: { projectSpecialtyId: true } },
