@@ -123,6 +123,7 @@ describe("dashboard-actions", () => {
           userId: "user-1",
           status: "IN_PROGRESS",
           stitchesCompleted: 1000,
+          ...NO_PARTS,
           chart: {
             id: "c1",
             name: "Active Chart",
@@ -136,6 +137,7 @@ describe("dashboard-actions", () => {
           userId: "user-1",
           status: "ON_HOLD",
           stitchesCompleted: 500,
+          ...NO_PARTS,
           chart: {
             id: "c2",
             name: "Paused Chart",
@@ -171,6 +173,7 @@ describe("dashboard-actions", () => {
           userId: "user-1",
           status: "IN_PROGRESS",
           stitchesCompleted: 100,
+          ...NO_PARTS,
           chart: {
             id: "c1",
             name: "No Sessions",
@@ -184,6 +187,7 @@ describe("dashboard-actions", () => {
           userId: "user-1",
           status: "IN_PROGRESS",
           stitchesCompleted: 200,
+          ...NO_PARTS,
           chart: {
             id: "c2",
             name: "Older Session",
@@ -197,6 +201,7 @@ describe("dashboard-actions", () => {
           userId: "user-1",
           status: "IN_PROGRESS",
           stitchesCompleted: 300,
+          ...NO_PARTS,
           chart: {
             id: "c3",
             name: "Recent Session",
@@ -230,6 +235,7 @@ describe("dashboard-actions", () => {
           userId: "user-1",
           status: "IN_PROGRESS",
           stitchesCompleted: 6000, // Over total (110% raw)
+          ...NO_PARTS,
           chart: {
             id: "c1",
             name: "Over 100%",
@@ -257,6 +263,7 @@ describe("dashboard-actions", () => {
           userId: "user-1",
           status: "IN_PROGRESS",
           stitchesCompleted: 2500,
+          ...NO_PARTS,
           chart: {
             id: "c3",
             name: "Normal Progress",
@@ -1018,6 +1025,7 @@ describe("dashboard-actions", () => {
         id: "p1",
         status: "IN_PROGRESS",
         stitchesCompleted: 2500,
+        ...NO_PARTS,
         chart: {
           id: "c1",
           name: "Spotlight Chart",

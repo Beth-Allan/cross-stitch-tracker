@@ -85,6 +85,7 @@ function createMockSpotlight(overrides?: Partial<SpotlightProject>): SpotlightPr
     genres: ["Animals", "Sampler"],
     totalStitches: 34000,
     progressPercent: 42,
+    partsLine: null,
     ...overrides,
   } as SpotlightProject;
 }
@@ -97,6 +98,20 @@ describe("SpotlightCard", () => {
     expect(screen.getByText("Long Dog Samplers")).toBeInTheDocument();
     expect(screen.getByText("Animals")).toBeInTheDocument();
     expect(screen.getByText("Sampler")).toBeInTheDocument();
+  });
+
+  it("says how many parts are finished, and nothing for a project without parts", () => {
+    const { unmount } = render(
+      <SpotlightCard
+        project={createMockSpotlight({ partsLine: "2 of 12 parts finished" })}
+        imageUrl={null}
+      />,
+    );
+    expect(screen.getByText("2 of 12 parts finished")).toBeInTheDocument();
+    unmount();
+
+    render(<SpotlightCard project={createMockSpotlight()} imageUrl={null} />);
+    expect(screen.queryByText(/parts?\b/)).not.toBeInTheDocument();
   });
 
   it("renders 'Check It Out' link button", () => {

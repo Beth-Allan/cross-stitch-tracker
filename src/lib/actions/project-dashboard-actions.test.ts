@@ -768,7 +768,12 @@ describe("getProjectDashboardData — calendar-date convention", () => {
         { include?: Record<string, unknown> },
       ];
       expect(args.include?._count).toEqual({
-        select: { projectThreads: true, projectBeads: true, projectSpecialty: true },
+        select: {
+          projectThreads: true,
+          projectBeads: true,
+          projectSpecialty: true,
+          parts: { where: { finishedAt: { not: null } } },
+        },
       });
       expect(args.include?.projectThreads).toBeUndefined();
       expect(args.include?.projectBeads).toBeUndefined();

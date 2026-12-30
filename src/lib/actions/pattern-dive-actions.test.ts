@@ -45,7 +45,7 @@ type WhatsNextFixture = {
 function mockWhatsNextCharts(charts: WhatsNextFixture[]) {
   mockPrisma.chart.findMany.mockResolvedValue(
     charts.map(({ project, ...chart }) => {
-      const row: Partial<typeof project> = { ...project };
+      const row: Partial<typeof project> = { ...NO_PARTS, ...project };
       delete row.projectThreads;
       delete row.projectBeads;
       delete row.projectSpecialty;
@@ -719,6 +719,7 @@ describe("pattern-dive-actions", () => {
         kittingPercent: 100,
         dateAdded,
         totalStitches: 8000,
+        partsLine: null,
       });
     });
   });

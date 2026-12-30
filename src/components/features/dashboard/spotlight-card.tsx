@@ -97,6 +97,7 @@ export function SpotlightCard({
 
           <div className="text-muted-foreground flex flex-wrap items-center gap-4 text-sm">
             <span>{project.totalStitches.toLocaleString()} stitches</span>
+            {project.partsLine && <span>{project.partsLine}</span>}
           </div>
 
           {project.genres.length > 0 && (

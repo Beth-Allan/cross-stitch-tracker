@@ -87,6 +87,9 @@ export function CurrentlyStitchingCard({ project, imageUrl, today }: CurrentlySt
           {project.stitchesCompleted.toLocaleString()} / {project.totalStitches.toLocaleString()}{" "}
           stitches
         </p>
+        {project.partsLine && (
+          <p className="text-muted-foreground text-[11px]">{project.partsLine}</p>
+        )}
         <div className="text-muted-foreground/70 flex flex-wrap items-center gap-3 text-[11px]">
           <span className="inline-flex items-center gap-1">
             <Clock className="h-3 w-3" strokeWidth={1.5} />

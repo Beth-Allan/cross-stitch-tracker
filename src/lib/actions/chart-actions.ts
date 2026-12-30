@@ -28,6 +28,7 @@ import { parseCalendarDate } from "@/lib/utils/calendar-date";
 import { PROJECT_STATUSES } from "@/lib/utils/status";
 import { loadPartFigures } from "@/lib/queries/part-stitches";
 import { PART_FIGURES_SELECT, PARTS_ORDER } from "@/lib/utils/logging-parts";
+import { FINISHED_PARTS_COUNT } from "@/lib/utils/parts-tally";
 import { PROJECT_PARTS_SELECT } from "@/lib/utils/size-category";
 
 /** Thrown inside a transaction so it rolls back, then returned as its own message. */
@@ -790,6 +791,7 @@ export async function getChartsForGallery() {
             ffoDate: true,
             fabric: { select: { id: true } },
             ...PROJECT_PARTS_SELECT,
+            _count: { select: FINISHED_PARTS_COUNT },
           },
         },
         designer: true,

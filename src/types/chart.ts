@@ -66,6 +66,7 @@ export type GalleryProjectData = {
   fabric: { id: string } | null;
   partsExpected: number | null;
   parts: SizeFigures[];
+  _count: { parts: number }; // The finished ones: FINISHED_PARTS_COUNT
   supplies: ProjectSupplies;
 };
 

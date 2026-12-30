@@ -257,6 +257,7 @@ describe("transformToGalleryCard", () => {
       finishDate: null,
       ffoDate: null,
       ...NO_PARTS,
+      _count: { parts: 0 },
       fabric: { id: "f1" },
       supplies: createProjectSupplies({
         threads: Array.from({ length: 12 }, () => ({

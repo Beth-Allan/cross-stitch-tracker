@@ -49,6 +49,9 @@ export function BucketProjectRow({ project, imageUrl, bucketId }: BucketProjectR
         {project.designerName && (
           <p className="text-muted-foreground truncate text-xs">{project.designerName}</p>
         )}
+        {project.partsLine && (
+          <p className="text-muted-foreground truncate text-xs">{project.partsLine}</p>
+        )}
       </div>
 
       {bucketId !== "unstarted" && (

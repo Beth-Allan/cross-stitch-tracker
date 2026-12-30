@@ -50,11 +50,27 @@ function createMockProject(
     lastSessionDate: new Date("2026-04-15"),
     totalTimeMinutes: 120,
     stitchingDays: 5,
+    partsLine: null,
     ...overrides,
   } as CurrentlyStitchingProject;
 }
 
 describe("CurrentlyStitchingCard", () => {
+  it("says how many parts are finished, under the stitches", () => {
+    const project = createMockProject({ partsLine: "2 of 12 parts finished" });
+    render(<CurrentlyStitchingCard project={project} imageUrl={null} today="2026-04-15" />);
+
+    const line = screen.getByText("2 of 12 parts finished");
+    expect(line.previousElementSibling).toHaveTextContent(/stitches$/);
+  });
+
+  it("has no parts line for a project without parts", () => {
+    render(
+      <CurrentlyStitchingCard project={createMockProject()} imageUrl={null} today="2026-04-15" />,
+    );
+    expect(screen.queryByText(/parts?\b/)).not.toBeInTheDocument();
+  });
+
   it("renders project name, designer name, and progress percent", () => {
     const project = createMockProject();
     render(<CurrentlyStitchingCard project={project} imageUrl={null} today="2026-04-15" />);

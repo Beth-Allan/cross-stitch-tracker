@@ -129,6 +129,9 @@ function WhatsNextCard({
         <p className="text-muted-foreground/70 text-xs">
           {project.totalStitches.toLocaleString()} stitches
         </p>
+        {project.partsLine && (
+          <p className="text-muted-foreground/70 text-xs">{project.partsLine}</p>
+        )}
 
         <div className="mt-1 flex items-center gap-2">
           <div className="bg-muted h-1.5 flex-1 overflow-hidden rounded-full">

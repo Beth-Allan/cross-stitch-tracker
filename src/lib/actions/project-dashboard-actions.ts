@@ -8,6 +8,7 @@ import { isInCalendarDateRange, toCalendarDate } from "@/lib/utils/calendar-date
 import { dailyAverage } from "@/lib/queries/stats/daily-average";
 import { getUserTimezone, getCurrentPeriod } from "@/lib/queries/stats/timezone";
 import { calculateProgressPercent } from "@/lib/utils/progress";
+import { FINISHED_PARTS_COUNT, partsFinishedLine } from "@/lib/utils/parts-tally";
 import { chartTotalStitches, PART_SIZE_SELECT } from "@/lib/utils/size-category";
 import { mapFocalPoint } from "@/types/focal-point";
 import type {
@@ -97,7 +98,12 @@ export async function getProjectDashboardData(): Promise<ProjectDashboardData> {
         },
         parts: { select: PART_SIZE_SELECT },
         _count: {
-          select: { projectThreads: true, projectBeads: true, projectSpecialty: true },
+          select: {
+            projectThreads: true,
+            projectBeads: true,
+            projectSpecialty: true,
+            ...FINISHED_PARTS_COUNT,
+          },
         },
         fabric: {
           select: {
@@ -188,6 +194,7 @@ export async function getProjectDashboardData(): Promise<ProjectDashboardData> {
       totalStitches: chartTotalStitches(p.chart, p),
       stitchesCompleted: p.stitchesCompleted,
       lastSessionDate: days?.lastDate ?? null,
+      partsLine: partsFinishedLine(p),
       stitchingDays: days?.days ?? 0,
     });
   }
