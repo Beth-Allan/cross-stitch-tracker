@@ -1,8 +1,9 @@
 "use client";
 
-import { useId, useRef } from "react";
+import { useId } from "react";
 import { Check } from "lucide-react";
 import { toast } from "sonner";
+import { useFocusOnOpen } from "@/components/hooks/use-keyboard-place";
 import { Button } from "@/components/ui/button";
 import { finishPart } from "@/lib/actions/part-actions";
 import { deviceCalendarDate, toCalendarDate } from "@/lib/utils/calendar-date";
@@ -19,12 +20,12 @@ interface FinishPartFormProps {
   projectId: string;
   /** An unfinished part is marked finished; one already finished has its date changed. */
   part: PartData;
-  onClose: () => void;
+  onCancel: () => void;
   /** Told what the finish brings: an offer to finish the project, when it was the last part. */
   onFinished: (offer: ProjectOffer | null) => void;
 }
 
-export function FinishPartForm({ projectId, part, onClose, onFinished }: FinishPartFormProps) {
+export function FinishPartForm({ projectId, part, onCancel, onFinished }: FinishPartFormProps) {
   const id = useId();
   const marking = part.finishedAt === null;
   const finishDate = useFinishDate(() => {
@@ -32,7 +33,7 @@ export function FinishPartForm({ projectId, part, onClose, onFinished }: FinishP
     return part.finishDate ? toCalendarDate(part.finishDate) : "";
   });
   const photo = usePictureChoice(part.id);
-  const formRef = useRef<HTMLFormElement>(null);
+  const formRef = useFocusOnOpen<HTMLFormElement>();
   const { error, isPending, hold, run } = usePartWrite();
   const problem = finishDate.problem ?? error;
 
@@ -63,16 +64,20 @@ export function FinishPartForm({ projectId, part, onClose, onFinished }: FinishP
           return fail("Something went wrong. Please try again.");
         }
       },
-      ({ projectOffer }) => {
-        onClose();
-        onFinished(projectOffer);
-      },
+      ({ projectOffer }) => onFinished(projectOffer),
     );
   }
 
   return (
-    <form ref={formRef} onSubmit={handleSubmit} noValidate>
-      <p className="font-heading text-foreground mb-3 text-sm font-semibold">
+    <form
+      ref={formRef}
+      tabIndex={-1}
+      aria-labelledby={`${id}-title`}
+      onSubmit={handleSubmit}
+      noValidate
+      className="outline-ring rounded-md outline-offset-8 focus-visible:outline-2"
+    >
+      <p id={`${id}-title`} className="font-heading text-foreground mb-3 text-sm font-semibold">
         {marking ? `Finish ${part.name}` : `When ${part.name} was finished`}
       </p>
       <div className="grid gap-4 sm:grid-cols-2">
@@ -115,7 +120,7 @@ export function FinishPartForm({ projectId, part, onClose, onFinished }: FinishP
         <Button
           type="button"
           variant="ghost"
-          onClick={onClose}
+          onClick={onCancel}
           disabled={isPending}
           className="min-h-11 md:min-h-0"
         >

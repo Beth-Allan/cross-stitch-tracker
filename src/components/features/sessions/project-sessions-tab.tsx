@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Plus, Activity, Hash, TrendingUp, Calendar } from "lucide-react";
+import { useHandBack } from "@/components/hooks/use-keyboard-place";
 import { Button } from "@/components/ui/button";
 import { DataUnavailable } from "@/components/ui/data-unavailable";
 import { editSessionOf, type EditSessionData } from "./edit-session";
@@ -83,6 +84,7 @@ export function ProjectSessionsTab({
   const [editSession, setEditSession] = useState<EditSessionData | null>(null);
   /** The sessions ticked to give to a part; null while she is not picking any */
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string> | null>(null);
+  const [selectRef, backToSelect] = useHandBack<HTMLButtonElement>();
   const parts = projectTotals?.parts ?? [];
   const hasParts = parts.length > 0;
   const picking = hasParts ? selectedIds : null;
@@ -215,7 +217,10 @@ export function ProjectSessionsTab({
           projectId={projectId}
           parts={parts}
           selected={sessions.filter(({ id }) => picking.has(id))}
-          onClose={() => setSelectedIds(null)}
+          onClose={() => {
+            setSelectedIds(null);
+            backToSelect();
+          }}
         />
       ) : (
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -226,6 +231,7 @@ export function ProjectSessionsTab({
           <div className="flex items-center gap-2">
             {hasParts && (
               <Button
+                ref={selectRef}
                 variant="outline"
                 size="sm"
                 onClick={() => setSelectedIds(new Set())}

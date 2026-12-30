@@ -1,7 +1,8 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { ArrowUpDown, Check, ChevronDown, ChevronRight, Pencil, Plus } from "lucide-react";
+import { useHandBack } from "@/components/hooks/use-keyboard-place";
 import { Button } from "@/components/ui/button";
 import { changePartColours, undoFinishPart } from "@/lib/actions/part-actions";
 import { cn } from "@/lib/utils";
@@ -79,6 +80,11 @@ export function PartRow({
   const colourWrite = usePartWrite();
   const [moving, setMoving] = useState(false);
   const [removing, setRemoving] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [rowButtonRef, backToRowButton] = useHandBack<HTMLButtonElement>();
+  const [markButtonRef, backToMarkButton] = useHandBack<HTMLButtonElement>();
+  const [dateLinkRef, backToDateLink] = useHandBack<HTMLButtonElement>();
+  const [editButtonRef, backToEditButton] = useHandBack<HTMLButtonElement>();
   const files = filesOfPart(chartFiles, part.id);
   const { isUploading, picker } = useGiveUploads(chartId, projectId, part);
   const picture = useChangePicture(projectId, part);
@@ -95,6 +101,25 @@ export function PartRow({
   }
   const Chevron = open ? ChevronDown : ChevronRight;
 
+  function handleFinishCancel() {
+    setFinishing(false);
+    if (finished) backToDateLink();
+    else backToMarkButton();
+  }
+
+  function handleFinished(offer: ProjectOffer | null) {
+    setFinishing(false);
+    // "Undo finish" takes the place of "Mark finished", so a part just finished goes back to its row
+    if (finished) backToDateLink(panelRef.current);
+    else backToRowButton(panelRef.current);
+    onFinished(offer);
+  }
+
+  function handleEditClose() {
+    setEditing(null);
+    backToEditButton(panelRef.current);
+  }
+
   return (
     <li>
       {selection ? (
@@ -102,6 +127,7 @@ export function PartRow({
       ) : (
         <div className="relative">
           <button
+            ref={rowButtonRef}
             type="button"
             aria-expanded={open}
             aria-controls={panelId}
@@ -129,6 +155,7 @@ export function PartRow({
 
       {/* Hidden rather than unmounted, so neither folding the row nor picking drops an edit in progress */}
       <div
+        ref={panelRef}
         id={panelId}
         hidden={!open || selection !== undefined}
         className="bg-muted/50 mb-3 rounded-lg p-4"
@@ -143,15 +170,15 @@ export function PartRow({
             colours={colours}
             savedPicture={savedPicture}
             startIn={editing}
-            onClose={() => setEditing(null)}
+            onClose={handleEditClose}
             onRemove={() => setRemoving(true)}
           />
         ) : finishing ? (
           <FinishPartForm
             projectId={projectId}
             part={part}
-            onClose={() => setFinishing(false)}
-            onFinished={onFinished}
+            onCancel={handleFinishCancel}
+            onFinished={handleFinished}
           />
         ) : (
           <>
@@ -181,6 +208,7 @@ export function PartRow({
                   value={
                     <FinishedValue
                       part={part}
+                      editRef={dateLinkRef}
                       onEdit={() => setFinishing(true)}
                       disabled={isSaving}
                     />
@@ -218,7 +246,7 @@ export function PartRow({
                   onClick={() =>
                     undo.run(
                       () => undoFinishPart(projectId, part.id),
-                      () => {},
+                      () => backToRowButton(panelRef.current),
                     )
                   }
                   disabled={undo.isPending}
@@ -228,6 +256,7 @@ export function PartRow({
                 </Button>
               ) : (
                 <Button
+                  ref={markButtonRef}
                   onClick={() => setFinishing(true)}
                   disabled={isSaving}
                   className="min-h-11 md:min-h-0"
@@ -237,6 +266,7 @@ export function PartRow({
                 </Button>
               )}
               <Button
+                ref={editButtonRef}
                 variant="outline"
                 onClick={() => setEditing("name")}
                 // Two pictures on their way at once would leave whichever lands last
@@ -549,10 +579,12 @@ function StitchedValue({ part }: { part: PartData }) {
 
 function FinishedValue({
   part,
+  editRef,
   onEdit,
   disabled,
 }: {
   part: PartData;
+  editRef: React.Ref<HTMLButtonElement>;
   onEdit: () => void;
   disabled: boolean;
 }) {
@@ -562,7 +594,7 @@ function FinishedValue({
       <span className="block">
         {part.finishDate ? formatCalendarDate(part.finishDate) : "Finished, no date"}
       </span>
-      <EditLink onClick={onEdit} disabled={disabled}>
+      <EditLink ref={editRef} onClick={onEdit} disabled={disabled}>
         {part.finishDate ? "Change date" : "Add date"}
       </EditLink>
     </>
@@ -607,16 +639,19 @@ function SizeValue({
 }
 
 function EditLink({
+  ref,
   onClick,
   disabled,
   children,
 }: {
+  ref?: React.Ref<HTMLButtonElement>;
   onClick: () => void;
   disabled?: boolean;
   children: React.ReactNode;
 }) {
   return (
     <button
+      ref={ref}
       type="button"
       onClick={onClick}
       disabled={disabled}

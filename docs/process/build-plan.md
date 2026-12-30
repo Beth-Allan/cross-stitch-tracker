@@ -3179,17 +3179,30 @@ Every chart has a width × height (VOC-014), so a project's total never reads "s
   caption is true for a project with a top-up or starting stitches and unchanged for one with sessions alone; the
   "added" note does not come back; the canon's four lines; preview seen.
 
-### S-18 Keyboard and touch on the Parts and Sessions tabs — **from `/stage-review S`; ungated; UI-touching; preview before merge**
+### S-18 The keyboard's place on the Parts and Sessions tabs — **from `/stage-review S`; S-18b split off (2026-12-30, the size check: touch and long text); ungated; UI-touching; preview before merge**
 
 - **Goal:** Beth uses the app in Safari on a Mac, an iPad and an iPhone. Where a button replaces itself the
-  keyboard's place is lost, three pickers make an iPhone zoom in, and some links are a single line of text to tap
-  on an iPad.
-- **Evidence:** the Impeccable audit at `/stage-review S`, **read from the code and not seen on a screen**:
+  keyboard's place is lost.
+- **Evidence:** the Impeccable audit at `/stage-review S`, read from the code; **each seen in WebKit at S-18**:
   - Focus is dropped, with nothing handing it on, at "Select" and "Cancel" on Parts (`parts-tab.tsx`,
     `finish-parts-bar.tsx`) and on Sessions (`project-sessions-tab.tsx`, `give-sessions-bar.tsx`); "Mark finished"
     opening the finish step and its Save or Cancel (`part-row.tsx`); Edit's Save or Cancel; "Clear date", which
     removes itself (`finish-date-box.tsx`); "See all parts" (`parts-card.tsx`). `part-amount-rows.tsx` hands focus
-    on for the logging box's "more parts" line, and is the pattern.
+    on for the logging box's "more parts" line, and is the pattern. S-18 found "Undo finish" does it too.
+- **Standard:** the canon's layout is unchanged, and no colour or typeface is touched. Look in WebKit at 390, 820
+  and 1280.
+- **Done-when:** test-first, by `toHaveFocus`: after "Select" the bar has focus, its first control the next Tab,
+  and after "Cancel" or a finished step "Select" has it again, on both tabs; the same for the finish step, Edit,
+  "Clear date" and "See all parts"; two sessions on one date have tick boxes a screen reader can tell apart;
+  preview seen. **Changed at S-18:** the brief first asked for the bar's first control itself. On Parts that is an
+  empty date box, which Safari fills with today's date while it has focus (D-23), so the bar, the finish step and
+  the date's group take it, as the logging box's rows do.
+
+### S-18b Touch and long text on the Parts and Sessions tabs — **split from S-18 (2026-12-30, the size check); from `/stage-review S`; ungated; UI-touching; preview before merge**
+
+- **Goal:** Beth uses the app in Safari on a Mac, an iPad and an iPhone. Three pickers make an iPhone zoom in, some
+  links are a single line of text to tap on an iPad, and a long name can run out of its box.
+- **Evidence:** the Impeccable audit at `/stage-review S`, **read from the code and not seen on a screen**:
   - Three pickers are 14px at every width: `add-pattern-files.tsx`, `add-parts-dialog.tsx`,
     `give-sessions-bar.tsx`. The app's `Input` is `text-base md:text-sm` so that iPhone Safari does not zoom.
   - `min-h-11 md:min-h-0` on a bare text button (`part-row.tsx`, `part-picture.tsx`, `parts-card.tsx`) leaves a
@@ -3200,13 +3213,10 @@ Every chart has a width × height (VOC-014), so a project's total never reads "s
   figures are in the backlog under it). Look in WebKit at 390, 820 and 1280.
 - **Traps:** ① Every line above was read, not seen: check each on a screen first, and drop one that does not
   happen, saying so in the PR.
-- **Done-when:** test-first, by `toHaveFocus`: after "Select" the bar's first control has focus, and after "Cancel"
-  or a finished step "Select" has it again, on both tabs; the same for the finish step, Edit, "Clear date" and "See
-  all parts". The three pickers do not zoom the page on an iPhone; each link in the open part is 24px tall or
+- **Done-when:** the three pickers do not zoom the page on an iPhone; each link in the open part is 24px tall or
   clear of its neighbour at 820px; a 60-character file name with no space wraps in all three error lines; the
   buttons of "Remove part" and "Remove colour" are 44px on a phone, as the stage's others are; a 200-character
-  part name in a box's title stays clear of its close button; two sessions on one date have tick boxes a screen
-  reader can tell apart; preview seen.
+  part name in a box's title stays clear of its close button; preview seen.
 
 ### S-19 The Parts card shows a part's small picture — **from `/stage-review S`; ungated while `src/lib/actions/storage/` is not touched; UI-touching; preview before merge**
 

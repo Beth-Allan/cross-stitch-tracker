@@ -2,6 +2,7 @@
 
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
+import { useFocusOnOpen } from "@/components/hooks/use-keyboard-place";
 import { Button } from "@/components/ui/button";
 import { giveSessionsToPart } from "@/lib/actions/session-actions";
 import { sumOfStitches } from "@/lib/utils/session-parts";
@@ -35,6 +36,7 @@ function pastSizeQuestion(part: LoggingPart, selected: StitchSessionRow[]): stri
 /** Takes the place of the list's header while sessions are being picked for a part. */
 export function GiveSessionsBar({ projectId, parts, selected, onClose }: GiveSessionsBarProps) {
   const pickerId = useId();
+  const barRef = useFocusOnOpen<HTMLDivElement>();
   const [pickedId, setPickedId] = useState<string | null>(null);
   /** The question she has been shown; other ticks or another part make a different one */
   const [asked, setAsked] = useState<string | null>(null);
@@ -72,7 +74,13 @@ export function GiveSessionsBar({ projectId, parts, selected, onClose }: GiveSes
   }
 
   return (
-    <div className="border-border bg-card mb-3 flex flex-wrap items-center gap-3 rounded-lg border p-3">
+    <div
+      ref={barRef}
+      role="group"
+      aria-label="Give sessions to a part"
+      tabIndex={-1}
+      className="border-border bg-card focus-visible:ring-ring mb-3 flex flex-wrap items-center gap-3 rounded-lg border p-3 outline-none focus-visible:ring-2"
+    >
       <span role="status" className="text-foreground text-sm font-medium">
         {selected.length} selected
       </span>

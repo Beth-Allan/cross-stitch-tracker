@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { toast } from "sonner";
-import { fireEvent, render, screen, userEvent } from "@/__tests__/test-utils";
+import { fireEvent, render, screen, userEvent, within } from "@/__tests__/test-utils";
 import { giveSessionsToPart, updateSession } from "@/lib/actions/session-actions";
 import { ProjectSessionsTab } from "./project-sessions-tab";
 import type {
@@ -380,7 +380,7 @@ describe("ProjectSessionsTab — giving sessions to a part", () => {
 
   /** Every row is drawn twice, in the table and as a phone card; the table's comes first. */
   const box = (date: string) =>
-    screen.getAllByRole("checkbox", { name: `Select the session of ${date}` })[0];
+    screen.getAllByRole("checkbox", { name: new RegExp(`^Select the session of ${date}`) })[0];
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -449,6 +449,52 @@ describe("ProjectSessionsTab — giving sessions to a part", () => {
 
     await user.click(screen.getByRole("button", { name: "Select" }));
     expect(screen.getByText("0 selected")).toBeInTheDocument();
+  });
+
+  it("hands the keyboard to the bar on Select, and back to Select once it closes", async () => {
+    const user = userEvent.setup();
+    render(<ProjectSessionsTab {...props} />);
+    const bar = () => screen.getByRole("group", { name: "Give sessions to a part" });
+
+    screen.getByRole("button", { name: "Select" }).focus();
+    await user.keyboard("{Enter}");
+    expect(bar()).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole("combobox", { name: "Give to" })).toHaveFocus();
+
+    screen.getByRole("button", { name: "Cancel" }).focus();
+    await user.keyboard("{Enter}");
+    expect(screen.getByRole("button", { name: "Select" })).toHaveFocus();
+
+    await user.keyboard("{Enter}");
+    await user.click(box("Mar 18, 2026"));
+    screen.getByRole("button", { name: "Give 1 session" }).focus();
+    await user.keyboard("{Enter}");
+    expect(await screen.findByRole("button", { name: "Select" })).toHaveFocus();
+  });
+
+  it("names the tick boxes of two sessions on one date apart", async () => {
+    const [shared, plain] = props.sessions;
+    const date = new Date("2026-03-19T00:00:00Z");
+    render(
+      <ProjectSessionsTab
+        {...props}
+        sessions={[
+          { ...shared, date, stitchCount: 1230, timeSpentMinutes: 90 },
+          { ...plain, date, stitchCount: 1230, timeSpentMinutes: null },
+        ]}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Select" }));
+
+    const names = within(screen.getByRole("table"))
+      .getAllByRole("checkbox")
+      .map((tickBox) => tickBox.getAttribute("aria-label"));
+    expect(names).toEqual([
+      "Select the session of Mar 19, 2026, 1,230 stitches, 1h 30m, March and April",
+      "Select the session of Mar 19, 2026, 1,230 stitches",
+    ]);
   });
 
   it("gives the ticked ones to the part picked, one already shared included", async () => {

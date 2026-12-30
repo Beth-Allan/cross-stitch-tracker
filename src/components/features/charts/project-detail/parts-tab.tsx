@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Check, Layers, Plus } from "lucide-react";
+import { useHandBack } from "@/components/hooks/use-keyboard-place";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { partsTally } from "@/lib/utils/parts-tally";
@@ -61,6 +62,8 @@ export function PartsTab({
   const [adding, setAdding] = useState(false);
   /** The parts ticked to finish together; null while she is not picking any */
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string> | null>(null);
+  const [selectRef, backToSelect] = useHandBack<HTMLButtonElement>();
+  const [addOneRef, backToAddOne] = useHandBack<HTMLButtonElement>();
 
   function toggle(partId: string) {
     setSelectedIds((current) => {
@@ -88,6 +91,15 @@ export function PartsTab({
   const unfinished = parts.filter(({ finishedAt }) => finishedAt === null);
   const { finished: finishedCount, toCome } = partsTally(parts, partsExpected);
 
+  function handlePickedFinished(offer: ProjectOffer | null) {
+    // "Select" goes once every part is finished, and the list may not have heard yet
+    const someLeft = unfinished.some(({ id }) => !selectedIds?.has(id));
+    setSelectedIds(null);
+    if (someLeft) backToSelect();
+    else backToAddOne();
+    onFinished(offer);
+  }
+
   return (
     <div>
       {disagreement && (
@@ -114,8 +126,11 @@ export function PartsTab({
         <FinishPartsBar
           projectId={projectId}
           selected={unfinished.filter(({ id }) => selectedIds.has(id))}
-          onClose={() => setSelectedIds(null)}
-          onFinished={onFinished}
+          onCancel={() => {
+            setSelectedIds(null);
+            backToSelect();
+          }}
+          onFinished={handlePickedFinished}
         />
       ) : (
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -126,6 +141,7 @@ export function PartsTab({
           <div className="flex flex-wrap items-center gap-2">
             {unfinished.length > 0 && (
               <Button
+                ref={selectRef}
                 variant="outline"
                 size="sm"
                 onClick={() => setSelectedIds(new Set())}
@@ -140,7 +156,12 @@ export function PartsTab({
               parts={parts}
               chartFiles={files}
             />
-            <Button size="sm" onClick={() => setAdding(true)} className="min-h-11 md:min-h-0">
+            <Button
+              ref={addOneRef}
+              size="sm"
+              onClick={() => setAdding(true)}
+              className="min-h-11 md:min-h-0"
+            >
               <Plus className="size-3.5" data-icon="inline-start" />
               Add part
             </Button>
