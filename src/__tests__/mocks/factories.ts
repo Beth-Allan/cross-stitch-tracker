@@ -789,6 +789,7 @@ export function createMockPrisma() {
       aggregate: vi.fn(),
       createMany: vi.fn(),
       findUnique: vi.fn(),
+      findUniqueOrThrow: vi.fn(),
       update: vi.fn(),
       updateMany: vi.fn(),
       count: vi.fn(),

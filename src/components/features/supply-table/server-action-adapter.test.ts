@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi, type Mock } from "vitest";
 import { DEFAULT_SUPPLY_HEX } from "@/lib/constants";
 import { ServerActionAdapter } from "./server-action-adapter";
-import { threadNeed } from "./thread-need";
 import type { SupplySearchResult } from "./types";
 import type { SkeinLine } from "@/types/supply";
 import {
@@ -408,9 +407,10 @@ describe("ServerActionAdapter", () => {
 
       beforeEach(() => {
         mockUpdateQuantity.mockResolvedValue({ success: true });
-        adapter.setCalcParams({ fabricCount: 14, strandCount: 2, overCount: 1, wastePercent: 20 });
+        adapter.setCalcParams(PARAMS);
       });
 
+      // 5,000 × 2 strands × 1.2 / (14 × 273 usable inches) = 3.14, so 4 skeins (THR-006, THR-016)
       describe("counted by the parts", () => {
         const fromParts = {
           ...threadRow(DMC_LINE),
@@ -426,7 +426,7 @@ describe("ServerActionAdapter", () => {
 
           expect(mockUpdateQuantity).toHaveBeenCalledWith("jt-1", "thread", {
             stitchCount: 0,
-            quantityRequired: threadNeed(5000, PARAMS, DMC_LINE),
+            quantityRequired: 4,
           });
         });
 
@@ -437,7 +437,7 @@ describe("ServerActionAdapter", () => {
 
           expect(mockUpdateQuantity).toHaveBeenCalledWith("jt-1", "thread", {
             stitchCount: 0,
-            quantityRequired: threadNeed(5000, PARAMS, DMC_LINE),
+            quantityRequired: 4,
           });
         });
       });
@@ -541,11 +541,8 @@ describe("ServerActionAdapter", () => {
 
       expect(mockUpdateQuantity).toHaveBeenLastCalledWith("jt-1", "thread", {
         stitchCount: 33678,
-        quantityRequired: threadNeed(
-          33678,
-          { fabricCount: 14, strandCount: 2, overCount: 1, wastePercent: 20 },
-          DMC_LINE,
-        ),
+        // 33,678 × 2 strands × 1.2 / (14 × 273 usable inches) = 21.15
+        quantityRequired: 22,
       });
     });
 

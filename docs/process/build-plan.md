@@ -3231,10 +3231,10 @@ Every chart has a width × height (VOC-014), so a project's total never reads "s
   none; the open part's large picture is still the full one, and so is Edit's preview (D-174: the small copy is cut
   square, and Edit shows the whole picture); preview seen.
 
-### S-20 Tests for what the stage relies on — **from `/stage-review S`; ungated; tests only; nothing visible; runs after S-16**
+### S-20 Tests for what the stage relies on — **from `/stage-review S`; S-20b split off (2026-12-30, the size check: where items meet); ungated; tests only; nothing visible; runs after S-16**
 
-- **Goal:** the stage's tests are strong item by item. The review took lines out and found some no test notices,
-  and found no test in which several items meet. The code is right today; this is what keeps it right.
+- **Goal:** the stage's tests are strong item by item. The review took lines out and found some no test notices.
+  The code is right today; this is what keeps it right.
 - **Evidence:** each found by taking the line out, or by reading both ends, at `/stage-review S`:
   - (a) `giveSessionsToPart` (`session-actions.ts`): `writeThenRecalculate` swapped for a bare transaction and all
     5,725 pass. `part-finish.test.ts`, "never counts 5,000 twice", is 5,000 before the give and after.
@@ -3255,20 +3255,39 @@ Every chart has a width × height (VOC-014), so a project's total never reads "s
 - **Standard:** tests only. **A new test that fails on today's code is a finding: stop and say so, never bend the
   test.** Figures are worked by hand. Each pin is shown to fail with its line taken out, as `/review S-12` did,
   and the line put back. `docs/TESTING.md` gains one sentence: the embedded database is single-connection, so a
-  claim about two saves at once is pinned by the order of calls. Sized as two sessions; the split is (a) to (h),
-  then the cases where items meet.
+  claim about two saves at once is pinned by the order of calls.
 - **Done-when:** (a) 850 logged and finished → 1,000; 150 for no part the next month → 1,150; that session given to
   the part → 1,000, the part "1,000 logged" with nothing untracked. (b) A of 1,000 finished with nothing logged, B
   with no size and 400 logged earlier → A's top-up is 1,000. (c) two parts finished on one day, the earlier-marked
-  one covered first. (d) to (h) each pinned. Where items meet, against a real database: a part removed that was
-  finished with 850 of 1,000 logged, a picture, a file, and black counted 420 beside February's 260 → progress
-  1,000 → 850, the file on the chart with no part, the need 3 → 2 skeins, both stored pictures gone, Stats untracked
-  150 → 0 and parts finished 1 → 0; "parts expected" set to 12 on a fully kitted project with part-counted colours →
-  below 100%, "Kit up first" on the gallery and the shopping page alike, and blank again → 100%; starting stitches
-  2,500, three parts of 1,000 finished, then a session of 300 dated the day after the last finish → 3,300 on the
-  project and both dashboards, Stats 300 logged and 3,000 untracked; a session shared 150 and 80, the first part finished (1,080), the second removed →
-  1,000; a part of 1,000 finished with nothing logged, then 300 for no part the day after (1,300), that
-  session's date moved to before the finish → 1,000.
+  one covered first. (d) to (h) each pinned.
+
+### S-20b Tests where the stage's items meet — **split from S-20 (2026-12-30, the size check); from `/stage-review S`; ungated; tests only; nothing visible**
+
+- **Goal:** the review found no test in which several of the stage's items meet. The code is right today; this is
+  what keeps it right.
+- **Evidence:** S-R4 and S-R6 (`npm run -s brief S-0`) give the sums and what a removal takes. The rulings behind them:
+  - SES-011, a finished part of 1,000 with 850 logged reads 100%: _"Yes, finished means finished."_ The top-up is in
+    her lifetime stitches _"since I stitched them, just forgot to log a session?"_, and in no figure tied to days.
+  - D-170 (2026-12-29), a colour counted in all 3 parts that are in, of a SAL's 12, still reads "so far": _"Yes, until
+    all 12 are in (Recommended)"_.
+  - The writes the cases cross: `removePart`, `finishPart`, `changePartPicture`, `givePartFiles` and
+    `changePartColours` (`part-actions.ts`), `createSession` and `updateSession` (`session-actions.ts`), and the chart's
+    edit, which saves "parts expected" (`chart-actions.ts`). `part-finish.test.ts`, `part-pictures.test.ts` and
+    `so-far-kitting.test.ts` already set up most of what they need.
+- **Standard:** tests only, against the real database (`docs/TESTING.md`), in `src/__tests__/` (S-R8). **A new test
+  that fails on today's code is a finding: stop and say so, never bend the test.** Figures are worked by hand. Each
+  test is shown to fail with a line it rests on taken out, and the line put back.
+- **Done-when:** five cases, each its own test:
+  - a part removed that was finished with 850 of 1,000 logged, a picture, a file, and black counted 420 beside
+    February's 260 → progress 1,000 → 850, the file on the chart with no part, the need 3 → 2 skeins, both stored
+    pictures gone, Stats untracked 150 → 0 and parts finished 1 → 0;
+  - "parts expected" set to 12 on a fully kitted project with part-counted colours → below 100%, "Kit up first" on
+    the gallery and the shopping page alike, and blank again → 100%;
+  - starting stitches 2,500, three parts of 1,000 finished, then a session of 300 dated the day after the last
+    finish → 3,300 on the project and both dashboards, Stats 300 logged and 3,000 untracked;
+  - a session shared 150 and 80, the first part finished (1,080), the second removed → 1,000;
+  - a part of 1,000 finished with nothing logged, then 300 for no part the day after (1,300), that session's date
+    moved to before the finish → 1,000.
 
 ### S-21 Small faults in the part and session writes — **from `/stage-review S`; ungated; nothing visible but two messages**
 

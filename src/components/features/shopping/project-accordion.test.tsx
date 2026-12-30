@@ -669,6 +669,25 @@ describe("ProjectAccordion", () => {
       expect(screen.getByText(/1 item needed/)).toBeInTheDocument();
     });
 
+    it("says a colour's need is only so far, and why, while its parts are not all counted", async () => {
+      const user = userEvent.setup();
+      const soFar = "2 of its 3 parts counted. More may be needed.";
+      render(
+        <ProjectAccordion
+          {...defaultProps}
+          projects={[makeProject()]}
+          imageUrls={{}}
+          threads={[makeThread({ quantityRequired: 2, quantityAcquired: 2, soFar })]}
+        />,
+      );
+
+      expect(screen.getByText("1 item needed")).toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "Expand Test Project supplies" }));
+
+      expect(screen.getByRole("button", { name: /click to edit/ })).toHaveTextContent("2/2 so far");
+      expect(screen.getByText(soFar)).toBeInTheDocument();
+    });
+
     it("shows empty supply message when expanded and selected with no supplies", async () => {
       const user = userEvent.setup();
       const project = makeProject({

@@ -1607,6 +1607,26 @@ describe("supply-actions", () => {
       });
     });
 
+    // The need may become the parts' to give, and another tab could be saving their stitches. The
+    // embedded database has one connection, so only the order of calls can show the wait
+    it.each([
+      ["clears its stitch count", { stitchCount: 0, quantityRequired: 1 }],
+      ["goes back to calculated", { isNeedOverridden: false, quantityRequired: 4 }],
+    ])("holds the project before writing a thread that %s", async (_, change) => {
+      mockPrisma.projectThread.findUnique.mockResolvedValueOnce({
+        projectId: "proj-1",
+        project: { userId: "user-1" },
+      });
+      mockPrisma.projectThread.update.mockResolvedValueOnce(createMockProjectThread({ id: "pt1" }));
+      const { updateProjectSupplyQuantity } = await import("./supply-actions");
+
+      assertSuccess(await updateProjectSupplyQuantity("pt1", "thread", change));
+
+      const [held] = mockPrisma.$queryRaw.mock.invocationCallOrder;
+      const [written] = mockPrisma.projectThread.update.mock.invocationCallOrder;
+      expect(held).toBeLessThan(written);
+    });
+
     it("clears the typed mark on a thread when told to, in the same write as the need", async () => {
       mockPrisma.projectThread.findUnique.mockResolvedValueOnce({ project: { userId: "user-1" } });
       mockPrisma.projectThread.update.mockResolvedValueOnce(createMockProjectThread({ id: "pt1" }));
