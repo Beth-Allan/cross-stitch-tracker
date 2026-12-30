@@ -15,11 +15,26 @@ const baseBucketProject = {
   stitchesCompleted: 4500,
   lastSessionDate: new Date("2026-05-15"),
   stitchingDays: 12,
+  partsLine: null,
   focalPointX: null,
   focalPointY: null,
 } as BucketProject;
 
 describe("BucketProjectRow", () => {
+  it("says how many parts are finished, and nothing for a project without parts", () => {
+    const { rerender } = render(
+      <BucketProjectRow
+        project={{ ...baseBucketProject, partsLine: "2 of 12 parts finished" }}
+        imageUrl={null}
+        bucketId="25-50"
+      />,
+    );
+    expect(screen.getByText("2 of 12 parts finished")).toBeInTheDocument();
+
+    rerender(<BucketProjectRow project={baseBucketProject} imageUrl={null} bucketId="25-50" />);
+    expect(screen.queryByText(/parts?\b/)).not.toBeInTheDocument();
+  });
+
   describe("focal point styling (UX-09)", () => {
     it("applies objectPosition style when focalPointX/Y are provided", () => {
       const project: BucketProject = {

@@ -39,6 +39,7 @@ function makeProject(overrides: Partial<WhatsNextProject> = {}): WhatsNextProjec
     kittingPercent: 50,
     dateAdded: new Date("2026-01-01"),
     totalStitches: 10000,
+    partsLine: null,
     ...overrides,
   };
 }
@@ -50,6 +51,20 @@ describe("WhatsNextTab", () => {
 
     expect(screen.getByText("My Test Pattern")).toBeInTheDocument();
     expect(screen.getByText("Test Designer")).toBeInTheDocument();
+  });
+
+  it("says how many parts there are, under the stitches", () => {
+    render(
+      <WhatsNextTab projects={[makeProject({ partsLine: "3 of 12 parts in" })]} imageUrls={{}} />,
+    );
+
+    const line = screen.getByText("3 of 12 parts in");
+    expect(line.previousElementSibling).toHaveTextContent("10,000 stitches");
+  });
+
+  it("has no parts line for a project without parts", () => {
+    render(<WhatsNextTab projects={[makeProject()]} imageUrls={{}} />);
+    expect(screen.queryByText(/parts?\b/)).not.toBeInTheDocument();
   });
 
   it("renders 'Fully kitted' label at 100%", () => {

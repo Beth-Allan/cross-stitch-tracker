@@ -373,13 +373,14 @@ Sessions logged before the parts existed are for no part, and leaving them so is
 
 **13A: they say it.** `s=elsewhere&v=gallery&st=says`, `s=elsewhere&v=whatsnext&st=says`
 
-- **Gallery card**, for a project being stitched: one more line, "2 of 12 parts finished", between
-  the stitches line and the colours line. Call ⑬.
-- **What's Next card:** it lists only projects not started yet, so its line says how many parts
-  there are: "12 parts", "3 parts", or "3 of 12 parts in". The stitches line above it was
+- **Gallery card**, for a project being stitched or on hold: one more line, "2 of 12 parts finished",
+  between the stitches line and the colours line. Call ⑬.
+- **What's Next card:** its line says how many parts there are, never how many are finished, a
+  started project marked "Kit up first" included (D-172 ③): "12 parts", "3 parts", or "3 of 12 parts in". The stitches line above it was
   drawn reading "3,950 stitches so far"; that is not built (D-164).
 - **Both dashboards' Currently Stitching cards** carry the gallery's line. They were not drawn: the
-  page said they would follow her pick.
+  page said they would follow her pick. So do the Dashboard's "Rediscover This One" card and the
+  Project Dashboard's progress rows (D-172 ②).
 
 ## 13. The Stats page
 
@@ -393,9 +394,9 @@ Sessions logged before the parts existed are for no part, and leaving them so is
 
 ## The session's calls
 
-The drawings made these and Beth was not asked about each by itself. Two of them, 9 and 10, she
-has since ruled (D-142), and they keep their numbers here so that references hold. The other
-fifteen are not rulings: build each as written, show it on the preview, and her word there
+The drawings made these and Beth was not asked about each by itself. Three of them, 9, 10 and 13,
+she has since ruled (D-142, D-172), and they keep their numbers here so that references hold. The other
+fourteen are not rulings: build each as written, show it on the preview, and her word there
 rules. She was told all of them on 2026-12-27: 6, 8, 14, 15, 16 and 17 when this file was written,
 the rest when the second look closed.
 
@@ -419,7 +420,8 @@ the rest when the second look closed.
 11. A "so far" skein figure is never ticked off as bought, as today's "+ unknown" mark is not.
 12. Any session can be given to a part, one already given to another included, and the whole
     session goes.
-13. The gallery's line shows on cards of projects being stitched, and on no other status.
+13. **Ruled, D-172 ①.** The gallery's line shows on cards of projects being stitched or on hold, and
+    on no other status.
 14. "The last part stitched" is the unfinished part named by the newest session that names one. A
     session for no part is passed over, and so is a finished part: once March is finished, the
     answer moves to the unfinished part she stitched most recently before it. Where the session

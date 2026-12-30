@@ -77,6 +77,8 @@ function WIPFooter({ card }: { card: GalleryCardData }) {
         {formatNumber(card.stitchesCompleted)} / {formatNumber(card.stitchCount)} stitches
       </p>
 
+      {card.partsLine && <p className="text-muted-foreground text-[11px]">{card.partsLine}</p>}
+
       <p className="text-muted-foreground text-[11px]">{buildSupplySummary(card)}</p>
     </div>
   );

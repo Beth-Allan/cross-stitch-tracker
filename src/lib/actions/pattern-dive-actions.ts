@@ -10,6 +10,7 @@ import {
   canKitUpFirst,
 } from "@/lib/utils/kitting";
 import { FINISHED_STATUSES } from "@/lib/utils/series-progress";
+import { partsInLine } from "@/lib/utils/parts-tally";
 import { chartTotalStitches, PROJECT_PARTS_SELECT } from "@/lib/utils/size-category";
 import { reworkCalculatedNeeds } from "@/lib/actions/thread-need-rework";
 import { countFor } from "@/components/features/supply-table/thread-need";
@@ -117,6 +118,7 @@ export async function getWhatsNextProjects(): Promise<WhatsNextProject[]> {
         kittingPercent,
         dateAdded: c.dateAdded,
         totalStitches: chartTotalStitches(c, p),
+        partsLine: partsInLine(p),
       };
     })
     .filter((p) => p.list === "start" || p.kitUpFirst);

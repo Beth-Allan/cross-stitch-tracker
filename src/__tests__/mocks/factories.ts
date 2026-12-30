@@ -598,6 +598,7 @@ export function createMockGalleryCard(
     threadColourCount: 0,
     beadTypeCount: 0,
     specialtyItemCount: 0,
+    partsLine: null,
     finishDate: null,
     ffoDate: null,
     hasDigitalCopy: false,

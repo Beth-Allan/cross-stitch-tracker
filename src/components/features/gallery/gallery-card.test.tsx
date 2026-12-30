@@ -71,6 +71,26 @@ describe("GalleryCard", () => {
       expect(screen.getByText(/3 bead types/)).toBeInTheDocument();
     });
 
+    it("says how many parts are finished between the stitches and the colours", () => {
+      const card = createMockGalleryCard({
+        status: "IN_PROGRESS",
+        statusGroup: "wip",
+        partsLine: "2 of 12 parts finished",
+      });
+      render(<GalleryCard card={card} />);
+
+      const line = screen.getByText("2 of 12 parts finished");
+      expect(line.previousElementSibling).toHaveTextContent(/stitches$/);
+      expect(line.nextElementSibling).toHaveTextContent(/colours$/);
+    });
+
+    it("has no parts line for a project without parts", () => {
+      render(
+        <GalleryCard card={createMockGalleryCard({ status: "IN_PROGRESS", statusGroup: "wip" })} />,
+      );
+      expect(screen.queryByText(/parts?\b/)).not.toBeInTheDocument();
+    });
+
     it("does not render stitch count line (WIP shows fraction instead)", () => {
       const card = createMockGalleryCard({
         status: "IN_PROGRESS",

@@ -41,6 +41,23 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-30 · D-172 · Where a card says how many parts are finished: projects on hold, two places not drawn, and a started project on What's Next — ruled at `/work-item S-14`
+
+**What needed a ruling.** Canon §12 and its call 13 gave "2 of 12 parts finished" to projects being stitched and no other
+status, though Currently Stitching lists projects on hold too. The Dashboard's "Rediscover This One" card and the Project
+Dashboard's progress rows also list such projects and were never drawn. And canon said What's Next lists only projects not
+started, when it also lists started ones marked "Kit up first".
+
+**Surfaced to Beth** with the preview, a recommendation on each: ① add the line for projects on hold; ② keep it in both extra
+places; ③ leave What's Next saying "12 parts" for a started project, since that page is about getting ready. Then: "Are you
+happy for me to put S-14 live with my three recommendations: the line added for on-hold projects, kept in both extra places,
+and What's Next left as it is?"
+
+**Her ruling, 2026-12-30: "Yes, merge it please."**
+
+**What it changed.** Canon §12 and call 13; S-14's trap ②. The preview she had was built before ①, so the line on a project on
+hold was approved from the description. The test that a project on hold says nothing now says the opposite. No test removal.
+
 ### 2026-12-29 · D-171 · "Open pattern" on the "Last stitched" strip, when the part has no file — ruled at `/work-item S-13`
 
 **What needed a ruling.** The drawings show the strip's "Open pattern" button only for a part that has a file, and the canon

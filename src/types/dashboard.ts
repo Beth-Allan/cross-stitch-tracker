@@ -17,6 +17,7 @@ export type CurrentlyStitchingProject = OptionalFocalPoint & {
   lastSessionDate: Date | null;
   totalTimeMinutes: number;
   stitchingDays: number;
+  partsLine: string | null; // partsFinishedLine(project)
 };
 
 // ─── Start Next ────────────────────────────────────────────────────────────
@@ -59,6 +60,7 @@ export type SpotlightProject = OptionalFocalPoint & {
   genres: string[];
   totalStitches: number;
   progressPercent: number;
+  partsLine: string | null; // partsFinishedLine(project)
 };
 
 // ─── Collection Stats ──────────────────────────────────────────────────────
@@ -113,6 +115,7 @@ export type BucketProject = OptionalFocalPoint & {
   stitchesCompleted: number;
   lastSessionDate: Date | null;
   stitchingDays: number;
+  partsLine: string | null; // partsFinishedLine(project)
 };
 
 export interface ProgressBucket {

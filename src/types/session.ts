@@ -92,6 +92,7 @@ export interface WhatsNextProject {
   kittingPercent: number; // 0-100
   dateAdded: Date;
   totalStitches: number;
+  partsLine: string | null; // partsInLine(project)
 }
 
 export interface FabricRequirementRow {

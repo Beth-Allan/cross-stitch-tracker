@@ -4,8 +4,9 @@ import { assertSuccess } from "@/__tests__/mocks";
 import type { ProjectStatus } from "@/generated/prisma/client";
 
 /**
- * One project's total, read by the real query behind every screen that shows it. The screens agree
- * only if each query fetches the parts, which a mocked client would hand back whether it asked or not.
+ * One project's total, and how its parts stand, read by the real query behind every screen that shows
+ * them. The screens agree only if each query fetches the parts, which a mocked client would hand back
+ * whether it asked or not.
  */
 
 let database: StatsDatabase;
@@ -65,8 +66,11 @@ interface Example {
   partsExpected?: number | null;
   /** Each part's own count, or its [width, height] where that is all it has. */
   parts: (number | [number, number])[];
+  /** How many of the parts are finished, from the first. */
+  finishedParts?: number;
   stitchesCompleted?: number;
   wantToStartNext?: boolean;
+  kitUpFirst?: boolean;
   finishDate?: Date;
 }
 
@@ -76,6 +80,7 @@ async function chartWith({
   dimensions: [stitchesWide, stitchesHigh] = [0, 0],
   partsExpected = null,
   parts,
+  finishedParts = 0,
   finishDate,
   ...project
 }: Example) {
@@ -100,6 +105,7 @@ async function chartWith({
             create: parts.map((size, index) => ({
               name: `Part ${index + 1}`,
               sortOrder: index,
+              finishedAt: index < finishedParts ? new Date("2026-06-01T12:00:00Z") : null,
               ...(typeof size === "number"
                 ? { stitchCount: size }
                 : { stitchesWide: size[0], stitchesHigh: size[1] }),
@@ -334,5 +340,105 @@ describe("a total that is only so far", () => {
     expect((await getSizeBreakdown("user-1")).every((size) => size.count === 0)).toBe(true);
     // A sum of what is known, not a measurement, so the collection counts them
     expect((await getHeroStats("user-1")).collectionTotalStitches).toBe(3000);
+  });
+});
+
+/** The parts line on each card that lists a project being stitched or on hold. */
+async function partsLinesOnCards() {
+  const [gallery, main, dashboard] = [
+    await getChartsForGallery(),
+    await getMainDashboardData(),
+    await getProjectDashboardData(),
+  ];
+  return {
+    gallery: transformToGalleryCard(gallery[0], {}).partsLine,
+    currentlyStitching: main.currentlyStitching[0]?.partsLine,
+    spotlight: main.spotlightProject!.partsLine,
+    progressRow: dashboard.progressBuckets.flatMap(({ projects }) => projects)[0].partsLine,
+  };
+}
+
+const onEveryCard = (line: string | null) => ({
+  gallery: line,
+  currentlyStitching: line,
+  spotlight: line,
+  progressRow: line,
+});
+
+const fourteen = [...twelve, 1000, 1000];
+
+describe("how many parts are finished, on the cards", () => {
+  it.each([
+    {
+      what: "twelve parts",
+      example: { partsExpected: 12, parts: twelve, finishedParts: 2 },
+      line: "2 of 12 parts finished",
+    },
+    {
+      what: "a SAL with three of twelve in",
+      example: { partsExpected: 12, parts: [1000, 1000, 1000], finishedParts: 2 },
+      line: "2 of 12 parts finished",
+    },
+    {
+      what: "fourteen in where twelve were expected",
+      example: { partsExpected: 12, parts: fourteen, finishedParts: 2 },
+      line: "2 of 14 parts finished",
+    },
+    {
+      what: "a project on hold",
+      example: {
+        status: "ON_HOLD" as const,
+        partsExpected: 12,
+        parts: twelve,
+        finishedParts: 2,
+      },
+      line: "2 of 12 parts finished",
+    },
+    { what: "no parts", example: { stitchCount: 10000, parts: [] }, line: null },
+  ])("is the same on each one, for $what", async ({ example, line }) => {
+    await chartWith(example);
+
+    expect(await partsLinesOnCards()).toEqual(onEveryCard(line));
+  });
+
+  it("is left off a project not started yet", async () => {
+    await chartWith({ status: "KITTED", partsExpected: 12, parts: twelve, finishedParts: 2 });
+
+    expect(await partsLinesOnCards()).toEqual({
+      ...onEveryCard(null),
+      currentlyStitching: undefined,
+    });
+  });
+});
+
+describe("how many parts there are, on What's Next", () => {
+  it.each([
+    { what: "twelve parts", example: { partsExpected: 12, parts: twelve }, line: "12 parts" },
+    {
+      what: "a SAL with three of twelve in",
+      example: { partsExpected: 12, parts: [1000, 1000, 1000] },
+      line: "3 of 12 parts in",
+    },
+    {
+      what: "a trio with no expected number",
+      example: { parts: [1000, 1000, 1000] },
+      line: "3 parts",
+    },
+    {
+      what: "fourteen in where twelve were expected",
+      example: { partsExpected: 12, parts: fourteen },
+      line: "14 parts",
+    },
+    { what: "no parts", example: { stitchCount: 10000, parts: [] }, line: null },
+  ])("for $what", async ({ example, line }) => {
+    await chartWith({ status: "UNSTARTED", wantToStartNext: true, ...example });
+
+    expect((await getWhatsNextProjects())[0].partsLine).toBe(line);
+  });
+
+  it("for a project being stitched that is marked to kit up first", async () => {
+    await chartWith({ kitUpFirst: true, partsExpected: 12, parts: twelve, finishedParts: 2 });
+
+    expect((await getWhatsNextProjects())[0].partsLine).toBe("12 parts");
   });
 });
