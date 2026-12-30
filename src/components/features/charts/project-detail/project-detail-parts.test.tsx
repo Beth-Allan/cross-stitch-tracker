@@ -24,6 +24,7 @@ vi.mock("@/lib/actions/chart-actions", () => ({
 }));
 vi.mock("./hero-cover-banner", () => ({ HeroCoverBanner: () => null }));
 vi.mock("./hero-status-badge", () => ({ HeroStatusBadge: () => null }));
+vi.mock("./last-stitched-strip", () => ({ LastStitchedStrip: () => null }));
 vi.mock("./overview-tab", () => ({
   OverviewTab: ({ chart }: { chart: { project: { status: string } | null } }) => (
     <p>Overview Content {chart.project?.status}</p>

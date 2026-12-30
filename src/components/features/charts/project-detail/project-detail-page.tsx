@@ -8,13 +8,16 @@ import { ProjectTabs } from "./project-tabs";
 import { OverviewTab } from "./overview-tab";
 import { SuppliesTab } from "./supplies-tab";
 import { projectColours, suppliesToKit } from "./part-colours";
+import { LastStitchedStrip } from "./last-stitched-strip";
+import { PartsCard } from "./parts-card";
 import { PartsTab } from "./parts-tab";
 import { AddPartsDialog } from "./add-parts-dialog";
 import { FinishProjectDialog, type ProjectOffer } from "./finish-project-dialog";
 import { ProjectSessionsTab } from "@/components/features/sessions/project-sessions-tab";
 import { canKitUpFirst } from "@/lib/utils/kitting";
-import { partsForLogging } from "@/lib/utils/logging-parts";
+import { lastStitchedPart, partsForLogging } from "@/lib/utils/logging-parts";
 import { chartTotalStitches, countDisagreement } from "@/lib/utils/size-category";
+import { filesOfPart } from "./working-copies";
 import type { ProjectDetailProps } from "./types";
 import type { ChartWithProject } from "@/types/chart";
 import type { ProjectStatus } from "@/generated/prisma/client";
@@ -80,6 +83,7 @@ export function ProjectDetailPage({
   const [offer, setOffer] = useState<ProjectOffer | null>(null);
   const parts = project?.parts ?? [];
   const hasPartsTab = project !== null && (chart.isSAL || parts.length > 0);
+  const lastStitched = lastStitchedPart(parts);
   const openAddParts = () => setAddingParts(true);
 
   const handlePartsAdded = (count: number) => {
@@ -88,6 +92,17 @@ export function ProjectDetailPage({
   };
 
   const chartWithCurrentStatus = useMemo(() => ({ ...chart, project }), [chart, project]);
+
+  const projectTotals = project
+    ? {
+        chartName: chart.name,
+        stitchesCompleted: project.stitchesCompleted,
+        // The same total the picker and the server's over-total check use, so the
+        // session box asks exactly when the server would warn
+        totalStitches: chartTotalStitches(chart, project),
+        parts: partsForLogging(parts),
+      }
+    : undefined;
 
   return (
     <div className="space-y-6">
@@ -108,12 +123,37 @@ export function ProjectDetailPage({
         onAddParts={project && !hasPartsTab ? openAddParts : undefined}
       />
 
+      {project && lastStitched && (
+        <LastStitchedStrip
+          part={lastStitched}
+          file={filesOfPart(chart.files, lastStitched.id)[0]}
+          logging={{
+            activeProjects,
+            imageUrls,
+            lockedProjectId: project.id,
+            lockedProjectTotals: projectTotals,
+          }}
+        />
+      )}
+
       <ProjectTabs
         overviewContent={
           <OverviewTab
             chart={chartWithCurrentStatus}
             supplies={supplies}
             sessionCount={sessions?.length ?? null}
+            partsCard={
+              project &&
+              parts.length > 0 && (
+                <PartsCard
+                  parts={parts}
+                  partsExpected={project.partsExpected}
+                  lastStitched={lastStitched}
+                  imageUrls={imageUrls}
+                  onSeeAll={() => void setTab("parts")}
+                />
+              )
+            }
           />
         }
         partsContent={
@@ -157,14 +197,7 @@ export function ProjectDetailPage({
               imageUrls={imageUrls}
               activeProjects={activeProjects}
               projectId={project.id}
-              projectTotals={{
-                chartName: chart.name,
-                stitchesCompleted: project.stitchesCompleted,
-                // The same total the picker and the server's over-total check use, so the
-                // session box asks exactly when the server would warn
-                totalStitches: chartTotalStitches(chart, project),
-                parts: partsForLogging(parts),
-              }}
+              projectTotals={projectTotals}
               completionEstimate={completionEstimate}
             />
           ) : (
