@@ -343,7 +343,7 @@ describe("a total that is only so far", () => {
   });
 });
 
-/** The parts line on each card that lists a project being stitched. */
+/** The parts line on each card that lists a project being stitched or on hold. */
 async function partsLinesOnCards() {
   const [gallery, main, dashboard] = [
     await getChartsForGallery(),

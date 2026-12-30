@@ -394,9 +394,9 @@ Sessions logged before the parts existed are for no part, and leaving them so is
 
 ## The session's calls
 
-The drawings made these and Beth was not asked about each by itself. Two of them, 9 and 10, she
-has since ruled (D-142), and they keep their numbers here so that references hold. The other
-fifteen are not rulings: build each as written, show it on the preview, and her word there
+The drawings made these and Beth was not asked about each by itself. Three of them, 9, 10 and 13,
+she has since ruled (D-142, D-172), and they keep their numbers here so that references hold. The other
+fourteen are not rulings: build each as written, show it on the preview, and her word there
 rules. She was told all of them on 2026-12-27: 6, 8, 14, 15, 16 and 17 when this file was written,
 the rest when the second look closed.
 

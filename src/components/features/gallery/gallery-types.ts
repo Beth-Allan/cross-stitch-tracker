@@ -56,7 +56,7 @@ export type GalleryCardData = OptionalFocalPoint & {
   threadColourCount: number;
   beadTypeCount: number;
   specialtyItemCount: number;
-  /** How many parts are finished, while the project is being stitched. */
+  /** How many parts are finished, while the project is being stitched or on hold. */
   partsLine: string | null;
   finishDate: Date | null;
   ffoDate: Date | null;
