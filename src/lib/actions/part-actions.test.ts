@@ -19,7 +19,7 @@ vi.mock("next/cache", () => ({
   revalidateTag: mockRevalidateTag,
 }));
 
-// What a picture leaves in storage is proved over a real bucket, in `src/__tests__/part-pictures.test.ts`
+// What a picture leaves in storage is proved in `src/__tests__/part-pictures.test.ts`
 vi.mock("@/lib/actions/storage/image-storage", () => ({
   isPartsOwnUpload: vi.fn().mockResolvedValue(true),
   processAndStoreImage: vi.fn().mockResolvedValue({

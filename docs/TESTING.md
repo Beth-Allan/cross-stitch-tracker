@@ -145,7 +145,7 @@ project's progress (`part-finish.test.ts`), which part a chart's files are given
 (`part-files.test.ts`), which colours a part uses (`part-colours.test.ts`), the skeins its
 stitches come to (`part-stitches.test.ts`), and what a part's picture leaves in storage (`part-pictures.test.ts`), which a mock cannot.
 It has a single connection, so it runs two saves at once one after the other: a claim about those is
-pinned by the order of calls, against the mock (`part-actions.test.ts`).
+pinned by the order of calls, against the mock (`part-actions.test.ts`, `supply-actions.test.ts`).
 Everything else keeps the mock.
 
 ### Factories

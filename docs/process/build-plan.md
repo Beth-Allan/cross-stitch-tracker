@@ -3265,6 +3265,15 @@ Every chart has a width × height (VOC-014), so a project's total never reads "s
 
 - **Goal:** the review found no test in which several of the stage's items meet. The code is right today; this is
   what keeps it right.
+- **Evidence:** S-R4 and S-R6 (`npm run -s brief S-0`) give the sums and what a removal takes. The rulings behind them:
+  - SES-011, a finished part of 1,000 with 850 logged reads 100%: _"Yes, finished means finished."_ The top-up is in
+    her lifetime stitches _"since I stitched them, just forgot to log a session?"_, and in no figure tied to days.
+  - D-170 (2026-12-29), a colour counted in all 3 parts that are in, of a SAL's 12, still reads "so far": _"Yes, until
+    all 12 are in (Recommended)"_.
+  - The writes the cases cross: `removePart`, `finishPart`, `changePartPicture`, `givePartFiles` and
+    `changePartColours` (`part-actions.ts`), `createSession` and `updateSession` (`session-actions.ts`), and the chart's
+    edit, which saves "parts expected" (`chart-actions.ts`). `part-finish.test.ts`, `part-pictures.test.ts` and
+    `so-far-kitting.test.ts` already set up most of what they need.
 - **Standard:** tests only, against the real database (`docs/TESTING.md`), in `src/__tests__/` (S-R8). **A new test
   that fails on today's code is a finding: stop and say so, never bend the test.** Figures are worked by hand. Each
   test is shown to fail with a line it rests on taken out, and the line put back.
