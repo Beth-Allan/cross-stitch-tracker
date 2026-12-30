@@ -15,7 +15,7 @@ export interface LoggingPart {
   /** The day it counts as finished, null while it is not (`finishDay`) */
   finishDay: string | null;
   size: number; // partSize(part).count, 0 when it has none
-  /** Its own count, null when `size` is only its width × height: what `topUpSize` reads */
+  /** Its own count, null when it has none, whatever `size` says: what `topUpSize` reads */
   stitchCount: number | null;
 }
 

@@ -288,7 +288,7 @@ describe("logging to a project with parts", () => {
   });
 
   describe("a part sized only by its width × height", () => {
-    // A SAL's frame: 200 × 300 is the whole design's size, so it says nothing about the frame's own
+    // A SAL's frame: 200 × 300 is the whole design's size, so it says nothing of the frame's own count
     const FRAME: LoggingPart = {
       ...finished("frame", "Frame"),
       stitched: 9000,

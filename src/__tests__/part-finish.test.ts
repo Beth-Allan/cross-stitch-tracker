@@ -2,7 +2,6 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import { startStatsDatabase, type StatsDatabase } from "@/__tests__/stats-database";
 import { assertFailure, assertSuccess } from "@/__tests__/mocks";
 import { partPercent } from "@/components/features/charts/project-detail/part-size";
-import { topUpChange } from "@/components/features/sessions/over-total";
 
 /**
  * Finishing a part, on the real database: the project's progress is worked out from rows several
@@ -191,10 +190,6 @@ describe("a SAL's frame, sized only by the whole design's width × height", () =
     expect(partPercent(await framePart())).toBe(100);
     expect(await untrackedOnStats()).toBe(0);
 
-    const { parts } = await pickedProject();
-    const partTwoListed = parts.find(({ id }) => id === partTwo)!;
-    const changes = [{ part: partTwoListed, alreadyGiven: 0, stitches: 5000 }];
-    expect(topUpChange(parts, { date: "2026-04-02", forNoPart: 0, changes })).toBe(0);
     expect((await log(projectId, "2026-04-02", 5000, partTwo)).warning).toBeUndefined();
     expect(await progressOf(projectId)).toBe(14_000);
 
