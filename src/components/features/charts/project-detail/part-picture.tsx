@@ -106,7 +106,7 @@ export function PartPicture({
         type="button"
         onClick={onChange}
         disabled={isUploading}
-        className="text-primary focus-visible:ring-ring mt-1.5 min-h-11 rounded-md text-sm font-medium outline-none hover:underline focus-visible:ring-2 disabled:opacity-50 md:min-h-0"
+        className="text-primary focus-visible:ring-ring mt-1.5 min-h-11 rounded-md text-sm font-medium outline-none hover:underline focus-visible:ring-2 disabled:opacity-50 md:min-h-6"
       >
         {isUploading ? "Uploading..." : "Change photo"}
       </button>
@@ -141,50 +141,52 @@ export function PictureField({
   const { file } = choice;
 
   return (
-    <FormField label={label} hint={hint} error={choice.problem ?? undefined}>
-      {file ? (
-        <ul>
-          <FileChoice
-            filename={file.name}
-            icon={<Camera className="text-muted-foreground size-4 shrink-0" aria-hidden="true" />}
-            onRemove={choice.unpick}
-            disabled={disabled}
-          />
-        </ul>
-      ) : saved && !choice.takenOff ? (
-        <div className="flex items-center gap-2">
-          <SavedPicture picture={saved.picture} alt={saved.name} className="w-28 shrink-0" />
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={picker.open}
-            disabled={disabled}
-            className="min-h-11 md:min-h-0"
-          >
-            Change photo
-          </Button>
+    <div className="min-w-0">
+      <FormField label={label} hint={hint} error={choice.problem ?? undefined}>
+        {file ? (
+          <ul>
+            <FileChoice
+              filename={file.name}
+              icon={<Camera className="text-muted-foreground size-4 shrink-0" aria-hidden="true" />}
+              onRemove={choice.unpick}
+              disabled={disabled}
+            />
+          </ul>
+        ) : saved && !choice.takenOff ? (
+          <div className="flex items-center gap-2">
+            <SavedPicture picture={saved.picture} alt={saved.name} className="w-28 shrink-0" />
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={picker.open}
+              disabled={disabled}
+              className="min-h-11 md:min-h-0"
+            >
+              Change photo
+            </Button>
+            <button
+              type="button"
+              onClick={choice.takeOff}
+              disabled={disabled}
+              aria-label="Take the picture off this part"
+              className="text-muted-foreground hover:bg-accent focus-visible:ring-ring ml-auto inline-flex size-11 shrink-0 items-center justify-center rounded-md outline-none focus-visible:ring-2 disabled:opacity-50 md:size-8"
+            >
+              <X className="size-4" />
+            </button>
+          </div>
+        ) : (
           <button
             type="button"
-            onClick={choice.takeOff}
+            onClick={picker.open}
             disabled={disabled}
-            aria-label="Take the picture off this part"
-            className="text-muted-foreground hover:bg-accent focus-visible:ring-ring ml-auto inline-flex size-11 shrink-0 items-center justify-center rounded-md outline-none focus-visible:ring-2 disabled:opacity-50 md:size-8"
+            className="border-border text-muted-foreground hover:bg-accent focus-visible:ring-ring flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-dashed px-3 py-2 text-sm outline-none focus-visible:ring-2 disabled:opacity-50 md:min-h-0"
           >
-            <X className="size-4" />
+            <Camera className="size-4" aria-hidden="true" />
+            {addLabel}
           </button>
-        </div>
-      ) : (
-        <button
-          type="button"
-          onClick={picker.open}
-          disabled={disabled}
-          className="border-border text-muted-foreground hover:bg-accent focus-visible:ring-ring flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-dashed px-3 py-2 text-sm outline-none focus-visible:ring-2 disabled:opacity-50 md:min-h-0"
-        >
-          <Camera className="size-4" aria-hidden="true" />
-          {addLabel}
-        </button>
-      )}
-      {picker.input}
-    </FormField>
+        )}
+        {picker.input}
+      </FormField>
+    </div>
   );
 }

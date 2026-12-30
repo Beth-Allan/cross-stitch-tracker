@@ -56,7 +56,12 @@ export function RemovePartDialog({
           </p>
         )}
         <DialogFooter>
-          <Button variant="outline" onClick={() => handleOpenChange(false)} disabled={isPending}>
+          <Button
+            variant="outline"
+            onClick={() => handleOpenChange(false)}
+            disabled={isPending}
+            className="min-h-11 md:min-h-0"
+          >
             Cancel
           </Button>
           <Button
@@ -68,6 +73,7 @@ export function RemovePartDialog({
               )
             }
             disabled={isPending}
+            className="min-h-11 md:min-h-0"
           >
             {isPending ? "Removing..." : "Remove part"}
           </Button>

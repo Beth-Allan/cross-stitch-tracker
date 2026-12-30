@@ -47,7 +47,7 @@ export function PartsCard({
         <button
           type="button"
           onClick={onSeeAll}
-          className="text-primary focus-visible:ring-ring -my-3 min-h-11 rounded-md text-sm font-medium outline-none hover:underline focus-visible:ring-2 md:my-0 md:min-h-0"
+          className="text-primary focus-visible:ring-ring -my-3 min-h-11 rounded-md text-sm font-medium outline-none hover:underline focus-visible:ring-2 md:-my-0.5 md:min-h-6"
         >
           See all parts
         </button>

@@ -141,7 +141,7 @@ function AddPartsForm({
               id={`${id}-start`}
               value={startMonth}
               onChange={(e) => setStartMonth(optionFrom(MONTHS, e.target.value) ?? startMonth)}
-              className="border-border bg-background text-foreground focus-visible:ring-ring h-11 rounded-lg border px-2 text-sm outline-none focus-visible:ring-2 md:h-8"
+              className="border-border bg-background text-foreground focus-visible:ring-ring h-11 rounded-lg border px-2 text-base outline-none focus-visible:ring-2 md:h-8 md:text-sm"
             >
               {MONTHS.map((month) => (
                 <option key={month} value={month}>

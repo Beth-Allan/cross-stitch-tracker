@@ -78,7 +78,11 @@ function DialogContent({
 
 function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
-    <div data-slot="dialog-header" className={cn("flex flex-col gap-2", className)} {...props} />
+    <div
+      data-slot="dialog-header"
+      className={cn("flex flex-col gap-2 wrap-anywhere", className)}
+      {...props}
+    />
   );
 }
 
@@ -111,7 +115,8 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn("font-heading text-base leading-none font-medium", className)}
+      // The room on the right is the close button's, which is laid over the corner
+      className={cn("font-heading pr-9 text-base leading-none font-medium", className)}
       {...props}
     />
   );

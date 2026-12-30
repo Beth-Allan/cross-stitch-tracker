@@ -151,7 +151,7 @@ function AddPartForm({
         />
       )}
       {error && (
-        <p role="alert" className="text-destructive text-sm">
+        <p role="alert" className="text-destructive text-sm wrap-anywhere">
           {error}
         </p>
       )}
