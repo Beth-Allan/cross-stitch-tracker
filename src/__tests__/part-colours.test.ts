@@ -67,7 +67,7 @@ beforeAll(async () => {
 
 beforeEach(() => database.reset());
 
-afterAll(() => database?.close());
+afterAll(() => database?.close(), 60_000);
 
 /** A project with parts, found by name, and one of each supply: two threads, a bead and a charm. */
 async function projectWith(names: string[], userId = "user-1") {
