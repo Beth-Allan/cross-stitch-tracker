@@ -312,10 +312,10 @@ Parts tab:
 - under each square, that part's percentage; nothing under a part with no size or one not out yet
 - "Last stitched: March · 62%", left off where there is no such part (call ⑭)
 
+Stitching Progress and Pattern Details follow it, unchanged.
+
 S-13's own calls, for her to see on its preview: a finished part's picture fills its square, cut to fit, and one that
 cannot be shown gives way to the tick; resting the pointer on a square names its part.
-
-Stitching Progress and Pattern Details follow it, unchanged.
 
 ## 10. Numbers that disagree or are partial
 
