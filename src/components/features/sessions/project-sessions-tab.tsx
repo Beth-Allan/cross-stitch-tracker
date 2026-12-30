@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Plus, Activity, Hash, TrendingUp, Calendar } from "lucide-react";
 import { useHandBack } from "@/components/hooks/use-keyboard-place";
 import { Button } from "@/components/ui/button";
@@ -84,6 +84,7 @@ export function ProjectSessionsTab({
   const [editSession, setEditSession] = useState<EditSessionData | null>(null);
   /** The sessions ticked to give to a part; null while she is not picking any */
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string> | null>(null);
+  const headerRef = useRef<HTMLDivElement>(null);
   const [selectRef, backToSelect] = useHandBack<HTMLButtonElement>();
   const parts = projectTotals?.parts ?? [];
   const hasParts = parts.length > 0;
@@ -212,41 +213,43 @@ export function ProjectSessionsTab({
         </div>
       )}
 
-      {picking ? (
-        <GiveSessionsBar
-          projectId={projectId}
-          parts={parts}
-          selected={sessions.filter(({ id }) => picking.has(id))}
-          onClose={() => {
-            setSelectedIds(null);
-            backToSelect();
-          }}
-        />
-      ) : (
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <p className="text-muted-foreground text-sm">
-            {sessions.length} session{sessions.length !== 1 ? "s" : ""} logged
-            {hasParts && forNoPart > 0 && ` · ${forNoPart} for no part`}
-          </p>
-          <div className="flex items-center gap-2">
-            {hasParts && (
-              <Button
-                ref={selectRef}
-                variant="outline"
-                size="sm"
-                onClick={() => setSelectedIds(new Set())}
-                className="min-h-11 md:min-h-0"
-              >
-                Select
+      <div ref={headerRef}>
+        {picking ? (
+          <GiveSessionsBar
+            projectId={projectId}
+            parts={parts}
+            selected={sessions.filter(({ id }) => picking.has(id))}
+            onClose={() => {
+              setSelectedIds(null);
+              backToSelect(headerRef.current);
+            }}
+          />
+        ) : (
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <p className="text-muted-foreground text-sm">
+              {sessions.length} session{sessions.length !== 1 ? "s" : ""} logged
+              {hasParts && forNoPart > 0 && ` · ${forNoPart} for no part`}
+            </p>
+            <div className="flex items-center gap-2">
+              {hasParts && (
+                <Button
+                  ref={selectRef}
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setSelectedIds(new Set())}
+                  className="min-h-11 md:min-h-0"
+                >
+                  Select
+                </Button>
+              )}
+              <Button onClick={handleOpenLog} size="sm" className="min-h-11 md:min-h-0">
+                <Plus className="mr-1.5 size-3.5" />
+                Log Session
               </Button>
-            )}
-            <Button onClick={handleOpenLog} size="sm" className="min-h-11 md:min-h-0">
-              <Plus className="mr-1.5 size-3.5" />
-              Log Session
-            </Button>
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
       <SessionTable
         sessions={sessions}

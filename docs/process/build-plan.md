@@ -3195,7 +3195,7 @@ Every chart has a width × height (VOC-014), so a project's total never reads "s
   and after "Cancel" or a finished step "Select" has it again, on both tabs; the same for the finish step, Edit,
   "Clear date" and "See all parts"; two sessions on one date have tick boxes a screen reader can tell apart;
   preview seen. **Changed at S-18:** the brief first asked for the bar's first control itself. On Parts that is an
-  empty date box, which Safari fills with today's date while it has focus (D-23), so the bar, the finish step and
+  empty date box, in which Safari draws today's date while it has focus (D-23), so the bar, the finish step and
   the date's group take it, as the logging box's rows do.
 
 ### S-18b Touch and long text on the Parts and Sessions tabs — **split from S-18 (2026-12-30, the size check); from `/stage-review S`; ungated; UI-touching; preview before merge**

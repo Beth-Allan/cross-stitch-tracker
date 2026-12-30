@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Check, Layers, Plus } from "lucide-react";
 import { useHandBack } from "@/components/hooks/use-keyboard-place";
 import { Button } from "@/components/ui/button";
@@ -62,6 +62,7 @@ export function PartsTab({
   const [adding, setAdding] = useState(false);
   /** The parts ticked to finish together; null while she is not picking any */
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string> | null>(null);
+  const headerRef = useRef<HTMLDivElement>(null);
   const [selectRef, backToSelect] = useHandBack<HTMLButtonElement>();
   const [addOneRef, backToAddOne] = useHandBack<HTMLButtonElement>();
 
@@ -95,8 +96,8 @@ export function PartsTab({
     // "Select" goes once every part is finished, and the list may not have heard yet
     const someLeft = unfinished.some(({ id }) => !selectedIds?.has(id));
     setSelectedIds(null);
-    if (someLeft) backToSelect();
-    else backToAddOne();
+    if (someLeft) backToSelect(headerRef.current);
+    else backToAddOne(headerRef.current);
     onFinished(offer);
   }
 
@@ -122,52 +123,54 @@ export function PartsTab({
         </div>
       )}
 
-      {selectedIds ? (
-        <FinishPartsBar
-          projectId={projectId}
-          selected={unfinished.filter(({ id }) => selectedIds.has(id))}
-          onCancel={() => {
-            setSelectedIds(null);
-            backToSelect();
-          }}
-          onFinished={handlePickedFinished}
-        />
-      ) : (
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <p className="text-muted-foreground text-sm">
-            {toCome > 0 ? `${parts.length} of ${partsExpected} in` : partCount(parts.length)}
-            {finishedCount > 0 && ` · ${finishedCount} finished`}
-          </p>
-          <div className="flex flex-wrap items-center gap-2">
-            {unfinished.length > 0 && (
+      <div ref={headerRef}>
+        {selectedIds ? (
+          <FinishPartsBar
+            projectId={projectId}
+            selected={unfinished.filter(({ id }) => selectedIds.has(id))}
+            onCancel={() => {
+              setSelectedIds(null);
+              backToSelect(headerRef.current);
+            }}
+            onFinished={handlePickedFinished}
+          />
+        ) : (
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <p className="text-muted-foreground text-sm">
+              {toCome > 0 ? `${parts.length} of ${partsExpected} in` : partCount(parts.length)}
+              {finishedCount > 0 && ` · ${finishedCount} finished`}
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              {unfinished.length > 0 && (
+                <Button
+                  ref={selectRef}
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setSelectedIds(new Set())}
+                  className="min-h-11 md:min-h-0"
+                >
+                  Select
+                </Button>
+              )}
+              <AddPatternFiles
+                projectId={projectId}
+                chartId={chartId}
+                parts={parts}
+                chartFiles={files}
+              />
               <Button
-                ref={selectRef}
-                variant="outline"
+                ref={addOneRef}
                 size="sm"
-                onClick={() => setSelectedIds(new Set())}
+                onClick={() => setAdding(true)}
                 className="min-h-11 md:min-h-0"
               >
-                Select
+                <Plus className="size-3.5" data-icon="inline-start" />
+                Add part
               </Button>
-            )}
-            <AddPatternFiles
-              projectId={projectId}
-              chartId={chartId}
-              parts={parts}
-              chartFiles={files}
-            />
-            <Button
-              ref={addOneRef}
-              size="sm"
-              onClick={() => setAdding(true)}
-              className="min-h-11 md:min-h-0"
-            >
-              <Plus className="size-3.5" data-icon="inline-start" />
-              Add part
-            </Button>
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
       <ol className="bg-card border-border divide-border divide-y rounded-xl border px-4">
         {parts.map((part, index) => (

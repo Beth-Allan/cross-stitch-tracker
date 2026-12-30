@@ -473,6 +473,24 @@ describe("ProjectSessionsTab — giving sessions to a part", () => {
     expect(await screen.findByRole("button", { name: "Select" })).toHaveFocus();
   });
 
+  it("leaves the page where it is when she has scrolled away while they are given", async () => {
+    const user = userEvent.setup();
+    render(<ProjectSessionsTab {...props} />);
+    await user.click(screen.getByRole("button", { name: "Select" }));
+    await user.click(box("Mar 18, 2026"));
+    const rect = vi
+      .spyOn(HTMLElement.prototype, "getBoundingClientRect")
+      .mockReturnValue(new DOMRect(0, -900, 300, 60));
+    const focus = vi.spyOn(HTMLElement.prototype, "focus");
+
+    await user.click(screen.getByRole("button", { name: "Give 1 session" }));
+
+    expect(await screen.findByRole("button", { name: "Select" })).toHaveFocus();
+    expect(focus).toHaveBeenLastCalledWith({ preventScroll: true });
+    rect.mockRestore();
+    focus.mockRestore();
+  });
+
   it("names the tick boxes of two sessions on one date apart", async () => {
     const [shared, plain] = props.sessions;
     const date = new Date("2026-03-19T00:00:00Z");

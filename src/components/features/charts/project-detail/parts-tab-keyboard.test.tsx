@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, userEvent, waitFor } from "@/__tests__/test-utils";
 import { createMockPart } from "@/__tests__/mocks";
 import { finishPart, finishParts, undoFinishPart, updatePart } from "@/lib/actions/part-actions";
@@ -83,6 +83,48 @@ beforeEach(() => {
   vi.mocked(finishParts).mockResolvedValue({ success: true, projectOffer: null });
   vi.mocked(undoFinishPart).mockResolvedValue({ success: true });
   vi.mocked(updatePart).mockResolvedValue({ success: true });
+});
+
+/** Where everything on the page is, as jsdom lays nothing out: its window is 768 tall. */
+function placeAt(top: number) {
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(
+    new DOMRect(0, top, 300, 60),
+  );
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+describe("the page while a save is on its way", () => {
+  it.each([
+    ["stays put for the ticked parts when she has scrolled away", -900, true],
+    ["may scroll to Select when the bar is in view", 100, false],
+  ])("%s", async (_, top, preventScroll) => {
+    renderTab([MARCH, APRIL]);
+    await press("Select");
+    await userEvent.click(screen.getByRole("checkbox", { name: "Select March" }));
+    placeAt(top);
+    const focus = vi.spyOn(HTMLElement.prototype, "focus");
+
+    await userEvent.click(button("Mark 1 finished"));
+
+    await waitFor(() => expect(button("Select")).toHaveFocus());
+    expect(focus).toHaveBeenLastCalledWith({ preventScroll });
+  });
+
+  it("stays put for one part's finish step when she has scrolled away", async () => {
+    renderTab([MARCH]);
+    await press(/^(\d+\s*)?March/);
+    await press("Mark finished");
+    placeAt(-900);
+    const focus = vi.spyOn(HTMLElement.prototype, "focus");
+
+    await userEvent.click(button("Mark finished"));
+
+    await waitFor(() => expect(row()).toHaveFocus());
+    expect(focus).toHaveBeenLastCalledWith({ preventScroll: true });
+  });
 });
 
 describe("the keyboard's place around Select", () => {

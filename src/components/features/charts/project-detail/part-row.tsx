@@ -103,8 +103,8 @@ export function PartRow({
 
   function handleFinishCancel() {
     setFinishing(false);
-    if (finished) backToDateLink();
-    else backToMarkButton();
+    if (finished) backToDateLink(panelRef.current);
+    else backToMarkButton(panelRef.current);
   }
 
   function handleFinished(offer: ProjectOffer | null) {

@@ -25,8 +25,8 @@ export function useHandBack<T extends HTMLElement>() {
     if (asked && document.activeElement === document.body) ref.current?.focus(asked);
   }, [asked]);
 
-  function handBack(place?: Element | null) {
-    setAsked({ preventScroll: place ? !isInView(place) : false });
+  function handBack(place: Element | null) {
+    setAsked({ preventScroll: place !== null && !isInView(place) });
   }
 
   return [ref, handBack] as const;
