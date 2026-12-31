@@ -5,6 +5,7 @@ import { HeroStatusBadge } from "./hero-status-badge";
 import { HeroKebabMenu } from "./hero-kebab-menu";
 import { KitUpFirstBag } from "@/components/features/charts/kit-up-first-bag";
 import { StartNextStar } from "@/components/features/charts/start-next-star";
+import { PartsOutHeadline } from "@/components/features/charts/parts-out-progress";
 import { SizeBadge } from "@/components/features/charts/size-badge";
 import { BackToGalleryLink } from "@/components/features/charts/back-to-gallery-link";
 import { LinkButton } from "@/components/ui/link-button";
@@ -14,6 +15,7 @@ import { NOT_STARTED_STATUSES } from "@/lib/utils/status";
 import { chartTotal, measurableStitches } from "@/lib/utils/size-category";
 import { formatNumber } from "@/lib/utils/format-number";
 import { seriesLabel } from "@/lib/utils/series-label";
+import { partsOut } from "@/lib/utils/parts-out";
 import { calculateProgressPercent } from "@/lib/utils/progress";
 import type { ProjectStatus } from "@/generated/prisma/client";
 import type { ChartWithProject } from "@/types/chart";
@@ -66,6 +68,7 @@ export function ProjectDetailHero({
     showProgress && measurable > 0
       ? calculateProgressPercent(project.stitchesCompleted, measurable)
       : null;
+  const out = partsOut(chart, project);
 
   const designerAndSeries = [
     chart.designer && `Designer: ${chart.designer.name}`,
@@ -137,8 +140,12 @@ export function ProjectDetailHero({
 
         <SizeBadge total={total} />
 
+        {out && <PartsOutHeadline partsOut={out} className="text-sm" />}
+
         {progressPercent !== null && (
-          <span className="text-muted-foreground text-sm">{progressPercent}%</span>
+          <span className="text-muted-foreground text-sm">
+            {progressPercent}%{out && " of the whole design"}
+          </span>
         )}
       </div>
     </div>

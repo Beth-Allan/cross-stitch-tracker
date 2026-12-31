@@ -27,6 +27,10 @@ Two private pages hold every drawing Beth saw, picked or not:
 - "Parts: first look", questions 1 to 6: https://claude.ai/artifact/VZm9UpWmAjKQRyfsUdtamr (slug
   `e752e3a1-775d-47e4-b806-7b902f7c4b65`)
 
+A third, "Caught up on a SAL" (F-37; D-176), holds the two bars of §9 and the one she did not pick, a single
+bar with stripes: https://claude.ai/artifact/Lh6j4DqS6Nkx6Cj7qYvwrD (slug `9f76e9de-c1d8-494b-8f09-46ee698a6d76`). Its
+drawings are on its one page, from `mock-c.js`.
+
 Each drawing is one address of the second page's `mock.html`, which draws the first look's screens
 too. This file names a drawing by what follows the `#`, for example `s=project&v=tab`. Two more
 parts of the address apply to every drawing: `d=` picks the example project (`twelve`, a set of
@@ -55,7 +59,7 @@ the app's own components.
 
 **1A: parts get a tab of their own.** `s=project&v=tab`
 
-- The tabs read Overview, Parts, Supplies, Sessions. The hero is unchanged.
+- The tabs read Overview, Parts, Supplies, Sessions. The hero is unchanged, but for a SAL with parts still to come (§9).
 - **"Last stitched" strip**, between the hero and the tabs: a card with the label "Last stitched",
   the part's name, its line as a row shows it (§2) with its percentage, and two buttons, "Open
   pattern" and "Log Stitches". Call ①. A part with no file has no "Open pattern" (D-171).
@@ -324,6 +328,21 @@ Stitching Progress and Pattern Details follow it, unchanged but for the caption 
 up: "Auto-calculated from 5 sessions, 3,000 starting stitches, and 220 untracked stitches" (S-17's own call, for her to
 see on its preview).
 
+**A SAL with parts still to come** (D-175, D-176). While fewer parts are in than expected, on a project being stitched
+or on hold:
+
+| Where                  | Every part that is out is finished                       | One is not                                              |
+| ---------------------- | -------------------------------------------------------- | ------------------------------------------------------- |
+| Stitching Progress     | "Caught up" with a tick, over a full bar                 | "75% of the parts out", over a bar at 75%               |
+| under that bar         | a thin grey bar, "25% of the whole design"               | the same                                                |
+| the Parts card's line  | "Caught up · 3 of 3 parts out · 25% of the whole design" | "75% of the parts out so far · 25% of the whole design" |
+| the hero, before its % | "Caught up", then "25% of the whole design"              | "75% of the parts out", then "25% of the whole design"  |
+
+"Caught up" needs no stitch counts. The percentage of the parts out needs a real count on every part that is out
+(D-163); without one, all of these stay as they are on any other project. Every stitch on the project counts towards it,
+given to a part or not. F-37's own calls, for her to see on its preview: the hero's words while a part is unfinished,
+and that a project not started, finished or FFO says none of this, as §12's lines do. The cards of §12 are F-37b's.
+
 S-13's own calls, for her to see on its preview: a finished part's picture fills its square, cut to fit, and one that
 cannot be shown gives way to the tick; resting the pointer on a square names its part; no more than 100 squares are
 drawn for parts not out yet, then "+20 more", so a slip in "Parts expected" cannot hang the page.
@@ -480,3 +499,5 @@ stitches. Log it anyway?", one sentence for each part and one for the project, a
 | §13                                                                          | S-12  |
 | §1 the "Last stitched" strip, §9                                             | S-13  |
 | §12                                                                          | S-14  |
+| §9 a SAL with parts still to come                                            | F-37  |
+| the same on the cards of §12                                                 | F-37b |

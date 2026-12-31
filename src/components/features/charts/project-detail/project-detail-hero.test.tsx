@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@/__tests__/test-utils";
-import { createMockChartWithRelations } from "@/__tests__/mocks/factories";
+import { createMockChartWithRelations, createMockPart } from "@/__tests__/mocks/factories";
 import { ProjectDetailHero } from "./project-detail-hero";
 
 vi.mock("@/lib/actions/chart-actions", () => ({
@@ -115,6 +115,32 @@ describe("ProjectDetailHero", () => {
     render(<ProjectDetailHero chart={defaultChart} imageUrls={{}} />);
     // 30600 / 45000 = 68%
     expect(screen.getByText("68%")).toBeInTheDocument();
+  });
+
+  it("says a SAL is caught up, and how much of the whole design is done", () => {
+    const part = { stitchCount: 1000, finishedAt: new Date("2026-06-01T12:00:00Z") };
+    const project = {
+      status: "IN_PROGRESS",
+      stitchesCompleted: 3000,
+      partsExpected: 12,
+      parts: ["a", "b", "c"].map((id) => createMockPart({ id, ...part })),
+    } as const;
+    const chart = createMockChartWithRelations({ stitchCount: 12000, project });
+    const { rerender } = render(<ProjectDetailHero chart={chart} imageUrls={{}} />);
+
+    expect(screen.getByText("Caught up")).toBeInTheDocument();
+    expect(screen.getByText("25% of the whole design")).toBeInTheDocument();
+
+    const parts = [...project.parts, createMockPart({ id: "d", stitchCount: 1000 })];
+    const withFourth = createMockChartWithRelations({
+      stitchCount: 12000,
+      project: { ...project, parts },
+    });
+    rerender(<ProjectDetailHero chart={withFourth} imageUrls={{}} />);
+
+    expect(screen.queryByText("Caught up")).not.toBeInTheDocument();
+    expect(screen.getByText("75% of the parts out")).toBeInTheDocument();
+    expect(screen.getByText("25% of the whole design")).toBeInTheDocument();
   });
 
   it("caps an over-logged project's progress at 100%", () => {

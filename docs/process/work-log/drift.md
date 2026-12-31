@@ -41,6 +41,33 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-30 · D-176 · How "Caught up" looks, where it shows, and which stitches count — ruled at `/work-item F-37`
+
+**What needed a ruling.** D-175 left three things open: how it looks, where it shows, and whether stitches given to no
+part count towards the percentage of the parts that are out.
+
+**Surfaced to Beth**, drawn on a private page (its address is in `docs/design/screens/parts.md`, "The drawings"): one
+line on the Parts card; that line alone, with the project cards, or with the top of the project's page as well; and
+500 stitches given to no part counted (88%) or not (75%).
+
+**Her rulings, 2026-12-30:**
+
+- ① **The look.** On the first drawing: "Can the actual progress bar show that there's nothing to stitch? So right now,
+  it says 25% far more obviously than anything else. Can we turn that progress bar grey or hatched or something with a
+  more obvious "Caught up" statement? I like 1A, but I'd just like something else (another progress bar?) to indicate
+  it's 25% complete overall, but it's 100% caught up/fully stitched for the parts that have been released?" Drawn again
+  as one bar with stripes or as two bars, she picked **"B: two bars (Recommended)"**.
+- ② **Where.** "All three places": the project's own page (Overview and top) and its cards in the gallery and on both
+  dashboards.
+- ③ **Stitches given to no part.** "Count them, but we should find ways to STRONGLY encourage all the stitches to be
+  properly logged." Starting stitches follow the same answer, as put to her.
+
+**As put to her (①):** "A big green bar for the parts that are out, completely full under "Caught up", and a thin grey
+bar below it for "25% of the whole design". When part 4 arrives, the big bar drops to 75%."
+
+**What it changes.** F-37 builds the project's page, F-37b the cards. The second half of ③ is its own item, F-38:
+picking a part stays never required (S-R3) unless she says otherwise there.
+
 ### 2026-12-30 · D-175 · A SAL with nothing left to stitch until the next release says "Caught up" — ruled at `/walkthrough S`
 
 **What needed a ruling.** With 3 of 12 parts in, a project's percentage is of the whole design (S-R2, D-139 ⑨), so

@@ -367,6 +367,45 @@ describe("OverviewTab", () => {
     });
   });
 
+  describe("a SAL with parts still to come", () => {
+    const FINISHED = new Date("2026-06-01T12:00:00Z");
+
+    function renderSal(finished: number, out: number, partsExpected: number | null = 12) {
+      const parts = Array.from({ length: out }, (_, i) =>
+        createMockPart({
+          id: `part-${i + 1}`,
+          stitchCount: 1000,
+          finishedAt: i < finished ? FINISHED : null,
+        }),
+      );
+      const chart = makeChart({
+        chart: { stitchCount: 12000 },
+        project: { stitchesCompleted: 3000, partsExpected, parts },
+      });
+      render(<OverviewTab chart={chart} supplies={makeSupplies()} sessionCount={3} />);
+      return screen.getAllByRole("progressbar").map((bar) => bar.getAttribute("aria-valuenow"));
+    }
+
+    it("fills the bar and says Caught up, beside a second bar for the whole design", () => {
+      expect(renderSal(3, 3)).toEqual(["100", "25"]);
+      expect(screen.getByText("Caught up")).toBeInTheDocument();
+      expect(screen.getByText("25% of the whole design")).toBeInTheDocument();
+      expect(screen.getByText("9,000 stitches")).toBeInTheDocument();
+    });
+
+    it("measures the first bar against the parts that are out once a new one arrives", () => {
+      expect(renderSal(3, 4)).toEqual(["75", "25"]);
+      expect(screen.queryByText("Caught up")).not.toBeInTheDocument();
+      expect(screen.getByText("75% of the parts out")).toBeInTheDocument();
+      expect(screen.getByText("25% of the whole design")).toBeInTheDocument();
+    });
+
+    it("keeps the one bar where no number is expected", () => {
+      expect(renderSal(3, 3, null)).toEqual(["25"]);
+      expect(screen.queryByText("Caught up")).not.toBeInTheDocument();
+    });
+  });
+
   describe("Kitting Checklist", () => {
     it("KIT-008: a formal kit has its fabric and supplies ready with nothing linked", () => {
       const chart = makeChart({
