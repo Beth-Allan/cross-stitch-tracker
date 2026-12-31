@@ -3,6 +3,8 @@ import { withNuqsTestingAdapter } from "nuqs/adapters/testing";
 import { render, screen, userEvent, within } from "@/__tests__/test-utils";
 import {
   createMockChartWithRelations,
+  createMockFabric,
+  createMockFabricBrand,
   createMockPart,
   createMockProjectThread,
   createMockSupplyBrand,
@@ -53,13 +55,14 @@ const thread = (code: string, line: Parameters<typeof createMockProjectThread>[0
 });
 
 /** Black is in hand and used; red is short, not used, and has 200 stitches on January. */
-function renderPage() {
+function renderPage({ withFabric = false } = {}) {
   render(
     <ProjectDetailPage
       chart={createMockChartWithRelations({
         isFormalKit: false,
         project: {
           status: "UNSTARTED",
+          fabric: withFabric ? { ...createMockFabric(), brand: createMockFabricBrand() } : null,
           parts: [
             createMockPart({
               id: "p1",
@@ -106,6 +109,12 @@ describe("a colour the project does not use, on its own page", () => {
 
     const supplies = screen.getByText("1 item linked").parentElement!;
     expect(supplies.querySelector(".lucide-check")).toBeInTheDocument();
+  });
+
+  it("leaves nothing to kit up first once the fabric and the colours in use are in hand", () => {
+    renderPage({ withFabric: true });
+
+    expect(screen.queryByRole("button", { name: "Kit up first" })).not.toBeInTheDocument();
   });
 
   it("is not one of the colours a part is ticked from", async () => {
