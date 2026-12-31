@@ -345,7 +345,8 @@ rules.
 20. The words of the delete box (§9) and of "Stop sharing…" (§11). She picked 10B and said nothing
     against these.
 21. Which project receives the skeins that D-183 ③ leaves behind (§11): the first of the others, in
-    the shared projects' order, that is ticked for the colour, and failing that the first.
+    the shared projects' order, that is ticked for the colour, and failing that the first. The order
+    is the one they joined in, oldest first (Beth's ruling D-185, 2026-12-31).
 22. A formal kit's own project has no "Share supplies…" in its ⋯ menu and no card on its Supplies tab
     (§1): a kit cannot share (G-R7), so there is nothing to offer.
 23. Where shared projects are on more than one piece, Pattern Dive and the Add Chart form's picker

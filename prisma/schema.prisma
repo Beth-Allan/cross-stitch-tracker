@@ -138,6 +138,18 @@ model Project {
   /// The parts' sum she last kept her own count against, so the notice stays away until that sum
   /// changes. A check refuses 0 and below.
   partsSumKept         Int?
+  /// The projects it shares supplies with, if any. The key carries `userId`, so a project and its
+  /// group always have one owner. Deleting the group must clear `groupId` alone, and Prisma has no
+  /// words for that: the migration names the column (`ON DELETE SET NULL ("groupId")`), and a later
+  /// migration that rebuilds this key has to name it again. Write `groupId`, never `connect` or
+  /// `disconnect`: `connect` copies the group's owner onto the project, so another user's group is
+  /// not refused but takes the project.
+  group                ProjectGroup?      @relation(fields: [groupId, userId], references: [id, userId], onDelete: SetNull, onUpdate: Restrict)
+  groupId              String?
+  /// When it joined that group: the projects' order in it, and how a need typed before a project
+  /// joined is told from one typed after. A check refuses a group without it. It says nothing once
+  /// `groupId` is null, and deleting a group leaves it.
+  groupJoinedAt        DateTime?
   parts                ProjectPart[]
   projectThreads       ProjectThread[]
   projectBeads         ProjectBead[]
@@ -149,6 +161,7 @@ model Project {
 
   @@index([storageLocationId])
   @@index([stitchingAppId])
+  @@index([groupId])
 }
 
 // ─── Session Models ─────────────────────────────────────────────────────────
@@ -290,11 +303,11 @@ model ThreadLine {
 }
 
 model Thread {
-  id             String          @id @default(cuid())
-  brand          SupplyBrand     @relation(fields: [brandId], references: [id])
+  id             String               @id @default(cuid())
+  brand          SupplyBrand          @relation(fields: [brandId], references: [id])
   brandId        String
   /// Shares `brandId` with `brand`, so a thread's line always belongs to its own brand.
-  line           ThreadLine      @relation(fields: [lineId, brandId], references: [id, brandId])
+  line           ThreadLine           @relation(fields: [lineId, brandId], references: [id, brandId])
   lineId         String
   colorCode      String
   colorName      String
@@ -303,22 +316,23 @@ model Thread {
   /// Null when unknown: the colour files under "Unclassified".
   colorFamily    ColorFamily?
   /// Discontinued by its maker; shown with `substituteNote` wherever the thread is named.
-  discontinued   Boolean         @default(false)
+  discontinued   Boolean              @default(false)
   substituteNote String?
   /// Set by the catalogue loader on a row its maker's list names, whose code and brand that list
   /// owns. False on a colour Beth entered herself, or one no loaded list names any longer.
-  fromCatalogue  Boolean         @default(false)
+  fromCatalogue  Boolean              @default(false)
   projectThreads ProjectThread[]
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
+  groupNeeds     ProjectGroupThread[]
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
 
   @@unique([lineId, colorCode])
   @@index([brandId])
 }
 
 model Bead {
-  id             String        @id @default(cuid())
-  brand          SupplyBrand   @relation(fields: [brandId], references: [id])
+  id             String             @id @default(cuid())
+  brand          SupplyBrand        @relation(fields: [brandId], references: [id])
   brandId        String
   productCode    String
   colorName      String
@@ -330,28 +344,30 @@ model Bead {
   line           String?
   /// Discontinued by its maker, as on `Thread`; shown with `substituteNote` wherever the bead is
   /// named.
-  discontinued   Boolean       @default(false)
+  discontinued   Boolean            @default(false)
   substituteNote String?
   /// Set by the catalogue loader, as on `Thread`.
-  fromCatalogue  Boolean       @default(false)
+  fromCatalogue  Boolean            @default(false)
   projectBeads   ProjectBead[]
-  createdAt      DateTime      @default(now())
-  updatedAt      DateTime      @updatedAt
+  groupNeeds     ProjectGroupBead[]
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
 
   @@unique([brandId, productCode])
 }
 
 model SpecialtyItem {
-  id               String             @id @default(cuid())
-  brand            SupplyBrand        @relation(fields: [brandId], references: [id])
+  id               String                  @id @default(cuid())
+  brand            SupplyBrand             @relation(fields: [brandId], references: [id])
   brandId          String
   productCode      String
   colorName        String
-  description      String             @default("")
+  description      String                  @default("")
   hexColor         String
   projectSpecialty ProjectSpecialty[]
-  createdAt        DateTime           @default(now())
-  updatedAt        DateTime           @updatedAt
+  groupNeeds       ProjectGroupSpecialty[]
+  createdAt        DateTime                @default(now())
+  updatedAt        DateTime                @updatedAt
 
   @@unique([brandId, productCode])
 }
@@ -370,6 +386,9 @@ model ProjectThread {
   quantityRequired Int?                @default(1)
   quantityAcquired Int                 @default(0)
   isNeedOverridden Boolean             @default(false) // true when user manually edited Need
+  /// Unticked among shared projects: this project does not use the colour. The line keeps its
+  /// stitches and its have, and only a sum of haves counts it.
+  notInUse         Boolean             @default(false)
   parts            ProjectPartThread[]
   createdAt        DateTime            @default(now())
   updatedAt        DateTime            @updatedAt
@@ -387,6 +406,8 @@ model ProjectBead {
   beadId           String
   quantityRequired Int               @default(1)
   quantityAcquired Int               @default(0)
+  /// As on `ProjectThread`.
+  notInUse         Boolean           @default(false)
   parts            ProjectPartBead[]
   createdAt        DateTime          @default(now())
   updatedAt        DateTime          @updatedAt
@@ -404,6 +425,8 @@ model ProjectSpecialty {
   specialtyItemId  String
   quantityRequired Int                    @default(1)
   quantityAcquired Int                    @default(0)
+  /// As on `ProjectThread`.
+  notInUse         Boolean                @default(false)
   parts            ProjectPartSpecialty[]
   createdAt        DateTime               @default(now())
   updatedAt        DateTime               @updatedAt
@@ -459,6 +482,77 @@ model ProjectPartSpecialty {
 
   @@unique([partId, projectSpecialtyId])
   @@index([projectSpecialtyId])
+}
+
+// ─── Shared Project Models ──────────────────────────────────────────────────
+
+/// Projects that share one lot of supplies: "Shared projects" on screen, never "group". What the
+/// group has is its projects' own haves added up, so none is stored here.
+model ProjectGroup {
+  id        String                  @id @default(cuid())
+  userId    String
+  name      String
+  projects  Project[]
+  threads   ProjectGroupThread[]
+  beads     ProjectGroupBead[]
+  specialty ProjectGroupSpecialty[]
+  createdAt DateTime                @default(now())
+  updatedAt DateTime                @updatedAt
+
+  @@unique([id, userId])
+  @@index([userId])
+}
+
+/// A need Beth typed for the group's thread, over the one the app works out. No row: hers was never
+/// typed.
+model ProjectGroupThread {
+  id            String       @id @default(cuid())
+  group         ProjectGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  groupId       String
+  thread        Thread       @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  threadId      String
+  /// A check refuses 0 and below.
+  typedNeed     Int
+  /// The worked-out need hers was typed against, so a later, higher one can be noticed. Null when it
+  /// was unknown, and 0 when no project used the colour. A check refuses less.
+  workedOutNeed Int?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  @@unique([groupId, threadId])
+  @@index([threadId])
+}
+
+/// As on `ProjectGroupThread`, checks included.
+model ProjectGroupBead {
+  id            String       @id @default(cuid())
+  group         ProjectGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  groupId       String
+  bead          Bead         @relation(fields: [beadId], references: [id], onDelete: Cascade)
+  beadId        String
+  typedNeed     Int
+  workedOutNeed Int?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  @@unique([groupId, beadId])
+  @@index([beadId])
+}
+
+/// As on `ProjectGroupThread`, checks included.
+model ProjectGroupSpecialty {
+  id              String        @id @default(cuid())
+  group           ProjectGroup  @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  groupId         String
+  specialtyItem   SpecialtyItem @relation(fields: [specialtyItemId], references: [id], onDelete: Cascade)
+  specialtyItemId String
+  typedNeed       Int
+  workedOutNeed   Int?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@unique([groupId, specialtyItemId])
+  @@index([specialtyItemId])
 }
 
 // ─── Fabric Models ──────────────────────────────────────────────────────────
