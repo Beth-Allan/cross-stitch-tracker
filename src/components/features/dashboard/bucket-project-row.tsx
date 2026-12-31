@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { BucketProject, ProgressBucketId } from "@/types/dashboard";
+import { PartsOutProgress, PartsOutSummary } from "@/components/features/charts/parts-out-progress";
 import { CoverPlaceholder } from "@/components/features/gallery/cover-placeholder";
 import { getObjectPositionStyle } from "@/lib/utils/focal-point";
 
@@ -21,6 +22,8 @@ const BUCKET_BAR_COLORS: Record<ProgressBucketId, string> = {
 
 export function BucketProjectRow({ project, imageUrl, bucketId }: BucketProjectRowProps) {
   const barColor = BUCKET_BAR_COLORS[bucketId];
+  // Nothing stitched yet shows no bar, on a SAL as on any other project
+  const partsOut = project.partsOut?.percent ? project.partsOut : null;
   const progressPercent = Math.min(100, Math.max(0, project.progressPercent));
 
   return (
@@ -52,9 +55,17 @@ export function BucketProjectRow({ project, imageUrl, bucketId }: BucketProjectR
         {project.partsLine && (
           <p className="text-muted-foreground truncate text-xs">{project.partsLine}</p>
         )}
+        {partsOut && <PartsOutSummary partsOut={partsOut} className="md:hidden" />}
       </div>
 
-      {bucketId !== "unstarted" && (
+      {partsOut && (
+        <PartsOutProgress
+          partsOut={partsOut}
+          size="row"
+          className="hidden w-28 shrink-0 md:block"
+        />
+      )}
+      {!partsOut && bucketId !== "unstarted" && (
         <div className="hidden w-[100px] shrink-0 md:block">
           <div className="flex items-center gap-2">
             <div className="bg-muted h-1.5 flex-1 overflow-hidden rounded-full">

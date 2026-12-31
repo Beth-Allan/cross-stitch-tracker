@@ -1,7 +1,7 @@
 import { render, screen } from "@/__tests__/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { GalleryCard } from "./gallery-card";
-import { createMockGalleryCard } from "@/__tests__/mocks/factories";
+import { CAUGHT_UP, createMockGalleryCard, FOURTH_PART_IN } from "@/__tests__/mocks/factories";
 
 // Mock next/link
 vi.mock("next/link", () => ({
@@ -23,6 +23,15 @@ vi.mock("next/link", () => ({
 }));
 
 vi.mock("@/lib/actions/chart-actions", () => ({ setWantToStartNext: vi.fn() }));
+
+const barValues = () =>
+  screen.queryAllByRole("progressbar").map((bar) => bar.getAttribute("aria-valuenow"));
+
+const sal = {
+  status: "IN_PROGRESS",
+  statusGroup: "wip",
+  progressPercent: 25,
+} as const;
 
 describe("GalleryCard", () => {
   describe("WIP card", () => {
@@ -103,6 +112,24 @@ describe("GalleryCard", () => {
       render(<GalleryCard card={card} />);
       // WIP cards should NOT show standalone stitch count text
       expect(screen.queryByText("50,000 stitches")).not.toBeInTheDocument();
+    });
+  });
+
+  describe("a SAL waiting for its next part", () => {
+    it("says Caught up over a full bar, and a second bar for the whole design", () => {
+      render(<GalleryCard card={createMockGalleryCard({ ...sal, partsOut: CAUGHT_UP })} />);
+      expect(screen.getByText("Caught up")).toBeInTheDocument();
+      expect(barValues()).toEqual(["100", "25"]);
+      expect(screen.getByText("25% of the whole design")).toBeInTheDocument();
+      // The two bars take the one bar's place, and its bare 25% goes with it
+      expect(screen.queryByText("25%")).not.toBeInTheDocument();
+    });
+
+    it("measures the first bar against the parts that are out once a new one is in", () => {
+      render(<GalleryCard card={createMockGalleryCard({ ...sal, partsOut: FOURTH_PART_IN })} />);
+      expect(screen.queryByText("Caught up")).not.toBeInTheDocument();
+      expect(screen.getByText("75% of the parts out")).toBeInTheDocument();
+      expect(barValues()).toEqual(["75", "25"]);
     });
   });
 

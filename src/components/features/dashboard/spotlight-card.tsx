@@ -4,10 +4,12 @@ import { useState, useTransition } from "react";
 import { Sparkles, ArrowRight, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import type { SpotlightProject } from "@/types/dashboard";
+import { cn } from "@/lib/utils";
 import { getObjectPositionStyle } from "@/lib/utils/focal-point";
 import { Button } from "@/components/ui/button";
 import { LinkButton } from "@/components/ui/link-button";
 import { CoverPlaceholder } from "@/components/features/gallery/cover-placeholder";
+import { PartsOutProgress } from "@/components/features/charts/parts-out-progress";
 import { StatusBadge } from "@/components/features/charts/status-badge";
 import { getSpotlightProject } from "@/lib/actions/dashboard-actions";
 import { getPresignedImageUrls } from "@/lib/actions/storage/upload-actions";
@@ -58,14 +60,20 @@ export function SpotlightCard({
 
   return (
     <div className="border-border bg-card relative overflow-hidden rounded-2xl border shadow-sm">
-      <div className="grid max-h-[300px] min-h-[260px] grid-cols-1 md:grid-cols-[320px_1fr]">
+      <div
+        className={cn(
+          "grid min-h-[260px] grid-cols-1 md:grid-cols-[320px_1fr]",
+          // The second bar needs the room: at 300px the buttons under it are cut off
+          !project.partsOut && "max-h-[300px]",
+        )}
+      >
         <div className="bg-muted relative overflow-hidden max-md:hidden">
           {imageUrl ? (
             <img
               src={imageUrl}
               alt={project.projectName}
               loading="lazy"
-              className="h-full w-full object-cover"
+              className="absolute inset-0 h-full w-full object-cover"
               style={getObjectPositionStyle(project.focalPointX, project.focalPointY)}
             />
           ) : (
@@ -113,7 +121,11 @@ export function SpotlightCard({
             </div>
           )}
 
-          {isInProgress && project.progressPercent > 0 && (
+          {project.partsOut && project.partsOut.percent > 0 && (
+            <PartsOutProgress partsOut={project.partsOut} size="card" />
+          )}
+
+          {!project.partsOut && isInProgress && project.progressPercent > 0 && (
             <div className="flex items-center gap-2.5">
               <div className="bg-muted h-2 flex-1 overflow-hidden rounded-full">
                 <div

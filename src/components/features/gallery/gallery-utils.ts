@@ -3,6 +3,7 @@ import type { SizeCategory } from "@/lib/utils/size-category";
 import { calculateSizeCategory, chartTotal, measurableStitches } from "@/lib/utils/size-category";
 import { NOT_STARTED_STATUSES } from "@/lib/utils/status";
 import { canKitUpFirst } from "@/lib/utils/kitting";
+import { partsOut } from "@/lib/utils/parts-out";
 import { partsFinishedLine } from "@/lib/utils/parts-tally";
 import { calculateProgressPercent } from "@/lib/utils/progress";
 import { mapFocalPoint } from "@/types/focal-point";
@@ -134,6 +135,7 @@ export function transformToGalleryCard(
     beadTypeCount: chart.project?.supplies.beads.count ?? 0,
     specialtyItemCount: chart.project?.supplies.specialty.count ?? 0,
     partsLine: chart.project && partsFinishedLine(chart.project),
+    partsOut: partsOut(chart, chart.project),
     finishDate: chart.project?.finishDate ?? null,
     ffoDate: chart.project?.ffoDate ?? null,
     hasDigitalCopy: (chart._count?.files ?? 0) > 0,

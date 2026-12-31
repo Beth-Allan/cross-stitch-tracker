@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@/__tests__/test-utils";
 import { GalleryGrid } from "./gallery-grid";
-import { createMockGalleryCard } from "@/__tests__/mocks/factories";
+import { CAUGHT_UP, createMockGalleryCard, FOURTH_PART_IN } from "@/__tests__/mocks/factories";
 import type { GalleryCardData, SortField, SortDir } from "./gallery-types";
 
 // Mock GalleryCard to avoid deep rendering
@@ -43,6 +43,9 @@ const oneInASeries = [
   createMockGalleryCard({ chartId: "c1", seriesId: "series-1", seriesName: "Mini Bottles" }),
   createMockGalleryCard({ chartId: "c2" }),
 ];
+
+const barValues = () =>
+  screen.queryAllByRole("progressbar").map((bar) => bar.getAttribute("aria-valuenow"));
 
 describe("GalleryGrid", () => {
   describe("Gallery view", () => {
@@ -131,6 +134,42 @@ describe("GalleryGrid", () => {
       render(<GalleryGrid {...defaultProps} view="table" />);
       const links = screen.getAllByRole("link");
       expect(links.length).toBeGreaterThanOrEqual(2);
+    });
+  });
+
+  // The list says it twice: a phone hides the bars, and has a line under the name
+  describe.each([
+    { view: "list" as const, times: 2 },
+    { view: "table" as const, times: 1 },
+  ])("a SAL waiting for its next part, in the $view", ({ view, times }) => {
+    const renderSal = (partsOut: GalleryCardData["partsOut"]) =>
+      render(
+        <GalleryGrid
+          {...defaultProps}
+          view={view}
+          cards={[
+            createMockGalleryCard({
+              status: "IN_PROGRESS",
+              statusGroup: "wip",
+              progressPercent: 25,
+              partsOut,
+            }),
+          ]}
+        />,
+      );
+
+    it("says Caught up over a full bar, and a second bar for the whole design", () => {
+      renderSal(CAUGHT_UP);
+      expect(screen.getAllByText("Caught up")).toHaveLength(times);
+      expect(barValues()).toEqual(["100", "25"]);
+      expect(screen.getByRole("progressbar", { name: "25% of the whole design" })).toBeVisible();
+    });
+
+    it("measures the first bar against the parts that are out once a new one is in", () => {
+      renderSal(FOURTH_PART_IN);
+      expect(screen.queryByText("Caught up")).not.toBeInTheDocument();
+      expect(screen.getAllByText("75% of the parts out")).toHaveLength(times);
+      expect(barValues()).toEqual(["75", "25"]);
     });
   });
 

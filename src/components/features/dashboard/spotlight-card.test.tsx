@@ -1,3 +1,4 @@
+import { CAUGHT_UP, FOURTH_PART_IN } from "@/__tests__/mocks/factories";
 import { render, screen } from "@/__tests__/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { SpotlightCard } from "./spotlight-card";
@@ -86,11 +87,51 @@ function createMockSpotlight(overrides?: Partial<SpotlightProject>): SpotlightPr
     totalStitches: 34000,
     progressPercent: 42,
     partsLine: null,
+    partsOut: null,
     ...overrides,
   } as SpotlightProject;
 }
 
+const barValues = () =>
+  screen.queryAllByRole("progressbar").map((bar) => bar.getAttribute("aria-valuenow"));
+
 describe("SpotlightCard", () => {
+  describe("a SAL waiting for its next part", () => {
+    it("says Caught up over a full bar, and a second bar for the whole design", () => {
+      render(
+        <SpotlightCard
+          project={createMockSpotlight({
+            status: "IN_PROGRESS",
+            progressPercent: 25,
+            partsOut: CAUGHT_UP,
+          })}
+          imageUrl={null}
+        />,
+      );
+      expect(screen.getByText("Caught up")).toBeInTheDocument();
+      expect(barValues()).toEqual(["100", "25"]);
+      expect(screen.getByText("25% of the whole design")).toBeInTheDocument();
+      // The two bars take the one bar's place, and its bare 25% goes with it
+      expect(screen.queryByText("25%")).not.toBeInTheDocument();
+    });
+
+    it("measures the first bar against the parts that are out once a new one is in", () => {
+      render(
+        <SpotlightCard
+          project={createMockSpotlight({
+            status: "IN_PROGRESS",
+            progressPercent: 25,
+            partsOut: FOURTH_PART_IN,
+          })}
+          imageUrl={null}
+        />,
+      );
+      expect(screen.queryByText("Caught up")).not.toBeInTheDocument();
+      expect(screen.getByText("75% of the parts out")).toBeInTheDocument();
+      expect(barValues()).toEqual(["75", "25"]);
+    });
+  });
+
   it("renders project name, designer name, and genre tags", () => {
     render(<SpotlightCard project={createMockSpotlight()} imageUrl={null} />);
 

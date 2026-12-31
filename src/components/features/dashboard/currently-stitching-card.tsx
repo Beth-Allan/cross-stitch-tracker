@@ -5,6 +5,7 @@ import { Clock, Calendar } from "lucide-react";
 import type { CurrentlyStitchingProject } from "@/types/dashboard";
 import { getObjectPositionStyle } from "@/lib/utils/focal-point";
 import { CoverPlaceholder } from "@/components/features/gallery/cover-placeholder";
+import { PartsOutProgress } from "@/components/features/charts/parts-out-progress";
 import { StatusBadge } from "@/components/features/charts/status-badge";
 import { daysBetweenCalendarDates, toCalendarDate } from "@/lib/utils/calendar-date";
 
@@ -63,19 +64,21 @@ export function CurrentlyStitchingCard({ project, imageUrl, today }: CurrentlySt
         )}
         <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/30 to-transparent" />
 
-        <div className="absolute right-3 bottom-3 left-3">
-          <div className="flex items-center gap-2">
-            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/30 backdrop-blur-sm">
-              <div
-                className="bg-progress h-full rounded-full"
-                style={{ width: `${project.progressPercent}%` }}
-              />
+        {!project.partsOut && (
+          <div className="absolute right-3 bottom-3 left-3">
+            <div className="flex items-center gap-2">
+              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/30 backdrop-blur-sm">
+                <div
+                  className="bg-progress h-full rounded-full"
+                  style={{ width: `${project.progressPercent}%` }}
+                />
+              </div>
+              <span className="font-mono text-xs font-bold text-white tabular-nums drop-shadow-sm">
+                {project.progressPercent}%
+              </span>
             </div>
-            <span className="font-mono text-xs font-bold text-white tabular-nums drop-shadow-sm">
-              {project.progressPercent}%
-            </span>
           </div>
-        </div>
+        )}
       </div>
 
       <div className="flex flex-col gap-1.5 p-3.5">
@@ -83,6 +86,9 @@ export function CurrentlyStitchingCard({ project, imageUrl, today }: CurrentlySt
           {project.projectName}
         </p>
         <p className="text-muted-foreground truncate text-xs">{project.designerName}</p>
+        {project.partsOut && (
+          <PartsOutProgress partsOut={project.partsOut} size="card" className="py-1" />
+        )}
         <p className="text-muted-foreground text-[11px]">
           {project.stitchesCompleted.toLocaleString()} / {project.totalStitches.toLocaleString()}{" "}
           stitches
