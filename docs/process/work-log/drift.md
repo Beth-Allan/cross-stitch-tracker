@@ -46,8 +46,9 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 **What needed a ruling.** The three things D-179 left open from the first look: question 4 (where she says which project
 uses which colour), question 5 (the shopping list's three views) and the Add Chart form's three steps. The session drew
 a third way for question 4 before asking, **4C** (`s=colours&v=rows`): a shared project's Supplies tab lists every colour
-on the shared list with a tick beside it; unticked colours drop to the bottom of the same table under "Not in <project>",
-greyed, each saying who does use it.
+on the shared list with a tick box beside it; unticked colours sit at the bottom of the same table under "Not in
+<project>", greyed, each saying who does use it. It was first drawn with every colour ticked when a project joins
+(D-179's call), and redrawn after ③ below.
 
 **Her words, 2026-12-31, in order.**
 
@@ -57,20 +58,28 @@ greyed, each saying who does use it.
    there is literally a whole artifact here with the flow haha). I think 4C is the best for how my brain wants to do
    things." She was told 4C is the one that does that, and given the flow in five plain steps.
 2. "For question 5 - I like it as drawn. And question 1 makes sense as drawn too."
+3. Her "pre-selected (?) or at least listed to be checked off" in ① could be read either way, so she was asked whether a
+   joining project's colours start ticked or unticked, with ticked recommended (a forgotten untick asks for a little
+   more thread, a forgotten tick for too little): "Start unticked, but with a select/deselect all for easy
+   unticking/ticking".
 
-**What is ruled.** Question 4 is **4C**. The shopping list's three views stand as drawn (`s=shop`, `project`, `type`,
+**What is ruled.** Question 4 is **4C**, and a project that joins starts with every shared colour listed and **none
+ticked**, with Select all and Deselect all (③). That overturns the session's call in D-179 that a joining project starts
+with every colour. The shopping list's three views stand as drawn (`s=shop`, `project`, `type`,
 `list`). The Add Chart form's three steps stand as drawn (`s=start&v=form`, `st=start`, `new`, `pick`). With D-179 that
 is every question of the first look.
 
 **What is not.** The second look (fabric, leaving and ending, cards elsewhere, the session's calls): not yet drawn. The
-calls inside 4C's drawing, none put to her as its own question: a project that joins starts with every shared colour
-ticked (D-179's call, now 4C's first step, which she picked with it); an unticked colour stays in the project's table
-under "Not in <project>"; at phone width a row drops the brand's name to make room for the tick; and the search row is
-still at the top of a shared project's Supplies tab, with nothing yet said about what a colour added there does (D-179 ⑤
-has colours added on the shared list). Still to settle before G-1: what holds a colour on the shared list that no
-project is ticked for.
+calls inside 4C's drawing, none put to her as its own question: an unticked colour stays in the project's table under
+"Not in <project>"; Select all sits on that heading and Deselect all on the Thread heading; at phone width a row drops
+the brand's name to make room for the tick box; and the search row is still at the top of a shared project's Supplies
+tab, with nothing yet said about what a colour added there does. **One thing ③ opens, not asked:** D-179 ⑤ has a colour
+added on the shared list count "for every project unless she takes it off one", and the strip's step 4 draws that. Now
+that a joining project starts unticked, whether a colour added to the list is ticked for the projects already there, or
+starts unticked for them too, is hers to say. Still to settle before G-1: what holds a colour on the shared list that
+no project is ticked for, which ③ makes the usual state of a new colour or a new project and not an edge.
 
-**What it changes.** Nothing in D-148, D-136 or D-179. When the canon lands, G-11 gains the ticks and the "Not in" rows,
+**What it changes.** Nothing in D-148, D-136 or D-179. When the canon lands, G-11 gains the tick boxes, the "Not in" rows and the two "all" buttons, a project joining ticks nothing,
 and 4B's box and 4A's names under each colour are not built. The page gained a "Start to finish" strip, eight drawings
 in the order she would do the task, after she said the flow was hard to picture from a page arranged by question. The
 rest of DS-8 is its third sitting (`notes.md`, "DS-8, the third sitting").

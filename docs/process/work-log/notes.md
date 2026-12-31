@@ -55,22 +55,24 @@ this session either, nor in the second sitting.
 **Done when:** `docs/design/screens/shared-projects.md` has landed (DS-8's done-when in `build-plan.md`). Then retire this note.
 
 **Read first:** D-179 and D-180 (`drift.md`), which have her words and what is and is not ruled, and the first look's
-page ("Design drawings", above): open its "Start to finish" strip before anything else. Its brief is
+page ("Design drawings", above): open its "Start to finish" strip before anything else, the page's first tab
+(`index.html`, `#start-to-finish`). Its brief is
 `npm run -s brief DS-8`, with G-0.
 
-**Every question of the first look is hers:** the Add Chart form's three steps, 1A and 1B both, 2B, 3A, 4C, and the
-shopping list's three views as drawn; colours added once on the shared list; sharing said on the Add Chart form too.
+**Every question of the first look is hers:** the Add Chart form's three steps, 1A and 1B both, 2B, 3A, 4C with a joining project's colours starting unticked
+(Select all, Deselect all), and the shopping list's three views as drawn; colours added once on the shared list; sharing said on the Add Chart form too.
 
 **Start with the second look,** numbered on from 6, on a page of its own copied from the first, drawn from its
 untouched first step in the order she would do it (she found a page arranged by question hard to picture as a flow):
 fabric (one piece or a piece each, where she says which, the sizes list, the fabric page and form with several projects,
 Pattern Dive's tab, and what the shopping list says when none has a piece); leaving and ending, with the dialogs' words;
-whether cards elsewhere mark a shared project; and the session's calls, each said plainly (the brief's item 8, the four
-in D-179 and the four in D-180). The fabric screens have no drawing code yet: copy them from `fabric-detail.tsx`, the
+whether cards elsewhere mark a shared project; and the session's calls, each said plainly (the brief's item 8, the three
+left in D-179 and the four in D-180, seven in all). The fabric screens have no drawing code yet: copy them from `fabric-detail.tsx`, the
 fabric form and Pattern Dive's Fabric Requirements tab as the first look copied the Supplies tab.
 
 **Settle before G-1,** since a layout can ask for a column: what holds a colour on the shared list that no project is
-ticked for (4C shows such a colour nowhere yet), and whether fabric's "one piece or one each" is something she states or
+ticked for (usual, now that a joining project starts unticked: D-180 ③), whether a colour added to the list is ticked
+for the projects already there (D-179 ⑤ against D-180 ③, in D-180's "What is not"), and whether fabric's "one piece or one each" is something she states or
 the app reads from the links.
 
 **Then the canon,** with VOC's next two free numbers for the word and "It varies" (D-179, its last paragraph: VOC-013
