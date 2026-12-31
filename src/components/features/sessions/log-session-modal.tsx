@@ -22,6 +22,7 @@ import { calculateProgressPercent } from "@/lib/utils/progress";
 import { sumOfStitches } from "@/lib/utils/session-parts";
 import type { ActiveProjectForPicker, LoggingPart, SessionPartStitches } from "@/types/session";
 import type { EditSessionData } from "./edit-session";
+import { isDoubleTap } from "./double-tap";
 import {
   overTotalText,
   partPastSize,
@@ -42,9 +43,6 @@ import {
 import { WhichPartQuestion } from "./which-part-question";
 
 const NO_PARTS: LoggingPart[] = [];
-
-/** Long enough for the second tap of a double tap, too short to have read the question. */
-const DOUBLE_TAP_MS = 500;
 
 /** What the box needs to know about whichever project is selected. */
 type ProjectTotals = Pick<
@@ -327,7 +325,7 @@ export function LogSessionModal({
 
   // "Log With No Part" takes the place of the button that asked, so a double tap lands on it
   function handleNoPart() {
-    if (partAskedAt !== null && Date.now() - partAskedAt < DOUBLE_TAP_MS) return;
+    if (partAskedAt !== null && isDoubleTap(partAskedAt)) return;
     handleSave({ noPart: true });
   }
 
