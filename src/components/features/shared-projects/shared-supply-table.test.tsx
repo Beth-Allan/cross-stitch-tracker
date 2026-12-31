@@ -11,7 +11,13 @@ vi.mock("@/lib/actions/shared-supply-actions", () => ({
   backToWorkedOut: (...args: unknown[]) => backToWorkedOut(...args),
 }));
 const toastError = vi.fn();
-vi.mock("sonner", () => ({ toast: { error: (...args: unknown[]) => toastError(...args) } }));
+const toastInfo = vi.fn();
+vi.mock("sonner", () => ({
+  toast: {
+    error: (...args: unknown[]) => toastError(...args),
+    info: (...args: unknown[]) => toastInfo(...args),
+  },
+}));
 
 const { SharedSupplyTable } = await import("./shared-supply-table");
 
@@ -86,7 +92,7 @@ describe("the shared supply table", () => {
     expect(screen.queryByText(/Enter add/)).not.toBeInTheDocument();
   });
 
-  it("saves a have, and shows the figure it was held to", async () => {
+  it("saves a have, and shows the figure it was held to with why", async () => {
     saveSharedHave.mockResolvedValue({ success: true, have: 1 });
     table(BLACK);
 
@@ -95,6 +101,10 @@ describe("the shared supply table", () => {
     expect(saveSharedHave).toHaveBeenCalledWith("g1", { ...THREAD, have: 9 });
     await waitFor(() =>
       expect(screen.getByRole("button", { name: "Have for 310" })).toHaveTextContent("1"),
+    );
+    expect(toastInfo).toHaveBeenCalledWith(
+      "That is more than your shared projects need between them, so the extra wasn't saved.",
+      expect.anything(),
     );
   });
 

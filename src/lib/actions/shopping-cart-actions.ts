@@ -172,11 +172,12 @@ export async function getShoppingCartData(): Promise<ShoppingCartData> {
   return { projects: cartProjects, threads, beads, specialty, fabrics };
 }
 
+/** Answers with the have it saved where projects share it, which can be less than was asked for. */
 export async function updateSupplyAcquired(
   type: "thread" | "bead" | "specialty",
   junctionId: string,
   acquiredQuantity: number,
-): Promise<{ success: true } | { success: false; error: string }> {
+): Promise<{ success: true; have?: number } | { success: false; error: string }> {
   const user = await requireAuth();
 
   // Validate input
@@ -260,10 +261,10 @@ export async function updateSupplyAcquired(
     const { groupId } = record.project;
     if (groupId) {
       const line = { kind: type, id: junctionId, have: acquiredQuantity };
-      await prisma.$transaction((tx) => saveLineHave(tx, user.id, groupId, line));
+      const have = await prisma.$transaction((tx) => saveLineHave(tx, user.id, groupId, line));
       revalidatePath("/shopping");
       revalidateTag("stats", { expire: 0 });
-      return { success: true };
+      return { success: true, have };
     }
 
     // A thread line whose need is unknown (THR-011) has no ceiling: `Math.min(n, null)` is 0, so it

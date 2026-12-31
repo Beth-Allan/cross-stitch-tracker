@@ -16,6 +16,7 @@ import { ProjectAccordion } from "./project-accordion";
 import { SupplyOverview } from "./supply-overview";
 import { ShoppingListTab } from "./shopping-list-tab";
 import { SearchInput } from "./search-input";
+import { sayIfHeld } from "@/components/features/supply-table/say-if-held";
 import { updateSupplyAcquired } from "@/lib/actions/shopping-cart-actions";
 import { isStillToBuy } from "@/lib/utils/kitting";
 import type { ShoppingCartData } from "@/types/dashboard";
@@ -252,7 +253,7 @@ export function ShoppingCart({ data, imageUrls }: ShoppingCartProps) {
         try {
           const result = await updateSupplyAcquired(type, junctionId, quantity);
           if (result.success) {
-            toast.success("Supply quantity updated");
+            if (!sayIfHeld(quantity, result.have)) toast.success("Supply quantity updated");
           } else {
             setFailedIds((prev) => new Set(prev).add(junctionId));
             toast.error(result.error ?? "Failed to update supply");

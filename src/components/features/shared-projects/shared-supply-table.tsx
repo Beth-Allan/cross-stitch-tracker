@@ -8,10 +8,15 @@ import { DiscontinuedLine } from "@/components/features/supplies/discontinued-ma
 import { WorkedOutMark } from "@/components/features/supply-table/auto-calc-sparkle";
 import { BackToCalculated } from "@/components/features/supply-table/back-to-calculated";
 import { EditableNumber } from "@/components/features/supply-table/editable-number";
+import { sayIfHeld } from "@/components/features/supply-table/say-if-held";
 import { haveOfNeed, StatusDonut } from "@/components/features/supply-table/status-donut";
 import { SupplyTableFooter } from "@/components/features/supply-table/supply-table-footer";
 import { SupplyTableSectionDivider } from "@/components/features/supply-table/supply-table-section-divider";
-import { UNIT_LABELS, type SupplyType } from "@/components/features/supply-table/types";
+import {
+  HEADER_CLASS,
+  UNIT_LABELS,
+  type SupplyType,
+} from "@/components/features/supply-table/types";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import {
@@ -35,8 +40,6 @@ const COLUMNS = [
   { label: "Status", width: "18%" },
 ];
 
-const HEADER_CLASS =
-  "text-left px-3 py-2 text-[11px] font-semibold text-muted-foreground uppercase tracking-[0.04em] border-b-2 border-border whitespace-nowrap bg-card";
 const CELL_CLASS = "border-muted border-b px-3 py-[5px]";
 const NUMBER_CELL_CLASS = `${CELL_CLASS} [font-variant-numeric:tabular-nums]`;
 
@@ -132,6 +135,11 @@ function SharedSupplyTableRow({
 
   const saveNeed = (value: number) =>
     save(() => saveSharedNeed(sharedProjectsId, { ...key, need: value }));
+  const saveHave = async (value: number) => {
+    const saved = await save(() => saveSharedHave(sharedProjectsId, { ...key, have: value }));
+    if (typeof saved === "number") sayIfHeld(value, saved);
+    return saved;
+  };
   const useWorkedOut = () =>
     startTransition(async () => {
       await save(() => backToWorkedOut(sharedProjectsId, key));
@@ -194,13 +202,7 @@ function SharedSupplyTableRow({
         </td>
 
         <td className={NUMBER_CELL_CLASS}>
-          <EditableNumber
-            value={have}
-            onSave={(value) =>
-              save(() => saveSharedHave(sharedProjectsId, { ...key, have: value }))
-            }
-            ariaLabel={`Have for ${code}`}
-          />
+          <EditableNumber value={have} onSave={saveHave} ariaLabel={`Have for ${code}`} />
         </td>
 
         <td className={CELL_CLASS}>

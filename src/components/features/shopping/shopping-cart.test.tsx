@@ -13,7 +13,7 @@ vi.mock("@/lib/actions/shopping-cart-actions", () => ({
 }));
 
 vi.mock("sonner", () => ({
-  toast: { success: vi.fn(), error: vi.fn() },
+  toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
 }));
 
 let localStore: Record<string, string> = {};
@@ -559,6 +559,25 @@ describe("ShoppingCart", () => {
       await waitFor(() => {
         expect(toast.success).toHaveBeenCalledWith("Supply quantity updated");
       });
+    });
+
+    it("says so when a shared project's have was held to less than she entered", async () => {
+      localStore["shopping-cart-selected-projects"] = JSON.stringify(["p1"]);
+      vi.mocked(toast.success).mockClear();
+      vi.mocked(updateSupplyAcquired).mockResolvedValue({ success: true, have: 1 });
+      const user = userEvent.setup();
+      render(<ShoppingCart data={mockData} imageUrls={{}} />);
+
+      await user.click(screen.getByText("By Supply Type"));
+      await user.click(screen.getAllByRole("button", { name: "Increment quantity" })[0]);
+
+      await waitFor(() =>
+        expect(toast.info).toHaveBeenCalledWith(
+          "That is more than your shared projects need between them, so the extra wasn't saved.",
+          expect.anything(),
+        ),
+      );
+      expect(toast.success).not.toHaveBeenCalled();
     });
 
     it("failed update shows toast.error", async () => {

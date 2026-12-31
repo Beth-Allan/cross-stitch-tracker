@@ -51,6 +51,8 @@ describe("shareOut", () => {
   it("adds to ticked lines only, and takes from an unticked one last", () => {
     const lines = [line("a", { notInUse: true, have: 1 }), line("b"), line("c")];
     expect(after(lines, 3)).toEqual([1, 1, 1]);
+    const short = [line("a", { notInUse: true }), line("b"), line("c")];
+    expect(after(short, 2)).toEqual([0, 1, 1]);
 
     const full = [line("a", { have: 1 }), line("b", { notInUse: true, have: 2 })];
     expect(after(full, 2)).toEqual([0, 2]);

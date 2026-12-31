@@ -50,11 +50,8 @@ export async function saveLineHave(
   const supply = { kind: line.kind, supplyId: await supplyOf(tx, line) };
   const shared = await getSupplyWithLines(tx, userId, sharedProjectsId, supply);
   const now = shared?.lines.find(({ id }) => id === line.id);
-  // Its project stopped sharing before this write began
-  if (!shared || !now) {
-    await writeHave(tx, line);
-    return line.have;
-  }
+  // The limit to use is no longer this one; saved again, it takes the project's own
+  if (!shared || !now) throw new Error("The project stopped sharing before its have was saved");
 
   const onOthers = shared.figures.have - now.have;
   const have = Math.min(line.have, mostToHave(shared.lines, shared.figures) - onOthers);

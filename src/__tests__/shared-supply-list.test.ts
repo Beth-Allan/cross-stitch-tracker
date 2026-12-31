@@ -182,6 +182,17 @@ describe("saveSharedHave", () => {
     expect(await haves("thread")).toEqual([3, 1, 1]);
   });
 
+  it("goes to the ticked lines only, and comes off the unticked one last", async () => {
+    const { id, supply } = await sharing("thread", [{ notInUse: true }, {}, {}]);
+
+    assertSuccess(await saveSharedHave(id, { ...supply, have: 2 }));
+    expect(await haves("thread")).toEqual([0, 1, 1]);
+
+    await database.prisma.projectThread.updateMany({ data: { quantityAcquired: 1 } });
+    assertSuccess(await saveSharedHave(id, { ...supply, have: 1 }));
+    expect(await haves("thread")).toEqual([1, 0, 0]);
+  });
+
   it("has no limit while a need is unknown", async () => {
     const { id, supply } = await sharing("thread", [{ need: null }, {}]);
 
@@ -223,13 +234,29 @@ describe("a have typed on one project's own line", () => {
     // On the shopping list, then on the Supplies tab: each line needs 1, and 3 are needed in all
     assertSuccess(await updateSupplyAcquired(kind, first.lineId, 2));
     expect(await haves(kind)).toEqual([2, 0, 0]);
-    assertSuccess(await updateSupplyAcquired(kind, second.lineId, 4));
+    expect(await updateSupplyAcquired(kind, second.lineId, 4)).toEqual({ success: true, have: 1 });
     expect(await haves(kind)).toEqual([2, 1, 0]);
     expect(await updateProjectSupplyQuantity(first.lineId, kind, { quantityAcquired: 9 })).toEqual({
       success: true,
       have: 2,
     });
     expect(await haves(kind)).toEqual([2, 1, 0]);
+  });
+
+  it.each(KINDS)("can hold every %s the projects need, on the shopping list", async (kind) => {
+    const { projects } = await sharing(kind, ones);
+
+    expect(await updateSupplyAcquired(kind, projects[0].lineId, 3)).toEqual({
+      success: true,
+      have: 3,
+    });
+    expect(await haves(kind)).toEqual([3, 0, 0]);
+  });
+
+  it("updateSupplyAcquired calls revalidateTag('stats') for a shared line", async () => {
+    const { projects } = await sharing("thread", ones);
+    assertSuccess(await updateSupplyAcquired("thread", projects[0].lineId, 1));
+    expect(vi.mocked(revalidateTag)).toHaveBeenCalledWith("stats", { expire: 0 });
   });
 
   it("follows a need saved with it", async () => {

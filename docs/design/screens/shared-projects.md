@@ -392,7 +392,7 @@ supplies before fabric, D-184).
 | §1 on the Add Chart form, call 1                                                                                     | G-2b       |
 | §11 with D-183 ③, calls 17, 20 and 21                                                                                | G-3        |
 | §3's supply list, §5 on the shared page, calls 8 to 10                                                               | G-10       |
-| §3's search row, adding and removing a colour                                                                        | G-10b      |
+| §3's search row, "Before any colour", the footer's "A new colour counts…", adding and removing a colour              | G-10b      |
 | §1's sentence about adding colours on the shared page (call 25)                                                      | G-10b      |
 | Every other reader of a supply line skips an unticked one (call 4; G-R1)                                             | G-16       |
 | §4, §5 on a project's tab, call 15                                                                                   | G-11       |
