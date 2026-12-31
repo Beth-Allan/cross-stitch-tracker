@@ -15,16 +15,15 @@ write yours with a clear "this is done when…" so a later session can tell.
 
 ---
 
-## Design drawings · how DS-7's and DS-8's pages are made, and where they are kept (D-182) — any `/design-session`
+## Design drawings · how a design session's pages are made, and where they are kept (D-182) — any `/design-session`
 
-**Done when:** DS-8's canon lists its own drawings' addresses, as `parts.md` does for DS-7's. Then retire this note.
+**Done when:** never by itself: it is the how-to both canons point at. `/cleanup` moves it into `docs/design/` when the
+design track is scaffolded (overhaul step 8).
 
-**Nothing is owed to Claude Design (D-182, 2026-12-31).** D-08 had every drawing filed in a "Cross Stitch Tracker"
-Claude Design project through the `DesignSync` tool. Standalone Claude Design closed in December 2026 and the tool went
-with it, so Beth ruled that the private artifact pages are the archive: a drawing is kept by being on its page, with the
-addresses in the canon. Do not report the tool as missing. The `/design-session` skill still names it until DS-8's
-fourth sitting corrects it; `WORKFLOW-OVERHAUL-HANDOFF.md` §3.6 and §3.7 step 8 do too, as history, and D-182 overrides
-them.
+**The private artifact pages are the archive (D-182, 2026-12-31).** A drawing is kept by being on its page, with the
+page's address and each drawing's address in the screen's canon: `docs/design/screens/parts.md` for DS-7's,
+`docs/design/screens/shared-projects.md` for DS-8's, each under "The drawings". Claude Design has closed and nothing is
+owed to it; do not report the `DesignSync` tool as missing.
 
 **How the drawings are made.** A page's own files are all there is: `index.html` (the review page and questions 7
 to 10), `steps-b.js` (questions 11 to 14), `mock.html`, and three screen files chosen by the address after `#`:
@@ -36,60 +35,11 @@ same page. To look before sending, put `mock.html#s=…` in an iframe of the exa
 headless Chrome, which will not go narrower than about 500 by itself; the Chrome extension has two browsers
 connected and would need Beth to choose one.
 
-**DS-8's pages (shared projects).** "Shared projects: first look", questions 1 to 5:
-https://claude.ai/artifact/KU8nTyXcCygvN7rdDwog6a (slug `958e5fe9-8093-4790-863d-6531b488f14f`). Made the same way, with
-one screen file of its own, `mock-g.js`, beside DS-7's `mock.js` (copied in unchanged, for the shell and the helpers);
-its `build.mjs` and `mock.html` name those two files only. Addresses: `s=start` (`v=form` with `st=start`, `new` or `pick`; `menu`, `tab`, `pick`), `s=member`
-(`strip`, `card`), `s=group` (`page`; `tabs`, with `st=supplies`), `s=colours` (`list`, `tab`, `box`; `rows`, 4C, with
-`st=joined` for a project that has just joined), `s=supplies`
-(`top`, with `st=typed`; `row` was drawn first and dropped from the questions), `s=shop` (`project`, `type`, `list`); `d=trio` is three projects on one piece of fabric, `d=smalls` three with a piece each.
-The "Start to finish" strip (second sitting) draws the trio as it grows with five more switches: `np` (projects so
-far), `fresh=1` (nothing stitched or bought), `nl=0` (no colours yet), `all=1` (every colour counts for every project)
-and `me` (whose page: `a`, `b`, `c`).
-The Supplies tab and the shopping list were copied from `supply-table/` and `features/shopping/` as they stood on
-2026-12-31. To look before sending: an `iframe` of the exact width in a local page, screenshot with headless Chrome
-(`--allow-file-access-from-files`).
-
-"Shared projects: second look" (third sitting), questions 6 to 13 and "The rest" (C1 to C14):
-https://claude.ai/artifact/GdxvMzFiF4zpi3nLFaZNJu (slug `7ea2514b-de5b-4c39-b88c-332180566a12`). The first look's files
-plus `mock-f.js`, which `build.mjs` and `mock.html` there name too; its `mock-g.js` hands its helpers on as `PM.G8` and
-takes the shopping list's fabric line from `PM.shopFabric`. Addresses: `s=fab` (`say`, 6A; `links`, 6B; each with
-`fs=none`, `pick` or `done`), `s=fpage` (`list`, `scale`), `s=fform` (`locked`, `ticks`, `delete`), `s=dive`, `s=leave`
-(`menu`, `words`, `split`, `gmenu`, `end`; `me=c` is Guitar), `s=cards` (`plain`, `named`), and `s=shop&v=project` with
-`sf=one` or `sf=each`. The fabric page, its form and Pattern Dive's tab were copied from `fabric-detail.tsx`,
-`fabric-form-modal.tsx` and `fabric-requirements-tab.tsx` as they stood on 2026-12-31. Questions 12 and 13 and "The
-rest" have no drawings: their words are in that page's `index.html`.
-
-## DS-8, the fourth sitting · the canon, its table and the briefs — `/design-session` DS-8
-
-**Done when:** `docs/design/screens/shared-projects.md` has landed (DS-8's done-when in `build-plan.md`). Then retire this note.
-
-**Read first:** D-179, D-180 and D-181 (`drift.md`): her words, what is ruled and what is only a call. Then the two
-pages ("Design drawings", above) and `docs/design/screens/parts.md` for the canon's shape. The brief is
-`npm run -s brief DS-8`, with G-0.
-
-**Every question of both looks is hers:** 1A and 1B, 2B, 3A, 4C starting unticked, the shopping list and the Add Chart
-steps as drawn (D-179, D-180); 6B, 7B with no verdict, 8A, Pattern Dive as drawn, 10B, 11B, 12A, 13A (D-181). C1 to C14
-are seen and not overturned: the canon says which lines are her rulings and which are calls.
-
-**Settle first, in this sitting, since G-1 is next and gated:** where the skeins of a colour no project is ticked for
-are held (13A says they stay recorded). Two ways seen. Unticking keeps the project's line and marks it unused: that
-keeps G-R4, which stores no have for a group. The group's own row for the colour holds them: that overturns G-R4 and the
-plan review's fix for a have lost or counted twice (D-148), so it needs Beth's ruling first (hard rule 5). This sitting
-settles which and corrects G-1's brief in the canon's PR. **13A also changes G-R3 ④ and G-11's Standard** (D-181, "What
-it changes"): correct G-0 with the briefs.
-
-**A series is never treated as sharing** (D-181 ③, her words about her "Freebies" series): the canon says so where it
-says who can share. **Ask her one case before the canon states 12A** (D-181, "What is not"): projects she chooses to
-share that all come from one series. Is a colour added on their shared page ticked for all of them, as for any shared
-projects, or does it start unticked? One question, with her Freebies words quoted back.
-
-**Then the canon:** each section with its drawing's address; a table giving each Stage G item its sections; all
-fourteen briefs re-read against it and corrected in the same PR (D-181's last paragraph is a start, not the list); anything
-she picked that no item builds is briefed (check each pick of D-181 against the briefs: 11B's gallery line is the
-likeliest to have none, and G-3 is where 10B's table goes); the two notes that say one screen family has canon; the
-`/design-session` skill's wording for D-182 (a file under `.claude/`, so that PR runs the whole gate); and the two facts by `/stitch-fact`'s steps, said back to her
-first, with VOC's next two free numbers: the word "Shared projects", and "It varies" (D-179).
+**DS-8's pages** add one screen file each to DS-7's `mock.js`, which is copied in unchanged for the shell and the
+helpers: `mock-g.js` (the first look; it hands its helpers on as `PM.G8`) and, on the second look's page, `mock-f.js`.
+Each page's `build.mjs` and `mock.html` name its own files. To look before sending: an `iframe` of the exact width in a
+local page, screenshot with headless Chrome (`--allow-file-access-from-files`). To read a drawing's words without a
+picture, `--dump-dom` on `mock.html#s=…` and strip the tags.
 
 ## A test that names the `docs` folder makes every doc code — any session writing a test · W-5b, W-5c
 

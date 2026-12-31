@@ -41,6 +41,39 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-31 · D-183 · Shared projects from one series are shared projects like any other, and a tick is kept on the project's own line — ruled at `/design-session` DS-8, fourth sitting
+
+**What needed a ruling.** The two things D-181 left for the canon sitting. ① Projects Beth chooses to share that all
+come from one series: D-181 ③ is about a series as a series, and her reason there ("different designers and different
+colours") could argue for a colour added on such projects' shared page starting unticked. ② Where the skeins of a colour
+no project is ticked for are held (13A keeps them recorded), since G-R4 keeps a have on the projects' own lines and G-1
+stored none for a group.
+
+**Surfaced to Beth (①)** with her Freebies words quoted back and two options: ticked for all, the same as any shared
+projects (recommended: she chose to share them, so the series plays no part and there is one rule; adding from one
+project's own Supplies tab still ticks that project only); or unticked when every shared project is from one series.
+
+**Her ruling, 2026-12-31.** "Ticked for all (Recommended)".
+
+**The session's call (②), not put to her: it changes nothing she sees and keeps G-R4.** A tick is the project's own
+supply line. Unticking keeps the line, with its stitches and any skeins recorded on it, and marks it not in use; a
+shared need counts ticked lines only and a shared have counts every line. "Not in any project" is a colour whose every
+line is unticked. The other way seen, a row of the group's own holding the skeins, would have overturned G-R4 and the
+plan review's fix for a have lost or counted twice (D-148), and moved skeins between two places at every tick. What she
+gets from it: unticking and ticking again brings back the stitches she typed. She was told at the close.
+
+**The same day, by `/stitch-fact`'s steps, each said back to her first and answered "Yes, record it":** the word
+"Shared projects" (**VOC-015**) and "It varies" (**VOC-016**, D-179 ②). Neither contradicts a recorded fact or a
+constant in the app.
+
+**What it changes.** The canon has landed: `docs/design/screens/shared-projects.md`, with 12A stated for every lot of
+shared projects (§3, §13) and the tick as its call 4. G-0: G-R1 names the tick, G-R3 ① counts ticked lines, G-R3 ④
+keeps a typed need while any line lists the supply, ticked or not, and G-R4 says a have is added over every line. G-1
+gains one column on each of the three supply-line tables. **Split off, by the size check:** the re-read of G-2 to G-14
+against the canon, and briefing what no item builds (11B's gallery line), are DS-8's fifth sitting, briefed as DS-8b
+and queued first; G-1 needs none of it. Until DS-8b lands, the canon wins where a Stage G brief disagrees
+(G-R10).
+
 ### 2026-12-31 · D-182 · The design archive is the artifact pages: Claude Design has closed, so D-08 cannot be carried out as written — ruled at `/design-session` DS-8, third sitting
 
 **What contradicts what.** Standing ruling D-08 (`WORKFLOW-OVERHAUL-HANDOFF.md` §2) has every drawing shown filed in a
