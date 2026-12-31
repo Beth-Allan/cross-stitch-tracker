@@ -22,8 +22,9 @@ write yours with a clear "this is done when…" so a later session can tell.
 **Nothing is owed to Claude Design (D-182, 2026-12-31).** D-08 had every drawing filed in a "Cross Stitch Tracker"
 Claude Design project through the `DesignSync` tool. Standalone Claude Design closed in December 2026 and the tool went
 with it, so Beth ruled that the private artifact pages are the archive: a drawing is kept by being on its page, with the
-addresses in the canon. Do not report the tool as missing. The skill, protocol §8 and DS-8's trap ② still name it until
-DS-8's fourth sitting corrects them.
+addresses in the canon. Do not report the tool as missing. The `/design-session` skill still names it until DS-8's
+fourth sitting corrects it; `WORKFLOW-OVERHAUL-HANDOFF.md` §3.6 and §3.7 step 8 do too, as history, and D-182 overrides
+them.
 
 **How the drawings are made.** A page's own files are all there is: `index.html` (the review page and questions 7
 to 10), `steps-b.js` (questions 11 to 14), `mock.html`, and three screen files chosen by the address after `#`:
@@ -79,13 +80,15 @@ settles which and corrects G-1's brief in the canon's PR. **13A also changes G-R
 it changes"): correct G-0 with the briefs.
 
 **A series is never treated as sharing** (D-181 ③, her words about her "Freebies" series): the canon says so where it
-says who can share.
+says who can share. **Ask her one case before the canon states 12A** (D-181, "What is not"): projects she chooses to
+share that all come from one series. Is a colour added on their shared page ticked for all of them, as for any shared
+projects, or does it start unticked? One question, with her Freebies words quoted back.
 
 **Then the canon:** each section with its drawing's address; a table giving each Stage G item its sections; all
 fourteen briefs re-read against it and corrected in the same PR (D-181's last paragraph is a start, not the list); anything
-she picked that no item builds is briefed (10B's table, 11B's line, 12A's two doors, 13A's row are the likely ones);
-the two notes that say one screen family has canon; D-182's wording (CLAUDE.md's "Process authority", protocol §8, the
-`/design-session` skill, DS-8's trap ②, which makes that PR more than notes); and the two facts by `/stitch-fact`'s steps, said back to her
+she picked that no item builds is briefed (check each pick of D-181 against the briefs: 11B's gallery line is the
+likeliest to have none, and G-3 is where 10B's table goes); the two notes that say one screen family has canon; the
+`/design-session` skill's wording for D-182 (a file under `.claude/`, so that PR runs the whole gate); and the two facts by `/stitch-fact`'s steps, said back to her
 first, with VOC's next two free numbers: the word "Shared projects", and "It varies" (D-179).
 
 ## A test that names the `docs` folder makes every doc code — any session writing a test · W-5b, W-5c

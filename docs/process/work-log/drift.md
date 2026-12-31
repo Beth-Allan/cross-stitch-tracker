@@ -62,10 +62,12 @@ it for `/cleanup`.
 **What it changes.** D-08 is superseded: a drawing shown at a `/design-session` is archived by being on its private
 artifact page, with the page's address and each drawing's address in the screen's canon (as `parts.md`, "The drawings",
 does) and in `notes.md` until the canon lands. Nothing is owed to a Claude Design project, and no session reports the
-tool missing. `notes.md`, "Design drawings", is corrected in this PR. The wording elsewhere is corrected in the PR of
-DS-8's fourth sitting, which already edits `CLAUDE.md` and a rule file: CLAUDE.md's "Process authority" gains D-08 beside
-D-03 as superseded, and protocol §8, the `/design-session` skill and DS-8's trap ② stop naming the Claude Design project
-and `DesignSync`. Not looked into: whether the "Cross Stitch Tracker" Claude Design project was ever created (the
+tool missing. Corrected in this PR: `notes.md`, "Design drawings"; CLAUDE.md's "Process authority", which names D-08
+beside D-03 as superseded; protocol §8; and DS-8's trap ②. Left for the PR of DS-8's fourth sitting, because a file under
+`.claude/` runs the whole gate: the `/design-session` skill, which still names the Claude Design project and
+`DesignSync`. `WORKFLOW-OVERHAUL-HANDOFF.md` is history outside §2 and stays as written: its §3.6 and §3.7 step 8 (the
+design track still to run, which CLAUDE.md's top note points at) say to create and use the project, and D-182 overrides
+them. D-08's own row only creates the project; the duty to archive there came from §3.6 and protocol §8. Not looked into: whether the "Cross Stitch Tracker" Claude Design project was ever created (the
 August notes say one was to be, at overhaul step 8, which has not run).
 
 ### 2026-12-31 · D-181 · Shared projects: fabric is read from what she links, a piece's sizes are drawn to scale with no verdict, and her second-look picks — ruled at `/design-session` DS-8, third sitting
@@ -117,8 +119,11 @@ later is ticked for, and whether fabric's "one piece or one each" is stated or r
   nothing: only projects she picks share (D-148 ①: "a series stays what it is"). 12A is about shared projects only.
 
 **What is not.** **C1 to C14:** "a very solid start" overturns none of them and is not a ruling on each; the canon lists
-them as seen and not overturned. **Projects she chooses to share that come from one series:** ③ is about a series as a series, and they are
-shared projects like any other under 12A by the session's reading, said back to her at the close and not asked. The words in the boxes (taking out, stopping sharing, deleting a shared piece): she picked 10B and
+them as seen and not overturned. **Projects she chooses to share that all come from one series** (several Freebies sharing floss, say): **open.**
+③ is about a series as a series. The session read such a group as shared projects like any other under 12A and said so
+to her without a question; the layer-1 review's second pass points out that her reason ("different designers and
+different colours") argues for a colour added there starting unticked. The fourth sitting puts that one case to her
+before the canon states 12A. The words in the boxes (taking out, stopping sharing, deleting a shared piece): she picked 10B and
 said nothing against the others. The calls inside the drawings, none put as its own question: the others start unticked
 under "Also on this piece", with Select all; the way out is "Stop sharing supplies…" in a project's ⋯ menu and "Stop
 sharing…" in the shared page's; the fabric page's field is "Linked Projects"; a project on a shared piece reads "Shared
@@ -136,7 +141,7 @@ such a colour as needing nothing. This row is the drift row DS-8's done-when ask
 G-0 and the briefs. Among what else moves when the canon lands, which that sitting finds by re-reading all fourteen
 briefs and not from this list: G-6 builds the Fabric card's rows and the box with "Also on this piece"; G-7 draws to
 scale; G-8 gains the "Shared piece" mark and the offer; G-13 and G-14 name each project that needs fabric; the items
-that add a colour and tick one (G-2, G-11) take 12A and 13A; and the item that takes a project out builds 10B's table.
+that add a colour and tick one (G-2, G-11) take 12A and 13A; and G-3, which takes a project out, builds 10B's table.
 The rest of DS-8 is its fourth sitting, the canon (`notes.md`, "DS-8, the fourth sitting").
 
 ### 2026-12-31 · D-180 · Shared projects: a project's colours are ticked in its own Supplies tab (4C), and the shopping list and the Add Chart steps stand as drawn — ruled at `/design-session` DS-8, second sitting
