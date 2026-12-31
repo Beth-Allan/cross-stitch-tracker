@@ -148,7 +148,9 @@ Briefs: `docs/process/build-plan.md`. Finished lines leave after 30 days (above)
   - **C-4a** Weeks Dye Works' floss (split from C-4; D-138) · built · 2026-12-26 · Opus 5.6 · PR #304
   - **C-4** the rest of the brands she buys · not yet briefed
 - **Stage S — SALs and sets, in parts** (D-139) · sealed 2026-12-30 · PR #380. Its item lines are in `work-log/journal/2026-12.md`; the next `/cleanup` moves its briefs to `build-plan-finished.md`.
-- **Stage G — shared projects** (D-148) · DS-8 the canon · built · 2026-12-31 · Fable 5.2 · PR #389 · DS-8b, G-1 to G-14 queued
+- **Stage G — shared projects** (D-148) · G-1 to G-14 queued
+  - **DS-8** the shared-projects canon (D-179 to D-183; DS-8b split off) · built · 2026-12-31 · Fable 5.2 · PR #389
+  - **DS-8b** the Stage G briefs against the canon (split from DS-8) · queued
 - **Stage M — maintenance recurrences** · M-1 and M-2 finished; their lines have left. Live:
   - **M-3** Vitest 3 → 5 (D-121) · built · 2026-12-23 · Opus 5.6 · PR #269
   - **M-4** dependency maintenance, November 2026 · built · 2026-12-05 · Opus 5.5 · PR #184

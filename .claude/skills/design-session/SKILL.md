@@ -13,9 +13,8 @@ build track**. Canon never merges straight into code.
 
 One mechanic that is easy to get wrong: **full-page variants are shown as private artifact links,
 never in the Claude Design pane** — the pane crunches whole pages into unreadable cards. The pane
-is for components. **Every variant shown is kept on its private artifact page, which is the archive**
-(ruling D-182: Claude Design has closed, so nothing is filed there and no `DesignSync` tool is
-needed), with the page's address and each drawing's address in the screen's canon. How the pages are
+is for components. Where a variant shown is kept is the protocol's bullet too (D-182: its private
+artifact page, never Claude Design, which has closed). How the pages are
 made is in `docs/process/work-log/notes.md`, "Design drawings". How Impeccable is invoked is in
 CLAUDE.md, "Process authority".
 

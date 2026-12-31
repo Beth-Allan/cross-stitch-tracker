@@ -36,7 +36,8 @@ headless Chrome, which will not go narrower than about 500 by itself; the Chrome
 connected and would need Beth to choose one.
 
 **DS-8's pages** add one screen file each to DS-7's `mock.js`, which is copied in unchanged for the shell and the
-helpers: `mock-g.js` (the first look; it hands its helpers on as `PM.G8`) and, on the second look's page, `mock-f.js`.
+helpers: `mock-g.js` (the first look) and, on the second look's page, `mock-f.js`, for which that page's `mock-g.js` hands
+its helpers on as `PM.G8` and takes the shopping list's fabric line from `PM.shopFabric`.
 Each page's `build.mjs` and `mock.html` name its own files. To look before sending: an `iframe` of the exact width in a
 local page, screenshot with headless Chrome (`--allow-file-access-from-files`). To read a drawing's words without a
 picture, `--dump-dom` on `mock.html#s=…` and strip the tags.

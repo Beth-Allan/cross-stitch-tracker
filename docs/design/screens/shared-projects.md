@@ -1,7 +1,8 @@
 # Shared projects — design canon (layout only)
 
 **What this is:** how shared projects look and work, as Beth picked them at `/design-session DS-8`
-(rulings **D-179**, **D-180**, **D-181** and **D-183**, 2026-12-31). It is the spec the Stage G screens are
+(rulings **D-179**, **D-180**, **D-181** and **D-183**, 2026-12-31, which together are the approval that
+makes it canon). It is the spec the Stage G screens are
 built from (hard rule 4, G-R10). Nothing in DesignOS draws sharing, so it supersedes nothing there.
 
 **Layout only.** The drawings use the app's colours and type as they stood in December 2026. DS-1
@@ -126,10 +127,13 @@ names them; the others pick that name. Nothing is set up beforehand.
   needed", and "A new colour counts for every project".
 - **Colours are added here, once** (D-179 ⑤). **12A:** a colour added here is ticked for every
   project already there, whatever series the projects come from (D-183 ①). A project that joins
-  afterwards starts with none ticked (D-180 ③).
+  afterwards starts with none ticked (D-180 ③). Until she types stitches for it, such a colour
+  counts 1 for each project ticked, so a new colour on the Trio reads a need of 3: that is D-148 ⑥,
+  "Add up, my number wins (Recommended)", and she can type the shared need (§5).
 - **13A: a colour unticked from every project stays.** It reads "Not in any project" where the names
   would be, needs nothing, is off the shopping list, and keeps any skeins recorded for it until she
-  removes it herself (call 4 says how it is kept; "Not drawn" has the remove button).
+  removes it herself (call 4 says how it is kept; "Not drawn" has the remove button). Taking a
+  project out does not remove it (§11).
 - **Before any colour** (`s=group&v=page&d=trio&np=1&fresh=1&nl=0`): the table with its search row
   and "0 colours".
 
@@ -163,7 +167,8 @@ joined, `st=joined`
 
 ## 5. Typed numbers
 
-**As drawn, "When numbers are typed"** (C3, C4; G-R3 ②). `s=supplies&v=top&st=typed`
+**Seen at question 4 as "When numbers are typed", and not put as its own question** (calls 8 and 9;
+G-R3 ②). `s=supplies&v=top&st=typed`
 
 - **A need she typed, and a higher one worked out since:** the row shows the higher, and a warning
   row under it reads "Your number is 2. The app now works out 3, since Guitar joined. It is counting
@@ -272,6 +277,13 @@ joined, `st=joined`
   each, with its own need." "Thread you have stays counted on the project it is recorded on now.
   Nothing is lost." "A need you typed for them together is dropped." "Each project stays on the
   fabric it is on." "The name Day of the Dead Trio is deleted." "Cancel", "Stop sharing".
+- **Skeins on a colour the project is not ticked for stay with the others (D-183 ③:** "Stays with
+  the Trio (Recommended)"**).** Taken out, a project leaves with its ticked colours only. Skeins
+  recorded on one of its unticked lines move, in the same step, onto a line of one of the projects
+  still sharing (made for it, unticked, where none has one, so the colour stays on the shared list),
+  and the table's "Stays" column counts them. When sharing stops, such skeins go to a project that
+  is ticked for the colour. Where no project is, the box says so in place of "Nothing is lost.",
+  naming the colour and how many skeins will no longer be recorded.
 - No fabric link changes either way (D-148 ②, C7).
 
 ## 12. Cards elsewhere
@@ -304,28 +316,23 @@ rules.
 2. A project that joins with colours of its own keeps them ticked; only the others' colours start
    unticked for it. The box of §1 promises "Nothing you have ticked is lost."
 3. The Overview card's line about fabric is read from the links, in three wordings (§2).
-4. **How a tick is kept** (settled for G-1; D-183 ②). A tick is the project's own supply line.
-   Unticking keeps the line, with its stitches and any skeins recorded on it, and marks it not in
-   use; a colour the project has no line for shows under "Not in" the same way, and ticking it makes
-   the line. The shared need counts ticked lines only; the shared have counts every line. "Not in
-   any project" is a colour whose every line is unticked. So nothing but a typed need is kept for
-   the shared projects themselves, and G-R4 stands.
-5. **C1.** A project is in one lot of shared projects at a time.
+4. **How a tick is kept** (settled for G-1; the session's call, D-183 ②). A tick is the project's
+   own supply line. Unticking keeps the line, with its stitches and any skeins recorded on it, and
+   marks it not in use; a colour the project has no line for shows under "Not in" the same way, and
+   ticking it makes the line. "Not in any project" is a colour whose every line is unticked. What
+   that does to the numbers is G-R3's and G-R4's.
+5. **C1.** A project is in one lot of shared projects at a time (G-R1).
 6. **C2.** Shared projects can hold a single project, and are deleted when their last project is
-   taken out or deleted.
+   taken out or deleted (G-R1).
 7. **C8.** A formal kit cannot share, and a shared project's chart cannot be marked a kit. Each
-   refusal says why (KIT-008).
-8. **C3.** A typed need stands until the worked-out figure rises above what it was typed against;
-   then both show and the larger counts (§5).
-9. **C4.** A need or a have typed on a shared project's tab is the shared figure.
-10. **C5.** A have is kept against each project and the screens show one total, so joining, taking
-    out and stopping sharing move nothing (G-R4).
-11. **C6.** A finished project still counts in the shared need and have. The shared projects leave
-    the shopping list when every project in them is finished.
-12. **C7.** One piece holds several projects only when they are shared projects together.
-13. **C9.** A shared project's kitting marks count each of its own ticked colours once, judged by
-    the shared need and have; one project's unknown need makes the shared need unknown for all.
-14. **C10.** A design's size on a shared piece is its stitched size, with no margin.
+   refusal says why (G-R7).
+8. **C3.** A typed need and a higher worked-out one (§5; the rule is G-R3 ②).
+9. **C4.** A need or a have typed on a shared project's tab is the shared figure (§5).
+10. **C5.** Where a have is kept: G-R4.
+11. **C6.** Finished projects still count: G-R5.
+12. **C7.** One piece only between shared projects: G-R6.
+13. **C9.** Kitting marks read the shared figures: G-R8.
+14. **C10.** A design's size on a shared piece is its stitched size, with no margin (§7).
 15. **C11, C12, C13, C14.** "Shared" is said once on the Supplies tab; unticked colours stay in
     view; two buttons; the phone row (§4).
 16. In "Fabric for Sugar Skull" the others start unticked under "Also on this piece", with "Select
@@ -337,21 +344,18 @@ rules.
 19. "Shared piece" in Pattern Dive, and the group's piece offered first with no verdict (§10).
 20. The words of the delete box (§9) and of "Stop sharing…" (§11). She picked 10B and said nothing
     against these.
-21. **Unticked lines when sharing changes** (follows from call 4). A project taken out leaves with
-    its ticked colours. Skeins recorded on one of its unticked lines stay behind: they move, in the
-    same step, onto another project's line for that colour, and 10B's "Stays" column counts them.
-    When sharing stops, skeins on an unticked line move to a project that is ticked for the colour;
-    where none is, the box adds one sentence naming the colour and saying its skeins are no longer
-    recorded.
+21. Which project receives the skeins that D-183 ③ leaves behind (§11): the first of the others, in
+    the shared projects' order, that is ticked for the colour, and failing that the first.
 
 ## Not drawn
 
 - **Removing a colour from the shared list.** 13A's words: "You remove it yourself with its own ×".
-  The call: each row of the shared page's table has the Supplies table's own remove button. It asks
-  first, with the app's delete dialog, when a project is ticked for the colour or skeins are
-  recorded for it: "Remove DMC 740 Tangerine from Day of the Dead Trio? It comes off Marigolds, and
-  the 1 skein you have is no longer recorded." On a shared project's own tab the tick takes the
-  remove button's place.
+  The call: each row of the shared page's table has a remove button that can be reached by touch.
+  The Supplies table's own shows only under a mouse today (maintenance ledger, 2026-12-31), so G-10
+  does not copy it as it stands. It always asks first, with the app's delete dialog, saying what
+  goes: "Remove DMC 740 Tangerine from Day of the Dead Trio? It comes off Marigolds, and the 1 skein
+  you have is no longer recorded." On a shared project's own tab the tick takes the remove button's
+  place.
 - **"Add project" and "Rename"** on the shared page. "Add project" opens §1's box without the name;
   "Rename" and the pencil edit the name in place, as a project's name is edited.
 - **Beads and specialty items** follow the thread rows on every screen here (D-148 ⑦). The drawings
@@ -368,17 +372,18 @@ A case found later is asked of Beth before it is built (hard rule 4).
 The briefs are corrected against this file by DS-8's fifth sitting (`build-plan.md`, DS-8b), which
 also briefs the lines marked "no item yet".
 
-| Section                                                               | Item        |
-| --------------------------------------------------------------------- | ----------- |
-| Call 4's mark on a supply line                                        | G-1         |
-| §1, §2, §3's header and Projects cards, "Add project", "Rename", §13  | G-2         |
-| §11, call 21                                                          | G-3         |
-| §7's card and "Fabric for…" box, §8 "Linked Projects", §9             | G-6         |
-| §7's sizes list, §8 "Sizes" to scale                                  | G-7         |
-| §10, and the same on the Add Chart form                               | G-8         |
-| §3's supply list, adding and removing a colour, §5 on the shared page | G-10        |
-| §4, §5 on a project's tab                                             | G-11        |
-| Call 13                                                               | G-12        |
-| §6                                                                    | G-13, G-14  |
-| §12                                                                   | no item yet |
-| §2's line about fabric once pieces can be shared (call 3)             | G-6         |
+| Section                                                                    | Item        |
+| -------------------------------------------------------------------------- | ----------- |
+| Call 4's mark on a supply line                                             | G-1         |
+| What call 4 does to the shared need and have (G-R3, G-R4), call 11         | G-9         |
+| §1, §2, §3's header and Projects cards, "Add project", "Rename", §13       | G-2         |
+| §11 with D-183 ③, calls 17, 20 and 21                                      | G-3         |
+| §7's card and "Fabric for…" box, §8 "Linked Projects", §9, calls 12 and 16 | G-6         |
+| §2's line about fabric once pieces can be shared (call 3)                  | G-6         |
+| §7's sizes list, §8 "Sizes" to scale                                       | G-7         |
+| §10, and the same on the Add Chart form                                    | G-8         |
+| §3's supply list, adding and removing a colour, §5 on the shared page      | G-10        |
+| §4, §5 on a project's tab                                                  | G-11        |
+| Call 13                                                                    | G-12        |
+| §6                                                                         | G-13, G-14  |
+| §12                                                                        | no item yet |

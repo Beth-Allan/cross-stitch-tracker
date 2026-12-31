@@ -41,7 +41,7 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
-### 2026-12-31 · D-183 · Shared projects from one series are shared projects like any other, and a tick is kept on the project's own line — ruled at `/design-session` DS-8, fourth sitting
+### 2026-12-31 · D-183 · Shared projects from one series are shared projects like any other and a stray skein stays with them (ruled); a tick is kept on the project's own line (the session's call) — `/design-session` DS-8, fourth sitting
 
 **What needed a ruling.** The two things D-181 left for the canon sitting. ① Projects Beth chooses to share that all
 come from one series: D-181 ③ is about a series as a series, and her reason there ("different designers and different
@@ -62,13 +62,26 @@ line is unticked. The other way seen, a row of the group's own holding the skein
 plan review's fix for a have lost or counted twice (D-148), and moved skeins between two places at every tick. What she
 gets from it: unticking and ticking again brings back the stitches she typed. She was told at the close.
 
+**Surfaced to Beth (③), after the layer-1 review.** Both passes found that the canon's first draft settled, as a
+call, what happens to skeins recorded on a line a project is not ticked for when that project is taken out, and that
+the call contradicted G-R4 ("move nothing and lose nothing") and the boxes' words. Put to her as one case: DMC 740
+unticked on Guitar, a skein recorded against Guitar, Guitar taken out. Three options: the skein stays with the Trio,
+shown under "Stays", and if sharing ever stops it goes to a project that uses the colour or, where none does, the box
+tells her first that it will no longer be recorded (recommended); it goes with Guitar, whose own list then shows a
+colour it does not use; or decide later, on G-3's preview.
+
+**Her ruling, 2026-12-31.** "Stays with the Trio (Recommended)".
+
+**Her approval of the canon** is D-179, D-180, D-181 and ① and ③ above: every question of both looks is hers, and the canon
+marks everything else as a call.
+
 **The same day, by `/stitch-fact`'s steps, each said back to her first and answered "Yes, record it":** the word
 "Shared projects" (**VOC-015**) and "It varies" (**VOC-016**, D-179 ②). Neither contradicts a recorded fact or a
 constant in the app.
 
 **What it changes.** The canon has landed: `docs/design/screens/shared-projects.md`, with 12A stated for every lot of
-shared projects (§3, §13) and the tick as its call 4. G-0: G-R1 names the tick, G-R3 ① counts ticked lines, G-R3 ④
-keeps a typed need while any line lists the supply, ticked or not, and G-R4 says a have is added over every line. G-1
+shared projects (§3, §13) and the tick as its call 4. G-0: G-R1 names the tick, G-R3's opening counts ticked lines, G-R3 ④
+keeps a typed need while any line lists the supply, ticked or not, G-R4 says a have is added over every line and carries ③ as its one exception, and G-R8 counts ticked lines. G-1
 gains one column on each of the three supply-line tables. **Split off, by the size check:** the re-read of G-2 to G-14
 against the canon, and briefing what no item builds (11B's gallery line), are DS-8's fifth sitting, briefed as DS-8b
 and queued first; G-1 needs none of it. Until DS-8b lands, the canon wins where a Stage G brief disagrees
