@@ -149,7 +149,7 @@ Briefs: `docs/process/build-plan.md`. Finished lines leave after 30 days (above)
 - **Stage S — SALs and sets, in parts** (D-139) · sealed 2026-12-30 · PR #380. Its item lines are in `work-log/journal/2026-12.md`; the next `/cleanup` moves its briefs to `build-plan-finished.md`.
 - **Stage G — shared projects** (D-148) · G-1 to G-16 queued, supplies before fabric (D-184)
   - **DS-8** the shared-projects canon (D-179 to D-183; DS-8b split off) · built · 2026-12-31 · Fable 5.2 · PR #389
-  - **DS-8b** the Stage G briefs against the canon (split from DS-8; D-184) · built · 2026-12-31 · Fable 5.2 · PR #PRNUM
+  - **DS-8b** the Stage G briefs against the canon (split from DS-8; D-184) · built · 2026-12-31 · Fable 5.2 · PR #390
 - **Stage M — maintenance recurrences** · M-1 and M-2 finished; their lines have left. Live:
   - **M-3** Vitest 3 → 5 (D-121) · built · 2026-12-23 · Opus 5.6 · PR #269
   - **M-4** dependency maintenance, November 2026 · built · 2026-12-05 · Opus 5.5 · PR #184
