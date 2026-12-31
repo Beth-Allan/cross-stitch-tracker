@@ -26,12 +26,12 @@ interface StitchedProject extends ProjectParts {
 
 /**
  * How far along she is with the parts that are out, on a project being stitched or on hold with
- * more parts still to come (D-175). A second figure beside the project's percentage, which stays
+ * more parts still to come. A second figure beside the project's percentage, which stays
  * measured against the whole design.
  *
  * Caught up needs no stitch counts. Short of that it takes a real count on every part that is out,
  * as the total does (`chartTotal`), and is null without. Every stitch on the project counts, given
- * to a part or not: she can only have stitched a part that is out (D-176).
+ * to a part or not: she can only have stitched a part that is out.
  */
 export function partsOut(chart: SizeFigures, project: StitchedProject | null): PartsOut | null {
   if (!project || (project.status !== "IN_PROGRESS" && project.status !== "ON_HOLD")) return null;
@@ -51,7 +51,8 @@ export function partsOut(chart: SizeFigures, project: StitchedProject | null): P
   return {
     caughtUp: false,
     count,
-    percent: calculateProgressPercent(stitchesCompleted, outStitches),
+    // A full bar is kept for caught up: stitches past one part's count can reach the others'
+    percent: Math.min(99, calculateProgressPercent(stitchesCompleted, outStitches)),
     wholePercent,
   };
 }

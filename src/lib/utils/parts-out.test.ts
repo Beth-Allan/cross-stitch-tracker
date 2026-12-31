@@ -59,9 +59,9 @@ describe("partsOut", () => {
     ).toBeNull();
   });
 
-  it("never calls a part she has not finished caught up, whatever was logged", () => {
+  it("stops at 99 while a part that is out is not finished, whatever was logged", () => {
     const project = sal([finished, finished, unfinished], { stitchesCompleted: 4000 });
-    expect(partsOut(chart, project)).toMatchObject({ caughtUp: false, percent: 100 });
+    expect(partsOut(chart, project)).toMatchObject({ caughtUp: false, percent: 99 });
   });
 
   it.each([

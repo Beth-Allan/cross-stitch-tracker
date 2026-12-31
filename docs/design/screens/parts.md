@@ -338,10 +338,10 @@ or on hold:
 | the Parts card's line  | "Caught up · 3 of 3 parts out · 25% of the whole design" | "75% of the parts out so far · 25% of the whole design" |
 | the hero, before its % | "Caught up", then "25% of the whole design"              | "75% of the parts out", then "25% of the whole design"  |
 
-"Caught up" needs no stitch counts. The percentage of the parts out needs a real count on every part that is out
+"Caught up" carries its tick in all three places, and needs no stitch counts. The percentage of the parts out needs a real count on every part that is out
 (D-163); without one, all of these stay as they are on any other project. Every stitch on the project counts towards it,
 given to a part or not. F-37's own calls, for her to see on its preview: the hero's words while a part is unfinished,
-and that a project not started, finished or FFO says none of this, as §12's lines do. The cards of §12 are F-37b's.
+that the percentage stops at 99 until every part that is out is finished, and that a project not started, finished or FFO says none of this, as §12's lines do. The cards of §12 are F-37b's.
 
 S-13's own calls, for her to see on its preview: a finished part's picture fills its square, cut to fit, and one that
 cannot be shown gives way to the tick; resting the pointer on a square names its part; no more than 100 squares are

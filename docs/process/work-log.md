@@ -123,7 +123,7 @@ Briefs: `docs/process/build-plan.md`. Finished lines leave after 30 days (above)
   - **`/tweak`: Most Stitched Genres counts stitches done** (D-149, D-157) · reviewed · 2026-12-28 · Opus 5.6 · PR #343
   - **`/tweak`: kit up first** (D-158) · reviewed · 2026-12-28 · Opus 5.6 · PR #344
   - **F-31** to **F-36** six small-fault items (D-132) · queued
-  - **F-37** "Caught up" on a SAL's own page (D-175, D-176) · in progress · 2026-12-30 · Opus 5.6
+  - **F-37** "Caught up" on a SAL's own page (D-175, D-176) · built · 2026-12-30 · Opus 5.6 · PR #381
   - **F-37b** the same on the cards · queued
   - **F-38** stitches get given to a part (D-176) · queued
 - **Stage R — process-enabling fixes** · R-1, R-2 and R-3 finished; their lines have left. Nothing live.

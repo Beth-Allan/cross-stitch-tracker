@@ -1297,7 +1297,7 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
 ### F-37b The cards say "Caught up" too — **split from F-37 on 2026-12-30; ungated; UI-touching: Beth's word on the preview before merge**
 
 - **Goal:** Beth sees which SALs have nothing left to stitch without opening them.
-- **Evidence:** D-176 ①, ②: "All three places", and "B: two bars". Drawn: the gallery card under "The same bar on the
+- **Evidence:** D-176 (Beth, 2026-12-30): asked where, "All three places"; asked which bar, "B: two bars". Drawn: the gallery card under "The same bar on the
   project's cards", on the page the canon names in "The drawings". The code: `partsOut` (`src/lib/utils/parts-out.ts`)
   and `PartsOutProgress` (`parts-out-progress.tsx`), built by F-37 at the project page's size; the cards' own bars in
   `gallery-card.tsx`, `gallery-grid.tsx` (the list and table views), `currently-stitching-card.tsx` and
@@ -1306,7 +1306,9 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   replaces the card's one bar with the two; the "3 of 12 parts finished" line stays. A card with no bar today, or whose
   list or table row has no room for two, is shown to Beth on the preview as a call.
 - **Traps:** ① `partsOut` needs each part's `finishedAt` and `stitchCount` and the project's status: a query that selects
-  only `_count` of the finished parts does not have them. ② `src/lib/queries/stats/` is review-gated and has no part in this.
+  only `_count` of the finished parts does not have them. ② Progress-bar markup already stands in several
+  files (`progress-bar.tsx`, the gallery card, two stats components, and the private `Bar` F-37 added): use
+  `PartsOutProgress` at a smaller size, never another copy (F-37's layer-1 review).
 - **Done-when:** test-first, on F-37's example: the gallery card and each dashboard's cards of a SAL with three in and
   finished say "Caught up", with a full bar and "25% of the whole design"; with a fourth in, 75%; any other project's
   card is as it is today; the canon says what was built; preview seen.

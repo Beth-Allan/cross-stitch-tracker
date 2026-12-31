@@ -21,7 +21,7 @@ interface PartsCardProps {
   /** In the parts' own order */
   parts: PartData[];
   partsExpected: number | null;
-  /** Null when no parts are still to come, or there is nothing to measure those that are out against */
+  /** Null where `partsOut` has nothing to say, and the card then leaves its line off */
   partsOut: PartsOut | null;
   /** Null when no session names an unfinished part */
   lastStitched: PartData | null;
