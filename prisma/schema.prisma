@@ -141,9 +141,15 @@ model Project {
   /// The projects it shares supplies with, if any. The key carries `userId`, so a project and its
   /// group always have one owner. Deleting the group must clear `groupId` alone, and Prisma has no
   /// words for that: the migration names the column (`ON DELETE SET NULL ("groupId")`), and a later
-  /// migration that rebuilds this key has to name it again.
-  group                ProjectGroup?      @relation(fields: [groupId, userId], references: [id, userId], onDelete: SetNull)
+  /// migration that rebuilds this key has to name it again. Write `groupId`, never `connect` or
+  /// `disconnect`: `connect` copies the group's owner onto the project, so another user's group is
+  /// not refused but takes the project.
+  group                ProjectGroup?      @relation(fields: [groupId, userId], references: [id, userId], onDelete: SetNull, onUpdate: Restrict)
   groupId              String?
+  /// When it joined that group: the projects' order in it, and how a need typed before a project
+  /// joined is told from one typed after. A check refuses a group without it. It says nothing once
+  /// `groupId` is null, and deleting a group leaves it.
+  groupJoinedAt        DateTime?
   parts                ProjectPart[]
   projectThreads       ProjectThread[]
   projectBeads         ProjectBead[]

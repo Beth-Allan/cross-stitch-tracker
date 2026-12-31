@@ -213,6 +213,7 @@ export function createMockProject(overrides?: Partial<Project>): Project {
     partsExpected: null,
     partsSumKept: null,
     groupId: null,
+    groupJoinedAt: null,
     startingStitches: 0,
     stitchesCompleted: 0,
     createdAt: new Date(),

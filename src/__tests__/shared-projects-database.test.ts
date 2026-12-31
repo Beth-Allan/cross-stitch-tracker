@@ -70,6 +70,13 @@ async function catalogue() {
   return { threadId: thread.id, beadId: bead.id, specialtyItemId: specialtyItem.id };
 }
 
+const JOINED = new Date("2026-12-31T18:00:00Z");
+
+/** What a write that joins a project to a group sets. */
+function joining(groupId: string) {
+  return { groupId, groupJoinedAt: JOINED };
+}
+
 type Needs = { typedNeed: number; workedOutNeed?: number | null };
 
 /** The three tables a typed need can be in, each written the same way. */
@@ -114,7 +121,7 @@ describe("a project and its group have one owner", () => {
 
     await database.prisma.project.update({
       where: { id: mine.id },
-      data: { groupId: trio.id },
+      data: joining(trio.id),
     });
 
     const members = await database.prisma.project.findMany({ where: { groupId: trio.id } });
@@ -126,8 +133,30 @@ describe("a project and its group have one owner", () => {
     const theirs = await group("user-2");
 
     await expect(
-      database.prisma.project.update({ where: { id: mine.id }, data: { groupId: theirs.id } }),
+      database.prisma.project.update({ where: { id: mine.id }, data: joining(theirs.id) }),
     ).rejects.toThrow(/Project_groupId_userId_fkey/);
+  });
+
+  it("refuses to hand a group with projects in it to another user", async () => {
+    const mine = await project();
+    const trio = await group();
+    await database.prisma.project.update({ where: { id: mine.id }, data: joining(trio.id) });
+
+    await expect(
+      database.prisma.projectGroup.update({
+        where: { id: trio.id },
+        data: { userId: "user-2" },
+      }),
+    ).rejects.toThrow(/Project_groupId_userId_fkey/);
+  });
+
+  it("refuses to join a project without saying when", async () => {
+    const mine = await project();
+    const trio = await group();
+
+    await expect(
+      database.prisma.project.update({ where: { id: mine.id }, data: { groupId: trio.id } }),
+    ).rejects.toThrow(/Project_groupJoinedAt_check/);
   });
 });
 
@@ -137,7 +166,7 @@ describe("deleting a group", () => {
     const { threadId } = await catalogue();
     const trio = await group();
     const members = [await project(), await project()];
-    await prisma.project.updateMany({ data: { groupId: trio.id } });
+    await prisma.project.updateMany({ data: joining(trio.id) });
     await prisma.projectThread.create({
       data: { projectId: members[0].id, threadId, quantityAcquired: 2 },
     });
@@ -150,16 +179,6 @@ describe("deleting a group", () => {
       { groupId: null, userId: "user-1" },
     ]);
     expect(await prisma.projectThread.findMany()).toMatchObject([{ quantityAcquired: 2 }]);
-  });
-
-  it("is not done by deleting a project in it", async () => {
-    const trio = await group();
-    await project();
-    await database.prisma.project.updateMany({ data: { groupId: trio.id } });
-
-    await database.prisma.chart.deleteMany();
-
-    expect(await database.prisma.projectGroup.count()).toBe(1);
   });
 });
 

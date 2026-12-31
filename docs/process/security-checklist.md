@@ -45,7 +45,7 @@ gate-config change (drift, session-protocol §6).
       checks `user.id` exists. Fallback IDs (`user.id ?? "1"`) are banned. No local copies of
       the guard.
 - [ ] Every query and mutation touching user data filters by ownership — directly via `userId`
-      where the model carries one (`Project`, `StorageLocation`, `StitchingApp`), or by
+      where the model carries one (`Project`, `ProjectGroup`, `StorageLocation`, `StitchingApp`), or by
       traversing the project relation where it does not. **`Chart.project` and
       `Fabric.linkedProjectId` are both optional**, so those two have rows with no ownership
       path at all; a query over either that does not traverse a project is unscoped by
