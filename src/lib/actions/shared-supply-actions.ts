@@ -59,7 +59,7 @@ export async function saveSharedNeed(sharedProjectsId: string, input: SharedNeed
   try {
     const id = sharedProjectsIdSchema.parse(sharedProjectsId);
     const validated = sharedNeedSchema.parse(input);
-    await prisma.$transaction((tx) => saveNeedForAll(tx, user.id, id, validated));
+    await prisma.$transaction((tx) => saveNeedForAll(tx, user.id, id, validated, validated));
 
     refreshSupplies(id);
     return { success: true as const };
@@ -75,7 +75,7 @@ export async function backToWorkedOut(sharedProjectsId: string, input: SharedSup
   try {
     const id = sharedProjectsIdSchema.parse(sharedProjectsId);
     const supply = sharedSupplySchema.parse(input);
-    await prisma.$transaction((tx) => saveNeedForAll(tx, user.id, id, { ...supply, need: null }));
+    await prisma.$transaction((tx) => saveNeedForAll(tx, user.id, id, supply, null));
 
     refreshSupplies(id);
     return { success: true as const };

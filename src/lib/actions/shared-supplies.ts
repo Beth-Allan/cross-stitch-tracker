@@ -88,16 +88,19 @@ export async function saveHaveForAll(
   return total;
 }
 
-/** Keeps a need of hers with the worked-out one it is typed against, or drops it when null. */
+/**
+ * Keeps a need of hers, or drops it when null. It is kept with the worked-out need her screen showed,
+ * which a page left open may have shown lower than it is by now: she is then still asked about the rise.
+ */
 export async function saveNeedForAll(
   tx: Prisma.TransactionClient,
   userId: string,
   groupId: string,
-  { need, ...supply }: Supply & { need: number | null },
+  { kind, supplyId }: Supply,
+  typed: { need: number; against: number | null } | null,
 ): Promise<void> {
-  const { figures } = await holdSupply(tx, userId, groupId, supply);
-  const { kind, supplyId } = supply;
-  const hers = need === null ? null : { typedNeed: need, workedOutNeed: figures.workedOut };
+  await holdSupply(tx, userId, groupId, { kind, supplyId });
+  const hers = typed && { typedNeed: typed.need, workedOutNeed: typed.against };
 
   if (kind === "thread") {
     const key = { groupId, threadId: supplyId };

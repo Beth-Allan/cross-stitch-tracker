@@ -134,7 +134,7 @@ function SharedSupplyTableRow({
   const status = { have, need, soFar: soFar[0] };
 
   const saveNeed = (value: number) =>
-    save(() => saveSharedNeed(sharedProjectsId, { ...key, need: value }));
+    save(() => saveSharedNeed(sharedProjectsId, { ...key, need: value, against: workedOut }));
   const saveHave = async (value: number) => {
     const saved = await save(() => saveSharedHave(sharedProjectsId, { ...key, have: value }));
     if (typeof saved === "number") sayIfHeld(value, saved);

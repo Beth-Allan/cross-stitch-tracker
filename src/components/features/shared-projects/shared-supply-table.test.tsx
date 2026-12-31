@@ -130,7 +130,7 @@ describe("the shared supply table", () => {
     backToWorkedOut.mockResolvedValue({ success: true });
     const { rerender } = table(BLACK);
     await type("Need for 310", "5");
-    expect(saveSharedNeed).toHaveBeenCalledWith("g1", { ...THREAD, need: 5 });
+    expect(saveSharedNeed).toHaveBeenCalledWith("g1", { ...THREAD, need: 5, against: 3 });
 
     rerender(
       <SharedSupplyTable sharedProjectsId="g1" supplies={[{ ...BLACK, typed: 5, need: 5 }]} />,
@@ -171,7 +171,11 @@ describe("the shared supply table", () => {
     expect(screen.getByText(words)).toBeVisible();
     expect(screen.queryByRole("button", { name: /Back to calculated/ })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: `Keep my ${figures.typed}` }));
-    expect(saveSharedNeed).toHaveBeenCalledWith("g1", { ...THREAD, need: figures.typed });
+    expect(saveSharedNeed).toHaveBeenCalledWith("g1", {
+      ...THREAD,
+      need: figures.typed,
+      against: figures.workedOut,
+    });
     await userEvent.click(screen.getByRole("button", { name: `Use ${figures.workedOut}` }));
     expect(backToWorkedOut).toHaveBeenCalledWith("g1", THREAD);
   });

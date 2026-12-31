@@ -35,7 +35,11 @@ export const sharedSupplySchema = z.object({
   supplyId: z.string().trim().min(1).max(64),
 });
 export const sharedHaveSchema = sharedSupplySchema.extend({ have: wholeNumber("Have").min(0) });
-export const sharedNeedSchema = sharedSupplySchema.extend({ need: wholeNumber("Need").min(1) });
+export const sharedNeedSchema = sharedSupplySchema.extend({
+  need: wholeNumber("Need").min(1),
+  /** The worked-out need her screen showed as she typed: null when it was unknown */
+  against: wholeNumber("Need").min(0).nullable(),
+});
 
 /** What a new chart shares supplies with, or null on its own. */
 export const sharesWithSchema = z
