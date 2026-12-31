@@ -136,6 +136,7 @@ describe("getSharedFigures", () => {
       mustChoose: false,
       have: 3,
       soFar: [],
+      joinedSince: [],
     });
   });
 

@@ -268,6 +268,22 @@ describe("EditableNumber — optimistic save that fails", () => {
     );
   });
 
+  it.each([3, 0])("settles on the figure the save answers with (%i)", async (held) => {
+    const onSave = vi.fn().mockResolvedValue(held);
+    render(<EditableNumber value={held} onSave={onSave} ariaLabel="Have" />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Have" }));
+    fireEvent.change(screen.getByRole("spinbutton", { name: "Have" }), {
+      target: { value: "12" },
+    });
+    fireEvent.blur(screen.getByRole("spinbutton", { name: "Have" }));
+
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Have" })).toHaveTextContent(String(held)),
+    );
+    expect(screen.queryByText("Value not saved")).not.toBeInTheDocument();
+  });
+
   it("rolls back when the save throws", async () => {
     const onSave = vi.fn().mockRejectedValue(new Error("network down"));
     render(<EditableNumber value={5} onSave={onSave} ariaLabel="Have" />);

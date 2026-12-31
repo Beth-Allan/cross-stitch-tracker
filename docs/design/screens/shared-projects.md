@@ -362,7 +362,7 @@ rules.
 
 - **Removing a colour from the shared list.** 13A's words: "You remove it yourself with its own ×".
   The call: each row of the shared page's table has a remove button that can be reached by touch.
-  The Supplies table's own shows only under a mouse today (maintenance ledger, 2026-12-31), so G-10
+  The Supplies table's own shows only under a mouse today (maintenance ledger, 2026-12-31), so G-10b
   does not copy it as it stands. It always asks first, with the app's delete dialog, saying what
   goes: "Remove DMC 740 Tangerine from Day of the Dead Trio? It comes off Marigolds, and the 1 skein
   you have is no longer recorded." On a shared project's own tab the tick takes the remove button's
@@ -391,8 +391,9 @@ supplies before fabric, D-184).
 | §1 from a saved project, §2, §3's header and Projects cards, "Add project", "Rename", §13, calls 2, 3, 5 to 7 and 22 | G-2        |
 | §1 on the Add Chart form, call 1                                                                                     | G-2b       |
 | §11 with D-183 ③, calls 17, 20 and 21                                                                                | G-3        |
-| §3's supply list, adding and removing a colour, §5 on the shared page, calls 8 to 10                                 | G-10       |
-| §1's sentence about adding colours on the shared page (call 25)                                                      | G-10       |
+| §3's supply list, §5 on the shared page, calls 8 to 10                                                               | G-10       |
+| §3's search row, adding and removing a colour                                                                        | G-10b      |
+| §1's sentence about adding colours on the shared page (call 25)                                                      | G-10b      |
 | Every other reader of a supply line skips an unticked one (call 4; G-R1)                                             | G-16       |
 | §4, §5 on a project's tab, call 15                                                                                   | G-11       |
 | §1's sentence under a picked name (call 25)                                                                          | G-11       |

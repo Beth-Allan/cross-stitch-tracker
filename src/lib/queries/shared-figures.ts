@@ -3,15 +3,17 @@ import type { Prisma } from "@/generated/prisma/client";
 import { soFarOf, stitchesOf } from "@/lib/utils/colour-stitches";
 import { sharedFigures, type LineToAdd, type TypedNeed } from "@/lib/utils/shared-figures";
 import { skeinsBeforeRounding } from "@/lib/utils/skein-calculator";
-import type { SharedSupply } from "@/types/shared-projects";
+import type { LineWithHave } from "@/lib/utils/shared-have";
+import type { SharedLine, SharedSupply } from "@/types/shared-projects";
 
 const LINE_SELECT = {
+  id: true,
   projectId: true,
   quantityRequired: true,
   quantityAcquired: true,
   notInUse: true,
 } as const;
-const TYPED_SELECT = { typedNeed: true, workedOutNeed: true } as const;
+const TYPED_SELECT = { typedNeed: true, workedOutNeed: true, updatedAt: true } as const;
 
 const GROUP_SELECT = {
   id: true,
@@ -21,6 +23,7 @@ const GROUP_SELECT = {
   projects: {
     orderBy: [{ groupJoinedAt: "asc" }, { id: "asc" }],
     select: {
+      groupJoinedAt: true,
       strandCount: true,
       overCount: true,
       wastePercent: true,
@@ -54,6 +57,14 @@ type Group = Prisma.ProjectGroupGetPayload<{ select: typeof GROUP_SELECT }>;
 type Project = Group["projects"][number];
 type ThreadRow = Project["projectThreads"][number];
 type OtherRow = Omit<Project["projectBeads"][number], "beadId">;
+type Line = LineToAdd & LineWithHave & { joinedAt: Date | null };
+type Hers = TypedNeed & { updatedAt: Date };
+
+/** A supply these projects share: its figures, and each project's line for it as they joined. */
+export interface SupplyWithLines {
+  figures: SharedSupply;
+  lines: LineWithHave[];
+}
 
 /**
  * What each of these shared projects needs and has of every supply on their lists, ticked or not,
@@ -64,6 +75,28 @@ export async function getSharedFigures(
   userId: string,
   sharedProjectsIds: string[],
 ): Promise<Map<string, SharedSupply[]>> {
+  const groups = await readSupplies(db, userId, sharedProjectsIds);
+  return new Map([...groups].map(([id, supplies]) => [id, supplies.map(({ figures }) => figures)]));
+}
+
+/** One supply on these shared projects' list, or null when it is not there or they are not hers. */
+export async function getSupplyWithLines(
+  db: Pick<Prisma.TransactionClient, "projectGroup">,
+  userId: string,
+  sharedProjectsId: string,
+  { kind, supplyId }: Pick<SharedLine, "kind" | "supplyId">,
+): Promise<SupplyWithLines | null> {
+  const supplies = (await readSupplies(db, userId, [sharedProjectsId])).get(sharedProjectsId);
+  const isIt = ({ figures }: SupplyWithLines) =>
+    figures.kind === kind && figures.supplyId === supplyId;
+  return supplies?.find(isIt) ?? null;
+}
+
+async function readSupplies(
+  db: Pick<Prisma.TransactionClient, "projectGroup">,
+  userId: string,
+  sharedProjectsIds: string[],
+): Promise<Map<string, SupplyWithLines[]>> {
   const groups = await db.projectGroup.findMany({
     where: { id: { in: sharedProjectsIds }, userId },
     select: GROUP_SELECT,
@@ -71,7 +104,7 @@ export async function getSharedFigures(
   return new Map(groups.map((group) => [group.id, suppliesOf(group)]));
 }
 
-function suppliesOf({ projects, ...typed }: Group): SharedSupply[] {
+function suppliesOf({ projects, ...typed }: Group): SupplyWithLines[] {
   return [
     ...addUp(
       "thread",
@@ -82,15 +115,17 @@ function suppliesOf({ projects, ...typed }: Group): SharedSupply[] {
     ),
     ...addUp(
       "bead",
-      projects.flatMap(({ projectBeads }) =>
-        projectBeads.map((row) => [row.beadId, otherLine(row)] as const),
+      projects.flatMap((project) =>
+        project.projectBeads.map((row) => [row.beadId, otherLine(project, row)] as const),
       ),
       new Map(typed.beads.map((hers) => [hers.beadId, hers])),
     ),
     ...addUp(
       "specialty",
-      projects.flatMap(({ projectSpecialty }) =>
-        projectSpecialty.map((row) => [row.specialtyItemId, otherLine(row)] as const),
+      projects.flatMap((project) =>
+        project.projectSpecialty.map(
+          (row) => [row.specialtyItemId, otherLine(project, row)] as const,
+        ),
       ),
       new Map(typed.specialty.map((hers) => [hers.specialtyItemId, hers])),
     ),
@@ -99,24 +134,34 @@ function suppliesOf({ projects, ...typed }: Group): SharedSupply[] {
 
 function addUp(
   kind: SharedSupply["kind"],
-  lines: (readonly [supplyId: string, line: LineToAdd])[],
-  typed: Map<string, TypedNeed>,
-): SharedSupply[] {
-  const bySupply = new Map<string, LineToAdd[]>();
+  lines: (readonly [supplyId: string, line: Line])[],
+  typed: Map<string, Hers>,
+): SupplyWithLines[] {
+  const bySupply = new Map<string, Line[]>();
   for (const [supplyId, line] of lines) {
     const same = bySupply.get(supplyId);
     if (same) same.push(line);
     else bySupply.set(supplyId, [line]);
   }
-  return [...bySupply].map(([supplyId, same]) => ({
-    kind,
-    supplyId,
-    ...sharedFigures(same, typed.get(supplyId) ?? null),
-  }));
+  return [...bySupply].map(([supplyId, same]) => {
+    const hers = typed.get(supplyId) ?? null;
+    const figures = sharedFigures(same, hers);
+    const joinedSince = figures.mustChoose && hers ? joinedAfter(same, hers.updatedAt) : [];
+    return { figures: { kind, supplyId, ...figures, joinedSince }, lines: same };
+  });
 }
 
-function otherLine(row: OtherRow): LineToAdd {
+function joinedAfter(lines: Line[], typedAt: Date): string[] {
+  return lines
+    .filter(({ notInUse, joinedAt }) => !notInUse && joinedAt !== null && joinedAt > typedAt)
+    .map(({ projectId }) => projectId);
+}
+
+function otherLine({ groupJoinedAt }: Project, row: OtherRow): Line {
   return {
+    id: row.id,
+    joinedAt: groupJoinedAt,
+    ownNeed: row.quantityRequired,
     projectId: row.projectId,
     need: row.quantityRequired,
     have: row.quantityAcquired,
@@ -125,8 +170,11 @@ function otherLine(row: OtherRow): LineToAdd {
   };
 }
 
-function threadLine(project: Project, row: ThreadRow): LineToAdd {
+function threadLine(project: Project, row: ThreadRow): Line {
   return {
+    id: row.id,
+    joinedAt: project.groupJoinedAt,
+    ownNeed: row.quantityRequired,
     projectId: row.projectId,
     need: threadNeedToAdd(project, row),
     have: row.quantityAcquired,

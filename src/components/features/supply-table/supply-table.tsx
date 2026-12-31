@@ -20,7 +20,7 @@ interface SupplyTableInternalProps extends SupplyTableProps {
 
 interface SentStitchCount {
   count: number;
-  saved: Promise<boolean>;
+  saved: Promise<boolean | number>;
   settled: boolean;
 }
 
@@ -148,21 +148,21 @@ export function SupplyTable({
   }, []);
 
   // Resolves to whether the write landed, so the row can roll its optimistic value back
-  // instead of showing a number the server never accepted
+  // instead of showing a number the server never accepted, or to the have it was held to
   const handleUpdateQuantity = useCallback(
     (
       type: SupplyType,
       junctionId: string,
       field: "stitchCount" | "need" | "have",
       value: number,
-    ): Promise<boolean> => {
+    ): Promise<boolean | number> => {
       const tooBig = tooBigToSave(FIELD_LABELS[field], value);
       if (tooBig) {
         toast.error(tooBig);
         return Promise.resolve(false);
       }
 
-      const saved = new Promise<boolean>((resolve) => {
+      const saved = new Promise<boolean | number>((resolve) => {
         startTransition(async () => {
           try {
             const result = await adapter.updateQuantity(type, junctionId, field, value);
@@ -171,7 +171,7 @@ export function SupplyTable({
               resolve(false);
               return;
             }
-            resolve(true);
+            resolve(result.have ?? true);
           } catch (error) {
             console.error("Update supply quantity failed:", error);
             toast.error("Couldn't update value. Try again.");

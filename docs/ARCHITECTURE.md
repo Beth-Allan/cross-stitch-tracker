@@ -45,7 +45,7 @@ Key routes:
 - `/charts` — Pattern Dive (browse + what's next + series + fabric + storage tabs)
 - `/charts/[id]` — Project detail (overview + supplies + sessions tabs; the chart file list renders inside the overview tab)
 - `/charts/new`, `/charts/[id]/edit` — Chart create/edit forms
-- `/charts/shared/[id]` — Shared projects: their name and a card for each project (Stage G adds the supplies and fabric)
+- `/charts/shared/[id]` — Shared projects: their name, a card for each project, and their one supply list (Stage G adds the fabric)
 - `/series`, `/series/[id]` — Series list + detail
 - `/designers`, `/genres`, `/fabric`, `/storage`, `/apps` — Reference data CRUD
 - `/supplies`, `/supplies/brands` — Supply catalog, 60 at a time; tab, search, filters, sort, page and view live in the address. The server reads each supply's id and sort columns, puts them in natural code order (which the database cannot), then fetches the page's rows (`queries/supply-catalog.ts`)
@@ -98,14 +98,16 @@ Shadcn/Base UI component wrappers. No business logic. Key files:
 
 ### Layer 5: Server Actions (`src/lib/actions/`)
 
-Twenty-eight files, one per domain; seven of them, the R2 storage family, sit in `storage/`. All but eight start with `"use server"` — `cover-optimization.ts`, `chart-file-verification.ts`, `image-storage.ts`, `part-picture.ts`, `thread-need-rework.ts`, `project-progress.ts`, `part-colours.ts` and `shared-project-members.ts` deliberately do not: the first's one export re-points a chart's row at keys it is handed, the next three remove stored objects they are handed, the last four's take a transaction client, and all eight belong to their callers, not to a POST endpoint. Pattern: `requireAuth()` → Zod validation → Prisma mutation → `revalidatePath()` / `revalidateTag("stats", { expire: 0 })` — the Next 16 two-argument form.
+Thirty files, one per domain; seven of them, the R2 storage family, sit in `storage/`. All but nine start with `"use server"` — `cover-optimization.ts`, `chart-file-verification.ts`, `image-storage.ts`, `part-picture.ts`, `thread-need-rework.ts`, `project-progress.ts`, `part-colours.ts`, `shared-project-members.ts` and `shared-supplies.ts` deliberately do not: the first's one export re-points a chart's row at keys it is handed, the next three remove stored objects they are handed, the last five's take a transaction client, and all nine belong to their callers, not to a POST endpoint. Pattern: `requireAuth()` → Zod validation → Prisma mutation → `revalidatePath()` / `revalidateTag("stats", { expire: 0 })` — the Next 16 two-argument form.
 
 Key files:
 
 - `chart-actions.ts` — Chart CRUD + gallery/detail queries; a new chart can start or join shared projects in the same transaction
 - `series-actions.ts` — Series CRUD, adding and removing a series' charts, plus `getSeriesWithStats()` and `getSeriesDetail()`
 - `shared-project-actions.ts` — starting, naming, adding to and leaving shared projects, stopping sharing, and what each box shows first
-- `shared-project-members.ts` — who is in which shared projects: `startWith`, `addTo`, `takeOut`, `stopSharingAll` and `takingOut` (for a chart's delete), each inside the caller's transaction, projects held before shared projects (not `"use server"`, see above)
+- `shared-project-members.ts` — who is in which shared projects: `startWith`, `addTo`, `takeOut`, `stopSharingAll`, `takingOut` (for a chart's delete) and `removingLines` (drops a typed need with its supply's last line), each inside the caller's transaction, projects held before shared projects (not `"use server"`, see above)
+- `shared-supply-actions.ts` — the need and have she types on the shared list
+- `shared-supplies.ts` — the writes behind it, and `saveLineHave`, which every save of a have on a shared project's own line goes through (not `"use server"`, see above)
 - `storage/upload-actions.ts` — Presigned URL generation, and nothing else: a test pins its three exports
 - `storage/image-storage.ts` — what happens to an uploaded image: whether a session or a part may record it (`isSessionsOwnPhoto`, `isPartsOwnUpload`), the smaller copy (`processAndStoreImage`), its removal (`deleteFile`) (not `"use server"`, see above)
 - `storage/chart-file-verification.ts` — the check a chart file passes before a row records it, shared by `addChartFile` and the two create actions (not `"use server"`, see above)
@@ -169,7 +171,7 @@ TypeScript interface/type files; no runtime code. Composed from Prisma-generated
 
 ### Layer 12: Utilities (`src/lib/utils/`)
 
-Pure functions, no side effects: `calendar-date.ts`, `skein-calculator.ts`, `fabric-calculator.ts`, `size-category.ts`, `status.ts`, `status-groups.ts`, `series-progress.ts`, `progress.ts`, `kitting.ts` (the kitting percentage and the one "still to buy" check), `logging-parts.ts` (the last part stitched, and the order the logging box lists a project's parts in), `session-parts.ts` (what a session's parts add up to), `part-top-ups.ts` (what a finished part counts beyond its sessions), `shared-figures.ts` (one supply's need and have added up across shared projects; `queries/shared-figures.ts` reads the lines for it), `settled.ts`, `focal-point.ts`, `format-file-size.ts`, `format-number.ts`, `format-time.ts`, `natural-sort.ts`, `action-errors.ts` (the two error arms every write action returns), `stats-years.ts` (the years the stats actions accept), `select-option.ts` (narrowing a native `<select>`'s value back to its own options).
+Pure functions, no side effects: `calendar-date.ts`, `skein-calculator.ts`, `fabric-calculator.ts`, `size-category.ts`, `status.ts`, `status-groups.ts`, `series-progress.ts`, `progress.ts`, `kitting.ts` (the kitting percentage and the one "still to buy" check), `logging-parts.ts` (the last part stitched, and the order the logging box lists a project's parts in), `session-parts.ts` (what a session's parts add up to), `part-top-ups.ts` (what a finished part counts beyond its sessions), `shared-have.ts` (how a have typed for shared projects is divided between their lines, and its limit), `shared-figures.ts` (one supply's need and have added up across shared projects; `queries/shared-figures.ts` reads the lines for it), `settled.ts`, `focal-point.ts`, `format-file-size.ts`, `format-number.ts`, `format-time.ts`, `natural-sort.ts`, `action-errors.ts` (the two error arms every write action returns), `stats-years.ts` (the years the stats actions accept), `select-option.ts` (narrowing a native `<select>`'s value back to its own options).
 
 `src/lib/constants.ts` holds literals shared across modules that belong to no single utility.
 

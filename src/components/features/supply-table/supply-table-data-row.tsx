@@ -1,20 +1,15 @@
 "use client";
 
-import { ArrowRight, RotateCcw, Trash2 } from "lucide-react";
+import { ArrowRight, Trash2 } from "lucide-react";
 import { ColorSwatch } from "@/components/features/supplies/color-swatch";
 import { DiscontinuedLine } from "@/components/features/supplies/discontinued-mark";
 import { AutoCalcSparkle } from "./auto-calc-sparkle";
+import { BackToCalculated } from "./back-to-calculated";
 import { EditableNumber } from "./editable-number";
 import { haveOfNeed, StatusDonut } from "./status-donut";
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "@/components/ui/tooltip";
-import type { SupplyRow, SupplyType } from "./types";
+import { UNIT_LABELS, type SupplyRow, type SupplyType } from "./types";
 import { brandWithLine } from "@/lib/utils/supply-label";
-
-const UNIT_LABELS: Record<SupplyType, string> = {
-  THREAD: "sk",
-  BEAD: "pkg",
-  SPECIALTY: "item",
-};
 
 interface SupplyTableDataRowProps {
   row: SupplyRow;
@@ -23,7 +18,7 @@ interface SupplyTableDataRowProps {
     junctionId: string,
     field: "stitchCount" | "need" | "have",
     value: number,
-  ) => void | Promise<boolean>;
+  ) => void | Promise<boolean | number>;
   onDelete: (type: SupplyType, junctionId: string) => void;
   isNew?: boolean;
   /** What "back to calculated" would give this row; null when it has nothing to give. */
@@ -97,21 +92,11 @@ export function SupplyTableDataRow({
           </span>
           {showAutoCalc && <AutoCalcSparkle stitchCount={row.stitchCount} need={row.need} />}
           {calculatedNeed != null && onBackToCalculated && (
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger
-                  type="button"
-                  onClick={() => onBackToCalculated(row)}
-                  className="text-muted-foreground hover:text-primary hover:bg-primary/5 rounded p-0.5 transition-colors"
-                  aria-label={`Back to calculated for ${row.code}`}
-                >
-                  <RotateCcw className="h-3 w-3" />
-                </TooltipTrigger>
-                <TooltipContent>
-                  Back to calculated: {calculatedNeed} {UNIT_LABELS[row.type]}
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
+            <BackToCalculated
+              code={row.code}
+              figure={`${calculatedNeed} ${UNIT_LABELS[row.type]}`}
+              onClick={() => onBackToCalculated(row)}
+            />
           )}
         </div>
       </td>

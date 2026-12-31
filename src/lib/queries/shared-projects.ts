@@ -115,6 +115,8 @@ export async function getProjectsWithLines(
                   colorCode: true,
                   colorName: true,
                   hexColor: true,
+                  discontinued: true,
+                  substituteNote: true,
                   brand: BRAND_NAME,
                   line: BRAND_NAME,
                 },
@@ -130,6 +132,8 @@ export async function getProjectsWithLines(
                   productCode: true,
                   colorName: true,
                   hexColor: true,
+                  discontinued: true,
+                  substituteNote: true,
                   brand: BRAND_NAME,
                   line: true,
                 },
@@ -189,16 +193,22 @@ export async function getProjectsWithLines(
 function sharedLine(
   kind: SharedLine["kind"],
   line: { id: string; quantityAcquired: number; notInUse: boolean },
-  supply: { id: string; code: string; colorName: string; hexColor: string | null; brand: string },
+  supply: Pick<SharedLine, "code" | "hexColor" | "brand" | "discontinued" | "substituteNote"> & {
+    id: string;
+    colorName: string;
+  },
 ): SharedLine {
   return {
     id: line.id,
     kind,
     supplyId: supply.id,
     label: `${supply.brand} ${supply.code}`,
+    brand: supply.brand,
     name: supply.colorName,
     code: supply.code,
     hexColor: supply.hexColor,
+    discontinued: supply.discontinued,
+    substituteNote: supply.substituteNote,
     inHand: line.quantityAcquired,
     notInUse: line.notInUse,
   };

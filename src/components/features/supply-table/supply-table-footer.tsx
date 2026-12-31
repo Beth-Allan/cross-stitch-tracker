@@ -8,6 +8,8 @@ interface SupplyTableFooterProps {
   unknownNeedCount: number;
   /** Set while some need may still grow, which the total then may too */
   isSoFar?: boolean;
+  /** The shared list counts what is on it, and says nothing of adding */
+  isShared?: boolean;
 }
 
 export function SupplyTableFooter({
@@ -18,9 +20,11 @@ export function SupplyTableFooter({
   totalItemsNeeded,
   unknownNeedCount,
   isSoFar = false,
+  isShared = false,
 }: SupplyTableFooterProps) {
   const totalCount = threadCount + beadCount + specialtyCount;
   // "Colours" and "skeins" describe threads alone, so a table with no thread reads as a mixed one
+  const added = isShared ? "" : " added";
   const isMixed = totalCount > 0 && (threadCount === 0 || beadCount + specialtyCount > 0);
 
   return (
@@ -28,16 +32,18 @@ export function SupplyTableFooter({
       <div className="flex items-center gap-4">
         <span>
           {isMixed
-            ? `${totalCount} ${totalCount === 1 ? "supply" : "supplies"} added`
-            : `${totalCount} ${totalCount === 1 ? "colour" : "colours"} added`}
+            ? `${totalCount} ${totalCount === 1 ? "supply" : "supplies"}${added}`
+            : `${totalCount} ${totalCount === 1 ? "colour" : "colours"}${added}`}
         </span>
         <span>
           {totalLabel(isMixed, totalSkeinsNeeded, totalItemsNeeded, unknownNeedCount, isSoFar)}
         </span>
       </div>
-      <span className="text-muted-foreground/70 text-xs">
-        Enter add &middot; Tab override &middot; Esc clear
-      </span>
+      {!isShared && (
+        <span className="text-muted-foreground/70 text-xs">
+          Enter add &middot; Tab override &middot; Esc clear
+        </span>
+      )}
     </div>
   );
 }

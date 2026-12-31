@@ -264,6 +264,15 @@ describe("ServerActionAdapter", () => {
       });
     });
 
+    it("passes on the have a shared project was held to", async () => {
+      mockUpdateQuantity.mockResolvedValue({ success: true, have: 2 });
+
+      expect(await adapter.updateQuantity("THREAD", "jt-1", "have", 9)).toEqual({
+        success: true,
+        have: 2,
+      });
+    });
+
     it("maps field 'have' to { quantityAcquired: value }", async () => {
       mockUpdateQuantity.mockResolvedValue({ success: true });
 

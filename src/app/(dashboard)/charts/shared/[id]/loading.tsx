@@ -22,6 +22,10 @@ export default function SharedProjectsLoading() {
           ))}
         </div>
       </div>
+      <div>
+        <Skeleton className="mb-3 h-5 w-20" />
+        <Skeleton className="h-64 rounded-lg" />
+      </div>
     </div>
   );
 }

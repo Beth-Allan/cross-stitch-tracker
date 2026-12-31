@@ -2,6 +2,7 @@
 
 import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
+import { saveLineHave, writeHave } from "@/lib/actions/shared-supplies";
 import { requireAuth } from "@/lib/auth-guard";
 import { listCoverKey } from "@/lib/utils/cover-keys";
 import { soFarOf } from "@/lib/utils/colour-stitches";
@@ -195,7 +196,7 @@ export async function updateSupplyAcquired(
       quantityRequired: number | null;
       quantityAcquired: number;
       soFar?: string | null;
-      project: { userId: string };
+      project: { userId: string; groupId: string | null };
     } | null = null;
 
     if (type === "thread") {
@@ -209,7 +210,12 @@ export async function updateSupplyAcquired(
           isNeedOverridden: true,
           parts: { select: { stitchCount: true } },
           project: {
-            select: { userId: true, partsExpected: true, _count: { select: { parts: true } } },
+            select: {
+              userId: true,
+              groupId: true,
+              partsExpected: true,
+              _count: { select: { parts: true } },
+            },
           },
         },
       });
@@ -227,7 +233,7 @@ export async function updateSupplyAcquired(
           id: true,
           quantityRequired: true,
           quantityAcquired: true,
-          project: { select: { userId: true } },
+          project: { select: { userId: true, groupId: true } },
         },
       });
     } else {
@@ -237,7 +243,7 @@ export async function updateSupplyAcquired(
           id: true,
           quantityRequired: true,
           quantityAcquired: true,
-          project: { select: { userId: true } },
+          project: { select: { userId: true, groupId: true } },
         },
       });
     }
@@ -251,6 +257,15 @@ export async function updateSupplyAcquired(
       return { success: false, error: "Unauthorized" };
     }
 
+    const { groupId } = record.project;
+    if (groupId) {
+      const line = { kind: type, id: junctionId, have: acquiredQuantity };
+      await prisma.$transaction((tx) => saveLineHave(tx, user.id, groupId, line));
+      revalidatePath("/shopping");
+      revalidateTag("stats", { expire: 0 });
+      return { success: true };
+    }
+
     // A thread line whose need is unknown (THR-011) has no ceiling: `Math.min(n, null)` is 0, so it
     // would silently throw away what was bought. Nor has one that is only so far, which may need
     // more. What is already in hand is never cut back: a need can come out lower than what was
@@ -259,23 +274,7 @@ export async function updateSupplyAcquired(
       ? Math.min(acquiredQuantity, Math.max(record.quantityRequired, record.quantityAcquired))
       : acquiredQuantity;
 
-    // Update quantity
-    if (type === "thread") {
-      await prisma.projectThread.update({
-        where: { id: junctionId },
-        data: { quantityAcquired: clamped },
-      });
-    } else if (type === "bead") {
-      await prisma.projectBead.update({
-        where: { id: junctionId },
-        data: { quantityAcquired: clamped },
-      });
-    } else {
-      await prisma.projectSpecialty.update({
-        where: { id: junctionId },
-        data: { quantityAcquired: clamped },
-      });
-    }
+    await writeHave(prisma, { kind: type, id: junctionId, have: clamped });
 
     revalidatePath("/shopping");
     revalidateTag("stats", { expire: 0 });

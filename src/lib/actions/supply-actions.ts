@@ -45,6 +45,8 @@ import {
 } from "@/lib/utils/action-errors";
 import type { SkeinLine } from "@/types/supply";
 import { holdProject } from "./project-progress";
+import { removingLines } from "./shared-project-members";
+import { saveLineHave } from "./shared-supplies";
 import { HAS_STITCHES, reworkLineNeeds, reworkNeedFromParts } from "./thread-need-rework";
 import { customBrandName } from "@/lib/utils/supply-label";
 
@@ -869,17 +871,20 @@ export async function addSpecialtyToProject(formData: ProjectSpecialtyInput) {
   }
 }
 
+/** Answers with the have it saved where projects share it, which can be less than was typed. */
 export async function updateProjectSupplyQuantity(
   id: string,
   type: "thread" | "bead" | "specialty",
   formData: UpdateQuantityInput,
-) {
+): Promise<{ success: true; have?: number } | { success: false; error: string }> {
   const user = await requireAuth();
 
   try {
     // Each write below names its fields: a spread hides a thread-only field from the type check
     const { quantityRequired, quantityAcquired, stitchCount, isNeedOverridden } =
       updateQuantitySchema.parse(formData);
+    // Set where the project shares, whose have may be held to less than was typed
+    let savedHave: number | undefined;
 
     // Verify ownership before updating
     if (type === "thread") {
@@ -887,7 +892,7 @@ export async function updateProjectSupplyQuantity(
         where: { id },
         select: {
           projectId: true,
-          project: { select: { userId: true } },
+          project: { select: { userId: true, groupId: true } },
           thread: {
             select: {
               line: {
@@ -910,16 +915,32 @@ export async function updateProjectSupplyQuantity(
             "This thread's line now has a length, strands and a cut, so its need can be worked out. Reload the page, then enter the stitch count again.",
         };
       }
-      const data = { quantityRequired, quantityAcquired, stitchCount, isNeedOverridden };
-      if (stitchCount === 0 || isNeedOverridden === false) {
-        // The need may now be the parts' to give, and the page could be older than their stitches
+      const { groupId } = record.project;
+      // The need may now be the parts' to give, and the page could be older than their stitches
+      const isReworked = stitchCount === 0 || isNeedOverridden === false;
+      const write = async (db: Prisma.TransactionClient, have?: number) => {
+        const data = { quantityRequired, quantityAcquired: have, stitchCount, isNeedOverridden };
+        await db.projectThread.update({ where: { id }, data });
+        if (isReworked) await reworkNeedFromParts(db, record.projectId, id);
+      };
+      if (groupId && quantityAcquired !== undefined) {
+        savedHave = await prisma.$transaction(async (tx) => {
+          await holdProject(tx, record.projectId);
+          return saveLineHave(
+            tx,
+            user.id,
+            groupId,
+            { kind: type, id, have: quantityAcquired },
+            () => write(tx),
+          );
+        });
+      } else if (isReworked) {
         await prisma.$transaction(async (tx) => {
           await holdProject(tx, record.projectId);
-          await tx.projectThread.update({ where: { id }, data });
-          await reworkNeedFromParts(tx, record.projectId, id);
+          await write(tx, quantityAcquired);
         });
       } else {
-        await prisma.projectThread.update({ where: { id }, data });
+        await write(prisma, quantityAcquired);
       }
     } else {
       // A bead or specialty item has no line to be unknown about: its need is always a number
@@ -938,34 +959,52 @@ export async function updateProjectSupplyQuantity(
       if (type === "bead") {
         const record = await prisma.projectBead.findUnique({
           where: { id },
-          select: { project: { select: { userId: true } } },
+          select: { project: { select: { userId: true, groupId: true } } },
         });
         if (!record || record.project.userId !== user.id) {
           return { success: false as const, error: "Supply not found" };
         }
-        await prisma.projectBead.update({
-          where: { id },
-          data: { quantityRequired, quantityAcquired },
-        });
+        const { groupId } = record.project;
+        if (groupId && quantityAcquired !== undefined) {
+          savedHave = await prisma.$transaction((tx) =>
+            saveLineHave(tx, user.id, groupId, { kind: type, id, have: quantityAcquired }, () =>
+              tx.projectBead.update({ where: { id }, data: { quantityRequired } }),
+            ),
+          );
+        } else {
+          await prisma.projectBead.update({
+            where: { id },
+            data: { quantityRequired, quantityAcquired },
+          });
+        }
       } else {
         const record = await prisma.projectSpecialty.findUnique({
           where: { id },
-          select: { project: { select: { userId: true } } },
+          select: { project: { select: { userId: true, groupId: true } } },
         });
         if (!record || record.project.userId !== user.id) {
           return { success: false as const, error: "Supply not found" };
         }
-        await prisma.projectSpecialty.update({
-          where: { id },
-          data: { quantityRequired, quantityAcquired },
-        });
+        const { groupId } = record.project;
+        if (groupId && quantityAcquired !== undefined) {
+          savedHave = await prisma.$transaction((tx) =>
+            saveLineHave(tx, user.id, groupId, { kind: type, id, have: quantityAcquired }, () =>
+              tx.projectSpecialty.update({ where: { id }, data: { quantityRequired } }),
+            ),
+          );
+        } else {
+          await prisma.projectSpecialty.update({
+            where: { id },
+            data: { quantityRequired, quantityAcquired },
+          });
+        }
       }
     }
 
     revalidatePath("/charts");
     revalidatePath("/shopping");
     revalidateTag("stats", { expire: 0 });
-    return { success: true as const };
+    return { success: true, have: savedHave };
   } catch (error) {
     if (error instanceof z.ZodError) {
       return { success: false as const, error: firstValidationMessage(error) };
@@ -978,19 +1017,35 @@ export async function updateProjectSupplyQuantity(
   }
 }
 
+/** What she typed for a shared supply goes with its last line, so a project that shares holds them. */
+async function removeLine(
+  userId: string,
+  sharedProjectsId: string | null,
+  remove: (db: Prisma.TransactionClient) => Promise<unknown>,
+) {
+  if (!sharedProjectsId) await remove(prisma);
+  else {
+    await prisma.$transaction((tx) =>
+      removingLines(tx, userId, sharedProjectsId, () => remove(tx)),
+    );
+  }
+}
+
 export async function removeProjectThread(id: string) {
   const user = await requireAuth();
 
   try {
     const record = await prisma.projectThread.findUnique({
       where: { id },
-      select: { project: { select: { userId: true } } },
+      select: { project: { select: { userId: true, groupId: true } } },
     });
     if (!record || record.project.userId !== user.id) {
       return { success: false as const, error: "Supply not found" };
     }
 
-    await prisma.projectThread.delete({ where: { id } });
+    await removeLine(user.id, record.project.groupId, (db) =>
+      db.projectThread.delete({ where: { id } }),
+    );
     revalidatePath("/charts");
     revalidatePath("/shopping");
     revalidateTag("stats", { expire: 0 });
@@ -1010,13 +1065,15 @@ export async function removeProjectBead(id: string) {
   try {
     const record = await prisma.projectBead.findUnique({
       where: { id },
-      select: { project: { select: { userId: true } } },
+      select: { project: { select: { userId: true, groupId: true } } },
     });
     if (!record || record.project.userId !== user.id) {
       return { success: false as const, error: "Supply not found" };
     }
 
-    await prisma.projectBead.delete({ where: { id } });
+    await removeLine(user.id, record.project.groupId, (db) =>
+      db.projectBead.delete({ where: { id } }),
+    );
     revalidatePath("/charts");
     revalidatePath("/shopping");
     revalidateTag("stats", { expire: 0 });
@@ -1036,13 +1093,15 @@ export async function removeProjectSpecialty(id: string) {
   try {
     const record = await prisma.projectSpecialty.findUnique({
       where: { id },
-      select: { project: { select: { userId: true } } },
+      select: { project: { select: { userId: true, groupId: true } } },
     });
     if (!record || record.project.userId !== user.id) {
       return { success: false as const, error: "Supply not found" };
     }
 
-    await prisma.projectSpecialty.delete({ where: { id } });
+    await removeLine(user.id, record.project.groupId, (db) =>
+      db.projectSpecialty.delete({ where: { id } }),
+    );
     revalidatePath("/charts");
     revalidatePath("/shopping");
     revalidateTag("stats", { expire: 0 });

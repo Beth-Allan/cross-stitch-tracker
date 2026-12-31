@@ -198,7 +198,7 @@ export class ServerActionAdapter implements SupplyTableAdapter {
 
     if (result.success) {
       this.refreshFn();
-      return { success: true };
+      return { success: true, have: result.have };
     }
     return { success: false, error: result.error };
   }

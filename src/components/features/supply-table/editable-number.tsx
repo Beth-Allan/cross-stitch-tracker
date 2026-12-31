@@ -39,8 +39,8 @@ export function EditableNumber({
   settlesAt,
 }: {
   value: number | null;
-  /** Resolving false (or throwing) rolls the optimistic value back */
-  onSave: (value: number) => void | Promise<boolean>;
+  /** Resolving false (or throwing) rolls the optimistic value back; a number is what was saved */
+  onSave: (value: number) => void | Promise<boolean | number>;
   ariaLabel: string;
   className?: string;
   min?: number;
@@ -83,6 +83,8 @@ export function EditableNumber({
     void outcome.then(
       (saved) => {
         if (saved === false) rollback(saveId);
+        else if (typeof saved === "number" && saveId === latestSaveRef.current)
+          setOptimistic(saved);
       },
       () => rollback(saveId),
     );
