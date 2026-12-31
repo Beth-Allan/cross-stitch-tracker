@@ -3985,6 +3985,9 @@ ruling it says so, and DS-8 puts it to her.
   picked name on the Add Chart form goes on in this item (G-R10). The size check may split the ticks off
   from the tab's reading of the shared figures. An unshared project's tab is
   unchanged.
+- **Trap (G-3's review, 2026-12-31):** once a colour can be unticked, deleting a shared project's chart deletes the
+  skeins on its unticked lines, where taking the project out first leaves them with the others (D-183 ③). No
+  ruling covers a delete: ask Beth before this item merges.
 - **Done-when:** test-first: the tab and its ring show the shared need and have with the mark; a have
   typed here shows on the group's page and on another member's tab; a stitch count changed here changes
   the shared need by G-R3; a project that has just joined lists every shared colour under "Not in",

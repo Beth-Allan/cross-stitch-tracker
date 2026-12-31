@@ -128,6 +128,18 @@ describe("the box that takes a project out", () => {
     expect(box.getByText("Fabric doesn't change.")).toBeInTheDocument();
   });
 
+  it("speaks of supplies where beads or specialty items are among them", async () => {
+    const box = await takeOutBox({ isMixed: true });
+
+    for (const words of [
+      "Guitar gets a supply list of its own again: the 2 supplies ticked for it, each with its own need.",
+      "Supplies you have",
+      "Supplies stay counted where they are recorded now, so the split can come out uneven. You can change Guitar's Have afterwards.",
+    ]) {
+      expect(box.getByText(words)).toBeInTheDocument();
+    }
+  });
+
   it("leaves the table out for a project with no colours", async () => {
     const box = await takeOutBox({ ticked: 0, rows: [] });
 
@@ -210,6 +222,16 @@ describe("the box that stops sharing", () => {
       ),
     ).toBeInTheDocument();
     expect(box.queryByText(/Nothing is lost/)).not.toBeInTheDocument();
+  });
+
+  it("speaks of supplies where beads or specialty items are among them", async () => {
+    const box = await stopBox({ isMixed: true });
+
+    expect(
+      box.getByText(
+        "Supplies you have stay counted on the project they are recorded on now. Nothing is lost.",
+      ),
+    ).toBeInTheDocument();
   });
 
   it("speaks of a single project, and of none with fabric, as such", async () => {

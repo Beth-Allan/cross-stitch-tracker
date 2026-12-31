@@ -16,7 +16,12 @@ import { getProjectsWithLines } from "@/lib/queries/shared-projects";
 import { firstValidationMessage } from "@/lib/utils/action-errors";
 import { listCoverKey } from "@/lib/utils/cover-keys";
 import { stoppingFigures, takingOutFigures } from "@/lib/utils/shared-lines";
-import { sharedProjectsPath, whyCannotShare } from "@/lib/utils/shared-projects";
+import {
+  FIGURES_FAILED,
+  ONLY_ONE_LEFT,
+  sharedProjectsPath,
+  whyCannotShare,
+} from "@/lib/utils/shared-projects";
 import {
   addToSharedProjectsSchema,
   projectIdSchema,
@@ -140,7 +145,12 @@ export async function renameSharedProjects(
   }
 }
 
-const FIGURES_FAILED = "Couldn't work out what changes. Please try again.";
+/** As `refreshMembership`, for a write that also moves or removes supply lines. */
+function refreshMembershipAndLines(sharedProjectsId: string) {
+  refreshMembership(sharedProjectsId);
+  revalidatePath("/charts");
+  revalidatePath("/shopping");
+}
 
 /** What taking a project out would do, for the box that asks first. */
 export async function getTakingOut(sharedProjectsId: string, projectId: string) {
@@ -153,13 +163,10 @@ export async function getTakingOut(sharedProjectsId: string, projectId: string) 
     const leaving = projects?.find((project) => project.id === leavingId);
     if (!projects || !leaving) return { success: false as const, error: "Project not found" };
 
-    return {
-      success: true as const,
-      takingOut: takingOutFigures(
-        leaving,
-        projects.filter((project) => project !== leaving),
-      ),
-    };
+    const others = projects.filter((project) => project !== leaving);
+    if (others.length === 0) return { success: false as const, error: ONLY_ONE_LEFT };
+
+    return { success: true as const, takingOut: takingOutFigures(leaving, others) };
   } catch (error) {
     return failure("getTakingOut", error, FIGURES_FAILED);
   }
@@ -175,7 +182,7 @@ export async function takeOutOfSharedProjects(sharedProjectsId: string, projectI
       takeOut(tx, user.id, { sharedProjectsId: id, projectId: leavingId }),
     );
 
-    refreshMembership(id);
+    refreshMembershipAndLines(id);
     return { success: true as const };
   } catch (error) {
     return failure("takeOutOfSharedProjects", error, "Failed to take this project out");
@@ -204,7 +211,7 @@ export async function stopSharing(sharedProjectsId: string) {
     const id = sharedProjectsIdSchema.parse(sharedProjectsId);
     await prisma.$transaction((tx) => stopSharingAll(tx, user.id, id));
 
-    refreshMembership(id);
+    refreshMembershipAndLines(id);
     return { success: true as const };
   } catch (error) {
     return failure("stopSharing", error, "Failed to stop sharing");

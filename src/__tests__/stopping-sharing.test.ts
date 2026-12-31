@@ -262,17 +262,26 @@ describe("takeOutOfSharedProjects", () => {
     expect(await allThreads()).toEqual(before);
   });
 
-  it("deletes the shared projects with the last one out, and leaves it no unticked line", async () => {
+  it("refuses the only project left, whose skeins nobody would take over, and changes nothing", async () => {
     const { id, skull, marigolds, guitar } = await trio();
-    await line("thread", skull, 1, { notInUse: true });
-
     assertSuccess(await takeOutOfSharedProjects(id, guitar));
     assertSuccess(await takeOutOfSharedProjects(id, marigolds));
-    assertSuccess(await takeOutOfSharedProjects(id, skull));
+    await line("thread", skull, 1, { notInUse: true });
+    vi.mocked(revalidateTag).mockClear();
 
-    expect(await database.prisma.projectGroup.count()).toBe(0);
-    expect(await groupsOf(skull, marigolds, guitar)).toEqual([null, null, null]);
-    expect(await allThreads()).toEqual([]);
+    for (const result of [
+      await getTakingOut(id, skull),
+      await takeOutOfSharedProjects(id, skull),
+    ]) {
+      assertFailure(result);
+      expect(result.error).toBe(
+        "No other project shares with this one any more. Reload the page, then stop sharing.",
+      );
+    }
+
+    expect(await groupsOf(skull)).toEqual([id]);
+    expect(await linesOf("thread", { skull })).toEqual([["skull", 1, "unticked"]]);
+    expect(vi.mocked(revalidateTag)).not.toHaveBeenCalled();
   });
 
   it("refuses another user's shared projects, and a project that is not in these", async () => {
@@ -301,14 +310,20 @@ describe("takeOutOfSharedProjects", () => {
     expect(vi.mocked(revalidateTag)).not.toHaveBeenCalled();
   });
 
-  it("takeOutOfSharedProjects calls revalidateTag('stats'), and refreshes both pages", async () => {
+  it("takeOutOfSharedProjects calls revalidateTag('stats'), and refreshes every page that shows a line", async () => {
     const { id, guitar } = await trio();
 
     assertSuccess(await takeOutOfSharedProjects(id, guitar));
 
     expect(vi.mocked(revalidateTag)).toHaveBeenCalledWith("stats", { expire: 0 });
-    expect(vi.mocked(revalidatePath)).toHaveBeenCalledWith(`/charts/shared/${id}`);
-    expect(vi.mocked(revalidatePath)).toHaveBeenCalledWith("/charts/[id]", "page");
+    expect(vi.mocked(revalidatePath).mock.calls).toEqual(
+      expect.arrayContaining([
+        [`/charts/shared/${id}`],
+        ["/charts/[id]", "page"],
+        ["/charts"],
+        ["/shopping"],
+      ]),
+    );
   });
 });
 
@@ -380,6 +395,19 @@ describe("stopSharing", () => {
     expect(await allThreads()).toEqual([]);
   });
 
+  it("ends sharing for the only project left, with no unticked line", async () => {
+    const skull = await project("Sugar Skull");
+    const result = await startSharedProjects({ name: "Trio", projectIds: [skull] });
+    assertSuccess(result);
+    await line("thread", skull, 1, { notInUse: true });
+
+    assertSuccess(await stopSharing(result.sharedProjectsId));
+
+    expect(await database.prisma.projectGroup.count()).toBe(0);
+    expect(await groupsOf(skull)).toEqual([null]);
+    expect(await allThreads()).toEqual([]);
+  });
+
   it("refuses another user's shared projects", async () => {
     const theirs = await database.prisma.projectGroup.create({
       data: { name: "Theirs", userId: "user-2" },
@@ -398,7 +426,9 @@ describe("stopSharing", () => {
     assertSuccess(await stopSharing(id));
 
     expect(vi.mocked(revalidateTag)).toHaveBeenCalledWith("stats", { expire: 0 });
-    expect(vi.mocked(revalidatePath)).toHaveBeenCalledWith("/charts/[id]", "page");
+    expect(vi.mocked(revalidatePath).mock.calls).toEqual(
+      expect.arrayContaining([["/charts/[id]", "page"], ["/charts"], ["/shopping"]]),
+    );
   });
 });
 

@@ -1,7 +1,7 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { getProjectsWithLines } from "@/lib/queries/shared-projects";
 import { lineFor, whoTakesOver } from "@/lib/utils/shared-lines";
-import { whyCannotShare } from "@/lib/utils/shared-projects";
+import { ONLY_ONE_LEFT, whyCannotShare } from "@/lib/utils/shared-projects";
 import type { ProjectWithLines, SharedLine } from "@/types/shared-projects";
 
 /**
@@ -181,7 +181,10 @@ async function clearUntickedLines(
   }
 }
 
-/** Takes one project out of shared projects, and deletes them when it was the last one in. */
+/**
+ * Takes one project out of shared projects. Refuses the only one left: that ends sharing, which
+ * `stopSharingAll` does, and its box names the skeins that nobody would take over.
+ */
 export async function takeOut(
   tx: Prisma.TransactionClient,
   userId: string,
@@ -191,22 +194,20 @@ export async function takeOut(
   await tx.$queryRaw`
     SELECT "id" FROM "Project"
     WHERE "id" = ${projectId} AND "userId" = ${userId} FOR NO KEY UPDATE`;
+  await holdSharedProjects(tx, userId, sharedProjectsId);
 
-  await takingOut(tx, userId, sharedProjectsId, async () => {
-    const projects = await getProjectsWithLines(tx, userId, sharedProjectsId);
-    if (!projects) throw new CannotShareError("Shared projects not found");
-    const leaving = projects.filter(({ id }) => id === projectId);
-    if (leaving.length === 0) throw new CannotShareError("Project not found");
+  const projects = await getProjectsWithLines(tx, userId, sharedProjectsId);
+  if (!projects) throw new CannotShareError("Shared projects not found");
+  const leaving = projects.filter(({ id }) => id === projectId);
+  if (leaving.length === 0) throw new CannotShareError("Project not found");
+  const staying = projects.filter(({ id }) => id !== projectId);
+  if (staying.length === 0) throw new CannotShareError(ONLY_ONE_LEFT);
 
-    await clearUntickedLines(tx, {
-      leaving,
-      staying: projects.filter(({ id }) => id !== projectId),
-    });
-    await tx.project.update({
-      where: { id: projectId },
-      data: { groupId: null, groupJoinedAt: null },
-      select: { id: true },
-    });
+  await clearUntickedLines(tx, { leaving, staying });
+  await tx.project.update({
+    where: { id: projectId },
+    data: { groupId: null, groupJoinedAt: null },
+    select: { id: true },
   });
 }
 

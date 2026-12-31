@@ -12,9 +12,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { FIGURES_FAILED } from "@/lib/utils/shared-projects";
 import { useBoxRead } from "./use-box-read";
-
-const FIGURES_FAILED = "Couldn't work out what changes. Please try again.";
 
 /** The names as the drawings join them: "Sugar Skull, Marigolds and Guitar". */
 export const nameList = (names: string[]) => new Intl.ListFormat("en-GB").format(names);
