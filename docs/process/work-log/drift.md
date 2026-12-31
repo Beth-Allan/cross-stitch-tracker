@@ -41,6 +41,33 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-31 · D-182 · The design archive is the artifact pages: Claude Design has closed, so D-08 cannot be carried out as written — ruled at `/design-session` DS-8, third sitting
+
+**What contradicts what.** Standing ruling D-08 (`WORKFLOW-OVERHAUL-HANDOFF.md` §2) has every drawing shown filed in a
+"Cross Stitch Tracker" Claude Design project, and protocol §8, the `/design-session` skill, DS-8's brief (trap ②) and
+`notes.md` ("Design drawings") all repeat it, through the `DesignSync` tool. The tool was verified in a session in
+August 2026 and has been in none of DS-7's four sittings or DS-8's three. Beth asked how to get it back. Claude Code's
+own release notes, read on this machine (version 2.1.358), say why it cannot come back: "Added a notice to
+`/design-sync` and `/design-login` that standalone Claude Design (claude.ai/design) closes by December 14, 2026", and
+later "Changed `/design-sync` to publish only to Design System artifacts, now that standalone Claude Design has closed".
+No tool named `DesignSync` is in the current tools reference (looked up through the Claude Code guide, 2026-12-31).
+
+**What was surfaced to Beth.** That the place the tool filed to has closed; that nothing is lost, since every drawing
+from DS-7 and DS-8 is on the private artifact pages whose addresses are in `notes.md` and `parts.md`; and three options:
+the artifact pages are the archive (recommended); the pages plus a copy of each page's files in the repository; or park
+it for `/cleanup`.
+
+**Her ruling, 2026-12-31.** "The artifact pages are the archive (Recommended)".
+
+**What it changes.** D-08 is superseded: a drawing shown at a `/design-session` is archived by being on its private
+artifact page, with the page's address and each drawing's address in the screen's canon (as `parts.md`, "The drawings",
+does) and in `notes.md` until the canon lands. Nothing is owed to a Claude Design project, and no session reports the
+tool missing. `notes.md`, "Design drawings", is corrected in this PR. The wording elsewhere is corrected in the PR of
+DS-8's fourth sitting, which already edits `CLAUDE.md` and a rule file: CLAUDE.md's "Process authority" gains D-08 beside
+D-03 as superseded, and protocol §8, the `/design-session` skill and DS-8's trap ② stop naming the Claude Design project
+and `DesignSync`. Not looked into: whether the "Cross Stitch Tracker" Claude Design project was ever created (the
+August notes say one was to be, at overhaul step 8, which has not run).
+
 ### 2026-12-31 · D-181 · Shared projects: fabric is read from what she links, a piece's sizes are drawn to scale with no verdict, and her second-look picks — ruled at `/design-session` DS-8, third sitting
 
 **What needed a ruling.** DS-8's second look ("Shared projects: second look", `docs/process/work-log/notes.md`, "Design

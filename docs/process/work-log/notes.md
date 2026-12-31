@@ -15,15 +15,15 @@ write yours with a clear "this is done when…" so a later session can tell.
 
 ---
 
-## Design drawings · how DS-7's and DS-8's pages are made, and what is still owed (D-08) — any `/design-session`
+## Design drawings · how DS-7's and DS-8's pages are made, and where they are kept (D-182) — any `/design-session`
 
-**Done when:** every drawing on every page named here, DS-7's and DS-8's, is in the "Cross Stitch Tracker" Claude
-Design project, and DS-8's canon lists its own drawings' addresses. Then retire this note.
+**Done when:** DS-8's canon lists its own drawings' addresses, as `parts.md` does for DS-7's. Then retire this note.
 
-**Owed.** Every drawing shown at DS-7, picked or not, goes to the "Cross Stitch Tracker" Claude Design project
-(D-08). The `DesignSync` tool was in none of DS-7's four sessions, and Beth has been told each time. The first
-session that has the tool does it: the pages and the address of every drawing are in
-`docs/design/screens/parts.md`, "The drawings".
+**Nothing is owed to Claude Design (D-182, 2026-12-31).** D-08 had every drawing filed in a "Cross Stitch Tracker"
+Claude Design project through the `DesignSync` tool. Standalone Claude Design closed in December 2026 and the tool went
+with it, so Beth ruled that the private artifact pages are the archive: a drawing is kept by being on its page, with the
+addresses in the canon. Do not report the tool as missing. The skill, protocol §8 and DS-8's trap ② still name it until
+DS-8's fourth sitting corrects them.
 
 **How the drawings are made.** A page's own files are all there is: `index.html` (the review page and questions 7
 to 10), `steps-b.js` (questions 11 to 14), `mock.html`, and three screen files chosen by the address after `#`:
@@ -47,8 +47,7 @@ far), `fresh=1` (nothing stitched or bought), `nl=0` (no colours yet), `all=1` (
 and `me` (whose page: `a`, `b`, `c`).
 The Supplies tab and the shopping list were copied from `supply-table/` and `features/shopping/` as they stood on
 2026-12-31. To look before sending: an `iframe` of the exact width in a local page, screenshot with headless Chrome
-(`--allow-file-access-from-files`). Its drawings are owed to the Claude Design project too: `DesignSync` was not in
-this session either, nor in the second sitting or the third.
+(`--allow-file-access-from-files`).
 
 "Shared projects: second look" (third sitting), questions 6 to 13 and "The rest" (C1 to C14):
 https://claude.ai/artifact/GdxvMzFiF4zpi3nLFaZNJu (slug `7ea2514b-de5b-4c39-b88c-332180566a12`). The first look's files
@@ -80,7 +79,8 @@ screen; if it does, it is hers. G-1's brief is corrected in the canon's PR eithe
 **Then the canon:** each section with its drawing's address; a table giving each Stage G item its sections; all
 fourteen briefs re-read against it and corrected in the same PR (D-181's last paragraph lists what moves); anything
 she picked that no item builds is briefed (10B's table, 11B's line, 12A's two doors, 13A's row are the likely ones);
-the two notes that say one screen family has canon; and the two facts by `/stitch-fact`'s steps, said back to her
+the two notes that say one screen family has canon; D-182's wording (CLAUDE.md's "Process authority", protocol §8, the
+`/design-session` skill, DS-8's trap ②, which makes that PR more than notes); and the two facts by `/stitch-fact`'s steps, said back to her
 first, with VOC's next two free numbers: the word "Shared projects", and "It varies" (D-179).
 
 ## A test that names the `docs` folder makes every doc code — any session writing a test · W-5b, W-5c
