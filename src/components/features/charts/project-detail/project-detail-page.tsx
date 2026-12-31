@@ -13,11 +13,14 @@ import { PartsCard } from "./parts-card";
 import { PartsTab } from "./parts-tab";
 import { AddPartsDialog } from "./add-parts-dialog";
 import { FinishProjectDialog, type ProjectOffer } from "./finish-project-dialog";
+import { ShareSuppliesDialog } from "@/components/features/shared-projects/share-supplies-dialog";
+import { SharedProjectsCard } from "@/components/features/shared-projects/shared-projects-card";
 import { ProjectSessionsTab } from "@/components/features/sessions/project-sessions-tab";
 import { stitchesForNoPart } from "@/components/features/sessions/session-part-names";
 import { canKitUpFirst } from "@/lib/utils/kitting";
 import { lastStitchedPart, partsForLogging } from "@/lib/utils/logging-parts";
 import { partsOut } from "@/lib/utils/parts-out";
+import { sharedProjectsPath } from "@/lib/utils/shared-projects";
 import { chartTotalStitches, countDisagreement } from "@/lib/utils/size-category";
 import { filesOfPart } from "./working-copies";
 import type { ProjectDetailProps } from "./types";
@@ -29,6 +32,7 @@ import type {
   ActiveProjectForPicker,
 } from "@/types/session";
 import type { CompletionEstimateState } from "@/types/stats";
+import type { SharedProjects } from "@/types/shared-projects";
 import type { FabricOption } from "@/components/features/supply-table";
 
 interface ProjectDetailPageProps {
@@ -43,6 +47,8 @@ interface ProjectDetailPageProps {
   completionEstimate?: CompletionEstimateState;
   /** null when the fabric query failed -- [] means no unassigned fabric to pick */
   fabricOptions?: FabricOption[] | null;
+  /** The shared projects it is in, itself included */
+  sharedWith?: SharedProjects | null;
 }
 
 export function ProjectDetailPage({
@@ -54,6 +60,7 @@ export function ProjectDetailPage({
   activeProjects,
   completionEstimate,
   fabricOptions,
+  sharedWith = null,
 }: ProjectDetailPageProps) {
   const router = useRouter();
   // Track status locally so overview tab reorders sections on status change
@@ -106,6 +113,10 @@ export function ProjectDetailPage({
   }
   const openAddParts = () => setAddingParts(true);
 
+  const [isSharing, setIsSharing] = useState(false);
+  const canShare = project !== null && project.groupId === null && !chart.isFormalKit;
+  const openShareSupplies = canShare ? () => setIsSharing(true) : undefined;
+
   const handleSeeAllParts = () => {
     void setTab("parts");
     // The link goes with the Overview, so the keyboard is handed to the tab it opened
@@ -153,6 +164,7 @@ export function ProjectDetailPage({
         }
         onStatusChange={handleStatusChange}
         onAddParts={project && !hasPartsTab ? openAddParts : undefined}
+        onShareSupplies={openShareSupplies}
       />
 
       {project && lastStitched && (
@@ -191,6 +203,16 @@ export function ProjectDetailPage({
                 />
               )
             }
+            sharedCard={
+              project &&
+              sharedWith && (
+                <SharedProjectsCard
+                  shared={sharedWith}
+                  projectId={project.id}
+                  imageUrls={imageUrls}
+                />
+              )
+            }
           />
         }
         partsContent={
@@ -217,6 +239,7 @@ export function ProjectDetailPage({
             <SuppliesTab
               project={project}
               supplies={supplies}
+              onShareSupplies={openShareSupplies}
               calculator={
                 fabricOptions !== undefined ? { fabricOptions, chartId: chart.id } : undefined
               }
@@ -259,6 +282,14 @@ export function ProjectDetailPage({
             partsExpected={project.partsExpected}
             onAdded={handlePartsAdded}
           />
+          {canShare && (
+            <ShareSuppliesDialog
+              open={isSharing}
+              onOpenChange={setIsSharing}
+              target={{ startFrom: project.id }}
+              onDone={(sharedProjectsId) => router.push(sharedProjectsPath(sharedProjectsId))}
+            />
+          )}
           <FinishProjectDialog
             projectId={project.id}
             projectName={chart.name}

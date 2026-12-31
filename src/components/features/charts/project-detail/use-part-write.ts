@@ -6,7 +6,7 @@ type Success<Result> = Extract<Result, { success: true }>;
 export type PartWrite = ReturnType<typeof usePartWrite>;
 
 /**
- * Runs one of the part actions for a form or box. A refusal, or an answer that never comes, lands
+ * Runs one of the part or shared-project actions for a form or box. A refusal, or an answer that never comes, lands
  * in `error` and leaves the caller open with what she typed; `onDone` runs only on success, with
  * what the action answered.
  */
@@ -37,7 +37,7 @@ export function usePartWrite() {
         if (result.success) onDone(result as Success<Result>);
         else setError(result.error);
       } catch (err) {
-        console.error("Part write failed:", err);
+        console.error("Write from a form or box failed:", err);
         setError("Something went wrong. Please try again.");
       }
     });

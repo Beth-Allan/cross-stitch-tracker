@@ -6,15 +6,28 @@ interface ProgressBarProps {
   max: number;
   className?: string;
   color?: string;
+  size?: keyof typeof SIZES;
 }
 
-export function ProgressBar({ value, max, className, color = "bg-primary" }: ProgressBarProps) {
+const SIZES = {
+  default: { gap: "gap-3", bar: "h-2", percent: "text-sm" },
+  thin: { gap: "gap-2", bar: "h-1.5", percent: "text-xs" },
+};
+
+export function ProgressBar({
+  value,
+  max,
+  className,
+  color = "bg-primary",
+  size = "default",
+}: ProgressBarProps) {
+  const styles = SIZES[size];
   const percentage = calculateProgressPercent(value, max);
 
   return (
-    <div className={cn("flex items-center gap-3", className)}>
+    <div className={cn("flex items-center", styles.gap, className)}>
       <div
-        className="bg-muted h-2 flex-1 rounded-full"
+        className={cn("bg-muted flex-1 rounded-full", styles.bar)}
         role="progressbar"
         aria-valuenow={percentage}
         aria-valuemin={0}
@@ -26,7 +39,9 @@ export function ProgressBar({ value, max, className, color = "bg-primary" }: Pro
           style={{ width: `${percentage}%` }}
         />
       </div>
-      <span className="text-muted-foreground font-mono text-sm tabular-nums">{percentage}%</span>
+      <span className={cn("text-muted-foreground font-mono tabular-nums", styles.percent)}>
+        {percentage}%
+      </span>
     </div>
   );
 }

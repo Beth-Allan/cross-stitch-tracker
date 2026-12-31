@@ -39,9 +39,17 @@ interface OverviewTabProps {
   sessionCount: number | null;
   /** The first card, on a project that has parts */
   partsCard?: React.ReactNode;
+  /** The last card, on a project that shares supplies */
+  sharedCard?: React.ReactNode;
 }
 
-export function OverviewTab({ chart, supplies, sessionCount, partsCard }: OverviewTabProps) {
+export function OverviewTab({
+  chart,
+  supplies,
+  sessionCount,
+  partsCard,
+  sharedCard,
+}: OverviewTabProps) {
   const project = chart.project;
 
   if (!project) {
@@ -264,6 +272,7 @@ export function OverviewTab({ chart, supplies, sessionCount, partsCard }: Overvi
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {partsCard}
         {sectionOrder.map((section) => sectionRenderers[section]())}
+        {sharedCard}
       </div>
       <ChartFileList chartId={chart.id} files={chart.files} />
     </div>

@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Layers, MoreHorizontal, Trash2 } from "lucide-react";
+import { Layers, Link2, MoreHorizontal, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import {
   DropdownMenu,
@@ -26,15 +26,22 @@ interface HeroKebabMenuProps {
   chartName: string;
   /** Left out where the project already has a Parts tab to add them on. */
   onAddParts?: () => void;
+  /** Left out on a project that shares already, and on a formal kit, which cannot. */
+  onShareSupplies?: () => void;
 }
 
 /**
  * Kebab overflow menu for the project detail hero.
- * Contains "Add parts", for a project with no Parts tab, and "Delete Project" with its
- * confirmation dialog.
+ * Contains "Add parts", for a project with no Parts tab, "Share supplies…", for one that can
+ * start sharing, and "Delete Project" with its confirmation dialog.
  * 44px touch target on trigger per UI-SPEC.
  */
-export function HeroKebabMenu({ chartId, chartName, onAddParts }: HeroKebabMenuProps) {
+export function HeroKebabMenu({
+  chartId,
+  chartName,
+  onAddParts,
+  onShareSupplies,
+}: HeroKebabMenuProps) {
   const router = useRouter();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -73,6 +80,12 @@ export function HeroKebabMenu({ chartId, chartName, onAddParts }: HeroKebabMenuP
             <DropdownMenuItem onClick={onAddParts}>
               <Layers className="size-4" />
               Add parts
+            </DropdownMenuItem>
+          )}
+          {onShareSupplies && (
+            <DropdownMenuItem onClick={onShareSupplies}>
+              <Link2 className="size-4" />
+              Share supplies…
             </DropdownMenuItem>
           )}
           <DropdownMenuItem variant="destructive" onClick={() => setDialogOpen(true)}>

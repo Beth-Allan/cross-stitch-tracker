@@ -384,21 +384,22 @@ The briefs were corrected against this file on 2026-12-31 (`build-plan.md`, DS-8
 briefed what had no item: G-15 and G-16. The order they run in is the plan's (Stage G's opening;
 supplies before fabric, D-184).
 
-| Section                                                                                           | Item       |
-| ------------------------------------------------------------------------------------------------- | ---------- |
-| Call 4's mark on a supply line                                                                    | G-1        |
-| What call 4 does to the shared need and have (G-R3, G-R4), call 11                                | G-9        |
-| §1, §2, §3's header and Projects cards, "Add project", "Rename", §13, calls 1 to 3, 5 to 7 and 22 | G-2        |
-| §11 with D-183 ③, calls 17, 20 and 21                                                             | G-3        |
-| §3's supply list, adding and removing a colour, §5 on the shared page, calls 8 to 10              | G-10       |
-| §1's sentence about adding colours on the shared page (call 25)                                   | G-10       |
-| Every other reader of a supply line skips an unticked one (call 4; G-R1)                          | G-16       |
-| §4, §5 on a project's tab, call 15                                                                | G-11       |
-| §1's sentence under a picked name (call 25)                                                       | G-11       |
-| Call 13                                                                                           | G-12       |
-| §6, call 24                                                                                       | G-13, G-14 |
-| §12                                                                                               | G-15       |
-| §7's card and "Fabric for…" box, §8 "Linked Projects", §9, calls 12, 16 and 20's delete box       | G-6        |
-| §2's line about fabric once pieces can be shared (call 3)                                         | G-6        |
-| §7's sizes list, §8 "Sizes" to scale, calls 14 and 18                                             | G-7        |
-| §10, and the same on the Add Chart form, calls 19 and 23                                          | G-8        |
+| Section                                                                                                              | Item       |
+| -------------------------------------------------------------------------------------------------------------------- | ---------- |
+| Call 4's mark on a supply line                                                                                       | G-1        |
+| What call 4 does to the shared need and have (G-R3, G-R4), call 11                                                   | G-9        |
+| §1 from a saved project, §2, §3's header and Projects cards, "Add project", "Rename", §13, calls 2, 3, 5 to 7 and 22 | G-2        |
+| §1 on the Add Chart form, call 1                                                                                     | G-2b       |
+| §11 with D-183 ③, calls 17, 20 and 21                                                                                | G-3        |
+| §3's supply list, adding and removing a colour, §5 on the shared page, calls 8 to 10                                 | G-10       |
+| §1's sentence about adding colours on the shared page (call 25)                                                      | G-10       |
+| Every other reader of a supply line skips an unticked one (call 4; G-R1)                                             | G-16       |
+| §4, §5 on a project's tab, call 15                                                                                   | G-11       |
+| §1's sentence under a picked name (call 25)                                                                          | G-11       |
+| Call 13                                                                                                              | G-12       |
+| §6, call 24                                                                                                          | G-13, G-14 |
+| §12                                                                                                                  | G-15       |
+| §7's card and "Fabric for…" box, §8 "Linked Projects", §9, calls 12, 16 and 20's delete box                          | G-6        |
+| §2's line about fabric once pieces can be shared (call 3)                                                            | G-6        |
+| §7's sizes list, §8 "Sizes" to scale, calls 14 and 18                                                                | G-7        |
+| §10, and the same on the Add Chart form, calls 19 and 23                                                             | G-8        |

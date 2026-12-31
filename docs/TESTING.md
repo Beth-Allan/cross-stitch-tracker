@@ -72,7 +72,7 @@ Inside `src/components/features/`, the weight sits in `stats/` (24), `supply-tab
 `charts/form-primitives/` (9) and `shopping/` (7). The stats feature directory is the single
 largest test surface in the repo — larger than every server action put together.
 
-`src/lib/queries/` contains only `stats/`; there is no general query layer.
+`src/lib/queries/` holds `stats/` and, beside it, the reads several actions or pages share.
 
 ## File structure
 

@@ -17,7 +17,8 @@ import {
   COVER_WARNING,
   optimizeCoverImage,
 } from "@/lib/actions/storage/cover-optimization";
-import { writeThenRecalculate } from "@/lib/actions/project-progress";
+import { holdProject, writeThenRecalculate } from "@/lib/actions/project-progress";
+import { CannotShareError, takingOut } from "@/lib/actions/shared-project-members";
 import { reworkCalculatedNeeds } from "@/lib/actions/thread-need-rework";
 import { chartFormSchema, batchSupplySchema } from "@/lib/validations/chart";
 import { isChartsOwnKey } from "@/lib/validations/upload";
@@ -25,6 +26,7 @@ import type { BatchSupplyInput, ChartFormInput, ChartFormValidated } from "@/lib
 import type { UpdateProjectSettingsInput } from "@/lib/validations/supply";
 import { updateProjectSettingsSchema } from "@/lib/validations/supply";
 import { parseCalendarDate } from "@/lib/utils/calendar-date";
+import { KIT_CANNOT_SHARE, sharedProjectsPath } from "@/lib/utils/shared-projects";
 import { PROJECT_STATUSES } from "@/lib/utils/status";
 import { loadPartFigures } from "@/lib/queries/part-stitches";
 import { PART_FIGURES_SELECT, PARTS_ORDER } from "@/lib/utils/logging-parts";
@@ -418,6 +420,15 @@ export async function updateChart(chartId: string, formData: ChartFormInput) {
     const coverChanged = chart.coverImageUrl !== existing.coverImageUrl;
 
     await writeThenRecalculate(existingProjectId, async (tx) => {
+      // Read once the project is held: it may have joined since the edit page opened
+      if (chart.isFormalKit) {
+        const saved = await tx.project.findUnique({
+          where: { id: existingProjectId },
+          select: { groupId: true },
+        });
+        if (saved?.groupId) throw new CannotShareError(KIT_CANNOT_SHARE);
+      }
+
       await tx.chart.update({
         where: { id: chartId },
         data: {
@@ -519,7 +530,7 @@ export async function updateChart(chartId: string, formData: ChartFormInput) {
     if (error instanceof z.ZodError) {
       return { success: false as const, error: firstValidationMessage(error) };
     }
-    if (error instanceof FabricAlreadyLinkedError) {
+    if (error instanceof FabricAlreadyLinkedError || error instanceof CannotShareError) {
       return { success: false as const, error: error.message };
     }
     console.error("updateChart error:", error);
@@ -545,6 +556,7 @@ export async function deleteChart(chartId: string) {
         // a chart will orphan the photo (maintenance ledger, 2026-08-17).
         project: {
           select: {
+            id: true,
             userId: true,
             sessions: { select: { photoKey: true } },
             parts: { select: { pictureKey: true, thumbnailKey: true } },
@@ -564,7 +576,19 @@ export async function deleteChart(chartId: string) {
       ...existing.project.parts.flatMap((part) => [part.pictureKey, part.thumbnailKey]),
     ].filter((key): key is string => Boolean(key));
 
-    await prisma.chart.delete({ where: { id: chartId } });
+    const projectId = existing.project.id;
+    const sharedProjectsId = await prisma.$transaction(async (tx) => {
+      await holdProject(tx, projectId);
+      const held = await tx.project.findUnique({
+        where: { id: projectId },
+        select: { groupId: true },
+      });
+      const groupId = held?.groupId ?? null;
+      const deleteRow = () => tx.chart.delete({ where: { id: chartId } });
+      if (groupId) await takingOut(tx, user.id, groupId, deleteRow);
+      else await deleteRow();
+      return groupId;
+    });
 
     // Rows first, objects second — matching `deleteChartFile`: a failure here
     // leaves an orphan, the residue this app tolerates, rather than a record
@@ -574,6 +598,7 @@ export async function deleteChart(chartId: string) {
     }
 
     revalidatePath("/charts");
+    if (sharedProjectsId) revalidatePath(sharedProjectsPath(sharedProjectsId));
     revalidateTag("stats", { expire: 0 });
     return { success: true as const };
   } catch (error) {

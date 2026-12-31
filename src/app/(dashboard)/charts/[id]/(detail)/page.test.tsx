@@ -14,6 +14,7 @@ const mockGetSessionsForProject = vi.fn();
 const mockGetProjectSessionStats = vi.fn();
 const mockGetActiveProjectsForPicker = vi.fn();
 const mockGetProjectCompletionEstimate = vi.fn();
+const mockGetSharedProjects = vi.fn();
 const mockNotFound = vi.fn(() => {
   throw new Error("NEXT_NOT_FOUND");
 });
@@ -44,6 +45,9 @@ vi.mock("@/lib/actions/session-actions", () => ({
 }));
 vi.mock("@/lib/queries/stats/completion-estimates", () => ({
   getProjectCompletionEstimate: (...args: unknown[]) => mockGetProjectCompletionEstimate(...args),
+}));
+vi.mock("@/lib/queries/shared-projects", () => ({
+  getSharedProjects: (...args: unknown[]) => mockGetSharedProjects(...args),
 }));
 vi.mock("@/components/features/charts/project-detail/project-detail-page", () => ({
   ProjectDetailPage: () => null,
@@ -130,6 +134,28 @@ describe("ChartDetailPage — honest failure states", () => {
 
     expect(mockGetPresignedImageUrls).toHaveBeenCalledWith(
       expect.arrayContaining([january.pictureKey, january.thumbnailKey]),
+    );
+  });
+
+  it("reads what a shared project shares with, and asks for the others' covers", async () => {
+    mockGetChart.mockResolvedValue({
+      id: "chart-1",
+      name: "Autumn Sampler",
+      coverImageUrl: null,
+      coverThumbnailUrl: null,
+      project: { id: "proj-1", groupId: "g1", ...NO_PARTS },
+    });
+    mockGetSharedProjects.mockResolvedValue({
+      id: "g1",
+      name: "Trio",
+      projects: [{ id: "proj-2", coverKey: "covers/c2/thumb.webp" }],
+    });
+
+    await renderDetailProps();
+
+    expect(mockGetSharedProjects).toHaveBeenCalledWith("user-1", "g1");
+    expect(mockGetPresignedImageUrls).toHaveBeenCalledWith(
+      expect.arrayContaining(["covers/c2/thumb.webp"]),
     );
   });
 
