@@ -133,6 +133,17 @@ describe("a colour the project does not use, on its own page", () => {
     expect(february.queryByRole("button", { name: "Same as January" })).not.toBeInTheDocument();
   });
 
+  it("is still in what removing a part says it takes away", async () => {
+    renderPage();
+    const january = await openPart("January");
+
+    await userEvent.click(january.getByRole("button", { name: "Remove part" }));
+
+    const box = await screen.findByRole("dialog", { name: "Remove January?" });
+    expect(box).toHaveTextContent("Its colour ticks go too");
+    expect(box).toHaveTextContent("The stitches you typed for them go as well");
+  });
+
   it("stays on the Supplies tab's own list, with its stitches", async () => {
     renderPage();
     await userEvent.click(screen.getByRole("tab", { name: "Supplies" }));

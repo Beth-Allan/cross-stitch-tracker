@@ -57,8 +57,9 @@ does), or skips them.
 
 **Her rulings, 2026-12-31.** ① "Yes, update it (Recommended)". ② "Yes, still count them (Recommended)".
 
-**What it changes.** The test's expected query gains the filter; its title and its counts stand. G-R1 gains the second
-exception: a warning of what a removal takes away counts every line.
+**What it changes.** The test's expected query gains the filter; its title and its counts stand. A warning of what a
+removal takes away counts every line, the box that removes a part included: `docs/ARCHITECTURE.md`, "Supply lines a
+project does not use", is the rule's home and lists the exceptions, and G-R1 points there.
 
 ### 2026-12-31 · D-186 · The shared supply list goes live before the shopping list knows about sharing — ruled at `/work-item G-10`
 

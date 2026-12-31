@@ -44,6 +44,8 @@ interface PartRowProps {
   projectId: string;
   chartId: string;
   part: PartData;
+  /** With its ticks for colours not in use, which go with it when it is removed */
+  partAsSaved: PartData;
   number: number;
   /** Every part of the project, in order: the places this one can move to. */
   parts: PartData[];
@@ -61,6 +63,7 @@ export function PartRow({
   projectId,
   chartId,
   part,
+  partAsSaved,
   number,
   parts,
   figures,
@@ -305,7 +308,7 @@ export function PartRow({
         open={removing}
         onOpenChange={setRemoving}
         projectId={projectId}
-        part={part}
+        part={partAsSaved}
         parts={parts}
         figures={figures}
         fileCount={files.length}

@@ -3463,8 +3463,8 @@ ruling it says so, and DS-8 puts it to her.
   supply line. **Which shared colours a project uses is a tick on its own line** (the canon's call 4,
   D-183 ②): unticking keeps the line, with its stitches and its have, and marks it not in use; a
   colour the project has no line for reads as unticked too, and ticking it makes the line. **Every
-  reader of a project's supply lines skips a line not in use, unless it is adding up a have** or warning
-  of what a removal takes away (D-187), Stage
+  reader of a project's supply lines skips a line not in use,** with the exceptions `docs/ARCHITECTURE.md`
+  gives ("Supply lines a project does not use", the rule's home; D-187), Stage
   G's or not: G-16 finds them by search, before G-11 lets her untick (known on 2026-12-31:
   `queries/stats/thread-insights.ts`, which is review-gated, `project-dashboard-actions.ts`, and a
   part's colours in `part-colours.ts`). The

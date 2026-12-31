@@ -21,6 +21,8 @@ interface PartsTabProps {
   projectId: string;
   chartId: string;
   parts: PartData[];
+  /** The same parts with every tick they hold, where `parts` leaves out a colour not in use */
+  partsAsSaved?: PartData[];
   /** The chart's own size, which its total is worked out from beside the parts */
   chart: PartFigures["chart"];
   /** The project's threads, whose skeins may be worked out from the parts */
@@ -48,6 +50,7 @@ export function PartsTab({
   projectId,
   chartId,
   parts,
+  partsAsSaved = parts,
   chart,
   threads,
   files,
@@ -179,6 +182,7 @@ export function PartsTab({
             projectId={projectId}
             chartId={chartId}
             part={part}
+            partAsSaved={partsAsSaved.find(({ id }) => id === part.id) ?? part}
             number={index + 1}
             parts={parts}
             figures={{ chart, partsExpected, threads }}

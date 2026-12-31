@@ -226,6 +226,7 @@ export function ProjectDetailPage({
               projectId={project.id}
               chartId={chart.id}
               parts={inUse?.parts ?? parts}
+              partsAsSaved={parts}
               chart={chart}
               threads={inUse?.supplies.threads ?? []}
               files={chart.files}
