@@ -432,6 +432,34 @@ describe("adding a chart that shares supplies", () => {
     expect(await lines()).toEqual(before);
   });
 
+  it("keeps the colours a joining chart brings, in use, and the others' as they were", async () => {
+    const payload = await supplies();
+    const first = await createChartWithSupplies(
+      { ...newChart("Sugar Skull"), sharesWith: { kind: "new", name: "Trio" } },
+      payload,
+    );
+    assertSuccess(first);
+    const { id } = await database.prisma.projectGroup.findFirstOrThrow();
+    const before = await lines();
+
+    const second = await createChartWithSupplies(
+      { ...newChart("Marigolds"), sharesWith: { kind: "existing", id } },
+      { threads: [{ ...payload.threads[0], stitchCount: 900, need: 4, have: 3 }] },
+    );
+
+    assertSuccess(second);
+    expect(await namesIn(id)).toEqual(["Sugar Skull", "Marigolds"]);
+    const after = await lines();
+    expect(after).toHaveLength(2);
+    expect(after).toContainEqual(before[0]);
+    expect(after.find((line) => line.id !== before[0].id)).toMatchObject({
+      stitchCount: 900,
+      quantityRequired: 4,
+      quantityAcquired: 3,
+      notInUse: false,
+    });
+  });
+
   it("refreshes the pages of the shared projects it joined", async () => {
     const id = await started("Trio", (await project("Sugar Skull")).id);
     vi.mocked(revalidatePath).mockClear();
