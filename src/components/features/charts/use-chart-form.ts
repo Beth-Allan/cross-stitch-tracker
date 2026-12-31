@@ -5,7 +5,8 @@ import type { Designer, Genre, ProjectStatus } from "@/generated/prisma/client";
 import type { ChartWithProject } from "@/types/chart";
 import type { SizeCategory } from "@/lib/utils/size-category";
 import { calculateSizeCategory, getEffectiveStitchCount } from "@/lib/utils/size-category";
-import { chartFormSchema } from "@/lib/validations/chart";
+import { chartFormSchema, newChartSchema } from "@/lib/validations/chart";
+import { NAME_THEM, type SharesWith } from "@/lib/validations/shared-projects";
 import { toast } from "sonner";
 import { createChart, createChartWithSupplies, updateChart } from "@/lib/actions/chart-actions";
 import type { CalcParams, SupplyRow } from "@/components/features/supply-table/types";
@@ -52,6 +53,8 @@ export interface ChartFormValues {
   wantToStartNext: boolean;
   preferredStartSeason: string | null;
   startingStitches: number;
+  /** Asked on the Add Chart form only. */
+  sharesWith: SharesWith;
 }
 
 interface UseChartFormOptions {
@@ -78,6 +81,7 @@ const ERROR_MAP: Record<string, string> = {
   "project.status": "Please select a status",
   "project.partsExpected": "Parts expected must be 1 or more, or left empty",
   "project.startingStitches": "Starting stitches must be 0 or more, or left empty",
+  "sharesWith.name": NAME_THEM,
 };
 
 const STILL_UPLOADING = "A working copy is still uploading. Save once it has finished.";
@@ -139,6 +143,7 @@ function buildInitialValues(data?: ChartWithProject): ChartFormValues {
       wantToStartNext: false,
       preferredStartSeason: null,
       startingStitches: 0,
+      sharesWith: null,
     };
   }
 
@@ -173,6 +178,7 @@ function buildInitialValues(data?: ChartWithProject): ChartFormValues {
     preferredStartSeason: project?.preferredStartSeason ?? null,
     startingStitches: project?.startingStitches ?? 0,
     partsExpected: project?.partsExpected ?? null,
+    sharesWith: null,
   };
 }
 
@@ -251,6 +257,8 @@ export function useChartForm({
         delete updated[`project.${key}`];
         // The form's name for the files is not the schema's
         if (key === "uploadedFiles") delete updated["chart.fileKeys"];
+        if (key === "sharesWith" || key === "isFormalKit") delete updated["sharesWith"];
+        if (key === "sharesWith") delete updated["sharesWith.name"];
         return updated;
       });
     },
@@ -307,9 +315,11 @@ export function useChartForm({
           wastePercent: calcParams.wastePercent,
         }),
       },
+      ...(mode === "create" && { sharesWith: values.sharesWith }),
     };
 
-    const result = chartFormSchema.safeParse(formData);
+    const schema = mode === "create" ? newChartSchema : chartFormSchema;
+    const result = schema.safeParse(formData);
     if (!result.success) {
       const formatted = formatErrors(result.error);
       setErrors(formatted);

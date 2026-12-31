@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { ProjectStatus } from "@/generated/prisma/client";
+import { KIT_CANNOT_SHARE } from "@/lib/utils/shared-projects";
 import { PROJECT_STATUSES } from "@/lib/utils/status";
 import {
   optionalDateBox,
@@ -9,6 +10,7 @@ import {
   optionalUrl,
   wholeNumber,
 } from "@/lib/validations/fields";
+import { sharesWithSchema } from "@/lib/validations/shared-projects";
 import { updateProjectSettingsSchema } from "@/lib/validations/supply";
 import { parseStorageKey } from "@/lib/validations/upload";
 
@@ -108,6 +110,17 @@ export const chartFormSchema = z.object({
     // create, the saved value on edit — so a form that never shows the calculator cannot reset it.
     .extend(updateProjectSettingsSchema.shape),
 });
+
+/** A chart being added, which can share supplies from the start. A saved one joins on its own page. */
+export const newChartSchema = chartFormSchema
+  .extend({ sharesWith: sharesWithSchema })
+  .refine(({ chart, sharesWith }) => !(chart.isFormalKit && sharesWith), {
+    error: KIT_CANNOT_SHARE,
+    path: ["sharesWith"],
+  });
+
+export type NewChartInput = z.input<typeof newChartSchema>;
+export type NewChartValidated = z.output<typeof newChartSchema>;
 
 export type ChartFormInput = z.input<typeof chartFormSchema>;
 

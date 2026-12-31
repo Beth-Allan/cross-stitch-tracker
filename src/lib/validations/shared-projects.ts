@@ -4,6 +4,8 @@ import { tooLong } from "@/lib/validations/fields";
 /** The text limit, exported so the name box stops at the same length its schema does. */
 export const MAX_SHARED_NAME_LENGTH = 200;
 
+export const NAME_THEM = "Give them a name";
+
 /** A bound on one request, far past the projects she has */
 const MAX_PROJECTS_PER_SHARE = 2_000;
 
@@ -12,7 +14,7 @@ export const sharedProjectsIdSchema = z.string().trim().min(1).max(64);
 const name = z
   .string()
   .trim()
-  .min(1, "Give them a name")
+  .min(1, NAME_THEM)
   .max(MAX_SHARED_NAME_LENGTH, tooLong("Name", MAX_SHARED_NAME_LENGTH));
 
 /** In the order they join. */
@@ -26,6 +28,16 @@ export const startSharedProjectsSchema = z.object({ name, projectIds });
 export const addToSharedProjectsSchema = z.object({ projectIds });
 export const renameSharedProjectsSchema = z.object({ name });
 
+/** What a new chart shares supplies with, or null on its own. */
+export const sharesWithSchema = z
+  .discriminatedUnion("kind", [
+    z.object({ kind: z.literal("new"), name }),
+    z.object({ kind: z.literal("existing"), id: sharedProjectsIdSchema }),
+  ])
+  .nullable()
+  .default(null);
+
+export type SharesWith = Exclude<z.input<typeof sharesWithSchema>, undefined>;
 export type StartSharedProjectsInput = z.input<typeof startSharedProjectsSchema>;
 export type AddToSharedProjectsInput = z.input<typeof addToSharedProjectsSchema>;
 export type RenameSharedProjectsInput = z.input<typeof renameSharedProjectsSchema>;

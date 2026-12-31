@@ -6,6 +6,7 @@ import { lineNameOf } from "@/lib/utils/supply-label";
 import { countFor, threadNeed } from "@/components/features/supply-table/thread-need";
 import { FABRIC_COUNTS } from "@/types/fabric";
 import { fabricSchema } from "@/lib/validations/fabric";
+import type { SharesWith } from "@/lib/validations/shared-projects";
 import { updateProjectSettingsSchema } from "@/lib/validations/supply";
 
 export const DRAFT_KEY = "chart-draft";
@@ -199,6 +200,7 @@ export function loadDraftV2(
   validStorageIds: string[],
   validAppIds: string[],
   validFabricIds: string[] = [],
+  validSharedProjectsIds: string[] = [],
 ): { form: ChartFormValues; supplies: SupplyRow[]; calcParams: CalcParams } | null {
   try {
     const raw = localStorage.getItem(DRAFT_KEY);
@@ -232,6 +234,7 @@ export function loadDraftV2(
     if (merged.stitchingAppId && !validAppIds.includes(merged.stitchingAppId)) {
       merged.stitchingAppId = null;
     }
+    merged.sharesWith = restoredSharing(merged.sharesWith, validSharedProjectsIds);
     if (merged.plannedFabricCount !== null && !isOfferedCount(merged.plannedFabricCount)) {
       merged.plannedFabricCount = null;
     }
@@ -261,6 +264,15 @@ export function loadDraftV2(
   } catch {
     return null;
   }
+}
+
+/** What the draft was to share with, or on its own when those have gone or cannot be read. */
+function restoredSharing(saved: unknown, validIds: string[]): SharesWith {
+  if (typeof saved !== "object" || saved === null) return null;
+  const { kind, name, id } = saved as Record<string, unknown>;
+  if (kind === "new" && typeof name === "string") return { kind, name };
+  if (kind === "existing" && typeof id === "string" && validIds.includes(id)) return { kind, id };
+  return null;
 }
 
 const CALC_PARAM_KEYS = ["fabricCount", "strandCount", "overCount", "wastePercent"] as const;

@@ -2,12 +2,13 @@ import { prisma } from "@/lib/db";
 import { listCoverKey } from "@/lib/utils/cover-keys";
 import { calculateProgressPercent } from "@/lib/utils/progress";
 import { FINISHED_STATUSES } from "@/lib/utils/series-progress";
+import { projectCount } from "@/lib/utils/shared-projects";
 import {
   chartTotalStitches,
   PART_SIZE_SELECT,
   PROJECT_PARTS_SELECT,
 } from "@/lib/utils/size-category";
-import type { SharedProjects } from "@/types/shared-projects";
+import type { SharedProjects, SharedProjectsToJoin } from "@/types/shared-projects";
 
 /** Her shared projects, or null when they are missing or someone else's. */
 export async function getSharedProjects(
@@ -56,4 +57,23 @@ export async function getSharedProjects(
       coverKey: listCoverKey(chart),
     })),
   };
+}
+
+/** The shared projects she has, by name, for a chart she is adding to pick from. */
+export async function getSharedProjectsToJoin(userId: string): Promise<SharedProjectsToJoin[]> {
+  const groups = await prisma.projectGroup.findMany({
+    where: { userId },
+    orderBy: [{ name: "asc" }, { id: "asc" }],
+    select: {
+      id: true,
+      name: true,
+      projects: { select: { chart: { select: { name: true } } } },
+    },
+  });
+
+  return groups.map(({ id, name, projects }) => ({
+    id,
+    name,
+    holds: projects.length === 1 ? projects[0].chart.name : projectCount(projects.length),
+  }));
 }

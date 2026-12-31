@@ -10,6 +10,14 @@ export interface ProjectToShare {
   whyNot: string | null;
 }
 
+/** Shared projects a new chart can join. */
+export interface SharedProjectsToJoin {
+  id: string;
+  name: string;
+  /** The project in it while there is one ("Sugar Skull"), then how many ("4 projects") */
+  holds: string;
+}
+
 export interface SharedProject {
   id: string;
   chartId: string;

@@ -4,18 +4,29 @@ import { getStorageLocationsWithStats } from "@/lib/actions/storage-location-act
 import { getStitchingAppsWithStats } from "@/lib/actions/stitching-app-actions";
 import { getUnassignedFabrics } from "@/lib/actions/fabric-actions";
 import { getSeriesWithStats } from "@/lib/actions/series-actions";
+import { requireAuth } from "@/lib/auth-guard";
+import { getSharedProjectsToJoin } from "@/lib/queries/shared-projects";
 import { ChartMergedForm } from "@/components/features/charts/chart-merged-form";
 
 export default async function NewChartPage() {
-  const [designers, genres, storageLocations, stitchingApps, unassignedFabrics, series] =
-    await Promise.all([
-      getDesigners(),
-      getGenres(),
-      getStorageLocationsWithStats(),
-      getStitchingAppsWithStats(),
-      getUnassignedFabrics(),
-      getSeriesWithStats(),
-    ]);
+  const user = await requireAuth();
+  const [
+    designers,
+    genres,
+    storageLocations,
+    stitchingApps,
+    unassignedFabrics,
+    series,
+    sharedProjects,
+  ] = await Promise.all([
+    getDesigners(),
+    getGenres(),
+    getStorageLocationsWithStats(),
+    getStitchingAppsWithStats(),
+    getUnassignedFabrics(),
+    getSeriesWithStats(),
+    getSharedProjectsToJoin(user.id),
+  ]);
 
   return (
     <ChartMergedForm
@@ -25,6 +36,7 @@ export default async function NewChartPage() {
       stitchingApps={stitchingApps}
       unassignedFabrics={unassignedFabrics}
       series={series}
+      sharedProjects={sharedProjects}
     />
   );
 }

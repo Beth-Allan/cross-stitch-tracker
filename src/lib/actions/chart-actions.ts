@@ -18,11 +18,22 @@ import {
   optimizeCoverImage,
 } from "@/lib/actions/storage/cover-optimization";
 import { holdProject, writeThenRecalculate } from "@/lib/actions/project-progress";
-import { CannotShareError, takingOut } from "@/lib/actions/shared-project-members";
+import {
+  addTo,
+  CannotShareError,
+  startWith,
+  takingOut,
+} from "@/lib/actions/shared-project-members";
 import { reworkCalculatedNeeds } from "@/lib/actions/thread-need-rework";
-import { chartFormSchema, batchSupplySchema } from "@/lib/validations/chart";
+import { batchSupplySchema, chartFormSchema, newChartSchema } from "@/lib/validations/chart";
 import { isChartsOwnKey } from "@/lib/validations/upload";
-import type { BatchSupplyInput, ChartFormInput, ChartFormValidated } from "@/lib/validations/chart";
+import type {
+  BatchSupplyInput,
+  ChartFormInput,
+  ChartFormValidated,
+  NewChartInput,
+  NewChartValidated,
+} from "@/lib/validations/chart";
 import type { UpdateProjectSettingsInput } from "@/lib/validations/supply";
 import { updateProjectSettingsSchema } from "@/lib/validations/supply";
 import { parseCalendarDate } from "@/lib/utils/calendar-date";
@@ -74,16 +85,16 @@ function isApproximateCount(chart: ChartFormValidated["chart"]): boolean {
 
 /**
  * Create a chart + project inside an existing transaction, then link fabric
- * if provided. Shared by createChart and createChartWithSupplies to avoid
+ * and share its supplies if asked. Shared by createChart and createChartWithSupplies to avoid
  * duplicating ~60 lines of creation + ownership logic.
  */
 async function createChartAndProject(
   tx: Prisma.TransactionClient,
-  validated: ChartFormValidated,
+  validated: NewChartValidated,
   files: VerifiedChartFile[],
   userId: string,
 ) {
-  const { chart, project } = validated;
+  const { chart, project, sharesWith } = validated;
 
   const result = await tx.chart.create({
     data: {
@@ -151,7 +162,28 @@ async function createChartAndProject(
     });
   }
 
+  if (sharesWith && result.project) {
+    const projectIds = [result.project.id];
+    if (sharesWith.kind === "new") {
+      await startWith(tx, userId, { name: sharesWith.name, projectIds });
+    } else {
+      await addTo(tx, userId, { sharedProjectsId: sharesWith.id, projectIds });
+    }
+  }
+
   return result;
+}
+
+/** What a chart just added has made stale, the shared projects it joined included. */
+function refreshAfterCreate({ sharesWith }: NewChartValidated) {
+  revalidatePath("/charts");
+  revalidatePath("/series");
+  revalidatePath("/fabric");
+  if (sharesWith?.kind === "existing") {
+    revalidatePath(sharedProjectsPath(sharesWith.id));
+    revalidatePath("/charts/[id]", "page");
+  }
+  revalidateTag("stats", { expire: 0 });
 }
 
 /**
@@ -260,11 +292,11 @@ async function applyCoverOptimization(
   return optimized && !optimized.ok ? COVER_WARNING : undefined;
 }
 
-export async function createChart(formData: ChartFormInput) {
+export async function createChart(formData: NewChartInput) {
   const user = await requireAuth();
 
   try {
-    const validated = chartFormSchema.parse(formData);
+    const validated = newChartSchema.parse(formData);
     if (!(await submittedCoverKeysAreOwn(validated.chart, null))) {
       return { success: false as const, error: FOREIGN_COVER_ERROR };
     }
@@ -281,16 +313,13 @@ export async function createChart(formData: ChartFormInput) {
 
     const coverWarning = await applyCoverOptimization(created.id, validated.chart, []);
 
-    revalidatePath("/charts");
-    revalidatePath("/series");
-    revalidatePath("/fabric");
-    revalidateTag("stats", { expire: 0 });
+    refreshAfterCreate(validated);
     return { success: true as const, chartId: created.id, warning: coverWarning };
   } catch (error) {
     if (error instanceof z.ZodError) {
       return { success: false as const, error: firstValidationMessage(error) };
     }
-    if (error instanceof FabricAlreadyLinkedError) {
+    if (error instanceof FabricAlreadyLinkedError || error instanceof CannotShareError) {
       return { success: false as const, error: error.message };
     }
     console.error("createChart error:", error);
@@ -306,13 +335,13 @@ export async function createChart(formData: ChartFormInput) {
  * Nothing is persisted until this atomic $transaction succeeds.
  */
 export async function createChartWithSupplies(
-  formData: ChartFormInput,
+  formData: NewChartInput,
   supplyPayload: BatchSupplyInput,
 ) {
   const user = await requireAuth();
 
   try {
-    const validated = chartFormSchema.parse(formData);
+    const validated = newChartSchema.parse(formData);
     const supplies = batchSupplySchema.parse(supplyPayload);
     if (!(await submittedCoverKeysAreOwn(validated.chart, null))) {
       return { success: false as const, error: FOREIGN_COVER_ERROR };
@@ -376,16 +405,13 @@ export async function createChartWithSupplies(
 
     const coverWarning = await applyCoverOptimization(created.id, validated.chart, []);
 
-    revalidatePath("/charts");
-    revalidatePath("/series");
-    revalidatePath("/fabric");
-    revalidateTag("stats", { expire: 0 });
+    refreshAfterCreate(validated);
     return { success: true as const, chartId: created.id, warning: coverWarning };
   } catch (error) {
     if (error instanceof z.ZodError) {
       return { success: false as const, error: firstValidationMessage(error) };
     }
-    if (error instanceof FabricAlreadyLinkedError) {
+    if (error instanceof FabricAlreadyLinkedError || error instanceof CannotShareError) {
       return { success: false as const, error: error.message };
     }
     console.error("createChartWithSupplies error:", error);

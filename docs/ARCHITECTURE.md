@@ -102,7 +102,7 @@ Twenty-eight files, one per domain; seven of them, the R2 storage family, sit in
 
 Key files:
 
-- `chart-actions.ts` — Chart CRUD + gallery/detail queries
+- `chart-actions.ts` — Chart CRUD + gallery/detail queries; a new chart can start or join shared projects in the same transaction
 - `series-actions.ts` — Series CRUD, adding and removing a series' charts, plus `getSeriesWithStats()` and `getSeriesDetail()`
 - `shared-project-actions.ts` — starting, naming and adding to shared projects, and the list its box offers
 - `shared-project-members.ts` — who is in which shared projects: `startWith`, `addTo` and `takingOut`, each inside the caller's transaction, projects held before shared projects (not `"use server"`, see above)
