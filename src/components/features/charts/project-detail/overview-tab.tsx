@@ -11,12 +11,14 @@ import {
 } from "lucide-react";
 import { InfoCard } from "@/components/features/charts/info-card";
 import { DetailRow } from "@/components/features/charts/detail-row";
+import { PartsOutProgress } from "@/components/features/charts/parts-out-progress";
 import { ProgressBar } from "@/components/features/charts/progress-bar";
 import { chartTotal, measurableStitches } from "@/lib/utils/size-category";
 import { formatTimestamp } from "@/components/features/gallery/gallery-format";
 import { formatNumber } from "@/lib/utils/format-number";
 import { formatCalendarDate } from "@/lib/utils/calendar-date";
 import { areSuppliesReady } from "@/lib/utils/kitting";
+import { partsOut } from "@/lib/utils/parts-out";
 import { suppliesToKit } from "./part-colours";
 import { overviewSections, type OverviewSection } from "./types";
 import type { ProjectDetailProps } from "./types";
@@ -50,6 +52,7 @@ export function OverviewTab({ chart, supplies, sessionCount, partsCard }: Overvi
 
   const total = chartTotal(chart, project);
   const measurable = measurableStitches(total);
+  const out = partsOut(chart, project);
 
   const startingStitches = project.startingStitches;
   const untracked = project.parts.reduce((sum, part) => sum + part.untracked, 0);
@@ -76,7 +79,11 @@ export function OverviewTab({ chart, supplies, sessionCount, partsCard }: Overvi
     progress: () => (
       <InfoCard key="progress" icon={Scissors} title="Stitching Progress">
         <div className="space-y-1">
-          <ProgressBar value={project.stitchesCompleted} max={measurable} className="mb-4" />
+          {out ? (
+            <PartsOutProgress partsOut={out} className="mb-4" />
+          ) : (
+            <ProgressBar value={project.stitchesCompleted} max={measurable} className="mb-4" />
+          )}
           <div>
             <DetailRow
               label="Completed"

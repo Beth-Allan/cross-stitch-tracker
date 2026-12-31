@@ -16,6 +16,7 @@ import { FinishProjectDialog, type ProjectOffer } from "./finish-project-dialog"
 import { ProjectSessionsTab } from "@/components/features/sessions/project-sessions-tab";
 import { canKitUpFirst } from "@/lib/utils/kitting";
 import { lastStitchedPart, partsForLogging } from "@/lib/utils/logging-parts";
+import { partsOut } from "@/lib/utils/parts-out";
 import { chartTotalStitches, countDisagreement } from "@/lib/utils/size-category";
 import { filesOfPart } from "./working-copies";
 import type { ProjectDetailProps } from "./types";
@@ -163,6 +164,7 @@ export function ProjectDetailPage({
                 <PartsCard
                   parts={parts}
                   partsExpected={project.partsExpected}
+                  partsOut={partsOut(chart, project)}
                   lastStitched={lastStitched}
                   imageUrls={imageUrls}
                   onSeeAll={handleSeeAllParts}

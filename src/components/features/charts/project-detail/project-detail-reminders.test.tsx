@@ -69,15 +69,20 @@ function renderPage({
   partsExpected = null,
   files = [],
   imageUrls = {},
+  stitchCount = 32400,
+  stitchesCompleted = 0,
 }: {
   parts: PartData[];
   partsExpected?: number | null;
+  stitchCount?: number;
+  stitchesCompleted?: number;
   files?: ChartFileData[];
   imageUrls?: Record<string, string>;
 }) {
   const chart = createMockChartWithRelations({
     name: "Twelve Months",
-    project: { status: "IN_PROGRESS", parts, partsExpected },
+    stitchCount,
+    project: { status: "IN_PROGRESS", parts, partsExpected, stitchesCompleted },
   });
   return render(
     <ProjectDetailPage
@@ -140,6 +145,31 @@ describe("the Parts card on the Overview", () => {
     expect(squares()).toHaveLength(12);
     expect(squares()[3]).toHaveTextContent(/^4Part 4, not out yet$/);
     expect(screen.getAllByText(/, not out yet$/)).toHaveLength(9);
+  });
+
+  it.each([
+    [
+      "caught up while she waits for the next release",
+      partsNamed(["Part 1", "Part 2"], { "Part 1": FINISHED, "Part 2": FINISHED }),
+      /^Caught up · 2 of 2 parts out · 25% of the whole design$/,
+    ],
+    [
+      "how far along she is with the parts that are out",
+      partsNamed(["Part 1", "Part 2", "Part 3"], { "Part 1": FINISHED, "Part 2": FINISHED }),
+      /^67% of the parts out so far · 25% of the whole design$/,
+    ],
+  ])("says a SAL is %s", (_case, parts, line) => {
+    renderPage({ parts, partsExpected: 8, stitchCount: 21600, stitchesCompleted: 5400 });
+
+    const card = within(screen.getByRole("list", { name: "Parts" }).parentElement!);
+    expect(card.getByText(/parts out/, { selector: "p" })).toHaveTextContent(line);
+  });
+
+  it("says nothing of the parts out once every expected part is in", () => {
+    renderPage({ parts: TWELVE, partsExpected: 12, stitchesCompleted: 7398 });
+
+    expect(screen.queryByText(/of the whole design/)).not.toBeInTheDocument();
+    expect(screen.queryByText("Caught up")).not.toBeInTheDocument();
   });
 
   it("draws a hundred of the parts still to come, and says how many more there are", () => {

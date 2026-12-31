@@ -53,7 +53,7 @@ export interface ProjectDetailProps {
       plannedFabricCount: number | null;
       partsExpected: number | null;
       parts: (SizeFigures &
-        Pick<PartData, "name" | "colourIds" | "colourStitches" | "untracked">)[];
+        Pick<PartData, "name" | "finishedAt" | "colourIds" | "colourStitches" | "untracked">)[];
       storageLocation: { id: string; name: string } | null;
       stitchingApp: { id: string; name: string } | null;
       fabric: { id: string; name: string; count: number; brand: { name: string } } | null;

@@ -1272,35 +1272,60 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
 - **Gate changes:** none. Review-gated paths touched: none expected.
 - **Done-when:** all five rows Resolved; every removal and retitle approved on the record; gate green, layer 1 passed.
 
-### F-37 A SAL says "Caught up" while she waits for the next release — **created by Beth's ruling D-175 (2026-12-30, `/walkthrough S`); ungated; UI-touching, and not drawn: Beth sees how it looks before it is built, and gives her word before merge**
+### F-37 A SAL says "Caught up" on its own page while she waits for the next release — **created by Beth's ruling D-175 (2026-12-30, `/walkthrough S`); split at its size check the same day, the cards going to F-37b; ungated; UI-touching: Beth's word on the preview before merge**
 
 - **Goal:** with 3 of 12 parts out and all three stitched, a SAL reads about 25% and nothing says that there is
   nothing left to stitch. Beth wants to see that she is up to date, beside how much of the whole design is done.
-- **Evidence:** D-175 (Beth, 2026-12-30): "if I'm caught up on a SAL, it says I'm 100% complete until I add a new part?
-  Because I am 100% complete until the next release?" Offered 25% as today, only the parts that are out, or both, she
-  said: "Yes, C would be my preference". C as put to her: "Caught up · 3 of 3 parts out", with "25% of the whole
-  design" beside it; when a new part arrives, how far along she is with what is out, such as "75% of the parts out so
-  far". The canon, `docs/design/screens/parts.md` §1, §9 and §12; how its drawings were made is in `notes.md`, "Design
-  drawings". The code: `partsTally` (`src/lib/utils/parts-tally.ts`),
-  `parts-card.tsx`, `project-detail-hero.tsx` and `overview-tab.tsx` (today's percentage), `countedPartsSum` (`src/lib/utils/size-category.ts`, which adds up real
-  counts only).
+- **Evidence:** D-175 ("Yes, C would be my preference") and D-176, which rules the look (two bars), the places ("All
+  three places") and the stitches given to no part ("Count them"). The canon, `docs/design/screens/parts.md` §9, "A SAL
+  with parts still to come". The code: `partsOut` (`src/lib/utils/parts-out.ts`), `parts-out-progress.tsx`,
+  `overview-tab.tsx`, `parts-card.tsx`, `project-detail-hero.tsx`.
 - **Standard:** S-0's S-R2 and S-R7. The project's total, size label, finish estimate and percentage of the whole stay as
   they are: this is a second figure, worked out when read and never stored. "Caught up" needs every part that is in to be
   finished, and fewer in than expected; it needs no stitch counts. The percentage of what is out needs a real count on
-  every part that is in, because a frame's width × height covers the parts inside it (D-163). A project with every
-  expected part in, with no expected number, or with no parts is unchanged. The canon gains what is built.
+  every part that is in, because a frame's width × height covers the parts inside it (D-163), and counts every stitch on
+  the project (D-176 ③).
 - **Traps:** ① `partPercent` and `partSize` count a part's width × height as its size, which is right for that part's own
   row and wrong for a sum: S-3 was sent back for adding a SAL frame's rectangle to the parts inside it (D-163).
-- **Open, for Beth, at the start:** ① where it shows. She was told the Overview's Parts card is the likely place; the
-  hero, the gallery card and the dashboards also say how a project stands. ② Whether stitches given to no part, and
-  starting stitches, count towards the percentage of what is out: no part can claim them, so without them it can
-  read low.
-- **Done-when:** Beth has seen it drawn, and answered ① and ②, before it is built; then test-first, on parts of 1,000 with
-  twelve expected and a project of 12,000: three in and finished → "Caught up" and 25% of the whole; a fourth added →
-  no "Caught up", 75% of the parts out and 25% of the whole; three in and finished, one with only a width × height →
-  still "Caught up"; that one unfinished → no percentage of the parts out; all twelve in, none expected, or no parts → the screens
-  as they are today; the project's total, size label, finish estimate and percentage of the whole are what they were
-  before this item in every case above; the canon says what was built; preview seen.
+- **Done-when:** Beth has seen it drawn before it is built; then test-first, on parts of 1,000 with twelve expected and a
+  project of 12,000: three in and finished → "Caught up" and 25% of the whole; a fourth added → no "Caught up", 75% of
+  the parts out and 25% of the whole; three in and finished, one with only a width × height → still "Caught up"; that one
+  unfinished → no percentage of the parts out; all twelve in, none expected, or no parts → the screens as they are today;
+  the project's total, size label, finish estimate and percentage of the whole are what they were before this item in
+  every case above; the canon says what was built; preview seen.
+
+### F-37b The cards say "Caught up" too — **split from F-37 on 2026-12-30; ungated; UI-touching: Beth's word on the preview before merge**
+
+- **Goal:** Beth sees which SALs have nothing left to stitch without opening them.
+- **Evidence:** D-176 (Beth, 2026-12-30): asked where, "All three places"; asked which bar, "B: two bars". Drawn: the gallery card under "The same bar on the
+  project's cards", on the page the canon names in "The drawings". The code: `partsOut` (`src/lib/utils/parts-out.ts`)
+  and `PartsOutProgress` (`parts-out-progress.tsx`), built by F-37 at the project page's size; the cards' own bars in
+  `gallery-card.tsx`, `gallery-grid.tsx` (the list and table views), `currently-stitching-card.tsx` and
+  `bucket-project-row.tsx`; the "2 of 12 parts finished" line and its queries (`partsFinishedLine`).
+- **Standard:** canon §9 and §12. The words and both figures come from `partsOut`, never worked out again. The drawing
+  replaces the card's one bar with the two; the "3 of 12 parts finished" line stays. A card with no bar today, or whose
+  list or table row has no room for two, is shown to Beth on the preview as a call.
+- **Traps:** ① `partsOut` needs each part's `finishedAt` and `stitchCount` and the project's status: a query that selects
+  only `_count` of the finished parts does not have them. ② Progress-bar markup already stands in several
+  files (`progress-bar.tsx`, the gallery card, two stats components, and the private `Bar` F-37 added): use
+  `PartsOutProgress` at a smaller size, never another copy (F-37's layer-1 review).
+- **Done-when:** test-first, on F-37's example: the gallery card and each dashboard's cards of a SAL with three in and
+  finished say "Caught up", with a full bar and "25% of the whole design"; with a fourth in, 75%; any other project's
+  card is as it is today; the canon says what was built; preview seen.
+
+### F-38 Stitches get given to a part — **created by Beth's ruling D-176 ③ (2026-12-30); ungated unless its answer changes the schema; UI-touching, and not drawn: Beth sees how it looks before it is built**
+
+- **Goal:** on a project with parts, few stitches are left given to no part.
+- **Evidence:** D-176 ③: "Count them, but we should find ways to STRONGLY encourage all the stitches to be properly
+  logged." Today: the Log Stitches box has a row per part and a last row, "Not for a part" (canon §8); the Sessions tab says
+  "28 for no part" and gives several sessions to a part in one step (canon §11). Nothing on the Overview mentions them.
+- **Standard:** S-0's S-R3: picking a part is never forced, and only Beth can change that. Sessions logged before the
+  parts existed are for no part, "and leaving them so is fine" (canon §11).
+- **Open, for Beth, at the start:** which ways. To put to her, drawn: a line on the Parts card, such as "500 stitches have
+  no part yet", that opens those sessions; the logging box asking once before it saves stitches under "Not for a
+  part"; or both. Whether starting stitches and sessions older than the first part are left out of it.
+- **Done-when:** Beth has seen it drawn and picked, and this brief says what she picked, before it is built; then
+  test-first against her answer; a project without parts is unchanged; the canon says what was built; preview seen.
 
 ### F-29 Housekeeping batch two — **created by Beth's ruling D-89 (2026-12-06 `/cleanup`); its header row split off 2026-12-23 as F-29b, because that row alone is review-gated (trap ④); one rare visible swatch, so UI-touching: Beth gives her word before merge**
 

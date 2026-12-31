@@ -6,6 +6,7 @@ import { InfoCard } from "@/components/features/charts/info-card";
 import { useSteadyImageUrl } from "@/components/hooks/use-steady-image-url";
 import { cn } from "@/lib/utils";
 import { formatNumber } from "@/lib/utils/format-number";
+import type { PartsOut } from "@/lib/utils/parts-out";
 import { partsTally } from "@/lib/utils/parts-tally";
 import { STATUS_CONFIG } from "@/lib/utils/status";
 import type { PartData } from "@/types/chart";
@@ -20,6 +21,8 @@ interface PartsCardProps {
   /** In the parts' own order */
   parts: PartData[];
   partsExpected: number | null;
+  /** Null where `partsOut` has nothing to say, and the card then leaves its line off */
+  partsOut: PartsOut | null;
   /** Null when no session names an unfinished part */
   lastStitched: PartData | null;
   /** Addresses for the pictures, by storage key */
@@ -31,6 +34,7 @@ interface PartsCardProps {
 export function PartsCard({
   parts,
   partsExpected,
+  partsOut,
   lastStitched,
   imageUrls,
   onSeeAll,
@@ -54,13 +58,16 @@ export function PartsCard({
       }
     >
       <div className="space-y-4">
-        <p className="text-foreground text-sm">
-          <span className="font-heading text-2xl font-semibold tabular-nums">{finished}</span> of{" "}
-          {all} finished{" "}
-          <span className="text-muted-foreground">
-            · {toGo} to go{toCome > 0 && ` · ${toCome} not out yet`}
-          </span>
-        </p>
+        <div className="space-y-1">
+          <p className="text-foreground text-sm">
+            <span className="font-heading text-2xl font-semibold tabular-nums">{finished}</span> of{" "}
+            {all} finished{" "}
+            <span className="text-muted-foreground">
+              · {toGo} to go{toCome > 0 && ` · ${toCome} not out yet`}
+            </span>
+          </p>
+          {partsOut && <PartsOutLine {...partsOut} />}
+        </div>
         <ol aria-label="Parts" className="flex flex-wrap gap-x-1.5 gap-y-3">
           {parts.map((part, index) => (
             <PartSquare
@@ -102,6 +109,31 @@ export function PartsCard({
         )}
       </div>
     </InfoCard>
+  );
+}
+
+function PartsOutLine({ caughtUp, count, percent, wholePercent }: PartsOut) {
+  return (
+    <p className="text-foreground text-sm">
+      {caughtUp ? (
+        <>
+          <Check
+            aria-hidden="true"
+            className="text-primary mr-1 inline size-4 align-text-bottom"
+            strokeWidth={2.5}
+          />
+          <span className="font-semibold">Caught up</span> · {count} of {count}{" "}
+          {count === 1 ? "part" : "parts"} out
+        </>
+      ) : (
+        <>
+          <span className="font-semibold">{percent}%</span> of the parts out so far
+        </>
+      )}
+      {wholePercent !== null && (
+        <span className="text-muted-foreground"> · {wholePercent}% of the whole design</span>
+      )}
+    </p>
   );
 }
 
