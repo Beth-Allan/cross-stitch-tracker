@@ -118,6 +118,14 @@ const listed = () => amounts().map((box) => box.getAttribute("aria-label"));
 const box = (name: string) => screen.getByRole("spinbutton", { name: `${name} stitches` });
 const total = () => screen.getByRole("status", { name: "Total" });
 
+/** Answers the "which part" question a moment after it was asked, as someone who read it would. */
+async function leaveWithNoPart(user: ReturnType<typeof userEvent.setup>, button: string) {
+  const later = Date.now() + 1000;
+  const clock = vi.spyOn(Date, "now").mockReturnValue(later);
+  await user.click(screen.getByRole("button", { name: button }));
+  clock.mockRestore();
+}
+
 async function choose(user: ReturnType<typeof userEvent.setup>, from: string, to: string) {
   await user.click(screen.getByRole("button", { name: from }));
   await user.click(screen.getByRole("button", { name: new RegExp(to) }));
@@ -184,7 +192,7 @@ describe("logging to a project with parts", () => {
 
     await user.type(box("Not for a part"), "60");
     await user.click(screen.getByRole("button", { name: "Log Stitches" }));
-    await user.click(screen.getByRole("button", { name: "Log With No Part" }));
+    await leaveWithNoPart(user, "Log With No Part");
 
     expect(mockCreateSession).toHaveBeenCalledWith(
       expect.objectContaining({ stitchCount: 60, parts: [] }),
@@ -259,7 +267,7 @@ describe("logging to a project with parts", () => {
 
       await user.type(box("Not for a part"), "150");
       await user.click(screen.getByRole("button", { name: "Log Stitches" }));
-      await user.click(screen.getByRole("button", { name: "Log With No Part" }));
+      await leaveWithNoPart(user, "Log With No Part");
 
       await waitFor(() => expect(mockCreateSession).toHaveBeenCalled());
       expect(screen.queryByRole("alert")).not.toBeInTheDocument();
@@ -270,7 +278,7 @@ describe("logging to a project with parts", () => {
 
       await user.type(box("Not for a part"), "150");
       await user.click(screen.getByRole("button", { name: "Log Stitches" }));
-      await user.click(screen.getByRole("button", { name: "Log With No Part" }));
+      await leaveWithNoPart(user, "Log With No Part");
 
       expect(await screen.findByRole("alert")).toHaveTextContent("1,150 of 1,000");
     });
@@ -285,7 +293,7 @@ describe("logging to a project with parts", () => {
       await user.clear(box("January"));
       await user.type(box("Not for a part"), "30");
       await user.click(screen.getByRole("button", { name: "Save Changes" }));
-      await user.click(screen.getByRole("button", { name: "Save With No Part" }));
+      await leaveWithNoPart(user, "Save With No Part");
 
       expect(await screen.findByRole("alert")).toHaveTextContent("1,030 of 1,000");
     });
@@ -312,7 +320,7 @@ describe("logging to a project with parts", () => {
       await user.clear(box("Frame"));
       await user.type(box("Not for a part"), "100");
       await user.click(screen.getByRole("button", { name: "Save Changes" }));
-      await user.click(screen.getByRole("button", { name: "Save With No Part" }));
+      await leaveWithNoPart(user, "Save With No Part");
 
       await waitFor(() => expect(mockUpdateSession).toHaveBeenCalled());
       expect(screen.queryByRole("alert")).not.toBeInTheDocument();
@@ -533,6 +541,7 @@ describe("logging to a project with parts", () => {
 
       await user.click(screen.getByRole("button", { name: "Go Back" }));
       expect(question()).not.toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Log Stitches" })).toHaveFocus();
       expect(box("Not for a part")).toHaveValue(150);
 
       await user.click(screen.getByRole("button", { name: "Log Stitches" }));
@@ -548,7 +557,7 @@ describe("logging to a project with parts", () => {
       });
       expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 
-      await user.click(screen.getByRole("button", { name: "Log With No Part" }));
+      await leaveWithNoPart(user, "Log With No Part");
       expect(await screen.findByRole("alert")).toHaveTextContent("1,150 of 1,100");
       expect(question()).not.toBeInTheDocument();
       await user.click(screen.getByRole("button", { name: "Log Anyway" }));
@@ -556,6 +565,16 @@ describe("logging to a project with parts", () => {
       expect(mockCreateSession).toHaveBeenCalledWith(
         expect.objectContaining({ stitchCount: 150, parts: [] }),
       );
+    });
+
+    it("is not answered by the second tap of a double tap", async () => {
+      const { user } = await renderBox({ lockedProjectId: "monthly" });
+      await user.type(box("Not for a part"), "150");
+
+      await user.dblClick(screen.getByRole("button", { name: "Log Stitches" }));
+
+      expect(question()).toBeInTheDocument();
+      expect(mockCreateSession).not.toHaveBeenCalled();
     });
 
     it("words the question for a single stitch", async () => {

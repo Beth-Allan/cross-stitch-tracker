@@ -124,7 +124,7 @@ Briefs: `docs/process/build-plan.md`. Finished lines leave after 30 days (above)
   - **F-31** to **F-36** six small-fault items (D-132) · queued
   - **F-37** "Caught up" on a SAL's own page (D-175, D-176) · built · 2026-12-30 · Opus 5.6 · PR #381
   - **F-37b** the same on the cards · built · 2026-12-30 · Opus 5.6 · PR #382
-  - **F-38** the logging box asks which part stitches are for (D-177) · in progress
+  - **F-38** the logging box asks which part stitches are for (D-177) · built · 2026-12-30 · Opus 5.6 · PR #383
   - **F-38b** the Parts card says how many stitches have no part (D-177) · queued
 - **Stage R — process-enabling fixes** · R-1, R-2 and R-3 finished; their lines have left. Nothing live.
 - **Stage C — the supply catalogues**

@@ -43,6 +43,9 @@ import { WhichPartQuestion } from "./which-part-question";
 
 const NO_PARTS: LoggingPart[] = [];
 
+/** Long enough for the second tap of a double tap, too short to have read the question. */
+const DOUBLE_TAP_MS = 500;
+
 /** What the box needs to know about whichever project is selected. */
 type ProjectTotals = Pick<
   ActiveProjectForPicker,
@@ -96,8 +99,8 @@ export function LogSessionModal({
   const [showProjectDropdown, setShowProjectDropdown] = useState(false);
   const [projectSearch, setProjectSearch] = useState("");
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  /** True while the "which part" question waits for an answer */
-  const [askingPart, setAskingPart] = useState(false);
+  /** When the "which part" question was asked, while it waits for an answer; null when it is not */
+  const [partAskedAt, setPartAskedAt] = useState<number | null>(null);
   /** What the "past 100%" question names while it waits for an answer; empty when it is not asked */
   const [overTotals, setOverTotals] = useState<OverTotal[]>([]);
   const [isPending, startTransition] = useTransition();
@@ -161,7 +164,7 @@ export function LogSessionModal({
     setProjectSearch("");
     setShowDeleteConfirm(false);
     setShowProjectDropdown(false);
-    setAskingPart(false);
+    setPartAskedAt(null);
     setOverTotals([]);
   }, [isOpen, editSession, lockedProjectId]);
 
@@ -306,7 +309,7 @@ export function LogSessionModal({
   }
 
   function dropQuestions() {
-    setAskingPart(false);
+    setPartAskedAt(null);
     setOverTotals([]);
   }
 
@@ -322,6 +325,12 @@ export function LogSessionModal({
     handleGoBack();
   }
 
+  // "Log With No Part" takes the place of the button that asked, so a double tap lands on it
+  function handleNoPart() {
+    if (partAskedAt !== null && Date.now() - partAskedAt < DOUBLE_TAP_MS) return;
+    handleSave({ noPart: true });
+  }
+
   /** Takes what she has already answered. The part is asked first: her pick can take one past 100%. */
   function handleSave({ noPart = false, overTotal: confirmedOverTotal = false } = {}) {
     if (!isValid || isUploading) return;
@@ -334,10 +343,10 @@ export function LogSessionModal({
     }
 
     if (hasParts && !noPart && moreForNoPart() > 0) {
-      setAskingPart(true);
+      setPartAskedAt(Date.now());
       return;
     }
-    setAskingPart(false);
+    setPartAskedAt(null);
 
     if (!confirmedOverTotal) {
       const project = projectPastTotal();
@@ -669,7 +678,7 @@ export function LogSessionModal({
             )}
           </div>
 
-          {askingPart && (
+          {partAskedAt !== null && (
             <WhichPartQuestion
               stitches={forNoPart(amounts)}
               parts={projectParts}
@@ -723,7 +732,7 @@ export function LogSessionModal({
           </div>
 
           <div className="flex items-center gap-2">
-            {askingPart ? (
+            {partAskedAt !== null ? (
               <>
                 <Button variant="ghost" onClick={handleGoBack}>
                   Go Back
@@ -731,7 +740,7 @@ export function LogSessionModal({
                 <Button
                   ref={saveRef}
                   variant="outline"
-                  onClick={() => handleSave({ noPart: true })}
+                  onClick={handleNoPart}
                   disabled={isUploading}
                 >
                   {isEditing ? "Save With No Part" : "Log With No Part"}

@@ -305,7 +305,8 @@ separate count to fill in:
 were these 150 stitches for?", in the box's warning colours, with a button for each unfinished part the rows show first
 and "More parts" for the rest. Tapping one moves the number to that part's row, on top of anything typed there, and "Log
 Stitches" is back. "Log With No Part" logs them as they are, and "Go Back" returns to the rows. F-38's own calls, for her
-to see on its preview: an edit asks only when it leaves more stitches to no part than before; this question comes before
+to see on its preview: an edit asks only when it leaves more stitches to no part than before, about all of them, and its button reads "Save With
+No Part"; the second tap of a double tap never answers; this question comes before
 the one about 100%; and where every part is finished, the finished ones are offered at once.
 
 One part is one number typed once. Picking a part is never required (S-R3). Project, Date, Time
