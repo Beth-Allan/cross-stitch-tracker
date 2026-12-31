@@ -15,6 +15,8 @@ import { AddPartsDialog } from "./add-parts-dialog";
 import { FinishProjectDialog, type ProjectOffer } from "./finish-project-dialog";
 import { ShareSuppliesDialog } from "@/components/features/shared-projects/share-supplies-dialog";
 import { SharedProjectsCard } from "@/components/features/shared-projects/shared-projects-card";
+import { StopSharingDialog } from "@/components/features/shared-projects/stop-sharing-dialog";
+import { TakeOutDialog } from "@/components/features/shared-projects/take-out-dialog";
 import { ProjectSessionsTab } from "@/components/features/sessions/project-sessions-tab";
 import { stitchesForNoPart } from "@/components/features/sessions/session-part-names";
 import { canKitUpFirst } from "@/lib/utils/kitting";
@@ -116,6 +118,7 @@ export function ProjectDetailPage({
   const [isSharing, setIsSharing] = useState(false);
   const canShare = project !== null && project.groupId === null && !chart.isFormalKit;
   const openShareSupplies = canShare ? () => setIsSharing(true) : undefined;
+  const [isStoppingSharing, setIsStoppingSharing] = useState(false);
 
   const handleSeeAllParts = () => {
     void setTab("parts");
@@ -165,6 +168,7 @@ export function ProjectDetailPage({
         onStatusChange={handleStatusChange}
         onAddParts={project && !hasPartsTab ? openAddParts : undefined}
         onShareSupplies={openShareSupplies}
+        onStopSharing={sharedWith ? () => setIsStoppingSharing(true) : undefined}
       />
 
       {project && lastStitched && (
@@ -290,6 +294,21 @@ export function ProjectDetailPage({
               onDone={(sharedProjectsId) => router.push(sharedProjectsPath(sharedProjectsId))}
             />
           )}
+          {sharedWith &&
+            (sharedWith.projects.length === 1 ? (
+              <StopSharingDialog
+                open={isStoppingSharing}
+                onOpenChange={setIsStoppingSharing}
+                sharedProjects={sharedWith}
+              />
+            ) : (
+              <TakeOutDialog
+                open={isStoppingSharing}
+                onOpenChange={setIsStoppingSharing}
+                sharedProjects={sharedWith}
+                project={{ id: project.id, name: chart.name }}
+              />
+            ))}
           <FinishProjectDialog
             projectId={project.id}
             projectName={chart.name}

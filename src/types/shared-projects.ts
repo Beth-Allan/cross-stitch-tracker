@@ -35,3 +35,55 @@ export interface SharedProjects {
   name: string;
   projects: SharedProject[];
 }
+
+/** A supply on the list of a project that shares. */
+export interface SharedLine {
+  id: string;
+  kind: "thread" | "bead" | "specialty";
+  supplyId: string;
+  /** Its brand and code, "DMC 740" */
+  label: string;
+  /** The colour's own name */
+  name: string;
+  code: string;
+  hexColor: string | null;
+  inHand: number;
+  /** Unticked: the project does not use it */
+  notInUse: boolean;
+}
+
+/** A project that shares, with every supply on its list, ticked or not. */
+export interface ProjectWithLines {
+  id: string;
+  name: string;
+  hasFabric: boolean;
+  lines: SharedLine[];
+}
+
+/** One supply, and how many she has of it on each side once a project is taken out. */
+export interface SplitRow extends Pick<SharedLine, "id" | "label" | "name" | "hexColor"> {
+  goes: number;
+  stays: number;
+}
+
+/** What taking one project out of shared projects does. */
+export interface TakingOut {
+  /** The projects that go on sharing, by name */
+  others: string[];
+  hasFabric: boolean;
+  /** How many supplies are ticked for the project */
+  ticked: number;
+  /** Beads or specialty items are among them, so "thread" and "colours" do not cover them all */
+  isMixed: boolean;
+  rows: SplitRow[];
+}
+
+/** What stopping sharing does. */
+export interface StoppingSharing {
+  projects: string[];
+  hasFabric: boolean;
+  /** As on `TakingOut` */
+  isMixed: boolean;
+  /** What she has of supplies no project is ticked for, which nothing will record */
+  unrecorded: (Pick<SharedLine, "id" | "label" | "name" | "inHand"> & { unit: "skein" | "pack" })[];
+}

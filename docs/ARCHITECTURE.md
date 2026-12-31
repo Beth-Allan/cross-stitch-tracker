@@ -104,8 +104,8 @@ Key files:
 
 - `chart-actions.ts` — Chart CRUD + gallery/detail queries; a new chart can start or join shared projects in the same transaction
 - `series-actions.ts` — Series CRUD, adding and removing a series' charts, plus `getSeriesWithStats()` and `getSeriesDetail()`
-- `shared-project-actions.ts` — starting, naming and adding to shared projects, and the list its box offers
-- `shared-project-members.ts` — who is in which shared projects: `startWith`, `addTo` and `takingOut`, each inside the caller's transaction, projects held before shared projects (not `"use server"`, see above)
+- `shared-project-actions.ts` — starting, naming, adding to and leaving shared projects, stopping sharing, and what each box shows first
+- `shared-project-members.ts` — who is in which shared projects: `startWith`, `addTo`, `takeOut`, `stopSharingAll` and `takingOut` (for a chart's delete), each inside the caller's transaction, projects held before shared projects (not `"use server"`, see above)
 - `storage/upload-actions.ts` — Presigned URL generation, and nothing else: a test pins its three exports
 - `storage/image-storage.ts` — what happens to an uploaded image: whether a session or a part may record it (`isSessionsOwnPhoto`, `isPartsOwnUpload`), the smaller copy (`processAndStoreImage`), its removal (`deleteFile`) (not `"use server"`, see above)
 - `storage/chart-file-verification.ts` — the check a chart file passes before a row records it, shared by `addChartFile` and the two create actions (not `"use server"`, see above)

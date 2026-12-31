@@ -15,6 +15,9 @@ vi.mock("@/lib/actions/shared-project-actions", () => ({
     ],
   }),
   startSharedProjects: (...args: unknown[]) => startSharedProjects(...args),
+  // The boxes' own tests answer these; here a box only has to open
+  getTakingOut: () => new Promise(() => {}),
+  getStoppingSharing: () => new Promise(() => {}),
 }));
 vi.mock("@/lib/actions/storage/chart-file-actions", () => ({}));
 vi.mock("@/lib/actions/storage/upload-actions", () => ({}));
@@ -120,12 +123,16 @@ describe("a project that shares with nothing", () => {
 });
 
 it.each([
-  ["a formal kit", { isFormalKit: true }],
-  ["a project that shares already", { sharedWith: TRIO }],
-])("offers %s no way to start sharing", async (_, options) => {
+  ["a formal kit", { isFormalKit: true }, ["Add parts", "Delete Project"]],
+  [
+    "a project that shares already",
+    { sharedWith: TRIO },
+    ["Add parts", "Stop sharing supplies…", "Delete Project"],
+  ],
+])("offers %s no way to start sharing", async (_, options, items) => {
   page(options);
 
-  expect(await menuItems()).toEqual(["Add parts", "Delete Project"]);
+  expect(await menuItems()).toEqual(items);
   await userEvent.click(screen.getByRole("tab", { name: "Supplies" }));
   expect(screen.queryByText(QUESTION)).not.toBeInTheDocument();
 });
@@ -143,4 +150,20 @@ it("names the shared projects on the Overview, with the others and a way to thei
     "href",
     "/charts/shared/g1",
   );
+});
+
+it.each([
+  ["taken out while others share too", TRIO, "Take Sugar Skull out of Day of the Dead Trio?"],
+  [
+    "the end of sharing when it is the only one left",
+    { ...TRIO, projects: TRIO.projects.slice(0, 1) },
+    "Stop sharing Day of the Dead Trio?",
+  ],
+])("opens the box for a project %s", async (_, sharedWith, title) => {
+  page({ sharedWith });
+
+  await userEvent.click(screen.getByLabelText("Project actions"));
+  await userEvent.click(await screen.findByRole("menuitem", { name: "Stop sharing supplies…" }));
+
+  expect(await screen.findByRole("dialog", { name: title })).toBeInTheDocument();
 });

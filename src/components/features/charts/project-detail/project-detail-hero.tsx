@@ -43,6 +43,7 @@ interface ProjectDetailHeroProps {
   onStatusChange?: (status: ProjectStatus) => void;
   onAddParts?: () => void;
   onShareSupplies?: () => void;
+  onStopSharing?: () => void;
 }
 
 /**
@@ -57,6 +58,7 @@ export function ProjectDetailHero({
   onStatusChange,
   onAddParts,
   onShareSupplies,
+  onStopSharing,
 }: ProjectDetailHeroProps) {
   const project = chart.project;
   const status = project?.status ?? "UNSTARTED";
@@ -101,6 +103,7 @@ export function ProjectDetailHero({
             chartName={chart.name}
             onAddParts={onAddParts}
             onShareSupplies={onShareSupplies}
+            onStopSharing={onStopSharing}
           />
         </div>
       </div>

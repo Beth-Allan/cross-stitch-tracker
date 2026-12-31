@@ -10,6 +10,7 @@ export const NAME_THEM = "Give them a name";
 const MAX_PROJECTS_PER_SHARE = 2_000;
 
 export const sharedProjectsIdSchema = z.string().trim().min(1).max(64);
+export const projectIdSchema = z.string().trim().min(1).max(64);
 
 const name = z
   .string()
@@ -19,7 +20,7 @@ const name = z
 
 /** In the order they join. */
 const projectIds = z
-  .array(z.string().trim().min(1).max(64))
+  .array(projectIdSchema)
   .min(1, "Pick at least one project")
   .max(MAX_PROJECTS_PER_SHARE, "That is too many projects to share at once")
   .transform((ids) => [...new Set(ids)]);

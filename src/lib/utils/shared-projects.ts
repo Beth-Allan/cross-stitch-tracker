@@ -1,6 +1,13 @@
 /** Why a formal kit is left out of shared projects, and why a shared project's chart cannot be one. */
 export const KIT_CANNOT_SHARE = "A kit comes with its own supplies, so it can't share";
 
+/** Why the last project in is not taken out: a page read before the others left still offers it. */
+export const ONLY_ONE_LEFT =
+  "No other project shares with this one any more. Reload the page, then stop sharing.";
+
+/** Said when a box that asks first could not read what would change. */
+export const FIGURES_FAILED = "Couldn't work out what changes. Please try again.";
+
 /** Why a project cannot join shared projects, in the words its row shows, or null when it can. */
 export function whyCannotShare(project: {
   isFormalKit: boolean;

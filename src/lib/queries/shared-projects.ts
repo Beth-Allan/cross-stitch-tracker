@@ -1,3 +1,4 @@
+import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db";
 import { listCoverKey } from "@/lib/utils/cover-keys";
 import { calculateProgressPercent } from "@/lib/utils/progress";
@@ -8,7 +9,13 @@ import {
   PART_SIZE_SELECT,
   PROJECT_PARTS_SELECT,
 } from "@/lib/utils/size-category";
-import type { SharedProjects, SharedProjectsToJoin } from "@/types/shared-projects";
+import { brandWithLine } from "@/lib/utils/supply-label";
+import type {
+  ProjectWithLines,
+  SharedLine,
+  SharedProjects,
+  SharedProjectsToJoin,
+} from "@/types/shared-projects";
 
 /** Her shared projects, or null when they are missing or someone else's. */
 export async function getSharedProjects(
@@ -76,4 +83,123 @@ export async function getSharedProjectsToJoin(userId: string): Promise<SharedPro
     name,
     holds: projects.length === 1 ? projects[0].chart.name : projectCount(projects.length),
   }));
+}
+
+const LINE_SELECT = { id: true, quantityAcquired: true, notInUse: true } as const;
+const BRAND_NAME = { select: { name: true } } as const;
+
+/**
+ * The projects in her shared projects, in the order they joined, each with every supply on its list,
+ * ticked or not. Null when the shared projects are missing or someone else's.
+ */
+export async function getProjectsWithLines(
+  db: Pick<Prisma.TransactionClient, "projectGroup">,
+  userId: string,
+  sharedProjectsId: string,
+): Promise<ProjectWithLines[] | null> {
+  const group = await db.projectGroup.findUnique({
+    where: { id: sharedProjectsId, userId },
+    select: {
+      projects: {
+        orderBy: [{ groupJoinedAt: "asc" }, { id: "asc" }],
+        select: {
+          id: true,
+          chart: { select: { name: true } },
+          fabric: { select: { id: true } },
+          projectThreads: {
+            select: {
+              ...LINE_SELECT,
+              thread: {
+                select: {
+                  id: true,
+                  colorCode: true,
+                  colorName: true,
+                  hexColor: true,
+                  brand: BRAND_NAME,
+                  line: BRAND_NAME,
+                },
+              },
+            },
+          },
+          projectBeads: {
+            select: {
+              ...LINE_SELECT,
+              bead: {
+                select: {
+                  id: true,
+                  productCode: true,
+                  colorName: true,
+                  hexColor: true,
+                  brand: BRAND_NAME,
+                  line: true,
+                },
+              },
+            },
+          },
+          projectSpecialty: {
+            select: {
+              ...LINE_SELECT,
+              specialtyItem: {
+                select: {
+                  id: true,
+                  productCode: true,
+                  colorName: true,
+                  hexColor: true,
+                  brand: BRAND_NAME,
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  });
+  if (!group) return null;
+
+  return group.projects.map((project) => ({
+    id: project.id,
+    name: project.chart.name,
+    hasFabric: project.fabric !== null,
+    lines: [
+      ...project.projectThreads.map(({ thread, ...line }) =>
+        sharedLine("thread", line, {
+          ...thread,
+          code: thread.colorCode,
+          brand: brandWithLine(thread.brand.name, thread.line.name),
+        }),
+      ),
+      ...project.projectBeads.map(({ bead, ...line }) =>
+        sharedLine("bead", line, {
+          ...bead,
+          code: bead.productCode,
+          brand: brandWithLine(bead.brand.name, bead.line),
+        }),
+      ),
+      ...project.projectSpecialty.map(({ specialtyItem, ...line }) =>
+        sharedLine("specialty", line, {
+          ...specialtyItem,
+          code: specialtyItem.productCode,
+          brand: specialtyItem.brand.name,
+        }),
+      ),
+    ],
+  }));
+}
+
+function sharedLine(
+  kind: SharedLine["kind"],
+  line: { id: string; quantityAcquired: number; notInUse: boolean },
+  supply: { id: string; code: string; colorName: string; hexColor: string | null; brand: string },
+): SharedLine {
+  return {
+    id: line.id,
+    kind,
+    supplyId: supply.id,
+    label: `${supply.brand} ${supply.code}`,
+    name: supply.colorName,
+    code: supply.code,
+    hexColor: supply.hexColor,
+    inHand: line.quantityAcquired,
+    notInUse: line.notInUse,
+  };
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
 import { Search } from "lucide-react";
 import { FormField } from "@/components/features/charts/form-primitives/form-field";
 import {
@@ -29,6 +29,7 @@ import { STATUS_CONFIG } from "@/lib/utils/status";
 import { MAX_SHARED_NAME_LENGTH } from "@/lib/validations/shared-projects";
 import type { ProjectToShare } from "@/types/shared-projects";
 import { SmallCover } from "./small-cover";
+import { useBoxRead } from "./use-box-read";
 
 const LIST_FAILED = "Couldn't load your projects. Please try again.";
 
@@ -76,33 +77,6 @@ export function ShareSuppliesDialog({
   );
 }
 
-/** Her projects, read when the box opens. `projects` is null until they come. */
-function useProjectsToShare() {
-  const [projects, setProjects] = useState<ProjectToShare[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let isClosed = false;
-    async function load() {
-      try {
-        const result = await getProjectsToShare();
-        if (isClosed) return;
-        if (result.success) setProjects(result.projects);
-        else setError(result.error);
-      } catch (err) {
-        console.error("ShareSuppliesDialog load failed:", err);
-        if (!isClosed) setError(LIST_FAILED);
-      }
-    }
-    void load();
-    return () => {
-      isClosed = true;
-    };
-  }, []);
-
-  return { projects, error };
-}
-
 /** Its own component so that closing the box, which unmounts it, clears the ticks and the search. */
 function ShareSuppliesForm({
   target,
@@ -117,7 +91,8 @@ function ShareSuppliesForm({
 }) {
   const id = useId();
   const startFrom = "startFrom" in target ? target.startFrom : null;
-  const { projects, error: listError } = useProjectsToShare();
+  const { data, error: listError } = useBoxRead(getProjectsToShare, LIST_FAILED);
+  const projects = data?.projects;
   const [name, setName] = useState("");
   const [search, setSearch] = useState("");
   // In the order ticked, which is the order they join in
