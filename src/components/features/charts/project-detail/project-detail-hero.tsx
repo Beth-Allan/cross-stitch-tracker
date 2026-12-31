@@ -42,6 +42,7 @@ interface ProjectDetailHeroProps {
   canKitUpFirst?: boolean;
   onStatusChange?: (status: ProjectStatus) => void;
   onAddParts?: () => void;
+  onShareSupplies?: () => void;
 }
 
 /**
@@ -55,6 +56,7 @@ export function ProjectDetailHero({
   canKitUpFirst = false,
   onStatusChange,
   onAddParts,
+  onShareSupplies,
 }: ProjectDetailHeroProps) {
   const project = chart.project;
   const status = project?.status ?? "UNSTARTED";
@@ -94,7 +96,12 @@ export function ProjectDetailHero({
             <Pencil className="size-4" data-icon="inline-start" />
             Edit
           </LinkButton>
-          <HeroKebabMenu chartId={chart.id} chartName={chart.name} onAddParts={onAddParts} />
+          <HeroKebabMenu
+            chartId={chart.id}
+            chartName={chart.name}
+            onAddParts={onAddParts}
+            onShareSupplies={onShareSupplies}
+          />
         </div>
       </div>
 

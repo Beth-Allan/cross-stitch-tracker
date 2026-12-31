@@ -5,6 +5,7 @@ import { createMockChartWithRelations, createMockPart } from "@/__tests__/mocks"
 import type { SessionPartStitches, StitchSessionRow } from "@/types/session";
 import { ProjectDetailPage } from "./project-detail-page";
 
+vi.mock("@/lib/actions/shared-project-actions", () => ({}));
 vi.mock("@/lib/actions/storage/chart-file-actions", () => ({}));
 vi.mock("@/lib/actions/storage/upload-actions", () => ({}));
 vi.mock("@/lib/actions/supply-actions", () => ({}));

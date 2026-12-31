@@ -10,6 +10,7 @@ import {
 } from "@/lib/actions/session-actions";
 import { requireAuth } from "@/lib/auth-guard";
 import { getProjectCompletionEstimate } from "@/lib/queries/stats/completion-estimates";
+import { getSharedProjects } from "@/lib/queries/shared-projects";
 import { settled } from "@/lib/utils/settled";
 import { FINISHED_STATUSES } from "@/lib/utils/series-progress";
 import { chartTotalStitches } from "@/lib/utils/size-category";
@@ -57,6 +58,7 @@ export default async function ChartDetailPage({ params }: { params: Promise<{ id
   if (!chart) notFound();
 
   const project = chart.project;
+  const sharedWith = project?.groupId ? await getSharedProjects(user.id, project.groupId) : null;
 
   const [projectSupplies, imageUrls, projectsResult, projectData] = await Promise.all([
     project ? getProjectSupplies(project.id) : null,
@@ -64,6 +66,7 @@ export default async function ChartDetailPage({ params }: { params: Promise<{ id
       chart.coverImageUrl,
       chart.coverThumbnailUrl,
       ...(project?.parts.flatMap((part) => [part.pictureKey, part.thumbnailKey]) ?? []),
+      ...(sharedWith?.projects.map(({ coverKey }) => coverKey) ?? []),
     ]),
     getActiveProjectsForPicker(),
     project
@@ -124,6 +127,7 @@ export default async function ChartDetailPage({ params }: { params: Promise<{ id
       activeProjects={activeProjects}
       completionEstimate={completionEstimate}
       fabricOptions={fabricOptions}
+      sharedWith={sharedWith}
     />
   );
 }

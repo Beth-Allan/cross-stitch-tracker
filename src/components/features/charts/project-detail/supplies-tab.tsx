@@ -2,7 +2,9 @@
 
 import { useState, useMemo, useCallback, useTransition, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { Link2 } from "lucide-react";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import {
   SupplyTable,
   newestFirst,
@@ -32,6 +34,8 @@ interface SuppliesTabProps {
   project: NonNullable<ProjectDetailProps["chart"]["project"]>;
   supplies: NonNullable<ProjectDetailProps["supplies"]>;
   calculator?: { fabricOptions: FabricOption[] | null; chartId: string };
+  /** Left out on a project that shares already, and on a formal kit, which cannot */
+  onShareSupplies?: () => void;
 }
 
 function threadToSupplyRow(pt: ProjectThreadWithThread, project: ProjectParts): SupplyRow {
@@ -105,7 +109,7 @@ function sortSupplyRows(items: SupplyRow[], sortOption: SupplySortOption): Suppl
   return newestFirst(items);
 }
 
-export function SuppliesTab({ project, supplies, calculator }: SuppliesTabProps) {
+export function SuppliesTab({ project, supplies, calculator, onShareSupplies }: SuppliesTabProps) {
   const router = useRouter();
   const [sortOption, setSortOption] = useState<SupplySortOption>("added");
   const [isPending, startTransition] = useTransition();
@@ -262,6 +266,22 @@ export function SuppliesTab({ project, supplies, calculator }: SuppliesTabProps)
 
   return (
     <div className="space-y-4">
+      {onShareSupplies && (
+        <div className="border-border flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-dashed p-3">
+          <p className="text-muted-foreground min-w-0 flex-1 basis-56 text-sm">
+            Buying thread for this and other projects in one go?
+          </p>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={onShareSupplies}
+            className="min-h-11 md:min-h-0"
+          >
+            <Link2 className="size-4" data-icon="inline-start" />
+            Share supplies…
+          </Button>
+        </div>
+      )}
       {calculator && (
         <CalculatorCard
           calcParams={calcParams}

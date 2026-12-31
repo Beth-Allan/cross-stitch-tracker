@@ -57,6 +57,7 @@ vi.mock("./overview-tab", () => ({
   OverviewTab: vi.fn(() => <div data-testid="overview-tab" />),
 }));
 
+vi.mock("@/lib/actions/shared-project-actions", () => ({}));
 vi.mock("@/lib/actions/storage/chart-file-actions", () => ({}));
 vi.mock("@/lib/actions/storage/upload-actions", () => ({}));
 vi.mock("./add-parts-dialog", () => ({ AddPartsDialog: () => null }));

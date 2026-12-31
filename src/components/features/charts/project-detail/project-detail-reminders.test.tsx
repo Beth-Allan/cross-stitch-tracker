@@ -10,6 +10,7 @@ import { getChartFileDownloadUrl } from "@/lib/actions/storage/chart-file-action
 import type { ChartFileData, PartData } from "@/types/chart";
 import { ProjectDetailPage } from "./project-detail-page";
 
+vi.mock("@/lib/actions/shared-project-actions", () => ({}));
 vi.mock("@/lib/actions/storage/chart-file-actions", () => ({ getChartFileDownloadUrl: vi.fn() }));
 vi.mock("@/lib/actions/storage/upload-actions", () => ({}));
 vi.mock("@/lib/actions/supply-actions", () => ({}));

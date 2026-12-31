@@ -1,0 +1,111 @@
+import type { Prisma } from "@/generated/prisma/client";
+import { whyCannotShare } from "@/lib/utils/shared-projects";
+
+/**
+ * Who is in which shared projects. Every write here holds the projects first and the shared projects
+ * second, so two of them can only wait for each other, never lock against each other. It lives outside
+ * the action files because an export from one of those is an address anyone can call.
+ */
+
+/** Thrown inside a transaction so it rolls back. The message is one to show her. */
+export class CannotShareError extends Error {}
+
+/** Makes a second write to the same shared projects wait. False when they are gone or not hers. */
+async function holdSharedProjects(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  sharedProjectsId: string,
+): Promise<boolean> {
+  const held = await tx.$queryRaw<unknown[]>`
+    SELECT "id" FROM "ProjectGroup"
+    WHERE "id" = ${sharedProjectsId} AND "userId" = ${userId} FOR NO KEY UPDATE`;
+  return held.length > 0;
+}
+
+/**
+ * Holds her projects, so a chart cannot be ticked as a kit while its project joins, and refuses
+ * unless every one of them can share.
+ */
+async function holdProjectsThatCanShare(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  projectIds: string[],
+) {
+  await tx.$queryRaw`
+    SELECT "id" FROM "Project"
+    WHERE "id" = ANY(${projectIds}) AND "userId" = ${userId} ORDER BY "id" FOR NO KEY UPDATE`;
+  const projects = await tx.project.findMany({
+    where: { id: { in: projectIds }, userId },
+    select: { chart: { select: { isFormalKit: true } }, group: { select: { name: true } } },
+  });
+  if (projects.length !== projectIds.length) throw new CannotShareError("Project not found");
+
+  for (const { chart, group } of projects) {
+    const whyNot = whyCannotShare({
+      isFormalKit: chart.isFormalKit,
+      sharedIn: group?.name ?? null,
+    });
+    if (whyNot) throw new CannotShareError(whyNot);
+  }
+}
+
+/**
+ * Puts projects in, in the order given, after any already there. `groupId` is written rather than
+ * connected: a connect would copy the owner across too, and take another user's project.
+ */
+async function join(tx: Prisma.TransactionClient, sharedProjectsId: string, projectIds: string[]) {
+  const { _max } = await tx.project.aggregate({
+    where: { groupId: sharedProjectsId },
+    _max: { groupJoinedAt: true },
+  });
+  const first = Math.max(Date.now(), (_max.groupJoinedAt?.getTime() ?? 0) + 1);
+  for (const [index, id] of projectIds.entries()) {
+    await tx.project.update({
+      where: { id },
+      data: { groupId: sharedProjectsId, groupJoinedAt: new Date(first + index) },
+      select: { id: true },
+    });
+  }
+}
+
+/** Starts shared projects holding these, and answers with their id. No supply line is written. */
+export async function startWith(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  { name, projectIds }: { name: string; projectIds: string[] },
+): Promise<string> {
+  await holdProjectsThatCanShare(tx, userId, projectIds);
+  const { id } = await tx.projectGroup.create({ data: { userId, name }, select: { id: true } });
+  await join(tx, id, projectIds);
+  return id;
+}
+
+/** Adds these to shared projects she has. No supply line is written. */
+export async function addTo(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  { sharedProjectsId, projectIds }: { sharedProjectsId: string; projectIds: string[] },
+): Promise<void> {
+  await holdProjectsThatCanShare(tx, userId, projectIds);
+  if (!(await holdSharedProjects(tx, userId, sharedProjectsId))) {
+    throw new CannotShareError("Shared projects not found");
+  }
+  await join(tx, sharedProjectsId, projectIds);
+}
+
+/**
+ * Runs a write that takes a project out of its shared projects, and deletes them when it was the last
+ * one in. The caller already holds the project.
+ */
+export async function takingOut(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  sharedProjectsId: string,
+  write: () => Promise<unknown>,
+): Promise<void> {
+  await holdSharedProjects(tx, userId, sharedProjectsId);
+  await write();
+  await tx.projectGroup.deleteMany({
+    where: { id: sharedProjectsId, userId, projects: { none: {} } },
+  });
+}

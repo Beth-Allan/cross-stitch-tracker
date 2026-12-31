@@ -6,6 +6,7 @@ import { addParts, finishPart, finishProject } from "@/lib/actions/part-actions"
 import type { PartData } from "@/types/chart";
 import { ProjectDetailPage } from "./project-detail-page";
 
+vi.mock("@/lib/actions/shared-project-actions", () => ({}));
 vi.mock("@/lib/actions/storage/chart-file-actions", () => ({}));
 vi.mock("@/lib/actions/storage/upload-actions", () => ({}));
 vi.mock("@/lib/actions/supply-actions", () => ({}));
