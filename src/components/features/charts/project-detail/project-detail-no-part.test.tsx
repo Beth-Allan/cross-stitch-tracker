@@ -163,6 +163,16 @@ describe("the list its button opens", () => {
     expect(listed()).toHaveLength(3);
   });
 
+  it("goes with the project's last part", async () => {
+    const { rerender } = renderPage([NONE, PARTLY]);
+    await userEvent.click(give());
+
+    rerender(page([NONE, { ...PARTLY, parts: [] }], []));
+
+    expect(screen.getByText("2 sessions logged")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Log Session" })).toBeInTheDocument();
+  });
+
   it("is not what the Sessions tab opens by itself", async () => {
     renderPage([NONE, PARTLY, WHOLLY]);
 

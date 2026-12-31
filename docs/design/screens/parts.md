@@ -323,9 +323,9 @@ Parts tab:
 - a line: "**2** of 12 finished · 10 to go", and for a SAL "· 9 not out yet". The 12 is the number
   expected, or the number entered where none is expected or more are in than expected, so "to go"
   and "not out yet" never go below nothing. §12's lines count the same way.
-- while any logged stitch is for no part (D-177 ①, ③), in the box's warning colours: "**620** stitches have no part yet",
+- while any logged stitch is for no part (D-177 ①, ③), in the warning colours of §8's question: "**620** stitches have no part yet",
   with a "Give them to a part" button, which opens those sessions (§11). It counts every session, the rest of a partly
-  given one included, and leaves starting stitches out. No line when there are none, or when the sessions could not load
+  given one included, and leaves starting stitches out. No line when there are none, or when the sessions could not load.
 - a square per part, in order, wrapping:
 
   | The part                 | Its square                                    |
