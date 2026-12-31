@@ -3,17 +3,20 @@ import { ChevronRight } from "lucide-react";
 import { ProgressBar } from "@/components/features/charts/progress-bar";
 import { FINISHED_STATUSES } from "@/lib/utils/series-progress";
 import { STATUS_CONFIG } from "@/lib/utils/status";
-import type { SharedProject, SharedProjects } from "@/types/shared-projects";
+import type { SharedProject, SharedProjects, SharedSupplyRow } from "@/types/shared-projects";
 import { SharedProjectsHeader } from "./shared-projects-header";
+import { SharedSupplyTable } from "./shared-supply-table";
 import { SmallCover } from "./small-cover";
 import { StatusLine } from "./status-line";
 
 /** The page shared projects have of their own. */
 export function SharedProjectsPage({
   shared,
+  supplies,
   imageUrls,
 }: {
   shared: SharedProjects;
+  supplies: SharedSupplyRow[];
   imageUrls: Record<string, string>;
 }) {
   return (
@@ -33,6 +36,12 @@ export function SharedProjectsPage({
           ))}
         </ul>
       </section>
+      {supplies.length > 0 && (
+        <section>
+          <h2 className="font-heading text-foreground mb-3 text-base font-semibold">Supplies</h2>
+          <SharedSupplyTable sharedProjectsId={shared.id} supplies={supplies} />
+        </section>
+      )}
     </div>
   );
 }

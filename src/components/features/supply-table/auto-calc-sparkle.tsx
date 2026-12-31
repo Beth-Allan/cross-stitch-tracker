@@ -14,10 +14,6 @@ function autoCalcHint(stitchCount: number, need: number | null): string {
   return "Auto-calculated from the stitch count";
 }
 
-/**
- * A span rather than the trigger's default button: it sits between the number cells on every
- * thread line, and a button would add a Tab stop to each one.
- */
 export function AutoCalcSparkle({
   stitchCount,
   need,
@@ -25,8 +21,16 @@ export function AutoCalcSparkle({
   stitchCount: number;
   need: number | null;
 }) {
-  const hint = autoCalcHint(stitchCount, need);
+  return <WorkedOutMark hint={autoCalcHint(stitchCount, need)} />;
+}
 
+/**
+ * The mark on a need the app worked out, with how it did.
+ *
+ * A span rather than the trigger's default button: it sits between the number cells on every
+ * thread line, and a button would add a Tab stop to each one.
+ */
+export function WorkedOutMark({ hint }: { hint: string }) {
   return (
     <TooltipProvider>
       <Tooltip>

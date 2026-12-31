@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, userEvent } from "@/__tests__/test-utils";
-import type { SharedProjects } from "@/types/shared-projects";
+import type { SharedProjects, SharedSupplyRow } from "@/types/shared-projects";
 
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
@@ -23,6 +23,8 @@ vi.mock("@/lib/actions/shared-project-actions", () => ({
   }),
   stopSharing: (...args: unknown[]) => stopSharing(...args),
 }));
+
+vi.mock("@/lib/actions/shared-supply-actions", () => ({}));
 
 const { SharedProjectsPage } = await import("./shared-projects-page");
 
@@ -49,10 +51,11 @@ const TRIO: SharedProjects = {
   ],
 };
 
-function page(shared = TRIO) {
+function page(shared = TRIO, supplies: SharedSupplyRow[] = []) {
   render(
     <SharedProjectsPage
       shared={shared}
+      supplies={supplies}
       imageUrls={{ "covers/c1/thumb.webp": "https://r2.example.com/thumb.webp?signed" }}
     />,
   );
@@ -85,6 +88,31 @@ describe("the shared projects' page", () => {
     await userEvent.click(screen.getByRole("button", { name: "Shared projects actions" }));
     const items = await screen.findAllByRole("menuitem");
     expect(items.map((item) => item.textContent)).toEqual(["Rename", "Stop sharing…"]);
+  });
+
+  it("lists what they need under Supplies, once there is a colour", () => {
+    page(TRIO, [
+      {
+        kind: "thread",
+        supplyId: "t1",
+        brand: "DMC",
+        code: "310",
+        name: "Black",
+        hexColor: "#000000",
+        usedBy: "All 2",
+        isUsed: true,
+        workedOut: 2,
+        typed: null,
+        need: 2,
+        mustChoose: false,
+        joinedSince: [],
+        have: 0,
+        soFar: [],
+      },
+    ]);
+
+    expect(screen.getByRole("heading", { name: "Supplies" })).toBeVisible();
+    expect(screen.getByRole("row", { name: /310/ })).toBeVisible();
   });
 
   it("opens the box that adds projects", async () => {

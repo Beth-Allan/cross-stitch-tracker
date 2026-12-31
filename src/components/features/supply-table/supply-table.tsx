@@ -7,12 +7,13 @@ import { SupplyTableAddRow } from "./supply-table-add-row";
 import { SupplyTableDataRow } from "./supply-table-data-row";
 import { SupplyTableSectionDivider } from "./supply-table-section-divider";
 import { SupplyTableFooter } from "./supply-table-footer";
+import { sayIfHeld } from "./say-if-held";
 import { RemoveSupplyDialog } from "./remove-supply-dialog";
 import { calculatedNeedFor, threadNeed } from "./thread-need";
 import { tooBigToSave } from "@/lib/validations/fields";
 import { EmptyState } from "@/components/ui/empty-state";
 import type { PartUsing, SupplyRow, SupplyTableProps, SupplyType } from "./types";
-import { DEFAULT_CALC_PARAMS } from "./types";
+import { DEFAULT_CALC_PARAMS, HEADER_CLASS } from "./types";
 
 interface SupplyTableInternalProps extends SupplyTableProps {
   isLoading?: boolean;
@@ -20,14 +21,11 @@ interface SupplyTableInternalProps extends SupplyTableProps {
 
 interface SentStitchCount {
   count: number;
-  saved: Promise<boolean>;
+  saved: Promise<boolean | number>;
   settled: boolean;
 }
 
 const FIELD_LABELS = { stitchCount: "Stitch count", need: "Need", have: "Have" } as const;
-
-const HEADER_CLASS =
-  "text-left px-3 py-2 text-[11px] font-semibold text-muted-foreground uppercase tracking-[0.04em] border-b-2 border-border whitespace-nowrap bg-card";
 
 /**
  * Root SupplyTable component composing all sub-components into the complete
@@ -148,21 +146,21 @@ export function SupplyTable({
   }, []);
 
   // Resolves to whether the write landed, so the row can roll its optimistic value back
-  // instead of showing a number the server never accepted
+  // instead of showing a number the server never accepted, or to the have it was held to
   const handleUpdateQuantity = useCallback(
     (
       type: SupplyType,
       junctionId: string,
       field: "stitchCount" | "need" | "have",
       value: number,
-    ): Promise<boolean> => {
+    ): Promise<boolean | number> => {
       const tooBig = tooBigToSave(FIELD_LABELS[field], value);
       if (tooBig) {
         toast.error(tooBig);
         return Promise.resolve(false);
       }
 
-      const saved = new Promise<boolean>((resolve) => {
+      const saved = new Promise<boolean | number>((resolve) => {
         startTransition(async () => {
           try {
             const result = await adapter.updateQuantity(type, junctionId, field, value);
@@ -171,7 +169,8 @@ export function SupplyTable({
               resolve(false);
               return;
             }
-            resolve(true);
+            sayIfHeld(value, result.have);
+            resolve(result.have ?? true);
           } catch (error) {
             console.error("Update supply quantity failed:", error);
             toast.error("Couldn't update value. Try again.");

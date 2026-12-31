@@ -10,6 +10,16 @@ import type { ColorFamily, SkeinLine, StrandCount, SupplyBrandWithLines } from "
 
 export type SupplyType = "THREAD" | "BEAD" | "SPECIALTY";
 
+/** A column heading, in this table and the shared projects' one. */
+export const HEADER_CLASS =
+  "text-left px-3 py-2 text-[11px] font-semibold text-muted-foreground uppercase tracking-[0.04em] border-b-2 border-border whitespace-nowrap bg-card";
+
+export const UNIT_LABELS: Record<SupplyType, string> = {
+  THREAD: "sk",
+  BEAD: "pkg",
+  SPECIALTY: "item",
+};
+
 /** The settings a project's thread needs are worked out from. */
 export interface CalcParams {
   fabricCount: number;
@@ -134,7 +144,9 @@ export interface CreateSupplyData {
   colorFamily?: ColorFamily;
 }
 
-export type Result = { success: true; id?: string } | { success: false; error: string };
+/** `have` is the figure a have was saved as, where that can be less than the one sent. */
+export type Result =
+  { success: true; id?: string; have?: number } | { success: false; error: string };
 
 /**
  * Adapter interface abstracting data operations for the supply table.

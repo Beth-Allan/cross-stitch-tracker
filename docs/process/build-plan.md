@@ -3410,7 +3410,7 @@ ticked once, and may sit on one piece of fabric. Her Day of the Dead trio, cut a
 the first. A project that shares with nothing looks and works exactly as it does today.
 
 **Order (Beth's ruling D-184, 2026-12-31: "Supplies first (Recommended)"):** DS-8 → DS-8b → G-1 → G-2 → G-2b → G-3,
-then the supplies side G-9 → G-10 → G-16 → G-11 → G-12 → G-13 → G-14, then G-15, then the fabric side
+then the supplies side G-9 → G-10 → G-10b → G-16 → G-11 → G-12 → G-13 → G-14, then G-15, then the fabric side
 G-4 → G-8. DS-8 goes first because a layout can ask for a column and a second migration is a second `/review`.
 The fabric side was first only while the supplies side waited for S-11, which changes how a colour's
 stitches are counted and what the shopping list marks; Stage S was sealed on 2026-12-30, and the shared
@@ -3699,7 +3699,7 @@ ruling it says so, and DS-8 puts it to her.
   projects…". The form says near the box that a kit cannot share, and **keeps the box** when Kit is
   ticked, with the sentence beside it; a kit sent as sharing is refused with it (G-R7). **Joining writes
   no supply line** (D-180 ③; call 2: the lines a project has stay in use). **Left off (G-R10), each added
-  by the item named:** "and the colours are added once, on the shared page" (G-10); the sentence under a
+  by the item named:** "and the colours are added once, on the shared page" (G-10b); the sentence under a
   picked name about the project's Supplies tab (G-11). Everything else is as drawn (D-184 ②: "As drawn,
   I'll know (Recommended)"), and the preview's note says the figures are still each project's own until
   G-10.
@@ -3914,57 +3914,75 @@ ruling it says so, and DS-8 puts it to her.
   finished member's included; another user's group is never read; `calculateSkeins`'s existing tests
   pass unchanged.
 
-### G-10 The shared supply list on the group's page — **ungated; UI-touching; preview before merge; from DS-8's canon; runs after G-9**
+### G-10 The shared supply list on the group's page: need and have — **ungated; UI-touching; preview before merge; from DS-8's canon; runs after G-9; adding and removing a colour split off as G-10b, 2026-12-31**
 
-- **Goal:** the group's page shows its one supply list, where Beth adds a colour once for all the
-  projects, types what she has and, when the
-  app's figure is wrong, the need.
+- **Goal:** the group's page shows its one supply list, where Beth types what she has for all the
+  projects together and, when the app's figure is wrong, the need.
 - **Evidence:** G-R3, G-R4 · D-148 ⑥ (2026-12-27): "Add up, my number wins (Recommended)" · the Supplies tab's own
   typed need and "back to calculated" (`supply-table/`, `calculatedNeedFor`) as the behaviour to match
   · the share-out in `supply-overview.tsx` and `updateSupplyAcquired`'s cap (a have is held to its
-  line's need, and has no ceiling where the need is unknown) · DS-8's canon: §3's Supplies, §5, "Not
-  drawn" for removing a colour, calls 8 to 10 and 25 · D-179 ⑤ (2026-12-31), on a colour added once on the
-  shared list and counting for every project: "Yes, I think that works for me - add a core set of threads
-  for everything, then customize per project after?" · D-181 (2026-12-31), her picks: "12A (but only for
-  sets, not for series), 13A" · D-183 ① (2026-12-31), for shared projects that all come from one series:
-  "Ticked for all (Recommended)" · the maintenance ledger, 2026-12-31, `supply-table-data-row.tsx`: a
-  supply row's Remove button never shows on a phone or iPad, and a tap where it sits removes at once.
-- **Standard:** the table is §3's: the Supplies tab's own with Colour, Need, Have and Status, its search
-  row for thread, beads and specialty items on top, and its footer. **A colour added here gets a line in
-  use on every project already there** (12A; D-183 ①: whatever series they come from); with no stitches
-  typed each such line counts 1, by G-R3 ①. A colour already on the shared list reads as added in the
-  search row, as one does on a project today. A colour no project
+  line's need, and has no ceiling where the need is unknown) · DS-8's canon: §3's Supplies, §5, calls 8
+  to 10 · D-181 (2026-12-31), her pick: "13A".
+- **Standard:** the table is §3's: the Supplies tab's own with Colour, Need, Have and Status, and its
+  footer. **Left off (G-R10), each added by G-10b:** the search row, the remove button, the footer's "A
+  new colour counts for every project", and the section itself while no project lists a colour. A colour no project
   is ticked for stays, reads "Not in any project", needs nothing and keeps its have, which has no limit
-  (13A, G-R4). Each row's remove button can be reached by touch and asks first, in the canon's words;
-  removing takes the colour's line off every project. The sentence G-2b left off the Add Chart form, "and
-  the colours are added once, on the shared page", goes on in this item (G-R10). The size check may split
-  adding and removing a colour off, and that sentence goes with adding. Each line names the projects that
+  (13A, G-R4). Each line names the projects that
   use it. A have typed here is shared out across the
   projects' own lines by G-R4, in one transaction. **This item moves the limit:** for a shared
   project's line, every writer of a have (`updateSupplyAcquired`, and the Supplies tab's save in
   `supply-actions.ts`) holds the shared total to the shared need and no longer the line to its own, or
   a leftover put on one line is cut back by the next write. A need that is unknown or "so far" has no
   ceiling (S-11's seventh trap). A typed need is marked as hers, has a way back, and follows G-R3 ②.
-  **G-R3 ④ is this item's:** what she typed goes when the supply's last line goes, by every path it
-  names: the colour removed from the shared list, its last project leaving or deleted, the group ended.
+  **G-R3 ④ is this item's:** what she typed goes when the supply's last line goes, by every path there
+  is so far: removed on the last project's own tab, its last project leaving or deleted, the group ended.
   Unticking is not one: the line stays, and so does what she typed.
 - **Trap (G-9's layer-1 review, 2026-12-31):** `getSharedFigures` also asks her to choose (`mustChoose`) when the
   worked-out need has risen and hers is still the larger, by G-R3 ②. Canon §5's sentence is drawn only for a
   worked-out need above hers ("It is counting 3 until you choose"), so that case needs words of its own.
+  Built as "It is counting your 5 until you choose." (the session's call).
 - **Done-when:** test-first, three lines each typed "1" on its project, so a shared need of 3: a have
   of 3 puts 1 on each; a have of 2 puts 1 on two and none on the third; taking 1 away works back; a have
   of 5 is held to 3; a typed need saves with the figure
-  it was typed against, and back-to-worked-out clears it; each path in G-R3 ④ removes the
+  it was typed against, and back-to-worked-out clears it; each path in G-R3 ④ that exists removes the
   typed need, unticking the colour from every project does not, and re-adding the supply starts from the
-  worked-out figure; a colour added here is in use on all three projects and reads a need of 3; one already on the list,
-  ticked or not, reads as added in the search row; a colour removed is asked
-  about first and is then on no project's lines; with every line unticked a have of 5 is kept whole; with
+  worked-out figure; with every line unticked a have of 5 is kept whole; with
   one line unticked a have typed higher goes to the ticked lines only, and one typed lower comes off the
   unticked line last; another user's group refused;
   the stats tag is revalidated by each write (`testing-requirements.md`); she has seen the preview and
   said yes.
 
-### G-11 A shared project's Supplies tab reads the shared figures — **ungated; UI-touching; preview before merge; from DS-8's canon; runs after G-10 and G-16**
+### G-10b Adding and removing a colour on the shared list — **ungated; UI-touching; preview before merge; from DS-8's canon; split from G-10 at its size check, 2026-12-31; runs after G-10**
+
+- **Goal:** Beth adds a colour once, on the group's page, for all the projects, and takes one off the
+  same way.
+- **Evidence:** DS-8's canon: §3's Supplies with its state "Before any colour", "Not drawn" for removing a colour, call 25 ·
+  D-179 ⑤ (2026-12-31), on a colour added once on the
+  shared list and counting for every project: "Yes, I think that works for me - add a core set of threads
+  for everything, then customize per project after?" · D-181 (2026-12-31), her picks: "12A (but only for
+  sets, not for series), 13A" · D-183 ① (2026-12-31), for shared projects that all come from one series:
+  "Ticked for all (Recommended)" · the maintenance ledger, 2026-12-31, `supply-table-data-row.tsx`: a
+  supply row's Remove button never shows on a phone or iPad, and a tap where it sits removes at once.
+- **What G-10 left ready:** `shared-supply-table.tsx` (the table), `shared-supply-actions.ts` with
+  `shared-supplies.ts` (its writes), and `removingLines` in `shared-project-members.ts`, which drops
+  what she typed once a write has taken a supply's last line. The search row is `SupplyTableAddRow`, which
+  works through a `SupplyTableAdapter`.
+- **Standard:** the search row for thread, beads and specialty items is on top, and the section shows
+  before any colour, reading "0 colours". **A colour added here gets a line in
+  use on every project already there** (12A; D-183 ①: whatever series they come from); with no stitches
+  typed each such line counts 1, by G-R3 ①. A colour already on the shared list reads as added in the
+  search row, as one does on a project today. Each row's remove button can be reached by touch and asks
+  first, in the canon's words;
+  removing takes the colour's line off every project, and what she typed for it goes too (G-R3 ④).
+  The footer says "A new colour counts for every project". The sentence G-2b left off the Add Chart form,
+  "and the colours are added once, on the shared page", goes on in this item (G-R10).
+- **Done-when:** test-first: a colour added here is in use on all three projects and reads a need of 3; one already on the list,
+  ticked or not, reads as added in the search row; a colour removed is asked
+  about first and is then on no project's lines, its typed need gone, and re-adding it starts from the
+  worked-out figure; another user's group refused; the stats tag is revalidated by each write
+  (`testing-requirements.md`); she has seen the preview and said yes.
+
+### G-11 A shared project's Supplies tab reads the shared figures — **ungated; UI-touching; preview before merge; from DS-8's canon; runs after G-10b and G-16**
 
 - **Goal:** on a shared project's own page, need and have are the shared ones, marked as shared, while
   stitches per colour stay the project's own, and Beth ticks which of the shared colours this project
@@ -4087,7 +4105,7 @@ ruling it says so, and DS-8 puts it to her.
 - **Done-when:** test-first: a shared project's card shows the name with the icon, and an unshared one's
   has no such line; another user's group's name is never read; she has seen the preview and said yes.
 
-### G-16 Every other reader of a supply line skips one not in use — **gated (`src/lib/queries/stats/`); `/review G-16`; nothing visible; runs after G-10 and before G-11; briefed 2026-12-31 by DS-8b**
+### G-16 Every other reader of a supply line skips one not in use — **gated (`src/lib/queries/stats/`); `/review G-16`; nothing visible; runs after G-10b and before G-11; briefed 2026-12-31 by DS-8b**
 
 - **Goal:** before G-11 lets Beth untick a colour, everything that reads a project's supply lines, but
   the Supplies tab's own list, leaves an unticked one out, so a colour she says a project does not use shows in

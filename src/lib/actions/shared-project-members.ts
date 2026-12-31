@@ -18,7 +18,7 @@ export class CannotShareError extends Error {}
  *
  * Safe as raw SQL: both ids are bound parameters, and the query itself asks that they are hers.
  */
-async function holdSharedProjects(
+export async function holdSharedProjects(
   tx: Prisma.TransactionClient,
   userId: string,
   sharedProjectsId: string,
@@ -117,6 +117,29 @@ export async function takingOut(
   await tx.projectGroup.deleteMany({
     where: { id: sharedProjectsId, userId, projects: { none: {} } },
   });
+  await forgetUnlistedNeeds(tx, sharedProjectsId);
+}
+
+/** Runs a write that removes supply lines from a project that shares. */
+export async function removingLines(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  sharedProjectsId: string,
+  write: () => Promise<unknown>,
+): Promise<void> {
+  await holdSharedProjects(tx, userId, sharedProjectsId);
+  await write();
+  await forgetUnlistedNeeds(tx, sharedProjectsId);
+}
+
+/** Drops each need she typed for a supply that none of these projects lists any more, ticked or not. */
+async function forgetUnlistedNeeds(tx: Prisma.TransactionClient, groupId: string) {
+  const none = { none: { project: { groupId } } };
+  await tx.projectGroupThread.deleteMany({ where: { groupId, thread: { projectThreads: none } } });
+  await tx.projectGroupBead.deleteMany({ where: { groupId, bead: { projectBeads: none } } });
+  await tx.projectGroupSpecialty.deleteMany({
+    where: { groupId, specialtyItem: { projectSpecialty: none } },
+  });
 }
 
 /** Removes a supply's line, and answers with what it held at that moment. */
@@ -209,6 +232,7 @@ export async function takeOut(
     data: { groupId: null, groupJoinedAt: null },
     select: { id: true },
   });
+  await forgetUnlistedNeeds(tx, sharedProjectsId);
 }
 
 /** Stops sharing for every project in them, and deletes the shared projects. */

@@ -35,7 +35,7 @@ vi.mock("./supply-table-data-row", () => ({
       id: string,
       field: string,
       value: number,
-    ) => void | Promise<boolean>;
+    ) => void | Promise<boolean | number>;
     onDelete: (type: string, id: string) => void;
     isNew?: boolean;
     calculatedNeed?: number | null;
@@ -130,6 +130,7 @@ vi.mock("sonner", () => ({
   toast: {
     error: vi.fn(),
     success: vi.fn(),
+    info: vi.fn(),
   },
 }));
 
@@ -357,6 +358,29 @@ describe("SupplyTable", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith("DB error");
     });
+  });
+
+  it("reports the have a shared project was held to, and says so", async () => {
+    const { toast } = await import("sonner");
+    (adapter.updateQuantity as ReturnType<typeof vi.fn>)
+      .mockResolvedValueOnce({ success: true, have: 2 })
+      .mockResolvedValueOnce({ success: true, have: 5 });
+    render(<SupplyTable threads={[makeThread()]} beads={[]} specialty={[]} adapter={adapter} />);
+
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("update-qty-outcome-t1"));
+    });
+    await waitFor(() => expect(updateOutcomes.at(-1)).toBe(2));
+    expect(toast.info).toHaveBeenCalledExactlyOnceWith(
+      "That is more than your shared projects need between them, so the extra wasn't saved.",
+      expect.anything(),
+    );
+
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("update-qty-outcome-t1"));
+    });
+    await waitFor(() => expect(updateOutcomes.at(-1)).toBe(5));
+    expect(toast.info).toHaveBeenCalledTimes(1);
   });
 
   it("handles update quantity -- uses fallback message when no error string", async () => {

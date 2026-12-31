@@ -3554,7 +3554,7 @@ describe("supply-actions", () => {
           where: { id: "pt1" },
           select: {
             projectId: true,
-            project: { select: { userId: true } },
+            project: { select: { userId: true, groupId: true } },
             thread: {
               select: {
                 line: {

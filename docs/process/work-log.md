@@ -44,7 +44,7 @@ CLAUDE.md's "Session discipline".
 The queue is **Beth's to reorder anytime** — say the word in any session, or at `/cleanup`.
 `/progress` reads this queue and never changes it. **Opus is the default** lane; a row says when it is another (protocol §1).
 
-1. `/work-item G-10` — **the shared supply list**; then G-16, G-11 to G-15, G-4 to G-8 (D-184)
+1. `/work-item G-10b` — **adding and removing a shared colour**; then G-16, G-11 to G-15, G-4 to G-8 (D-184)
 2. `/plan-feature statistics` — **More interesting statistics**, its own stage, after SALs and series (backlog)
 3. `/cleanup` — **the second half: eleven short questions**, written out (`notes.md`, "The rest of the 2026-12-25 cleanup"). The last is where F-31 to F-36 belong
 4. `/design-session` — **DS-1, the foundation session** — palette, type and token direction (D-06); output becomes D-1. **Lane: Fable.** Also carries P14's image question and D-23's Safari date-box question (backlog)
@@ -148,11 +148,12 @@ Briefs: `docs/process/build-plan.md`. Finished lines leave after 30 days (above)
   - **C-4** the rest of the brands she buys · not yet briefed
 - **Stage S — SALs and sets, in parts** (D-139) · sealed 2026-12-30 · PR #380. Its item lines are in `journal/2026-12.md`; the next `/cleanup` moves its briefs to `build-plan-finished.md`.
 - **Stage G — shared projects** (D-148) · the rest queued
+  - **G-10** the shared list, need and have · built · 2026-12-31 · Opus 5.6 · PR #396
   - **G-9** the shared need and have · reviewed · 2026-12-31 · Fable 5.2 · PR #395
   - **G-3** leaving and ending · built · 2026-12-31 · Opus 5.6 · PR #394
   - **G-2**, **G-2b** making shared projects · built · 2026-12-31 · Opus 5.6 · PR #392, #393
   - **G-1** the shared-projects tables (D-185) · reviewed · 2026-12-31 · Fable 5.2 · PR #391
-  - **DS-8**, **DS-8b** the canon, and the briefs re-read (D-179 to D-184) · built · 2026-12-31 · Fable 5.2 · PR #389, #390
+  - **DS-8**, **DS-8b** the canon (D-179 to D-184) · built · 2026-12-31 · Fable 5.2 · PR #389, #390
 - **Stage M — maintenance recurrences** · M-1 and M-2 finished; their lines have left. Live:
   - **M-3** Vitest 3 → 5 (D-121) · built · 2026-12-23 · Opus 5.6 · PR #269
   - **M-4** dependency maintenance, November 2026 · built · 2026-12-05 · Opus 5.5 · PR #184

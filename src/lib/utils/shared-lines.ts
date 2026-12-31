@@ -16,7 +16,8 @@ export const lineFor = (project: ProjectWithLines, supply: SharedLine) =>
 
 const isMixed = (lines: SharedLine[]) => lines.some(({ kind }) => kind !== "thread");
 
-const inOrder = (lines: SharedLine[]) =>
+/** Thread first, then beads, then specialty items, each by its code. */
+export const inOrder = (lines: SharedLine[]) =>
   lines.toSorted(
     (a, b) =>
       KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind) || naturalSortByCode(a.code, b.code),

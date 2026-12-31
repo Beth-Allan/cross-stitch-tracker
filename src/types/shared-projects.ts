@@ -43,10 +43,15 @@ export interface SharedLine {
   supplyId: string;
   /** Its brand and code, "DMC 740" */
   label: string;
+  /** Its brand, with the line's name where the brand has several */
+  brand: string;
   /** The colour's own name */
   name: string;
   code: string;
   hexColor: string | null;
+  /** As on a supply row: absent on a specialty item */
+  discontinued?: boolean;
+  substituteNote?: string | null;
   inHand: number;
   /** Unticked: the project does not use it */
   notInUse: boolean;
@@ -108,4 +113,18 @@ export interface SharedFigures {
 export interface SharedSupply extends SharedFigures {
   kind: SharedLine["kind"];
   supplyId: string;
+  /** While she must choose, the projects using it that joined after she typed her need */
+  joinedSince: string[];
+}
+
+/** A supply as the shared projects' page lists it, with every project given by name. */
+export interface SharedSupplyRow
+  extends
+    Omit<SharedSupply, "soFar">,
+    Pick<SharedLine, "brand" | "code" | "name" | "hexColor" | "discontinued" | "substituteNote"> {
+  /** The projects ticked for it, in words: "All 3", or their names */
+  usedBy: string;
+  /** Whether any project is ticked for it */
+  isUsed: boolean;
+  soFar: string[];
 }
