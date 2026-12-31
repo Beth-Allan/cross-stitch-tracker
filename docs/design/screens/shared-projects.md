@@ -351,10 +351,11 @@ rules.
 23. Where shared projects are on more than one piece, Pattern Dive and the Add Chart form's picker
     offer each of those pieces first (§10), as "Fabric for…" does (call 16).
 24. The shopping list asks for no fabric for a finished project (§6), as today.
-25. **A sentence that sends her to something a later item builds waits for that item** (G-R10). Two
-    in §1: "and the colours are added once, on the shared page" arrives with the shared supply list,
-    and the sentence under a picked name arrives with the ticks on a project's Supplies tab. The
-    table below names the item for each.
+25. **Which sentences wait for a later item** (the rule is G-R10's). Two in §1: "and the colours are
+    added once, on the shared page" arrives with the shared supply list, and the sentence under a
+    picked name arrives with the ticks on a project's Supplies tab. The table below names the item
+    for each. Every other sentence goes in as drawn from the start, those that say the lists are one
+    included: Beth's ruling D-184 ②, "As drawn, I'll know (Recommended)".
 
 ## Not drawn
 
