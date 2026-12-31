@@ -3539,9 +3539,10 @@ ruling it says so, and DS-8 puts it to her.
   only what she typed is stored. **A project joins and leaves by writing `groupId`, never by Prisma's
   `connect` or `disconnect`** (G-1): `connect` copies the group's owner onto the project, so the database
   accepts another user's group and the project changes hands. **The same write sets `groupJoinedAt`,**
-  which the database insists on: it is the projects' order in the group, oldest first (call 21), and a
-  project that joined after a typed need was saved is the one its warning names, "since Guitar joined"
-  (canon §5). **An item that finishes queues the next one**, after its own `/review`
+  which the database insists on: it is the projects' order in the group, oldest first (Beth's ruling
+  D-185, 2026-12-31: "Order they joined (Recommended)"; the canon's call 21 names the order and does not
+  say what it is), and a project that joined after a typed need was saved is the one its warning names,
+  "since Guitar joined" (canon §5). **An item that finishes queues the next one**, after its own `/review`
   row when it is gated.
 - **G-R10 The look is DS-8's canon,** `docs/design/screens/shared-projects.md` (landed 2026-12-31). Its
   last table gives each item its sections, and G-2 to G-16 were read against it on 2026-12-31 (DS-8b). A control

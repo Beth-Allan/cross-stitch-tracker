@@ -50,6 +50,9 @@ gate-config change (drift, session-protocol §6).
       `Fabric.linkedProjectId` are both optional**, so those two have rows with no ownership
       path at all; a query over either that does not traverse a project is unscoped by
       construction (`docs/CONCERNS.md`). Single-user today; nothing may assume it.
+      **A project joins a `ProjectGroup` by a write of `groupId`, never by Prisma's `connect`**
+      (D-185): `connect` copies the group's owner onto the project, so the database accepts
+      another user's group and the project changes hands (`prisma/schema.prisma`, `Project.group`).
 - [ ] The Auth.js v5 JWT/session callbacks in `src/lib/auth.ts` stay intact —
       `session.user.id` threading is load-bearing (`.claude/rules/auth-patterns.md`); without
       it `requireAuth()` rejects everything. The file is review-gated.

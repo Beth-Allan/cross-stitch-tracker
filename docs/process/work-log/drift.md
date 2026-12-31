@@ -41,6 +41,30 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-31 · D-185 · Shared projects sit in the order they joined, and the security checklist names the safe way to join — ruled at `/review G-1`
+
+**What needed a ruling.** Two things the review of G-1 (PR #391) found in the builder's docs. **(a)** The builder added
+`ProjectGroup` to security checklist §2's list of models that carry an owner. Changing that file is a gate-config change
+(its own opening; D-74 and D-110 each took a line to Beth), and no word of hers was on the record. The review also ran
+the builder's claim about Prisma's `connect` on the test database and saw it hold: joining a project to another user's
+group with `connect` is not refused, and the project's `userId` becomes the group's owner's; a write of `groupId` is
+refused by the key, and `disconnect` is refused. That was written in the schema and in G-R9, and not in the list every
+review reads. **(b)** G-R9 as the builder left it said the projects' order in a group is "oldest first (call 21)". The
+canon's call 21 names "the shared projects' order" and nowhere says what it is: a spec gap, filled and credited to the
+canon.
+
+**Surfaced to Beth** in two questions. ① Update the checklist: the table's name and one sentence on the safe way to
+join (recommended: nothing is loosened, later reviews check one more thing); the table's name only; or leave the
+checklist as it was. She was told only she has a login, so nothing is at risk today. ② The order: the order they joined
+(recommended: it matches the canon's "the first project starts the shared projects", and the table records when each
+joined); alphabetical by name; or decide later, asked again when the shared page is built.
+
+**Her rulings, 2026-12-31.** ① "Update it, both (Recommended)". ② "Order they joined (Recommended)".
+
+**What it changes.** Security checklist §2's ownership item names `ProjectGroup` and says a project joins by a write of
+`groupId`, never `connect`. G-R9 credits the order to this ruling, and the canon's call 21 says what the order is. No
+code, no schema: `Project.groupJoinedAt` (G-1) already holds it.
+
 ### 2026-12-31 · D-184 · Shared projects: the supply half is built before the fabric half, and the words go in as drawn — ruled at `/design-session` DS-8b
 
 **What needed a ruling.** DS-8b read the Stage G briefs against the canon. The canon's Add Chart form tells her "the
