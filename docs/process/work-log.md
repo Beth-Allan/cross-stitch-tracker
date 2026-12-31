@@ -44,7 +44,7 @@ CLAUDE.md's "Session discipline".
 The queue is **Beth's to reorder anytime** — say the word in any session, or at `/cleanup`.
 `/progress` reads this queue and never changes it. **Opus is the default** lane; a row says when it is another (protocol §1).
 
-1. `/design-session` — **DS-8, how shared projects look**. **Lane: Fable**
+1. `/design-session` — **DS-8, how shared projects look: the second sitting** (`notes.md`, "DS-8"). **Lane: Fable**
 2. `/work-item G-1` — **the shared-projects tables**; G-2 to G-14 follow
 3. `/plan-feature statistics` — **More interesting statistics**, its own stage, after SALs and series (backlog)
 4. `/cleanup` — **the second half: eleven short questions**, written out (`notes.md`, "The rest of the 2026-12-25 cleanup"). The last is where F-31 to F-36 belong
@@ -148,7 +148,7 @@ Briefs: `docs/process/build-plan.md`. Finished lines leave after 30 days (above)
   - **C-4a** Weeks Dye Works' floss (split from C-4; D-138) · built · 2026-12-26 · Opus 5.6 · PR #304
   - **C-4** the rest of the brands she buys · not yet briefed
 - **Stage S — SALs and sets, in parts** (D-139) · sealed 2026-12-30 · PR #380. Its item lines are in `work-log/journal/2026-12.md`; the next `/cleanup` moves its briefs to `build-plan-finished.md`.
-- **Stage G — shared projects** (D-148) · DS-8, G-1 to G-14 queued
+- **Stage G — shared projects** (D-148) · DS-8 in progress (D-179) · G-1 to G-14 queued
 - **Stage M — maintenance recurrences** · M-1 and M-2 finished; their lines have left. Live:
   - **M-3** Vitest 3 → 5 (D-121) · built · 2026-12-23 · Opus 5.6 · PR #269
   - **M-4** dependency maintenance, November 2026 · built · 2026-12-05 · Opus 5.5 · PR #184

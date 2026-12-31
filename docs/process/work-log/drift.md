@@ -41,6 +41,53 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-31 · D-179 · Shared projects: the colours are added once, as a SAL's are, and her first-look picks — ruled at `/design-session` DS-8
+
+**What needed a ruling.** DS-8's first look ("Shared projects: first look", `docs/process/work-log/notes.md`, "Design
+drawings") drew Stage G as planned: each project is saved with its own colours, and sharing joins the lists up
+afterwards. The session's own call on that page was that a colour is added on a project's Supplies tab and never on
+the shared list.
+
+**Her words, 2026-12-31, in order.**
+
+1. On question 1: "So for step 1 -- are you saying I add all three projects and their threads first and then combine
+   them to share? That seems backwards?"
+2. Asked how a pattern for such projects gives its colours (one list for all, a list per design, or it varies): "It
+   varies".
+3. Asked where a colour for shared projects is added: "I'm torn - I initially wanted to say once, on the shared page,
+   but then I wondered if series/shared/SALs are all too close and we needed to rethink completely? Because don't SALs
+   also "share" materials?"
+4. Asked when she says that projects share (while adding the chart, afterwards, or both): "Both (Recommended)".
+5. Put to her: keep series, parts and shared projects as three things (D-136 ③ stands), and make a shared list work the
+   way a SAL's colours do: a colour is added once on the shared list and counts for every project unless she takes it
+   off one. Offered beside it: stop and rethink all three in a planning session. "Yes, I think that works for me - add
+   a core set of threads for everything, then customize per project after? So the set needs to be created first, then
+   divided into the individual projects?" She was told the shared projects start with their first chart, on the Add
+   Chart form, and that the colours can go in as soon as that chart is saved.
+6. On the redrawn page: "So how do I add the first chart that is part of a set? You have the Add New Chart page there,
+   but the Day of the Dead trio looks... already set up?" The form was redrawn as three steps (`s=start&v=form`, `st=start`,
+   `new`, `pick`). **She has not said whether the three steps read right.**
+7. Her picks: "Ok, so I'd pick 1A and B - have the option for both?. 2B (I'm a fan of cards like this), 3A, I'm leaning
+   toward 4B, but I'm not sure either are perfect?"
+
+**What is ruled.** Colours for shared projects are added once, on the shared list (⑤). She can say a chart shares while
+adding it and from a saved project (④). From a saved project the way in is in both places, the ⋯ menu and the Supplies
+tab (1A and 1B). A shared project's page says so with a card on the Overview (2B). The shared projects' own page is one
+page, top to bottom (3A).
+
+**What is not.** Question 4, where she says which project uses which colour: she leans to 4B, the box a SAL part uses,
+and finds neither right, and was not yet asked why. Question 5, the shopping list: no word. The three steps on the Add
+Chart form (⑥). The session's calls on the page, none of them hers yet: a project that joins later starts with every
+colour on the shared list; there are no shared projects without a first project (G-R1); "shared" is said once at the top
+of a shared project's Supplies tab; a need or a have typed on that tab changes it for all the projects.
+
+**What it changes.** Nothing in D-148 or D-136. G-0's rules stand as written until the canon lands, when DS-8 corrects
+the briefs against it (its done-when): G-2 gains the Add Chart box and adding a colour on the shared page, and G-10 and
+G-11 lose the assumption that every colour arrives through one project's tab. One thing the next sitting must settle
+before G-1, because it can ask for a column: what holds a colour that is on the shared list and that no project is
+ticked for. "It varies" (②) is a domain fact, and is recorded by `/stitch-fact`'s steps with VOC-013 when the canon lands.
+The rest of DS-8 is queued as its second sitting (`notes.md`, "DS-8, the second sitting").
+
 ### 2026-12-30 · D-178 · Giving a session to a part warns before it takes stitches from another — ruled at `/work-item F-38b`
 
 **What needed a ruling.** Giving a session to a part gives the whole session (canon, call 12), so one already shared,

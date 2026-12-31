@@ -35,6 +35,42 @@ same page. To look before sending, put `mock.html#s=…` in an iframe of the exa
 headless Chrome, which will not go narrower than about 500 by itself; the Chrome extension has two browsers
 connected and would need Beth to choose one.
 
+**DS-8's pages (shared projects).** "Shared projects: first look", questions 1 to 5:
+https://claude.ai/artifact/KU8nTyXcCygvN7rdDwog6a (slug `958e5fe9-8093-4790-863d-6531b488f14f`). Made the same way, with
+one screen file of its own, `mock-g.js`, beside DS-7's `mock.js` (copied in unchanged, for the shell and the helpers);
+its `build.mjs` and `mock.html` name those two files only. Addresses: `s=start` (`v=form` with `st=start`, `new` or `pick`; `menu`, `tab`, `pick`), `s=member`
+(`strip`, `card`), `s=group` (`page`; `tabs`, with `st=supplies`), `s=colours` (`list`, `tab`, `box`), `s=supplies`
+(`top`, with `st=typed`; `row` was drawn first and dropped from the questions), `s=shop` (`project`, `type`, `list`); `d=trio` is three projects on one piece of fabric, `d=smalls` three with a piece each.
+The Supplies tab and the shopping list were copied from `supply-table/` and `features/shopping/` as they stood on
+2026-12-31. To look before sending: an `iframe` of the exact width in a local page, screenshot with headless Chrome
+(`--allow-file-access-from-files`). Its drawings are owed to the Claude Design project too: `DesignSync` was not in
+this session either.
+
+## DS-8, the second sitting · what is ruled, what is open, and where to start — `/design-session` DS-8
+
+**Done when:** `docs/design/screens/shared-projects.md` has landed (DS-8's done-when in `build-plan.md`). Then retire this note.
+
+**Read first:** D-179 (`drift.md`), which has her words and what is and is not ruled, and the first look's page ("Design
+drawings", above). Its brief is `npm run -s brief DS-8`, with G-0.
+
+**Open the sitting with three things left over from the first look**, before any new drawing:
+
+1. **Question 4.** She leans to 4B (each project ticks the shared colours it uses, in the box a SAL part uses) and said
+   "I'm not sure either are perfect?". Ask what is off about each, then draw a third way. One to have ready: the tick
+   list on the project's Supplies tab itself, not in a box.
+2. **Question 5,** the shopping list's three views: she has said nothing yet.
+3. **The Add Chart form's three steps:** she has not said they read right.
+
+**Then the second look,** numbered on from 6, on a page of its own copied from the first: fabric (one piece or a piece
+each, where she says which, the sizes list, the fabric page and form with several projects, Pattern Dive's tab, and what
+the shopping list says when none has a piece); leaving and ending, with the dialogs' words; whether cards elsewhere mark
+a shared project; and the session's calls, each said plainly (the brief's item 8, and the four in D-179).
+
+**Settle before G-1,** since a layout can ask for a column: what holds a colour on the shared list that no project is
+ticked for, and whether fabric's "one piece or one each" is something she states or the app reads from the links.
+
+**Already hers:** 1A and 1B both, 2B, 3A; colours added once on the shared list; sharing said on the Add Chart form too.
+
 ## A test that names the `docs` folder makes every doc code — any session writing a test · W-5b, W-5c
 
 Found the hard way at W-5c (2026-12-05). `scripts/change-scope.sh` counts a doc under `docs/` as
