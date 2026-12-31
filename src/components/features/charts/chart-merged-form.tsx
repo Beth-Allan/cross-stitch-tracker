@@ -25,6 +25,7 @@ import type {
 } from "@/generated/prisma/client";
 import type { ChartWithProject } from "@/types/chart";
 import type { SeriesWithStats } from "@/types/series";
+import type { SharedProjectsToJoin } from "@/types/shared-projects";
 import type { StorageLocationWithStats, StitchingAppWithStats } from "@/types/storage";
 import { PROJECT_STATUSES, STATUS_CONFIG } from "@/lib/utils/status";
 import { expectedParts, useChartForm, type ChartFormValues } from "./use-chart-form";
@@ -63,6 +64,7 @@ import type {
 import { MAX_CHART_NAME_LENGTH, MAX_CHART_NOTES_LENGTH } from "@/lib/validations/chart";
 import { LATEST_DATE, tooBigToSave } from "@/lib/validations/fields";
 import { lineNameOf } from "@/lib/utils/supply-label";
+import { SharesWithField } from "@/components/features/shared-projects/shares-with-field";
 import { SupplySearchList } from "@/components/features/supply-table/supply-search-list";
 import { loadThreadBrands } from "@/components/features/supply-table/thread-brands";
 import { createThread, createBead, createSpecialtyItem } from "@/lib/actions/supply-actions";
@@ -149,6 +151,8 @@ interface ChartMergedFormProps {
   storageLocations: StorageLocationWithStats[];
   stitchingApps: StitchingAppWithStats[];
   unassignedFabrics: (Fabric & { brand: FabricBrand })[];
+  /** The ones a new chart can join. Create mode only. */
+  sharedProjects?: SharedProjectsToJoin[];
   mode?: "create" | "edit";
   initialData?: ChartWithProject;
   initialSupplyStitchTotal?: number | null;
@@ -161,6 +165,7 @@ export function ChartMergedForm({
   storageLocations,
   stitchingApps,
   unassignedFabrics,
+  sharedProjects = [],
   mode: modeProp,
   initialData,
   initialSupplyStitchTotal,
@@ -346,6 +351,7 @@ export function ChartMergedForm({
       wantToStartNext: false,
       preferredStartSeason: null,
       startingStitches: 0,
+      sharesWith: null,
     };
 
     // Detect pre-load fabricId for stale check
@@ -361,7 +367,14 @@ export function ChartMergedForm({
     })();
     const rawFabricId = rawDraft?.version === 2 ? rawDraft.form?.fabricId : rawDraft?.fabricId;
 
-    const draft = loadDraftV2(defaultValues, designerIds, storageIds, appIds, fabricIds);
+    const draft = loadDraftV2(
+      defaultValues,
+      designerIds,
+      storageIds,
+      appIds,
+      fabricIds,
+      sharedProjects.map(({ id }) => id),
+    );
     if (!draft) return;
     ownsDraftRef.current = true;
 
@@ -384,11 +397,16 @@ export function ChartMergedForm({
     // Restore calc params
     setCalcParams(draft.calcParams);
 
+    const sharingGone = rawDraft?.form?.sharesWith?.kind === "existing" && !draft.form.sharesWith;
+
     // Stale fabric detection: compare raw draft fabricId to restored (may have been nulled)
     if (rawFabricId && !draft.form.fabricId) {
       toast.warning("Draft restored (fabric no longer available -- please reselect)");
-    } else {
+    } else if (!sharingGone) {
       toast.info("Draft restored");
+    }
+    if (sharingGone) {
+      toast.warning("Draft restored on its own (its shared projects are no longer there)");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -690,6 +708,19 @@ export function ChartMergedForm({
                 ))}
               </select>
             </FormField>
+
+            {!isEdit && (
+              <SharesWithField
+                value={form.values.sharesWith}
+                onChange={(v) => form.setField("sharesWith", v)}
+                sharedProjects={sharedProjects}
+                chartName={form.values.name}
+                errors={{
+                  sharesWith: form.errors["sharesWith"],
+                  name: form.errors["sharesWith.name"],
+                }}
+              />
+            )}
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <FormField label="Storage Location" htmlFor="storage-location">

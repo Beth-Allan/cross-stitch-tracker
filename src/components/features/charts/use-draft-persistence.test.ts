@@ -36,6 +36,7 @@ function createDefaultValues(): ChartFormValues {
     wantToStartNext: false,
     preferredStartSeason: null,
     startingStitches: 0,
+    sharesWith: null,
   };
 }
 
@@ -829,6 +830,38 @@ describe("use-draft-persistence", () => {
         expect(result.form.plannedFabricCount).toBeNull();
         expect(result.calcParams.fabricCount).toBe(14);
       });
+    });
+  });
+
+  describe("loadDraftV2 — what the chart was to share supplies with", () => {
+    async function restoredSharing(sharesWith: unknown, validIds: string[] = []) {
+      localStorage.setItem(
+        DRAFT_KEY,
+        JSON.stringify({
+          version: 2,
+          form: { ...createDraftValues(), sharesWith },
+          supplies: [],
+          calcParams: DEFAULT_CALC_PARAMS,
+        }),
+      );
+      const { loadDraftV2 } = await import("./use-draft-persistence");
+      return loadDraftV2(createDefaultValues(), [], [], [], [], validIds)!.form.sharesWith;
+    }
+
+    it("keeps new shared projects with the name typed so far, and ones she still has", async () => {
+      expect(await restoredSharing({ kind: "new", name: "" })).toEqual({ kind: "new", name: "" });
+      expect(await restoredSharing({ kind: "existing", id: "trio" }, ["trio"])).toEqual({
+        kind: "existing",
+        id: "trio",
+      });
+    });
+
+    it.each([
+      ["shared projects that have gone", { kind: "existing", id: "gone" }],
+      ["a draft saved before charts could share", undefined],
+      ["anything it cannot read", { kind: "new" }],
+    ])("puts it on its own for %s", async (_, sharesWith) => {
+      expect(await restoredSharing(sharesWith, ["trio"])).toBeNull();
     });
   });
 });
