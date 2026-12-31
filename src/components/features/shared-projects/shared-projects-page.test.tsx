@@ -2,12 +2,26 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, userEvent } from "@/__tests__/test-utils";
 import type { SharedProjects } from "@/types/shared-projects";
 
+const push = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+
 const renameSharedProjects = vi.fn();
+const stopSharing = vi.fn();
 vi.mock("@/lib/actions/shared-project-actions", () => ({
   addToSharedProjects: vi.fn(),
   getProjectsToShare: vi.fn().mockResolvedValue({ success: true, projects: [] }),
   renameSharedProjects: (...args: unknown[]) => renameSharedProjects(...args),
   startSharedProjects: vi.fn(),
+  getStoppingSharing: vi.fn().mockResolvedValue({
+    success: true,
+    stopping: {
+      projects: ["Sugar Skull", "Marigolds"],
+      hasFabric: false,
+      isMixed: false,
+      unrecorded: [],
+    },
+  }),
+  stopSharing: (...args: unknown[]) => stopSharing(...args),
 }));
 
 const { SharedProjectsPage } = await import("./shared-projects-page");
@@ -70,7 +84,7 @@ describe("the shared projects' page", () => {
     expect(screen.queryByRole("heading", { name: "Fabric" })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Shared projects actions" }));
     const items = await screen.findAllByRole("menuitem");
-    expect(items.map((item) => item.textContent)).toEqual(["Rename"]);
+    expect(items.map((item) => item.textContent)).toEqual(["Rename", "Stop sharing…"]);
   });
 
   it("opens the box that adds projects", async () => {
@@ -81,6 +95,20 @@ describe("the shared projects' page", () => {
     expect(
       await screen.findByRole("dialog", { name: "Share supplies with other projects" }),
     ).toBeInTheDocument();
+  });
+
+  it("stops sharing from the menu, and goes back to her projects", async () => {
+    stopSharing.mockResolvedValue({ success: true });
+    page();
+
+    await userEvent.click(screen.getByRole("button", { name: "Shared projects actions" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Stop sharing…" }));
+    const button = await screen.findByRole("button", { name: "Stop sharing" });
+    await vi.waitFor(() => expect(button).toBeEnabled());
+    await userEvent.click(button);
+
+    expect(stopSharing).toHaveBeenCalledWith("g1");
+    expect(push).toHaveBeenCalledWith("/charts");
   });
 
   it("renames in place from the pencil", async () => {

@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Check, Link2, MoreHorizontal, Pencil, Plus, X } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Check, Link2, MoreHorizontal, Pencil, Plus, Unlink, X } from "lucide-react";
 import { BackToGalleryLink } from "@/components/features/charts/back-to-gallery-link";
 import { usePartWrite } from "@/components/features/charts/project-detail/use-part-write";
 import { Button } from "@/components/ui/button";
@@ -16,6 +17,7 @@ import { renameSharedProjects } from "@/lib/actions/shared-project-actions";
 import { projectCount as countOfProjects } from "@/lib/utils/shared-projects";
 import { MAX_SHARED_NAME_LENGTH } from "@/lib/validations/shared-projects";
 import { ShareSuppliesDialog } from "./share-supplies-dialog";
+import { StopSharingDialog } from "./stop-sharing-dialog";
 
 const ICON_BUTTON =
   "text-muted-foreground hover:bg-accent focus-visible:ring-ring flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg transition-colors outline-none focus-visible:ring-2 disabled:opacity-50";
@@ -29,7 +31,9 @@ export function SharedProjectsHeader({
   name: string;
   projectCount: number;
 }) {
+  const router = useRouter();
   const [isAdding, setIsAdding] = useState(false);
+  const [isStopping, setIsStopping] = useState(false);
   const [isRenaming, setIsRenaming] = useState(false);
   // The name box goes when it closes, so the pencil that takes its place takes the keyboard too
   const [hasRenamed, setHasRenamed] = useState(false);
@@ -63,6 +67,10 @@ export function SharedProjectsHeader({
               <DropdownMenuItem onClick={() => setIsRenaming(true)}>
                 <Pencil className="size-4" />
                 Rename
+              </DropdownMenuItem>
+              <DropdownMenuItem variant="destructive" onClick={() => setIsStopping(true)}>
+                <Unlink className="size-4" />
+                Stop sharing…
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -106,6 +114,12 @@ export function SharedProjectsHeader({
       </div>
 
       <ShareSuppliesDialog open={isAdding} onOpenChange={setIsAdding} target={{ addTo: id }} />
+      <StopSharingDialog
+        open={isStopping}
+        onOpenChange={setIsStopping}
+        sharedProjects={{ id, name }}
+        onDone={() => router.push("/charts")}
+      />
     </div>
   );
 }

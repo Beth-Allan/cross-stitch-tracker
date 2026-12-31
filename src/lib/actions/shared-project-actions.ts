@@ -2,15 +2,24 @@
 
 import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
-import { addTo, CannotShareError, startWith } from "@/lib/actions/shared-project-members";
+import {
+  addTo,
+  CannotShareError,
+  startWith,
+  stopSharingAll,
+  takeOut,
+} from "@/lib/actions/shared-project-members";
 import { getPresignedImageUrls } from "@/lib/actions/storage/upload-actions";
 import { requireAuth } from "@/lib/auth-guard";
 import { prisma } from "@/lib/db";
+import { getProjectsWithLines } from "@/lib/queries/shared-projects";
 import { firstValidationMessage } from "@/lib/utils/action-errors";
 import { listCoverKey } from "@/lib/utils/cover-keys";
+import { stoppingFigures, takingOutFigures } from "@/lib/utils/shared-lines";
 import { sharedProjectsPath, whyCannotShare } from "@/lib/utils/shared-projects";
 import {
   addToSharedProjectsSchema,
+  projectIdSchema,
   renameSharedProjectsSchema,
   sharedProjectsIdSchema,
   startSharedProjectsSchema,
@@ -20,7 +29,7 @@ import {
 } from "@/lib/validations/shared-projects";
 import type { ProjectToShare } from "@/types/shared-projects";
 
-/** Every project's page says what it shares with, so each one that joined or was joined is stale. */
+/** Every project's page says what it shares with, so each one there before or after is stale. */
 function refreshMembership(sharedProjectsId: string) {
   revalidatePath(sharedProjectsPath(sharedProjectsId));
   revalidatePath("/charts/[id]", "page");
@@ -128,5 +137,76 @@ export async function renameSharedProjects(
     return { success: true as const };
   } catch (error) {
     return failure("renameSharedProjects", error, "Failed to save the name");
+  }
+}
+
+const FIGURES_FAILED = "Couldn't work out what changes. Please try again.";
+
+/** What taking a project out would do, for the box that asks first. */
+export async function getTakingOut(sharedProjectsId: string, projectId: string) {
+  const user = await requireAuth();
+
+  try {
+    const id = sharedProjectsIdSchema.parse(sharedProjectsId);
+    const leavingId = projectIdSchema.parse(projectId);
+    const projects = await getProjectsWithLines(prisma, user.id, id);
+    const leaving = projects?.find((project) => project.id === leavingId);
+    if (!projects || !leaving) return { success: false as const, error: "Project not found" };
+
+    return {
+      success: true as const,
+      takingOut: takingOutFigures(
+        leaving,
+        projects.filter((project) => project !== leaving),
+      ),
+    };
+  } catch (error) {
+    return failure("getTakingOut", error, FIGURES_FAILED);
+  }
+}
+
+export async function takeOutOfSharedProjects(sharedProjectsId: string, projectId: string) {
+  const user = await requireAuth();
+
+  try {
+    const id = sharedProjectsIdSchema.parse(sharedProjectsId);
+    const leavingId = projectIdSchema.parse(projectId);
+    await prisma.$transaction((tx) =>
+      takeOut(tx, user.id, { sharedProjectsId: id, projectId: leavingId }),
+    );
+
+    refreshMembership(id);
+    return { success: true as const };
+  } catch (error) {
+    return failure("takeOutOfSharedProjects", error, "Failed to take this project out");
+  }
+}
+
+/** What stopping sharing would do, for the box that asks first. */
+export async function getStoppingSharing(sharedProjectsId: string) {
+  const user = await requireAuth();
+
+  try {
+    const id = sharedProjectsIdSchema.parse(sharedProjectsId);
+    const projects = await getProjectsWithLines(prisma, user.id, id);
+    if (!projects) return { success: false as const, error: "Shared projects not found" };
+
+    return { success: true as const, stopping: stoppingFigures(projects) };
+  } catch (error) {
+    return failure("getStoppingSharing", error, FIGURES_FAILED);
+  }
+}
+
+export async function stopSharing(sharedProjectsId: string) {
+  const user = await requireAuth();
+
+  try {
+    const id = sharedProjectsIdSchema.parse(sharedProjectsId);
+    await prisma.$transaction((tx) => stopSharingAll(tx, user.id, id));
+
+    refreshMembership(id);
+    return { success: true as const };
+  } catch (error) {
+    return failure("stopSharing", error, "Failed to stop sharing");
   }
 }

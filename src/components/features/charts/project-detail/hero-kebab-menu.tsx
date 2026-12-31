@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Layers, Link2, MoreHorizontal, Trash2 } from "lucide-react";
+import { Layers, Link2, MoreHorizontal, Trash2, Unlink } from "lucide-react";
 import { toast } from "sonner";
 import {
   DropdownMenu,
@@ -28,12 +28,14 @@ interface HeroKebabMenuProps {
   onAddParts?: () => void;
   /** Left out on a project that shares already, and on a formal kit, which cannot. */
   onShareSupplies?: () => void;
+  /** Left out on a project that shares with nothing. */
+  onStopSharing?: () => void;
 }
 
 /**
  * Kebab overflow menu for the project detail hero.
  * Contains "Add parts", for a project with no Parts tab, "Share supplies…", for one that can
- * start sharing, and "Delete Project" with its confirmation dialog.
+ * start sharing, or "Stop sharing supplies…", for one that shares, and "Delete Project" with its confirmation dialog.
  * 44px touch target on trigger per UI-SPEC.
  */
 export function HeroKebabMenu({
@@ -41,6 +43,7 @@ export function HeroKebabMenu({
   chartName,
   onAddParts,
   onShareSupplies,
+  onStopSharing,
 }: HeroKebabMenuProps) {
   const router = useRouter();
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -75,7 +78,7 @@ export function HeroKebabMenu({
         >
           <MoreHorizontal className="text-muted-foreground size-5" />
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" sideOffset={8} className="w-48">
+        <DropdownMenuContent align="end" sideOffset={8} className="w-56">
           {onAddParts && (
             <DropdownMenuItem onClick={onAddParts}>
               <Layers className="size-4" />
@@ -86,6 +89,12 @@ export function HeroKebabMenu({
             <DropdownMenuItem onClick={onShareSupplies}>
               <Link2 className="size-4" />
               Share supplies…
+            </DropdownMenuItem>
+          )}
+          {onStopSharing && (
+            <DropdownMenuItem onClick={onStopSharing}>
+              <Unlink className="size-4" />
+              Stop sharing supplies…
             </DropdownMenuItem>
           )}
           <DropdownMenuItem variant="destructive" onClick={() => setDialogOpen(true)}>

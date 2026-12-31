@@ -1,5 +1,8 @@
 import type { Prisma } from "@/generated/prisma/client";
+import { getProjectsWithLines } from "@/lib/queries/shared-projects";
+import { lineFor, whoTakesOver } from "@/lib/utils/shared-lines";
 import { whyCannotShare } from "@/lib/utils/shared-projects";
+import type { ProjectWithLines, SharedLine } from "@/types/shared-projects";
 
 /**
  * Who is in which shared projects. Every write here holds the projects first and the shared projects
@@ -114,4 +117,115 @@ export async function takingOut(
   await tx.projectGroup.deleteMany({
     where: { id: sharedProjectsId, userId, projects: { none: {} } },
   });
+}
+
+/** Removes a supply's line, and answers with what it held at that moment. */
+async function removeLine(tx: Prisma.TransactionClient, { kind, id }: SharedLine): Promise<number> {
+  const removed = { where: { id }, select: { quantityAcquired: true } };
+  const { quantityAcquired } =
+    kind === "thread"
+      ? await tx.projectThread.delete(removed)
+      : kind === "bead"
+        ? await tx.projectBead.delete(removed)
+        : await tx.projectSpecialty.delete(removed);
+  return quantityAcquired;
+}
+
+/** Adds to what a project has of a supply, on a new unticked line where it lists none. */
+async function giveTo(
+  tx: Prisma.TransactionClient,
+  projectId: string,
+  { kind, supplyId }: SharedLine,
+  inHand: number,
+) {
+  const update = { quantityAcquired: { increment: inHand } };
+  const create = { projectId, quantityAcquired: inHand, notInUse: true };
+  if (kind === "thread") {
+    await tx.projectThread.upsert({
+      where: { projectId_threadId: { projectId, threadId: supplyId } },
+      update,
+      create: { ...create, threadId: supplyId },
+    });
+  } else if (kind === "bead") {
+    await tx.projectBead.upsert({
+      where: { projectId_beadId: { projectId, beadId: supplyId } },
+      update,
+      create: { ...create, beadId: supplyId },
+    });
+  } else {
+    await tx.projectSpecialty.upsert({
+      where: { projectId_specialtyItemId: { projectId, specialtyItemId: supplyId } },
+      update,
+      create: { ...create, specialtyItemId: supplyId },
+    });
+  }
+}
+
+/**
+ * Takes the unticked lines off projects that will share no longer, since one that shares with
+ * nothing has no line it does not use. What they hold goes to whoever takes it over, and a colour
+ * only they listed stays on the list of those still sharing.
+ */
+async function clearUntickedLines(
+  tx: Prisma.TransactionClient,
+  projects: { leaving: ProjectWithLines[]; staying: ProjectWithLines[] },
+) {
+  const unticked = projects.leaving.flatMap(({ lines }) => lines.filter((line) => line.notInUse));
+  for (const line of unticked) {
+    const inHand = await removeLine(tx, line);
+    const isStillListed = projects.staying.some((project) => lineFor(project, line));
+    const takesOver = whoTakesOver(line, projects);
+    if (takesOver && (inHand > 0 || !isStillListed)) {
+      await giveTo(tx, takesOver.id, line, inHand);
+    }
+  }
+}
+
+/** Takes one project out of shared projects, and deletes them when it was the last one in. */
+export async function takeOut(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  { sharedProjectsId, projectId }: { sharedProjectsId: string; projectId: string },
+): Promise<void> {
+  // Safe as raw SQL: every id is a bound parameter, and only her own project is held
+  await tx.$queryRaw`
+    SELECT "id" FROM "Project"
+    WHERE "id" = ${projectId} AND "userId" = ${userId} FOR NO KEY UPDATE`;
+
+  await takingOut(tx, userId, sharedProjectsId, async () => {
+    const projects = await getProjectsWithLines(tx, userId, sharedProjectsId);
+    if (!projects) throw new CannotShareError("Shared projects not found");
+    const leaving = projects.filter(({ id }) => id === projectId);
+    if (leaving.length === 0) throw new CannotShareError("Project not found");
+
+    await clearUntickedLines(tx, {
+      leaving,
+      staying: projects.filter(({ id }) => id !== projectId),
+    });
+    await tx.project.update({
+      where: { id: projectId },
+      data: { groupId: null, groupJoinedAt: null },
+      select: { id: true },
+    });
+  });
+}
+
+/** Stops sharing for every project in them, and deletes the shared projects. */
+export async function stopSharingAll(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  sharedProjectsId: string,
+): Promise<void> {
+  // Safe as raw SQL: every id is a bound parameter, and only her own projects are held
+  await tx.$queryRaw`
+    SELECT "id" FROM "Project"
+    WHERE "groupId" = ${sharedProjectsId} AND "userId" = ${userId}
+    ORDER BY "id" FOR NO KEY UPDATE`;
+  await holdSharedProjects(tx, userId, sharedProjectsId);
+
+  const projects = await getProjectsWithLines(tx, userId, sharedProjectsId);
+  if (!projects) throw new CannotShareError("Shared projects not found");
+
+  await clearUntickedLines(tx, { leaving: projects, staying: [] });
+  await tx.projectGroup.delete({ where: { id: sharedProjectsId, userId } });
 }
