@@ -40,8 +40,8 @@ into `docs/domain/`; the feature is planned second.** Guessing the constant is t
   the border round one design, which is still unverified (FAB-005, Q-005). `/stitch-fact`, then
   `/plan-feature`. Touches `fabric-calculator.ts`, which is review-gated. **Again on 2026-12-31 (D-181): "I think doing
   the 'fit' calculations and warning me if it looks like things won't work would be super helpful".** Asked whether to
-  bring a warning forward, she kept D-148 ④ as ruled; a warning for designs that cannot fit however arranged, which needs
-  no margin, was the option she passed over. · —
+  bring a warning forward, she kept D-148 ④ as ruled, passing over two options: a warning for designs that cannot fit
+  however arranged, which needs no margin, and a full check after a `/stitch-fact` sitting. · —
 
 - **Half stitches and blended threads, then French knots and backstitch** · **Beth's list, 2026-12-27 (her item 9):**
   _"Better ways to input half stitches, blended stitches, French knots, backstitch?"_ Asked the main trouble:

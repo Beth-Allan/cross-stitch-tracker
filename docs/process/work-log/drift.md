@@ -74,11 +74,12 @@ August notes say one was to be, at overhaul step 8, which has not run).
 drawings"): eight questions numbered on from the first look's five, six with drawings (fabric, the piece's own page, its
 form, Pattern Dive's tab, taking a project out and stopping sharing, cards elsewhere) and two in words (a colour added
 later, a colour no project uses), and fourteen of the sessions' calls listed as C1 to C14. With them the three things
-D-180 left to settle before G-1.
+the third sitting's note listed to settle before G-1 (what holds a colour no project is ticked for, who a colour added
+later is ticked for, and whether fabric's "one piece or one each" is stated or read).
 
 **Her words, 2026-12-31, in order.**
 
-1. On the page, with 6B, 8A, 10B, 11B, 12A and 13A recommended and no pick offered for 7: "Ok, 6B, 7B (I like the
+1. On the page, with 6B, 8A, 10B, 11B, 12A and 13A recommended and no recommendation for 7: "Ok, 6B, 7B (I like the
    visuals - and I'm not sure where I ruled leaving out if something wouldn't fit. I think doing the 'fit' calculations
    and warning me if it looks like things won't work would be super helpful), 8A, for 9, it looks good, 10B, 11B, 12A
    (but only for sets, not for series), 13A. The rest looks like a very solid start."
@@ -86,6 +87,12 @@ D-180 left to settle before G-1.
    full check waits (it needs her margins and how she lays designs out: FAB-005 is unverified and Q-005 open). Three
    options: a warning only when the bare stitched sizes cannot fit however arranged, never saying "Fits" (recommended); a
    full check now, after a `/stitch-fact` sitting; or as ruled. "Keep it as ruled".
+3. "Only for sets, not for series" in ① was first read by the session as "a series is untouched" and said back to her
+   without a question; the layer-1 review found a second reading (ticked for all when the shared projects are a set from
+   one pattern, unticked when they are a series' charts that only share floss). Asked which, with both written out and
+   a third option for her own words: "I don't want series (the individual projects with a shared 'series' but no shared
+   supplies) to default to all ticked, because some are very different (for example, 'Freebies' is one of my series and
+   they have different designers and different colours, etc. It would be silly to assume they all share colours."
 
 **What is ruled.**
 
@@ -106,11 +113,12 @@ D-180 left to settle before G-1.
   still starts with nothing ticked (D-180 ③). That settles D-179 ⑤ against D-180 ③, and what that search row does.
 - **13A.** A colour unticked from every project stays on the shared list, reading "Not in any project", needing nothing
   and off the shopping list, with any skeins she has still recorded, until she removes it herself.
+- **A series is never treated as sharing (③).** Being in a series gives projects no shared colour list and ticks
+  nothing: only projects she picks share (D-148 ①: "a series stays what it is"). 12A is about shared projects only.
 
 **What is not.** **C1 to C14:** "a very solid start" overturns none of them and is not a ruling on each; the canon lists
-them as seen and not overturned. **"Only for sets, not for series"** in ①: read by the session as "12A is about shared
-projects; a series is untouched", which is already so (D-136 ③: a series shares no supplies), said back to her at the
-close and not asked. The words in the boxes (taking out, stopping sharing, deleting a shared piece): she picked 10B and
+them as seen and not overturned. **Projects she chooses to share that come from one series:** ③ is about a series as a series, and they are
+shared projects like any other under 12A by the session's reading, said back to her at the close and not asked. The words in the boxes (taking out, stopping sharing, deleting a shared piece): she picked 10B and
 said nothing against the others. The calls inside the drawings, none put as its own question: the others start unticked
 under "Also on this piece", with Select all; the way out is "Stop sharing supplies…" in a project's ⋯ menu and "Stop
 sharing…" in the shared page's; the fabric page's field is "Linked Projects"; a project on a shared piece reads "Shared
@@ -121,7 +129,12 @@ on the projects' own lines and G-1 stores none for a group.
 
 **What it changes.** Nothing in D-148 (④ is re-affirmed), D-136, D-179 or D-180. Her wish for a fit warning joins the
 backlog's "The best fabric for a project, one piece or shared", in her words. With 6B, fabric asks for no column in G-1
-or G-4. When the canon lands: G-6 builds the Fabric card's rows and the box with "Also on this piece"; G-7 draws to
+or G-4. **13A changes two things written before it:** G-R3 ④ in G-0 ("What she typed for a supply goes when the last
+line listing it goes") and G-11's Standard ("removing one takes it off only when no other project lists it") both have a
+colour leave the shared list with its last project, and under 13A it stays until she removes it; G-9, G-10 and G-13 read
+such a colour as needing nothing. This row is the drift row DS-8's done-when asks for, and the fourth sitting corrects
+G-0 and the briefs. Among what else moves when the canon lands, which that sitting finds by re-reading all fourteen
+briefs and not from this list: G-6 builds the Fabric card's rows and the box with "Also on this piece"; G-7 draws to
 scale; G-8 gains the "Shared piece" mark and the offer; G-13 and G-14 name each project that needs fabric; the items
 that add a colour and tick one (G-2, G-11) take 12A and 13A; and the item that takes a project out builds 10B's table.
 The rest of DS-8 is its fourth sitting, the canon (`notes.md`, "DS-8, the fourth sitting").

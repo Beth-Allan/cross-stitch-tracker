@@ -71,13 +71,18 @@ pages ("Design drawings", above) and `docs/design/screens/parts.md` for the cano
 steps as drawn (D-179, D-180); 6B, 7B with no verdict, 8A, Pattern Dive as drawn, 10B, 11B, 12A, 13A (D-181). C1 to C14
 are seen and not overturned: the canon says which lines are her rulings and which are calls.
 
-**Settle first, since G-1 is next and gated:** where the skeins of a colour no project is ticked for are held (13A says
-they stay recorded; G-R4 and G-1 store no have for a group). Two ways seen: the group's own row for the colour holds
-them, or unticking keeps the project's line and marks it unused. It is the builder's question unless one way shows on
-screen; if it does, it is hers. G-1's brief is corrected in the canon's PR either way.
+**Settle first, in this sitting, since G-1 is next and gated:** where the skeins of a colour no project is ticked for
+are held (13A says they stay recorded). Two ways seen. Unticking keeps the project's line and marks it unused: that
+keeps G-R4, which stores no have for a group. The group's own row for the colour holds them: that overturns G-R4 and the
+plan review's fix for a have lost or counted twice (D-148), so it needs Beth's ruling first (hard rule 5). This sitting
+settles which and corrects G-1's brief in the canon's PR. **13A also changes G-R3 ④ and G-11's Standard** (D-181, "What
+it changes"): correct G-0 with the briefs.
+
+**A series is never treated as sharing** (D-181 ③, her words about her "Freebies" series): the canon says so where it
+says who can share.
 
 **Then the canon:** each section with its drawing's address; a table giving each Stage G item its sections; all
-fourteen briefs re-read against it and corrected in the same PR (D-181's last paragraph lists what moves); anything
+fourteen briefs re-read against it and corrected in the same PR (D-181's last paragraph is a start, not the list); anything
 she picked that no item builds is briefed (10B's table, 11B's line, 12A's two doors, 13A's row are the likely ones);
 the two notes that say one screen family has canon; D-182's wording (CLAUDE.md's "Process authority", protocol §8, the
 `/design-session` skill, DS-8's trap ②, which makes that PR more than notes); and the two facts by `/stitch-fact`'s steps, said back to her
