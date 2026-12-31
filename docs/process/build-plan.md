@@ -3666,7 +3666,7 @@ ruling it says so, and DS-8 puts it to her.
   kit on a shared project's chart (G-R7); a project already in another group is refused (G-R1); the
   sentences are the canon's (§1's greyed rows and its "Not drawn"), and a formal kit's own saved project
   shows neither 1A nor 1B (call 22).
-  Deleting a group's last project deletes the group. **Joining writes no supply line** (call 2:
+  Deleting a group's last project deletes the group. **Joining writes no supply line** (D-180 ③; call 2:
   the lines a project has stay in use). Supplies and fabric on the group's page arrive
   with G-6 and G-10 and are left off until then; no project's figures change in this item. **Left off
   with them (G-R10), each added by the item named:** "Stop sharing…" and "Stop sharing supplies…" (G-3);
@@ -3687,7 +3687,7 @@ ruling it says so, and DS-8 puts it to her.
 
 - **Goal:** Beth can start shared projects, or join ones she has, while she adds a chart.
 - **Evidence:** G-R1, G-R2, G-R7, G-R9, G-R10 · DS-8's canon, §1's "On the Add Chart form" and its drawings
-  (`s=start&v=form`, `st=start`, `new`, `pick`), §13, calls 1, 6, 7 and 25 · D-179 ④ (2026-12-31): "Both
+  (`s=start&v=form`, `st=start`, `new`, `pick`), §13, calls 1, 2, 6, 7 and 25 · D-184 ② · D-179 ④ (2026-12-31): "Both
   (Recommended)" · D-180 ② (2026-12-31), on the form's three steps: "And question 1 makes sense as drawn
   too." · D-180 ③, on what a joining project starts with: "Start unticked, but with a select/deselect all
   for easy unticking/ticking" · the Add Chart form (`chart-merged-form.tsx`), its saved draft

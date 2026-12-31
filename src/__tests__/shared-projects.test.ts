@@ -130,6 +130,27 @@ describe("startSharedProjects", () => {
   });
 });
 
+describe("a project's progress on the shared page", () => {
+  it.each([
+    ["IN_PROGRESS", 40],
+    ["FINISHED", 100],
+    ["FFO", 100],
+  ] as const)("reads %s with 400 of 1,000 stitches logged as %i%", async (status, percent) => {
+    const chart = await database.prisma.chart.create({
+      data: {
+        name: "Sugar Skull",
+        stitchCount: 1000,
+        project: { create: { userId: "user-1", status, stitchesCompleted: 400 } },
+      },
+      include: { project: true },
+    });
+
+    const id = await started("Trio", chart.project!.id);
+
+    expect((await getSharedProjects("user-1", id))?.projects[0].percent).toBe(percent);
+  });
+});
+
 describe("addToSharedProjects", () => {
   it("puts new projects after those already there", async () => {
     const zebra = await project("Zebra");
@@ -204,24 +225,53 @@ it("leaves every supply line as it was, for the project that starts and the one 
       colorName: "Black",
     },
   });
+  const bead = await prisma.bead.create({
+    data: {
+      productCode: "00123",
+      colorName: "Cream",
+      brand: { create: { name: "Bead brand", supplyType: "BEAD" } },
+    },
+  });
+  const specialtyItem = await prisma.specialtyItem.create({
+    data: {
+      productCode: "002",
+      colorName: "Gold",
+      hexColor: "#d4af37",
+      brand: { create: { name: "Specialty brand", supplyType: "SPECIALTY" } },
+    },
+  });
   const skull = await project("Sugar Skull");
   const marigolds = await project("Marigolds");
+  const amounts = { quantityRequired: 2, quantityAcquired: 1 };
+  await prisma.projectBead.createMany({
+    data: [skull, marigolds].map(({ id }) => ({ projectId: id, beadId: bead.id, ...amounts })),
+  });
+  await prisma.projectSpecialty.createMany({
+    data: [skull, marigolds].map(({ id }) => ({
+      projectId: id,
+      specialtyItemId: specialtyItem.id,
+      ...amounts,
+    })),
+  });
   await prisma.projectThread.createMany({
     data: [skull, marigolds].map(({ id }) => ({
       projectId: id,
       threadId: thread.id,
       stitchCount: 500,
-      quantityRequired: 2,
-      quantityAcquired: 1,
+      ...amounts,
     })),
   });
-  const lines = () => prisma.projectThread.findMany({ orderBy: { id: "asc" } });
+  const lines = async () => [
+    ...(await prisma.projectThread.findMany({ orderBy: { id: "asc" } })),
+    ...(await prisma.projectBead.findMany({ orderBy: { id: "asc" } })),
+    ...(await prisma.projectSpecialty.findMany({ orderBy: { id: "asc" } })),
+  ];
   const before = await lines();
 
   const id = await started("Trio", skull.id);
   assertSuccess(await addToSharedProjects(id, { projectIds: [marigolds.id] }));
 
-  expect(before).toHaveLength(2);
+  expect(before).toHaveLength(6);
   expect(await lines()).toEqual(before);
 });
 

@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db";
 import { listCoverKey } from "@/lib/utils/cover-keys";
 import { calculateProgressPercent } from "@/lib/utils/progress";
+import { FINISHED_STATUSES } from "@/lib/utils/series-progress";
 import {
   chartTotalStitches,
   PART_SIZE_SELECT,
@@ -48,10 +49,10 @@ export async function getSharedProjects(
       chartId: chart.id,
       name: chart.name,
       status: project.status,
-      percent: calculateProgressPercent(
-        project.stitchesCompleted,
-        chartTotalStitches(chart, project),
-      ),
+      // Finished is finished, however little of it was logged, as on its gallery card
+      percent: FINISHED_STATUSES.has(project.status)
+        ? 100
+        : calculateProgressPercent(project.stitchesCompleted, chartTotalStitches(chart, project)),
       coverKey: listCoverKey(chart),
     })),
   };

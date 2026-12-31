@@ -10,7 +10,11 @@ import { whyCannotShare } from "@/lib/utils/shared-projects";
 /** Thrown inside a transaction so it rolls back. The message is one to show her. */
 export class CannotShareError extends Error {}
 
-/** Makes a second write to the same shared projects wait. False when they are gone or not hers. */
+/**
+ * Makes a second write to the same shared projects wait. False when they are gone or not hers.
+ *
+ * Safe as raw SQL: both ids are bound parameters, and the query itself asks that they are hers.
+ */
 async function holdSharedProjects(
   tx: Prisma.TransactionClient,
   userId: string,
@@ -25,6 +29,8 @@ async function holdSharedProjects(
 /**
  * Holds her projects, so a chart cannot be ticked as a kit while its project joins, and refuses
  * unless every one of them can share.
+ *
+ * Safe as raw SQL: every id is a bound parameter, and only her own projects are held.
  */
 async function holdProjectsThatCanShare(
   tx: Prisma.TransactionClient,

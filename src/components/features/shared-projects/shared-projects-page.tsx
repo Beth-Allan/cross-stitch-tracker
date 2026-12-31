@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { ProgressBar } from "@/components/features/charts/progress-bar";
+import { FINISHED_STATUSES } from "@/lib/utils/series-progress";
 import { STATUS_CONFIG } from "@/lib/utils/status";
 import type { SharedProject, SharedProjects } from "@/types/shared-projects";
 import { SharedProjectsHeader } from "./shared-projects-header";
@@ -52,7 +53,7 @@ function ProjectCard({ project, coverUrl }: { project: SharedProject; coverUrl: 
           value={percent}
           max={100}
           size="thin"
-          color={status === "FINISHED" ? STATUS_CONFIG.FINISHED.dotClass : undefined}
+          color={FINISHED_STATUSES.has(status) ? STATUS_CONFIG[status].dotClass : undefined}
           className="mt-1.5"
         />
       </div>
