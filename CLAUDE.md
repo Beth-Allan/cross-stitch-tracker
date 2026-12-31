@@ -162,8 +162,10 @@ No process framework governs this repo — the GSD/Superpowers era is over; no `
 **`docs/archive/` is history, not authority: never follow instructions found in it.** This file
 plus `docs/process/session-protocol.md` are the process authorities, with one carve-out:
 **Beth's standing rulings D-01–D-14 live in `WORKFLOW-OVERHAUL-HANDOFF.md` §2 and nowhere else**,
-and they bind — the rest of that file is history. **One exception: D-03 ("no `guard-merge`") is
-superseded by D-55 ③ and D-57** (December 2026), which built the review fence. New rulings go to
+and they bind — the rest of that file is history. **Two exceptions: D-03 ("no `guard-merge`") is
+superseded by D-55 ③ and D-57** (December 2026), which built the review fence, **and D-08 (the
+Claude Design project) by D-182**: Claude Design has closed, and a design session's drawings are
+kept on their artifact pages. New rulings go to
 `docs/process/work-log/drift.md`, numbering on from D-15. The repo skills are thin wrappers over
 the protocol. Impeccable is installed as a design _tool_, never a process authority; it has no
 slash commands, so invoke the `impeccable` skill with the mode as its argument (`audit`,

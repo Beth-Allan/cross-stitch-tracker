@@ -3551,8 +3551,8 @@ ruling it says so, and DS-8 puts it to her.
      G-R4, G-R5 (sharing with a project finished long ago puts its thread into the need), G-R6, G-R7,
      G-R8 with its unknown line, and G-7's stitched size with no border.
 - **Traps:** ① Full pages go to her as private artifact links, never the Design pane (protocol §8).
-  ② `DesignSync` was missing from all four DS-7 sittings: if it is here, DS-7's drawings are owed too
-  (`notes.md`, "Design drawings").
+  ② Nothing is filed in Claude Design, which has closed: the artifact pages are the archive (D-182;
+  `notes.md`, "Design drawings").
 - **Done-when:** `docs/design/screens/shared-projects.md` holds the approved canon with her approval
   recorded and a table giving each Stage G item its sections; every Stage G brief is re-read against it
   and corrected in the same PR; anything she picks that no item builds is briefed; a ruling that

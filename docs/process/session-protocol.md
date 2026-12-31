@@ -453,7 +453,8 @@ changes a door updates the card in the same PR.
   landing queues a fidelity rebuild item on the build track**. Canon never merges straight into
   code. Full-page variants are shown as private artifact links, never the Claude Design pane
   (the pane crunches pages into unreadable cards — it is for components); every variant shown
-  is archived to the "Cross Stitch Tracker" Claude Design project. A session that changes
+  is kept on its private artifact page, which is the archive, with each drawing's address in the
+  screen's canon (D-182: Claude Design has closed, so nothing is filed there). A session that changes
   `DESIGN.md` also refreshes `.impeccable/design.json` before it ends.
 - **`/plan-feature`** — a planning conversation, **Fable lane**: turns a feature wish into
   staged build-plan items, each brief in the shape `build-plan.md`'s opening lines state, and
