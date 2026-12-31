@@ -41,6 +41,25 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-31 · D-187 · A deletion's warning still counts a colour the project does not use, and the finished projects' count test expects the new count — ruled at `/work-item G-16`
+
+**What needed a ruling.** Two places where G-16's brief did not fit the code. **(a)** It promised that "no existing test's
+expectation changes", and named `project-dashboard-actions.ts` as a reader to change. One test there
+(`project-dashboard-actions.test.ts`, "counts supplies in the database instead of loading the junction rows") spells out
+the count's query word for word, so any filter on it fails. **(b)** G-R1 lets a reader count a line not in use only when
+it adds up a have. The Supplies page's delete box says which parts a supply comes off and how many typed stitches go
+with it (`queries/supply-catalog.ts`): unticking keeps those stitches (the canon's call 4), and the deletion takes them.
+
+**Surfaced to Beth** in two questions. ① Update that one test to expect "every colour the project uses" (recommended: it
+checks the same counts and is no looser), or leave it, and the finished projects' counts go on counting unused colours.
+② The warning goes on counting them (recommended: it names everything that would be lost, as the shared list's Remove box
+does), or skips them.
+
+**Her rulings, 2026-12-31.** ① "Yes, update it (Recommended)". ② "Yes, still count them (Recommended)".
+
+**What it changes.** The test's expected query gains the filter; its title and its counts stand. G-R1 gains the second
+exception: a warning of what a removal takes away counts every line.
+
 ### 2026-12-31 · D-186 · The shared supply list goes live before the shopping list knows about sharing — ruled at `/work-item G-10`
 
 **What needed a ruling.** G-10 (PR #396) lets Beth type one have for all her shared projects. The shopping list and the

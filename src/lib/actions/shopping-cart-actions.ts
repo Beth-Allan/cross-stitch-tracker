@@ -47,15 +47,18 @@ export async function getShoppingCartData(): Promise<ShoppingCartData> {
         },
       },
       projectThreads: {
+        where: { notInUse: false },
         include: {
           thread: { include: { brand: true, line: { select: { name: true } } } },
           parts: { select: { stitchCount: true } },
         },
       },
       projectBeads: {
+        where: { notInUse: false },
         include: { bead: { include: { brand: true } } },
       },
       projectSpecialty: {
+        where: { notInUse: false },
         include: { specialtyItem: { include: { brand: true } } },
       },
       fabric: { select: { name: true } },

@@ -18,7 +18,7 @@ async function computeThreadInsights(
 
     const results = await prisma.projectThread.groupBy({
       by: ["threadId"],
-      where: { project },
+      where: { project, notInUse: false },
       _count: { projectId: true },
       _sum: { stitchCount: true },
       orderBy: { _count: { projectId: "desc" } },
@@ -44,7 +44,12 @@ async function computeThreadInsights(
       prisma.projectPartThread.findMany({
         where: {
           stitchCount: { not: null },
-          projectThread: { threadId: { in: threadIds }, stitchCount: 0, project },
+          projectThread: {
+            threadId: { in: threadIds },
+            stitchCount: 0,
+            notInUse: false,
+            project,
+          },
         },
         select: { stitchCount: true, projectThread: { select: { threadId: true } } },
       }),

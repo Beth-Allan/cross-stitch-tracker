@@ -100,9 +100,9 @@ export async function getProjectDashboardData(): Promise<ProjectDashboardData> {
         parts: { select: PARTS_OUT_SELECT },
         _count: {
           select: {
-            projectThreads: true,
-            projectBeads: true,
-            projectSpecialty: true,
+            projectThreads: { where: { notInUse: false } },
+            projectBeads: { where: { notInUse: false } },
+            projectSpecialty: { where: { notInUse: false } },
             ...FINISHED_PARTS_COUNT,
           },
         },

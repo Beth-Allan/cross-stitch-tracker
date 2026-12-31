@@ -130,6 +130,7 @@ async function readSoFarLines(project: Prisma.ProjectWhereInput): Promise<SoFarL
   const lines = await prisma.projectThread.findMany({
     where: {
       project,
+      notInUse: false,
       stitchCount: 0,
       isNeedOverridden: false,
       quantityRequired: { not: null },
@@ -164,12 +165,14 @@ async function readSoFarLines(project: Prisma.ProjectWhereInput): Promise<SoFarL
  * Two group reads per junction, not one: each needs its totals and — separately — the rows still
  * short, because no single aggregate can both sum a column and count rows against another column.
  * Threads take one more, for the lines whose need is only so far.
- * A project with no supply rows at all is absent from the map; callers fall back to
+ * A line the project does not use is in none of them.
+ * A project with no supply rows in use is absent from the map; callers fall back to
  * `EMPTY_PROJECT_SUPPLIES`, which is what an empty junction array used to mean.
  */
 export async function summariseProjectSupplies(
   project: Prisma.ProjectWhereInput,
 ): Promise<Map<string, ProjectSupplies>> {
+  const used = { project, notInUse: false };
   const [
     threadTotals,
     threadShortfalls,
@@ -181,38 +184,38 @@ export async function summariseProjectSupplies(
   ] = await Promise.all([
     prisma.projectThread.groupBy({
       by: ["projectId"],
-      where: { project },
+      where: used,
       _count: { _all: true, quantityRequired: true },
       _max: { quantityAcquired: true },
     }),
     prisma.projectThread.groupBy({
       by: ["projectId", "quantityRequired"],
-      where: { project, quantityAcquired: { lt: prisma.projectThread.fields.quantityRequired } },
+      where: { ...used, quantityAcquired: { lt: prisma.projectThread.fields.quantityRequired } },
       _count: { _all: true },
       _sum: { quantityAcquired: true },
     }),
     prisma.projectBead.groupBy({
       by: ["projectId"],
-      where: { project },
+      where: used,
       _count: { _all: true, quantityRequired: true },
       _max: { quantityAcquired: true },
     }),
     prisma.projectBead.groupBy({
       by: ["projectId", "quantityRequired"],
-      where: { project, quantityAcquired: { lt: prisma.projectBead.fields.quantityRequired } },
+      where: { ...used, quantityAcquired: { lt: prisma.projectBead.fields.quantityRequired } },
       _count: { _all: true },
       _sum: { quantityAcquired: true },
     }),
     prisma.projectSpecialty.groupBy({
       by: ["projectId"],
-      where: { project },
+      where: used,
       _count: { _all: true, quantityRequired: true },
       _max: { quantityAcquired: true },
     }),
     prisma.projectSpecialty.groupBy({
       by: ["projectId", "quantityRequired"],
       where: {
-        project,
+        ...used,
         quantityAcquired: { lt: prisma.projectSpecialty.fields.quantityRequired },
       },
       _count: { _all: true },

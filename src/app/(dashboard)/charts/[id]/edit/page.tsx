@@ -33,7 +33,7 @@ export default async function EditChartPage({ params }: { params: Promise<{ id: 
   if (chart.project) {
     try {
       const lines = await prisma.projectThread.findMany({
-        where: { projectId: chart.project.id },
+        where: { projectId: chart.project.id, notInUse: false },
         select: { stitchCount: true, parts: { select: { stitchCount: true } } },
       });
       supplyStitchTotal = lines.reduce((total, line) => total + stitchesOf(line), 0);

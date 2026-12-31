@@ -99,6 +99,34 @@ export function threadStitches(thread: PartThread, { parts, partsExpected }: Pro
   return colourStitches({ ...thread, partCounts }, { partsIn: parts.length, partsExpected });
 }
 
+/**
+ * The supplies the project uses, and its parts with those alone ticked: what every part of its page
+ * but the Supplies tab reads. A part keeps its tick and stitches for a colour left out here, so a
+ * change must be worked out from these parts, or it would take that tick away.
+ */
+export function coloursInUse(supplies: Supplies, parts: PartData[]) {
+  const isUsed = ({ notInUse }: { notInUse: boolean }) => !notInUse;
+  const unusedIds = new Set(
+    [...supplies.threads, ...supplies.beads, ...supplies.specialty]
+      .filter((line) => !isUsed(line))
+      .map(({ id }) => id),
+  );
+  return {
+    supplies: {
+      threads: supplies.threads.filter(isUsed),
+      beads: supplies.beads.filter(isUsed),
+      specialty: supplies.specialty.filter(isUsed),
+    },
+    parts: parts.map((part) => ({
+      ...part,
+      colourIds: part.colourIds.filter((id) => !unusedIds.has(id)),
+      colourStitches: Object.fromEntries(
+        Object.entries(part.colourStitches).filter(([id]) => !unusedIds.has(id)),
+      ),
+    })),
+  };
+}
+
 /** The supplies as the kitting rule reads them: a need that is only so far is still to buy. */
 export function suppliesToKit(supplies: Supplies, project: ProjectParts) {
   return {
