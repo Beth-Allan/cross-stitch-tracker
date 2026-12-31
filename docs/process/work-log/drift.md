@@ -41,6 +41,44 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-31 · D-184 · Shared projects: the supply half is built before the fabric half, and the words go in as drawn — ruled at `/design-session` DS-8b
+
+**What needed a ruling.** DS-8b read the Stage G briefs against the canon. The canon's Add Chart form tells her "the
+colours are added once, on the shared page", and that page's supply list is G-10's, which the plan ran after the whole
+fabric side (G-4 to G-8): about eleven sessions in which the form would point at a list that is not there, or leave the
+sentence off (G-R10). The plan put fabric first only because the supply side had to wait for S-11, and Stage S was sealed
+on 2026-12-30.
+
+**Surfaced to Beth** as one question: which half first once shared projects can be made and named. Supplies first
+(recommended: her picked flow is add the first chart, name them, then add the colours once on the shared page, and the
+list then arrives about four sessions after G-2), or fabric first as planned (the Trio on one piece sooner, each project
+with its own thread list for about eleven sessions). She was told that either way the sentence is left off until the
+list lands, that colours added meanwhile go on each project as today, and that nothing is lost: they show ticked for the
+project she added them to.
+
+**Her ruling (①), 2026-12-31.** "Supplies first (Recommended)".
+
+**Surfaced to Beth (②), after the layer-1 review,** which found that more than that one sentence runs ahead: from G-2
+the sharing box says "Their supply lists become one, bought and ticked once", the shared page says "3 projects · one
+supply list", and G-3's boxes speak of a shared need, about four sessions before G-10 makes any of it so. Two options:
+the words go in as drawn and each preview's note reminds her (recommended: nothing to add back later), or they are left
+off until the shared list lands.
+
+**Her ruling (②), 2026-12-31.** "As drawn, I'll know (Recommended)".
+
+**What it changes.** Stage G's order: G-1 → G-2 → G-3, then G-9 → G-10 → G-16 → G-11 → G-12 → G-13 → G-14, then G-15,
+then G-4 → G-8. Nothing in D-148, D-136 or D-179 to D-183, and no rule in G-0 but two sentences that say who does what:
+G-R1 names G-16 as the item that finds the other readers of a supply line, and G-R10 has a sentence that sends her to a
+control wait for the item that builds it, while words that only say what sharing is go in as drawn (②). **The briefs, all re-read (DS-8b's done-when):** G-2, G-3, G-6 to G-14 are
+corrected against the canon, each with the rulings it now rests on quoted; G-4 gains one clause (its lists of readers
+are as of 2026-12-27, since items now land before it); G-5 is read and unchanged. **Two items are new:** G-15, the
+gallery card's line (11B), which no item built, and G-16, split out of G-11 so that the one review-gated reader
+(`queries/stats/`) does not gate the Supplies tab: before G-11 lets her untick, every other reader of a supply line,
+today's kitting and shopping-list reads included, skips a line not in use. **Four calls of the session's, added to the
+canon as 22 to 25 and told to her at the close:** a formal kit's own project is offered no way in; where shared projects
+are on more than one piece each is offered first in Pattern Dive and the Add Chart picker; the shopping list asks for no
+fabric for a finished project, as today; and the sentences left off until their items land.
+
 ### 2026-12-31 · D-183 · Shared projects from one series are shared projects like any other and a stray skein stays with them (ruled); a tick is kept on the project's own line (the session's call) — `/design-session` DS-8, fourth sitting
 
 **What needed a ruling.** The two things D-181 left for the canon sitting. ① Projects Beth chooses to share that all
