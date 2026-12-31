@@ -135,7 +135,7 @@ Caching: `unstable_cache` keyed per user, tagged `"stats"`, invalidated by `reva
 
 ### Layer 7: Database
 
-- `prisma/schema.prisma` — PostgreSQL via Neon, source of truth. 24 models and 4 enums, including `Series` (unique `name`, optional `totalCount`, a `Designer` relation nothing reads since D-162) with `Chart.seriesId` as the FK.
+- `prisma/schema.prisma` — PostgreSQL via Neon, source of truth. 28 models and 4 enums, including `Series` (unique `name`, optional `totalCount`, a `Designer` relation nothing reads since D-162) with `Chart.seriesId` as the FK.
 - `prisma.config.ts` — Prisma 7 config: schema path, migrations path, seed command, and the `DIRECT_URL` datasource
 - `src/lib/db.ts` — Lazy singleton Prisma client via `Proxy` + `globalThis` (survives hot-reload)
 - `src/generated/prisma/` — Generated client (auto-generated, never edit)

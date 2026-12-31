@@ -37,8 +37,11 @@ async function freePorts(count: number): Promise<number[]> {
 /**
  * A throwaway Postgres built from the real migrations, for the stats queries whose arithmetic
  * happens in the database: a mocked client would only hand back the answer the test wrote.
+ *
+ * `rowsBefore` writes rows just before one named migration runs, for a test of what that migration
+ * does to rows already there. They are SQL, because the client only knows the finished schema.
  */
-export async function startStatsDatabase() {
+export async function startStatsDatabase(rowsBefore?: { migration: string; sql: string[] }) {
   const [port, databasePort, shadowDatabasePort, streamsPort] = await freePorts(4);
   const server = await startPrismaDevServer({
     persistenceMode: "stateless",
@@ -56,7 +59,13 @@ export async function startStatsDatabase() {
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
     .sort();
+  if (rowsBefore && !migrations.includes(rowsBefore.migration)) {
+    throw new Error(`No migration is named ${rowsBefore.migration}`);
+  }
   for (const name of migrations) {
+    if (name === rowsBefore?.migration) {
+      for (const statement of rowsBefore.sql) await base.$executeRawUnsafe(statement);
+    }
     await base.$executeRawUnsafe(readFileSync(join(MIGRATIONS_DIR, name, "migration.sql"), "utf8"));
   }
 
@@ -79,6 +88,7 @@ export async function startStatsDatabase() {
 
     async reset() {
       await base.chart.deleteMany();
+      await base.projectGroup.deleteMany();
       largestRead = 0;
     },
 

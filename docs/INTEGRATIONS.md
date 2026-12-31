@@ -604,11 +604,18 @@ March reached Neon by an out-of-band `prisma db push`.
   part. A run that is killed, or stopped by its two-minute limit, leaves a folder of under a megabyte
   in `prisma-dev-nodejs/durable-streams` in the user's application data, safe to delete.
   **What a green check cannot see:** anything `schema.prisma` has no words for (a check constraint,
-  a view, a partial index); data, since it replays onto empty tables, so a migration that fails on
-  real rows is still the `preview` reset's job, above; and an edit to a migration that has already
-  run. A replay from empty cannot tell that from a new migration, while `migrate deploy` never reruns
-  the file, so the change reaches a fresh database and never production. A change belongs in a new
-  migration, and `prisma/migrations/` being review-gated is what catches one that is not.
+  a view, a partial index, the one column an `ON DELETE SET NULL ("groupId")` clears); data, since
+  it replays onto empty tables, so a migration that fails on real rows is still the `preview`
+  reset's job, above; and an edit to a migration that has already run. A replay from empty cannot
+  tell that from a new migration, while `migrate deploy` never reruns the file, so the change
+  reaches a fresh database and never production. A change belongs in a new migration, and
+  `prisma/migrations/` being review-gated is what catches one that is not.
+- **One Prisma warning is expected** (G-1): "The `onDelete` referential action of a relation should
+  not be set to `SetNull` when a referenced field is required", printed by commands that check the
+  schema. It is about `Project.group`, whose key carries the project's owner; the migration clears
+  `groupId` alone, and `shared-projects-database.test.ts` holds it to that. Neither cure it offers
+  fits: the owner is never optional, and another action would leave a group with projects in it
+  undeletable, or delete the projects.
 - **Writing a migration needs a throwaway database**, because no session has one of its own: a
   local Postgres 17 in OrbStack (`docker run -e POSTGRES_PASSWORD=… -p 55432:5432 postgres:17`),
   named by a temporary Prisma config as both `datasource.url` and `datasource.shadowDatabaseUrl`.
