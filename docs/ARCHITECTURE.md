@@ -212,6 +212,15 @@ showing yesterday):
   stores January 1st (`buildDateFilter`), and an N-day rolling window is the N calendar days
   ending today.
 
+## Supply lines a project does not use
+
+A project's supply line can be marked `notInUse`: it keeps its stitches and its have, and shows in none
+of the project's figures. A new read of `ProjectThread`, `ProjectBead` or `ProjectSpecialty`, or of the
+part tables through them, filters `notInUse: false`. The exceptions are a sum of haves, a write that
+keeps saved needs in step, a warning of what a removal takes away, and the Supplies tab's own list
+(`getProjectSupplies`), which `coloursInUse` filters for the rest of the project's page.
+`src/__tests__/lines-not-in-use.test.ts` holds the readers to it.
+
 ## Data Flow Patterns
 
 ### Page Renders

@@ -21,7 +21,7 @@ interface ColourChange {
 /**
  * Ticks and unticks the project's colours on a part and saves the stitches typed for them, with the
  * skeins that follow. One already ticked keeps its row, and with it the stitches it holds. When a
- * colour to tick is not on the project, or one to count is not on the part, nothing is saved.
+ * colour to tick is not one the project uses, or one to count is not on the part, nothing is saved.
  *
  * It lives outside the action file because an export from one of those is an address anyone can call.
  */
@@ -64,7 +64,10 @@ async function tickColours(
 ): Promise<void> {
   const wanted = [...new Set(colourIds)];
   if (wanted.length > 0) {
-    const onProject = { where: { projectId, id: { in: wanted } }, select: { id: true } };
+    const onProject = {
+      where: { projectId, notInUse: false, id: { in: wanted } },
+      select: { id: true },
+    };
     const threads = await tx.projectThread.findMany(onProject);
     const beads = await tx.projectBead.findMany(onProject);
     const specialty = await tx.projectSpecialty.findMany(onProject);

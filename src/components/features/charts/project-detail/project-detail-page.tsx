@@ -7,7 +7,7 @@ import { ProjectDetailHero } from "./project-detail-hero";
 import { ProjectTabs } from "./project-tabs";
 import { OverviewTab } from "./overview-tab";
 import { SuppliesTab } from "./supplies-tab";
-import { projectColours, suppliesToKit } from "./part-colours";
+import { coloursInUse, projectColours, suppliesToKit } from "./part-colours";
 import { LastStitchedStrip } from "./last-stitched-strip";
 import { PartsCard } from "./parts-card";
 import { PartsTab } from "./parts-tab";
@@ -96,6 +96,7 @@ export function ProjectDetailPage({
   const [justAdded, setJustAdded] = useState<{ count: number; isListed: boolean } | null>(null);
   const [offer, setOffer] = useState<ProjectOffer | null>(null);
   const parts = project?.parts ?? [];
+  const inUse = supplies && coloursInUse(supplies, parts);
   const hasPartsTab = project !== null && (chart.isSAL || parts.length > 0);
   const lastStitched = lastStitchedPart(parts);
   const loggingParts = partsForLogging(parts);
@@ -157,12 +158,12 @@ export function ProjectDetailPage({
         imageUrls={imageUrls}
         canKitUpFirst={
           chart.project !== null &&
-          supplies !== null &&
+          inUse !== null &&
           canKitUpFirst({
             status: chart.project.status,
             isFormalKit: chart.isFormalKit,
             hasFabric: chart.project.fabric !== null,
-            supplies: suppliesToKit(supplies, chart.project),
+            supplies: suppliesToKit(inUse.supplies, chart.project),
           })
         }
         onStatusChange={handleStatusChange}
@@ -190,7 +191,7 @@ export function ProjectDetailPage({
         overviewContent={
           <OverviewTab
             chart={chartWithCurrentStatus}
-            supplies={supplies}
+            supplies={inUse && inUse.supplies}
             sessionCount={sessions?.length ?? null}
             partsCard={
               project &&
@@ -224,11 +225,12 @@ export function ProjectDetailPage({
             <PartsTab
               projectId={project.id}
               chartId={chart.id}
-              parts={parts}
+              parts={inUse?.parts ?? parts}
+              partsAsSaved={parts}
               chart={chart}
-              threads={supplies?.threads ?? []}
+              threads={inUse?.supplies.threads ?? []}
               files={chart.files}
-              colours={supplies ? projectColours(supplies) : []}
+              colours={inUse ? projectColours(inUse.supplies) : []}
               imageUrls={imageUrls}
               partsExpected={project.partsExpected}
               disagreement={countDisagreement(chart, project)}

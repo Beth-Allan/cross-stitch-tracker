@@ -44,7 +44,7 @@ CLAUDE.md's "Session discipline".
 The queue is **Beth's to reorder anytime** — say the word in any session, or at `/cleanup`.
 `/progress` reads this queue and never changes it. **Opus is the default** lane; a row says when it is another (protocol §1).
 
-1. `/work-item G-16` — **a colour a project does not use leaves its figures**; then G-11 to G-15, G-4 to G-8 (D-184)
+1. `/work-item G-11` — **a shared project's Supplies tab, with its ticks**; then G-12 to G-15, G-4 to G-8 (D-184)
 2. `/plan-feature statistics` — **More interesting statistics**, its own stage, after SALs and series (backlog)
 3. `/cleanup` — **the second half: eleven short questions**, written out (`notes.md`, "The rest of the 2026-12-25 cleanup"). The last is where F-31 to F-36 belong
 4. `/design-session` — **DS-1, the foundation session** — palette, type and token direction (D-06); output becomes D-1. **Lane: Fable.** Also carries P14's image question and D-23's Safari date-box question (backlog)
@@ -130,8 +130,7 @@ Briefs: `docs/process/build-plan.md`. Finished lines leave after 30 days (above)
   - **C-1** the catalogue loader · reviewed · 2026-12-03 · Opus 5.5 · PR #163
   - **C-1a** the natural sort + two stale texts (D-99) · built · 2026-12-11 · Fable 5.2 · PR #222
   - **C-1e** the line in the label · built · 2026-12-11 · Opus 5.5 · PR #223
-  - **C-1m** the discontinued mark on the Supplies page (C-1n split off) · built · 2026-12-12 · Opus 5.5 · PR #225
-  - **C-1n** the discontinued mark on a project, the pickers and the shopping list · built · 2026-12-12 · Opus 5.5 · PR #230
+  - **C-1m**, **C-1n** the discontinued mark on the Supplies page, a project, the pickers and the shopping list · built · 2026-12-12 · Opus 5.5 · PR #225, #230
   - **C-1c** corrections come from the list: the mark and the loader (C-1f split off; D-85, D-101) · reviewed · 2026-12-12 · Opus 5.5 · PR #231
   - **C-1f** the list's colours on screen · built · 2026-12-12 · Opus 5.5 · PR #232
   - **C-1b** the Kreinik catalogue · built · 2026-12-13 · Opus 5.5 · PR #233
@@ -148,6 +147,7 @@ Briefs: `docs/process/build-plan.md`. Finished lines leave after 30 days (above)
   - **C-4** the rest of the brands she buys · not yet briefed
 - **Stage S — SALs and sets, in parts** (D-139) · sealed 2026-12-30 · PR #380. Its item lines are in `journal/2026-12.md`; the next `/cleanup` moves its briefs to `build-plan-finished.md`.
 - **Stage G — shared projects** (D-148) · the rest queued
+  - **G-16** unused colours leave the figures (D-187) · reviewed · 2026-12-31 · Fable 5.2 · PR #398
   - **G-10**, **G-10b** the shared list · built · 2026-12-31 · Opus 5.6 · PR #396, #397
   - **G-9** the shared need and have · reviewed · 2026-12-31 · Fable 5.2 · PR #395
   - **G-3** leaving and ending · built · 2026-12-31 · Opus 5.6 · PR #394
@@ -165,12 +165,9 @@ Briefs: `docs/process/build-plan.md`. Finished lines leave after 30 days (above)
 - **Stage W — the workflow overhaul of December 2026** (D-55 to D-59)
   - **W-1** quick wins · built · 2026-12-04 · Opus 5.5 · PR #165
   - **W-7** data safety · built · 2026-12-04 · Opus 5.5 · PR #166
-  - **W-2a** small logs · built · 2026-12-04 · Opus 5.5 · PR #167
-  - **W-2b** the start-of-session brief and the size limit · built · 2026-12-04 · Opus 5.5 · PR #168
+  - **W-2a**, **W-2b** small logs, the start-of-session brief and the size limit · built · 2026-12-04 · Opus 5.5 · PR #167, #168
   - **W-3** the review fence · reviewed · 2026-12-04 · Opus 5.5 · PR #169
-  - **W-4a** one home per rule: CLAUDE.md, the rules, the doors · built · 2026-12-04 · Fable 5.2 · PR #170
-  - **W-4b** one home per rule: the protocol · built · 2026-12-04 · Fable 5.2 · PR #171
-  - **W-4c** the Prisma skills and the borrowed ideas · built · 2026-12-04 · Fable 5.2 · PR #172
+  - **W-4a**, **W-4b**, **W-4c** one home per rule, the Prisma skills · built · 2026-12-04 · Fable 5.2 · PR #170 to #172
   - **W-5a** Dependabot: monthly, grouped, a week's wait · built · 2026-12-04 · Opus 5.5 · PR #173
   - **W-5b** the notes-only fast path, pinned Actions, the self-test step · reviewed · 2026-12-05 · Opus 5.5 · PR #187
   - **W-5c** the test-removal check · reviewed · 2026-12-05 · Opus 5.5 · PR #189

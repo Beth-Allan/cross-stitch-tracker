@@ -769,9 +769,9 @@ describe("getProjectDashboardData — calendar-date convention", () => {
       ];
       expect(args.include?._count).toEqual({
         select: {
-          projectThreads: true,
-          projectBeads: true,
-          projectSpecialty: true,
+          projectThreads: { where: { notInUse: false } },
+          projectBeads: { where: { notInUse: false } },
+          projectSpecialty: { where: { notInUse: false } },
           parts: { where: { finishedAt: { not: null } } },
         },
       });

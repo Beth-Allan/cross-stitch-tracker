@@ -3463,7 +3463,8 @@ ruling it says so, and DS-8 puts it to her.
   supply line. **Which shared colours a project uses is a tick on its own line** (the canon's call 4,
   D-183 ②): unticking keeps the line, with its stitches and its have, and marks it not in use; a
   colour the project has no line for reads as unticked too, and ticking it makes the line. **Every
-  reader of a project's supply lines skips a line not in use, unless it is adding up a have,** Stage
+  reader of a project's supply lines skips a line not in use,** with the exceptions `docs/ARCHITECTURE.md`
+  gives ("Supply lines a project does not use", the rule's home; D-187), Stage
   G's or not: G-16 finds them by search, before G-11 lets her untick (known on 2026-12-31:
   `queries/stats/thread-insights.ts`, which is review-gated, `project-dashboard-actions.ts`, and a
   part's colours in `part-colours.ts`). The
@@ -4006,9 +4007,14 @@ ruling it says so, and DS-8 puts it to her.
   picked name on the Add Chart form goes on in this item (G-R10). The size check may split the ticks off
   from the tab's reading of the shared figures. An unshared project's tab is
   unchanged.
-- **Trap (G-3's review, 2026-12-31):** once a colour can be unticked, deleting a shared project's chart deletes the
+- **Traps:** ① (G-3's review, 2026-12-31) once a colour can be unticked, deleting a shared project's chart deletes the
   skeins on its unticked lines, where taking the project out first leaves them with the others (D-183 ③). No
   ruling covers a delete: ask Beth before this item merges.
+  ② (G-16) The search in a part's colours box offers an unticked colour as one not on the project yet,
+  and adding it is refused as "already linked to this project": picking it there must tick the project's line.
+  ③ (G-16) `coloursInUse` (`project-detail/part-colours.ts`) already keeps an unticked colour from the
+  rest of the project's page. The Supplies tab is handed every line, and its counts take in
+  them all until this item splits them.
 - **Done-when:** test-first: the tab and its ring show the shared need and have with the mark; a have
   typed here shows on the group's page and on another member's tab; a stitch count changed here changes
   the shared need by G-R3; a project that has just joined lists every shared colour under "Not in",

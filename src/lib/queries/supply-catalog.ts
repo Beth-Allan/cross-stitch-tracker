@@ -23,7 +23,7 @@ function inOrder<T extends { id: string }>(rows: T[], ids: string[]): T[] {
 /**
  * One tab's page: first the few columns that decide which supplies are on it, for the whole tab,
  * then the full rows for that page alone, and which of them a part uses. That counts every project's
- * parts, because deleting a supply takes it off them all.
+ * parts, on lines not in use too, because deleting a supply takes it off them all.
  */
 async function getList(query: SupplyCatalogQuery): Promise<SupplyCatalogList> {
   switch (query.tab) {
