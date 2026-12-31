@@ -146,8 +146,9 @@ what giving sessions to a part replaces, what each part adds up to (`session-par
 project's progress (`part-finish.test.ts`), which part a chart's files are given to
 (`part-files.test.ts`), which colours a part uses (`part-colours.test.ts`), the skeins its
 stitches come to (`part-stitches.test.ts`), what a part's picture leaves in storage and what removing a
-finished part takes with it (`part-pictures.test.ts`), and how kitted a project reads while a colour is only so far
-(`so-far-kitting.test.ts`), which a mock cannot.
+finished part takes with it (`part-pictures.test.ts`), how kitted a project reads while a colour is only so far
+(`so-far-kitting.test.ts`), and which project is left holding a skein when sharing stops
+(`stopping-sharing.test.ts`), which a mock cannot.
 It has a single connection, so it runs two saves at once one after the other: a claim about those is
 pinned by the order of calls, against the mock (`part-actions.test.ts`, `supply-actions.test.ts`).
 Everything else keeps the mock.

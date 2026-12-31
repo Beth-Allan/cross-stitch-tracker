@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import {
   usePartWrite,
   type WriteResult,
@@ -40,10 +41,16 @@ export function StoppingDialog<Figures>({
 }: StoppingDialogProps<Figures>) {
   const { error, isPending, run, guardClose } = usePartWrite();
   const handleOpenChange = guardClose(onOpenChange);
+  const boxRef = useRef<HTMLDivElement>(null);
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md">
+      <DialogContent
+        ref={boxRef}
+        // Cancel would take the keyboard, and scroll a long box past what it says
+        initialFocus={boxRef}
+        className="max-h-[90dvh] overflow-y-auto sm:max-w-md"
+      >
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
         </DialogHeader>

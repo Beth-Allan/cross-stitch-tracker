@@ -60,7 +60,7 @@ const AMOUNT = "w-20 py-2 pl-3 text-right align-middle last:w-16 last:pr-3";
 function Split({ name, takingOut }: { name: string; takingOut: TakingOut }) {
   return (
     <>
-      <div className="border-border overflow-hidden rounded-lg border">
+      <div className="border-border max-h-72 overflow-y-auto rounded-lg border">
         <table className="w-full table-fixed">
           <thead className="bg-muted/50 text-muted-foreground border-border border-b text-[11px] font-semibold tracking-wider uppercase">
             <tr>
@@ -68,7 +68,7 @@ function Split({ name, takingOut }: { name: string; takingOut: TakingOut }) {
                 {takingOut.isMixed ? "Supplies you have" : "Thread you have"}
               </th>
               <th scope="col" className={AMOUNT}>
-                With {name}
+                <span className="line-clamp-2">With {name}</span>
               </th>
               <th scope="col" className={AMOUNT}>
                 Stays
@@ -81,7 +81,7 @@ function Split({ name, takingOut }: { name: string; takingOut: TakingOut }) {
                 <td className="py-2 pl-3">
                   <span className="flex min-w-0 items-center gap-2">
                     <ColorSwatch hexColor={row.hexColor} size="sm" />
-                    <span className="truncate">
+                    <span className="min-w-0">
                       <span className="font-medium">{row.label}</span>{" "}
                       <span className="text-muted-foreground text-xs">{row.name}</span>
                     </span>
