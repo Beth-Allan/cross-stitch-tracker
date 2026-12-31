@@ -3,6 +3,7 @@ import { calculateProgressPercent } from "./progress";
 import {
   chartTotalStitches,
   countedPartsSum,
+  PART_SIZE_SELECT,
   type ProjectParts,
   type SizeFigures,
 } from "./size-category";
@@ -18,10 +19,15 @@ export interface PartsOut {
   wholePercent: number | null;
 }
 
+/** What `partsOut` reads of each part. */
+export const PARTS_OUT_SELECT = { ...PART_SIZE_SELECT, finishedAt: true } as const;
+
+export type PartOut = SizeFigures & { finishedAt: Date | null };
+
 interface StitchedProject extends ProjectParts {
   status: ProjectStatus;
   stitchesCompleted: number;
-  parts: (SizeFigures & { finishedAt: Date | null })[];
+  parts: PartOut[];
 }
 
 /**

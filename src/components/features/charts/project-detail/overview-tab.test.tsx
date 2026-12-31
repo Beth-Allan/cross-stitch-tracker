@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen } from "@/__tests__/test-utils";
+import { barValues, render, screen } from "@/__tests__/test-utils";
 import {
   createMockBead,
   createMockPart,
@@ -383,7 +383,7 @@ describe("OverviewTab", () => {
         project: { stitchesCompleted: 3000, partsExpected, parts },
       });
       render(<OverviewTab chart={chart} supplies={makeSupplies()} sessionCount={3} />);
-      return screen.getAllByRole("progressbar").map((bar) => bar.getAttribute("aria-valuenow"));
+      return barValues();
     }
 
     it("fills the bar and says Caught up, beside a second bar for the whole design", () => {

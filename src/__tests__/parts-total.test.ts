@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { startStatsDatabase, type StatsDatabase } from "@/__tests__/stats-database";
-import { assertSuccess } from "@/__tests__/mocks";
+import { assertSuccess, CAUGHT_UP, FOURTH_PART_IN } from "@/__tests__/mocks";
 import type { ProjectStatus } from "@/generated/prisma/client";
 
 /**
@@ -408,6 +408,49 @@ describe("how many parts are finished, on the cards", () => {
       ...onEveryCard(null),
       currentlyStitching: undefined,
     });
+  });
+});
+
+/** How far along she is with the parts that are out, on each card of a project being stitched. */
+async function partsOutOnCards() {
+  const [gallery, main, dashboard] = [
+    await getChartsForGallery(),
+    await getMainDashboardData(),
+    await getProjectDashboardData(),
+  ];
+  return [
+    transformToGalleryCard(gallery[0], {}).partsOut,
+    main.currentlyStitching[0].partsOut,
+    main.spotlightProject!.partsOut,
+    dashboard.progressBuckets.flatMap(({ projects }) => projects)[0].partsOut,
+  ];
+}
+
+describe("a SAL waiting for its next part, on the cards", () => {
+  const sal: Example = {
+    dimensions: [120, 100],
+    partsExpected: 12,
+    parts: [1000, 1000, 1000],
+    finishedParts: 3,
+    stitchesCompleted: 3000,
+  };
+
+  it.each([
+    { what: "is caught up with three in and finished", example: sal, partsOut: CAUGHT_UP },
+    {
+      what: "is 75% through the parts out once a fourth is in",
+      example: { ...sal, parts: [1000, 1000, 1000, 1000] },
+      partsOut: FOURTH_PART_IN,
+    },
+    {
+      what: "says neither where no number is expected",
+      example: { ...sal, partsExpected: null },
+      partsOut: null,
+    },
+  ])("$what, on each one", async ({ example, partsOut }) => {
+    await chartWith(example);
+
+    expect(await partsOutOnCards()).toEqual([partsOut, partsOut, partsOut, partsOut]);
   });
 });
 

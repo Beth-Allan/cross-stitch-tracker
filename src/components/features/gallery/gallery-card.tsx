@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { FileText, Sparkles } from "lucide-react";
 import { KitUpFirstBag } from "@/components/features/charts/kit-up-first-bag";
+import { PartsOutProgress } from "@/components/features/charts/parts-out-progress";
 import { StartNextStar } from "@/components/features/charts/start-next-star";
 import { StatusBadge } from "@/components/features/charts/status-badge";
 import { useSteadyImageUrl } from "@/components/hooks/use-steady-image-url";
@@ -54,24 +55,28 @@ function GenreTags({ genres }: { genres: string[] }) {
 function WIPFooter({ card }: { card: GalleryCardData }) {
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex items-center gap-2.5">
-        <div
-          className="bg-muted h-1.5 flex-1 overflow-hidden rounded-full"
-          role="progressbar"
-          aria-valuenow={card.progressPercent}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-label="Stitching progress"
-        >
+      {card.partsOut ? (
+        <PartsOutProgress partsOut={card.partsOut} size="card" />
+      ) : (
+        <div className="flex items-center gap-2.5">
           <div
-            className="bg-progress h-full rounded-full"
-            style={{ width: `${card.progressPercent}%` }}
-          />
+            className="bg-muted h-1.5 flex-1 overflow-hidden rounded-full"
+            role="progressbar"
+            aria-valuenow={card.progressPercent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label="Stitching progress"
+          >
+            <div
+              className="bg-progress h-full rounded-full"
+              style={{ width: `${card.progressPercent}%` }}
+            />
+          </div>
+          <span className="text-progress-foreground font-mono text-xs font-medium tabular-nums">
+            {card.progressPercent}%
+          </span>
         </div>
-        <span className="text-progress-foreground font-mono text-xs font-medium tabular-nums">
-          {card.progressPercent}%
-        </span>
-      </div>
+      )}
 
       <p className="text-muted-foreground text-[11px]">
         {formatNumber(card.stitchesCompleted)} / {formatNumber(card.stitchCount)} stitches

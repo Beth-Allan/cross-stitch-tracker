@@ -8,6 +8,7 @@ import { LinkButton } from "@/components/ui/link-button";
 import { ListRowKebabMenu } from "@/components/features/charts/list-row-kebab-menu";
 import { KitUpFirstBag } from "@/components/features/charts/kit-up-first-bag";
 import { StartNextStar } from "@/components/features/charts/start-next-star";
+import { PartsOutProgress, PartsOutSummary } from "@/components/features/charts/parts-out-progress";
 import { StatusBadge } from "@/components/features/charts/status-badge";
 import { useSteadyImageUrl } from "@/components/hooks/use-steady-image-url";
 import { STATUS_CONFIG } from "@/lib/utils/status";
@@ -204,6 +205,8 @@ function ListKittingIcons({ card }: { card: GalleryCardData }) {
 }
 
 function ListProgressCell({ card }: { card: GalleryCardData }) {
+  if (card.partsOut) return <PartsOutProgress partsOut={card.partsOut} size="row" />;
+
   if (card.statusGroup === "wip") {
     return (
       <div className="flex items-center gap-2">
@@ -239,6 +242,8 @@ function ListProgressCell({ card }: { card: GalleryCardData }) {
 }
 
 function ListMobileStat({ card }: { card: GalleryCardData }) {
+  if (card.partsOut) return <PartsOutSummary partsOut={card.partsOut} className="sm:hidden" />;
+
   if (card.statusGroup === "wip") {
     return (
       <span className="text-muted-foreground text-[11px] sm:hidden">
@@ -460,7 +465,9 @@ function TableView({
                 <GallerySizeLabel size={card.sizeCategory} className="text-xs" />
               </td>
               <td className="px-4 py-2.5 max-sm:hidden">
-                {card.statusGroup === "wip" ? (
+                {card.partsOut ? (
+                  <PartsOutProgress partsOut={card.partsOut} size="row" className="w-28" />
+                ) : card.statusGroup === "wip" ? (
                   <div className="flex max-w-[100px] items-center gap-2">
                     <div className="bg-muted h-1.5 flex-1 overflow-hidden rounded-full">
                       <div

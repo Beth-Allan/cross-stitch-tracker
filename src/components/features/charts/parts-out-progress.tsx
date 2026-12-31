@@ -25,25 +25,60 @@ export function PartsOutHeadline({
   );
 }
 
-/** Two bars: the parts that are out, full when she is caught up, and a thin one for the whole design. */
-export function PartsOutProgress({
+/** The two figures in one line, where there is no room for bars. */
+export function PartsOutSummary({
   partsOut,
   className,
 }: {
   partsOut: PartsOut;
   className?: string;
 }) {
-  const { percent, wholePercent } = partsOut;
+  const { wholePercent } = partsOut;
 
   return (
-    <div className={cn("space-y-2", className)}>
-      <div>
-        <PartsOutHeadline partsOut={partsOut} className="text-lg" />
+    <p
+      className={cn(
+        "text-muted-foreground flex flex-wrap items-center gap-x-1.5 text-[11px]",
+        className,
+      )}
+    >
+      <PartsOutHeadline partsOut={partsOut} />
+      {wholePercent !== null && <span>{wholePercent}% of the whole design</span>}
+    </p>
+  );
+}
+
+const SIZES = {
+  page: { gap: "space-y-2", headline: "text-lg", bar: "h-3", whole: "text-xs" },
+  card: { gap: "space-y-1.5", headline: "text-sm", bar: "h-2", whole: "text-[11px]" },
+  row: { gap: "space-y-1", headline: "text-[11px]", bar: "h-1.5", whole: "text-[11px]" },
+};
+
+/**
+ * Two bars: the parts that are out, full when she is caught up, and a thin one for the whole design.
+ * A `row` has no room for the words beside the thin bar, so it shows the percentage alone.
+ */
+export function PartsOutProgress({
+  partsOut,
+  size = "page",
+  className,
+}: {
+  partsOut: PartsOut;
+  size?: keyof typeof SIZES;
+  className?: string;
+}) {
+  const { percent, wholePercent } = partsOut;
+  const styles = SIZES[size];
+
+  return (
+    <div className={cn(styles.gap, className)}>
+      <div className={cn("flex", styles.headline)}>
+        <PartsOutHeadline partsOut={partsOut} />
       </div>
       <Bar
         percent={percent}
         label={`${percent}% of the parts out`}
-        className="h-3"
+        className={styles.bar}
         fillClassName="bg-primary"
       />
       {wholePercent !== null && (
@@ -54,8 +89,8 @@ export function PartsOutProgress({
             className="h-1 flex-1"
             fillClassName="bg-muted-foreground/50"
           />
-          <span className="text-muted-foreground text-xs tabular-nums">
-            {wholePercent}% of the whole design
+          <span className={cn("text-muted-foreground tabular-nums", styles.whole)}>
+            {wholePercent}%{size !== "row" && " of the whole design"}
           </span>
         </div>
       )}

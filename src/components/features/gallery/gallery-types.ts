@@ -1,4 +1,5 @@
 import type { ProjectStatus } from "@/generated/prisma/client";
+import type { PartsOut } from "@/lib/utils/parts-out";
 import type { SizeCategory } from "@/lib/utils/size-category";
 import type { OptionalFocalPoint } from "@/types/focal-point";
 
@@ -58,6 +59,8 @@ export type GalleryCardData = OptionalFocalPoint & {
   specialtyItemCount: number;
   /** How many parts are finished, while the project is being stitched or on hold. */
   partsLine: string | null;
+  /** How far along she is with the parts that are out, on a SAL with more to come. */
+  partsOut: PartsOut | null;
   finishDate: Date | null;
   ffoDate: Date | null;
   hasDigitalCopy: boolean;

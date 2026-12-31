@@ -28,8 +28,8 @@ import { parseCalendarDate } from "@/lib/utils/calendar-date";
 import { PROJECT_STATUSES } from "@/lib/utils/status";
 import { loadPartFigures } from "@/lib/queries/part-stitches";
 import { PART_FIGURES_SELECT, PARTS_ORDER } from "@/lib/utils/logging-parts";
+import { PARTS_OUT_SELECT } from "@/lib/utils/parts-out";
 import { FINISHED_PARTS_COUNT } from "@/lib/utils/parts-tally";
-import { PROJECT_PARTS_SELECT } from "@/lib/utils/size-category";
 
 /** Thrown inside a transaction so it rolls back, then returned as its own message. */
 class FabricAlreadyLinkedError extends Error {
@@ -791,7 +791,8 @@ export async function getChartsForGallery() {
             finishDate: true,
             ffoDate: true,
             fabric: { select: { id: true } },
-            ...PROJECT_PARTS_SELECT,
+            partsExpected: true,
+            parts: { select: PARTS_OUT_SELECT },
             _count: { select: FINISHED_PARTS_COUNT },
           },
         },

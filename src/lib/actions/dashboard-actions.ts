@@ -7,6 +7,7 @@ import { NOT_STARTED_STATUSES } from "@/lib/utils/status";
 import type { Prisma } from "@/generated/prisma/client";
 import { summariseSessionDays } from "@/lib/utils/session-days";
 import { mapFocalPoint } from "@/types/focal-point";
+import { partsOut, PARTS_OUT_SELECT } from "@/lib/utils/parts-out";
 import { FINISHED_PARTS_COUNT, partsFinishedLine } from "@/lib/utils/parts-tally";
 import { calculateProgressPercent } from "@/lib/utils/progress";
 import {
@@ -54,7 +55,7 @@ async function getCurrentlyStitchingProjects(userId: string): Promise<CurrentlyS
             designer: { select: { name: true } },
           },
         },
-        parts: { select: PART_SIZE_SELECT },
+        parts: { select: PARTS_OUT_SELECT },
         _count: { select: FINISHED_PARTS_COUNT },
       },
     }),
@@ -90,6 +91,7 @@ async function getCurrentlyStitchingProjects(userId: string): Promise<CurrentlyS
         totalTimeMinutes,
         stitchingDays,
         partsLine: partsFinishedLine(p),
+        partsOut: partsOut(p.chart, p),
       };
     })
     .sort((a, b) => {
@@ -291,7 +293,7 @@ async function getRandomSpotlightProject(userId: string): Promise<SpotlightProje
           genres: { select: { name: true } },
         },
       },
-      parts: { select: PART_SIZE_SELECT },
+      parts: { select: PARTS_OUT_SELECT },
       _count: { select: FINISHED_PARTS_COUNT },
     },
   });
@@ -313,6 +315,7 @@ async function getRandomSpotlightProject(userId: string): Promise<SpotlightProje
     totalStitches,
     progressPercent: calculateProgressPercent(project.stitchesCompleted, totalStitches),
     partsLine: partsFinishedLine(project),
+    partsOut: partsOut(project.chart, project),
   };
 }
 

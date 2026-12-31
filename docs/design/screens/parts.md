@@ -341,7 +341,7 @@ or on hold:
 "Caught up" carries its tick in all three places, and needs no stitch counts. The percentage of the parts out needs a real count on every part that is out
 (D-163); without one, all of these stay as they are on any other project. Every stitch on the project counts towards it,
 given to a part or not. F-37's own calls, for her to see on its preview: the hero's words while a part is unfinished,
-that the percentage stops at 99 until every part that is out is finished, and that a project not started, finished or FFO says none of this, as §12's lines do. The cards of §12 are F-37b's.
+that the percentage stops at 99 until every part that is out is finished, and that a project not started, finished or FFO says none of this, as §12's lines do. The cards are §12's.
 
 S-13's own calls, for her to see on its preview: a finished part's picture fills its square, cut to fit, and one that
 cannot be shown gives way to the tick; resting the pointer on a square names its part; no more than 100 squares are
@@ -411,6 +411,21 @@ Sessions logged before the parts existed are for no part, and leaving them so is
 - **Both dashboards' Currently Stitching cards** carry the gallery's line. They were not drawn: the
   page said they would follow her pick. So do the Dashboard's "Rediscover This One" card and the
   Project Dashboard's progress rows (D-172 ②).
+
+**A SAL with parts still to come** (D-176; F-37b). Wherever §9 has something to say of a project, its cards say it too,
+in the place of their one bar and its bare percentage. The parts-finished line stays:
+
+| Where                                                    | What it shows                                                                                       |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| gallery card, Currently Stitching, "Rediscover This One" | §9's words and two bars, smaller                                                                    |
+| the gallery's list and table, the progress rows          | the same, with "25%" alone beside the thin bar                                                      |
+| the list and the progress rows on a phone, with no bars  | a line under the name: "Caught up", then "25% of the whole design", or "75% of the parts out" first |
+
+F-37b's own calls, for her to see on its preview: Currently Stitching's bars sit under the designer, not on the cover,
+where a second bar and its words could not be read; "Rediscover This One" grows taller for them; the list's phone line
+gives up its stitch count for them; the table on a phone has no progress column, so it says nothing there; and a
+progress row stays in the group its share of the whole design puts it in, so one whose whole size is not known says "Caught up"
+among the unstarted.
 
 ## 13. The Stats page
 

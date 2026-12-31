@@ -1,3 +1,4 @@
+import type { PartsOut } from "@/lib/utils/parts-out";
 import type { ProjectParts, StitchTotal } from "@/lib/utils/size-category";
 import type {
   Chart,
@@ -89,6 +90,15 @@ export function createMockSeriesWithStats(overrides?: Partial<SeriesWithStats>):
     ...overrides,
   };
 }
+
+/** What `partsOut` says of a SAL of twelve parts of 1,000: three in and finished, then a fourth in. */
+export const CAUGHT_UP: PartsOut = { caughtUp: true, count: 3, percent: 100, wholePercent: 25 };
+export const FOURTH_PART_IN: PartsOut = {
+  caughtUp: false,
+  count: 4,
+  percent: 75,
+  wholePercent: 25,
+};
 
 /** What the total's queries read of a project that has no parts. */
 export const NO_PARTS = { partsExpected: null, parts: [] } satisfies ProjectParts;
@@ -600,6 +610,7 @@ export function createMockGalleryCard(
     beadTypeCount: 0,
     specialtyItemCount: 0,
     partsLine: null,
+    partsOut: null,
     finishDate: null,
     ffoDate: null,
     hasDigitalCopy: false,

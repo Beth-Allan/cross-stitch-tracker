@@ -1,5 +1,5 @@
 import type { StitchedPart } from "@/lib/utils/logging-parts";
-import type { SizeFigures } from "@/lib/utils/size-category";
+import type { PartOut } from "@/lib/utils/parts-out";
 import type { ProjectSupplies } from "@/types/supplies";
 import type {
   Chart,
@@ -65,7 +65,7 @@ export type GalleryProjectData = {
   ffoDate: Date | null;
   fabric: { id: string } | null;
   partsExpected: number | null;
-  parts: SizeFigures[];
+  parts: PartOut[];
   _count: { parts: number }; // The finished ones: FINISHED_PARTS_COUNT
   supplies: ProjectSupplies;
 };

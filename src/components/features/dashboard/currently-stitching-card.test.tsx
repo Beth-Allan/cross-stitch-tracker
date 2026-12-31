@@ -1,4 +1,5 @@
-import { render, screen } from "@/__tests__/test-utils";
+import { CAUGHT_UP, FOURTH_PART_IN } from "@/__tests__/mocks/factories";
+import { barValues, render, screen } from "@/__tests__/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CurrentlyStitchingCard } from "./currently-stitching-card";
 import type { CurrentlyStitchingProject } from "@/types/dashboard";
@@ -51,11 +52,42 @@ function createMockProject(
     totalTimeMinutes: 120,
     stitchingDays: 5,
     partsLine: null,
+    partsOut: null,
     ...overrides,
   } as CurrentlyStitchingProject;
 }
 
 describe("CurrentlyStitchingCard", () => {
+  describe("a SAL waiting for its next part", () => {
+    it("says Caught up over a full bar, and a second bar for the whole design", () => {
+      render(
+        <CurrentlyStitchingCard
+          project={createMockProject({ progressPercent: 25, partsOut: CAUGHT_UP })}
+          imageUrl={null}
+          today="2026-04-15"
+        />,
+      );
+      expect(screen.getByText("Caught up")).toBeInTheDocument();
+      expect(barValues()).toEqual(["100", "25"]);
+      expect(screen.getByText("25% of the whole design")).toBeInTheDocument();
+      // The two bars take the one bar's place, and its bare 25% goes with it
+      expect(screen.queryByText("25%")).not.toBeInTheDocument();
+    });
+
+    it("measures the first bar against the parts that are out once a new one is in", () => {
+      render(
+        <CurrentlyStitchingCard
+          project={createMockProject({ progressPercent: 25, partsOut: FOURTH_PART_IN })}
+          imageUrl={null}
+          today="2026-04-15"
+        />,
+      );
+      expect(screen.queryByText("Caught up")).not.toBeInTheDocument();
+      expect(screen.getByText("75% of the parts out")).toBeInTheDocument();
+      expect(barValues()).toEqual(["75", "25"]);
+    });
+  });
+
   it("says how many parts are finished, under the stitches", () => {
     const project = createMockProject({ partsLine: "2 of 12 parts finished" });
     render(<CurrentlyStitchingCard project={project} imageUrl={null} today="2026-04-15" />);

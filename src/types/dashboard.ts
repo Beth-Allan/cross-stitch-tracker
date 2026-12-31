@@ -1,5 +1,6 @@
 import type { ProjectStatus } from "@/generated/prisma/client";
 import type { OptionalFocalPoint } from "@/types/focal-point";
+import type { PartsOut } from "@/lib/utils/parts-out";
 import type { StitchTotal } from "@/lib/utils/size-category";
 
 // ─── Currently Stitching ───────────────────────────────────────────────────
@@ -18,6 +19,7 @@ export type CurrentlyStitchingProject = OptionalFocalPoint & {
   totalTimeMinutes: number;
   stitchingDays: number;
   partsLine: string | null; // partsFinishedLine(project)
+  partsOut: PartsOut | null;
 };
 
 // ─── Start Next ────────────────────────────────────────────────────────────
@@ -61,6 +63,7 @@ export type SpotlightProject = OptionalFocalPoint & {
   totalStitches: number;
   progressPercent: number;
   partsLine: string | null; // partsFinishedLine(project)
+  partsOut: PartsOut | null;
 };
 
 // ─── Collection Stats ──────────────────────────────────────────────────────
@@ -116,6 +119,7 @@ export type BucketProject = OptionalFocalPoint & {
   lastSessionDate: Date | null;
   stitchingDays: number;
   partsLine: string | null; // partsFinishedLine(project)
+  partsOut: PartsOut | null;
 };
 
 export interface ProgressBucket {
