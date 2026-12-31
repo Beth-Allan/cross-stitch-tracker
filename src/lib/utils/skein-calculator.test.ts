@@ -1,6 +1,11 @@
 import { describe, it, expect } from "vitest";
 import type { SkeinLine } from "@/types/supply";
-import { calculateSkeins, usableInchesPerSkein } from "./skein-calculator";
+import {
+  calculateSkeins,
+  roundedUpTogether,
+  skeinsBeforeRounding,
+  usableInchesPerSkein,
+} from "./skein-calculator";
 
 /** THR-008, THR-016: the line every figure below is written against, 273 usable inches. */
 const DMC: SkeinLine = { skeinLengthMm: 8000, strandStructure: "SIX_STRAND", cutLengthInches: 24 };
@@ -391,5 +396,68 @@ describe("calculateSkeins — each line's own length, structure and cut (THR-010
     expect(
       calculateSkeins({ ...base, strandCount: 2, line: { ...DMC, cutLengthInches: 3 } }),
     ).toBeNull();
+  });
+});
+
+describe("adding threads up before rounding", () => {
+  const base = {
+    strandCount: 2,
+    fabricCount: 14,
+    overCount: 1,
+    wastePercent: 20,
+    line: DMC,
+  } as const;
+  const together = (...stitchCounts: number[]) =>
+    roundedUpTogether(
+      stitchCounts.map((stitchCount) => skeinsBeforeRounding({ ...base, stitchCount })!),
+    );
+
+  it("gives exactly 6 skeins for 16, 16 and 9,523 stitches, in any order", () => {
+    // 9,555 × 2 × 1.2 / (14 × 273) = 22,932 / 3,822 = 6; added as decimals it is 6.000000000000001
+    expect(together(16, 16, 9523)).toBe(6);
+    expect(together(9523, 16, 16)).toBe(6);
+  });
+
+  it("rounds up the moment the sum is over a whole skein", () => {
+    // One stitch more than the 6 skeins above
+    expect(together(16, 17, 9523)).toBe(7);
+  });
+
+  it("works each line at its own count, strands, over-count and waste", () => {
+    // 500 × 2 × 1.2 / (14 × 273) = 0.314;  1000 × 3 × 1.0 / (9 × 273) = 1.221;  together 1.535
+    const other = skeinsBeforeRounding({
+      stitchCount: 1000,
+      strandCount: 3,
+      fabricCount: 18,
+      overCount: 2,
+      wastePercent: 0,
+      line: DMC,
+    })!;
+    expect(roundedUpTogether([skeinsBeforeRounding({ ...base, stitchCount: 500 })!, other])).toBe(
+      2,
+    );
+  });
+
+  it("takes a thread used whole as one working length, whatever the strands", () => {
+    // 5000 × 6 × 1.2 / (14 × 312) = 8.24
+    const line: SkeinLine = {
+      skeinLengthMm: 10000,
+      strandStructure: "USED_WHOLE",
+      cutLengthInches: 15,
+    };
+    expect(roundedUpTogether([skeinsBeforeRounding({ ...base, stitchCount: 5000, line })!])).toBe(
+      9,
+    );
+  });
+
+  it("adds nothing for a line with no stitches, and 0 for no lines at all", () => {
+    expect(together(0)).toBe(0);
+    expect(together(0, 500)).toBe(1);
+    expect(together()).toBe(0);
+  });
+
+  it("is unknown for a line the calculator cannot read", () => {
+    const line = { ...DMC, skeinLengthMm: null };
+    expect(skeinsBeforeRounding({ ...base, stitchCount: 500, line })).toBeNull();
   });
 });

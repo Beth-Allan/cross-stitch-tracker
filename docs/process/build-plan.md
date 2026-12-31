@@ -3948,6 +3948,9 @@ ruling it says so, and DS-8 puts it to her.
   **G-R3 ④ is this item's:** what she typed goes when the supply's last line goes, by every path it
   names: the colour removed from the shared list, its last project leaving or deleted, the group ended.
   Unticking is not one: the line stays, and so does what she typed.
+- **Trap (G-9's layer-1 review, 2026-12-31):** `getSharedFigures` also asks her to choose (`mustChoose`) when the
+  worked-out need has risen and hers is still the larger, by G-R3 ②. Canon §5's sentence is drawn only for a
+  worked-out need above hers ("It is counting 3 until you choose"), so that case needs words of its own.
 - **Done-when:** test-first, three lines each typed "1" on its project, so a shared need of 3: a have
   of 3 puts 1 on each; a have of 2 puts 1 on two and none on the third; taking 1 away works back; a have
   of 5 is held to 3; a typed need saves with the figure
