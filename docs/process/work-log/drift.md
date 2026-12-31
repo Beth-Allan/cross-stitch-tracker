@@ -41,6 +41,28 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-30 · D-175 · A SAL with nothing left to stitch until the next release says "Caught up" — ruled at `/walkthrough S`
+
+**What needed a ruling.** With 3 of 12 parts in, a project's percentage is of the whole design (S-R2, D-139 ⑨), so
+one with all three stitched reads about 25%. Beth, 2026-12-30: "I wonder, though, if it wouldn't be better to use
+the current parts stitch count - so if I'm caught up on a SAL, it says I'm 100% complete until I add a new part?
+Because I am 100% complete until the next release?" The plan's review had called a SAL reading complete at 3 of 12 a
+blocker; being caught up was never put to her.
+
+**Surfaced to Beth**, on twelve parts of 1,000 with three in and finished: A, 25% as today; B, only the parts that are
+out count, so 100%, then 75% when the next arrives, and the project's size and estimates are the smaller number's;
+C, both (recommended).
+
+**Her ruling, 2026-12-30:** "Yes, C would be my preference".
+
+**As put to her:** it says "Caught up · 3 of 3 parts out", with "25% of the whole design" beside it. When a new part
+arrives, "Caught up" changes to how far along she is with what is out, such as "75% of the parts out so far". "Caught
+up" needs only the parts to be marked finished; the percentage of what is out needs real stitch counts. She is shown
+how it looks before it goes live.
+
+**What it changes.** S-R2's total stays as it is: this is a second figure beside it, never a new total. Built as its
+own item, not yet drawn.
+
 ### 2026-12-30 · D-174 · Edit shows a part's whole picture, not the small copy — ruled at `/work-item S-19`
 
 **What needed a ruling.** S-19's brief asked for two things that cannot both be: Edit's preview drawn from the

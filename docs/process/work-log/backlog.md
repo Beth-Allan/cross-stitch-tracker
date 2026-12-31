@@ -105,6 +105,14 @@ Each line: wish · what it is · old id (`—` where there was none).
 - **StatusGroup per-group deselect** · "Select all" is additive-only today; make it a toggle. · 999.59 / FEAT-F14
 - **Visible commit affordance on the supply table's add row** · Enter works, but a mouse-first user has nothing to click. Design-track input. _2026-12-27: the add row now has a tick button ("Add supply to table"), so this may be done: for `/cleanup` to say._ · 999.15
 
+- **A progress photo for each part stitched in a session** · **Beth's wish, 2026-12-30 (`/walkthrough S`):** _"Let's
+  leave it how it is for now, but in the future, I'd like to have it as B."_ B, as put to her: "One photo per part
+  you stitched. Each part's number box gets its own photo, so you could see each part grow over time. Projects
+  without parts stay at one photo." Today a session has one photo (`StitchSession.photoKey`), however many parts
+  share it. Needs a column on `StitchSessionPart`, so a migration, and the session photo's storage: both
+  review-gated. Still to ask her: what the one photo becomes on a project with parts, "Not for a part" stitches
+  and photos already saved included, and where a part's photos are seen together. · —
+
 **Cross-reference:** old `FEAT-F12` (StorageLocation/StitchingApp multi-user hardening, 999.0.17)
 is **not** in this list. Its access-control half — no ownership validation on writes — is a
 security wart and lives in the maintenance ledger, where the A-1 audit will pick it up. Only the

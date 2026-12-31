@@ -1272,6 +1272,36 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
 - **Gate changes:** none. Review-gated paths touched: none expected.
 - **Done-when:** all five rows Resolved; every removal and retitle approved on the record; gate green, layer 1 passed.
 
+### F-37 A SAL says "Caught up" while she waits for the next release — **created by Beth's ruling D-175 (2026-12-30, `/walkthrough S`); ungated; UI-touching, and not drawn: Beth sees how it looks before it is built, and gives her word before merge**
+
+- **Goal:** with 3 of 12 parts out and all three stitched, a SAL reads about 25% and nothing says that there is
+  nothing left to stitch. Beth wants to see that she is up to date, beside how much of the whole design is done.
+- **Evidence:** D-175 (Beth, 2026-12-30): "if I'm caught up on a SAL, it says I'm 100% complete until I add a new part?
+  Because I am 100% complete until the next release?" Offered 25% as today, only the parts that are out, or both, she
+  said: "Yes, C would be my preference". C as put to her: "Caught up · 3 of 3 parts out", with "25% of the whole
+  design" beside it; when a new part arrives, how far along she is with what is out, such as "75% of the parts out so
+  far". The canon, `docs/design/screens/parts.md` §1, §9 and §12; how its drawings were made is in `notes.md`, "Design
+  drawings". The code: `partsTally` (`src/lib/utils/parts-tally.ts`),
+  `parts-card.tsx`, `project-detail-hero.tsx` and `overview-tab.tsx` (today's percentage), `countedPartsSum` (`src/lib/utils/size-category.ts`, which adds up real
+  counts only).
+- **Standard:** S-0's S-R2 and S-R7. The project's total, size label, finish estimate and percentage of the whole stay as
+  they are: this is a second figure, worked out when read and never stored. "Caught up" needs every part that is in to be
+  finished, and fewer in than expected; it needs no stitch counts. The percentage of what is out needs a real count on
+  every part that is in, because a frame's width × height covers the parts inside it (D-163). A project with every
+  expected part in, with no expected number, or with no parts is unchanged. The canon gains what is built.
+- **Traps:** ① `partPercent` and `partSize` count a part's width × height as its size, which is right for that part's own
+  row and wrong for a sum: S-3 was sent back for adding a SAL frame's rectangle to the parts inside it (D-163).
+- **Open, for Beth, at the start:** ① where it shows. She was told the Overview's Parts card is the likely place; the
+  hero, the gallery card and the dashboards also say how a project stands. ② Whether stitches given to no part, and
+  starting stitches, count towards the percentage of what is out: no part can claim them, so without them it can
+  read low.
+- **Done-when:** Beth has seen it drawn, and answered ① and ②, before it is built; then test-first, on parts of 1,000 with
+  twelve expected and a project of 12,000: three in and finished → "Caught up" and 25% of the whole; a fourth added →
+  no "Caught up", 75% of the parts out and 25% of the whole; three in and finished, one with only a width × height →
+  still "Caught up"; that one unfinished → no percentage of the parts out; all twelve in, none expected, or no parts → the screens
+  as they are today; the project's total, size label, finish estimate and percentage of the whole are what they were
+  before this item in every case above; the canon says what was built; preview seen.
+
 ### F-29 Housekeeping batch two — **created by Beth's ruling D-89 (2026-12-06 `/cleanup`); its header row split off 2026-12-23 as F-29b, because that row alone is review-gated (trap ④); one rare visible swatch, so UI-touching: Beth gives her word before merge**
 
 - **Objective (D-89, Beth, 2026-12-06: "Yes, as recommended"):** sixteen small ledger rows, and the
