@@ -35,7 +35,6 @@ const JANUARY = createMockPart({
   thumbnailKey: SMALL_KEY,
 });
 const FEBRUARY = createMockPart({ id: "p2", name: "February" });
-const NO_SIZE = { stitchCount: null, stitchesWide: null, stitchesHigh: null };
 const WRONG_TYPE = "Invalid file type. Please upload a PNG, JPG, or WebP image.";
 
 const mockFetch = vi.fn();
@@ -210,8 +209,6 @@ describe("the picture in Edit", () => {
     await userEvent.click(button("Save"));
     await waitFor(() =>
       expect(updatePart).toHaveBeenCalledWith("proj-1", "p2", {
-        name: "February",
-        ...NO_SIZE,
         pictureKey: NEW_KEY,
       }),
     );
@@ -225,8 +222,6 @@ describe("the picture in Edit", () => {
     await userEvent.click(button("Save"));
     await waitFor(() =>
       expect(updatePart).toHaveBeenCalledWith("proj-1", "p1", {
-        name: "January",
-        ...NO_SIZE,
         pictureKey: null,
       }),
     );
@@ -235,9 +230,7 @@ describe("the picture in Edit", () => {
   it("says nothing of a picture she left alone", async () => {
     await open("January", "Edit");
     await userEvent.click(button("Save"));
-    await waitFor(() =>
-      expect(updatePart).toHaveBeenCalledWith("proj-1", "p1", { name: "January", ...NO_SIZE }),
-    );
+    await waitFor(() => expect(updatePart).toHaveBeenCalledWith("proj-1", "p1", {}));
   });
 
   it("goes back to the saved picture when the new one is dropped", async () => {
@@ -248,9 +241,7 @@ describe("the picture in Edit", () => {
     );
 
     await userEvent.click(button("Save"));
-    await waitFor(() =>
-      expect(updatePart).toHaveBeenCalledWith("proj-1", "p1", { name: "January", ...NO_SIZE }),
-    );
+    await waitFor(() => expect(updatePart).toHaveBeenCalledWith("proj-1", "p1", {}));
   });
 
   it("refuses a file that is no picture, beside the box", async () => {

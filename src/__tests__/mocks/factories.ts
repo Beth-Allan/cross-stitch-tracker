@@ -961,6 +961,7 @@ export function createMockPrisma() {
       groupBy: vi.fn(),
       count: vi.fn(),
     },
+    stitchSessionPart: { createMany: vi.fn(), deleteMany: vi.fn() },
     chartFile: {
       create: vi.fn(),
       createMany: vi.fn(),

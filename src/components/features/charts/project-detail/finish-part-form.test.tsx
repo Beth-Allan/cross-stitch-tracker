@@ -198,7 +198,10 @@ describe("the date afterwards", () => {
     fireEvent.change(box, { target: { value: "2026-03-30" } });
     await userEvent.click(button("Save"));
 
-    expect(finishPart).toHaveBeenCalledWith("proj-1", "mar", { finishDate: "2026-03-30" });
+    expect(finishPart).toHaveBeenCalledWith("proj-1", "mar", {
+      finishDate: "2026-03-30",
+      changesDate: true,
+    });
   });
 
   it("can be changed", async () => {

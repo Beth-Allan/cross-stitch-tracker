@@ -32,6 +32,29 @@ export function sizeInputOf(size: PartSizeText) {
   };
 }
 
+export interface NameAndSize extends ReturnType<typeof sizeInputOf> {
+  name: string;
+}
+
+/**
+ * What to save of a part's name and size: only what she changed, and nothing at all where none did.
+ * A box in `sentBefore` goes again even when it is back to what it was: a save whose answer was lost
+ * may have been kept.
+ */
+export function nameAndSizeChange(
+  before: NameAndSize,
+  typed: NameAndSize,
+  sentBefore: Partial<NameAndSize>,
+): Partial<NameAndSize> {
+  const goes = (box: keyof NameAndSize) => typed[box] !== before[box] || box in sentBefore;
+  return {
+    ...(goes("name") && { name: typed.name }),
+    ...(goes("stitchCount") && { stitchCount: typed.stitchCount }),
+    ...(goes("stitchesWide") && { stitchesWide: typed.stitchesWide }),
+    ...(goes("stitchesHigh") && { stitchesHigh: typed.stitchesHigh }),
+  };
+}
+
 export function stitchesText(count: number): string {
   return `${formatNumber(count)} ${count === 1 ? "stitch" : "stitches"}`;
 }

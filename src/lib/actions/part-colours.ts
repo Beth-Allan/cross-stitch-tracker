@@ -42,7 +42,9 @@ async function countStitches(
   if (stitches.length === 0) return;
   const countOf = new Map(stitches.map(({ colourId, stitchCount }) => [colourId, stitchCount]));
   // One statement, since a write for each colour of a large part would outlast the transaction. The
-  // list of counts cannot carry a null, so none travels as 0, which no count can be
+  // list of counts cannot carry a null, so none travels as 0, which no count can be.
+  // Safe as raw SQL: every value is a bound parameter, every caller has checked the part and its
+  // project are hers, and the WHERE names both, so no other part's row can match.
   const saved = await tx.$executeRaw`
     UPDATE "ProjectPartThread" AS tick
     SET "stitchCount" = NULLIF(typed.count, 0), "updatedAt" = now() AT TIME ZONE 'UTC'

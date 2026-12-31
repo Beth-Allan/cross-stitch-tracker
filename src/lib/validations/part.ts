@@ -19,14 +19,19 @@ const partName = z
   .min(1, "Every part needs a name")
   .max(MAX_PART_NAME_LENGTH, tooLong("Name", MAX_PART_NAME_LENGTH));
 
+const figure = (box: string) => wholeNumber(box).min(0, `${box} can't be below zero.`).nullable();
+
 /** A figure that may be left empty. 0 is no figure either, and the database refuses it. */
-function optionalFigure(box: string) {
-  return wholeNumber(box)
-    .min(0, `${box} can't be below zero.`)
-    .nullable()
+const optionalFigure = (box: string) =>
+  figure(box)
     .default(null)
     .transform((value) => value || null);
-}
+
+/** The same, but left out stays `undefined`: the action keeps what is saved. */
+const optionalFigureKeptWhenLeftOut = (box: string) =>
+  figure(box)
+    .optional()
+    .transform((value) => (value === undefined ? undefined : value || null));
 
 export const partSchema = z.object({
   name: partName,
@@ -97,10 +102,14 @@ const pictureChange = pictureKey.nullable().optional();
 export const changePartPictureSchema = z.object({ pictureKey });
 
 /**
- * A part's changes. The files and colours are what she gave and took away, never the whole list, so a
- * page gone stale cannot undo what another tab did.
+ * A part's changes. A name or figure left out keeps what is saved, and the files and colours are what
+ * she gave and took away, never the whole list, so a page gone stale cannot undo what another tab did.
  */
 export const updatePartSchema = addPartSchema.extend({
+  name: partName.optional(),
+  stitchCount: optionalFigureKeptWhenLeftOut("Stitch count"),
+  stitchesWide: optionalFigureKeptWhenLeftOut("Width"),
+  stitchesHigh: optionalFigureKeptWhenLeftOut("Height"),
   takenFileIds: chartFileIds.default([]),
   untickedColourIds: projectSupplyIds,
   stitches: colourStitches,
@@ -121,8 +130,14 @@ export const movePartSchema = z.object({
 /** The day she finished it, which can be left blank. */
 const finishDay = z.object({ finishDate: optionalDateBox("Finish date") });
 
-/** One part finished, with her photo of it when she adds one: it takes the picture's place. */
-export const finishPartSchema = finishDay.extend({ pictureKey: pictureChange });
+/**
+ * One part finished, with her photo of it when she adds one: it takes the picture's place.
+ * `changesDate` says she was looking at a part already finished, and is giving it another day.
+ */
+export const finishPartSchema = finishDay.extend({
+  pictureKey: pictureChange,
+  changesDate: z.boolean().default(false),
+});
 
 /** A bound on one request, far past any project's parts */
 const MAX_PARTS_PER_FINISH = 1000;

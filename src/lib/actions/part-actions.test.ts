@@ -557,6 +557,21 @@ describe("a save worked out from what is already there holds the project before 
   });
 });
 
+it.each([
+  ["a stale Mark finished", false],
+  ["a stale Change date", true],
+])("finishPart refreshes nothing when it refuses %s", async (_, changesDate) => {
+  mockPrisma.projectPart.updateMany.mockResolvedValueOnce({ count: 0 });
+
+  const result = await finishPart("proj-1", "part-1", { finishDate: null, changesDate });
+
+  assertFailure(result);
+  expect(result.error).toBe("The parts have changed. Reload the page and pick again.");
+  expect(mockPrisma.project.update).not.toHaveBeenCalled();
+  expect(mockRevalidatePath).not.toHaveBeenCalled();
+  expect(mockRevalidateTag).not.toHaveBeenCalled();
+});
+
 describe("finishPart's date", () => {
   it.each([
     ["one that is not a day", "2026-02-31", "Finish date doesn't look right. Check the year."],
@@ -720,6 +735,38 @@ describe("when her count and the parts disagree", () => {
     mockPrisma.chart.update.mockResolvedValue({});
   });
 
+  // The other tab's save lands between this one's first look and its hold on the project
+  it.each([
+    ["keepOwnCount", keepOwnCount],
+    ["followPartsSum", followPartsSum],
+  ])("%s judges the counts it reads once it holds the project", async (_, settle) => {
+    mockPrisma.$queryRaw.mockImplementationOnce(async () => {
+      mockPrisma.project.findUnique.mockResolvedValue({
+        ...DISAGREEING,
+        chart: { ...DISAGREEING.chart, stitchCount: 12000 },
+      });
+      return [];
+    });
+
+    const result = await settle("proj-1", SEEN);
+
+    assertFailure(result);
+    expect(result.error).toBe("These numbers have changed. Reload the page and look again.");
+    expectNothingWritten();
+  });
+
+  it.each([
+    ["keepOwnCount", keepOwnCount, () => mockPrisma.project.update],
+    ["followPartsSum", followPartsSum, () => mockPrisma.chart.update],
+  ])("%s holds the project, then reads, then writes", async (_, settle, written) => {
+    assertSuccess(await settle("proj-1", SEEN));
+
+    const [held] = mockPrisma.$queryRaw.mock.invocationCallOrder;
+    const read = mockPrisma.project.findUnique.mock.invocationCallOrder.at(-1)!;
+    expect(held).toBeLessThan(read);
+    expect(read).toBeLessThan(written().mock.invocationCallOrder[0]);
+  });
+
   describe("keepOwnCount", () => {
     it("refuses when signed out", async () => {
       mockAuth.mockResolvedValueOnce(null);
@@ -739,12 +786,12 @@ describe("when her count and the parts disagree", () => {
 
     it("works on a chart with no width × height", async () => {
       const chart = { stitchCount: 10000, stitchesWide: 0, stitchesHigh: 0 };
-      mockPrisma.project.findUnique.mockResolvedValueOnce({ ...DISAGREEING, chart });
+      mockPrisma.project.findUnique.mockResolvedValue({ ...DISAGREEING, chart });
       assertSuccess(await keepOwnCount("proj-1", SEEN));
     });
 
     it.each(REFUSED)("refuses $what", async ({ found, error }) => {
-      mockPrisma.project.findUnique.mockResolvedValueOnce(found);
+      mockPrisma.project.findUnique.mockResolvedValue(found);
       const result = await keepOwnCount("proj-1", SEEN);
 
       assertFailure(result);
@@ -802,7 +849,7 @@ describe("when her count and the parts disagree", () => {
         error: "Add the chart's width × height first",
       },
     ])("refuses $what", async ({ found, error }) => {
-      mockPrisma.project.findUnique.mockResolvedValueOnce(found);
+      mockPrisma.project.findUnique.mockResolvedValue(found);
       const result = await followPartsSum("proj-1", SEEN);
 
       assertFailure(result);

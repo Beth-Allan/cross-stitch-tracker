@@ -56,6 +56,7 @@ export function FinishPartForm({ projectId, part, onCancel, onFinished }: Finish
         try {
           const result = await finishPart(projectId, part.id, {
             finishDate: finishDate.toSave,
+            ...(!marking && { changesDate: true }),
             ...uploaded.change,
           });
           return result.success ? result : fail(result.error);

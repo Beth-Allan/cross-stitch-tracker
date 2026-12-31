@@ -59,14 +59,16 @@ const PART_NOT_ON_PROJECT =
 const SESSION_NOT_ON_PROJECT =
   "One of those sessions is no longer on this project. Reload the page and try again.";
 
-/** What both writes read of the project: its size for the over-total warning, and whose parts it has. */
+const SESSION_IS_EMPTY =
+  "One of those sessions has 0 stitches, so there is nothing to give. Edit its stitches or leave it out, then try again.";
+
+/** What both writes read of the project: whose it is, and its size for the over-total warning. */
 const LOGGED_PROJECT_SELECT = {
   id: true,
   userId: true,
   chartId: true,
   chart: { select: PART_SIZE_SELECT },
   ...PROJECT_PARTS_SELECT,
-  parts: { select: { id: true, ...PART_SIZE_SELECT } },
 } satisfies Prisma.ProjectSelect;
 
 const SESSION_PARTS_SELECT = {
@@ -74,18 +76,23 @@ const SESSION_PARTS_SELECT = {
   select: { partId: true, stitches: true },
 } satisfies Prisma.StitchSession$partsArgs;
 
-/** The database refuses another project's part too, but could not say which mistake it was. */
-function allOnProject(parts: SessionPartStitches[], project: { parts: { id: string }[] }): boolean {
-  return parts.every(({ partId }) => project.parts.some(({ id }) => id === partId));
-}
+/** Thrown inside the transaction, so the whole write is undone. The message is one to show her. */
+class SessionRefusedError extends Error {}
 
-/** An edit's total fell under the split it left alone, so the whole write is undone. */
-class SplitOverTotalError extends Error {
-  constructor(sum: number) {
-    super(
-      `This session's parts add up to ${formatNumber(sum)}, more than its total. Reload the page and try again.`,
-    );
-  }
+/**
+ * Refuses a part that is not on the project. Asked once the project is held, which a part's removal
+ * waits for, so none can go before the save. The database refuses one too, but could not say why.
+ */
+async function requirePartsOnProject(
+  tx: Prisma.TransactionClient,
+  projectId: string,
+  parts: Pick<SessionPartStitches, "partId">[],
+): Promise<void> {
+  if (parts.length === 0) return;
+  const found = await tx.projectPart.count({
+    where: { projectId, id: { in: parts.map(({ partId }) => partId) } },
+  });
+  if (found !== parts.length) throw new SessionRefusedError(PART_NOT_ON_PROJECT);
 }
 
 const ACTIVE_STATUSES = ["IN_PROGRESS", "ON_HOLD", "KITTING", "KITTED"] as const;
@@ -136,17 +143,14 @@ export async function createSession(formData: SessionFormInput) {
       return { success: false as const, error: "Project not found" };
     }
 
-    const parts = validated.parts ?? [];
-    if (!allOnProject(parts, project)) {
-      return { success: false as const, error: PART_NOT_ON_PROJECT };
-    }
-
     if (!(await isSessionsOwnPhoto(validated.photoKey, null, user.id))) {
       return { success: false as const, error: FOREIGN_PHOTO_ERROR };
     }
 
-    const { result: session, progress } = await writeThenRecalculate(project.id, (tx) =>
-      tx.stitchSession.create({
+    const parts = validated.parts ?? [];
+    const { result: session, progress } = await writeThenRecalculate(project.id, async (tx) => {
+      await requirePartsOnProject(tx, project.id, parts);
+      return tx.stitchSession.create({
         data: {
           projectId: validated.projectId,
           date: parseCalendarDate(validated.date),
@@ -155,8 +159,8 @@ export async function createSession(formData: SessionFormInput) {
           photoKey: validated.photoKey,
           parts: { create: parts },
         },
-      }),
-    );
+      });
+    });
 
     let returnSession = session;
     if (session.photoKey) {
@@ -204,6 +208,9 @@ export async function createSession(formData: SessionFormInput) {
     if (error instanceof z.ZodError) {
       return { success: false as const, error: firstValidationMessage(error) };
     }
+    if (error instanceof SessionRefusedError) {
+      return { success: false as const, error: error.message };
+    }
     console.error("createSession error:", error);
     return { success: false as const, error: "Failed to create session" };
   }
@@ -239,16 +246,13 @@ export async function updateSession(sessionId: string, formData: SessionFormInpu
       };
     }
 
-    const { parts } = validated;
-    if (parts && !allOnProject(parts, existing.project)) {
-      return { success: false as const, error: PART_NOT_ON_PROJECT };
-    }
-
     if (!(await isSessionsOwnPhoto(validated.photoKey, existing.photoKey, user.id))) {
       return { success: false as const, error: FOREIGN_PHOTO_ERROR };
     }
 
+    const { parts } = validated;
     const { result: session, progress } = await writeThenRecalculate(projectId, async (tx) => {
+      await requirePartsOnProject(tx, projectId, parts ?? []);
       const updated = await tx.stitchSession.update({
         where: { id: sessionId },
         data: {
@@ -264,7 +268,11 @@ export async function updateSession(sessionId: string, formData: SessionFormInpu
       // Read back from the write, whose hold on the session keeps another tab's split out until
       // this one is saved
       const given = sumOfStitches(updated.parts);
-      if (given > validated.stitchCount) throw new SplitOverTotalError(given);
+      if (given > validated.stitchCount) {
+        throw new SessionRefusedError(
+          `This session's parts add up to ${formatNumber(given)}, more than its total. Reload the page and try again.`,
+        );
+      }
 
       return updated;
     });
@@ -308,7 +316,7 @@ export async function updateSession(sessionId: string, formData: SessionFormInpu
     if (error instanceof z.ZodError) {
       return { success: false as const, error: firstValidationMessage(error) };
     }
-    if (error instanceof SplitOverTotalError) {
+    if (error instanceof SessionRefusedError) {
       return { success: false as const, error: error.message };
     }
     console.error("updateSession error:", error);
@@ -367,28 +375,26 @@ export async function giveSessionsToPart(projectId: string, input: GiveSessionsI
 
     const project = await prisma.project.findUnique({
       where: { id },
-      select: {
-        userId: true,
-        chartId: true,
-        parts: { where: { id: partId }, select: { id: true } },
-      },
+      select: { userId: true, chartId: true },
     });
     if (!project || project.userId !== user.id) {
       return { success: false as const, error: "Project not found" };
     }
-    if (project.parts.length === 0) {
-      return { success: false as const, error: PART_NOT_ON_PROJECT };
-    }
 
     const wanted = [...new Set(sessionIds)];
-    const { result: given } = await writeThenRecalculate(id, async (tx) => {
+    await writeThenRecalculate(id, async (tx) => {
+      await requirePartsOnProject(tx, id, [{ partId }]);
       // Held, so an edit in another tab cannot change a session's total or split halfway through.
       // Safe as raw SQL: both values are bound parameters, and the project is checked to be hers.
       const sessions = await tx.$queryRaw<{ id: string; stitchCount: number }[]>`
         SELECT "id", "stitchCount" FROM "StitchSession"
         WHERE "projectId" = ${id} AND "id" = ANY(${wanted})
         ORDER BY "id" FOR NO KEY UPDATE`;
-      if (sessions.length !== wanted.length) return false;
+      if (sessions.length !== wanted.length) throw new SessionRefusedError(SESSION_NOT_ON_PROJECT);
+      // The form asks for at least 1, so a row like this came in some other way
+      if (sessions.some(({ stitchCount }) => stitchCount < 1)) {
+        throw new SessionRefusedError(SESSION_IS_EMPTY);
+      }
 
       await tx.stitchSessionPart.deleteMany({ where: { sessionId: { in: wanted } } });
       await tx.stitchSessionPart.createMany({
@@ -399,9 +405,7 @@ export async function giveSessionsToPart(projectId: string, input: GiveSessionsI
           stitches: session.stitchCount,
         })),
       });
-      return true;
     });
-    if (!given) return { success: false as const, error: SESSION_NOT_ON_PROJECT };
 
     revalidatePath(`/charts/${project.chartId}`);
     revalidatePath("/sessions");
@@ -410,6 +414,9 @@ export async function giveSessionsToPart(projectId: string, input: GiveSessionsI
   } catch (error) {
     if (error instanceof z.ZodError) {
       return { success: false as const, error: firstValidationMessage(error) };
+    }
+    if (error instanceof SessionRefusedError) {
+      return { success: false as const, error: error.message };
     }
     console.error("giveSessionsToPart error:", error);
     return { success: false as const, error: "Failed to give the sessions to that part" };
