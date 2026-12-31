@@ -37,7 +37,7 @@ export function WhichPartQuestion({ stitches, parts, onPick }: WhichPartQuestion
       role="group"
       aria-labelledby={headingId}
       tabIndex={-1}
-      className="border-warning-border bg-warning-muted focus-visible:ring-ring rounded-lg border p-3 outline-none focus-visible:ring-2"
+      className="border-warning-border bg-warning-muted focus-visible:ring-ring scroll-mb-24 rounded-lg border p-3 outline-none focus-visible:ring-2"
     >
       <p id={headingId} className="text-warning-muted-foreground text-sm font-semibold">
         {stitches === 1

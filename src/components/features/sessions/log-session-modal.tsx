@@ -427,7 +427,7 @@ export function LogSessionModal({
           <DialogTitle>{isEditing ? "Edit Session" : "Log Stitches"}</DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           {!lockedProjectId && (
             <div ref={dropdownRef} className="relative">
               <label
