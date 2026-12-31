@@ -60,33 +60,28 @@ takes the shopping list's fabric line from `PM.shopFabric`. Addresses: `s=fab` (
 `fabric-form-modal.tsx` and `fabric-requirements-tab.tsx` as they stood on 2026-12-31. Questions 12 and 13 and "The
 rest" have no drawings: their words are in that page's `index.html`.
 
-## DS-8, the third sitting · what is ruled, what is open, and where to start — `/design-session` DS-8
+## DS-8, the fourth sitting · the canon, its table and the briefs — `/design-session` DS-8
 
 **Done when:** `docs/design/screens/shared-projects.md` has landed (DS-8's done-when in `build-plan.md`). Then retire this note.
 
-**Read first:** D-179 and D-180 (`drift.md`), which have her words and what is and is not ruled, and the first look's
-page ("Design drawings", above): open its "Start to finish" strip before anything else, the page's first tab
-(`index.html`, `#start-to-finish`). Its brief is
+**Read first:** D-179, D-180 and D-181 (`drift.md`): her words, what is ruled and what is only a call. Then the two
+pages ("Design drawings", above) and `docs/design/screens/parts.md` for the canon's shape. The brief is
 `npm run -s brief DS-8`, with G-0.
 
-**Every question of the first look is hers:** the Add Chart form's three steps, 1A and 1B both, 2B, 3A, 4C with a joining project's colours starting unticked
-(Select all, Deselect all), and the shopping list's three views as drawn; colours added once on the shared list; sharing said on the Add Chart form too.
+**Every question of both looks is hers:** 1A and 1B, 2B, 3A, 4C starting unticked, the shopping list and the Add Chart
+steps as drawn (D-179, D-180); 6B, 7B with no verdict, 8A, Pattern Dive as drawn, 10B, 11B, 12A, 13A (D-181). C1 to C14
+are seen and not overturned: the canon says which lines are her rulings and which are calls.
 
-**Start with the second look,** numbered on from 6, on a page of its own copied from the first, drawn from its
-untouched first step in the order she would do it (she found a page arranged by question hard to picture as a flow):
-fabric (one piece or a piece each, where she says which, the sizes list, the fabric page and form with several projects,
-Pattern Dive's tab, and what the shopping list says when none has a piece); leaving and ending, with the dialogs' words;
-whether cards elsewhere mark a shared project; and the session's calls, each said plainly (the brief's item 8, the three
-left in D-179 and the four in D-180, seven in all). The fabric screens have no drawing code yet: copy them from `fabric-detail.tsx`, the
-fabric form and Pattern Dive's Fabric Requirements tab as the first look copied the Supplies tab.
+**Settle first, since G-1 is next and gated:** where the skeins of a colour no project is ticked for are held (13A says
+they stay recorded; G-R4 and G-1 store no have for a group). Two ways seen: the group's own row for the colour holds
+them, or unticking keeps the project's line and marks it unused. It is the builder's question unless one way shows on
+screen; if it does, it is hers. G-1's brief is corrected in the canon's PR either way.
 
-**Settle before G-1,** since a layout can ask for a column: what holds a colour on the shared list that no project is
-ticked for (usual, now that a joining project starts unticked: D-180 ③), whether a colour added to the list is ticked
-for the projects already there (D-179 ⑤ against D-180 ③, in D-180's "What is not"), and whether fabric's "one piece or one each" is something she states or
-the app reads from the links.
-
-**Then the canon,** with VOC's next two free numbers for the word and "It varies" (D-179, its last paragraph: VOC-013
-is taken). Likely a sitting of its own: the canon, its table, and fourteen briefs re-read against it.
+**Then the canon:** each section with its drawing's address; a table giving each Stage G item its sections; all
+fourteen briefs re-read against it and corrected in the same PR (D-181's last paragraph lists what moves); anything
+she picked that no item builds is briefed (10B's table, 11B's line, 12A's two doors, 13A's row are the likely ones);
+the two notes that say one screen family has canon; and the two facts by `/stitch-fact`'s steps, said back to her
+first, with VOC's next two free numbers: the word "Shared projects", and "It varies" (D-179).
 
 ## A test that names the `docs` folder makes every doc code — any session writing a test · W-5b, W-5c
 

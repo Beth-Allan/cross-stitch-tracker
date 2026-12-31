@@ -41,6 +41,64 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-31 · D-181 · Shared projects: fabric is read from what she links, a piece's sizes are drawn to scale with no verdict, and her second-look picks — ruled at `/design-session` DS-8, third sitting
+
+**What needed a ruling.** DS-8's second look ("Shared projects: second look", `docs/process/work-log/notes.md`, "Design
+drawings"): eight questions numbered on from the first look's five, six with drawings (fabric, the piece's own page, its
+form, Pattern Dive's tab, taking a project out and stopping sharing, cards elsewhere) and two in words (a colour added
+later, a colour no project uses), and fourteen of the sessions' calls listed as C1 to C14. With them the three things
+D-180 left to settle before G-1.
+
+**Her words, 2026-12-31, in order.**
+
+1. On the page, with 6B, 8A, 10B, 11B, 12A and 13A recommended and no pick offered for 7: "Ok, 6B, 7B (I like the
+   visuals - and I'm not sure where I ruled leaving out if something wouldn't fit. I think doing the 'fit' calculations
+   and warning me if it looks like things won't work would be super helpful), 8A, for 9, it looks good, 10B, 11B, 12A
+   (but only for sets, not for series), 13A. The rest looks like a very solid start."
+2. Her aside in ① contradicts D-148 ④, so it was put to her with her words of 2026-12-27 quoted back, and the reason a
+   full check waits (it needs her margins and how she lays designs out: FAB-005 is unverified and Q-005 open). Three
+   options: a warning only when the bare stitched sizes cannot fit however arranged, never saying "Fits" (recommended); a
+   full check now, after a `/stitch-fact` sitting; or as ruled. "Keep it as ruled".
+
+**What is ruled.**
+
+- **6B.** She does not state "one piece for all" or "a piece each": the app reads it from what is linked. The shared
+  page's Fabric card has a row for each project; Choose on one opens her stash and asks which of the others go on the
+  piece too. Until a project has a piece, the shopping list names each one that needs fabric (`s=fab&v=links`;
+  `s=shop&v=project&sf=each`).
+- **7B.** On a piece's own page with several projects, the piece and each design are drawn to one scale, side by side
+  (`s=fpage&v=scale`). **D-148 ④ stands (②):** sizes and no verdict, no warning, until the later feature is planned.
+- **8A.** The Edit Fabric box names the projects on a shared piece and sends her to the shared page to change them
+  (`s=fform&v=locked`).
+- **9.** Pattern Dive's Fabric Requirements tab as drawn (`s=dive`).
+- **10B.** The box that takes a project out shows the thread that goes with it and what stays (`s=leave&v=split`).
+- **11B.** A gallery card names its shared projects in one line under the designer; the dashboards, What's Next and the
+  storage pages do not mark them (`s=cards&v=named`).
+- **12A.** A colour added later on the shared page is ticked for every project already there; one added from the search
+  row of a project's Supplies tab goes on the shared list ticked for that project only. A project that joins afterwards
+  still starts with nothing ticked (D-180 ③). That settles D-179 ⑤ against D-180 ③, and what that search row does.
+- **13A.** A colour unticked from every project stays on the shared list, reading "Not in any project", needing nothing
+  and off the shopping list, with any skeins she has still recorded, until she removes it herself.
+
+**What is not.** **C1 to C14:** "a very solid start" overturns none of them and is not a ruling on each; the canon lists
+them as seen and not overturned. **"Only for sets, not for series"** in ①: read by the session as "12A is about shared
+projects; a series is untouched", which is already so (D-136 ③: a series shares no supplies), said back to her at the
+close and not asked. The words in the boxes (taking out, stopping sharing, deleting a shared piece): she picked 10B and
+said nothing against the others. The calls inside the drawings, none put as its own question: the others start unticked
+under "Also on this piece", with Select all; the way out is "Stop sharing supplies…" in a project's ⋯ menu and "Stop
+sharing…" in the shared page's; the fabric page's field is "Linked Projects"; a project on a shared piece reads "Shared
+piece" in Pattern Dive, and is offered its group's piece first with no verdict; the shared page's own Fabric card lists
+the sizes in rows (the to-scale drawing was shown on the piece's page only). **One thing 13A opens, for the canon
+sitting to settle before G-1:** where the skeins of a colour no project is ticked for are held, since G-R4 keeps a have
+on the projects' own lines and G-1 stores none for a group.
+
+**What it changes.** Nothing in D-148 (④ is re-affirmed), D-136, D-179 or D-180. Her wish for a fit warning joins the
+backlog's "The best fabric for a project, one piece or shared", in her words. With 6B, fabric asks for no column in G-1
+or G-4. When the canon lands: G-6 builds the Fabric card's rows and the box with "Also on this piece"; G-7 draws to
+scale; G-8 gains the "Shared piece" mark and the offer; G-13 and G-14 name each project that needs fabric; the items
+that add a colour and tick one (G-2, G-11) take 12A and 13A; and the item that takes a project out builds 10B's table.
+The rest of DS-8 is its fourth sitting, the canon (`notes.md`, "DS-8, the fourth sitting").
+
 ### 2026-12-31 · D-180 · Shared projects: a project's colours are ticked in its own Supplies tab (4C), and the shopping list and the Add Chart steps stand as drawn — ruled at `/design-session` DS-8, second sitting
 
 **What needed a ruling.** The three things D-179 left open from the first look: question 4 (where she says which project
