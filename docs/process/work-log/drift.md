@@ -41,6 +41,40 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-31 · D-180 · Shared projects: a project's colours are ticked in its own Supplies tab (4C), and the shopping list and the Add Chart steps stand as drawn — ruled at `/design-session` DS-8, second sitting
+
+**What needed a ruling.** The three things D-179 left open from the first look: question 4 (where she says which project
+uses which colour), question 5 (the shopping list's three views) and the Add Chart form's three steps. The session drew
+a third way for question 4 before asking, **4C** (`s=colours&v=rows`): a shared project's Supplies tab lists every colour
+on the shared list with a tick beside it; unticked colours drop to the bottom of the same table under "Not in <project>",
+greyed, each saying who does use it.
+
+**Her words, 2026-12-31, in order.**
+
+1. Shown 4C beside 4A and 4B, with 4C recommended: "So for question 4 - my brain sees it like having each project on a
+   page, but having the colours used in the project pre-selected (?) or at least listed to be checked off. Which one of
+   these ideas does that? I'm having trouble visualizing the flow of adding the things (which I get is silly because
+   there is literally a whole artifact here with the flow haha). I think 4C is the best for how my brain wants to do
+   things." She was told 4C is the one that does that, and given the flow in five plain steps.
+2. "For question 5 - I like it as drawn. And question 1 makes sense as drawn too."
+
+**What is ruled.** Question 4 is **4C**. The shopping list's three views stand as drawn (`s=shop`, `project`, `type`,
+`list`). The Add Chart form's three steps stand as drawn (`s=start&v=form`, `st=start`, `new`, `pick`). With D-179 that
+is every question of the first look.
+
+**What is not.** The second look (fabric, leaving and ending, cards elsewhere, the session's calls): not yet drawn. The
+calls inside 4C's drawing, none put to her as its own question: a project that joins starts with every shared colour
+ticked (D-179's call, now 4C's first step, which she picked with it); an unticked colour stays in the project's table
+under "Not in <project>"; at phone width a row drops the brand's name to make room for the tick; and the search row is
+still at the top of a shared project's Supplies tab, with nothing yet said about what a colour added there does (D-179 ⑤
+has colours added on the shared list). Still to settle before G-1: what holds a colour on the shared list that no
+project is ticked for.
+
+**What it changes.** Nothing in D-148, D-136 or D-179. When the canon lands, G-11 gains the ticks and the "Not in" rows,
+and 4B's box and 4A's names under each colour are not built. The page gained a "Start to finish" strip, eight drawings
+in the order she would do the task, after she said the flow was hard to picture from a page arranged by question. The
+rest of DS-8 is its third sitting (`notes.md`, "DS-8, the third sitting").
+
 ### 2026-12-31 · D-179 · Shared projects: the colours are added once, as a SAL's are, and her first-look picks — ruled at `/design-session` DS-8
 
 **What needed a ruling.** DS-8's first look ("Shared projects: first look", `docs/process/work-log/notes.md`, "Design
