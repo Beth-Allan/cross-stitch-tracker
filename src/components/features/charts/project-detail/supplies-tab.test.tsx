@@ -27,6 +27,7 @@ import {
   createMockProjectSpecialty,
 } from "@/__tests__/mocks/factories";
 
+vi.mock("@/lib/actions/shared-supply-actions", () => ({}));
 // Mock server actions used by ServerActionAdapter
 vi.mock("@/lib/actions/supply-actions", () => ({
   addThreadToProject: vi.fn(() => Promise.resolve({ success: true, record: { id: "new-1" } })),

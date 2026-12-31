@@ -395,8 +395,9 @@ supplies before fabric, D-184).
 | §3's search row, "Before any colour", the footer's "A new colour counts…", adding and removing a colour              | G-10b      |
 | §1's sentence about adding colours on the shared page (call 25)                                                      | G-10b      |
 | Every other reader of a supply line skips an unticked one (call 4; G-R1)                                             | G-16       |
-| §4, §5 on a project's tab, call 15                                                                                   | G-11       |
-| §1's sentence under a picked name (call 25)                                                                          | G-11       |
+| §4's card (first line), §5 on a project's tab, C11                                                                   | G-11       |
+| §4's ticks, C12 to C14                                                                                               | G-11b      |
+| §1's sentence under a picked name (call 25)                                                                          | G-11b      |
 | Call 13                                                                                                              | G-12       |
 | §6, call 24                                                                                                          | G-13, G-14 |
 | §12                                                                                                                  | G-15       |

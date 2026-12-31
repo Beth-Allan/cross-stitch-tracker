@@ -11,6 +11,7 @@ import {
 import { requireAuth } from "@/lib/auth-guard";
 import { getProjectCompletionEstimate } from "@/lib/queries/stats/completion-estimates";
 import { getSharedProjects } from "@/lib/queries/shared-projects";
+import { getSharedSupplyList } from "@/lib/queries/shared-supply-list";
 import { settled } from "@/lib/utils/settled";
 import { FINISHED_STATUSES } from "@/lib/utils/series-progress";
 import { chartTotalStitches } from "@/lib/utils/size-category";
@@ -60,24 +61,26 @@ export default async function ChartDetailPage({ params }: { params: Promise<{ id
   const project = chart.project;
   const sharedWith = project?.groupId ? await getSharedProjects(user.id, project.groupId) : null;
 
-  const [projectSupplies, imageUrls, projectsResult, projectData] = await Promise.all([
-    project ? getProjectSupplies(project.id) : null,
-    getPresignedImageUrls([
-      chart.coverImageUrl,
-      chart.coverThumbnailUrl,
-      ...(project?.parts.flatMap((part) => [part.pictureKey, part.thumbnailKey]) ?? []),
-      ...(sharedWith?.projects.map(({ coverKey }) => coverKey) ?? []),
-    ]),
-    getActiveProjectsForPicker(),
-    project
-      ? Promise.allSettled([
-          getSessionsForProject(project.id),
-          getProjectSessionStats(project.id),
-          getUnassignedFabrics(project.id),
-          getProjectCompletionEstimate(user.id, project.id),
-        ])
-      : null,
-  ]);
+  const [projectSupplies, sharedSupplies, imageUrls, projectsResult, projectData] =
+    await Promise.all([
+      project ? getProjectSupplies(project.id) : null,
+      sharedWith ? getSharedSupplyList(user.id, sharedWith.id) : [],
+      getPresignedImageUrls([
+        chart.coverImageUrl,
+        chart.coverThumbnailUrl,
+        ...(project?.parts.flatMap((part) => [part.pictureKey, part.thumbnailKey]) ?? []),
+        ...(sharedWith?.projects.map(({ coverKey }) => coverKey) ?? []),
+      ]),
+      getActiveProjectsForPicker(),
+      project
+        ? Promise.allSettled([
+            getSessionsForProject(project.id),
+            getProjectSessionStats(project.id),
+            getUnassignedFabrics(project.id),
+            getProjectCompletionEstimate(user.id, project.id),
+          ])
+        : null,
+    ]);
 
   // A chart with no project has genuinely nothing logged; a chart whose queries failed has
   // null, so the tab says "couldn't load" instead of showing zeros Beth would read as real
@@ -128,6 +131,7 @@ export default async function ChartDetailPage({ params }: { params: Promise<{ id
       completionEstimate={completionEstimate}
       fabricOptions={fabricOptions}
       sharedWith={sharedWith}
+      sharedSupplies={sharedSupplies}
     />
   );
 }

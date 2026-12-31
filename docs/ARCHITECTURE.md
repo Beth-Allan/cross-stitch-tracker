@@ -106,7 +106,7 @@ Key files:
 - `series-actions.ts` — Series CRUD, adding and removing a series' charts, plus `getSeriesWithStats()` and `getSeriesDetail()`
 - `shared-project-actions.ts` — starting, naming, adding to and leaving shared projects, stopping sharing, and what each box shows first
 - `shared-project-members.ts` — who is in which shared projects: `startWith`, `addTo`, `takeOut`, `stopSharingAll`, `takingOut` (for a chart's delete) and `removingLines` (drops a typed need with its supply's last line), each inside the caller's transaction, projects held before shared projects (not `"use server"`, see above)
-- `shared-supply-actions.ts` — adding and removing a supply on the shared list, and the need and have she types there
+- `shared-supply-actions.ts` — adding and removing a supply on the shared list, and the need and have she types there or on a shared project's own Supplies tab (`shared-supplies-adapter.ts`)
 - `shared-supplies.ts` — the writes behind it, and `saveLineHave`, which every save of a have on a shared project's own line goes through (not `"use server"`, see above)
 - `storage/upload-actions.ts` — Presigned URL generation, and nothing else: a test pins its three exports
 - `storage/image-storage.ts` — what happens to an uploaded image: whether a session or a part may record it (`isSessionsOwnPhoto`, `isPartsOwnUpload`), the smaller copy (`processAndStoreImage`), its removal (`deleteFile`) (not `"use server"`, see above)

@@ -16,6 +16,7 @@ import { changePartColours } from "@/lib/actions/part-actions";
 vi.mock("@/lib/actions/shared-project-actions", () => ({}));
 vi.mock("@/lib/actions/storage/chart-file-actions", () => ({}));
 vi.mock("@/lib/actions/storage/upload-actions", () => ({}));
+vi.mock("@/lib/actions/shared-supply-actions", () => ({}));
 vi.mock("@/lib/actions/supply-actions", () => ({}));
 vi.mock("@/lib/actions/session-actions", () => ({}));
 vi.mock("@/lib/actions/fabric-actions", () => ({}));

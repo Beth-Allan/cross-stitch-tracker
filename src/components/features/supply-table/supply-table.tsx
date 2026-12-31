@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useCallback, useTransition, useMemo, useEffect, useRef } from "react";
-import { CircleDot, Gem, Sparkles, Package } from "lucide-react";
+import { CircleDot, Gem, Link2, Sparkles, Package } from "lucide-react";
 import { toast } from "sonner";
 import { SupplyTableAddRow } from "./supply-table-add-row";
 import { SupplyTableDataRow } from "./supply-table-data-row";
@@ -13,7 +13,7 @@ import { calculatedNeedFor, threadNeed } from "./thread-need";
 import { tooBigToSave } from "@/lib/validations/fields";
 import { EmptyState } from "@/components/ui/empty-state";
 import type { PartUsing, SupplyRow, SupplyTableProps, SupplyType } from "./types";
-import { DEFAULT_CALC_PARAMS, HEADER_CLASS } from "./types";
+import { DEFAULT_CALC_PARAMS, HEADER_CLASS, shownFigures } from "./types";
 
 interface SupplyTableInternalProps extends SupplyTableProps {
   isLoading?: boolean;
@@ -46,6 +46,7 @@ export function SupplyTable({
   specialty,
   adapter,
   calcParams,
+  isShared = false,
   existingSupplyIds,
   partsUsing,
   isLoading,
@@ -215,6 +216,19 @@ export function SupplyTable({
     [adapter, mergedCalcParams],
   );
 
+  const handleUseWorkedOut = useCallback(
+    async (row: SupplyRow) => {
+      try {
+        const result = await adapter.backToWorkedOut?.(row.id);
+        if (result && !result.success) toast.error(result.error);
+      } catch (error) {
+        console.error("Back to the shared need failed:", error);
+        toast.error("Couldn't update value. Try again.");
+      }
+    },
+    [adapter],
+  );
+
   const removeRow = useCallback(
     (type: SupplyType, junctionId: string) => {
       startTransition(async () => {
@@ -246,9 +260,18 @@ export function SupplyTable({
     [allRows, partsUsing, removeRow],
   );
 
-  const totalSkeinsNeeded = threads.reduce((sum, t) => sum + (t.need ?? 0), 0);
-  const totalItemsNeeded = allRows.reduce((sum, s) => sum + (s.need ?? 0), 0);
-  const unknownNeedCount = threads.filter((t) => t.need === null).length;
+  const needed = (rows: SupplyRow[]) =>
+    rows.reduce((sum, row) => sum + (shownFigures(row).need ?? 0), 0);
+  const unknownNeedCount = threads.filter((row) => shownFigures(row).need === null).length;
+  const heading = (label: string) =>
+    isShared ? (
+      <span className="flex items-center gap-1">
+        <Link2 role="img" aria-label="Shared" className="hidden size-3 shrink-0 md:block" />
+        {label}
+      </span>
+    ) : (
+      label
+    );
 
   return (
     <div className="border-border bg-card overflow-hidden rounded-lg border">
@@ -264,10 +287,10 @@ export function SupplyTable({
               </th>
               <th scope="col" style={{ width: "24px" }} className={HEADER_CLASS} />
               <th scope="col" style={{ width: "16%" }} className={HEADER_CLASS}>
-                Need
+                {heading("Need")}
               </th>
               <th scope="col" style={{ width: "10%" }} className={HEADER_CLASS}>
-                Have
+                {heading("Have")}
               </th>
               <th scope="col" style={{ width: "6%" }} className={HEADER_CLASS}>
                 Status
@@ -290,6 +313,7 @@ export function SupplyTable({
                 row={row}
                 onUpdateQuantity={handleUpdateQuantity}
                 onDelete={handleDelete}
+                onUseWorkedOut={handleUseWorkedOut}
                 isNew={newRowIds.has(row.id)}
                 calculatedNeed={calculatedNeedFor(row, mergedCalcParams)}
                 onBackToCalculated={handleBackToCalculated}
@@ -303,6 +327,7 @@ export function SupplyTable({
                 row={row}
                 onUpdateQuantity={handleUpdateQuantity}
                 onDelete={handleDelete}
+                onUseWorkedOut={handleUseWorkedOut}
                 isNew={newRowIds.has(row.id)}
               />
             ))}
@@ -314,6 +339,7 @@ export function SupplyTable({
                 row={row}
                 onUpdateQuantity={handleUpdateQuantity}
                 onDelete={handleDelete}
+                onUseWorkedOut={handleUseWorkedOut}
                 isNew={newRowIds.has(row.id)}
               />
             ))}
@@ -366,10 +392,10 @@ export function SupplyTable({
         threadCount={threads.length}
         beadCount={beads.length}
         specialtyCount={specialty.length}
-        totalSkeinsNeeded={totalSkeinsNeeded}
-        totalItemsNeeded={totalItemsNeeded}
+        totalSkeinsNeeded={needed(threads)}
+        totalItemsNeeded={needed(allRows)}
         unknownNeedCount={unknownNeedCount}
-        isSoFar={threads.some((t) => !!t.soFar)}
+        isSoFar={allRows.some((row) => shownFigures(row).soFar.length > 0)}
       />
       {removal && (
         <RemoveSupplyDialog

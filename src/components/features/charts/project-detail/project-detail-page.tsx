@@ -34,7 +34,7 @@ import type {
   ActiveProjectForPicker,
 } from "@/types/session";
 import type { CompletionEstimateState } from "@/types/stats";
-import type { SharedProjects } from "@/types/shared-projects";
+import type { SharedProjects, SharedSupplyRow } from "@/types/shared-projects";
 import type { FabricOption } from "@/components/features/supply-table";
 
 interface ProjectDetailPageProps {
@@ -51,6 +51,8 @@ interface ProjectDetailPageProps {
   fabricOptions?: FabricOption[] | null;
   /** The shared projects it is in, itself included */
   sharedWith?: SharedProjects | null;
+  /** The one supply list those have */
+  sharedSupplies?: SharedSupplyRow[];
 }
 
 export function ProjectDetailPage({
@@ -63,6 +65,7 @@ export function ProjectDetailPage({
   completionEstimate,
   fabricOptions,
   sharedWith = null,
+  sharedSupplies,
 }: ProjectDetailPageProps) {
   const router = useRouter();
   // Track status locally so overview tab reorders sections on status change
@@ -246,6 +249,8 @@ export function ProjectDetailPage({
               project={project}
               supplies={supplies}
               onShareSupplies={openShareSupplies}
+              sharedWith={sharedWith}
+              sharedSupplies={sharedSupplies}
               calculator={
                 fabricOptions !== undefined ? { fabricOptions, chartId: chart.id } : undefined
               }

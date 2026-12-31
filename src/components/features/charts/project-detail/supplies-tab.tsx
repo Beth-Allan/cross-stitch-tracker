@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { Link2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { SharedSuppliesAdapter } from "@/components/features/shared-projects/shared-supplies-adapter";
+import { SharedSuppliesNote } from "@/components/features/shared-projects/shared-supplies-note";
 import {
   SupplyTable,
   newestFirst,
@@ -29,6 +31,7 @@ import type {
   ProjectBeadWithBead,
   ProjectSpecialtyWithItem,
 } from "@/types/supply";
+import type { SharedLine, SharedProjects, SharedSupplyRow } from "@/types/shared-projects";
 
 interface SuppliesTabProps {
   project: NonNullable<ProjectDetailProps["chart"]["project"]>;
@@ -36,7 +39,12 @@ interface SuppliesTabProps {
   calculator?: { fabricOptions: FabricOption[] | null; chartId: string };
   /** Left out on a project that shares already, and on a formal kit, which cannot */
   onShareSupplies?: () => void;
+  /** The shared projects it is in, itself included, and the one supply list they have */
+  sharedWith?: SharedProjects | null;
+  sharedSupplies?: SharedSupplyRow[];
 }
+
+const NO_SHARED_SUPPLIES: SharedSupplyRow[] = [];
 
 function threadToSupplyRow(pt: ProjectThreadWithThread, project: ProjectParts): SupplyRow {
   const { count, partsSum, soFar } = threadStitches(pt, project);
@@ -109,7 +117,31 @@ function sortSupplyRows(items: SupplyRow[], sortOption: SupplySortOption): Suppl
   return newestFirst(items);
 }
 
-export function SuppliesTab({ project, supplies, calculator, onShareSupplies }: SuppliesTabProps) {
+/**
+ * Gives a shared project's rows the figures all the projects have between them. The two lists are
+ * read side by side, so a line added or removed between them is in only one, and waits for the next.
+ */
+function withShared(
+  rows: SupplyRow[],
+  kind: SharedLine["kind"],
+  sharedSupplies: SharedSupplyRow[] | null,
+): SupplyRow[] {
+  if (!sharedSupplies) return rows;
+  const ofKind = sharedSupplies.filter((supply) => supply.kind === kind);
+  return rows.flatMap((row) => {
+    const shared = ofKind.find(({ supplyId }) => supplyId === row.supplyId);
+    return shared ? [{ ...row, shared }] : [];
+  });
+}
+
+export function SuppliesTab({
+  project,
+  supplies,
+  calculator,
+  onShareSupplies,
+  sharedWith = null,
+  sharedSupplies: sharedList = NO_SHARED_SUPPLIES,
+}: SuppliesTabProps) {
   const router = useRouter();
   const [sortOption, setSortOption] = useState<SupplySortOption>("added");
   const [isPending, startTransition] = useTransition();
@@ -117,10 +149,15 @@ export function SuppliesTab({ project, supplies, calculator, onShareSupplies }: 
   // Stabilize router.refresh reference to prevent adapter recreation
   const stableRefresh = useCallback(() => router.refresh(), [router]);
 
-  // Instantiate ServerActionAdapter with project.id and stable refresh
+  const sharedProjectsId = sharedWith?.id ?? null;
+  const sharedSupplies = sharedWith && sharedList;
+
   const adapter = useMemo(
-    () => new ServerActionAdapter(project.id, stableRefresh),
-    [project.id, stableRefresh],
+    () =>
+      sharedProjectsId === null
+        ? new ServerActionAdapter(project.id, stableRefresh)
+        : new SharedSuppliesAdapter(project.id, stableRefresh, sharedProjectsId),
+    [project.id, stableRefresh, sharedProjectsId],
   );
 
   // Server-authoritative calc params (source of truth for rollback)
@@ -242,18 +279,30 @@ export function SuppliesTab({ project, supplies, calculator, onShareSupplies }: 
   const threads = useMemo(
     () =>
       sortSupplyRows(
-        supplies.threads.map((pt) => threadToSupplyRow(pt, { parts, partsExpected })),
+        withShared(
+          supplies.threads.map((pt) => threadToSupplyRow(pt, { parts, partsExpected })),
+          "thread",
+          sharedSupplies,
+        ),
         sortOption,
       ),
-    [supplies.threads, parts, partsExpected, sortOption],
+    [supplies.threads, parts, partsExpected, sharedSupplies, sortOption],
   );
   const beads = useMemo(
-    () => sortSupplyRows(supplies.beads.map(beadToSupplyRow), sortOption),
-    [supplies.beads, sortOption],
+    () =>
+      sortSupplyRows(
+        withShared(supplies.beads.map(beadToSupplyRow), "bead", sharedSupplies),
+        sortOption,
+      ),
+    [supplies.beads, sharedSupplies, sortOption],
   );
   const specialty = useMemo(
-    () => sortSupplyRows(supplies.specialty.map(specialtyToSupplyRow), sortOption),
-    [supplies.specialty, sortOption],
+    () =>
+      sortSupplyRows(
+        withShared(supplies.specialty.map(specialtyToSupplyRow), "specialty", sharedSupplies),
+        sortOption,
+      ),
+    [supplies.specialty, sharedSupplies, sortOption],
   );
 
   const partsUsing = useCallback(
@@ -266,6 +315,7 @@ export function SuppliesTab({ project, supplies, calculator, onShareSupplies }: 
 
   return (
     <div className="space-y-4">
+      {sharedWith && <SharedSuppliesNote shared={sharedWith} projectId={project.id} />}
       {onShareSupplies && (
         <div className="border-border flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-dashed p-3">
           <p className="text-muted-foreground min-w-0 flex-1 basis-56 text-sm">
@@ -325,6 +375,7 @@ export function SuppliesTab({ project, supplies, calculator, onShareSupplies }: 
         adapter={adapter}
         calcParams={calcParams}
         partsUsing={partsUsing}
+        isShared={sharedWith !== null}
       />
     </div>
   );

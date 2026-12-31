@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { startStatsDatabase, type StatsDatabase } from "@/__tests__/stats-database";
+import { DEFAULT_CALC_PARAMS } from "@/components/features/supply-table/types";
 import { assertFailure, assertSuccess, DMC_LINE, unvalidatedPayload } from "@/__tests__/mocks";
 
 /**
@@ -34,6 +35,8 @@ const {
   removeProjectThread,
   updateProjectSupplyQuantity,
 } = await import("@/lib/actions/supply-actions");
+const { SharedSuppliesAdapter } =
+  await import("@/components/features/shared-projects/shared-supplies-adapter");
 const { getSharedSupplyList } = await import("@/lib/queries/shared-supply-list");
 const { revalidateTag } = await import("next/cache");
 
@@ -276,6 +279,74 @@ describe("a have typed on one project's own line", () => {
 
     assertSuccess(await updateSupplyAcquired("thread", projects[0].lineId, 6));
     expect(await haves("thread")).toEqual([6, 0]);
+  });
+});
+
+describe("a shared project's own Supplies tab", () => {
+  /** The tab as one of the projects opens it, on its line for the supply */
+  async function tabOf(sharedProjectsId: string, lineId: string, listedOn = sharedProjectsId) {
+    const adapter = new SharedSuppliesAdapter("unused", () => {}, sharedProjectsId);
+    adapter.setCalcParams(DEFAULT_CALC_PARAMS);
+    const line = await database.prisma.projectThread.findUniqueOrThrow({ where: { id: lineId } });
+    adapter.setRows([
+      {
+        id: lineId,
+        supplyId: supplyIds.thread,
+        type: "THREAD",
+        code: "310",
+        name: "Black",
+        brandName: "DMC",
+        lineName: null,
+        hexColor: null,
+        stitchCount: line.stitchCount,
+        need: line.quantityRequired,
+        have: line.quantityAcquired,
+        isNeedOverridden: line.isNeedOverridden,
+        line: DMC_LINE,
+        shared: await row(listedOn),
+      },
+    ]);
+    return adapter;
+  }
+
+  it("saves a have past its own need, for the shared page and every other tab", async () => {
+    const { id, projects } = await sharing("thread", ones);
+    const tab = await tabOf(id, projects[1].lineId);
+
+    expect(await tab.updateQuantity("THREAD", projects[1].lineId, "have", 3)).toEqual({
+      success: true,
+      have: 3,
+    });
+    expect(await haves("thread")).toEqual([1, 1, 1]);
+    expect(await row(id)).toMatchObject({ have: 3 });
+  });
+
+  it("moves the shared need when a stitch count changes, before rounding up", async () => {
+    const { id, projects } = await sharing("thread", ones);
+    await database.prisma.projectThread.updateMany({
+      data: { stitchCount: 500, quantityRequired: 1, isNeedOverridden: false },
+    });
+    // 0.314 of a skein each, 0.942 together
+    expect(await row(id)).toMatchObject({ need: 1 });
+
+    // 900 is 0.565, so 1.193 together
+    const tab = await tabOf(id, projects[2].lineId);
+    assertSuccess(await tab.updateQuantity("THREAD", projects[2].lineId, "stitchCount", 900));
+    expect(await row(id)).toMatchObject({ need: 2 });
+  });
+
+  it("refuses another user's shared projects", async () => {
+    const theirs = await sharing("thread", ones, "user-2");
+    const mine = await sharing("thread", ones);
+    const tab = await tabOf(theirs.id, theirs.projects[0].lineId, mine.id);
+
+    assertFailure(await tab.updateQuantity("THREAD", theirs.projects[0].lineId, "have", 1));
+    assertFailure(await tab.updateQuantity("THREAD", theirs.projects[0].lineId, "need", 9));
+    assertFailure(await tab.backToWorkedOut(theirs.projects[0].lineId));
+    assertFailure(await tab.updateQuantity("THREAD", theirs.projects[0].lineId, "stitchCount", 9));
+    expect(await haves("thread")).toEqual([0, 0, 0, 0, 0, 0]);
+    expect(await typedNeeds()).toBe(0);
+    expect(vi.mocked(revalidateTag)).not.toHaveBeenCalled();
   });
 });
 

@@ -51,6 +51,7 @@ vi.mock("@/lib/actions/chart-actions", () => ({
   updateProjectSettings: vi.fn(() => Promise.resolve({ success: true })),
 }));
 
+vi.mock("@/lib/actions/shared-supply-actions", () => ({}));
 vi.mock("@/lib/actions/supply-actions", () => ({
   updateProjectSupplyQuantity: vi.fn(() => Promise.resolve({ success: true })),
 }));
