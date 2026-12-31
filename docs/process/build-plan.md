@@ -1341,6 +1341,24 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   list and "Show all" leaves it; test-first; a project without parts is unchanged; canon §9 and §11 say what was built;
   preview seen.
 
+### F-38c Giving a session to a part asks before it takes another part's stitches — **created by Beth's ruling D-178 (2026-12-30); ungated; UI-touching: Beth's word on the preview before merge**
+
+- **Goal:** no part loses stitches by accident when sessions are given to a part.
+- **Evidence:** D-178: she was told that a session reading "March 150 · No part 80", ticked and given to April, sends all
+  230 to April and March loses its 150 with no warning, and said yes to a job that "would ask before taking stitches
+  away from another part".
+- **Today:** `give-sessions-bar.tsx` on the project's Sessions tab. It already asks one question in the bar, past the
+  part's size (D-166, canon §11): the words show, and pressing the button again gives them. `giveSessionsToPart` clears
+  a session's split before it gives the whole of it.
+- **Drawn:** no. It takes the shape of the question the bar already asks, in the same place and colours; the wording is
+  the session's own, for her to see on the preview.
+- **Traps:** both questions can be due at once, and are asked together, once. Stitches the picked part already has are
+  not taken from anyone. A session wholly given to another part counts too, not only a shared one. Other ticks or another
+  part make a different question, which is asked afresh, as today. The whole session still goes (canon, call 12).
+- **Done-when:** giving sessions that hold another part's stitches asks first, naming the part and how many it loses, and
+  a second press gives them; sessions that take nothing from another part are given as today; test-first; canon §11
+  says what was built; preview seen.
+
 ### F-29 Housekeeping batch two — **created by Beth's ruling D-89 (2026-12-06 `/cleanup`); its header row split off 2026-12-23 as F-29b, because that row alone is review-gated (trap ④); one rare visible swatch, so UI-touching: Beth gives her word before merge**
 
 - **Objective (D-89, Beth, 2026-12-06: "Yes, as recommended"):** sixteen small ledger rows, and the

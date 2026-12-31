@@ -41,6 +41,19 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-30 · D-178 · Giving a session to a part warns before it takes stitches from another — ruled at `/work-item F-38b`
+
+**What needed a ruling.** Giving a session to a part gives the whole session (canon, call 12), so one already shared,
+"March 150 · No part 80", given to April takes March's 150 with no warning. F-38b's list of sessions with no part holds
+such sessions, which makes it easier to do by accident.
+
+**Surfaced to Beth** with F-38b's preview, in those numbers, with the recommendation to merge F-38b as it was and "queue
+that warning as the next job": one that "would ask before taking stitches away from another part".
+
+**Her ruling, 2026-12-30:** "Yes, please do both things".
+
+**What it changes.** The whole session still goes; it asks first. F-38c builds it, at the top of the queue.
+
 ### 2026-12-30 · D-177 · How the app encourages giving stitches to a part — ruled at `/work-item F-38`
 
 **What needed a ruling.** D-176 ③ asked for "ways to STRONGLY encourage all the stitches to be properly logged", and left
