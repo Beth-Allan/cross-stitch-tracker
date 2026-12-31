@@ -3409,7 +3409,7 @@ sessions and place in the finished count (D-136 ③), and together they have one
 ticked once, and may sit on one piece of fabric. Her Day of the Dead trio, cut apart when stitched, is
 the first. A project that shares with nothing looks and works exactly as it does today.
 
-**Order (Beth's ruling D-184, 2026-12-31: "Supplies first (Recommended)"):** DS-8 → DS-8b → G-1 → G-2 → G-3,
+**Order (Beth's ruling D-184, 2026-12-31: "Supplies first (Recommended)"):** DS-8 → DS-8b → G-1 → G-2 → G-2b → G-3,
 then the supplies side G-9 → G-10 → G-16 → G-11 → G-12 → G-13 → G-14, then G-15, then the fabric side
 G-4 → G-8. DS-8 goes first because a layout can ask for a column and a second migration is a second `/review`.
 The fabric side was first only while the supplies side waited for S-11, which changes how a colour's
@@ -3649,47 +3649,64 @@ ruling it says so, and DS-8 puts it to her.
   with the group and with the catalogue colour; every supply line that exists reads in use after the
   migration, and a new one does by default.
 
-### G-2 Making shared projects — **ungated; UI-touching; preview before merge; from DS-8's canon**
+### G-2 Making shared projects from a saved project — **ungated; UI-touching; preview before merge; from DS-8's canon; the Add Chart box split off 2026-12-31 as G-2b**
 
 - **Goal:** Beth can start shared projects from a project, name them, add more projects, and see the
-  group's page listing them, with each project's page saying what it shares with. She can also start
-  them, or join them, while she adds a chart.
+  group's page listing them, with each project's page saying what it shares with.
 - **Evidence:** G-R1, G-R2, G-R7, G-R9, G-R10 · D-148 ① (2026-12-27): "Any projects I pick (Recommended)" · ⑧:
   "Shared projects" · `deleteChart` and `updateChart` (`chart-actions.ts`), which can empty a group or
-  tick formal kit from outside this item's screens · DS-8's canon, the sections its table gives G-2: §1,
-  §2, §3's header and Projects cards, "Add project" and "Rename" (its "Not drawn"), §13, and calls 1 to 3,
-  5 to 7, 22 and 25 · D-179 ④ (2026-12-31), asked when she says that projects share: "Both (Recommended)" ·
+  tick formal kit from outside this item's screens · DS-8's canon: §1's 1A, 1B and the box both open,
+  §2, §3's header and Projects cards, "Add project" and "Rename" (its "Not drawn"), §13, and calls 2, 3,
+  5 to 7 and 22 · D-179 ④ (2026-12-31), asked when she says that projects share: "Both (Recommended)" ·
   D-179 ⑦: "Ok, so I'd pick 1A and B - have the option for both?. 2B (I'm a fan of cards like this), 3A" ·
-  D-180 ② (2026-12-31), on the Add Chart form's three steps: "And question 1 makes sense as drawn too." ·
-  D-180 ③, on what a joining project starts with: "Start unticked, but with a select/deselect all for easy
-  unticking/ticking" · D-184 (2026-12-31): "Supplies first (Recommended)" · the Add Chart form
-  (`chart-merged-form.tsx`) and its create action in `chart-actions.ts`.
-- **Standard:** built from the canon. Both ways in: the Add Chart form's "Shares supplies with" box, with
-  its name box when she starts new ones, and from a saved project the ⋯ menu (1A) and the Supplies tab's
-  card (1B), which open one box. One project is enough to start (call 6). A formal kit is refused with a
+  D-184 (2026-12-31): "Supplies first (Recommended)".
+- **Standard:** built from the canon. From a saved project the ⋯ menu (1A) and the Supplies tab's
+  card (1B) open one box. One project is enough to start (call 6). A formal kit is refused with a
   sentence, and so is ticking formal
   kit on a shared project's chart (G-R7); a project already in another group is refused (G-R1); the
   sentences are the canon's (§1's greyed rows and its "Not drawn"), and a formal kit's own saved project
-  shows neither 1A nor 1B (call 22); the Add Chart form keeps its box, with the sentence beside it.
-  Deleting a group's last project deletes the group. **Joining writes no supply line** (D-180 ③; call 2:
+  shows neither 1A nor 1B (call 22).
+  Deleting a group's last project deletes the group. **Joining writes no supply line** (call 2:
   the lines a project has stay in use). Supplies and fabric on the group's page arrive
   with G-6 and G-10 and are left off until then; no project's figures change in this item. **Left off
-  with them (G-R10), each added by the item named:** "and the colours are added once, on the shared page"
-  on the Add Chart form (G-10); the sentence under a picked name there about the project's Supplies tab
-  (G-11); "Stop sharing…" and "Stop sharing supplies…" (G-3); the Overview card's words about fabric, so
+  with them (G-R10), each added by the item named:** "Stop sharing…" and "Stop sharing supplies…" (G-3);
+  the Overview card's words about fabric, so
   its line reads "One supply list" (G-6). Everything else is as drawn, the words that say the lists are
   one included (D-184 ②, 2026-12-31: "As drawn, I'll know (Recommended)"): until G-10 they run ahead of
-  the figures, and each preview's note says so. The size check may split the Add Chart box off, since a saved project's
-  two ways in work without it.
-- **Done-when:** test-first: create with a name, rename, add a project; a chart saved from the Add Chart
-  form starting new shared projects, and one joining them by name, each with its supply lines untouched;
-  a kit, a project in another
+  the figures, and each preview's note says so.
+- **Done-when:** test-first: create with a name, rename, add a project, each project's supply lines
+  untouched; a kit, a project in another
   group and another user's project each refused with its sentence; the formal-kit tick refused on a
   shared project; deleting the last project's chart leaves no group; the group's page lists its
   projects with their statuses; a shared project's page names the group and links to it; 1A and 1B show
   on a project that shares with nothing and on no shared project or formal kit; the sentences left off
   are absent; she has seen
   the preview and said yes.
+
+### G-2b Sharing while adding a chart — **ungated; UI-touching; preview before merge; from DS-8's canon; split from G-2 2026-12-31 by its size check**
+
+- **Goal:** Beth can start shared projects, or join ones she has, while she adds a chart.
+- **Evidence:** G-R1, G-R2, G-R7, G-R9, G-R10 · DS-8's canon, §1's "On the Add Chart form" and its drawings
+  (`s=start&v=form`, `st=start`, `new`, `pick`), §13, calls 1, 6, 7 and 25 · D-179 ④ (2026-12-31): "Both
+  (Recommended)" · D-180 ② (2026-12-31), on the form's three steps: "And question 1 makes sense as drawn
+  too." · D-180 ③, on what a joining project starts with: "Start unticked, but with a select/deselect all
+  for easy unticking/ticking" · the Add Chart form (`chart-merged-form.tsx`), its saved draft
+  (`use-draft-persistence.ts`) and its create actions in `chart-actions.ts` · G-2's
+  `shared-project-members.ts`: `startWith` and `addTo` take the caller's transaction, so the chart and
+  its place among the shared projects are saved together or not at all.
+- **Standard:** built from the canon: the "Shares supplies with" box, with its name box when she starts
+  new ones. It starts on "On its own", and offers each lot of shared projects she has and "New shared
+  projects…". The form says near the box that a kit cannot share, and **keeps the box** when Kit is
+  ticked, with the sentence beside it; a kit sent as sharing is refused with it (G-R7). **Joining writes
+  no supply line** (D-180 ③; call 2: the lines a project has stay in use). **Left off (G-R10), each added
+  by the item named:** "and the colours are added once, on the shared page" (G-10); the sentence under a
+  picked name about the project's Supplies tab (G-11). Everything else is as drawn (D-184 ②: "As drawn,
+  I'll know (Recommended)"), and the preview's note says the figures are still each project's own until
+  G-10.
+- **Done-when:** test-first: a chart saved from the form starting new shared projects, and one joining
+  them by name, each with its supply lines untouched; one left on "On its own" shares with nothing; a
+  kit, a blank name and another user's shared projects each refused, with no chart saved; the two
+  sentences left off are absent; she has seen the preview and said yes.
 
 ### G-3 Leaving and ending shared projects — **ungated; UI-touching; preview before merge; from DS-8's canon**
 
@@ -3919,7 +3936,7 @@ ruling it says so, and DS-8 puts it to her.
   search row, as one does on a project today. A colour no project
   is ticked for stays, reads "Not in any project", needs nothing and keeps its have, which has no limit
   (13A, G-R4). Each row's remove button can be reached by touch and asks first, in the canon's words;
-  removing takes the colour's line off every project. The sentence G-2 left off the Add Chart form, "and
+  removing takes the colour's line off every project. The sentence G-2b left off the Add Chart form, "and
   the colours are added once, on the shared page", goes on in this item (G-R10). The size check may split
   adding and removing a colour off, and that sentence goes with adding. Each line names the projects that
   use it. A have typed here is shared out across the
@@ -3964,7 +3981,7 @@ ruling it says so, and DS-8 puts it to her.
   skeins, ticking a colour the project has no line for makes one, and there is no remove button here. A
   colour added from the search row goes on the shared list ticked for this project only (12A), one
   already on the shared list reads there as added, as today, and one
-  unticked from its last project stays on the shared list (13A). The sentence G-2 left off under a
+  unticked from its last project stays on the shared list (13A). The sentence G-2b left off under a
   picked name on the Add Chart form goes on in this item (G-R10). The size check may split the ticks off
   from the tab's reading of the shared figures. An unshared project's tab is
   unchanged.

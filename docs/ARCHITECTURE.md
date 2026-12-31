@@ -45,6 +45,7 @@ Key routes:
 - `/charts` — Pattern Dive (browse + what's next + series + fabric + storage tabs)
 - `/charts/[id]` — Project detail (overview + supplies + sessions tabs; the chart file list renders inside the overview tab)
 - `/charts/new`, `/charts/[id]/edit` — Chart create/edit forms
+- `/charts/shared/[id]` — Shared projects: their name and a card for each project (Stage G adds the supplies and fabric)
 - `/series`, `/series/[id]` — Series list + detail
 - `/designers`, `/genres`, `/fabric`, `/storage`, `/apps` — Reference data CRUD
 - `/supplies`, `/supplies/brands` — Supply catalog, 60 at a time; tab, search, filters, sort, page and view live in the address. The server reads each supply's id and sort columns, puts them in natural code order (which the database cannot), then fetches the page's rows (`queries/supply-catalog.ts`)
@@ -97,12 +98,14 @@ Shadcn/Base UI component wrappers. No business logic. Key files:
 
 ### Layer 5: Server Actions (`src/lib/actions/`)
 
-Twenty-six files, one per domain; seven of them, the R2 storage family, sit in `storage/`. All but seven start with `"use server"` — `cover-optimization.ts`, `chart-file-verification.ts`, `image-storage.ts`, `part-picture.ts`, `thread-need-rework.ts`, `project-progress.ts` and `part-colours.ts` deliberately do not: the first's one export re-points a chart's row at keys it is handed, the next three remove stored objects they are handed, the last three's take a transaction client, and all seven belong to their callers, not to a POST endpoint. Pattern: `requireAuth()` → Zod validation → Prisma mutation → `revalidatePath()` / `revalidateTag("stats", { expire: 0 })` — the Next 16 two-argument form.
+Twenty-eight files, one per domain; seven of them, the R2 storage family, sit in `storage/`. All but eight start with `"use server"` — `cover-optimization.ts`, `chart-file-verification.ts`, `image-storage.ts`, `part-picture.ts`, `thread-need-rework.ts`, `project-progress.ts`, `part-colours.ts` and `shared-project-members.ts` deliberately do not: the first's one export re-points a chart's row at keys it is handed, the next three remove stored objects they are handed, the last four's take a transaction client, and all eight belong to their callers, not to a POST endpoint. Pattern: `requireAuth()` → Zod validation → Prisma mutation → `revalidatePath()` / `revalidateTag("stats", { expire: 0 })` — the Next 16 two-argument form.
 
 Key files:
 
 - `chart-actions.ts` — Chart CRUD + gallery/detail queries
 - `series-actions.ts` — Series CRUD, adding and removing a series' charts, plus `getSeriesWithStats()` and `getSeriesDetail()`
+- `shared-project-actions.ts` — starting, naming and adding to shared projects, and the list its box offers
+- `shared-project-members.ts` — who is in which shared projects: `startWith`, `addTo` and `takingOut`, each inside the caller's transaction, projects held before shared projects (not `"use server"`, see above)
 - `storage/upload-actions.ts` — Presigned URL generation, and nothing else: a test pins its three exports
 - `storage/image-storage.ts` — what happens to an uploaded image: whether a session or a part may record it (`isSessionsOwnPhoto`, `isPartsOwnUpload`), the smaller copy (`processAndStoreImage`), its removal (`deleteFile`) (not `"use server"`, see above)
 - `storage/chart-file-verification.ts` — the check a chart file passes before a row records it, shared by `addChartFile` and the two create actions (not `"use server"`, see above)
