@@ -51,7 +51,12 @@ const BLACK: SharedSupplyRow = {
   joinedSince: [],
   have: 1,
   soFar: [],
-  removing: { from: ["Sugar Skull", "Marigolds", "Guitar"], stitches: false, parts: false },
+  removing: {
+    from: ["Sugar Skull", "Marigolds", "Guitar"],
+    need: false,
+    stitches: false,
+    parts: false,
+  },
 };
 const CREAM: SharedSupplyRow = {
   ...BLACK,
@@ -254,6 +259,8 @@ describe("adding to the shared list", () => {
     for (const kind of ["Thread", "Beads", "Specialty"]) {
       expect(screen.getByRole("radio", { name: kind })).toBeInTheDocument();
     }
+    expect(screen.getByRole("row", { name: /^Thread ?0$/ })).toBeInTheDocument();
+    expect(screen.queryByRole("row", { name: /^Beads ?0$/ })).not.toBeInTheDocument();
     expect(screen.getByText("0 colours")).toBeInTheDocument();
     expect(screen.getByText("Total: 0 skeins needed")).toBeInTheDocument();
     expect(screen.getByText("A new colour counts for every project")).toBeInTheDocument();
@@ -261,7 +268,7 @@ describe("adding to the shared list", () => {
 
   it("adds the colour she picks for every project, and says so", async () => {
     addSharedSupply.mockResolvedValue({ success: true });
-    table(BLACK);
+    const { rerender } = table(BLACK);
 
     await userEvent.type(searchBox(), "tang");
     await userEvent.click(await screen.findByRole("option", { name: /3101/ }));
@@ -269,7 +276,12 @@ describe("adding to the shared list", () => {
     expect(addSharedSupply).toHaveBeenCalledWith("g1", { kind: "thread", supplyId: "t3" });
     expect(searchBox()).toHaveValue("");
     expect(searchBox()).toHaveFocus();
+    const tangerine = { ...BLACK, supplyId: "t3", code: "3101", name: "Tangerine" };
+    rerender(<SharedSupplyTable sharedProjects={TRIO} supplies={[BLACK, tangerine]} />);
     expect(await screen.findByText("3101 Tangerine is on the shared list.")).toBeVisible();
+
+    rerender(<SharedSupplyTable sharedProjects={TRIO} supplies={[BLACK]} />);
+    expect(screen.queryByText(/is on the shared list\.$/)).not.toBeInTheDocument();
   });
 
   it("adds a bead from its own search, by keyboard", async () => {
@@ -365,25 +377,27 @@ describe("removing from the shared list", () => {
 
   it.each([
     [
-      { have: 1, removing: { from: ["Marigolds"], stitches: false, parts: false } },
+      { have: 1, removing: { from: ["Marigolds"], need: false, stitches: false, parts: false } },
       "It comes off Marigolds, and the 1 skein you have is no longer recorded.",
     ],
     [{ have: 0 }, "It comes off Sugar Skull, Marigolds and Guitar."],
     [
-      { have: 3, isUsed: false, removing: { from: [], stitches: false, parts: false } },
+      {
+        have: 3,
+        isUsed: false,
+        removing: { from: [], need: false, stitches: false, parts: false },
+      },
       "No project uses it, and the 3 skeins you have are no longer recorded.",
     ],
     [
       {
         have: 0,
-        typed: 5,
-        need: 5,
-        removing: { from: ["Marigolds"], stitches: true, parts: true },
+        removing: { from: ["Marigolds"], need: true, stitches: true, parts: true },
       },
       "It comes off Marigolds. The need you typed, the stitches you typed and its ticks on parts go too.",
     ],
     [
-      { have: 0, typed: 5, need: 5, removing: { from: ["Guitar"], stitches: false, parts: false } },
+      { have: 0, removing: { from: ["Guitar"], need: true, stitches: false, parts: false } },
       "It comes off Guitar. The need you typed goes too.",
     ],
   ])("asks first, and says what goes (%#)", async (figures, words) => {
@@ -393,6 +407,18 @@ describe("removing from the shared list", () => {
 
     expect(within(box).getByText(words)).toBeVisible();
     expect(removeSharedSupply).not.toHaveBeenCalled();
+  });
+
+  it("follows a figure saved while the question is open, and keeps its words once removed", async () => {
+    const { rerender } = table(BLACK);
+    const box = await ask();
+    expect(box).toHaveTextContent("the 1 skein you have is");
+
+    rerender(<SharedSupplyTable sharedProjects={TRIO} supplies={[{ ...BLACK, have: 3 }]} />);
+    expect(box).toHaveTextContent("the 3 skeins you have are");
+
+    rerender(<SharedSupplyTable sharedProjects={TRIO} supplies={[]} />);
+    expect(box).toHaveTextContent("Remove DMC 310 Black");
   });
 
   it("counts a bead she has in packs", async () => {

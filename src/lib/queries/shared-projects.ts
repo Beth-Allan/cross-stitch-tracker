@@ -111,6 +111,7 @@ export async function getProjectsWithLines(
             select: {
               ...LINE_SELECT,
               stitchCount: true,
+              isNeedOverridden: true,
               parts: { select: { stitchCount: true } },
               thread: {
                 select: {
@@ -129,6 +130,7 @@ export async function getProjectsWithLines(
           projectBeads: {
             select: {
               ...LINE_SELECT,
+              quantityRequired: true,
               parts: { select: { id: true } },
               bead: {
                 select: {
@@ -147,6 +149,7 @@ export async function getProjectsWithLines(
           projectSpecialty: {
             select: {
               ...LINE_SELECT,
+              quantityRequired: true,
               parts: { select: { id: true } },
               specialtyItem: {
                 select: {
@@ -173,7 +176,7 @@ export async function getProjectsWithLines(
       ...project.projectThreads.map(({ thread, ...line }) =>
         sharedLine(
           "thread",
-          { ...line, hasStitches: stitchesOf(line) > 0 },
+          { ...line, hasTypedNeed: line.isNeedOverridden, hasStitches: stitchesOf(line) > 0 },
           {
             ...thread,
             code: thread.colorCode,
@@ -184,7 +187,7 @@ export async function getProjectsWithLines(
       ...project.projectBeads.map(({ bead, ...line }) =>
         sharedLine(
           "bead",
-          { ...line, hasStitches: false },
+          { ...line, ...typedOnOther(line) },
           {
             ...bead,
             code: bead.productCode,
@@ -195,7 +198,7 @@ export async function getProjectsWithLines(
       ...project.projectSpecialty.map(({ specialtyItem, ...line }) =>
         sharedLine(
           "specialty",
-          { ...line, hasStitches: false },
+          { ...line, ...typedOnOther(line) },
           {
             ...specialtyItem,
             code: specialtyItem.productCode,
@@ -207,12 +210,19 @@ export async function getProjectsWithLines(
   }));
 }
 
+/** A bead or specialty item has no stitches, and starts at a need of 1: any other is one she typed. */
+const typedOnOther = ({ quantityRequired }: { quantityRequired: number }) => ({
+  hasTypedNeed: quantityRequired !== 1,
+  hasStitches: false,
+});
+
 function sharedLine(
   kind: SharedLine["kind"],
   line: {
     id: string;
     quantityAcquired: number;
     notInUse: boolean;
+    hasTypedNeed: boolean;
     hasStitches: boolean;
     parts: unknown[];
   },
@@ -234,6 +244,7 @@ function sharedLine(
     substituteNote: supply.substituteNote,
     inHand: line.quantityAcquired,
     notInUse: line.notInUse,
+    hasTypedNeed: line.hasTypedNeed,
     hasStitches: line.hasStitches,
     isOnParts: line.parts.length > 0,
   };

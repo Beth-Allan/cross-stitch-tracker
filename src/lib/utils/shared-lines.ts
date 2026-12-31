@@ -14,6 +14,9 @@ const isSameSupply = (a: SharedLine, b: SharedLine) =>
 export const lineFor = (project: ProjectWithLines, supply: SharedLine) =>
   project.lines.find((line) => isSameSupply(line, supply));
 
+/** What a have is counted in, in a sentence. */
+export const unitOf = (kind: SharedLine["kind"]) => (kind === "thread" ? "skein" : "pack");
+
 const isMixed = (lines: SharedLine[]) => lines.some(({ kind }) => kind !== "thread");
 
 /** Thread first, then beads, then specialty items, each by its code. */
@@ -83,7 +86,7 @@ export function stoppingFigures(projects: ProjectWithLines[]): StoppingSharing {
       inHand: nobodys
         .filter((each) => isSameSupply(each, line))
         .reduce((sum, { inHand }) => sum + inHand, 0),
-      unit: line.kind === "thread" ? "skein" : "pack",
+      unit: unitOf(line.kind),
     })),
   };
 }

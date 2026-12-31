@@ -111,7 +111,12 @@ describe("the shared projects' page", () => {
         joinedSince: [],
         have: 0,
         soFar: [],
-        removing: { from: ["Sugar Skull", "Marigolds"], stitches: false, parts: false },
+        removing: {
+          from: ["Sugar Skull", "Marigolds"],
+          need: false,
+          stitches: false,
+          parts: false,
+        },
       },
     ]);
 

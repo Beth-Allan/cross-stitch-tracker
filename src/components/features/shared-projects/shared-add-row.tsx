@@ -56,7 +56,7 @@ export function SharedAddRow({
   const [adapter] = useState(() => searchOf(list));
   const search = useSupplySearch(adapter);
   const [creating, setCreating] = useState<string | null>(null);
-  const [said, setSaid] = useState("");
+  const [added, setAdded] = useState<SupplySearchResult | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const { error, isPending, run, guardClose } = usePartWrite();
 
@@ -66,12 +66,12 @@ export function SharedAddRow({
   );
 
   async function add(item: SupplySearchResult) {
-    setSaid("");
+    setAdded(null);
     try {
       const supply = { kind: KIND_OF[item.type], supplyId: item.id };
       const result = await addSharedSupply(sharedProjects.id, supply);
       if (result.success) {
-        setSaid(`${labelOf(item)} is on the shared list.`);
+        setAdded(item);
         return;
       }
       toast.error(result.error);
@@ -140,7 +140,7 @@ export function SharedAddRow({
             </p>
           )}
           <p role="status" className="text-muted-foreground text-xs empty:hidden">
-            {said}
+            {added && listedIds.has(added.id) && `${labelOf(added)} is on the shared list.`}
           </p>
         </div>
         <PortalAutocomplete

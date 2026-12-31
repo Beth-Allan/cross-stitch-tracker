@@ -47,6 +47,7 @@ export async function getSharedSupplyList(
         ),
         removing: {
           from: usedBy.map(({ name }) => name),
+          need: supply.typed !== null || all.some(({ hasTypedNeed }) => hasTypedNeed),
           stitches: all.some(({ hasStitches }) => hasStitches),
           parts: all.some(({ isOnParts }) => isOnParts),
         },

@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { removeSharedSupply } from "@/lib/actions/shared-supply-actions";
 import { formatNumber } from "@/lib/utils/format-number";
+import { unitOf } from "@/lib/utils/shared-lines";
 import type { SharedSupplyRow } from "@/types/shared-projects";
 import { nameList } from "./stopping-dialog";
 
@@ -76,22 +77,22 @@ export function RemoveSharedSupplyDialog({
   );
 }
 
-function whatGoes({ kind, have, typed, removing }: SharedSupplyRow): string {
-  const { from, stitches, parts } = removing;
+function whatGoes({ kind, have, removing }: SharedSupplyRow): string {
+  const { from, need, stitches, parts } = removing;
   const projects = from.length > 0 ? `It comes off ${nameList(from)}` : "No project uses it";
-  const unit = kind === "thread" ? "skein" : "pack";
+  const unit = unitOf(kind);
   const inHand =
     have === 0
       ? ""
       : `, and the ${formatNumber(have)} ${unit}${have === 1 ? " you have is" : "s you have are"} no longer recorded`;
 
   const typedToo = [
-    ...(typed !== null ? ["the need you typed"] : []),
+    ...(need ? ["the need you typed"] : []),
     ...(stitches ? ["the stitches you typed"] : []),
     ...(parts ? ["its ticks on parts"] : []),
   ];
   if (typedToo.length === 0) return `${projects}${inHand}.`;
   const list = nameList(typedToo);
-  const isOneNeed = typedToo.length === 1 && typed !== null;
+  const isOneNeed = typedToo.length === 1 && need;
   return `${projects}${inHand}. ${list[0].toUpperCase()}${list.slice(1)} ${isOneNeed ? "goes" : "go"} too.`;
 }

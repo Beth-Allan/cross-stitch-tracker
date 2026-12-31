@@ -71,6 +71,10 @@ export function SharedSupplyTable({
   // The question outlives its closing, so its words stay put while the box fades out
   const [removal, setRemoval] = useState<SharedSupplyRow | null>(null);
   const [isAsking, setIsAsking] = useState(false);
+  const isRemoval = ({ kind, supplyId }: SharedSupplyRow) =>
+    kind === removal?.kind && supplyId === removal.supplyId;
+  // A number typed just before the bin is pressed is still saving as the question opens
+  const asked = supplies.find(isRemoval) ?? removal;
   const listedIds = useMemo(() => new Set(supplies.map(({ supplyId }) => supplyId)), [supplies]);
   const count = (kind: SharedSupplyRow["kind"]) =>
     supplies.filter((supply) => supply.kind === kind).length;
@@ -132,12 +136,12 @@ export function SharedSupplyTable({
         isSoFar={supplies.some(({ soFar }) => soFar.length > 0)}
         isShared
       />
-      {removal && (
+      {asked && (
         <RemoveSharedSupplyDialog
           open={isAsking}
           onOpenChange={setIsAsking}
           sharedProjects={sharedProjects}
-          supply={removal}
+          supply={asked}
         />
       )}
     </div>

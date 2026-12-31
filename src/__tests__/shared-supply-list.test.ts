@@ -534,9 +534,14 @@ describe("a supply removed from the shared list", () => {
 });
 
 describe("getSharedSupplyList", () => {
-  it("says what goes with a supply: the projects using it, its stitches, and its parts' ticks", async () => {
+  it("says what goes with a thread: the projects using it, her stitches, and its parts' ticks", async () => {
     const { id, projects } = await sharing("thread", [{}, {}, { notInUse: true }]);
-    expect((await row(id)).removing).toEqual({ from: ["a", "b"], stitches: false, parts: false });
+    expect((await row(id)).removing).toEqual({
+      from: ["a", "b"],
+      need: true,
+      stitches: false,
+      parts: false,
+    });
 
     const [{ id: projectId, lineId }] = projects;
     await database.prisma.projectPart.create({
@@ -547,13 +552,30 @@ describe("getSharedSupplyList", () => {
         threads: { create: { projectThreadId: lineId } },
       },
     });
-    expect((await row(id)).removing).toEqual({ from: ["a", "b"], stitches: false, parts: true });
+    expect((await row(id)).removing).toMatchObject({ stitches: false, parts: true });
 
     await database.prisma.projectThread.update({
       where: { id: projects[2].lineId },
       data: { stitchCount: 40 },
     });
-    expect((await row(id)).removing).toEqual({ from: ["a", "b"], stitches: true, parts: true });
+    expect((await row(id)).removing).toMatchObject({ stitches: true, parts: true });
+  });
+
+  it("says a need goes with it when she typed one, for them all or on one project", async () => {
+    const goes = async (id: string) => (await row(id)).removing.need;
+
+    const thread = await sharing("bead", ones);
+    await database.prisma.projectBead.deleteMany();
+    const black = { kind: "thread" as const, supplyId: supplyIds.thread };
+    assertSuccess(await addSharedSupply(thread.id, black));
+    expect(await goes(thread.id)).toBe(false);
+    assertSuccess(await saveSharedNeed(thread.id, { ...black, need: 5, against: 3 }));
+    expect(await goes(thread.id)).toBe(true);
+
+    for (const kind of ["bead", "specialty"] as const) {
+      expect(await goes((await sharing(kind, ones)).id)).toBe(false);
+      expect(await goes((await sharing(kind, [{}, { need: 5, notInUse: true }])).id)).toBe(true);
+    }
   });
 
   it("lists each supply once, thread first, with who uses it", async () => {
