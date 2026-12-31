@@ -3409,10 +3409,13 @@ sessions and place in the finished count (D-136 ③), and together they have one
 ticked once, and may sit on one piece of fabric. Her Day of the Dead trio, cut apart when stitched, is
 the first. A project that shares with nothing looks and works exactly as it does today.
 
-**Order:** DS-8 → DS-8b → G-1 → G-2 → G-3, then the fabric side G-4 → G-8, then the supplies side G-9 → G-14.
-DS-8 goes first because a layout can ask for a column and a second migration is a second `/review`.
-**G-9 to G-14 run after S-11**, which changes how a colour's stitches are counted and what the
-shopping list marks; G-1 to G-8 need nothing from Stage S. Nothing here blocks her adding charts: the
+**Order (Beth's ruling D-184, 2026-12-31: "Supplies first (Recommended)"):** DS-8 → DS-8b → G-1 → G-2 → G-3,
+then the supplies side G-9 → G-10 → G-16 → G-11 → G-12 → G-13 → G-14, then G-15, then the fabric side
+G-4 → G-8. DS-8 goes first because a layout can ask for a column and a second migration is a second `/review`.
+The fabric side was first only while the supplies side waited for S-11, which changes how a colour's
+stitches are counted and what the shopping list marks; Stage S was sealed on 2026-12-30, and the shared
+supply list is where her colours go (D-179 ⑤). Until G-6 a piece of fabric holds one project, as today.
+Nothing here blocks her adding charts: the
 trio goes in as three projects today. **It arrives in steps, and every step's figures are true:** from
 G-2 the three are grouped and named; the screens read the shared need one by one from G-10 to G-14,
 and until a screen's item lands it shows each project's own figures as today. A have is never kept in
@@ -3461,7 +3464,7 @@ ruling it says so, and DS-8 puts it to her.
   D-183 ②): unticking keeps the line, with its stitches and its have, and marks it not in use; a
   colour the project has no line for reads as unticked too, and ticking it makes the line. **Every
   reader of a project's supply lines skips a line not in use, unless it is adding up a have,** Stage
-  G's or not: the item that first writes the mark finds them by search (known on 2026-12-31:
+  G's or not: G-16 finds them by search, before G-11 lets her untick (known on 2026-12-31:
   `queries/stats/thread-insights.ts`, which is review-gated, `project-dashboard-actions.ts`, and a
   part's colours in `part-colours.ts`). The
   session's calls: a project is in one group at most; a group of one is allowed; a
@@ -3536,9 +3539,10 @@ ruling it says so, and DS-8 puts it to her.
   only what she typed is stored. **An item that finishes queues the next one**, after its own `/review`
   row when it is gated.
 - **G-R10 The look is DS-8's canon,** `docs/design/screens/shared-projects.md` (landed 2026-12-31). Its
-  last table gives each item its sections. **G-2 to G-14 are not yet re-read against it: DS-8b does that,
-  and until it has, the canon wins where a brief here disagrees.** A control
-  whose item has not landed is left off, never shown doing nothing.
+  last table gives each item its sections, and G-2 to G-16 were read against it on 2026-12-31 (DS-8b). A control
+  whose item has not landed is left off, never shown doing nothing, **and so is a sentence that sends her to
+  one:** the item that builds the control adds the sentence (the session's call at DS-8b, the canon's call 25;
+  the canon's table names each).
 
 ### DS-8 The shared-projects screens — **`/design-session`; Lane: Fable; layout only, its canon is what the Stage G screens are built from; DS-8b split off 2026-12-31**
 
@@ -3642,18 +3646,42 @@ ruling it says so, and DS-8 puts it to her.
 ### G-2 Making shared projects — **ungated; UI-touching; preview before merge; from DS-8's canon**
 
 - **Goal:** Beth can start shared projects from a project, name them, add more projects, and see the
-  group's page listing them, with each project's page saying what it shares with.
+  group's page listing them, with each project's page saying what it shares with. She can also start
+  them, or join them, while she adds a chart.
 - **Evidence:** G-R1, G-R2, G-R7, G-R9, G-R10 · D-148 ① (2026-12-27): "Any projects I pick (Recommended)" · ⑧:
   "Shared projects" · `deleteChart` and `updateChart` (`chart-actions.ts`), which can empty a group or
-  tick formal kit from outside this item's screens · DS-8's canon, the sections its table gives G-2.
-- **Standard:** built from the canon. A formal kit is refused with a sentence, and so is ticking formal
-  kit on a shared project's chart (G-R7); a project already in another group is refused (G-R1).
-  Deleting a group's last project deletes the group. Supplies and fabric on the group's page arrive
-  with G-6 and G-10 and are left off until then; no project's figures change in this item.
-- **Done-when:** test-first: create with a name, rename, add a project; a kit, a project in another
+  tick formal kit from outside this item's screens · DS-8's canon, the sections its table gives G-2: §1,
+  §2, §3's header and Projects cards, "Add project" and "Rename" (its "Not drawn"), §13, and calls 1 to 3,
+  5 to 7, 22 and 25 · D-179 ④ (2026-12-31), asked when she says that projects share: "Both (Recommended)" ·
+  D-179 ⑦: "Ok, so I'd pick 1A and B - have the option for both?. 2B (I'm a fan of cards like this), 3A" ·
+  D-180 ② (2026-12-31), on the Add Chart form's three steps: "And question 1 makes sense as drawn too." ·
+  D-180 ③, on what a joining project starts with: "Start unticked, but with a select/deselect all for easy
+  unticking/ticking" · D-184 (2026-12-31): "Supplies first (Recommended)" · the Add Chart form
+  (`chart-merged-form.tsx`) and its create action in `chart-actions.ts`.
+- **Standard:** built from the canon. Both ways in: the Add Chart form's "Shares supplies with" box, with
+  its name box when she starts new ones, and from a saved project the ⋯ menu (1A) and the Supplies tab's
+  card (1B), which open one box. One project is enough to start (call 6). A formal kit is refused with a
+  sentence, and so is ticking formal
+  kit on a shared project's chart (G-R7); a project already in another group is refused (G-R1); the
+  sentences are the canon's (§1's greyed rows and its "Not drawn"), and a formal kit's own project is
+  offered neither way in (call 22).
+  Deleting a group's last project deletes the group. **Joining writes no supply line** (D-180 ③; call 2:
+  the lines a project has stay in use). Supplies and fabric on the group's page arrive
+  with G-6 and G-10 and are left off until then; no project's figures change in this item. **Left off
+  with them (G-R10), each added by the item named:** "and the colours are added once, on the shared page"
+  on the Add Chart form (G-10); the sentence under a picked name there about the project's Supplies tab
+  (G-11); "Stop sharing…" and "Stop sharing supplies…" (G-3); the Overview card's words about fabric, so
+  its line reads "One supply list" (G-6). Everything else is as drawn, and the preview's note tells her
+  the lists become one from G-10. The size check may split the Add Chart box off, since a saved project's
+  two ways in work without it.
+- **Done-when:** test-first: create with a name, rename, add a project; a chart saved from the Add Chart
+  form starting new shared projects, and one joining them by name, each with its supply lines untouched;
+  a kit, a project in another
   group and another user's project each refused with its sentence; the formal-kit tick refused on a
   shared project; deleting the last project's chart leaves no group; the group's page lists its
-  projects with their statuses; a shared project's page names the group and links to it; she has seen
+  projects with their statuses; a shared project's page names the group and links to it; 1A and 1B show
+  on a project that shares with nothing and on no shared project or formal kit; the sentences left off
+  are absent; she has seen
   the preview and said yes.
 
 ### G-3 Leaving and ending shared projects — **ungated; UI-touching; preview before merge; from DS-8's canon**
@@ -3661,12 +3689,30 @@ ruling it says so, and DS-8 puts it to her.
 - **Goal:** a project can leave its group and a group can be ended, and the dialog says truthfully what
   each project goes back to.
 - **Evidence:** G-R1, G-R4, G-R6 · D-148 ② (2026-12-27): "Nothing changes (Recommended)", the piece
-  stays on record for every project on it · DS-8's canon for the dialogs' words.
-- **Standard:** leaving or ending changes membership and nothing else: each project keeps its own
-  lines, the have its own lines hold, and its piece of fabric (G-R4, G-R6). The dialog names what will
-  read differently: each project's need is its own again.
-- **Done-when:** test-first: leave and end each leave the rows G-R1 says, with every project's supply
-  rows and fabric link untouched; another user's group refused; the dialogs match the canon; she has
+  stays on record for every project on it · DS-8's canon for the dialogs' words: §11, calls 17, 20 and 21
+  · D-181 (2026-12-31), her pick: "10B" · D-183 ③ (2026-12-31): "Stays with the Trio (Recommended)". The
+  option: a skein on a colour the leaving project is not ticked for stays with the others, and if sharing
+  ever stops it goes to a project that uses the colour or, where none does, the box tells her first that
+  it will no longer be recorded.
+- **Standard:** leaving or ending changes membership and, for a ticked line, nothing else: each project
+  keeps its own ticked
+  lines, the have they hold, and its piece of fabric (G-R4, G-R6). **An unticked line does not go with
+  its project** (D-183 ③): in the same transaction its skeins move to the line §11 and call 21 name, made
+  unticked where the receiving project has none, and the line is removed, so no project that shares with
+  nothing holds a line not in use (G-R1). Beads and specialty items the same (D-148 ⑦). The box that
+  takes a project out is 10B's, with its table; the one that stops sharing says, where no project is
+  ticked for a colour that has skeins, which colour and how many will no longer be recorded. The dialog
+  names what will
+  read differently: each project's need is its own again. No line is unticked until G-11, so the tests
+  make their own.
+- **Done-when:** test-first: leave and end each leave the rows G-R1 says, with every project's ticked
+  supply
+  rows and fabric link untouched; a project taken out with 1 skein on an unticked line leaves that skein
+  on the first other project ticked for the colour, and on a new unticked line of the first other project
+  where none is, and the table's "With" and "Stays" count it; ending moves such a skein to a project
+  ticked for the colour, and with none the box names the colour and the skeins; neither leaves a line not
+  in use on a project that no longer shares; another user's group refused; the dialogs match the canon;
+  she has
   seen the preview and said yes.
 
 ### G-4 A project's fabric is read from the project — **gated (`prisma/schema.prisma`, `prisma/migrations/`); `/review G-4`; nothing visible changes**
@@ -3681,7 +3727,9 @@ ruling it says so, and DS-8 puts it to her.
   `getFabrics`, `getFabricRequirements`, `getStorageGroups`, `fabric-detail.tsx`, `fabric-catalog.tsx`,
   `fabric-form-modal.tsx` · `validations/fabric.ts` (its `linkedProjectId` is spread into the fabric
   write), `types/fabric.ts`, `__tests__/mocks/factories.ts` · each writer's `reworkCalculatedNeeds`,
-  which stays · the build runs before the migration (`build:deploy` in `package.json`).
+  which stays · the build runs before the migration (`build:deploy` in `package.json`) · since D-184 the
+  supplies side lands first, so these lists are as of 2026-12-27: G-12 and G-13 read a project's piece too,
+  and the compiler finds what the lists miss (Standard).
 - **Standard:** one migration adds the link on the project and copies each old link across; the code
   switches in the same PR; the old column stays, unwritten, for G-5. The planning session chose this
   over a second link from fabric to a group because every reader of "a project's fabric" stays one
@@ -3730,14 +3778,26 @@ ruling it says so, and DS-8 puts it to her.
   page and form show every project on it; and editing or deleting a shared piece is safe for all of them.
 - **Evidence:** G-R6 · D-148 ② (2026-12-27): "Nothing changes (Recommended)" · ⑤: "Yes, allow both (Recommended)" ·
   `fabric-form-modal.tsx` holds one project and `updateFabric` writes one link; `updateFabric` and
-  `deleteFabric` rework one project's needs · `fabric-detail.tsx` shows one project · DS-8's canon.
+  `deleteFabric` rework one project's needs · `fabric-detail.tsx` shows one project · DS-8's canon: §7's
+  card and "Fabric for…" box, §8's "Linked Projects", §9, §2's line about fabric, and calls 3, 12, 16, 18
+  and 20 · D-181 (2026-12-31), her picks: "6B" and "8A".
 - **Standard:** linking reworks each project's worked-out thread needs at the piece's count, as linking
   does today, and takes each off any piece it had. Saving the fabric form for a piece with several
   projects keeps every link; changing its count, or deleting it, reworks every project on it. A finished
-  project stays listed on its piece (②). The refusal for a piece outside the group stands (G-R6).
+  project stays listed on its piece (②). The refusal for a piece outside the group stands (G-R6). **She
+  never states "one piece for all" or "a piece each": the Fabric card reads it from the links (6B),** with
+  a row for each project that has no shared piece; "Fabric for…" opens with nothing picked or ticked and
+  offers her spare pieces and any piece another of these shared projects is on (call 16). In Edit Fabric a
+  shared piece's projects are named and are not a list to pick from (8A), and the delete box names them
+  all. The piece's page lists every project on it and links to the shared page. Each project's Overview
+  card now reads its line about fabric from the links, in call 3's three wordings. The card's list of
+  sizes and the piece's "Sizes" are G-7's and are left off until it lands (G-R10).
 - **Done-when:** test-first: one piece linked to three shared projects reworks all three's needs; a
   project outside the group refused with today's sentence; the form saved with a new size keeps all
   three links; its count changed reworks all three; the piece deleted frees and reworks all three;
+  "Fabric for…" opens with nothing picked or ticked, a piece saved with one other ticked links those two
+  and leaves the third as it was, and the Fabric card then shows the shared piece above the third's row;
+  Edit Fabric names a shared piece's projects and offers no list; the Overview card's three wordings;
   another user's group or piece refused; each write revalidates the stats tag
   (`testing-requirements.md`); the fabric page lists them, a finished one included; she has seen the preview and said yes.
 
@@ -3747,14 +3807,26 @@ ruling it says so, and DS-8 puts it to her.
   piece's own size, and the app says nothing about whether they fit.
 - **Evidence:** D-148 ④ (2026-12-27): "We can go with the first option for now, but I would like to build a feature
   later that sorts out the best fabric for a project - single piece or shared." ·
-  `calculateEffectiveCount` (`fabric-calculator.ts`, FAB-004) · DS-8's canon for where the list sits.
+  `calculateEffectiveCount` (`fabric-calculator.ts`, FAB-004) · DS-8's canon for where the list sits: §7's
+  "Stitched size on this piece", §8's "Sizes", calls 14 and 18 · D-181 (2026-12-31), her pick: "7B (I like
+  the visuals - and I'm not sure where I ruled leaving out if something wouldn't fit. I think doing the
+  'fit' calculations and warning me if it looks like things won't work would be super helpful)" · D-181 ②,
+  her answer once D-148 ④ was quoted back and a warning offered: "Keep it as ruled".
 - **Standard:** a design's stitched size is its stitches wide and high, each ÷ the effective count
   (the piece's count ÷ that project's over-count), and nothing more. No verdict, no warning, no filter.
+  **Shown in two places:** on the shared page's Fabric card, as rows under the shared piece, and on the
+  piece's own page as 7B's drawing, where "Sizes" takes the Size Calculator's place: the piece and each
+  design as rectangles at one scale, the designs beside the piece and never placed on it. A piece with one
+  project keeps today's page, verdict included.
 - **Traps:** ① **No border is added:** the 6 inches is FAB-005, tagged "unverified — do not build on",
   and Q-005 is open. ② A project with no width or height shows no size, never 0 (FAB-006).
 - **Done-when:** test-first on hand-worked sizes: 140 × 98 stitches on 28 count over 2 reads 10 × 7
   inches, on 14 count over 1 the same, on 28 over 1 reads 5 × 3.5; a project with no width shows none;
-  no fit verdict appears for a piece with more than one project; she has seen the preview and said yes.
+  no fit verdict appears for a piece with more than one project; on the piece's page the piece and
+  every design are drawn at one scale, so a design 9 inches wide beside a piece 18 inches wide is drawn
+  half its width; a
+  piece with one project still shows the Size Calculator and its verdict; she has seen the preview and
+  said yes.
 
 ### G-8 The other fabric doors accept a shared piece — **ungated; UI-touching; preview before merge; from DS-8's canon**
 
@@ -3765,12 +3837,19 @@ ruling it says so, and DS-8 puts it to her.
   picker and the ids a restored draft may keep (`use-draft-persistence.ts`, `chart-merged-form.tsx`): a
   group-mate's piece is not in it today, so a restored draft would drop it · FAB-006, FAB-007, FAB-009 ·
   D-148 ⑤ (2026-12-27): "Yes, allow both (Recommended)" · ④'s first option: "I choose, app shows sizes
-  (Recommended)" · DS-8's canon.
+  (Recommended)" · DS-8's canon: §10, calls 19 and 23 · D-181 (2026-12-31), on question 9's drawing: "for
+  9, it looks good".
 - **Standard:** for a project that shares with nothing, every door behaves as today. For a shared
   project, the piece its group is on is offered, marked as shared and without a fit verdict; spare
-  pieces are offered under today's rules.
+  pieces are offered under today's rules. The mark is "Shared piece", where an unshared project reads
+  "Fabric fits" or "Fabric too small". The offer comes first, above "Fabrics That Fit", naming the
+  projects already on the piece and the design's stitched size on it by G-7's sum, "with no margin added".
+  Where the group's projects are on more than one piece, each is offered (call 23). The chart form's
+  picker was not drawn: it says the same, in §10's words.
 - **Done-when:** test-first, each door: a group-mate's piece accepted; a piece on a project outside the
-  group refused with today's sentence; a restored draft keeps a group-mate's piece; an unshared
+  group refused with today's sentence; a project on a piece with others reads "Shared piece" and no
+  verdict; the offer names the projects on the piece and the design's size on it; a restored draft keeps
+  a group-mate's piece; an unshared
   project's offers and refusals unchanged; she has seen the preview and said yes.
 
 ### G-9 A shared line's need and have: the sum — **gated (`src/lib/utils/skein-calculator.ts`); `/review G-9`; nothing visible; runs after S-11**
@@ -3781,8 +3860,14 @@ ruling it says so, and DS-8 puts it to her.
   (Recommended)" · ⑥: "Add up, my number wins (Recommended)" · ⑦: "Share everything (Recommended)" ·
   `calculateSkeins` rounds up on its last line and returns nothing unrounded; `threadNeed` and
   `projectCalcParams` (`features/supply-table/thread-need.ts`) are what a project's line is worked from
-  · S-11, for how a colour's stitches are counted once parts carry them, and its "so far" mark.
-- **Standard:** the calculator gives the figure before rounding without changing what `calculateSkeins`
+  · S-11, for how a colour's stitches are counted once parts carry them, and its "so far" mark · the
+  canon's call 4 (the session's call, D-183 ②: "a shared need counts ticked lines only and a shared have
+  counts every line") · D-181 (2026-12-31), her pick: "13A", a colour unticked from every project stays,
+  "needing nothing and off the shopping list, with any skeins she has still recorded".
+- **Standard:** **only a ticked line counts in the need, and every line counts in the have** (G-R3, G-R4).
+  A supply with no line ticked needs nothing and is not unknown, whatever its lines or a typed need say;
+  what she typed is kept for when one is ticked again (G-R3 ④). The calculator gives the figure before
+  rounding without changing what `calculateSkeins`
   returns today. **The sum is exact:** whole-number arithmetic, or it over-buys by the order the lines
   come in. A project's own saved need is untouched. A shared need with a line marked "so far" (S-11) is
   itself "so far".
@@ -3796,48 +3881,89 @@ ruling it says so, and DS-8 puts it to her.
 - **Done-when:** test-first: G-R3's four worked examples; trap ②'s three lines give 6; a typed need
   stands while the worked-out figure is no higher than it was typed against, and both come back with
   the larger counted when it rises; a line of unknown need makes the worked-out figure unknown, and a
-  typed need then stands; beads and specialty items add up; the have is the members' haves added, a
+  typed need then stands; an unticked line adds nothing to the need, whether its own is known or not,
+  and its have is counted; a supply with every line unticked needs nothing, and its typed need is back
+  when one is ticked; beads and specialty items add up; the have is the members' haves added, a
   finished member's included; another user's group is never read; `calculateSkeins`'s existing tests
   pass unchanged.
 
 ### G-10 The shared supply list on the group's page — **ungated; UI-touching; preview before merge; from DS-8's canon; runs after G-9**
 
-- **Goal:** the group's page shows its one supply list, where Beth types what she has and, when the
+- **Goal:** the group's page shows its one supply list, where Beth adds a colour once for all the
+  projects, types what she has and, when the
   app's figure is wrong, the need.
 - **Evidence:** G-R3, G-R4 · D-148 ⑥ (2026-12-27): "Add up, my number wins (Recommended)" · the Supplies tab's own
   typed need and "back to calculated" (`supply-table/`, `calculatedNeedFor`) as the behaviour to match
   · the share-out in `supply-overview.tsx` and `updateSupplyAcquired`'s cap (a have is held to its
-  line's need, and has no ceiling where the need is unknown) · DS-8's canon.
-- **Standard:** each line names the projects that use it. A have typed here is shared out across the
+  line's need, and has no ceiling where the need is unknown) · DS-8's canon: §3's Supplies, §5, "Not
+  drawn" for removing a colour, calls 8 to 10 and 25 · D-179 ⑤ (2026-12-31), on a colour added once on the
+  shared list and counting for every project: "Yes, I think that works for me - add a core set of threads
+  for everything, then customize per project after?" · D-181 (2026-12-31), her picks: "12A (but only for
+  sets, not for series), 13A" · D-183 ① (2026-12-31), for shared projects that all come from one series:
+  "Ticked for all (Recommended)" · the maintenance ledger, 2026-12-31, `supply-table-data-row.tsx`: a
+  supply row's Remove button never shows on a phone or iPad, and a tap where it sits removes at once.
+- **Standard:** the table is §3's: the Supplies tab's own with Colour, Need, Have and Status, its search
+  row for thread, beads and specialty items on top, and its footer. **A colour added here gets a line in
+  use on every project already there** (12A; D-183 ①: whatever series they come from), ticking again a
+  line that was unticked; with no stitches typed each such line counts 1, by G-R3 ①. A colour no project
+  is ticked for stays, reads "Not in any project", needs nothing and keeps its have, which has no limit
+  (13A, G-R4). Each row's remove button can be reached by touch and asks first, in the canon's words;
+  removing takes the colour's line off every project. The sentence G-2 left off the Add Chart form, "and
+  the colours are added once, on the shared page", goes on in this item (G-R10). The size check may split
+  adding and removing a colour off, and that sentence goes with adding. Each line names the projects that
+  use it. A have typed here is shared out across the
   projects' own lines by G-R4, in one transaction. **This item moves the limit:** for a shared
   project's line, every writer of a have (`updateSupplyAcquired`, and the Supplies tab's save in
   `supply-actions.ts`) holds the shared total to the shared need and no longer the line to its own, or
   a leftover put on one line is cut back by the next write. A need that is unknown or "so far" has no
   ceiling (S-11's seventh trap). A typed need is marked as hers, has a way back, and follows G-R3 ②.
-  **G-R3 ④ is this item's:** what she typed goes when the supply's last line goes, by every path: the
-  line removed, its project leaving or deleted, the group ended.
+  **G-R3 ④ is this item's:** what she typed goes when the supply's last line goes, by every path it
+  names: the colour removed from the shared list, its last project leaving or deleted, the group ended.
+  Unticking is not one: the line stays, and so does what she typed.
 - **Done-when:** test-first, three lines each typed "1" on its project, so a shared need of 3: a have
   of 3 puts 1 on each; a have of 2 puts 1 on two and none on the third; taking 1 away works back; a have
   of 5 is held to 3; a typed need saves with the figure
-  it was typed against, and back-to-worked-out clears it; each of the four paths in G-R3 ④ removes the
-  typed need, and re-adding the supply starts from the worked-out figure; another user's group refused;
+  it was typed against, and back-to-worked-out clears it; each path in G-R3 ④ removes the
+  typed need, unticking the colour from every project does not, and re-adding the supply starts from the
+  worked-out figure; a colour added here is in use on all three projects and reads a need of 3, and where
+  one project's line was unticked that line is ticked again with its stitches; a colour removed is asked
+  about first and is then on no project's lines; with every line unticked a have of 5 is kept whole; with
+  one line unticked a have typed higher goes to the ticked lines only, and one typed lower comes off the
+  unticked line last; another user's group refused;
   the stats tag is revalidated by each write (`testing-requirements.md`); she has seen the preview and
   said yes.
 
-### G-11 A shared project's Supplies tab reads the shared figures — **ungated; UI-touching; preview before merge; from DS-8's canon; runs after G-10**
+### G-11 A shared project's Supplies tab reads the shared figures — **ungated; UI-touching; preview before merge; from DS-8's canon; runs after G-10 and G-16**
 
 - **Goal:** on a shared project's own page, need and have are the shared ones, marked as shared, while
-  stitches per colour stay the project's own.
+  stitches per colour stay the project's own, and Beth ticks which of the shared colours this project
+  uses.
 - **Evidence:** G-R1, G-R3, G-R4 · D-148 ③: each project's own Supplies tab "would still list its
   colours, marked as shared with the set" · `project-detail/supplies-tab.tsx`, `status-donut.tsx`,
-  `supply-table/`, and its save in `supply-actions.ts` · DS-8's canon.
+  `supply-table/`, and its save in `supply-actions.ts` · DS-8's canon: §4, §5, calls 4, 9, 15 and 25 ·
+  D-180 ① (2026-12-31): "I think 4C is the best for how my brain wants to do things." · D-180 ③: "Start
+  unticked, but with a select/deselect all for easy unticking/ticking" · D-181 (2026-12-31), her picks:
+  "12A (but only for sets, not for series), 13A" · G-16, which has made every other reader skip an
+  unticked line.
 - **Standard:** a have or a need typed here is the shared one, through G-10's writes. Changing a
-  colour's stitch count here moves the worked-out shared need. Adding a colour adds it to the shared
-  list; removing one takes it off only when no other project lists it. An unshared project's tab is
+  colour's stitch count here moves the worked-out shared need. **The tab is 4C,** as §4 gives it: the
+  card that says "shared" once, a tick box on every row, the unticked colours under "Not in" with who
+  does use each, "Select all" and "Deselect all", the footer, the just-joined state and the phone row. A
+  tick is the project's own line (call 4): unticking marks it not in use and keeps its stitches and
+  skeins, ticking a colour the project has no line for makes one, and there is no remove button here. A
+  colour added from the search row goes on the shared list ticked for this project only (12A), and one
+  unticked from its last project stays on the shared list (13A). The sentence G-2 left off under a
+  picked name on the Add Chart form goes on in this item (G-R10). The size check may split the ticks off
+  from the tab's reading of the shared figures. An unshared project's tab is
   unchanged.
 - **Done-when:** test-first: the tab and its ring show the shared need and have with the mark; a have
   typed here shows on the group's page and on another member's tab; a stitch count changed here changes
-  the shared need by G-R3; an unshared project's tab renders as before; she has seen the preview and
+  the shared need by G-R3; a project that has just joined lists every shared colour under "Not in",
+  none ticked; a tick on a colour it has no line for makes the line and the shared need rises by G-R3;
+  an untick keeps the line's stitches and skeins, and ticking again shows them; "Select all" and
+  "Deselect all" each do it in one write; a colour added from the search row is ticked here and reads
+  "Not in" on another member's tab; each write revalidates the stats tag (`testing-requirements.md`);
+  an unshared project's tab renders as before; she has seen the preview and
   said yes.
 
 ### G-12 Kitting marks read the shared figures — **ungated; UI-touching; preview before merge; runs after G-9**
@@ -3848,13 +3974,15 @@ ruling it says so, and DS-8 puts it to her.
   shared need worked out in code: expect to rewrite how a shared project's lines reach it · What's
   Next reads it; the gallery's `computeKittingDots` (`gallery-utils.ts`) · the chart page's checklist:
   its Supplies tick reads need and have from the project's own lines (`areSuppliesReady`,
-  `utils/kitting.ts`, since 2026-12-27), so a shared project's must be handed the shared ones.
-- **Standard:** KIT-005's weighting is unchanged; only where a line's need and have come from changes.
+  `utils/kitting.ts`, since 2026-12-27), so a shared project's must be handed the shared ones · the
+  canon's call 13 (C9), listed to her on 2026-12-31 and not overturned.
+- **Standard:** KIT-005's weighting is unchanged; only where a line's need and have come from changes,
+  and a line not in use is not counted (G-R8).
   An unshared project's figures are unchanged.
 - **Done-when:** test-first on hand-worked figures, a shared project with its fabric and four lines:
   two fully in hand for the group and two with nothing reads 60% (3 of 5); with one of the empty two
   swapped for a line of unknown need holding 2 bought, still 60% (KIT-007); a line with 3 in hand
-  against a shared need of 1 counts as one; the gallery's marks and the chart page's Supplies tick agree; an unshared
+  against a shared need of 1 counts as one; a fifth line, unticked, changes none of these; the gallery's marks and the chart page's Supplies tick agree; an unshared
   project's tests pass unchanged; she has seen the preview and said yes.
 
 ### G-13 The shopping list's data: shared projects as one entry — **ungated; nothing visible; runs after G-9 and S-11**
@@ -3863,17 +3991,24 @@ ruling it says so, and DS-8 puts it to her.
   group as a single entry whose lines carry the shared need and have.
 - **Evidence:** G-R3, G-R4, G-R5, G-R7 · D-148 ③ (2026-12-27): "One entry for the set (Recommended)" · plan §4.2,
   "Shopping List" · `getShoppingCartData` (`shopping-cart-actions.ts`): one row per project line, every
-  project that is not finished, a formal kit's threads left out, fabric needed where no piece is linked.
+  project that is not finished, a formal kit's threads left out, fabric needed where no piece is linked
+  · DS-8's canon: §6, call 24 · D-180 ② (2026-12-31): "For question 5 - I like it as drawn." · D-181
+  (2026-12-31), her pick for fabric: "6B".
 - **Standard:** built beside today's query and wired to no screen, so the list does not change until
   G-14. A group's entry counts every project in it, finished or not, and is absent when all are
-  finished (G-R5). Fabric for a group follows what DS-8 ruled. Unshared projects come through exactly
+  finished (G-R5). **Fabric for a group is 6B's:** a line for each project in it that is not finished and
+  has no piece, with the project's name and its size in stitches, and never one line for all (a finished
+  project asks for none, as today: call 24). A supply no project is ticked for is in no entry (13A), and
+  an unticked line counts in the have alone (G-R4). Unshared projects come through exactly
   as today, S-11's marks included.
 - **Traps:** ① A shared line must not also come through under each project, or she buys it twice (the
   plan's review). ② Today's query leaves finished projects out before anything else; a group's finished member has to
   be read for the sum and still not appear as an entry of its own (the plan's review).
 - **Done-when:** test-first: three shared projects with DMC 310 give one line with G-R3's need and
   nothing under the projects themselves; a group with one finished project counts its lines and its
-  have; a group with all finished is absent; another user's group is never read; unshared projects'
+  have; a group with all finished is absent; a group of three with a piece on one gives two fabric
+  lines, each naming its project, and none for a finished one; a colour with every line unticked is
+  absent; another user's group is never read; unshared projects'
   rows equal today's; `/shopping` is
   unchanged.
 
@@ -3884,18 +4019,59 @@ ruling it says so, and DS-8 puts it to her.
   and `supply-overview.tsx`, whose `aggregateSupplies` sums each project's rounded need per supply and
   shares a typed total out across projects · `updateSupplyAcquired` writes one project's line · DesignOS
   `dashboards-and-views/tests.md`: "Same thread needed by multiple projects shows combined quantity
-  with expandable breakdown" · DS-8's canon, which also settles how picking projects to shop for
-  treats a group.
+  with expandable breakdown" · DS-8's canon, §6, which also settles how picking projects to shop for
+  treats a group · D-180 ② (2026-12-31): "For question 5 - I like it as drawn."
 - **Standard:** the three views switch together, since they read one set of rows and must agree. The
-  group's entry names its projects. A have typed or ticked on it goes through G-10's write. In By
+  group's entry names its projects. In By Project the shared projects sit under a heading of their own
+  above the status headings; one tick selects all of a group's projects, and the count of projects
+  selected counts each. The entry carries G-13's "Needs fabric" lines. A have above the need reads as it
+  is ("3/1"). A have typed or ticked on it goes through G-10's write. In By
   Supply Type a group is one entry in a supply's breakdown and one taker when a typed total is shared
   out. **The size check may split By Supply Type's typed total off**, since the views still agree
   without it.
 - **Done-when:** test-first: the By Project view and the Shopping List tab show the group once with its
-  shared lines; a have typed there reaches the projects' lines by G-R4; in By Supply Type, DMC 310
+  shared lines; the group's entry sits above the status headings, its one tick selects its three projects
+  and the count of projects selected rises by three; its fabric lines name each project with no piece; a colour no project
+  is ticked for is in none of the three views; a have typed there reaches the projects' lines by G-R4; in By Supply Type, DMC 310
   needed by a group (shared need 1) and by one unshared project (need 2) totals 3 with two entries, and
   a total of 3 typed from nothing in hand gives the group 1 and the project 2; unshared-only figures
   are unchanged; she has seen the preview and said yes.
+
+### G-15 A gallery card names its shared projects — **ungated; UI-touching; preview before merge; from DS-8's canon; needs only G-2; briefed 2026-12-31 by DS-8b**
+
+- **Goal:** on Browse, Beth sees from a project's card that it is shared, and with which shared projects.
+- **Evidence:** DS-8's canon, §12 and its drawing (`s=cards&v=named`) · D-181 (2026-12-31), her pick:
+  "11B": a gallery card names its shared projects in one line under the designer, and the dashboards,
+  What's Next and the storage pages do not mark them · G-R2 · `gallery-card.tsx`, fed by
+  `getChartsForGallery` (`chart-actions.ts`).
+- **Standard:** one quiet line under the designer: the share icon and the name she typed, cut short
+  when it is too long. A project that shares with nothing has today's card. Nothing else is marked: not
+  the dashboards, What's Next or the storage pages (11B), and not Browse's other views, which were not
+  drawn (hard rule 4: asked of her before any is built).
+- **Done-when:** test-first: a shared project's card shows the name with the icon, and an unshared one's
+  has no such line; another user's group's name is never read; she has seen the preview and said yes.
+
+### G-16 Every other reader of a supply line skips one not in use — **gated (`src/lib/queries/stats/`); `/review G-16`; nothing visible; runs after G-10 and before G-11; briefed 2026-12-31 by DS-8b**
+
+- **Goal:** before G-11 lets Beth untick a colour, everything that reads a project's supply lines, but
+  the Supplies tab's own list, leaves an unticked one out, so a colour she says a project does not use shows in
+  none of that project's figures.
+- **Evidence:** G-R1, which sets the rule and names three readers known on 2026-12-31
+  (`queries/stats/thread-insights.ts`, `project-dashboard-actions.ts`, `part-colours.ts`) · the canon's
+  call 4 (the session's call, D-183 ②): "Unticking keeps the line, with its stitches and any skeins
+  recorded on it, and marks it not in use" · G-1's column · the other files that named the three line
+  tables on 2026-12-31, as a start for the search and not the list: `chart-actions.ts`,
+  `supply-actions.ts`, `thread-need-rework.ts`, `shopping-cart-actions.ts`, `queries/project-supplies.ts`,
+  `queries/supply-catalog.ts`, `remove-part-changes.ts`, `supplies-tab.tsx`, the chart's edit page.
+- **Standard:** every read of the three line tables is found by search and listed in the PR as one of
+  three: it now skips a line not in use; it counts every line, because it adds up a have (G-R4) or keeps
+  a line's own saved figures in step; or it is the Supplies tab's own list, which G-11 changes to show an
+  unticked colour under "Not in". **Today's kitting and shopping-list reads skip too:** G-12 to G-14
+  land after G-11, and until they do those screens show each project's own figures, which must already
+  leave out a colour she unticked. No line is unticked yet, so no figure on screen changes.
+- **Done-when:** test-first, for each reader changed: a project with one line in use and one not gives
+  the figure of the first alone; a read that adds up a have still counts both; the PR's list names every
+  read found and which of the three it is; no existing test's expectation changes; the gate is green.
 
 ## Stage M — maintenance recurrences (created at the 2026-10-24 `/cleanup`)
 

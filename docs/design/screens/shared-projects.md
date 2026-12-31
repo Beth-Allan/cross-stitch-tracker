@@ -307,8 +307,8 @@ G-R3 ②). `s=supplies&v=top&st=typed`
 ## The session's calls
 
 Beth was not asked about each of these by itself. C1 to C14 were listed to her and none was
-overturned (D-181); the rest are calls inside the drawings, or made when this file was written, and
-she was told those on 2026-12-31. Build each as written, show it on the preview, and her word there
+overturned (D-181); the rest are calls inside the drawings, or made when this file was written or
+when the briefs were read against it (22 to 25), and she was told those on 2026-12-31. Build each as written, show it on the preview, and her word there
 rules.
 
 1. The sentence under "Shares supplies with" when she picks existing shared projects (§1). The
@@ -346,6 +346,15 @@ rules.
     against these.
 21. Which project receives the skeins that D-183 ③ leaves behind (§11): the first of the others, in
     the shared projects' order, that is ticked for the colour, and failing that the first.
+22. A formal kit's own project has no "Share supplies…" in its ⋯ menu and no card on its Supplies tab
+    (§1): a kit cannot share (G-R7), so there is nothing to offer.
+23. Where shared projects are on more than one piece, Pattern Dive and the Add Chart form's picker
+    offer each of those pieces first (§10), as "Fabric for…" does (call 16).
+24. The shopping list asks for no fabric for a finished project (§6), as today.
+25. **A sentence that sends her to something a later item builds waits for that item** (G-R10). Two
+    in §1: "and the colours are added once, on the shared page" arrives with the shared supply list,
+    and the sentence under a picked name arrives with the ticks on a project's Supplies tab. The
+    table below names the item for each.
 
 ## Not drawn
 
@@ -369,21 +378,25 @@ A case found later is asked of Beth before it is built (hard rule 4).
 
 ## Which item builds what
 
-The briefs are corrected against this file by DS-8's fifth sitting (`build-plan.md`, DS-8b), which
-also briefs the lines marked "no item yet".
+The briefs were corrected against this file on 2026-12-31 (`build-plan.md`, DS-8b), which also
+briefed what had no item: G-15 and G-16. The order they run in is the plan's (Stage G's opening;
+supplies before fabric, D-184).
 
-| Section                                                                    | Item        |
-| -------------------------------------------------------------------------- | ----------- |
-| Call 4's mark on a supply line                                             | G-1         |
-| What call 4 does to the shared need and have (G-R3, G-R4), call 11         | G-9         |
-| §1, §2, §3's header and Projects cards, "Add project", "Rename", §13       | G-2         |
-| §11 with D-183 ③, calls 17, 20 and 21                                      | G-3         |
-| §7's card and "Fabric for…" box, §8 "Linked Projects", §9, calls 12 and 16 | G-6         |
-| §2's line about fabric once pieces can be shared (call 3)                  | G-6         |
-| §7's sizes list, §8 "Sizes" to scale                                       | G-7         |
-| §10, and the same on the Add Chart form                                    | G-8         |
-| §3's supply list, adding and removing a colour, §5 on the shared page      | G-10        |
-| §4, §5 on a project's tab                                                  | G-11        |
-| Call 13                                                                    | G-12        |
-| §6                                                                         | G-13, G-14  |
-| §12                                                                        | no item yet |
+| Section                                                                                           | Item       |
+| ------------------------------------------------------------------------------------------------- | ---------- |
+| Call 4's mark on a supply line                                                                    | G-1        |
+| What call 4 does to the shared need and have (G-R3, G-R4), call 11                                | G-9        |
+| §1, §2, §3's header and Projects cards, "Add project", "Rename", §13, calls 1 to 3, 5 to 7 and 22 | G-2        |
+| §11 with D-183 ③, calls 17, 20 and 21                                                             | G-3        |
+| §3's supply list, adding and removing a colour, §5 on the shared page, calls 8 to 10              | G-10       |
+| §1's sentence about adding colours on the shared page (call 25)                                   | G-10       |
+| Every other reader of a supply line skips an unticked one (call 4; G-R1)                          | G-16       |
+| §4, §5 on a project's tab, call 15                                                                | G-11       |
+| §1's sentence under a picked name (call 25)                                                       | G-11       |
+| Call 13                                                                                           | G-12       |
+| §6, call 24                                                                                       | G-13, G-14 |
+| §12                                                                                               | G-15       |
+| §7's card and "Fabric for…" box, §8 "Linked Projects", §9, calls 12, 16 and 20's delete box       | G-6        |
+| §2's line about fabric once pieces can be shared (call 3)                                         | G-6        |
+| §7's sizes list, §8 "Sizes" to scale, calls 14 and 18                                             | G-7        |
+| §10, and the same on the Add Chart form, calls 19 and 23                                          | G-8        |
