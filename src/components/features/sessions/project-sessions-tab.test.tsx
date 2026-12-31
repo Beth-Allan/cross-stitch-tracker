@@ -382,6 +382,14 @@ describe("ProjectSessionsTab — giving sessions to a part", () => {
   const box = (date: string) =>
     screen.getAllByRole("checkbox", { name: new RegExp(`^Select the session of ${date}`) })[0];
 
+  /** Answers the bar's question, a moment later than a double tap would. */
+  async function pressAgain(user: ReturnType<typeof userEvent.setup>, name: string) {
+    const later = Date.now() + 1000;
+    const clock = vi.spyOn(Date, "now").mockReturnValue(later);
+    await user.click(screen.getByRole("button", { name }));
+    clock.mockRestore();
+  }
+
   beforeEach(() => {
     vi.clearAllMocks();
     mockGive.mockResolvedValue({ success: true });
@@ -527,6 +535,7 @@ describe("ProjectSessionsTab — giving sessions to a part", () => {
     expect(screen.getByText("2 selected")).toBeInTheDocument();
     await user.selectOptions(screen.getByRole("combobox", { name: "Give to" }), "May");
     await user.click(screen.getByRole("button", { name: "Give 2 sessions" }));
+    await pressAgain(user, "Give 2 sessions");
 
     expect(mockGive).toHaveBeenCalledExactlyOnceWith("proj-1", {
       partId: "may",
@@ -548,13 +557,116 @@ describe("ProjectSessionsTab — giving sessions to a part", () => {
     await user.click(screen.getByRole("button", { name: "Give 3 sessions" }));
 
     expect(screen.getByRole("alert")).toHaveTextContent(
-      "This takes March past 100% — 2,980 of 2,700 stitches. Give them anyway?",
+      "This takes March past 100% — 2,980 of 2,700 stitches. It also takes 80 stitches from April. Give them anyway?",
     );
     expect(mockGive).not.toHaveBeenCalled();
 
-    await user.click(screen.getByRole("button", { name: "Give 3 sessions" }));
+    await pressAgain(user, "Give 3 sessions");
 
     expect(mockGive).toHaveBeenCalledTimes(1);
+  });
+
+  describe("when another part would lose stitches", () => {
+    const givenWhole = (id: string, partId: string, day: string): StitchSessionRow => ({
+      ...mockSessions[0],
+      id,
+      date: new Date(day),
+      stitchCount: 100,
+      parts: [{ partId, stitches: 100 }],
+    });
+
+    async function pick(dates: string[], to: string, listed = sessions) {
+      const user = userEvent.setup();
+      render(<ProjectSessionsTab {...props} sessions={listed} />);
+      await user.click(screen.getByRole("button", { name: "Select" }));
+      for (const date of dates) await user.click(box(date));
+      await user.selectOptions(screen.getByRole("combobox", { name: "Give to" }), to);
+      return user;
+    }
+
+    it("asks first, naming the part and leaving out what the picked part already has", async () => {
+      const user = await pick(["Mar 19, 2026"], "April");
+      await user.click(screen.getByRole("button", { name: "Give 1 session" }));
+
+      expect(screen.getByRole("alert").textContent).toBe(
+        "This takes 150 stitches from March. Give it anyway?",
+      );
+      expect(mockGive).not.toHaveBeenCalled();
+
+      await pressAgain(user, "Give 1 session");
+      expect(mockGive).toHaveBeenCalledExactlyOnceWith("proj-1", {
+        partId: "apr",
+        sessionIds: ["shared"],
+      });
+    });
+
+    it("adds up what each part loses, sessions given to it whole included", async () => {
+      const user = await pick(["Mar 19, 2026", "Mar 16, 2026"], "May", [
+        ...sessions,
+        givenWhole("whole", "mar", "2026-03-16"),
+      ]);
+      await user.click(screen.getByRole("button", { name: "Give 2 sessions" }));
+
+      expect(screen.getByRole("alert").textContent).toBe(
+        "This takes 250 stitches from March and 80 from April. Give them anyway?",
+      );
+    });
+
+    it("gives at once what the picked part already has", async () => {
+      const user = await pick(["Mar 16, 2026"], "April", [
+        ...sessions,
+        givenWhole("whole", "apr", "2026-03-16"),
+      ]);
+      await user.click(screen.getByRole("button", { name: "Give 1 session" }));
+
+      expect(mockGive).toHaveBeenCalledTimes(1);
+    });
+
+    it("asks afresh for another session or part, though the words are the same", async () => {
+      const user = await pick(["Mar 16, 2026"], "April", [
+        ...sessions,
+        givenWhole("whole-1", "mar", "2026-03-16"),
+        givenWhole("whole-2", "mar", "2026-03-15"),
+      ]);
+      const words = "This takes 100 stitches from March. Give it anyway?";
+      await user.click(screen.getByRole("button", { name: "Give 1 session" }));
+      expect(screen.getByRole("alert").textContent).toBe(words);
+
+      await user.selectOptions(screen.getByRole("combobox", { name: "Give to" }), "May");
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+      await pressAgain(user, "Give 1 session");
+      expect(screen.getByRole("alert").textContent).toBe(words);
+
+      await user.click(box("Mar 16, 2026"));
+      await user.click(box("Mar 15, 2026"));
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+      await pressAgain(user, "Give 1 session");
+      expect(screen.getByRole("alert").textContent).toBe(words);
+      expect(mockGive).not.toHaveBeenCalled();
+    });
+
+    it("is not answered by the second tap of a double tap", async () => {
+      const user = await pick(["Mar 19, 2026"], "April");
+      await user.dblClick(screen.getByRole("button", { name: "Give 1 session" }));
+
+      expect(screen.getByRole("alert")).toBeInTheDocument();
+      expect(mockGive).not.toHaveBeenCalled();
+    });
+
+    it("words the question for a single stitch", async () => {
+      const user = await pick(["Mar 16, 2026"], "April", [
+        {
+          ...givenWhole("one", "mar", "2026-03-16"),
+          stitchCount: 1,
+          parts: [{ partId: "mar", stitches: 1 }],
+        },
+      ]);
+      await user.click(screen.getByRole("button", { name: "Give 1 session" }));
+
+      expect(screen.getByRole("alert").textContent).toBe(
+        "This takes 1 stitch from March. Give it anyway?",
+      );
+    });
   });
 
   it("gives at once when the part comes to exactly its size", async () => {

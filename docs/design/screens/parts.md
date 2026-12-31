@@ -404,6 +404,10 @@ drawn for parts not out yet, then "+20 more", so a slip in "Parts expected" cann
   part · "Cancel" · "Give 5 sessions" · "Each session keeps its date, time and stitches. Only the
   part changes." Call ⑫. **Past the part's size it asks first, in the bar** (D-166): "This takes March past
   100% — 2,780 of 2,700 stitches. Give them anyway?", and pressing the button again gives them.
+  **Another part's stitches are asked about too**, in the same place (D-178): "This takes 150 stitches from March
+  and 80 from April. Give it anyway?" What the picked part already has is not counted, and nothing is asked when no
+  other part loses any. Both at once are one question: "This takes March past 100% — 2,980 of 2,700 stitches. It also
+  takes 80 stitches from April. Give them anyway?" The wording is F-38c's own, for her to see on its preview.
 - **The Sessions page says it too** (D-166): the same "Part" words, after the project's name. A session on a
   project with no parts is left blank, and the column is there only when a listed session's project has
   parts. Giving sessions to a part stays on the project's own tab.
@@ -539,3 +543,4 @@ stitches. Log it anyway?", one sentence for each part and one for the project, a
 | the same on the cards of §12                                                 | F-37b |
 | §8 the "which part" question                                                 | F-38  |
 | §9 the line for stitches with no part, §11 the list it opens                 | F-38b |
+| §11 the question before another part loses stitches                          | F-38c |
