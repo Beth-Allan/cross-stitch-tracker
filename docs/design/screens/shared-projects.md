@@ -357,6 +357,13 @@ rules.
     picked name arrives with the ticks on a project's Supplies tab. The table below names the item
     for each. Every other sentence goes in as drawn from the start, those that say the lists are one
     included: Beth's ruling D-184 ②, "As drawn, I'll know (Recommended)".
+26. A need she typed on a project before it shared is counted in the shared one, so on that project's
+    tab its round arrow stays in place of the worked-out mark: "Back to calculated: 1 sk for this
+    project" (§5). Found at G-11, and asked of her on its preview, as 27 and 28 are.
+27. With a single project in the shared projects, §4's card reads "No other project shares these
+    supplies yet. Stitches are this project's own."
+28. Until the ticks (G-11b), a row's remove button on a project's tab takes the colour off that project
+    only, and its skeins stay with another project that lists it, as with an untick (call 4).
 
 ## Not drawn
 

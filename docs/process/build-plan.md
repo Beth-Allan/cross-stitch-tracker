@@ -3987,7 +3987,7 @@ ruling it says so, and DS-8 puts it to her.
 
 - **Goal:** on a shared project's own page, need and have are the shared ones, marked as shared, while
   stitches per colour stay the project's own.
-- **Evidence:** G-R3, G-R4 · D-148 ③: each project's own Supplies tab "would still list its colours,
+- **Evidence:** G-R1, G-R3, G-R4 · D-148 ③: each project's own Supplies tab "would still list its colours,
   marked as shared with the set" · DS-8's canon: §4's card (its first line), §5, calls 9 and 15's C11 ·
   the first look's drawing of the tab without ticks, `s=supplies&v=top`, `st=typed`.
 - **Standard:** a have or a need typed here is the shared one, through G-10's writes. Changing a
@@ -3995,11 +3995,8 @@ ruling it says so, and DS-8 puts it to her.
   the shared page; the Need and Have headings carry the share icon from 768px up; §5's row asks her to
   choose. **Left off (G-R10), each added by G-11b:** the tick boxes, "Not in", the two buttons, the
   card's second line, the footer's "5 of 6 shared colours". Until then the row's remove button stays, and
-  the search row adds a colour to this project as it did. An unshared project's tab is unchanged.
-- **The session's calls:** a need she typed on the project before it shared is counted in the shared
-  one, so its round arrow stays here, reading "Back to calculated: 1 sk for this project"; with one
-  project, the card reads "No other project shares these supplies yet."; removing a colour here leaves its
-  skeins with another project that lists it, as an untick will (call 4).
+  the search row adds a colour to this project as it did. Three cases
+  the canon had not drawn are its calls 26 to 28. An unshared project's tab is unchanged.
 - **Done-when:** test-first: the tab and its ring show the shared need and have with the mark; a have
   typed here shows on the group's page and on another member's tab; a stitch count changed here changes
   the shared need by G-R3; each write revalidates the stats tag (`testing-requirements.md`) and refuses

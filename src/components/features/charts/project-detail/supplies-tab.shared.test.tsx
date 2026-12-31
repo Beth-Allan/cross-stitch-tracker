@@ -39,17 +39,24 @@ vi.mock("sonner", () => ({
 
 const { SuppliesTab } = await import("./supplies-tab");
 
-const PROJECT = {
+const PROJECT: NonNullable<ProjectDetailProps["chart"]["project"]> = {
   ...NO_PARTS,
   id: "p1",
   userId: "user-1",
   status: "KITTING",
+  startDate: null,
+  finishDate: null,
+  ffoDate: null,
+  startingStitches: 0,
+  stitchesCompleted: 0,
   strandCount: 2,
   overCount: 1,
   wastePercent: 20,
   plannedFabricCount: null,
+  storageLocation: null,
+  stitchingApp: null,
   fabric: null,
-} as unknown as NonNullable<ProjectDetailProps["chart"]["project"]>;
+};
 
 const brand = createMockSupplyBrand({ name: "DMC" });
 
@@ -273,6 +280,10 @@ describe("a shared project's Supplies tab", () => {
   it("still hands back a need she typed on the project itself, which the shared one counts", async () => {
     tab({ line: black({ isNeedOverridden: true, quantityRequired: 2 }) });
 
+    await userEvent.hover(box("Back to calculated for 310"));
+    expect(
+      await screen.findByText("Back to calculated: 1 sk for this project"),
+    ).toBeInTheDocument();
     await userEvent.click(box("Back to calculated for 310"));
 
     await waitFor(() =>

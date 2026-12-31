@@ -46,7 +46,7 @@ export function SupplyTable({
   specialty,
   adapter,
   calcParams,
-  isShared = false,
+  marksShared = false,
   existingSupplyIds,
   partsUsing,
   isLoading,
@@ -264,7 +264,7 @@ export function SupplyTable({
     rows.reduce((sum, row) => sum + (shownFigures(row).need ?? 0), 0);
   const unknownNeedCount = threads.filter((row) => shownFigures(row).need === null).length;
   const heading = (label: string) =>
-    isShared ? (
+    marksShared ? (
       <span className="flex items-center gap-1">
         <Link2 role="img" aria-label="Shared" className="hidden size-3 shrink-0 md:block" />
         {label}

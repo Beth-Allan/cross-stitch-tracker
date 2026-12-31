@@ -375,7 +375,7 @@ export function SuppliesTab({
         adapter={adapter}
         calcParams={calcParams}
         partsUsing={partsUsing}
-        isShared={sharedWith !== null}
+        marksShared={sharedWith !== null}
       />
     </div>
   );

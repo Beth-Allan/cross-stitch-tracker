@@ -220,7 +220,7 @@ export interface SupplyTableProps {
   adapter: SupplyTableAdapter;
   calcParams?: Partial<CalcParams>;
   /** Marks Need and Have as shared: the rows then carry the shared figures */
-  isShared?: boolean;
+  marksShared?: boolean;
   existingSupplyIds?: Set<string>;
   /**
    * The parts that use a row, by its id. Removing a row that has any asks first, names them and says
