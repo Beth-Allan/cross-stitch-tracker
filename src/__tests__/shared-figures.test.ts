@@ -165,6 +165,11 @@ describe("getSharedFigures", () => {
 
     // 2.22 together; on 28 count it would be 1.78, and at the first's settings 1.63
     expect((await only(id)).need).toBe(3);
+
+    // 1,400 × 2 × 1.5 / (14 × 273) = 1.099 at its own 50% waste; at the usual 20% it would be 0.879
+    const wasteful = await group();
+    await threadLine(await member(wasteful, { wastePercent: 50 }), { stitchCount: 1400 });
+    expect((await only(wasteful)).need).toBe(2);
   });
 
   it("takes a need typed on a project, and one with no stitches, as that project's own number", async () => {
