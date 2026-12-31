@@ -1313,19 +1313,33 @@ Finished — the brief moved verbatim to `docs/process/build-plan-finished.md`, 
   finished say "Caught up", with a full bar and "25% of the whole design"; with a fourth in, 75%; any other project's
   card is as it is today; the canon says what was built; preview seen.
 
-### F-38 Stitches get given to a part — **created by Beth's ruling D-176 ③ (2026-12-30); ungated unless its answer changes the schema; UI-touching, and not drawn: Beth sees how it looks before it is built**
+### F-38 The logging box asks which part stitches are for — **created by Beth's ruling D-176 ③ (2026-12-30), ruled at D-177; split at its size check: the Parts card's line is F-38b; ungated; UI-touching: Beth's word on the preview before merge**
 
-- **Goal:** on a project with parts, few stitches are left given to no part.
+- **Goal:** on a project with parts, few new stitches are left given to no part.
 - **Evidence:** D-176 ③: "Count them, but we should find ways to STRONGLY encourage all the stitches to be properly
-  logged." Today: the Log Stitches box has a row per part and a last row, "Not for a part" (canon §8); the Sessions tab says
-  "28 for no part" and gives several sessions to a part in one step (canon §11). Nothing on the Overview mentions them.
-- **Standard:** S-0's S-R3: picking a part is never forced, and only Beth can change that. Sessions logged before the
-  parts existed are for no part, "and leaving them so is fine" (canon §11).
-- **Open, for Beth, at the start:** which ways. To put to her, drawn: a line on the Parts card, such as "500 stitches have
-  no part yet", that opens those sessions; the logging box asking once before it saves stitches under "Not for a
-  part"; or both. Whether starting stitches and sessions older than the first part are left out of it.
-- **Done-when:** Beth has seen it drawn and picked, and this brief says what she picked, before it is built; then
-  test-first against her answer; a project without parts is unchanged; the canon says what was built; preview seen.
+  logged." D-177, on drawings she saw: "Both (Recommended)" for the ways, and "1A: which part? (Recommended)" for the
+  box: "One tap moves the number to that part, then you log as usual."
+- **Standard:** S-0's S-R3: picking a part is never forced, and only Beth can change that. Canon §8.
+- **Done-when:** pressing "Log Stitches" with stitches beside "Not for a part" asks which part they were for before
+  anything is saved; tapping a part moves them there; "Log With No Part" still logs them; test-first; a project without
+  parts is unchanged; the canon says what was built; preview seen.
+
+### F-38b The Parts card says how many stitches have no part — **split from F-38 on 2026-12-30; ungated; UI-touching: Beth's word on the preview before merge**
+
+- **Goal:** stitches already logged with no part are seen, and are easy to give to one.
+- **Evidence:** D-177 ① and ③: she picked both ways, and "Every session (Recommended)" for what the line counts:
+  "Includes sessions from before you added the parts … it stays until you give them all to parts." Today the Sessions
+  tab says "28 for no part" (canon §11) and nothing on the Overview mentions them.
+- **Drawn:** section 2 of the page "Getting stitches into a part" (canon, "The drawings"): "**620** stitches have no part
+  yet" with a "Give them to a part" button, in the warning colours, under the card's "2 of 12 finished" line. The button
+  opens the Sessions tab listing only the sessions with stitches for no part, a partly given one included, under
+  "Showing the 4 with no part · Show all 31", with "Select" and the edit buttons as they are.
+- **Traps:** starting stitches are left out (D-177 ③). Giving a session to a part gives the whole session (canon, call
+  12), so a partly given one is put right in its edit box, and the list must not come ready ticked. Sessions that failed
+  to load are `null`, not none: no line then.
+- **Done-when:** the line counts every logged stitch given to no part and goes when there are none; its button opens that
+  list and "Show all" leaves it; test-first; a project without parts is unchanged; canon §9 and §11 say what was built;
+  preview seen.
 
 ### F-29 Housekeeping batch two — **created by Beth's ruling D-89 (2026-12-06 `/cleanup`); its header row split off 2026-12-23 as F-29b, because that row alone is review-gated (trap ④); one rare visible swatch, so UI-touching: Beth gives her word before merge**
 

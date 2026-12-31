@@ -184,6 +184,7 @@ describe("logging to a project with parts", () => {
 
     await user.type(box("Not for a part"), "60");
     await user.click(screen.getByRole("button", { name: "Log Stitches" }));
+    await user.click(screen.getByRole("button", { name: "Log With No Part" }));
 
     expect(mockCreateSession).toHaveBeenCalledWith(
       expect.objectContaining({ stitchCount: 60, parts: [] }),
@@ -258,6 +259,7 @@ describe("logging to a project with parts", () => {
 
       await user.type(box("Not for a part"), "150");
       await user.click(screen.getByRole("button", { name: "Log Stitches" }));
+      await user.click(screen.getByRole("button", { name: "Log With No Part" }));
 
       await waitFor(() => expect(mockCreateSession).toHaveBeenCalled());
       expect(screen.queryByRole("alert")).not.toBeInTheDocument();
@@ -268,6 +270,7 @@ describe("logging to a project with parts", () => {
 
       await user.type(box("Not for a part"), "150");
       await user.click(screen.getByRole("button", { name: "Log Stitches" }));
+      await user.click(screen.getByRole("button", { name: "Log With No Part" }));
 
       expect(await screen.findByRole("alert")).toHaveTextContent("1,150 of 1,000");
     });
@@ -282,6 +285,7 @@ describe("logging to a project with parts", () => {
       await user.clear(box("January"));
       await user.type(box("Not for a part"), "30");
       await user.click(screen.getByRole("button", { name: "Save Changes" }));
+      await user.click(screen.getByRole("button", { name: "Save With No Part" }));
 
       expect(await screen.findByRole("alert")).toHaveTextContent("1,030 of 1,000");
     });
@@ -308,6 +312,7 @@ describe("logging to a project with parts", () => {
       await user.clear(box("Frame"));
       await user.type(box("Not for a part"), "100");
       await user.click(screen.getByRole("button", { name: "Save Changes" }));
+      await user.click(screen.getByRole("button", { name: "Save With No Part" }));
 
       await waitFor(() => expect(mockUpdateSession).toHaveBeenCalled());
       expect(screen.queryByRole("alert")).not.toBeInTheDocument();
@@ -441,6 +446,142 @@ describe("logging to a project with parts", () => {
       await waitFor(() =>
         expect(toast.warning).toHaveBeenCalledWith(expect.stringContaining("past 100%")),
       );
+    });
+  });
+
+  describe("stitches left beside no part", () => {
+    const question = () => screen.queryByRole("group", { name: /^Which part/ });
+    const offered = () =>
+      within(question()!)
+        .getAllByRole("button")
+        .map((button) => button.textContent);
+
+    async function leaveForNoPart(
+      overrides?: Partial<React.ComponentProps<typeof LogSessionModal>>,
+    ) {
+      const { user } = await renderBox({ lockedProjectId: "monthly", ...overrides });
+      await user.type(box("Not for a part"), "150");
+      await user.click(screen.getByRole("button", { name: "Log Stitches" }));
+      return user;
+    }
+
+    it("asks which part they were for before it saves anything", async () => {
+      await leaveForNoPart();
+
+      expect(
+        screen.getByRole("group", { name: "Which part were these 150 stitches for?" }),
+      ).toHaveFocus();
+      expect(offered()).toEqual(["March", "April", "May", "More parts"]);
+      expect(mockCreateSession).not.toHaveBeenCalled();
+    });
+
+    it("moves them to the part she taps, and then logs as usual", async () => {
+      const user = await leaveForNoPart();
+
+      await user.click(within(question()!).getByRole("button", { name: "April" }));
+
+      expect(question()).not.toBeInTheDocument();
+      expect(box("April")).toHaveValue(150);
+      expect(box("Not for a part")).toHaveValue(null);
+      expect(total()).toHaveTextContent("150");
+      expect(mockCreateSession).not.toHaveBeenCalled();
+      const log = screen.getByRole("button", { name: "Log Stitches" });
+      expect(log).toHaveFocus();
+
+      await user.click(log);
+      expect(mockCreateSession).toHaveBeenCalledWith(
+        expect.objectContaining({
+          stitchCount: 150,
+          parts: [{ partId: "apr", stitches: 150 }],
+        }),
+      );
+    });
+
+    it("adds them to what that part was given already", async () => {
+      const { user } = await renderBox({ lockedProjectId: "monthly" });
+      await user.type(box("March"), "100");
+      await user.type(box("Not for a part"), "50");
+      await user.click(screen.getByRole("button", { name: "Log Stitches" }));
+
+      await user.click(within(question()!).getByRole("button", { name: "March" }));
+
+      expect(box("March")).toHaveValue(150);
+    });
+
+    it("offers every other part under More parts, and keeps the one she taps in view", async () => {
+      const user = await leaveForNoPart();
+
+      await user.click(within(question()!).getByRole("button", { name: "More parts" }));
+      expect(offered()).toEqual(["March", "April", "May", "June", "July", "January", "February"]);
+      await user.click(within(question()!).getByRole("button", { name: "January" }));
+
+      expect(box("January")).toHaveValue(150);
+      await user.clear(box("January"));
+      expect(box("January")).toBeInTheDocument();
+    });
+
+    it("offers the finished parts at once where every part is finished", async () => {
+      await leaveForNoPart({
+        activeProjects: [{ ...MONTHLY, parts: [finished("jan", "January")] }],
+      });
+
+      expect(offered()).toEqual(["January"]);
+    });
+
+    it("goes back to her typing, and leaves when she changes a number", async () => {
+      const user = await leaveForNoPart();
+
+      await user.click(screen.getByRole("button", { name: "Go Back" }));
+      expect(question()).not.toBeInTheDocument();
+      expect(box("Not for a part")).toHaveValue(150);
+
+      await user.click(screen.getByRole("button", { name: "Log Stitches" }));
+      expect(question()).toBeInTheDocument();
+      await user.type(box("Not for a part"), "0");
+      expect(question()).not.toBeInTheDocument();
+      expect(mockCreateSession).not.toHaveBeenCalled();
+    });
+
+    it("asks about going past 100% only once she has answered", async () => {
+      const user = await leaveForNoPart({
+        activeProjects: [{ ...MONTHLY, totalStitches: 1100 }],
+      });
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+
+      await user.click(screen.getByRole("button", { name: "Log With No Part" }));
+      expect(await screen.findByRole("alert")).toHaveTextContent("1,150 of 1,100");
+      expect(question()).not.toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "Log Anyway" }));
+
+      expect(mockCreateSession).toHaveBeenCalledWith(
+        expect.objectContaining({ stitchCount: 150, parts: [] }),
+      );
+    });
+
+    it("words the question for a single stitch", async () => {
+      const { user } = await renderBox({ lockedProjectId: "monthly" });
+      await user.type(box("Not for a part"), "1");
+      await user.click(screen.getByRole("button", { name: "Log Stitches" }));
+
+      expect(
+        screen.getByRole("group", { name: "Which part was this stitch for?" }),
+      ).toBeInTheDocument();
+    });
+
+    it("asks on an edit only when it leaves more to no part than before", async () => {
+      const { user } = await renderBox({ lockedProjectId: "monthly", editSession: SHARED });
+
+      await user.clear(box("Not for a part"));
+      await user.type(box("Not for a part"), "30");
+      await user.click(screen.getByRole("button", { name: "Save Changes" }));
+      expect(
+        screen.getByRole("group", { name: "Which part were these 30 stitches for?" }),
+      ).toBeInTheDocument();
+
+      await user.clear(box("Not for a part"));
+      await user.type(box("Not for a part"), "10");
+      await user.click(screen.getByRole("button", { name: "Save Changes" }));
+      expect(mockUpdateSession.mock.calls[0][1]).toMatchObject({ stitchCount: 240 });
     });
   });
 

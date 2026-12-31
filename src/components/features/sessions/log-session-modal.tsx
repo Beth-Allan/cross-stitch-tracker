@@ -30,7 +30,16 @@ import {
   type PartChange,
 } from "./over-total";
 import { PartAmountRows } from "./part-amount-rows";
-import { hasNegative, savedAmounts, splitOf, totalOf, type PartAmounts } from "./part-amounts";
+import {
+  forNoPart,
+  giveToPart,
+  hasNegative,
+  savedAmounts,
+  splitOf,
+  totalOf,
+  type PartAmounts,
+} from "./part-amounts";
+import { WhichPartQuestion } from "./which-part-question";
 
 const NO_PARTS: LoggingPart[] = [];
 
@@ -77,6 +86,8 @@ export function LogSessionModal({
   const [stitchCount, setStitchCount] = useState("");
   /** What she typed beside each part; null until she types, when the saved split shows */
   const [typedAmounts, setTypedAmounts] = useState<PartAmounts | null>(null);
+  /** Parts given stitches by the "which part" question, whose rows stay in view */
+  const [pickedPartIds, setPickedPartIds] = useState<string[]>([]);
   const [hours, setHours] = useState("");
   const [minutes, setMinutes] = useState("");
   const [photoKey, setPhotoKey] = useState<string | null>(null);
@@ -85,11 +96,14 @@ export function LogSessionModal({
   const [showProjectDropdown, setShowProjectDropdown] = useState(false);
   const [projectSearch, setProjectSearch] = useState("");
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  /** True while the "which part" question waits for an answer */
+  const [askingPart, setAskingPart] = useState(false);
   /** What the "past 100%" question names while it waits for an answer; empty when it is not asked */
   const [overTotals, setOverTotals] = useState<OverTotal[]>([]);
   const [isPending, startTransition] = useTransition();
   const [isUploading, setIsUploading] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const saveRef = useRef<HTMLButtonElement>(null);
   // The object URL behind photoPreview, kept so it can be released when it stops being shown
   const previewUrlRef = useRef<string | null>(null);
 
@@ -143,9 +157,11 @@ export function LogSessionModal({
       setPhotoKey(null);
     }
     setTypedAmounts(null);
+    setPickedPartIds([]);
     setProjectSearch("");
     setShowDeleteConfirm(false);
     setShowProjectDropdown(false);
+    setAskingPart(false);
     setOverTotals([]);
   }, [isOpen, editSession, lockedProjectId]);
 
@@ -289,7 +305,25 @@ export function LogSessionModal({
       .flatMap(({ part, ...change }) => partPastSize(part, change) ?? []);
   }
 
-  function handleSave(confirmedOverTotal = false) {
+  function dropQuestions() {
+    setAskingPart(false);
+    setOverTotals([]);
+  }
+
+  // The question goes with its buttons, so the keyboard is handed to the one that logs
+  function handleGoBack() {
+    dropQuestions();
+    saveRef.current?.focus();
+  }
+
+  function handlePickPart(partId: string) {
+    setTypedAmounts(giveToPart(amounts, partId));
+    setPickedPartIds((current) => [...current, partId]);
+    handleGoBack();
+  }
+
+  /** Takes what she has already answered. The part is asked first: her pick can take one past 100%. */
+  function handleSave({ noPart = false, overTotal: confirmedOverTotal = false } = {}) {
     if (!isValid || isUploading) return;
 
     // The date box's max stops the picker but not a typed date. An edit that leaves the date alone
@@ -298,6 +332,12 @@ export function LogSessionModal({
       toast.error("Date cannot be in the future");
       return;
     }
+
+    if (hasParts && !noPart && moreForNoPart() > 0) {
+      setAskingPart(true);
+      return;
+    }
+    setAskingPart(false);
 
     if (!confirmedOverTotal) {
       const project = projectPastTotal();
@@ -430,11 +470,14 @@ export function LogSessionModal({
                         key={project.projectId}
                         type="button"
                         onClick={() => {
-                          if (project.projectId !== selectedProjectId) setTypedAmounts(null);
+                          if (project.projectId !== selectedProjectId) {
+                            setTypedAmounts(null);
+                            setPickedPartIds([]);
+                          }
                           setSelectedProjectId(project.projectId);
                           setShowProjectDropdown(false);
                           setProjectSearch("");
-                          setOverTotals([]);
+                          dropQuestions();
                         }}
                         className={`hover:bg-accent flex w-full items-center gap-3 px-3 py-2.5 text-left text-sm transition-colors ${
                           project.projectId === selectedProjectId
@@ -503,11 +546,14 @@ export function LogSessionModal({
             <PartAmountRows
               key={selectedProjectId}
               parts={projectParts}
-              savedPartIds={editingThisProject ? editSession.parts.map((part) => part.partId) : []}
+              keptPartIds={[
+                ...(editingThisProject ? editSession.parts.map((part) => part.partId) : []),
+                ...pickedPartIds,
+              ]}
               amounts={amounts}
               onChange={(next) => {
                 setTypedAmounts(next);
-                setOverTotals([]);
+                dropQuestions();
               }}
             />
           ) : (
@@ -623,6 +669,14 @@ export function LogSessionModal({
             )}
           </div>
 
+          {askingPart && (
+            <WhichPartQuestion
+              stitches={forNoPart(amounts)}
+              parts={projectParts}
+              onPick={handlePickPart}
+            />
+          )}
+
           {overTotals.length > 0 && (
             <div
               role="alert"
@@ -669,13 +723,27 @@ export function LogSessionModal({
           </div>
 
           <div className="flex items-center gap-2">
-            {overTotals.length > 0 ? (
+            {askingPart ? (
+              <>
+                <Button variant="ghost" onClick={handleGoBack}>
+                  Go Back
+                </Button>
+                <Button
+                  ref={saveRef}
+                  variant="outline"
+                  onClick={() => handleSave({ noPart: true })}
+                  disabled={isUploading}
+                >
+                  {isEditing ? "Save With No Part" : "Log With No Part"}
+                </Button>
+              </>
+            ) : overTotals.length > 0 ? (
               <>
                 <Button variant="ghost" onClick={() => setOverTotals([])} disabled={isPending}>
                   Go Back
                 </Button>
                 <Button
-                  onClick={() => handleSave(true)}
+                  onClick={() => handleSave({ noPart: true, overTotal: true })}
                   disabled={isPending || isUploading}
                   autoFocus
                 >
@@ -688,6 +756,7 @@ export function LogSessionModal({
                   {isEditing ? "Discard Changes" : "Discard"}
                 </Button>
                 <Button
+                  ref={saveRef}
                   onClick={() => handleSave()}
                   disabled={!isValid || isPending || isUploading}
                   className="disabled:opacity-40"
