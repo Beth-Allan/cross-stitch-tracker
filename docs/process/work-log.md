@@ -45,7 +45,7 @@ The queue is **Beth's to reorder anytime** — say the word in any session, or a
 `/progress` reads this queue and never changes it. **Opus is the default** lane; a row says when it is another (protocol §1).
 
 1. `/review G-9` — merges G-9, the shared need and have. **Lane: Fable**
-2. `/work-item G-10` — **the shared supply list**; then G-16, G-11 to G-15, G-4 to G-8
+2. `/work-item G-10` — **the shared supply list**; then G-16, G-11 to G-15, G-4 to G-8 (D-184)
 3. `/plan-feature statistics` — **More interesting statistics**, its own stage, after SALs and series (backlog)
 4. `/cleanup` — **the second half: eleven short questions**, written out (`notes.md`, "The rest of the 2026-12-25 cleanup"). The last is where F-31 to F-36 belong
 5. `/design-session` — **DS-1, the foundation session** — palette, type and token direction (D-06); output becomes D-1. **Lane: Fable.** Also carries P14's image question and D-23's Safari date-box question (backlog)
