@@ -33,6 +33,8 @@ export function SpotlightCard({
 
   if (!project) return null;
 
+  // Nothing stitched yet shows no bar, on a SAL as on any other project
+  const partsOut = project.partsOut?.percent ? project.partsOut : null;
   const isInProgress = project.status === "IN_PROGRESS" || project.status === "ON_HOLD";
 
   function handleShuffle() {
@@ -64,7 +66,7 @@ export function SpotlightCard({
         className={cn(
           "grid min-h-[260px] grid-cols-1 md:grid-cols-[320px_1fr]",
           // The second bar needs the room: at 300px the buttons under it are cut off
-          !project.partsOut && "max-h-[300px]",
+          !partsOut && "max-h-[300px]",
         )}
       >
         <div className="bg-muted relative overflow-hidden max-md:hidden">
@@ -73,7 +75,11 @@ export function SpotlightCard({
               src={imageUrl}
               alt={project.projectName}
               loading="lazy"
-              className="absolute inset-0 h-full w-full object-cover"
+              className={cn(
+                "h-full w-full object-cover",
+                // With no height limit, a tall cover would stretch the card
+                partsOut && "absolute inset-0",
+              )}
               style={getObjectPositionStyle(project.focalPointX, project.focalPointY)}
             />
           ) : (
@@ -121,11 +127,9 @@ export function SpotlightCard({
             </div>
           )}
 
-          {project.partsOut && project.partsOut.percent > 0 && (
-            <PartsOutProgress partsOut={project.partsOut} size="card" />
-          )}
+          {partsOut && <PartsOutProgress partsOut={partsOut} size="card" />}
 
-          {!project.partsOut && isInProgress && project.progressPercent > 0 && (
+          {!partsOut && isInProgress && project.progressPercent > 0 && (
             <div className="flex items-center gap-2.5">
               <div className="bg-muted h-2 flex-1 overflow-hidden rounded-full">
                 <div

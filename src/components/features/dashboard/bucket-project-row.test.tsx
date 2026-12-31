@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CAUGHT_UP, FOURTH_PART_IN } from "@/__tests__/mocks/factories";
-import { render, screen } from "@/__tests__/test-utils";
+import { barValues, render, screen } from "@/__tests__/test-utils";
 import { BucketProjectRow } from "./bucket-project-row";
 import type { BucketProject } from "@/types/dashboard";
 
@@ -21,9 +21,6 @@ const baseBucketProject = {
   focalPointX: null,
   focalPointY: null,
 } as BucketProject;
-
-const barValues = () =>
-  screen.queryAllByRole("progressbar").map((bar) => bar.getAttribute("aria-valuenow"));
 
 describe("BucketProjectRow", () => {
   describe("a SAL waiting for its next part", () => {

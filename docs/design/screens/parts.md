@@ -424,7 +424,8 @@ in the place of their one bar and its bare percentage. The parts-finished line s
 F-37b's own calls, for her to see on its preview: Currently Stitching's bars sit under the designer, not on the cover,
 where a second bar and its words could not be read; "Rediscover This One" grows taller for them; the list's phone line
 gives up its stitch count for them; the table on a phone has no progress column, so it says nothing there; and a
-progress row stays in the group its share of the whole design puts it in.
+progress row stays in the group its share of the whole design puts it in, so one whose whole size is not known says "Caught up"
+among the unstarted.
 
 ## 13. The Stats page
 

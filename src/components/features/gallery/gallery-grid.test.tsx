@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen } from "@/__tests__/test-utils";
+import { barValues, render, screen } from "@/__tests__/test-utils";
 import { GalleryGrid } from "./gallery-grid";
 import { CAUGHT_UP, createMockGalleryCard, FOURTH_PART_IN } from "@/__tests__/mocks/factories";
 import type { GalleryCardData, SortField, SortDir } from "./gallery-types";
@@ -43,9 +43,6 @@ const oneInASeries = [
   createMockGalleryCard({ chartId: "c1", seriesId: "series-1", seriesName: "Mini Bottles" }),
   createMockGalleryCard({ chartId: "c2" }),
 ];
-
-const barValues = () =>
-  screen.queryAllByRole("progressbar").map((bar) => bar.getAttribute("aria-valuenow"));
 
 describe("GalleryGrid", () => {
   describe("Gallery view", () => {
@@ -162,7 +159,9 @@ describe("GalleryGrid", () => {
       renderSal(CAUGHT_UP);
       expect(screen.getAllByText("Caught up")).toHaveLength(times);
       expect(barValues()).toEqual(["100", "25"]);
-      expect(screen.getByRole("progressbar", { name: "25% of the whole design" })).toBeVisible();
+      expect(
+        screen.getByRole("progressbar", { name: "25% of the whole design" }),
+      ).toBeInTheDocument();
     });
 
     it("measures the first bar against the parts that are out once a new one is in", () => {

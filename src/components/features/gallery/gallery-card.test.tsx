@@ -1,4 +1,4 @@
-import { render, screen } from "@/__tests__/test-utils";
+import { barValues, render, screen } from "@/__tests__/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { GalleryCard } from "./gallery-card";
 import { CAUGHT_UP, createMockGalleryCard, FOURTH_PART_IN } from "@/__tests__/mocks/factories";
@@ -23,9 +23,6 @@ vi.mock("next/link", () => ({
 }));
 
 vi.mock("@/lib/actions/chart-actions", () => ({ setWantToStartNext: vi.fn() }));
-
-const barValues = () =>
-  screen.queryAllByRole("progressbar").map((bar) => bar.getAttribute("aria-valuenow"));
 
 const sal = {
   status: "IN_PROGRESS",

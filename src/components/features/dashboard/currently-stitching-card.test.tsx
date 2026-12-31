@@ -1,5 +1,5 @@
 import { CAUGHT_UP, FOURTH_PART_IN } from "@/__tests__/mocks/factories";
-import { render, screen } from "@/__tests__/test-utils";
+import { barValues, render, screen } from "@/__tests__/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CurrentlyStitchingCard } from "./currently-stitching-card";
 import type { CurrentlyStitchingProject } from "@/types/dashboard";
@@ -56,9 +56,6 @@ function createMockProject(
     ...overrides,
   } as CurrentlyStitchingProject;
 }
-
-const barValues = () =>
-  screen.queryAllByRole("progressbar").map((bar) => bar.getAttribute("aria-valuenow"));
 
 describe("CurrentlyStitchingCard", () => {
   describe("a SAL waiting for its next part", () => {

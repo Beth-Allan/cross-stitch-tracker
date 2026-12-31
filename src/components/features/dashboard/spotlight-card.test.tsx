@@ -1,5 +1,5 @@
 import { CAUGHT_UP, FOURTH_PART_IN } from "@/__tests__/mocks/factories";
-import { render, screen } from "@/__tests__/test-utils";
+import { barValues, render, screen } from "@/__tests__/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { SpotlightCard } from "./spotlight-card";
 import type { SpotlightProject } from "@/types/dashboard";
@@ -91,9 +91,6 @@ function createMockSpotlight(overrides?: Partial<SpotlightProject>): SpotlightPr
     ...overrides,
   } as SpotlightProject;
 }
-
-const barValues = () =>
-  screen.queryAllByRole("progressbar").map((bar) => bar.getAttribute("aria-valuenow"));
 
 describe("SpotlightCard", () => {
   describe("a SAL waiting for its next part", () => {

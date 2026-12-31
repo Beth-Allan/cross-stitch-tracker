@@ -1,4 +1,4 @@
-import { render, type RenderOptions } from "@testing-library/react";
+import { render, screen, type RenderOptions } from "@testing-library/react";
 import type { ReactElement } from "react";
 
 /**
@@ -21,3 +21,7 @@ function customRender(
 export * from "@testing-library/react";
 export { customRender as render };
 export { default as userEvent } from "@testing-library/user-event";
+
+/** What each progress bar on the screen is filled to, in order. */
+export const barValues = () =>
+  screen.queryAllByRole("progressbar").map((bar) => bar.getAttribute("aria-valuenow"));
