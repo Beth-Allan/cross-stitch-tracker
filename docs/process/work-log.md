@@ -45,7 +45,7 @@ The queue is **Beth's to reorder anytime** — say the word in any session, or a
 `/progress` reads this queue and never changes it. **Opus is the default** lane; a row says when it is another (protocol §1).
 
 1. `/review G-9` — merges G-9, the shared need and have. **Lane: Fable**
-2. `/work-item G-10` — **the shared supply list**; then G-16, G-11 to G-15, G-4 to G-8 (D-184)
+2. `/work-item G-10` — **the shared supply list**; then G-16, G-11 to G-15, G-4 to G-8
 3. `/plan-feature statistics` — **More interesting statistics**, its own stage, after SALs and series (backlog)
 4. `/cleanup` — **the second half: eleven short questions**, written out (`notes.md`, "The rest of the 2026-12-25 cleanup"). The last is where F-31 to F-36 belong
 5. `/design-session` — **DS-1, the foundation session** — palette, type and token direction (D-06); output becomes D-1. **Lane: Fable.** Also carries P14's image question and D-23's Safari date-box question (backlog)
@@ -148,8 +148,8 @@ Briefs: `docs/process/build-plan.md`. Finished lines leave after 30 days (above)
   - **C-4a** Weeks Dye Works' floss (split from C-4; D-138) · built · 2026-12-26 · Opus 5.6 · PR #304
   - **C-4** the rest of the brands she buys · not yet briefed
 - **Stage S — SALs and sets, in parts** (D-139) · sealed 2026-12-30 · PR #380. Its item lines are in `journal/2026-12.md`; the next `/cleanup` moves its briefs to `build-plan-finished.md`.
-- **Stage G — shared projects** (D-148) · G-4 to G-8, G-10 to G-16 queued
-  - **G-9** the shared need and have · built, awaiting review · 2026-12-31 · Opus 5.6 · PR #PRNUM
+- **Stage G — shared projects** (D-148) · the rest queued
+  - **G-9** the shared need and have · built, awaiting review · 2026-12-31 · Opus 5.6 · PR #395
   - **G-3** leaving and ending · built · 2026-12-31 · Opus 5.6 · PR #394
   - **G-2**, **G-2b** making shared projects · built · 2026-12-31 · Opus 5.6 · PR #392, #393
   - **G-1** the shared-projects tables (D-185) · reviewed · 2026-12-31 · Fable 5.2 · PR #391
