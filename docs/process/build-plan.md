@@ -3998,7 +3998,8 @@ ruling it says so, and DS-8 puts it to her.
   the search row adds a colour to this project as it did. An unshared project's tab is unchanged.
 - **The session's calls:** a need she typed on the project before it shared is counted in the shared
   one, so its round arrow stays here, reading "Back to calculated: 1 sk for this project"; with one
-  project, the card reads "No other project shares these supplies yet."
+  project, the card reads "No other project shares these supplies yet."; removing a colour here leaves its
+  skeins with another project that lists it, as an untick will (call 4).
 - **Done-when:** test-first: the tab and its ring show the shared need and have with the mark; a have
   typed here shows on the group's page and on another member's tab; a stitch count changed here changes
   the shared need by G-R3; each write revalidates the stats tag (`testing-requirements.md`) and refuses

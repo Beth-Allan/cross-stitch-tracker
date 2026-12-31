@@ -42,13 +42,13 @@ const COLUMNS = [
 const CELL_CLASS = "border-muted border-b px-3 py-[5px]";
 const NUMBER_CELL_CLASS = `${CELL_CLASS} [font-variant-numeric:tabular-nums]`;
 
-type Saved = { success: true; have?: number } | { success: false; error: string };
+type Saved = { success: true; have?: number; need?: number } | { success: false; error: string };
 
 /** Answers with whether it was saved, or the figure it was saved as, for the box she typed in. */
 async function save(write: () => Promise<Saved>): Promise<boolean | number> {
   try {
     const result = await write();
-    if (result.success) return result.have ?? true;
+    if (result.success) return result.have ?? result.need ?? true;
     toast.error(result.error);
   } catch (error) {
     console.error("Saving a shared supply failed:", error);

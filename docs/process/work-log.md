@@ -147,7 +147,7 @@ Briefs: `docs/process/build-plan.md`. Finished lines leave after 30 days (above)
   - **C-4** the rest of the brands she buys · not yet briefed
 - **Stage S — SALs and sets, in parts** (D-139) · sealed 2026-12-30 · PR #380. Its item lines are in `journal/2026-12.md`; the next `/cleanup` moves its briefs to `build-plan-finished.md`.
 - **Stage G — shared projects** (D-148) · the rest queued
-  - **G-11** a shared project's Supplies tab · in progress · 2026-12-31 · Opus 5.6
+  - **G-11** a shared project's Supplies tab · built · 2026-12-31 · Opus 5.6 · PR #399
   - **G-16** unused colours leave the figures (D-187) · reviewed · 2026-12-31 · Fable 5.2 · PR #398
   - **G-10**, **G-10b** the shared list · built · 2026-12-31 · Opus 5.6 · PR #396, #397
   - **G-9** the shared need and have · reviewed · 2026-12-31 · Fable 5.2 · PR #395

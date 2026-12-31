@@ -335,6 +335,41 @@ describe("a shared project's own Supplies tab", () => {
     expect(await row(id)).toMatchObject({ need: 2 });
   });
 
+  it("answers a need with the one that counts, where more is worked out by now", async () => {
+    const { id, projects } = await sharing("thread", ones);
+    const tab = await tabOf(id, projects[0].lineId);
+    // Her screen shows 3; another window has since taken it to 7
+    await database.prisma.projectThread.update({
+      where: { id: projects[2].lineId },
+      data: { quantityRequired: 5 },
+    });
+
+    expect(await tab.updateQuantity("THREAD", projects[0].lineId, "need", 4)).toMatchObject({
+      success: true,
+      need: 7,
+    });
+    expect(await row(id)).toMatchObject({ typed: 4, need: 7, mustChoose: true });
+  });
+
+  it.each(KINDS)("leaves a removed %s's skeins with a project that still uses it", async (kind) => {
+    const { id, projects } = await sharing(kind, [{ have: 1 }, { notInUse: true }, { have: 1 }]);
+    const remove = {
+      thread: removeProjectThread,
+      bead: removeProjectBead,
+      specialty: removeProjectSpecialty,
+    }[kind];
+
+    assertSuccess(await remove(projects[0].lineId));
+    expect(await haves(kind)).toEqual([0, 2]);
+    expect(await row(id)).toMatchObject({ need: 1, have: 2 });
+
+    // Then to the one that lists it unticked, and with the last line they go
+    assertSuccess(await remove(projects[2].lineId));
+    expect(await haves(kind)).toEqual([2]);
+    assertSuccess(await remove(projects[1].lineId));
+    expect(await getSharedSupplyList("user-1", id)).toEqual([]);
+  });
+
   it("refuses another user's shared projects", async () => {
     const theirs = await sharing("thread", ones, "user-2");
     const mine = await sharing("thread", ones);

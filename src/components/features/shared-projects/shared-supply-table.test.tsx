@@ -105,6 +105,17 @@ beforeEach(() => {
 });
 
 describe("the shared supply table", () => {
+  it("shows the need that counts when more is worked out by the time hers is saved", async () => {
+    saveSharedNeed.mockResolvedValue({ success: true, need: 6 });
+    table(BLACK);
+
+    await type("Need for 310", "4");
+
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Need for 310" })).toHaveTextContent("6"),
+    );
+  });
+
   it("lists each supply with who uses it, its need marked as worked out, and its have", () => {
     table(BLACK, CREAM);
 

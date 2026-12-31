@@ -143,7 +143,10 @@ async function forgetUnlistedNeeds(tx: Prisma.TransactionClient, groupId: string
 }
 
 /** Removes a supply's line, and answers with what it held at that moment. */
-async function removeLine(tx: Prisma.TransactionClient, { kind, id }: SharedLine): Promise<number> {
+async function removeLine(
+  tx: Prisma.TransactionClient,
+  { kind, id }: Pick<SharedLine, "kind" | "id">,
+): Promise<number> {
   const removed = { where: { id }, select: { quantityAcquired: true } };
   const { quantityAcquired } =
     kind === "thread"
@@ -152,6 +155,32 @@ async function removeLine(tx: Prisma.TransactionClient, { kind, id }: SharedLine
         ? await tx.projectBead.delete(removed)
         : await tx.projectSpecialty.delete(removed);
   return quantityAcquired;
+}
+
+/**
+ * Takes a supply off one project that shares it. What its line holds stays with the others that list
+ * it, since a have is all of theirs, and goes only with the last line.
+ */
+export async function removeFromOne(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  sharedProjectsId: string,
+  removed: Pick<SharedLine, "kind" | "id">,
+): Promise<void> {
+  await holdSharedProjects(tx, userId, sharedProjectsId);
+  const projects = (await getProjectsWithLines(tx, userId, sharedProjectsId)) ?? [];
+  const isRemoved = ({ kind, id }: SharedLine) => kind === removed.kind && id === removed.id;
+  const line = projects.flatMap(({ lines }) => lines).find(isRemoved);
+
+  const inHand = await removeLine(tx, removed);
+  if (line && inHand > 0) {
+    const others = projects.filter(
+      (project) => !project.lines.some(isRemoved) && lineFor(project, line),
+    );
+    const takesOver = whoTakesOver(line, { leaving: [], staying: others });
+    if (takesOver) await giveTo(tx, takesOver.id, line, inHand);
+  }
+  await forgetUnlistedNeeds(tx, sharedProjectsId);
 }
 
 /** Adds to what a project has of a supply, on a new unticked line where it lists none. */

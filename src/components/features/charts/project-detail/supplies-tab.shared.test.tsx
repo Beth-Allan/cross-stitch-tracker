@@ -227,6 +227,15 @@ describe("a shared project's Supplies tab", () => {
     expect(updateProjectSupplyQuantity).not.toHaveBeenCalled();
   });
 
+  it("shows the need that counts when more is worked out by the time hers is saved", async () => {
+    saveSharedNeed.mockResolvedValue({ success: true, need: 6 });
+    tab();
+
+    await type("Need for 310", "4");
+
+    await waitFor(() => expect(box("Need for 310")).toHaveTextContent("6"));
+  });
+
   it("does the same for beads", async () => {
     saveSharedHave.mockResolvedValue({ success: true, have: 1 });
     tab({

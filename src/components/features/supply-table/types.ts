@@ -160,9 +160,12 @@ export interface CreateSupplyData {
   colorFamily?: ColorFamily;
 }
 
-/** `have` is the figure a have was saved as, where that can be less than the one sent. */
+/**
+ * `have` is the figure a have was saved as, where that can be less than the one sent, and `need` the
+ * need that counts once hers is saved, where that can be more.
+ */
 export type Result =
-  { success: true; id?: string; have?: number } | { success: false; error: string };
+  { success: true; id?: string; have?: number; need?: number } | { success: false; error: string };
 
 /**
  * Adapter interface abstracting data operations for the supply table.

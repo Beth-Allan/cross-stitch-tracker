@@ -157,6 +157,7 @@ export async function saveHaveForAll(
 /**
  * Keeps a need of hers, or drops it when null. It is kept with the worked-out need her screen showed,
  * which a page left open may have shown lower than it is by now: she is then still asked about the rise.
+ * Answers with the need that counts, which is then the larger of the two.
  */
 export async function saveNeedForAll(
   tx: Prisma.TransactionClient,
@@ -164,7 +165,7 @@ export async function saveNeedForAll(
   groupId: string,
   { kind, supplyId }: Supply,
   typed: { need: number; against: number | null } | null,
-): Promise<void> {
+): Promise<number | null> {
   await holdSupply(tx, userId, groupId, { kind, supplyId });
   const hers = typed && { typedNeed: typed.need, workedOutNeed: typed.against };
 
@@ -199,4 +200,7 @@ export async function saveNeedForAll(
       });
     }
   }
+
+  const now = await getSupplyWithLines(tx, userId, groupId, { kind, supplyId });
+  return now?.figures.need ?? null;
 }

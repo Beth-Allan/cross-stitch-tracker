@@ -171,7 +171,7 @@ export function SupplyTable({
               return;
             }
             sayIfHeld(value, result.have);
-            resolve(result.have ?? true);
+            resolve(result.have ?? result.need ?? true);
           } catch (error) {
             console.error("Update supply quantity failed:", error);
             toast.error("Couldn't update value. Try again.");
