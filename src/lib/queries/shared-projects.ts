@@ -9,6 +9,7 @@ import {
   PART_SIZE_SELECT,
   PROJECT_PARTS_SELECT,
 } from "@/lib/utils/size-category";
+import { stitchesOf } from "@/lib/utils/colour-stitches";
 import { brandWithLine } from "@/lib/utils/supply-label";
 import type {
   ProjectWithLines,
@@ -109,6 +110,9 @@ export async function getProjectsWithLines(
           projectThreads: {
             select: {
               ...LINE_SELECT,
+              stitchCount: true,
+              isNeedOverridden: true,
+              parts: { select: { stitchCount: true } },
               thread: {
                 select: {
                   id: true,
@@ -126,6 +130,8 @@ export async function getProjectsWithLines(
           projectBeads: {
             select: {
               ...LINE_SELECT,
+              quantityRequired: true,
+              parts: { select: { id: true } },
               bead: {
                 select: {
                   id: true,
@@ -143,6 +149,8 @@ export async function getProjectsWithLines(
           projectSpecialty: {
             select: {
               ...LINE_SELECT,
+              quantityRequired: true,
+              parts: { select: { id: true } },
               specialtyItem: {
                 select: {
                   id: true,
@@ -166,33 +174,58 @@ export async function getProjectsWithLines(
     hasFabric: project.fabric !== null,
     lines: [
       ...project.projectThreads.map(({ thread, ...line }) =>
-        sharedLine("thread", line, {
-          ...thread,
-          code: thread.colorCode,
-          brand: brandWithLine(thread.brand.name, thread.line.name),
-        }),
+        sharedLine(
+          "thread",
+          { ...line, hasTypedNeed: line.isNeedOverridden, hasStitches: stitchesOf(line) > 0 },
+          {
+            ...thread,
+            code: thread.colorCode,
+            brand: brandWithLine(thread.brand.name, thread.line.name),
+          },
+        ),
       ),
       ...project.projectBeads.map(({ bead, ...line }) =>
-        sharedLine("bead", line, {
-          ...bead,
-          code: bead.productCode,
-          brand: brandWithLine(bead.brand.name, bead.line),
-        }),
+        sharedLine(
+          "bead",
+          { ...line, ...typedOnOther(line) },
+          {
+            ...bead,
+            code: bead.productCode,
+            brand: brandWithLine(bead.brand.name, bead.line),
+          },
+        ),
       ),
       ...project.projectSpecialty.map(({ specialtyItem, ...line }) =>
-        sharedLine("specialty", line, {
-          ...specialtyItem,
-          code: specialtyItem.productCode,
-          brand: specialtyItem.brand.name,
-        }),
+        sharedLine(
+          "specialty",
+          { ...line, ...typedOnOther(line) },
+          {
+            ...specialtyItem,
+            code: specialtyItem.productCode,
+            brand: specialtyItem.brand.name,
+          },
+        ),
       ),
     ],
   }));
 }
 
+/** A bead or specialty item has no stitches, and starts at a need of 1: any other is one she typed. */
+const typedOnOther = ({ quantityRequired }: { quantityRequired: number }) => ({
+  hasTypedNeed: quantityRequired !== 1,
+  hasStitches: false,
+});
+
 function sharedLine(
   kind: SharedLine["kind"],
-  line: { id: string; quantityAcquired: number; notInUse: boolean },
+  line: {
+    id: string;
+    quantityAcquired: number;
+    notInUse: boolean;
+    hasTypedNeed: boolean;
+    hasStitches: boolean;
+    parts: unknown[];
+  },
   supply: Pick<SharedLine, "code" | "hexColor" | "brand" | "discontinued" | "substituteNote"> & {
     id: string;
     colorName: string;
@@ -211,5 +244,8 @@ function sharedLine(
     substituteNote: supply.substituteNote,
     inHand: line.quantityAcquired,
     notInUse: line.notInUse,
+    hasTypedNeed: line.hasTypedNeed,
+    hasStitches: line.hasStitches,
+    isOnParts: line.parts.length > 0,
   };
 }

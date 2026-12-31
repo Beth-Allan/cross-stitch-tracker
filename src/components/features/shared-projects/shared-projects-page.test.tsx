@@ -25,6 +25,7 @@ vi.mock("@/lib/actions/shared-project-actions", () => ({
 }));
 
 vi.mock("@/lib/actions/shared-supply-actions", () => ({}));
+vi.mock("@/lib/actions/supply-actions", () => ({}));
 
 const { SharedProjectsPage } = await import("./shared-projects-page");
 
@@ -61,7 +62,10 @@ function page(shared = TRIO, supplies: SharedSupplyRow[] = []) {
   );
 }
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => [] }));
+});
 
 describe("the shared projects' page", () => {
   it("names them, counts them, and lists each project with its status and progress", () => {
@@ -83,7 +87,6 @@ describe("the shared projects' page", () => {
     page({ ...TRIO, projects: TRIO.projects.slice(0, 1) });
 
     expect(screen.getByText("1 project · one supply list")).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Supplies" })).not.toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Fabric" })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Shared projects actions" }));
     const items = await screen.findAllByRole("menuitem");
@@ -108,11 +111,25 @@ describe("the shared projects' page", () => {
         joinedSince: [],
         have: 0,
         soFar: [],
+        removing: {
+          from: ["Sugar Skull", "Marigolds"],
+          need: false,
+          stitches: false,
+          parts: false,
+        },
       },
     ]);
 
     expect(screen.getByRole("heading", { name: "Supplies" })).toBeVisible();
     expect(screen.getByRole("row", { name: /310/ })).toBeVisible();
+  });
+
+  it("shows Supplies before any colour, with its search row", () => {
+    page();
+
+    expect(screen.getByRole("heading", { name: "Supplies" })).toBeVisible();
+    expect(screen.getByRole("combobox")).toBeVisible();
+    expect(screen.getByText("0 colours")).toBeVisible();
   });
 
   it("opens the box that adds projects", async () => {

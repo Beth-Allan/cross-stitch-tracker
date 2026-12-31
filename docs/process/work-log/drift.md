@@ -41,6 +41,21 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-31 · D-186 · The shared supply list goes live before the shopping list knows about sharing — ruled at `/work-item G-10`
+
+**What needed a ruling.** G-10 (PR #396) lets Beth type one have for all her shared projects. The shopping list and the
+kitting marks read each project's own need until G-12 to G-14. Three projects with 500 stitches of one colour need 1 skein
+between them, but the list asks for 1 each: with 1 bought, the other two stay on the list and cannot be ticked off, and
+their kitted percentages stay short.
+
+**Surfaced to Beth** with G-10's preview: put it live now, with the shopping list catching up later, or hold it until the
+shopping list is done. She was told both effects above.
+
+**Her ruling, 2026-12-31.** "Yes, go live".
+
+**What it changes.** Nothing in the plan. A shared colour that stays on the shopping list before G-14 is this, and not a
+new fault. (This row rode on G-10b's PR.)
+
 ### 2026-12-31 · D-185 · Shared projects sit in the order they joined, and the security checklist names the safe way to join — ruled at `/review G-1`
 
 **What needed a ruling.** Two things the review of G-1 (PR #391) found in the builder's docs. **(a)** The builder added

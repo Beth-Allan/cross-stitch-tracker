@@ -1,11 +1,18 @@
 import type { Prisma } from "@/generated/prisma/client";
-import { CannotShareError, holdSharedProjects } from "@/lib/actions/shared-project-members";
+import {
+  CannotShareError,
+  holdSharedProjects,
+  removingLines,
+} from "@/lib/actions/shared-project-members";
 import { getSupplyWithLines } from "@/lib/queries/shared-figures";
 import { mostToHave, shareOut } from "@/lib/utils/shared-have";
 import type { SharedLine } from "@/types/shared-projects";
 
+/** Why a supply is not added again: a page read before another tab added it still offers it. */
+export const ON_THE_LIST_ALREADY = "That is on the shared list already.";
+
 /**
- * What she types for a supply that projects share. Each write holds the shared projects before it
+ * What she types for a supply that projects share, and what is on their list. Each write holds the shared projects before it
  * touches a line, in the order `shared-project-members.ts` gives, so none works from what another is
  * about to change. It lives outside the action files because an export from one of those is an address
  * anyone can call.
@@ -59,18 +66,77 @@ export async function saveLineHave(
   return have;
 }
 
+async function holdHers(tx: Prisma.TransactionClient, userId: string, sharedProjectsId: string) {
+  if (!(await holdSharedProjects(tx, userId, sharedProjectsId))) {
+    throw new CannotShareError("Shared projects not found");
+  }
+}
+
 async function holdSupply(
   tx: Prisma.TransactionClient,
   userId: string,
   sharedProjectsId: string,
   supply: Supply,
 ) {
-  if (!(await holdSharedProjects(tx, userId, sharedProjectsId))) {
-    throw new CannotShareError("Shared projects not found");
-  }
+  await holdHers(tx, userId, sharedProjectsId);
   const shared = await getSupplyWithLines(tx, userId, sharedProjectsId, supply);
   if (!shared) throw new CannotShareError("That is no longer on the shared list. Reload the page.");
   return shared;
+}
+
+/**
+ * Puts a supply on the shared list, in use on every project there. A line with no stitches typed
+ * needs 1, which is what the database gives a new one.
+ */
+export async function addForAll(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  sharedProjectsId: string,
+  supply: Supply,
+): Promise<void> {
+  await holdHers(tx, userId, sharedProjectsId);
+  if (await getSupplyWithLines(tx, userId, sharedProjectsId, supply)) {
+    throw new CannotShareError(ON_THE_LIST_ALREADY);
+  }
+  const projects = await tx.project.findMany({
+    where: { groupId: sharedProjectsId, userId },
+    select: { id: true },
+  });
+
+  const { kind, supplyId } = supply;
+  const lines = projects.map(({ id }) => ({ projectId: id }));
+  if (kind === "thread") {
+    await tx.projectThread.createMany({
+      data: lines.map((line) => ({ ...line, threadId: supplyId })),
+    });
+  } else if (kind === "bead") {
+    await tx.projectBead.createMany({ data: lines.map((line) => ({ ...line, beadId: supplyId })) });
+  } else {
+    await tx.projectSpecialty.createMany({
+      data: lines.map((line) => ({ ...line, specialtyItemId: supplyId })),
+    });
+  }
+}
+
+/** Takes a supply off every project, ticked or not, and what she typed for it with it. */
+export async function removeForAll(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  sharedProjectsId: string,
+  supply: Supply,
+): Promise<void> {
+  await holdSupply(tx, userId, sharedProjectsId, supply);
+  const { kind, supplyId } = supply;
+  const project = { groupId: sharedProjectsId, userId };
+  await removingLines(tx, userId, sharedProjectsId, () => {
+    if (kind === "thread") {
+      return tx.projectThread.deleteMany({ where: { threadId: supplyId, project } });
+    }
+    if (kind === "bead") {
+      return tx.projectBead.deleteMany({ where: { beadId: supplyId, project } });
+    }
+    return tx.projectSpecialty.deleteMany({ where: { specialtyItemId: supplyId, project } });
+  });
 }
 
 /** Shares a have out across the projects' own lines, and answers with the total that was saved. */

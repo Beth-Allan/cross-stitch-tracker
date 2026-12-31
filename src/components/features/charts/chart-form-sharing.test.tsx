@@ -122,10 +122,9 @@ describe("Shares supplies with, on the Add Chart form", () => {
 
     expect(
       screen.getByText(
-        "You type the name. Nothing is shared yet: Create saves Sugar Skull and starts Halloween Pair with it as the first project. The others pick this name when you add them.",
+        "You type the name. Nothing is shared yet: Create saves Sugar Skull and starts Halloween Pair with it as the first project. The others pick this name when you add them, and the colours are added once, on the shared page.",
       ),
     ).toBeInTheDocument();
-    expect(screen.queryByText(/colours are added once/)).not.toBeInTheDocument();
 
     await create(user);
     await waitFor(() => expect(mockCreateChart).toHaveBeenCalledTimes(1));

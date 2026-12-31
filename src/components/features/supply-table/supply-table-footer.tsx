@@ -8,7 +8,7 @@ interface SupplyTableFooterProps {
   unknownNeedCount: number;
   /** Set while some need may still grow, which the total then may too */
   isSoFar?: boolean;
-  /** The shared list counts what is on it, and says nothing of adding */
+  /** The shared list counts what is on it, and says whom a new colour counts for */
   isShared?: boolean;
 }
 
@@ -28,8 +28,8 @@ export function SupplyTableFooter({
   const isMixed = totalCount > 0 && (threadCount === 0 || beadCount + specialtyCount > 0);
 
   return (
-    <div className="border-border text-muted-foreground flex items-center justify-between border-t px-4 py-3 text-sm">
-      <div className="flex items-center gap-4">
+    <div className="border-border text-muted-foreground flex items-center justify-between gap-3 border-t px-4 py-3 text-sm">
+      <div className="flex flex-wrap items-center gap-x-4">
         <span>
           {isMixed
             ? `${totalCount} ${totalCount === 1 ? "supply" : "supplies"}${added}`
@@ -39,11 +39,11 @@ export function SupplyTableFooter({
           {totalLabel(isMixed, totalSkeinsNeeded, totalItemsNeeded, unknownNeedCount, isSoFar)}
         </span>
       </div>
-      {!isShared && (
-        <span className="text-muted-foreground/70 text-xs">
-          Enter add &middot; Tab override &middot; Esc clear
-        </span>
-      )}
+      <span className="text-muted-foreground/70 text-right text-xs">
+        {isShared
+          ? "A new colour counts for every project"
+          : "Enter add · Tab override · Esc clear"}
+      </span>
     </div>
   );
 }

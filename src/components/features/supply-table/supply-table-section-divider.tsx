@@ -6,6 +6,8 @@ interface SupplyTableSectionDividerProps {
   count: number;
   /** How many columns its table has */
   columns?: number;
+  /** Set to show the heading over an empty section, which is left out otherwise */
+  showsNone?: boolean;
 }
 
 export function SupplyTableSectionDivider({
@@ -13,8 +15,9 @@ export function SupplyTableSectionDivider({
   label,
   count,
   columns = 7,
+  showsNone = false,
 }: SupplyTableSectionDividerProps) {
-  if (count === 0) return null;
+  if (count === 0 && !showsNone) return null;
 
   return (
     <tr>

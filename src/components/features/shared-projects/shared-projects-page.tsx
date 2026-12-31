@@ -36,12 +36,13 @@ export function SharedProjectsPage({
           ))}
         </ul>
       </section>
-      {supplies.length > 0 && (
-        <section>
-          <h2 className="font-heading text-foreground mb-3 text-base font-semibold">Supplies</h2>
-          <SharedSupplyTable sharedProjectsId={shared.id} supplies={supplies} />
-        </section>
-      )}
+      <section>
+        <h2 className="font-heading text-foreground mb-3 text-base font-semibold">Supplies</h2>
+        <SharedSupplyTable
+          sharedProjects={{ id: shared.id, name: shared.name }}
+          supplies={supplies}
+        />
+      </section>
     </div>
   );
 }
