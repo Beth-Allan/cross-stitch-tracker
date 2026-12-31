@@ -48,7 +48,17 @@ and `me` (whose page: `a`, `b`, `c`).
 The Supplies tab and the shopping list were copied from `supply-table/` and `features/shopping/` as they stood on
 2026-12-31. To look before sending: an `iframe` of the exact width in a local page, screenshot with headless Chrome
 (`--allow-file-access-from-files`). Its drawings are owed to the Claude Design project too: `DesignSync` was not in
-this session either, nor in the second sitting.
+this session either, nor in the second sitting or the third.
+
+"Shared projects: second look" (third sitting), questions 6 to 13 and "The rest" (C1 to C14):
+https://claude.ai/artifact/GdxvMzFiF4zpi3nLFaZNJu (slug `7ea2514b-de5b-4c39-b88c-332180566a12`). The first look's files
+plus `mock-f.js`, which `build.mjs` and `mock.html` there name too; its `mock-g.js` hands its helpers on as `PM.G8` and
+takes the shopping list's fabric line from `PM.shopFabric`. Addresses: `s=fab` (`say`, 6A; `links`, 6B; each with
+`fs=none`, `pick` or `done`), `s=fpage` (`list`, `scale`), `s=fform` (`locked`, `ticks`, `delete`), `s=dive`, `s=leave`
+(`menu`, `words`, `split`, `gmenu`, `end`; `me=c` is Guitar), `s=cards` (`plain`, `named`), and `s=shop&v=project` with
+`sf=one` or `sf=each`. The fabric page, its form and Pattern Dive's tab were copied from `fabric-detail.tsx`,
+`fabric-form-modal.tsx` and `fabric-requirements-tab.tsx` as they stood on 2026-12-31. Questions 12 and 13 and "The
+rest" have no drawings: their words are in that page's `index.html`.
 
 ## DS-8, the third sitting · what is ruled, what is open, and where to start — `/design-session` DS-8
 
