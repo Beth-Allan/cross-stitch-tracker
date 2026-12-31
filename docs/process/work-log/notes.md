@@ -15,10 +15,10 @@ write yours with a clear "this is done when…" so a later session can tell.
 
 ---
 
-## Design drawings · how DS-7's two pages are made, and what is still owed (D-08) — any `/design-session`
+## Design drawings · how DS-7's and DS-8's pages are made, and what is still owed (D-08) — any `/design-session`
 
-**Done when:** every drawing on both pages is in the "Cross Stitch Tracker" Claude Design project, and a later
-design session has its own pages to copy from. Then retire this note.
+**Done when:** every drawing on every page named here, DS-7's and DS-8's, is in the "Cross Stitch Tracker" Claude
+Design project, and DS-8's canon lists its own drawings' addresses. Then retire this note.
 
 **Owed.** Every drawing shown at DS-7, picked or not, goes to the "Cross Stitch Tracker" Claude Design project
 (D-08). The `DesignSync` tool was in none of DS-7's four sessions, and Beth has been told each time. The first
@@ -53,13 +53,16 @@ this session either.
 **Read first:** D-179 (`drift.md`), which has her words and what is and is not ruled, and the first look's page ("Design
 drawings", above). Its brief is `npm run -s brief DS-8`, with G-0.
 
-**Open the sitting with three things left over from the first look**, before any new drawing:
+**Open the sitting with what is left over from the first look**, before any new drawing:
 
-1. **Question 4.** She leans to 4B (each project ticks the shared colours it uses, in the box a SAL part uses) and said
-   "I'm not sure either are perfect?". Ask what is off about each, then draw a third way. One to have ready: the tick
-   list on the project's Supplies tab itself, not in a box.
-2. **Question 5,** the shopping list's three views: she has said nothing yet.
-3. **The Add Chart form's three steps:** she has not said they read right.
+1. **Question 4.** 4A (`s=colours&v=list`) is on the shared list: under every colour a tick for each project, tapped
+   to take it off. 4B (`v=tab`, `v=box`) is on each project: its Supplies tab says how many of the shared colours it
+   uses, and "Choose colours" opens the box a SAL part uses. She leans to 4B and said "I'm not sure either are
+   perfect?". Ask what is off about each, then draw a third way. One to have ready: the tick list in the rows of the
+   project's Supplies tab itself, with no box to open.
+2. **VOC-013 is taken** (D-179, its last paragraph): the word and "It varies" take the next two free numbers.
+3. **Question 5,** the shopping list's three views: she has said nothing yet.
+4. **The Add Chart form's three steps:** she has not said they read right.
 
 **Then the second look,** numbered on from 6, on a page of its own copied from the first: fabric (one piece or a piece
 each, where she says which, the sizes list, the fabric page and form with several projects, Pattern Dive's tab, and what

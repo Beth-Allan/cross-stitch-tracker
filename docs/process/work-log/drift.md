@@ -85,7 +85,10 @@ of a shared project's Supplies tab; a need or a have typed on that tab changes i
 the briefs against it (its done-when): G-2 gains the Add Chart box and adding a colour on the shared page, and G-10 and
 G-11 lose the assumption that every colour arrives through one project's tab. One thing the next sitting must settle
 before G-1, because it can ask for a column: what holds a colour that is on the shared list and that no project is
-ticked for. "It varies" (②) is a domain fact, and is recorded by `/stitch-fact`'s steps with VOC-013 when the canon lands.
+ticked for. "It varies" (②) is a domain fact, recorded by `/stitch-fact`'s steps when the canon lands, beside the word "Shared
+projects". **Neither is VOC-013:** D-148 and DS-8's brief name that number for the word, and a fact of 2026-12-28 took
+it the next day (VOC-014 is taken too). The two facts take the next two free numbers, and the brief's done-when is
+corrected with the other briefs.
 The rest of DS-8 is queued as its second sitting (`notes.md`, "DS-8, the second sitting").
 
 ### 2026-12-30 · D-178 · Giving a session to a part warns before it takes stitches from another — ruled at `/work-item F-38b`
