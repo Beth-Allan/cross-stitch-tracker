@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Check, Layers } from "lucide-react";
 import { InfoCard } from "@/components/features/charts/info-card";
+import { Button } from "@/components/ui/button";
 import { useSteadyImageUrl } from "@/components/hooks/use-steady-image-url";
 import { cn } from "@/lib/utils";
 import { formatNumber } from "@/lib/utils/format-number";
@@ -27,7 +28,10 @@ interface PartsCardProps {
   lastStitched: PartData | null;
   /** Addresses for the pictures, by storage key */
   imageUrls: Record<string, string>;
+  /** Logged stitches given to no part, 0 where that is not known */
+  noPartStitches: number;
   onSeeAll: () => void;
+  onGiveToPart: () => void;
 }
 
 /** The reminder on the Overview: how many parts are finished, and how far along each one is. */
@@ -37,7 +41,9 @@ export function PartsCard({
   partsOut,
   lastStitched,
   imageUrls,
+  noPartStitches,
   onSeeAll,
+  onGiveToPart,
 }: PartsCardProps) {
   const { finished, all, toGo, toCome } = partsTally(parts, partsExpected);
   const waitingSquares = Math.min(toCome, MAX_WAITING_SQUARES);
@@ -68,6 +74,7 @@ export function PartsCard({
           </p>
           {partsOut && <PartsOutLine {...partsOut} />}
         </div>
+        {noPartStitches > 0 && <NoPartLine stitches={noPartStitches} onGive={onGiveToPart} />}
         <ol aria-label="Parts" className="flex flex-wrap gap-x-1.5 gap-y-3">
           {parts.map((part, index) => (
             <PartSquare
@@ -109,6 +116,26 @@ export function PartsCard({
         )}
       </div>
     </InfoCard>
+  );
+}
+
+function NoPartLine({ stitches, onGive }: { stitches: number; onGive: () => void }) {
+  const isOne = stitches === 1;
+  return (
+    <div className="border-warning-border bg-warning-muted text-warning-muted-foreground flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-lg border p-3 text-sm">
+      <p>
+        <span className="font-mono font-semibold tabular-nums">{formatNumber(stitches)}</span>{" "}
+        {isOne ? "stitch has" : "stitches have"} no part yet
+      </p>
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={onGive}
+        className="text-foreground min-h-11 md:min-h-0"
+      >
+        Give {isOne ? "it" : "them"} to a part
+      </Button>
+    </div>
   );
 }
 

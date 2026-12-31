@@ -11,6 +11,7 @@ interface ProjectTabsProps {
   suppliesContent: React.ReactNode;
   sessionsContent: React.ReactNode;
   partsTabRef?: React.Ref<HTMLButtonElement>;
+  sessionsTabRef?: React.Ref<HTMLButtonElement>;
 }
 
 export function ProjectTabs({
@@ -19,6 +20,7 @@ export function ProjectTabs({
   suppliesContent,
   sessionsContent,
   partsTabRef,
+  sessionsTabRef,
 }: ProjectTabsProps) {
   const [tab, setTab] = useQueryState(
     "tab",
@@ -42,7 +44,7 @@ export function ProjectTabs({
         <TabsTrigger value="supplies" className="min-h-11">
           Supplies
         </TabsTrigger>
-        <TabsTrigger value="sessions" className="min-h-11">
+        <TabsTrigger ref={sessionsTabRef} value="sessions" className="min-h-11">
           Sessions
         </TabsTrigger>
       </TabsList>
