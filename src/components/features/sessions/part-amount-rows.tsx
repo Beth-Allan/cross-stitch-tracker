@@ -6,15 +6,13 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { formatNumber } from "@/lib/utils/format-number";
 import type { LoggingPart } from "@/types/session";
-import { NO_PART, totalOf, type PartAmounts } from "./part-amounts";
-
-const UNFINISHED_SHOWN = 3;
+import { NO_PART, offeredFirst, totalOf, type PartAmounts } from "./part-amounts";
 
 interface PartAmountRowsProps {
   /** In the order they are listed, the finished ones last */
   parts: LoggingPart[];
-  /** Parts the saved session was given to, which are never tucked away */
-  savedPartIds: string[];
+  /** Parts never tucked away: the saved session's own, and any she gave stitches to by its button */
+  keptPartIds: string[];
   amounts: PartAmounts;
   onChange: (amounts: PartAmounts) => void;
 }
@@ -31,18 +29,12 @@ function tuckedLine(tucked: LoggingPart[]): string {
 }
 
 /** A number box beside each part, in place of the single stitch count. */
-export function PartAmountRows({ parts, savedPartIds, amounts, onChange }: PartAmountRowsProps) {
+export function PartAmountRows({ parts, keptPartIds, amounts, onChange }: PartAmountRowsProps) {
   const id = useId();
   const [showAll, setShowAll] = useState(false);
   const rowsRef = useRef<HTMLDivElement>(null);
 
-  const first = new Set([
-    ...parts
-      .filter((part) => !part.finished)
-      .slice(0, UNFINISHED_SHOWN)
-      .map((part) => part.id),
-    ...savedPartIds,
-  ]);
+  const first = new Set([...offeredFirst(parts).map((part) => part.id), ...keptPartIds]);
   const shown = showAll ? parts : parts.filter((part) => first.has(part.id));
   const tucked = parts.filter((part) => !shown.includes(part));
 

@@ -44,7 +44,7 @@ CLAUDE.md's "Session discipline".
 The queue is **Beth's to reorder anytime** — say the word in any session, or at `/cleanup`.
 `/progress` reads this queue and never changes it. **Opus is the default** lane; a row says when it is another (protocol §1).
 
-1. `/work-item F-38` — **Stitches get given to a part**: ways to encourage it, drawn for you first (D-176)
+1. `/work-item F-38b` — **The Parts card says how many stitches have no part**, with a button to sort them out (D-177)
 2. `/design-session` — **DS-8, how shared projects look**. **Lane: Fable**
 3. `/work-item G-1` — **the shared-projects tables**; G-2 to G-14 follow
 4. `/plan-feature statistics` — **More interesting statistics**, its own stage, after SALs and series (backlog)
@@ -124,7 +124,8 @@ Briefs: `docs/process/build-plan.md`. Finished lines leave after 30 days (above)
   - **F-31** to **F-36** six small-fault items (D-132) · queued
   - **F-37** "Caught up" on a SAL's own page (D-175, D-176) · built · 2026-12-30 · Opus 5.6 · PR #381
   - **F-37b** the same on the cards · built · 2026-12-30 · Opus 5.6 · PR #382
-  - **F-38** stitches get given to a part (D-176) · queued
+  - **F-38** the logging box asks which part stitches are for (D-177) · built · 2026-12-30 · Opus 5.6 · PR #383
+  - **F-38b** the Parts card says how many stitches have no part (D-177) · queued
 - **Stage R — process-enabling fixes** · R-1, R-2 and R-3 finished; their lines have left. Nothing live.
 - **Stage C — the supply catalogues**
   - **C-1** the catalogue loader · reviewed · 2026-12-03 · Opus 5.5 · PR #163

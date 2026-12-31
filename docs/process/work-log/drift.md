@@ -41,6 +41,27 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2026-12-30 · D-177 · How the app encourages giving stitches to a part — ruled at `/work-item F-38`
+
+**What needed a ruling.** D-176 ③ asked for "ways to STRONGLY encourage all the stitches to be properly logged", and left
+open which ways, and which stitches they should count.
+
+**Surfaced to Beth**, drawn on a private page (its address is in `docs/design/screens/parts.md`, "The drawings"): the
+logging box asking once, as a question with a button per part (1A) or as a plain "Log them anyway?" (1B); and a line on
+the Overview's Parts card that opens the sessions with no part (2).
+
+**Her rulings, 2026-12-30**, each the option she picked:
+
+- ① **Which ways.** "Both (Recommended)".
+- ② **How the box asks.** "1A: which part? (Recommended)": "One tap moves the number to that part, then you log as usual."
+- ③ **What the line counts.** "Every session (Recommended)": sessions from before the parts were added too, so the line
+  "stays until you give them all to parts". Starting stitches are left out, as put to her: the app has no way to give
+  them to a part.
+
+**What it changes.** Picking a part is still never required (S-R3): "Log With No Part" stays. F-38 builds the box's
+question, F-38b the card's line. Tests that logged stitches to no part now answer the question first; none was removed.
+"Leaving them so is fine" (canon §11) still holds of older sessions, but the line now mentions them.
+
 ### 2026-12-30 · D-176 · How "Caught up" looks, where it shows, and which stitches count — ruled at `/work-item F-37`
 
 **What needed a ruling.** D-175 left three things open: how it looks, where it shows, and whether stitches given to no

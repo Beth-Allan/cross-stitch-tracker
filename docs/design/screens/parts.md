@@ -31,6 +31,10 @@ A third, "Caught up on a SAL" (F-37; D-176), holds the two bars of §9 and the o
 bar with stripes: https://claude.ai/artifact/Lh6j4DqS6Nkx6Cj7qYvwrD (slug `9f76e9de-c1d8-494b-8f09-46ee698a6d76`). Its
 drawings are on its one page, from `mock-c.js`.
 
+A fourth, "Getting stitches into a part" (F-38; D-177), holds the logging box's question both ways and the Parts card's
+line: https://claude.ai/artifact/R168byFHWKymwVdTFtSL51 (slug `c25e7d6f-89de-46c4-b618-fd9ee2b835ec`). Its drawings are
+on its one page too, from `mock-d.js`.
+
 Each drawing is one address of the second page's `mock.html`, which draws the first look's screens
 too. This file names a drawing by what follows the `#`, for example `s=project&v=tab`. Two more
 parts of the address apply to every drawing: `d=` picks the example project (`twelve`, a set of
@@ -297,6 +301,14 @@ separate count to fill in:
 - "Total", which adds itself: 150 beside March and 80 beside April read 230
 - "Type beside each part you stitched. The total adds itself."
 
+**Stitches left beside "Not for a part" are asked about once** (D-177 ②), when she presses "Log Stitches": "Which part
+were these 150 stitches for?", in the box's warning colours, with a button for each unfinished part the rows show first
+and "More parts" for the rest. Tapping one moves the number to that part's row, on top of anything typed there, and "Log
+Stitches" is back. "Log With No Part" logs them as they are, and "Go Back" returns to the rows. F-38's own calls, for her
+to see on its preview: an edit asks only when it leaves more stitches to no part than before, about all of them, and its button reads "Save With
+No Part"; the second tap of a double tap never answers; this question comes before
+the one about 100%; and where every part is finished, the finished ones are offered at once.
+
 One part is one number typed once. Picking a part is never required (S-R3). Project, Date, Time
 Spent and Progress Photo are unchanged, and so is the box itself: a centred dialog at every width.
 A project with no parts keeps today's single count.
@@ -516,3 +528,4 @@ stitches. Log it anyway?", one sentence for each part and one for the project, a
 | §12                                                                          | S-14  |
 | §9 a SAL with parts still to come                                            | F-37  |
 | the same on the cards of §12                                                 | F-37b |
+| §8 the "which part" question                                                 | F-38  |
