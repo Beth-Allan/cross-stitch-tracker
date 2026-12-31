@@ -13,13 +13,15 @@ build track**. Canon never merges straight into code.
 
 One mechanic that is easy to get wrong: **full-page variants are shown as private artifact links,
 never in the Claude Design pane** — the pane crunches whole pages into unreadable cards. The pane
-is for components. Every variant shown is archived to the "Cross Stitch Tracker" Claude Design
-project (ruling D-08) via the `DesignSync` tool; the `/design-sync` skill is not installed here
-and is not needed. How Impeccable is invoked is in CLAUDE.md, "Process authority".
+is for components. Where a variant shown is kept is the protocol's bullet too (D-182: its private
+artifact page, never Claude Design, which has closed). How the pages are
+made is in `docs/process/work-log/notes.md`, "Design drawings". How Impeccable is invoked is in
+CLAUDE.md, "Process authority".
 
-**Canon lands in `docs/design/screens/<slug>.md`.** One file is there, `parts.md` (DS-7): read
-it before writing the next, and keep its shape. The rest of the design-track scaffolding (the screens manifest, DS-1's palette and type)
-arrives with overhaul step 8: until DS-1 has run, a canon says it is layout only.
+**Canon lands in `docs/design/screens/<slug>.md`.** Two files are there, `parts.md` (DS-7) and
+`shared-projects.md` (DS-8): read one before writing the next, and keep its shape. The rest of the
+design-track scaffolding (the screens manifest, DS-1's palette and type) arrives with overhaul step
+8: until DS-1 has run, a canon says it is layout only.
 
 The design-track inputs each surface inherits — Beth's earlier polish wishes, routed here by her
 ruling D-10 — are in `docs/process/work-log/backlog.md` under "Design-track inputs". Read the

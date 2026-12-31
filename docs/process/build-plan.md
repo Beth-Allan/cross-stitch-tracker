@@ -3409,7 +3409,7 @@ sessions and place in the finished count (D-136 ③), and together they have one
 ticked once, and may sit on one piece of fabric. Her Day of the Dead trio, cut apart when stitched, is
 the first. A project that shares with nothing looks and works exactly as it does today.
 
-**Order:** DS-8 → G-1 → G-2 → G-3, then the fabric side G-4 → G-8, then the supplies side G-9 → G-14.
+**Order:** DS-8 → DS-8b → G-1 → G-2 → G-3, then the fabric side G-4 → G-8, then the supplies side G-9 → G-14.
 DS-8 goes first because a layout can ask for a column and a second migration is a second `/review`.
 **G-9 to G-14 run after S-11**, which changes how a colour's stitches are counted and what the
 shopping list marks; G-1 to G-8 need nothing from Stage S. Nothing here blocks her adding charts: the
@@ -3457,11 +3457,20 @@ ruling it says so, and DS-8 puts it to her.
 
 - **G-R1 What is shared and what is not.** Each project keeps its chart, status, sessions, progress,
   parts, strands, over-count, waste and stitches per colour. Shared: the need and the have of every
-  supply line. The session's calls: a project is in one group at most; a group of one is allowed; a
+  supply line. **Which shared colours a project uses is a tick on its own line** (the canon's call 4,
+  D-183 ②): unticking keeps the line, with its stitches and its have, and marks it not in use; a
+  colour the project has no line for reads as unticked too, and ticking it makes the line. **Every
+  reader of a project's supply lines skips a line not in use, unless it is adding up a have,** Stage
+  G's or not: the item that first writes the mark finds them by search (known on 2026-12-31:
+  `queries/stats/thread-insights.ts`, which is review-gated, `project-dashboard-actions.ts`, and a
+  part's colours in `part-colours.ts`). The
+  session's calls: a project is in one group at most; a group of one is allowed; a
   group left with no project is deleted.
 - **G-R2 The word on screen is "Shared projects"** (⑧), never "set" or "group", which are this plan's
   working words and the code's. She names each one. DS-8 settles how the words read in each place.
-- **G-R3 A shared line's need.** One line per supply any project in the group lists.
+- **G-R3 A shared line's need.** One line per supply any project in the group lists, ticked or not.
+  **Only ticked lines count in the need** (the session's call, D-183 ②): a supply with none ticked reads "Not in any
+  project" and needs nothing (13A, D-181).
   1. Worked out, for a thread: the lines whose need comes from a stitch count are added **before
      rounding** and rounded up once (③), with one floor of 1; every other line (typed on its project,
      or with no stitch count) adds its own need on top. Each line is worked at its own project's
@@ -3475,7 +3484,10 @@ ruling it says so, and DS-8 puts it to her.
   3. A line whose need is unknown (THR-011) makes the worked-out figure unknown: shown as unknown and
      counted as still to buy (KIT-007) until she types one. Hers, once typed, stands until the figure
      becomes known and is higher.
-  4. What she typed for a supply goes when the last line listing it goes.
+  4. What she typed for a supply goes when the last line listing it goes, ticked or not: she removed
+     the colour from the shared list, its last project left or was deleted, or sharing stopped.
+     Unticking removes no line, so a colour in no project keeps what she typed (13A; corrected at
+     DS-8's fourth sitting, D-181 and D-183).
 
   Worked by hand, DMC at her 24-inch cut (THR-008, THR-016: 13 cuts of 21 usable inches, 273 a skein),
   14 count, 2 strands, 20% waste: 500 stitches is 500 × 2 × 1.2 ÷ (14 × 273) = 0.314 of a skein. Three
@@ -3486,12 +3498,17 @@ ruling it says so, and DS-8 puts it to her.
   project joins with a line typed "2": worked out is now 6, above the 4 hers was typed against, so the
   line shows her 3 and the app's 6, and counts 6.
 
-- **G-R4 A shared line's have is its projects' own haves added up, and is kept nowhere else.** So
-  joining, leaving and ending move nothing and lose nothing: a project leaves with what its own line
-  holds. A have typed for the shared line is shared out across those lines: each filled to its own need,
+- **G-R4 A shared line's have is its projects' own haves added up, and is kept nowhere else.** Every
+  line counts, ticked or not: an unticked line keeps the skeins recorded on it, takes no part
+  in a share-out while a ticked line exists, and is the last drawn down (the session's calls, D-183 ②). So
+  joining, leaving and ending move nothing and lose nothing: a project leaves with what its own ticked
+  lines hold. **One exception, Beth's ruling D-183 ③ (2026-12-31): "Stays with the Trio (Recommended)".**
+  Skeins on a leaving project's unticked line stay with the group, moved in the same transaction (the
+  canon's §11 says where, and what the box says when sharing stops and no project uses the colour). A have typed for the shared line is shared out across those lines: each filled to its own need,
   known needs first; what is left over goes to a line of unknown need, which has no ceiling, and
   otherwise onto the first line; taking away works back the same way. The limit is on the total,
-  against the shared need, and not on each line (G-10). The screens show the one total. (The session's
+  against the shared need, and not on each line (G-10); a supply no project is ticked for has no limit,
+  and its have is what she types (the session's call, 2026-12-31). The screens show the one total. (The session's
   call, and the review's fix for a have that was lost or counted twice. `supply-overview.tsx` shares a
   typed total out known needs first today, and drops what is left over.)
 - **G-R5 Every project in the group counts,** finished or not, in a shared line's need and have: what
@@ -3508,7 +3525,7 @@ ruling it says so, and DS-8 puts it to her.
 - **G-R7 A formal kit cannot be shared** (KIT-008: "Kits are kitted up with fabric and floss already").
   Adding one is refused with a sentence saying why, and so is marking a shared project's chart a formal
   kit (the session's call).
-- **G-R8 Kitting.** A shared project's kitting figures count its own lines once each (KIT-005), each
+- **G-R8 Kitting.** A shared project's kitting figures count its own ticked lines once each (KIT-005), each
   judged by the shared need and have, and a have above the need is one line in hand, no more. Its
   fabric is its own link. Kitted stays a status she sets (KIT-006). The session's call, with what
   follows from it: another project's line of unknown need makes the shared line unknown for all of
@@ -3518,12 +3535,12 @@ ruling it says so, and DS-8 puts it to her.
   group's supplies, never one polymorphic (CLAUDE.md). A figure worked out is worked out at query time;
   only what she typed is stored. **An item that finishes queues the next one**, after its own `/review`
   row when it is gated.
-- **G-R10 The look is DS-8's canon,** `docs/design/screens/shared-projects.md`, once it exists. No drawing
-  of shared projects exists in DesignOS or `docs/design/` (searched 2026-12-27), so **no Stage G screen is
-  built before DS-8** (hard rule 4), and DS-8 corrects these briefs against what she picks. A control
+- **G-R10 The look is DS-8's canon,** `docs/design/screens/shared-projects.md` (landed 2026-12-31). Its
+  last table gives each item its sections. **G-2 to G-14 are not yet re-read against it: DS-8b does that,
+  and until it has, the canon wins where a brief here disagrees.** A control
   whose item has not landed is left off, never shown doing nothing.
 
-### DS-8 The shared-projects screens — **`/design-session`; Lane: Fable; layout only, its canon is what the Stage G screens are built from**
+### DS-8 The shared-projects screens — **`/design-session`; Lane: Fable; layout only, its canon is what the Stage G screens are built from; DS-8b split off 2026-12-31**
 
 - **Goal:** Beth has chosen how shared projects look and work, in the app's current colours and type,
   so G-2 to G-14 are built from her picks and not from imagination. DS-1 has not run, so the canon says
@@ -3554,13 +3571,46 @@ ruling it says so, and DS-8 puts it to her.
   ② Nothing is filed in Claude Design, which has closed: the artifact pages are the archive (D-182;
   `notes.md`, "Design drawings").
 - **Done-when:** `docs/design/screens/shared-projects.md` holds the approved canon with her approval
-  recorded and a table giving each Stage G item its sections; every Stage G brief is re-read against it
-  and corrected in the same PR; anything she picks that no item builds is briefed; a ruling that
+  recorded and a table giving each Stage G item its sections; G-0 and G-1 are corrected against it in
+  the same PR (the other briefs, and briefing what no item builds, are DS-8b's); a ruling that
   changes G-0 has its drift row; the two notes that say one screen family has canon are corrected
-  (`CLAUDE.md`, `.claude/rules/ui-design-reference.md`); and her word is recorded as **VOC-013** by
+  (`CLAUDE.md`, `.claude/rules/ui-design-reference.md`); and her word is recorded as **VOC-015** by
   `/stitch-fact`'s steps, said back to her first: "Shared projects", typed over "Set", "Shared set" and
-  "Group" (D-148 ⑧), with D-136 ③ and D-148 ① and ⑤ for what they are. It was held back from the
+  "Group" (D-148 ⑧), with D-136 ③ and D-148 ① and ⑤ for what they are, and "It varies" as **VOC-016**
+  (D-179 ②). It was held back from the
   planning PR to keep that notes-only, and a build session never writes a fact.
+
+### DS-8b The Stage G briefs against the canon — **`/design-session`; Lane: Fable; notes only; split from DS-8 on 2026-12-31 by the size check, as its fifth sitting**
+
+- **Goal:** G-2 to G-14 say what the canon says, so no build session finds its brief and its spec
+  disagreeing, and everything Beth picked has an item that builds it.
+- **Evidence:** `docs/design/screens/shared-projects.md`, whole, its last table first · D-179, D-180,
+  D-181 and D-183 (`drift.md`), each one's "What it changes" · G-0 and G-1 as corrected on 2026-12-31 ·
+  D-181 (2026-12-31), her picks: "Ok, 6B, 7B (I like the visuals…), 8A, for 9, it looks good, 10B, 11B, 12A
+  (but only for sets, not for series), 13A. The rest looks like a very solid start." · D-180 (2026-12-31):
+  "Start unticked, but with a select/deselect all for easy unticking/ticking" · D-183 ① (2026-12-31):
+  "Ticked for all (Recommended)" · D-183 ③ (2026-12-31): "Stays with the Trio (Recommended)".
+- **Standard:** every brief from G-2 to G-14 is re-read against the canon and corrected where it
+  disagrees, in the brief's five-part shape, with each ruling it now rests on quoted. Known to move, as a
+  start and not the list: G-2 gains the Add Chart box and both ways in (§1); G-3 builds 10B's table and
+  D-183 ③; G-6 builds the Fabric card's rows and the "Fabric for…" box; G-7 draws to scale on the piece's
+  page; G-8 gains "Shared piece" and the offer; G-9 counts ticked lines in the need and every line in the
+  have; G-10 gains adding and removing a colour on the shared page (12A, 13A) and loses "each of the four
+  paths" where unticking is not one; G-11 gains the ticks, "Not in", the two buttons and the search row, and G-R1's duty to make
+  every other reader of the line tables skip an unticked line (one of them is review-gated),
+  and its Standard's "removing one takes it off only when no other project lists it" goes; G-12 counts
+  ticked colours; G-13 and G-14 name each project that needs fabric and leave a colour in no project off.
+  What no item builds is briefed and added to the canon's table: §12's gallery line has none. The
+  Up-next queue gains a row for anything new.
+- **Traps:** ① The Add Chart box tells her "the colours are added once, on the shared page", and the
+  shared page's supply list is G-10's, which runs after S-11 and long after G-2. Either G-2 leaves that
+  sentence and the shared page's Supplies heading off until G-10 (G-R10: a control whose item has not
+  landed is left off) or the order changes: say which in G-2's brief, and ask Beth if it changes what
+  she can do in between (found when the canon was written). ② A brief is corrected, never rewritten:
+  live briefs keep their wording where the canon does not touch it (`build-plan.md`, its opening).
+- **Done-when:** each of G-2 to G-14 either changed or noted in the PR as read and unchanged; every row
+  of the canon's table names an item that exists; G-R10's "not yet re-read" sentence is gone; a ruling
+  that changes G-0 has its drift row; the queue's rows are in step.
 
 ### G-1 The shared-projects tables — **gated (`prisma/schema.prisma`, `prisma/migrations/`); `/review G-1`; nothing visible**
 
@@ -3575,15 +3625,19 @@ ruling it says so, and DS-8 puts it to her.
   owner, so the two cannot differ, and is freed when the group is deleted; three tables for a group's
   typed need per thread, bead and specialty item, each with the worked-out figure it was typed against
   (blank when that was unknown), once per group and supply, refusing a need below 1, and going with the
-  group or with the catalogue colour. **No have is stored for a group** (G-R4), and nothing about
-  fabric is here: that is G-4. Nothing reads or writes the new tables yet.
+  group or with the catalogue colour. **One column on each of the three supply-line tables**
+  (`ProjectThread`, `ProjectBead`, `ProjectSpecialty`) says the line is not in use, false on every row
+  there is and by default (G-R1; the canon's call 4, the session's call recorded in D-183 ②). **No have is stored for a group** (G-R4), and nothing about
+  fabric is here: 6B reads it from the links and asks for no column (D-181), and the link itself is
+  G-4. Nothing reads or writes the new tables or the new column yet.
 - **Traps:** ① A key that carries the owner cannot simply be set to null when the group goes: that
   would blank the project's owner too. Free the projects in the ending action, or name the one column
   in raw SQL, and show which in a test (the plan's review).
 - **Done-when:** the migration is additive and replays clean (`npm run check:migrations`); tests on the
   embedded Postgres show a project joined to its owner's group, refused for another user's, and freed
   when the group is deleted; a typed need refused twice for one group and supply and at 0; its rows gone
-  with the group and with the catalogue colour.
+  with the group and with the catalogue colour; every supply line that exists reads in use after the
+  migration, and a new one does by default.
 
 ### G-2 Making shared projects — **ungated; UI-touching; preview before merge; from DS-8's canon**
 

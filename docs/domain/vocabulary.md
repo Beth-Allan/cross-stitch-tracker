@@ -126,3 +126,23 @@ on"_. Where the designs of a set are each stitched on their own fabric, like 12 
 each one's own size matters the same way. She enters such a set as a series (VOC-005), a chart each (D-164).
 
 [stated by Beth 2026-12-28]
+
+### VOC-015 — Shared projects
+
+Beth's word for separate projects that share one lot of supplies, typed by her over "Set", "Shared set" and
+"Group" (D-148 ⑧). Each stays its own project with its own chart, status and sessions: of a set on one piece
+of fabric she said _"I need both"_ (D-136 ③), parts of one project (VOC-011) or projects that share. She
+picks which projects share (_"Any projects I pick"_, D-148 ①), they always share their floss, and for fabric
+it can be one piece for all or a piece each (_"Yes, allow both"_, D-148 ⑤). A series (VOC-005) is not shared
+projects: _"'Freebies' is one of my series and they have different designers and different colours, etc. It
+would be silly to assume they all share colours."_ (D-181 ③).
+
+[stated by Beth 2026-12-31]
+
+### VOC-016 — How a pattern for shared projects gives its colours
+
+Asked whether a pattern whose designs are stitched as separate projects gives one list of colours for all
+the designs or a list for each design: _"It varies"_ (D-179 ②). Some give one list for all, some a list for
+each. So the app can assume neither.
+
+[stated by Beth 2026-12-31]

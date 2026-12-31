@@ -6,8 +6,9 @@ shopping lists. Single user — Beth. Live at https://cross-stitch-tracker-adolw
 **merging to main deploys production instantly** (Vercel; there is no `/deploy`), which shapes
 the whole merge discipline below.
 
-> **One thing is still mostly unbuilt (2026-12-27):** `docs/design/screens/`, where canon lands,
-> holds **one canon: `parts.md`, layout only** (DS-7; D-140 to D-142). The rest of the design
+> **One thing is still mostly unbuilt (2026-12-31):** `docs/design/screens/`, where canon lands,
+> holds **two canons, both layout only: `parts.md`** (DS-7; D-140 to D-142) **and
+> `shared-projects.md`** (DS-8; D-179 to D-183). The rest of the design
 > track (`WORKFLOW-OVERHAUL-HANDOFF.md` §3.7 step 8: the screens manifest, the palette and type
 > session queued as DS-1) has not run, so **every other screen follows DesignOS**. Delete this
 > note when the design track is scaffolded.
