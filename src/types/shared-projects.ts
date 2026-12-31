@@ -55,6 +55,10 @@ export interface SharedLine {
   inHand: number;
   /** Unticked: the project does not use it */
   notInUse: boolean;
+  /** Whether stitches are typed for it, on the project or on its parts */
+  hasStitches: boolean;
+  /** Whether any of the project's parts is ticked for it */
+  isOnParts: boolean;
 }
 
 /** A project that shares, with every supply on its list, ticked or not. */
@@ -127,4 +131,11 @@ export interface SharedSupplyRow
   /** Whether any project is ticked for it */
   isUsed: boolean;
   soFar: string[];
+  /** What goes with it when it is taken off the list */
+  removing: {
+    /** The projects ticked for it, by name */
+    from: string[];
+    stitches: boolean;
+    parts: boolean;
+  };
 }

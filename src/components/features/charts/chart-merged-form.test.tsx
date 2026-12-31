@@ -1582,7 +1582,7 @@ describe("ChartMergedForm", () => {
         error: "A specialty item with that code already exists for this brand",
       });
       const { SupplyCreateRefused } = await import("@/components/features/supply-table");
-      const { buildCreateFn } = await import("./chart-merged-form");
+      const { buildCreateFn } = await import("@/components/features/supply-table/create-supply");
       const createFn = buildCreateFn();
       const data = {
         name: "Black",
@@ -1617,7 +1617,7 @@ describe("ChartMergedForm", () => {
           line: createMockThreadLine(),
         },
       });
-      const { buildCreateFn } = await import("./chart-merged-form");
+      const { buildCreateFn } = await import("@/components/features/supply-table/create-supply");
 
       const result = await buildCreateFn()("THREAD", {
         name: "Gold",
@@ -1658,7 +1658,7 @@ describe("ChartMergedForm", () => {
         },
       });
 
-      const { buildCreateFn } = await import("./chart-merged-form");
+      const { buildCreateFn } = await import("@/components/features/supply-table/create-supply");
 
       const createFn = buildCreateFn();
       await createFn("THREAD", {
@@ -1711,7 +1711,7 @@ describe("ChartMergedForm", () => {
         },
       });
 
-      const { buildCreateFn } = await import("./chart-merged-form");
+      const { buildCreateFn } = await import("@/components/features/supply-table/create-supply");
       const created = await buildCreateFn()("THREAD", {
         name: "Very Dark Lavender",
         brandId: "default",
@@ -1736,7 +1736,7 @@ describe("ChartMergedForm", () => {
           line: createMockThreadLine({ id: "line-r", name: '1/16" Ribbon' }),
         },
       });
-      const { buildCreateFn } = await import("./chart-merged-form");
+      const { buildCreateFn } = await import("@/components/features/supply-table/create-supply");
 
       const created = await buildCreateFn()("THREAD", {
         name: "Star Yellow",
@@ -1763,7 +1763,7 @@ describe("ChartMergedForm", () => {
         success: true as const,
         specialtyItem: createMockSpecialtyItem({ id: "new-s" }),
       });
-      const { buildCreateFn } = await import("./chart-merged-form");
+      const { buildCreateFn } = await import("@/components/features/supply-table/create-supply");
 
       const bead = await buildCreateFn()("BEAD", {
         name: "Gold",
@@ -1802,7 +1802,7 @@ describe("ChartMergedForm", () => {
         },
       });
 
-      const { buildCreateFn } = await import("./chart-merged-form");
+      const { buildCreateFn } = await import("@/components/features/supply-table/create-supply");
 
       const createFn = buildCreateFn();
       await createFn("BEAD", {
@@ -1844,7 +1844,7 @@ describe("ChartMergedForm", () => {
         },
       });
 
-      const { buildCreateFn } = await import("./chart-merged-form");
+      const { buildCreateFn } = await import("@/components/features/supply-table/create-supply");
 
       const createFn = buildCreateFn();
       await createFn("SPECIALTY", {

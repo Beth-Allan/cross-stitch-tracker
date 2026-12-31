@@ -3,10 +3,16 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import { CannotShareError } from "@/lib/actions/shared-project-members";
-import { saveHaveForAll, saveNeedForAll } from "@/lib/actions/shared-supplies";
+import {
+  addForAll,
+  ON_THE_LIST_ALREADY,
+  removeForAll,
+  saveHaveForAll,
+  saveNeedForAll,
+} from "@/lib/actions/shared-supplies";
 import { requireAuth } from "@/lib/auth-guard";
 import { prisma } from "@/lib/db";
-import { firstValidationMessage } from "@/lib/utils/action-errors";
+import { firstValidationMessage, isDuplicateKeyError } from "@/lib/utils/action-errors";
 import { sharedProjectsPath } from "@/lib/utils/shared-projects";
 import {
   sharedHaveSchema,
@@ -25,7 +31,7 @@ function refreshSupplies(sharedProjectsId: string) {
   revalidateTag("stats", { expire: 0 });
 }
 
-function failure(action: string, error: unknown) {
+function failure(action: string, error: unknown, message = "Couldn't update value. Try again.") {
   if (error instanceof z.ZodError) {
     return { success: false as const, error: firstValidationMessage(error) };
   }
@@ -33,7 +39,43 @@ function failure(action: string, error: unknown) {
     return { success: false as const, error: error.message };
   }
   console.error(`${action} error:`, error);
-  return { success: false as const, error: "Couldn't update value. Try again." };
+  return { success: false as const, error: message };
+}
+
+/** Adds a supply once for every project that shares, in use on each. */
+export async function addSharedSupply(sharedProjectsId: string, input: SharedSupplyInput) {
+  const user = await requireAuth();
+
+  try {
+    const id = sharedProjectsIdSchema.parse(sharedProjectsId);
+    const supply = sharedSupplySchema.parse(input);
+    await prisma.$transaction((tx) => addForAll(tx, user.id, id, supply));
+
+    refreshSupplies(id);
+    return { success: true as const };
+  } catch (error) {
+    // Added on one project's own tab in the moment between the look and the write
+    if (isDuplicateKeyError(error)) {
+      return { success: false as const, error: ON_THE_LIST_ALREADY };
+    }
+    return failure("addSharedSupply", error, "Couldn't add supply. Try again.");
+  }
+}
+
+/** Takes a supply off the shared list, and so off every project in it. */
+export async function removeSharedSupply(sharedProjectsId: string, input: SharedSupplyInput) {
+  const user = await requireAuth();
+
+  try {
+    const id = sharedProjectsIdSchema.parse(sharedProjectsId);
+    const supply = sharedSupplySchema.parse(input);
+    await prisma.$transaction((tx) => removeForAll(tx, user.id, id, supply));
+
+    refreshSupplies(id);
+    return { success: true as const };
+  } catch (error) {
+    return failure("removeSharedSupply", error, "Couldn't remove supply. Try again.");
+  }
 }
 
 /** Saves what she has of a shared supply, and answers with the figure it was held to. */

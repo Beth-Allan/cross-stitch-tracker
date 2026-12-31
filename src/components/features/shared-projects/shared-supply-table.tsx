@@ -1,7 +1,7 @@
 "use client";
 
-import { CircleDot, Gem, Sparkles } from "lucide-react";
-import { Fragment, useTransition } from "react";
+import { CircleDot, Gem, Sparkles, Trash2 } from "lucide-react";
+import { Fragment, useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { ColorSwatch } from "@/components/features/supplies/color-swatch";
 import { DiscontinuedLine } from "@/components/features/supplies/discontinued-mark";
@@ -25,6 +25,8 @@ import {
   saveSharedNeed,
 } from "@/lib/actions/shared-supply-actions";
 import type { SharedSupplyRow } from "@/types/shared-projects";
+import { RemoveSharedSupplyDialog } from "./remove-shared-supply-dialog";
+import { SharedAddRow } from "./shared-add-row";
 import { nameList } from "./stopping-dialog";
 
 const SECTIONS = [
@@ -60,12 +62,16 @@ async function save(write: () => Promise<Saved>): Promise<boolean | number> {
 
 /** The one supply list shared projects have: what they need between them, and what she has. */
 export function SharedSupplyTable({
-  sharedProjectsId,
+  sharedProjects,
   supplies,
 }: {
-  sharedProjectsId: string;
+  sharedProjects: { id: string; name: string };
   supplies: SharedSupplyRow[];
 }) {
+  // The question outlives its closing, so its words stay put while the box fades out
+  const [removal, setRemoval] = useState<SharedSupplyRow | null>(null);
+  const [isAsking, setIsAsking] = useState(false);
+  const listedIds = useMemo(() => new Set(supplies.map(({ supplyId }) => supplyId)), [supplies]);
   const count = (kind: SharedSupplyRow["kind"]) =>
     supplies.filter((supply) => supply.kind === kind).length;
   const needed = (rows: SharedSupplyRow[]) => rows.reduce((sum, { need }) => sum + (need ?? 0), 0);
@@ -84,6 +90,11 @@ export function SharedSupplyTable({
             </tr>
           </thead>
           <tbody>
+            <SharedAddRow
+              sharedProjects={sharedProjects}
+              listedIds={listedIds}
+              columns={COLUMNS.length}
+            />
             {SECTIONS.map(({ kind, label, icon }) => (
               <Fragment key={kind}>
                 <SupplyTableSectionDivider
@@ -91,14 +102,19 @@ export function SharedSupplyTable({
                   label={label}
                   count={count(kind)}
                   columns={COLUMNS.length}
+                  showsNone={kind === "thread" && supplies.length === 0}
                 />
                 {supplies
                   .filter((supply) => supply.kind === kind)
                   .map((supply) => (
                     <SharedSupplyTableRow
                       key={supply.supplyId}
-                      sharedProjectsId={sharedProjectsId}
+                      sharedProjectsId={sharedProjects.id}
                       supply={supply}
+                      onRemove={() => {
+                        setRemoval(supply);
+                        setIsAsking(true);
+                      }}
                     />
                   ))}
               </Fragment>
@@ -116,6 +132,14 @@ export function SharedSupplyTable({
         isSoFar={supplies.some(({ soFar }) => soFar.length > 0)}
         isShared
       />
+      {removal && (
+        <RemoveSharedSupplyDialog
+          open={isAsking}
+          onOpenChange={setIsAsking}
+          sharedProjects={sharedProjects}
+          supply={removal}
+        />
+      )}
     </div>
   );
 }
@@ -123,9 +147,11 @@ export function SharedSupplyTable({
 function SharedSupplyTableRow({
   sharedProjectsId,
   supply,
+  onRemove,
 }: {
   sharedProjectsId: string;
   supply: SharedSupplyRow;
+  onRemove: () => void;
 }) {
   const [isSaving, startTransition] = useTransition();
   const { kind, supplyId, code, workedOut, typed, need, have, isUsed, mustChoose, soFar } = supply;
@@ -205,15 +231,25 @@ function SharedSupplyTableRow({
           <EditableNumber value={have} onSave={saveHave} ariaLabel={`Have for ${code}`} />
         </td>
 
-        <td className={CELL_CLASS}>
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger className="flex">
-                <StatusDonut {...status} />
-              </TooltipTrigger>
-              <TooltipContent>{haveOfNeed(status)}</TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
+        <td className="border-muted border-b py-0 pl-3">
+          <div className="flex items-center justify-between">
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger className="flex">
+                  <StatusDonut {...status} />
+                </TooltipTrigger>
+                <TooltipContent>{haveOfNeed(status)}</TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+            <button
+              type="button"
+              onClick={onRemove}
+              className="text-muted-foreground hover:text-destructive hover:bg-destructive/8 focus-visible:ring-ring flex h-11 w-8 items-center justify-center rounded transition-colors outline-none focus-visible:ring-2 md:mr-2 md:h-8"
+              aria-label={`Remove ${code}`}
+            >
+              <Trash2 aria-hidden="true" className="size-3.5" />
+            </button>
+          </div>
         </td>
       </tr>
 

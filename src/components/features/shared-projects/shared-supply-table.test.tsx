@@ -1,14 +1,28 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, userEvent, waitFor, within } from "@/__tests__/test-utils";
+import type { SupplySearchResult } from "@/components/features/supply-table";
 import type { SharedSupplyRow } from "@/types/shared-projects";
 
 const saveSharedHave = vi.fn();
 const saveSharedNeed = vi.fn();
 const backToWorkedOut = vi.fn();
+const addSharedSupply = vi.fn();
+const removeSharedSupply = vi.fn();
+const createThread = vi.fn();
+const refresh = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
+vi.mock("@/lib/actions/supply-actions", () => ({
+  createThread: (...args: unknown[]) => createThread(...args),
+  createBead: vi.fn(),
+  createSpecialtyItem: vi.fn(),
+  getSupplyBrands: vi.fn().mockResolvedValue([]),
+}));
 vi.mock("@/lib/actions/shared-supply-actions", () => ({
   saveSharedHave: (...args: unknown[]) => saveSharedHave(...args),
   saveSharedNeed: (...args: unknown[]) => saveSharedNeed(...args),
   backToWorkedOut: (...args: unknown[]) => backToWorkedOut(...args),
+  addSharedSupply: (...args: unknown[]) => addSharedSupply(...args),
+  removeSharedSupply: (...args: unknown[]) => removeSharedSupply(...args),
 }));
 const toastError = vi.fn();
 const toastInfo = vi.fn();
@@ -37,6 +51,7 @@ const BLACK: SharedSupplyRow = {
   joinedSince: [],
   have: 1,
   soFar: [],
+  removing: { from: ["Sugar Skull", "Marigolds", "Guitar"], stitches: false, parts: false },
 };
 const CREAM: SharedSupplyRow = {
   ...BLACK,
@@ -49,11 +64,12 @@ const CREAM: SharedSupplyRow = {
   workedOut: 2,
   need: 2,
 };
+const TRIO = { id: "g1", name: "Day of the Dead Trio" };
 const THREAD = { kind: "thread", supplyId: "t1" };
 const SPARKLE = "Added up from the projects";
 
 const table = (...supplies: SharedSupplyRow[]) =>
-  render(<SharedSupplyTable sharedProjectsId="g1" supplies={supplies} />);
+  render(<SharedSupplyTable sharedProjects={TRIO} supplies={supplies} />);
 
 async function type(name: string, value: string) {
   await userEvent.click(screen.getByRole("button", { name }));
@@ -61,7 +77,27 @@ async function type(name: string, value: string) {
   await userEvent.type(screen.getByRole("spinbutton", { name }), `${value}{Enter}`);
 }
 
-beforeEach(() => vi.clearAllMocks());
+const found = (type: SupplySearchResult["type"], id: string, code: string, name: string) => ({
+  id,
+  type,
+  code,
+  name,
+  brandName: "DMC",
+  lineName: null,
+  brandId: "dmc",
+  hexColor: "#ff8800",
+  line: null,
+});
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  const catalogue = [
+    found("THREAD", "t1", "310", "Black"),
+    found("THREAD", "t3", "3101", "Tangerine"),
+    found("BEAD", "b2", "3102", "Pearl"),
+  ];
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => catalogue }));
+});
 
 describe("the shared supply table", () => {
   it("lists each supply with who uses it, its need marked as worked out, and its have", () => {
@@ -133,7 +169,7 @@ describe("the shared supply table", () => {
     expect(saveSharedNeed).toHaveBeenCalledWith("g1", { ...THREAD, need: 5, against: 3 });
 
     rerender(
-      <SharedSupplyTable sharedProjectsId="g1" supplies={[{ ...BLACK, typed: 5, need: 5 }]} />,
+      <SharedSupplyTable sharedProjects={TRIO} supplies={[{ ...BLACK, typed: 5, need: 5 }]} />,
     );
     expect(screen.queryByRole("img", { name: SPARKLE })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Back to calculated for 310" }));
@@ -205,5 +241,188 @@ describe("the shared supply table", () => {
     expect(screen.queryByRole("img", { name: SPARKLE })).not.toBeInTheDocument();
     await type("Have for 310", "5");
     expect(saveSharedHave).toHaveBeenCalledWith("g1", { ...THREAD, have: 5 });
+  });
+});
+
+describe("adding to the shared list", () => {
+  const searchBox = () => screen.getByRole("combobox");
+
+  it("shows the search row before any colour, reading 0 colours", () => {
+    table();
+
+    expect(searchBox()).toHaveAttribute("placeholder", "Search by code or name...");
+    for (const kind of ["Thread", "Beads", "Specialty"]) {
+      expect(screen.getByRole("radio", { name: kind })).toBeInTheDocument();
+    }
+    expect(screen.getByText("0 colours")).toBeInTheDocument();
+    expect(screen.getByText("Total: 0 skeins needed")).toBeInTheDocument();
+    expect(screen.getByText("A new colour counts for every project")).toBeInTheDocument();
+  });
+
+  it("adds the colour she picks for every project, and says so", async () => {
+    addSharedSupply.mockResolvedValue({ success: true });
+    table(BLACK);
+
+    await userEvent.type(searchBox(), "tang");
+    await userEvent.click(await screen.findByRole("option", { name: /3101/ }));
+
+    expect(addSharedSupply).toHaveBeenCalledWith("g1", { kind: "thread", supplyId: "t3" });
+    expect(searchBox()).toHaveValue("");
+    expect(searchBox()).toHaveFocus();
+    expect(await screen.findByText("3101 Tangerine is on the shared list.")).toBeVisible();
+  });
+
+  it("adds a bead from its own search, by keyboard", async () => {
+    addSharedSupply.mockResolvedValue({ success: true });
+    table(BLACK);
+
+    await userEvent.click(screen.getByRole("radio", { name: "Beads" }));
+    await userEvent.type(searchBox(), "31");
+    await screen.findByRole("option", { name: /3102/ });
+    await userEvent.keyboard("{ArrowDown}{Enter}");
+
+    expect(addSharedSupply).toHaveBeenCalledWith("g1", { kind: "bead", supplyId: "b2" });
+  });
+
+  it.each([
+    ["ticked", BLACK],
+    ["unticked everywhere", { ...BLACK, isUsed: false, usedBy: "Not in any project", need: 0 }],
+  ])("reads one already on the list as added, %s, and cannot add it again", async (_, black) => {
+    table(black);
+
+    await userEvent.type(searchBox(), "black");
+    const option = await screen.findByRole("option", { name: /310/ });
+
+    expect(option).toHaveTextContent("Added");
+    await userEvent.click(option);
+    expect(addSharedSupply).not.toHaveBeenCalled();
+  });
+
+  it("says why when an add is refused or fails, and fetches the list as it is now", async () => {
+    addSharedSupply.mockResolvedValueOnce({
+      success: false,
+      error: "That is on the shared list already.",
+    });
+    table(BLACK);
+    await userEvent.type(searchBox(), "tang");
+    await userEvent.click(await screen.findByRole("option", { name: /3101/ }));
+    await waitFor(() =>
+      expect(toastError).toHaveBeenCalledWith("That is on the shared list already."),
+    );
+    expect(refresh).toHaveBeenCalled();
+    expect(screen.queryByText(/is on the shared list\.$/)).not.toBeInTheDocument();
+
+    addSharedSupply.mockRejectedValueOnce(new Error("offline"));
+    vi.spyOn(console, "error").mockImplementationOnce(() => {});
+    await userEvent.type(searchBox(), "tang");
+    await userEvent.click(await screen.findByRole("option", { name: /3101/ }));
+    await waitFor(() => expect(toastError).toHaveBeenCalledWith("Couldn't add supply. Try again."));
+  });
+
+  it("makes a colour the search does not find, and adds it for every project", async () => {
+    addSharedSupply.mockResolvedValue({ success: true });
+    createThread.mockResolvedValue({
+      success: true,
+      thread: { id: "t9", colorCode: "X9", colorName: "Moss", hexColor: "#3a5f0b", line: {} },
+    });
+    table(BLACK);
+
+    await userEvent.type(searchBox(), "X9");
+    await userEvent.click(await screen.findByRole("button", { name: /Create "X9"/ }));
+    const box = await screen.findByRole("dialog");
+    expect(box).toHaveTextContent("add it to Day of the Dead Trio");
+    await userEvent.type(within(box).getByLabelText(/Color Name/), "Moss");
+    await userEvent.selectOptions(within(box).getByLabelText(/Color Family/), "GREEN");
+    await userEvent.click(within(box).getByRole("button", { name: /Create|Add/ }));
+
+    await waitFor(() =>
+      expect(addSharedSupply).toHaveBeenCalledWith("g1", { kind: "thread", supplyId: "t9" }),
+    );
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("keeps the box open with the reason when a colour cannot be made", async () => {
+    createThread.mockResolvedValue({ success: false, error: "DMC X9 is in your supplies already" });
+    table(BLACK);
+
+    await userEvent.type(searchBox(), "X9");
+    await userEvent.click(await screen.findByRole("button", { name: /Create "X9"/ }));
+    const box = await screen.findByRole("dialog");
+    await userEvent.type(within(box).getByLabelText(/Color Name/), "Moss");
+    await userEvent.selectOptions(within(box).getByLabelText(/Color Family/), "GREEN");
+    await userEvent.click(within(box).getByRole("button", { name: /Create|Add/ }));
+
+    expect(await within(box).findByText("DMC X9 is in your supplies already")).toBeVisible();
+    expect(addSharedSupply).not.toHaveBeenCalled();
+  });
+});
+
+describe("removing from the shared list", () => {
+  const ask = async () => {
+    await userEvent.click(screen.getByRole("button", { name: "Remove 310" }));
+    return screen.findByRole("dialog", { name: "Remove DMC 310 Black from Day of the Dead Trio?" });
+  };
+
+  it.each([
+    [
+      { have: 1, removing: { from: ["Marigolds"], stitches: false, parts: false } },
+      "It comes off Marigolds, and the 1 skein you have is no longer recorded.",
+    ],
+    [{ have: 0 }, "It comes off Sugar Skull, Marigolds and Guitar."],
+    [
+      { have: 3, isUsed: false, removing: { from: [], stitches: false, parts: false } },
+      "No project uses it, and the 3 skeins you have are no longer recorded.",
+    ],
+    [
+      {
+        have: 0,
+        typed: 5,
+        need: 5,
+        removing: { from: ["Marigolds"], stitches: true, parts: true },
+      },
+      "It comes off Marigolds. The need you typed, the stitches you typed and its ticks on parts go too.",
+    ],
+    [
+      { have: 0, typed: 5, need: 5, removing: { from: ["Guitar"], stitches: false, parts: false } },
+      "It comes off Guitar. The need you typed goes too.",
+    ],
+  ])("asks first, and says what goes (%#)", async (figures, words) => {
+    table({ ...BLACK, ...figures });
+
+    const box = await ask();
+
+    expect(within(box).getByText(words)).toBeVisible();
+    expect(removeSharedSupply).not.toHaveBeenCalled();
+  });
+
+  it("counts a bead she has in packs", async () => {
+    table({ ...CREAM, have: 2 });
+    await userEvent.click(screen.getByRole("button", { name: "Remove 00123" }));
+    expect(await screen.findByRole("dialog")).toHaveTextContent(
+      "the 2 packs you have are no longer recorded",
+    );
+  });
+
+  it("removes nothing on Cancel, and the colour on Remove", async () => {
+    removeSharedSupply.mockResolvedValue({ success: true });
+    table(BLACK);
+
+    await userEvent.click(within(await ask()).getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(removeSharedSupply).not.toHaveBeenCalled();
+
+    await userEvent.click(within(await ask()).getByRole("button", { name: "Remove" }));
+    expect(removeSharedSupply).toHaveBeenCalledWith("g1", THREAD);
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("stays open with the reason when it is refused", async () => {
+    removeSharedSupply.mockResolvedValue({ success: false, error: "No longer on the list" });
+    table(BLACK);
+
+    const box = await ask();
+    await userEvent.click(within(box).getByRole("button", { name: "Remove" }));
+
+    expect(await within(box).findByRole("alert")).toHaveTextContent("No longer on the list");
   });
 });

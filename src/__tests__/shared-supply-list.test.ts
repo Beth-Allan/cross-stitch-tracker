@@ -19,7 +19,7 @@ vi.mock("@/lib/db", () => ({
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), revalidateTag: vi.fn() }));
 
-const { backToWorkedOut, saveSharedHave, saveSharedNeed } =
+const { addSharedSupply, backToWorkedOut, removeSharedSupply, saveSharedHave, saveSharedNeed } =
   await import("@/lib/actions/shared-supply-actions");
 const { addToSharedProjects, stopSharing, takeOutOfSharedProjects } =
   await import("@/lib/actions/shared-project-actions");
@@ -416,7 +416,146 @@ describe("what she typed goes with the supply's last line", () => {
   });
 });
 
+describe("a supply added once for them all", () => {
+  it.each(KINDS)("puts a %s in use on every project there, needing 1 each", async (kind) => {
+    const { id } = await sharing(kind === "thread" ? "bead" : "thread", ones);
+    const supply = { kind, supplyId: supplyIds[kind] };
+
+    assertSuccess(await addSharedSupply(id, supply));
+
+    const added = (await getSharedSupplyList("user-1", id)).find((each) => each.kind === kind);
+    expect(added).toMatchObject({ usedBy: "All 3", workedOut: 3, need: 3, have: 0, typed: null });
+    expect(await haves(kind)).toEqual([0, 0, 0]);
+  });
+
+  it("starts with no stitches and no need of her own on each project", async () => {
+    const { id } = await sharing("bead", ones);
+    assertSuccess(await addSharedSupply(id, { kind: "thread", supplyId: supplyIds.thread }));
+
+    const lines = await database.prisma.projectThread.findMany();
+    expect(lines).toHaveLength(3);
+    for (const line of lines) {
+      expect(line).toMatchObject({
+        stitchCount: 0,
+        quantityRequired: 1,
+        isNeedOverridden: false,
+        notInUse: false,
+      });
+    }
+  });
+
+  it("leaves projects outside them alone", async () => {
+    const { id } = await sharing("bead", ones);
+    const alone = await project("alone");
+    assertSuccess(await addSharedSupply(id, { kind: "thread", supplyId: supplyIds.thread }));
+    expect(await database.prisma.projectThread.count({ where: { projectId: alone.id } })).toBe(0);
+  });
+
+  it.each([
+    ["ticked", {}],
+    ["unticked", { notInUse: true }],
+  ])("refuses one a single project already lists, %s, and changes nothing", async (_, line) => {
+    const { id, supply, projects } = await sharing("thread", [line]);
+    const joining = await project("b");
+    assertSuccess(await addToSharedProjects(id, { projectIds: [joining.id] }));
+    vi.mocked(revalidateTag).mockClear();
+
+    const result = await addSharedSupply(id, supply);
+
+    assertFailure(result);
+    expect(result.error).toBe("That is on the shared list already.");
+    const lines = await database.prisma.projectThread.findMany();
+    expect(lines.map(({ projectId }) => projectId)).toEqual([projects[0].id]);
+    expect(vi.mocked(revalidateTag)).not.toHaveBeenCalled();
+  });
+
+  it("refuses another user's, a supply that does not exist, and a kind that is not one", async () => {
+    const theirs = await sharing("bead", ones, "user-2");
+    const mine = await sharing("bead", ones);
+    const thread = { kind: "thread" as const, supplyId: supplyIds.thread };
+    vi.spyOn(console, "error").mockImplementation(() => {});
+
+    assertFailure(await addSharedSupply(theirs.id, thread));
+    assertFailure(await addSharedSupply(mine.id, { ...thread, supplyId: "gone" }));
+    assertFailure(await addSharedSupply(mine.id, unvalidatedPayload({ ...thread, kind: "wool" })));
+    expect(await database.prisma.projectThread.count()).toBe(0);
+    expect(vi.mocked(revalidateTag)).not.toHaveBeenCalled();
+    vi.mocked(console.error).mockRestore();
+  });
+
+  it("addSharedSupply calls revalidateTag('stats')", async () => {
+    const { id } = await sharing("bead", ones);
+    assertSuccess(await addSharedSupply(id, { kind: "thread", supplyId: supplyIds.thread }));
+    expect(vi.mocked(revalidateTag)).toHaveBeenCalledWith("stats", { expire: 0 });
+  });
+});
+
+describe("a supply removed from the shared list", () => {
+  it.each(KINDS)("takes a %s off every project, unticked ones too, with her need", async (kind) => {
+    const { id, supply } = await sharing(kind, [{ have: 1 }, {}, { have: 2, notInUse: true }]);
+    assertSuccess(await saveSharedNeed(id, { ...supply, need: 7, against: 2 }));
+
+    assertSuccess(await removeSharedSupply(id, supply));
+    expect(await haves(kind)).toEqual([]);
+    expect(await typedNeeds()).toBe(0);
+    expect(await getSharedSupplyList("user-1", id)).toEqual([]);
+
+    assertSuccess(await addSharedSupply(id, supply));
+    expect(await row(id)).toMatchObject({ workedOut: 3, typed: null, need: 3, have: 0 });
+  });
+
+  it("leaves the other supplies, and the same one on a project outside them", async () => {
+    const { id, supply, projects } = await sharing("thread", ones);
+    await addLine("bead", projects[0].id);
+    const alone = await project("alone");
+    await addLine("thread", alone.id, { have: 4 });
+
+    assertSuccess(await removeSharedSupply(id, supply));
+
+    expect(await haves("thread")).toEqual([4]);
+    expect(await haves("bead")).toEqual([0]);
+  });
+
+  it("refuses another user's, and a supply no longer on the list", async () => {
+    const theirs = await sharing("thread", ones, "user-2");
+    const mine = await sharing("bead", ones);
+
+    assertFailure(await removeSharedSupply(theirs.id, theirs.supply));
+    assertFailure(await removeSharedSupply(mine.id, theirs.supply));
+    expect(await haves("thread")).toEqual([0, 0, 0]);
+    expect(vi.mocked(revalidateTag)).not.toHaveBeenCalled();
+  });
+
+  it("removeSharedSupply calls revalidateTag('stats')", async () => {
+    const { id, supply } = await sharing("thread", ones);
+    assertSuccess(await removeSharedSupply(id, supply));
+    expect(vi.mocked(revalidateTag)).toHaveBeenCalledWith("stats", { expire: 0 });
+  });
+});
+
 describe("getSharedSupplyList", () => {
+  it("says what goes with a supply: the projects using it, its stitches, and its parts' ticks", async () => {
+    const { id, projects } = await sharing("thread", [{}, {}, { notInUse: true }]);
+    expect((await row(id)).removing).toEqual({ from: ["a", "b"], stitches: false, parts: false });
+
+    const [{ id: projectId, lineId }] = projects;
+    await database.prisma.projectPart.create({
+      data: {
+        projectId,
+        name: "Page 1",
+        sortOrder: 1,
+        threads: { create: { projectThreadId: lineId } },
+      },
+    });
+    expect((await row(id)).removing).toEqual({ from: ["a", "b"], stitches: false, parts: true });
+
+    await database.prisma.projectThread.update({
+      where: { id: projects[2].lineId },
+      data: { stitchCount: 40 },
+    });
+    expect((await row(id)).removing).toEqual({ from: ["a", "b"], stitches: true, parts: true });
+  });
+
   it("lists each supply once, thread first, with who uses it", async () => {
     const { id, projects } = await sharing("thread", [{}, {}, { notInUse: true }]);
     for (const { id: projectId } of projects) await addLine("bead", projectId);

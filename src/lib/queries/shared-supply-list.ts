@@ -29,6 +29,7 @@ export async function getSharedSupplyList(
     })
     .toSorted((a, b) => a.index - b.index)
     .map(({ supply, line }) => {
+      const all = projects.flatMap((project) => lineFor(project, line) ?? []);
       const usedBy = projects.filter((project) => lineFor(project, line)?.notInUse === false);
       return {
         ...supply,
@@ -44,6 +45,11 @@ export async function getSharedSupplyList(
         soFar: supply.soFar.map(({ projectId, reason }) =>
           projects.length === 1 ? reason : `${nameOf(projectId)}: ${reason}`,
         ),
+        removing: {
+          from: usedBy.map(({ name }) => name),
+          stitches: all.some(({ hasStitches }) => hasStitches),
+          parts: all.some(({ isOnParts }) => isOnParts),
+        },
       };
     });
 }

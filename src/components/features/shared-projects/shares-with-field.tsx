@@ -111,7 +111,7 @@ export function SharesWithField({
           <FormField
             label="Name for them together"
             htmlFor={nameId}
-            hint={`You type the name. Nothing is shared yet: Create saves ${chartName.trim() || "this chart"} and starts ${value.name.trim() || "the shared projects"} with it as the first project. The others pick this name when you add them.`}
+            hint={`You type the name. Nothing is shared yet: Create saves ${chartName.trim() || "this chart"} and starts ${value.name.trim() || "the shared projects"} with it as the first project. The others pick this name when you add them, and the colours are added once, on the shared page.`}
             error={errors.name}
           >
             <Input
