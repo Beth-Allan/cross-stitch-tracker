@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { DataUnavailable } from "@/components/ui/data-unavailable";
 import { editSessionOf, type EditSessionData } from "./edit-session";
 import { GiveSessionsBar } from "./give-sessions-bar";
+import { stitchesForNoPart } from "./session-part-names";
 import { SessionTable } from "./session-table";
 import { LogSessionModal, type LogSessionModalProps } from "./log-session-modal";
 import type {
@@ -34,6 +35,9 @@ interface ProjectSessionsTabProps {
    */
   projectTotals?: LogSessionModalProps["lockedProjectTotals"];
   completionEstimate?: CompletionEstimateState;
+  /** Lists only the sessions with stitches for no part, until `onShowAll` */
+  isOnlyNoPart?: boolean;
+  onShowAll?: () => void;
 }
 
 const NO_ESTIMATE_LINE = {
@@ -79,6 +83,8 @@ export function ProjectSessionsTab({
   projectId,
   projectTotals,
   completionEstimate,
+  isOnlyNoPart = false,
+  onShowAll,
 }: ProjectSessionsTabProps) {
   const [modalOpen, setModalOpen] = useState(false);
   const [editSession, setEditSession] = useState<EditSessionData | null>(null);
@@ -159,6 +165,16 @@ export function ProjectSessionsTab({
     (session) => !session.parts.some(({ partId }) => parts.some(({ id }) => id === partId)),
   ).length;
 
+  const listed = isOnlyNoPart
+    ? sessions.filter((session) => stitchesForNoPart(session, parts) > 0)
+    : sessions;
+
+  const handleShowAll = () => {
+    onShowAll?.();
+    // The link goes once it is used, so the keyboard is handed to the button beside it
+    backToSelect(headerRef.current);
+  };
+
   const summaryStats: MiniStatCardProps[] | null =
     stats === null
       ? null
@@ -227,8 +243,23 @@ export function ProjectSessionsTab({
         ) : (
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <p className="text-muted-foreground text-sm">
-              {sessions.length} session{sessions.length !== 1 ? "s" : ""} logged
-              {hasParts && forNoPart > 0 && ` · ${forNoPart} for no part`}
+              {isOnlyNoPart ? (
+                <>
+                  Showing the {listed.length} with no part ·{" "}
+                  <button
+                    type="button"
+                    onClick={handleShowAll}
+                    className="text-primary focus-visible:ring-ring min-h-11 rounded-md font-medium outline-none hover:underline focus-visible:ring-2 md:min-h-6"
+                  >
+                    Show all {sessions.length}
+                  </button>
+                </>
+              ) : (
+                <>
+                  {sessions.length} session{sessions.length !== 1 ? "s" : ""} logged
+                  {hasParts && forNoPart > 0 && ` · ${forNoPart} for no part`}
+                </>
+              )}
             </p>
             <div className="flex items-center gap-2">
               {hasParts && (
@@ -242,17 +273,19 @@ export function ProjectSessionsTab({
                   Select
                 </Button>
               )}
-              <Button onClick={handleOpenLog} size="sm" className="min-h-11 md:min-h-0">
-                <Plus className="mr-1.5 size-3.5" />
-                Log Session
-              </Button>
+              {!isOnlyNoPart && (
+                <Button onClick={handleOpenLog} size="sm" className="min-h-11 md:min-h-0">
+                  <Plus className="mr-1.5 size-3.5" />
+                  Log Session
+                </Button>
+              )}
             </div>
           </div>
         )}
       </div>
 
       <SessionTable
-        sessions={sessions}
+        sessions={listed}
         parts={parts}
         selection={picking ? { ids: picking, onToggle: handleToggle } : undefined}
         onEditSession={handleEditSession}

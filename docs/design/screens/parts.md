@@ -323,6 +323,9 @@ Parts tab:
 - a line: "**2** of 12 finished · 10 to go", and for a SAL "· 9 not out yet". The 12 is the number
   expected, or the number entered where none is expected or more are in than expected, so "to go"
   and "not out yet" never go below nothing. §12's lines count the same way.
+- while any logged stitch is for no part (D-177 ①, ③), in the box's warning colours: "**620** stitches have no part yet",
+  with a "Give them to a part" button, which opens those sessions (§11). It counts every session, the rest of a partly
+  given one included, and leaves starting stitches out. No line when there are none, or when the sessions could not load
 - a square per part, in order, wrapping:
 
   | The part                 | Its square                                    |
@@ -404,6 +407,12 @@ drawn for parts not out yet, then "+20 more", so a slip in "Parts expected" cann
 - **The Sessions page says it too** (D-166): the same "Part" words, after the project's name. A session on a
   project with no parts is left blank, and the column is there only when a listed session's project has
   parts. Giving sessions to a part stays on the project's own tab.
+
+**Only those with no part** (D-177 ①), opened from the Parts card's line (§9): the same list, holding only the sessions
+with stitches for no part, a partly given one included. Above it: "Showing the 4 with no part · Show all 31", and
+"Select", with nothing ticked. As drawn, "Log Session" is not there until "Show all". F-38b's own calls, for her to see
+on its preview: the list is whole again by itself once every stitch has a part, and until then, or "Show all", it stays
+short while she looks at the project's other tabs.
 
 S-5b's own calls, for her to see on its preview: a session given only partly to parts reads "March 150 · No
 part 80"; "28 for no part" counts the sessions given to no part at all, and goes when there are none; "Select"
@@ -529,3 +538,4 @@ stitches. Log it anyway?", one sentence for each part and one for the project, a
 | §9 a SAL with parts still to come                                            | F-37  |
 | the same on the cards of §12                                                 | F-37b |
 | §8 the "which part" question                                                 | F-38  |
+| §9 the line for stitches with no part, §11 the list it opens                 | F-38b |

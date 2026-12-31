@@ -14,6 +14,7 @@ import { PartsTab } from "./parts-tab";
 import { AddPartsDialog } from "./add-parts-dialog";
 import { FinishProjectDialog, type ProjectOffer } from "./finish-project-dialog";
 import { ProjectSessionsTab } from "@/components/features/sessions/project-sessions-tab";
+import { stitchesForNoPart } from "@/components/features/sessions/session-part-names";
 import { canKitUpFirst } from "@/lib/utils/kitting";
 import { lastStitchedPart, partsForLogging } from "@/lib/utils/logging-parts";
 import { partsOut } from "@/lib/utils/parts-out";
@@ -80,12 +81,22 @@ export function ProjectDetailPage({
 
   const [, setTab] = useQueryState("tab");
   const partsTabRef = useRef<HTMLButtonElement>(null);
+  const sessionsTabRef = useRef<HTMLButtonElement>(null);
+  const [isOnlyNoPart, setIsOnlyNoPart] = useState(false);
   const [addingParts, setAddingParts] = useState(false);
   const [justAdded, setJustAdded] = useState<{ count: number; isListed: boolean } | null>(null);
   const [offer, setOffer] = useState<ProjectOffer | null>(null);
   const parts = project?.parts ?? [];
   const hasPartsTab = project !== null && (chart.isSAL || parts.length > 0);
   const lastStitched = lastStitchedPart(parts);
+  const loggingParts = partsForLogging(parts);
+  const noPartStitches =
+    parts.length === 0
+      ? 0
+      : (sessions ?? []).reduce((sum, each) => sum + stitchesForNoPart(each, loggingParts), 0);
+
+  // Once none is left the list is whole again, and must not shorten itself when more are logged
+  if (isOnlyNoPart && noPartStitches === 0) setIsOnlyNoPart(false);
 
   // Once the parts she added have come in, any other number means the list has changed since, and
   // the note about them must not come back when the number does
@@ -99,6 +110,12 @@ export function ProjectDetailPage({
     void setTab("parts");
     // The link goes with the Overview, so the keyboard is handed to the tab it opened
     partsTabRef.current?.focus();
+  };
+
+  const handleGiveToPart = () => {
+    setIsOnlyNoPart(true);
+    void setTab("sessions");
+    sessionsTabRef.current?.focus();
   };
 
   const handlePartsAdded = (count: number) => {
@@ -115,7 +132,7 @@ export function ProjectDetailPage({
         // The same total the picker and the server's over-total check use, so the
         // session box asks exactly when the server would warn
         totalStitches: chartTotalStitches(chart, project),
-        parts: partsForLogging(parts),
+        parts: loggingParts,
       }
     : undefined;
 
@@ -153,6 +170,7 @@ export function ProjectDetailPage({
 
       <ProjectTabs
         partsTabRef={partsTabRef}
+        sessionsTabRef={sessionsTabRef}
         overviewContent={
           <OverviewTab
             chart={chartWithCurrentStatus}
@@ -167,7 +185,9 @@ export function ProjectDetailPage({
                   partsOut={partsOut(chart, project)}
                   lastStitched={lastStitched}
                   imageUrls={imageUrls}
+                  noPartStitches={noPartStitches}
                   onSeeAll={handleSeeAllParts}
+                  onGiveToPart={handleGiveToPart}
                 />
               )
             }
@@ -218,6 +238,8 @@ export function ProjectDetailPage({
               projectId={project.id}
               projectTotals={projectTotals}
               completionEstimate={completionEstimate}
+              isOnlyNoPart={isOnlyNoPart}
+              onShowAll={() => setIsOnlyNoPart(false)}
             />
           ) : (
             <div className="text-muted-foreground py-12 text-center">
