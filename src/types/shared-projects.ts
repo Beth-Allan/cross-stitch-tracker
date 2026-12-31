@@ -87,3 +87,25 @@ export interface StoppingSharing {
   /** What she has of supplies no project is ticked for, which nothing will record */
   unrecorded: (Pick<SharedLine, "id" | "label" | "name" | "inHand"> & { unit: "skein" | "pack" })[];
 }
+
+/** What shared projects need and have of one supply, all of them together. */
+export interface SharedFigures {
+  /** Added up from the ticked lines: null when one of them is unknown, 0 when none is ticked */
+  workedOut: number | null;
+  /** The need she typed for the shared projects, kept even while no project is ticked */
+  typed: number | null;
+  /** The need that counts: null when unknown, and 0 when no project is ticked */
+  need: number | null;
+  /** The worked-out need has risen since she typed hers, so both are shown until she keeps one */
+  mustChoose: boolean;
+  /** Every project's own have, ticked or not */
+  have: number;
+  /** Why the need may still grow, for each line it is so of; empty when it is final */
+  soFar: { projectId: string; reason: string }[];
+}
+
+/** A supply on the shared list, with its figures. */
+export interface SharedSupply extends SharedFigures {
+  kind: SharedLine["kind"];
+  supplyId: string;
+}

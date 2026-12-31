@@ -164,7 +164,7 @@ src/
 ├── lib/
 │   ├── actions/               # Server actions — 28 files, one per domain (cover-optimization.ts, chart-file-verification.ts, image-storage.ts, part-picture.ts, thread-need-rework.ts, project-progress.ts, part-colours.ts and shared-project-members.ts are the eight without "use server")
 │   │   └── storage/           # The seven that touch R2: uploads, chart files, covers, parts' pictures, the image pipeline (review-gated whole)
-│   ├── queries/               # Reads shared by several actions: project-owner.ts, project-supplies.ts, shared-projects.ts, part-stitches.ts, part-top-ups.ts, supply-catalog.ts
+│   ├── queries/               # Reads shared by several actions: project-owner.ts, project-supplies.ts, shared-projects.ts, shared-figures.ts, part-stitches.ts, part-top-ups.ts, supply-catalog.ts
 │   │   └── stats/             # 21 query files + index.ts barrel + utils.ts helpers
 │   ├── utils/                 # Pure utility functions
 │   ├── validations/           # Zod schemas (one file per domain)
