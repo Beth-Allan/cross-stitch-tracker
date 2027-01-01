@@ -18,10 +18,17 @@ vi.mock("@/lib/actions/fabric-actions", () => ({
 
 const { SharedFabricCard } = await import("./shared-fabric-card");
 
-const SKULL = { id: "p1", name: "Sugar Skull" };
-const MARIGOLDS = { id: "p2", name: "Marigolds" };
-const GUITAR = { id: "p3", name: "Guitar" };
-const CASTLE = { id: "p9", name: "Castle" };
+const onPiece = (id: string, name: string, stitchesWide: number, overCount = 2) => ({
+  id,
+  name,
+  stitchesWide,
+  stitchesHigh: 50,
+  overCount,
+});
+const SKULL = onPiece("p1", "Sugar Skull", 64);
+const MARIGOLDS = onPiece("p2", "Marigolds", 58, 1);
+const GUITAR = onPiece("p3", "Guitar", 61);
+const CASTLE = onPiece("p9", "Castle", 0);
 
 const SPARE = createMockSharedPiece({ id: "spare", name: "Driftwood", count: 32, type: "Linen" });
 const SHARED = createMockSharedPiece({ id: "shared", projects: [SKULL, MARIGOLDS] });
@@ -50,7 +57,16 @@ function cardOf(pieces: Record<string, SharedPiece>) {
 
 const card = (pieces: Record<string, SharedPiece> = {}) => render(cardOf(pieces));
 
-const rows = () => screen.queryAllByRole("listitem").map((row) => row.textContent);
+const SIZES = "Stitched size on this piece";
+const textOf = (items: HTMLElement[]) => items.map((row) => row.textContent);
+const sizes = () =>
+  textOf(within(screen.getByRole("list", { name: SIZES })).getAllByRole("listitem"));
+const rows = () =>
+  textOf(
+    screen
+      .queryAllByRole("listitem")
+      .filter((row) => !screen.queryByRole("list", { name: SIZES })?.contains(row)),
+  );
 
 async function open(button: string, title: string) {
   await userEvent.click(screen.getByRole("button", { name: button }));
@@ -85,7 +101,7 @@ describe("the Fabric card", () => {
 
     const piece = screen.getByText("Antique White");
     expect(screen.getByText('Zweigart · 28ct Evenweave · 18" x 27"')).toBeVisible();
-    expect(screen.getByText("Sugar Skull and Marigolds")).toBeVisible();
+    expect(sizes()).toHaveLength(2);
     expect(rows()).toEqual(['GuitarWhite Aida · 14ct Aida · 8" x 8"Change']);
     expect(
       piece.compareDocumentPosition(screen.getByText("Guitar")) & Node.DOCUMENT_POSITION_FOLLOWING,
@@ -97,8 +113,31 @@ describe("the Fabric card", () => {
     card({ p3: withCastle });
 
     expect(screen.getByText("Zweigart · 14ct Aida")).toBeVisible();
-    expect(screen.getByText("Guitar and Castle")).toBeVisible();
+    expect(sizes()).toEqual([
+      'Guitar61 x 50 stitches · over 28.8" x 7.2"',
+      "CastleNo width and height recorded",
+    ]);
+    expect(screen.queryByText(/^Piece /)).not.toBeInTheDocument();
     expect(rows()).toHaveLength(2);
+  });
+
+  it("lists each design's stitched size on the piece they share, with no verdict", () => {
+    card({ p1: SHARED, p2: SHARED, p3: OWN });
+
+    // 28 count over 2 is 14 stitches to the inch, and over 1 is 28
+    expect(sizes()).toEqual([
+      'Sugar Skull64 x 50 stitches · over 24.6" x 3.6"',
+      'Marigolds58 x 50 stitches2.1" x 1.8"',
+    ]);
+    expect(screen.getByText('Piece 18" x 27"')).toBeVisible();
+    expect(screen.getByText("Stitched size only, with no margin added.")).toBeVisible();
+    expect(screen.queryByText(/fits|too small/i)).not.toBeInTheDocument();
+  });
+
+  it("lists no sizes for a piece with one project on it", () => {
+    card({ p3: OWN });
+
+    expect(screen.queryByText(SIZES)).not.toBeInTheDocument();
   });
 });
 

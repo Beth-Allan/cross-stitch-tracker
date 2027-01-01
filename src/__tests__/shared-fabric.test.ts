@@ -282,6 +282,10 @@ describe("getSharedProjects", () => {
   it("gives each project its piece, with everyone on it, one that has left included", async () => {
     await save("spare", ["skull", "guitar"]);
     await database.prisma.project.update({
+      where: { id: "skull" },
+      data: { overCount: 2, chart: { update: { stitchesWide: 64, stitchesHigh: 50 } } },
+    });
+    await database.prisma.project.update({
       where: { id: "guitar" },
       data: { groupId: null, groupJoinedAt: null },
     });
@@ -300,8 +304,8 @@ describe("getSharedProjects", () => {
           shortestEdgeInches: 18,
           longestEdgeInches: 27,
           projects: [
-            { id: "skull", name: "skull" },
-            { id: "guitar", name: "guitar" },
+            { id: "skull", name: "skull", stitchesWide: 64, stitchesHigh: 50, overCount: 2 },
+            { id: "guitar", name: "guitar", stitchesWide: 0, stitchesHigh: 0, overCount: 1 },
           ],
         },
       ],

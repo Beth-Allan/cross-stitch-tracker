@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { FabricDeleteDialog } from "./fabric-delete-dialog";
 import { FabricFormModal } from "./fabric-form-modal";
 import { FabricSizeCalculator } from "./fabric-size-calculator";
+import { SizesToScale } from "./sizes-to-scale";
 import { deleteFabric } from "@/lib/actions/fabric-actions";
 import { sharedByAll, sharedProjectsPath } from "@/lib/utils/shared-projects";
 import type { FabricWithProjects, FabricBrandWithCounts } from "@/types/fabric";
@@ -154,6 +155,18 @@ export function FabricDetail({ fabric, fabricBrands, projects }: FabricDetailPro
               // Prisma types overCount as Int; the write boundary constrains it to 1 | 2.
               overCount: onlyProject.overCount as 1 | 2,
             }}
+          />
+        )}
+        {linkedProjects.length > 1 && (
+          <SizesToScale
+            fabric={fabric}
+            designs={linkedProjects.map(({ id, overCount, chart }) => ({
+              id,
+              overCount,
+              name: chart.name,
+              stitchesWide: chart.stitchesWide,
+              stitchesHigh: chart.stitchesHigh,
+            }))}
           />
         )}
       </div>

@@ -1,4 +1,5 @@
 import type { ProjectStatus } from "@/generated/prisma/client";
+import type { DesignToSize } from "@/lib/utils/stitched-size";
 
 /** A project in the box that picks which ones share. */
 export interface ProjectToShare {
@@ -29,7 +30,7 @@ export interface SharedPiece {
   shortestEdgeInches: number;
   longestEdgeInches: number;
   /** Every project on it, one that no longer shares included */
-  projects: { id: string; name: string }[];
+  projects: (DesignToSize & { id: string; name: string })[];
 }
 
 export interface SharedProject {
