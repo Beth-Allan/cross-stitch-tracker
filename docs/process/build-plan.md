@@ -3786,13 +3786,16 @@ ruling it says so, and DS-8 puts it to her.
   project that has a piece and for a piece on another project; another user's piece and project are
   refused by each writer and returned by no reader; no code reads or writes the old fields; the gate is green with
   no test's expectation loosened; the `/review` session, after the merge is live, counts the links in
-  both columns and records that the counts match (counts only: the repository is public).
+  both columns and records that the counts match (counts only: the repository is public). **D-191
+  (2027-01-01), "Count on the preview copy (Recommended)":** no session holds production's key (D-37), so
+  the count is made on the preview copy before the merge, and the live build's log shows the migration ran.
 
 ### G-5 The old fabric link goes — **gated (`prisma/schema.prisma`, `prisma/migrations/`); `/review G-5`; nothing visible**
 
 - **Goal:** one source of truth for a project's fabric: the unused column, and whatever kept it in step,
   are dropped.
-- **Evidence:** G-4, merged and live, and its recorded count.
+- **Evidence:** G-4, merged and live, and its recorded count: 6 links in each column on the preview copy, matching
+  link for link (D-191: "Count on the preview copy (Recommended)"; the live database is not counted, D-37).
 - **Standard:** drops the old column, its unique index and G-4's mirror (the triggers
   `Fabric_old_link_added` and `Fabric_old_link_changed`, and the function `copy_old_fabric_link`),
   nothing else. In the schema they are `oldLinkedProject`, `oldLinkedProjectId` and `oldFabric`.

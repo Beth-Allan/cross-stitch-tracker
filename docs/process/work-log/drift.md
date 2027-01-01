@@ -41,6 +41,22 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2027-01-01 · D-191 · G-4's count of the links is made on the preview copy, before the merge — ruled at `/review G-4`
+
+**What contradicted what.** G-4's done-when has the `/review` session count the fabric links in both columns on the
+live database after the merge. D-37 gives a session the preview copy's key and never production's, so the count as
+written could not be made. Found at `/review G-4`.
+
+**Surfaced to Beth** with three ways: count on the preview copy, which holds a copy of her data and where the
+migration had already run, then read the live build's log for the same migration (recommended) · hold the merge
+while a build session makes the live build print both counts · skip the count.
+
+**Her ruling, 2027-01-01.** "Count on the preview copy (Recommended)".
+
+**What it changed.** The count was made before the merge, read-only, numbers only: 6 links in the old column and 6 in
+the new, none in one and not the other, no piece on two projects. The live database's part is the build log's
+`[migrate]` lines (`notes.md`, "R-2 at merge"). G-4's done-when and G-5's Evidence say so.
+
 ### 2027-01-01 · D-190 · The security checklist names the new place of a fabric's link — ruled at `/work-item G-4`
 
 **What needed a ruling.** G-4 moves the link between a project and its piece of fabric onto the project, and the
