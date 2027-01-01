@@ -1,15 +1,18 @@
 import type { SharedPiece, SharedProject } from "@/types/shared-projects";
 
-/** A piece's count, type and size: `14ct Aida · 8" x 8"`. The size is left out until both edges are known. */
-export function pieceSpec({
-  count,
-  type,
+/** A piece's size, `18" x 27"`, or null until both edges are known. */
+export function pieceSize({
   shortestEdgeInches,
   longestEdgeInches,
-}: SharedPiece): string {
-  const cloth = `${count}ct ${type}`;
-  const hasSize = shortestEdgeInches > 0 && longestEdgeInches > 0;
-  return hasSize ? `${cloth} · ${shortestEdgeInches}" x ${longestEdgeInches}"` : cloth;
+}: Pick<SharedPiece, "shortestEdgeInches" | "longestEdgeInches">): string | null {
+  const isMeasured = shortestEdgeInches > 0 && longestEdgeInches > 0;
+  return isMeasured ? `${shortestEdgeInches}" x ${longestEdgeInches}"` : null;
+}
+
+/** A piece's count, type and size: `14ct Aida · 8" x 8"`. The size is left out until both edges are known. */
+export function pieceSpec(piece: SharedPiece): string {
+  const size = pieceSize(piece);
+  return `${piece.count}ct ${piece.type}${size ? ` · ${size}` : ""}`;
 }
 
 /** What shared projects share, in one line, read from the piece each is on. */

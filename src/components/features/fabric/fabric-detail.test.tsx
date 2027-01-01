@@ -295,10 +295,11 @@ describe("FabricDetail", () => {
         ).toBeVisible();
       });
 
-      it("draws nothing when no design has a size", () => {
+      it("draws the piece alone when no design has a size", () => {
         open([unsized, { ...unsized, id: "Other", chart: { ...unsized.chart, name: "Other" } }]);
 
-        expect(screen.queryByTestId("piece-to-scale")).not.toBeInTheDocument();
+        expect(screen.getByTestId("piece-to-scale")).toHaveTextContent('This piece18" x 24"');
+        expect(screen.queryByTestId("design-to-scale")).not.toBeInTheDocument();
         expect(screen.getByText(/Unsized and Other\.$/)).toBeVisible();
       });
 

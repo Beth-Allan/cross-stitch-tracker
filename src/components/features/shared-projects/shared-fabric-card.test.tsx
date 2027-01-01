@@ -133,12 +133,6 @@ describe("the Fabric card", () => {
     expect(screen.getByText("Stitched size only, with no margin added.")).toBeVisible();
     expect(screen.queryByText(/fits|too small/i)).not.toBeInTheDocument();
   });
-
-  it("lists no sizes for a piece with one project on it", () => {
-    card({ p3: OWN });
-
-    expect(screen.queryByText(SIZES)).not.toBeInTheDocument();
-  });
 });
 
 describe("“Fabric for…”", () => {

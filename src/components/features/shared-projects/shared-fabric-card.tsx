@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Ruler } from "lucide-react";
 import { InfoCard } from "@/components/features/charts/info-card";
 import { Button } from "@/components/ui/button";
-import { piecesWithSeveral, pieceSpec } from "@/lib/utils/shared-fabric";
+import { piecesWithSeveral, pieceSize, pieceSpec } from "@/lib/utils/shared-fabric";
 import { formatSize, stitchedSize } from "@/lib/utils/stitched-size";
 import type { SharedPiece, SharedProject } from "@/types/shared-projects";
 import { SharedFabricDialog, type FabricTarget } from "./shared-fabric-dialog";
@@ -104,23 +104,18 @@ export function SharedFabricCard({
 
 /** Each design's stitched size on a piece several projects are on. Whether they fit is hers to judge. */
 function SizesOnPiece({ piece }: { piece: SharedPiece }) {
-  const { shortestEdgeInches, longestEdgeInches } = piece;
-  const isMeasured = shortestEdgeInches > 0 && longestEdgeInches > 0;
+  const size = pieceSize(piece);
   const titleId = `sizes-on-${piece.id}`;
 
   return (
     <div className="border-border bg-muted/30 mt-3 rounded-lg border">
       <div className="border-border text-muted-foreground flex flex-wrap items-center justify-between gap-x-4 border-b px-3 py-2 text-xs font-semibold tracking-wider uppercase">
         <span id={titleId}>Stitched size on this piece</span>
-        {isMeasured && (
-          <span>
-            Piece {shortestEdgeInches}&quot; x {longestEdgeInches}&quot;
-          </span>
-        )}
+        {size && <span>Piece {size}</span>}
       </div>
       <ul aria-labelledby={titleId}>
         {piece.projects.map(({ id, name, ...design }) => {
-          const size = stitchedSize(design, piece.count);
+          const stitched = stitchedSize(design, piece.count);
           return (
             <li
               key={id}
@@ -129,14 +124,14 @@ function SizesOnPiece({ piece }: { piece: SharedPiece }) {
               <div className="min-w-0">
                 <p className="text-foreground truncate text-sm font-medium">{name}</p>
                 <p className="text-muted-foreground text-xs">
-                  {size
+                  {stitched
                     ? `${design.stitchesWide} x ${design.stitchesHigh} stitches${design.overCount === 2 ? " · over 2" : ""}`
                     : "No width and height recorded"}
                 </p>
               </div>
-              {size && (
+              {stitched && (
                 <span className="text-foreground shrink-0 font-mono text-sm tabular-nums">
-                  {formatSize(size)}
+                  {formatSize(stitched)}
                 </span>
               )}
             </li>

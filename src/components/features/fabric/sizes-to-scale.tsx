@@ -1,3 +1,4 @@
+import { pieceSize } from "@/lib/utils/shared-fabric";
 import { nameList } from "@/lib/utils/shared-projects";
 import {
   formatSize,
@@ -27,7 +28,7 @@ export function SizesToScale({
   });
   const unsized = designs.filter(({ id }) => !sized.some((design) => design.id === id));
   const widest = Math.max(...sized.map(({ size }) => size.wide));
-  const isMeasured = fabric.shortestEdgeInches > 0 && fabric.longestEdgeInches > 0;
+  const measured = pieceSize(fabric);
 
   return (
     <div className="border-border mt-6 border-t pt-6">
@@ -37,7 +38,7 @@ export function SizesToScale({
         project on a piece, the app doesn&apos;t say whether they fit: that is yours to judge.
       </p>
 
-      {sized.length > 0 && (
+      {(measured || sized.length > 0) && (
         // Safari gives a scrolling box no keyboard focus of its own
         <div
           role="group"
@@ -45,39 +46,39 @@ export function SizesToScale({
           tabIndex={0}
           className="focus-visible:ring-ring mt-4 flex items-start gap-7 overflow-x-auto rounded-md outline-none focus-visible:ring-2"
         >
-          {isMeasured && (
+          {measured && (
             <div
               data-testid="piece-to-scale"
               style={toScale({ wide: fabric.shortestEdgeInches, high: fabric.longestEdgeInches })}
               className="bg-muted border-border text-muted-foreground flex shrink-0 flex-col items-center justify-center rounded-sm border text-center text-xs"
             >
               <p>This piece</p>
-              <p>
-                {fabric.shortestEdgeInches}&quot; x {fabric.longestEdgeInches}&quot;
-              </p>
+              <p>{measured}</p>
             </div>
           )}
-          <ul className="shrink-0 space-y-3.5">
-            {sized.map(({ id, name, size }) => (
-              <li key={id} className="flex items-start gap-2.5">
-                <div style={{ width: widest * PIXELS_PER_INCH }} className="shrink-0">
-                  <div
-                    data-testid="design-to-scale"
-                    style={toScale(size)}
-                    className="bg-primary/15 border-primary rounded-xs border"
-                  />
-                </div>
-                <div className="w-36 text-xs wrap-anywhere">
-                  <p className="text-foreground font-semibold">{name}</p>
-                  <p className="text-muted-foreground">{formatSize(size)}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
+          {sized.length > 0 && (
+            <ul className="shrink-0 space-y-3.5">
+              {sized.map(({ id, name, size }) => (
+                <li key={id} className="flex items-start gap-2.5">
+                  <div style={{ width: widest * PIXELS_PER_INCH }} className="shrink-0">
+                    <div
+                      data-testid="design-to-scale"
+                      style={toScale(size)}
+                      className="bg-primary/15 border-primary rounded-xs border"
+                    />
+                  </div>
+                  <div className="w-36 text-xs wrap-anywhere">
+                    <p className="text-foreground font-semibold">{name}</p>
+                    <p className="text-muted-foreground">{formatSize(size)}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
 
-      {!isMeasured && (
+      {!measured && (
         <p className="text-muted-foreground mt-3 text-xs">
           This piece isn&apos;t measured yet, so it isn&apos;t drawn.
         </p>
