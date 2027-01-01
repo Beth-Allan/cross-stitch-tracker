@@ -32,6 +32,7 @@ import type {
 import type { SeriesWithStats, SeriesChart } from "@/types/series";
 import type { GalleryCardData } from "@/components/features/gallery/gallery-types";
 import type { ProjectSupplies, SupplyRollup } from "@/types/supplies";
+import type { SharedPiece } from "@/types/shared-projects";
 import type { SkeinLine, SupplyBrandWithLines } from "@/types/supply";
 import type { OptionalFocalPoint } from "@/types/focal-point";
 import { vi, type Mock } from "vitest";
@@ -562,6 +563,20 @@ export function createMockFabric(overrides?: Partial<Fabric>): Fabric {
     linkedProjects: [],
     createdAt: new Date(),
     updatedAt: new Date(),
+    ...overrides,
+  };
+}
+
+export function createMockSharedPiece(overrides?: Partial<SharedPiece>): SharedPiece {
+  return {
+    id: "fabric-1",
+    name: "Antique White",
+    brand: "Zweigart",
+    count: 28,
+    type: "Evenweave",
+    shortestEdgeInches: 18,
+    longestEdgeInches: 27,
+    projects: [],
     ...overrides,
   };
 }

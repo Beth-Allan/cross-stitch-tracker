@@ -18,6 +18,20 @@ export interface SharedProjectsToJoin {
   holds: string;
 }
 
+/** A piece of fabric as the shared projects' page reads it. */
+export interface SharedPiece {
+  id: string;
+  name: string;
+  brand: string;
+  count: number;
+  type: string;
+  /** 0 when not recorded, as is the longest edge */
+  shortestEdgeInches: number;
+  longestEdgeInches: number;
+  /** Every project on it, one that no longer shares included */
+  projects: { id: string; name: string }[];
+}
+
 export interface SharedProject {
   id: string;
   chartId: string;
@@ -27,6 +41,8 @@ export interface SharedProject {
   percent: number;
   /** The storage key of the picture a list shows */
   coverKey: string | null;
+  /** The piece it is on, if any */
+  fabric: SharedPiece | null;
 }
 
 /** Projects that share one lot of supplies, in the order they joined. */

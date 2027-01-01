@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { withNuqsTestingAdapter } from "nuqs/adapters/testing";
 import { render, screen, userEvent, within } from "@/__tests__/test-utils";
-import { createMockChartWithRelations } from "@/__tests__/mocks";
+import { createMockChartWithRelations, createMockSharedPiece } from "@/__tests__/mocks";
 import type { SharedProjects } from "@/types/shared-projects";
 
 const push = vi.fn();
@@ -53,8 +53,17 @@ const TRIO: SharedProjects = {
       status: "UNSTARTED",
       percent: 0,
       coverKey: null,
+      fabric: null,
     },
-    { id: "p2", chartId: "c2", name: "Marigolds", status: "KITTING", percent: 12, coverKey: null },
+    {
+      id: "p2",
+      chartId: "c2",
+      name: "Marigolds",
+      status: "KITTING",
+      percent: 12,
+      coverKey: null,
+      fabric: null,
+    },
   ],
 };
 
@@ -151,6 +160,50 @@ it("names the shared projects on the Overview, with the others and a way to thei
     "href",
     "/charts/shared/g1",
   );
+});
+
+const SKULL = { id: "p1", name: "Sugar Skull" };
+const MARIGOLDS = { id: "p2", name: "Marigolds" };
+const CASTLE = { id: "p9", name: "Castle" };
+
+it.each([
+  [
+    "One supply list and one piece of fabric",
+    "all are on one piece",
+    createMockSharedPiece({ id: "f1", projects: [SKULL, MARIGOLDS] }),
+    createMockSharedPiece({ id: "f1", projects: [SKULL, MARIGOLDS] }),
+  ],
+  [
+    "One supply list, a piece of fabric each",
+    "each has one of its own",
+    createMockSharedPiece({ id: "f1", projects: [SKULL] }),
+    createMockSharedPiece({ id: "f2", projects: [MARIGOLDS] }),
+  ],
+  [
+    "One supply list",
+    "one of them has none",
+    createMockSharedPiece({ id: "f1", projects: [SKULL] }),
+    null,
+  ],
+  [
+    "One supply list",
+    "one is on a piece with a project that no longer shares",
+    createMockSharedPiece({ id: "f1", projects: [SKULL, CASTLE] }),
+    createMockSharedPiece({ id: "f2", projects: [MARIGOLDS] }),
+  ],
+])("says “%s” where %s", (line, _, skulls, marigolds) => {
+  const [skull, other] = TRIO.projects;
+  page({
+    sharedWith: {
+      ...TRIO,
+      projects: [
+        { ...skull, fabric: skulls },
+        { ...other, fabric: marigolds },
+      ],
+    },
+  });
+
+  expect(screen.getByText(line)).toBeInTheDocument();
 });
 
 it.each([

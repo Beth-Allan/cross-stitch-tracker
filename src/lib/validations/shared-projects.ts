@@ -54,6 +54,25 @@ export const chooseSuppliesSchema = z.object({
   isUsed: z.boolean(),
 });
 
+const someProjectIds = z
+  .array(projectIdSchema)
+  .max(MAX_PROJECTS_PER_SHARE, "That is too many projects to change at once")
+  .default([]);
+
+const PICK_A_PIECE = "Pick a piece of fabric";
+const pieceId = z.string({ error: PICK_A_PIECE }).trim().min(1, PICK_A_PIECE).max(64, PICK_A_PIECE);
+
+/** Which shared projects go on a piece of fabric, and which come off the one her box opened on. */
+export const sharedFabricSchema = z
+  .object({
+    fabricId: pieceId,
+    putOn: someProjectIds,
+    takeOff: z.object({ fabricId: pieceId, projectIds: someProjectIds }).optional(),
+  })
+  .refine(({ putOn, takeOff }) => putOn.length + (takeOff?.projectIds.length ?? 0) > 0, {
+    message: "Pick at least one project",
+  });
+
 /** What a new chart shares supplies with, or null on its own. */
 export const sharesWithSchema = z
   .discriminatedUnion("kind", [
@@ -69,5 +88,6 @@ export type AddToSharedProjectsInput = z.input<typeof addToSharedProjectsSchema>
 export type RenameSharedProjectsInput = z.input<typeof renameSharedProjectsSchema>;
 export type SharedSupplyInput = z.input<typeof sharedSupplySchema>;
 export type ChooseSuppliesInput = z.input<typeof chooseSuppliesSchema>;
+export type SharedFabricInput = z.input<typeof sharedFabricSchema>;
 export type SharedHaveInput = z.input<typeof sharedHaveSchema>;
 export type SharedNeedInput = z.input<typeof sharedNeedSchema>;

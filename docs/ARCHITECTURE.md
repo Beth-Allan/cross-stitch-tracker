@@ -98,7 +98,7 @@ Shadcn/Base UI component wrappers. No business logic. Key files:
 
 ### Layer 5: Server Actions (`src/lib/actions/`)
 
-Thirty-one files, one per domain; seven of them, the R2 storage family, sit in `storage/`. All but ten start with `"use server"` — `cover-optimization.ts`, `chart-file-verification.ts`, `image-storage.ts`, `part-picture.ts`, `thread-need-rework.ts`, `project-progress.ts`, `part-colours.ts`, `shared-project-members.ts`, `shared-supplies.ts` and `fabric-links.ts` deliberately do not: the first's one export re-points a chart's row at keys it is handed, the next three remove stored objects they are handed, the last six's take a transaction client, and all ten belong to their callers, not to a POST endpoint. Pattern: `requireAuth()` → Zod validation → Prisma mutation → `revalidatePath()` / `revalidateTag("stats", { expire: 0 })` — the Next 16 two-argument form.
+Thirty-two files, one per domain; seven of them, the R2 storage family, sit in `storage/`. All but ten start with `"use server"` — `cover-optimization.ts`, `chart-file-verification.ts`, `image-storage.ts`, `part-picture.ts`, `thread-need-rework.ts`, `project-progress.ts`, `part-colours.ts`, `shared-project-members.ts`, `shared-supplies.ts` and `fabric-links.ts` deliberately do not: the first's one export re-points a chart's row at keys it is handed, the next three remove stored objects they are handed, the last six's take a transaction client, and all ten belong to their callers, not to a POST endpoint. Pattern: `requireAuth()` → Zod validation → Prisma mutation → `revalidatePath()` / `revalidateTag("stats", { expire: 0 })` — the Next 16 two-argument form.
 
 Key files:
 
@@ -107,6 +107,7 @@ Key files:
 - `shared-project-actions.ts` — starting, naming, adding to and leaving shared projects, stopping sharing, and what each box shows first
 - `shared-project-members.ts` — who is in which shared projects: `startWith`, `addTo`, `takeOut`, `stopSharingAll`, `deletingOne` (for a chart's delete), `removingLines` (drops a typed need with its supply's last line) and `removeFromOne` (takes a supply off one project, leaving its skeins with the others), each inside the caller's transaction, projects held before shared projects (not `"use server"`, see above)
 - `shared-supply-actions.ts` — adding and removing a supply on the shared list, ticking the ones a project uses (`chooseSharedSupplies`), and the need and have she types there or on a shared project's own Supplies tab (`shared-supplies-adapter.ts`)
+- `shared-fabric-actions.ts` — which shared projects are on a piece of fabric, saved from their own page (`saveSharedFabric`), and the pieces its box offers; who may join a piece is `fabric-links.ts`'s
 - `shared-supplies.ts` — the writes behind it, and `saveLineHave`, which every save of a have on a shared project's own line goes through (not `"use server"`, see above)
 - `storage/upload-actions.ts` — Presigned URL generation, and nothing else: a test pins its three exports
 - `storage/image-storage.ts` — what happens to an uploaded image: whether a session or a part may record it (`isSessionsOwnPhoto`, `isPartsOwnUpload`), the smaller copy (`processAndStoreImage`), its removal (`deleteFile`) (not `"use server"`, see above)
