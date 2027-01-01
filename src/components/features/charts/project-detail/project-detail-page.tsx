@@ -7,7 +7,7 @@ import { ProjectDetailHero } from "./project-detail-hero";
 import { ProjectTabs } from "./project-tabs";
 import { OverviewTab } from "./overview-tab";
 import { SuppliesTab } from "./supplies-tab";
-import { coloursInUse, projectColours, suppliesToKit } from "./part-colours";
+import { coloursInUse, projectColours, sharedRowOf, suppliesToKit } from "./part-colours";
 import { LastStitchedStrip } from "./last-stitched-strip";
 import { PartsCard } from "./parts-card";
 import { PartsTab } from "./parts-tab";
@@ -233,7 +233,10 @@ export function ProjectDetailPage({
               parts={inUse?.parts ?? parts}
               partsAsSaved={parts}
               chart={chart}
-              threads={inUse?.supplies.threads ?? []}
+              threads={(inUse?.supplies.threads ?? []).map((thread) => ({
+                ...thread,
+                shared: sharedRowOf(sharedList, "thread", thread.threadId),
+              }))}
               files={chart.files}
               colours={inUse ? projectColours(inUse.supplies) : []}
               imageUrls={imageUrls}

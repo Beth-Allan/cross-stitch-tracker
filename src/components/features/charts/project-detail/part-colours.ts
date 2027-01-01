@@ -129,6 +129,13 @@ export function coloursInUse(supplies: Supplies, parts: PartData[]) {
   };
 }
 
+/** A supply's figures on the list the shared projects have, if it is there. */
+export const sharedRowOf = (
+  sharedSupplies: SharedSupplyRow[] | null,
+  kind: SharedSupplyRow["kind"],
+  supplyId: string,
+) => sharedSupplies?.find((each) => each.kind === kind && each.supplyId === supplyId);
+
 /**
  * The supplies as the kitting rule reads them: a need that is only so far is still to buy, and on a
  * project that shares supplies each line has the need and have of them all. A line missing from the
@@ -140,7 +147,7 @@ export function suppliesToKit(
   sharedSupplies: SharedSupplyRow[] | null,
 ) {
   const figuresOf = (kind: SharedSupplyRow["kind"], id: string, own: SupplyLine): SupplyLine => {
-    const shared = sharedSupplies?.find((each) => each.kind === kind && each.supplyId === id);
+    const shared = sharedRowOf(sharedSupplies, kind, id);
     if (!shared) return own;
     const { need, have, soFar } = shared;
     return { quantityRequired: need, quantityAcquired: have, soFar: soFar[0] };

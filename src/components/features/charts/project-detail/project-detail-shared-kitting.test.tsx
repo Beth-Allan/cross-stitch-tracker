@@ -1,15 +1,17 @@
 import { describe, expect, it, vi } from "vitest";
 import { withNuqsTestingAdapter } from "nuqs/adapters/testing";
-import { render, screen } from "@/__tests__/test-utils";
+import { render, screen, userEvent, within } from "@/__tests__/test-utils";
 import {
   createMockChartWithRelations,
   createMockFabric,
   createMockFabricBrand,
+  createMockPart,
   createMockProjectThread,
   createMockSupplyBrand,
   createMockThread,
   createMockThreadLine,
 } from "@/__tests__/mocks";
+import type { PartData } from "@/types/chart";
 import type { SharedProjects, SharedSupplyRow } from "@/types/shared-projects";
 
 vi.mock("@/lib/actions/shared-project-actions", () => ({}));
@@ -24,6 +26,7 @@ vi.mock("@/lib/actions/part-actions", () => ({}));
 vi.mock("@/lib/actions/chart-actions", () => ({}));
 vi.mock("./hero-cover-banner", () => ({ HeroCoverBanner: () => null }));
 vi.mock("./hero-status-badge", () => ({ HeroStatusBadge: () => null }));
+vi.mock("./last-stitched-strip", () => ({ LastStitchedStrip: () => null }));
 vi.mock("./chart-file-list", () => ({ ChartFileList: () => null }));
 vi.mock("@/components/features/shared-projects/shared-projects-card", () => ({
   SharedProjectsCard: () => null,
@@ -68,7 +71,15 @@ const black = (figures: Partial<SharedSupplyRow>): SharedSupplyRow => ({
 });
 
 /** The project's own line for black needs 1, with `ownHave` on it. */
-function page({ ownHave, sharedSupplies }: { ownHave: number; sharedSupplies: SharedSupplyRow[] }) {
+function page({
+  ownHave,
+  sharedSupplies,
+  parts = [],
+}: {
+  ownHave: number;
+  sharedSupplies: SharedSupplyRow[];
+  parts?: PartData[];
+}) {
   render(
     <ProjectDetailPage
       chart={createMockChartWithRelations({
@@ -77,6 +88,8 @@ function page({ ownHave, sharedSupplies }: { ownHave: number; sharedSupplies: Sh
           id: "p1",
           groupId: "g1",
           status: "UNSTARTED",
+          parts,
+          partsExpected: parts.length || null,
           fabric: { ...createMockFabric(), brand: createMockFabricBrand() },
         },
       })}
@@ -85,6 +98,8 @@ function page({ ownHave, sharedSupplies }: { ownHave: number; sharedSupplies: Sh
         threads: [
           {
             ...createMockProjectThread({
+              id: "line-1",
+              stitchCount: 0,
               threadId: "t1",
               quantityRequired: 1,
               quantityAcquired: ownHave,
@@ -133,8 +148,29 @@ describe("the kitting marks on a shared project's own page", () => {
   });
 
   it("go by its own line while the shared list has not caught up with it", () => {
-    page({ ownHave: 0, sharedSupplies: [] });
+    page({ ownHave: 1, sharedSupplies: [] });
 
-    expect(suppliesTick()).not.toBeInTheDocument();
+    expect(suppliesTick()).toBeInTheDocument();
+  });
+
+  it("are what removing a part warns of, whoever holds the skeins", async () => {
+    const counted = ["January", "February"].map((name) =>
+      createMockPart({
+        id: name,
+        name,
+        colourIds: ["line-1"],
+        colourStitches: { "line-1": 200 },
+      }),
+    );
+    page({ ownHave: 0, sharedSupplies: [black({ have: 2 })], parts: counted });
+    await userEvent.click(screen.getByRole("tab", { name: "Parts" }));
+    const row = screen.getByRole("button", { name: /^\d+\s*January/ });
+    await userEvent.click(row);
+    const january = within(document.getElementById(row.getAttribute("aria-controls")!)!);
+    await userEvent.click(january.getByRole("button", { name: "Remove part" }));
+
+    expect(await screen.findByRole("dialog", { name: "Remove January?" })).toHaveTextContent(
+      "skeins you have for it don't count as kitted until then",
+    );
   });
 });

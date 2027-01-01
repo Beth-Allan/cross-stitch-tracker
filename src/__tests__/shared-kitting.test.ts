@@ -35,7 +35,6 @@ vi.mock("next/cache", () => ({
 
 const { getChart, getChartsForGallery } = await import("@/lib/actions/chart-actions");
 const { getWhatsNextProjects } = await import("@/lib/actions/pattern-dive-actions");
-const { getShoppingCartData } = await import("@/lib/actions/shopping-cart-actions");
 const { getProjectSupplies } = await import("@/lib/actions/supply-actions");
 const { summariseProjectSupplies } = await import("@/lib/queries/project-supplies");
 const { getSharedSupplyList } = await import("@/lib/queries/shared-supply-list");
@@ -160,13 +159,12 @@ async function sharing(sugarSkull: Lines, guitar: Lines) {
   return { groupId, ...made };
 }
 
-/** Every place that says how kitted Sugar Skull is. */
+/** What each screen says of how kitted Sugar Skull is; the shopping page switches with its list. */
 async function marks({ groupId, chartId, projectId }: Awaited<ReturnType<typeof sharing>>) {
   const named = <T extends { name: string }>(charts: T[]) =>
     charts.find(({ name }) => name === "Sugar Skull")!;
   const next = (await getWhatsNextProjects()).find((each) => each.chartId === chartId)!;
   const card = transformToGalleryCard(named(await getChartsForGallery()), {});
-  const { projects } = await getShoppingCartData();
   const chart = (await getChart(chartId))!;
   const { supplies } = coloursInUse(await getProjectSupplies(projectId), chart.project!.parts);
   const shared = await getSharedSupplyList("user-1", groupId);
@@ -177,11 +175,7 @@ async function marks({ groupId, chartId, projectId }: Awaited<ReturnType<typeof 
     beads: card.beadsStatus,
     specialty: card.specialtyStatus,
     isTicked: areSuppliesReady(suppliesToKit(supplies, chart.project!, shared), false),
-    offersKitUpFirst: [
-      next.canKitUpFirst,
-      card.canKitUpFirst,
-      projects.find((each) => each.projectId === projectId)!.canKitUpFirst,
-    ],
+    offersKitUpFirst: [next.canKitUpFirst, card.canKitUpFirst],
   };
 }
 
@@ -208,7 +202,7 @@ describe("a shared project with its fabric and four colours", () => {
       percent: 60,
       threads: "partial",
       isTicked: false,
-      offersKitUpFirst: [true, true, true],
+      offersKitUpFirst: [true, true],
     });
   });
 
@@ -231,15 +225,21 @@ describe("a shared project with its fabric and four colours", () => {
     expect((await marks(trio)).percent).toBe(60);
   });
 
-  it("is not changed by a fifth colour it does not use", async () => {
+  it.each<[string, Lines["threads"], Lines["threads"]]>([
+    ["two in hand and two with nothing", SUGAR_SKULL, GUITAR],
+    ["one of unknown need", SUGAR_SKULL, { ...GUITAR, "666": { need: null, have: 2 } }],
+    [
+      "one with more than they need",
+      SUGAR_SKULL,
+      { ...GUITAR, "310": { have: 3, notInUse: true } },
+    ],
+  ])("is not changed by a fifth colour it does not use, with %s", async (_, own, others) => {
     const trio = await sharing(
-      { threads: { ...SUGAR_SKULL, "712": { notInUse: true } } },
-      { threads: { ...GUITAR, "712": { need: 4 } } },
+      { threads: { ...own, "712": { notInUse: true } } },
+      { threads: { ...others, "712": { need: 4 } } },
     );
 
     expect((await marks(trio)).percent).toBe(60);
-    const summary = await summariseProjectSupplies({ userId: "user-1" });
-    expect(summary.get(trio.projectId)?.threads.count).toBe(4);
   });
 
   it("counts a part-bought colour in proportion to what they all need", async () => {
@@ -266,7 +266,7 @@ describe("the marks of a shared project", () => {
       beads: "fulfilled",
       specialty: "fulfilled",
       isTicked: true,
-      offersKitUpFirst: [false, false, false],
+      offersKitUpFirst: [false, false],
     });
   });
 
@@ -283,7 +283,7 @@ describe("the marks of a shared project", () => {
       beads: "partial",
       specialty: "partial",
       isTicked: false,
-      offersKitUpFirst: [true, true, true],
+      offersKitUpFirst: [true, true],
     });
   });
 

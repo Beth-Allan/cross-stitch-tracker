@@ -2,6 +2,7 @@ import { formatNumber } from "@/lib/utils/format-number";
 import { topUpSize } from "@/lib/utils/part-top-ups";
 import { chartTotal, type SizeFigures } from "@/lib/utils/size-category";
 import type { PartData } from "@/types/chart";
+import type { SharedSupplyRow } from "@/types/shared-projects";
 import type { ProjectThreadWithThread } from "@/types/supply";
 import { threadStitches, type PartThread } from "./part-colours";
 import { stitchesText } from "./part-size";
@@ -10,7 +11,11 @@ import { stitchesText } from "./part-size";
 export interface PartFigures {
   chart: SizeFigures & { isFormalKit: boolean };
   partsExpected: number | null;
-  threads: (PartThread & Pick<ProjectThreadWithThread, "quantityRequired" | "quantityAcquired">)[];
+  threads: (PartThread &
+    Pick<ProjectThreadWithThread, "quantityRequired" | "quantityAcquired"> & {
+      /** The colour's figures on the shared list, on a project that shares it */
+      shared?: Pick<SharedSupplyRow, "need" | "have" | "typed" | "soFar">;
+    })[];
 }
 
 /** The total by the one rule for it, asked with the part and without. */
@@ -43,6 +48,21 @@ function progressChange(part: PartData, remaining: PartData[]): string | null {
   return canDropFurther ? `The project's progress can drop, ${because}.` : null;
 }
 
+/**
+ * Whether skeins in hand count as kitted now and would not once the colour is so far. An unknown
+ * need never counted them (KIT-007). A need she typed for the shared projects is never so far, and
+ * one that another of them already leaves so far counts for nothing yet.
+ */
+function stopsCounting({
+  quantityRequired,
+  quantityAcquired,
+  shared,
+}: PartFigures["threads"][number]): boolean {
+  if (!shared) return quantityRequired !== null && quantityAcquired > 0;
+  const countsHers = shared.typed !== null && shared.need === shared.typed;
+  return !countsHers && shared.need !== null && shared.soFar.length === 0 && shared.have > 0;
+}
+
 /** A colour's skeins are only so far while a part is still to come or has no figure for it. */
 function soFarChanges(
   parts: PartData[],
@@ -62,10 +82,8 @@ function soFarChanges(
   const sentences: string[] = [];
   if (back.length > 0) {
     const [go, them] = back.length === 1 ? ["goes", "it"] : ["go", "them"];
-    // Skeins of an unknown need never counted (KIT-007), and a formal kit's floss always does (KIT-008)
-    const losesKitting =
-      !chart.isFormalKit &&
-      back.some(({ thread }) => thread.quantityRequired !== null && thread.quantityAcquired > 0);
+    // A formal kit's floss always counts (KIT-008)
+    const losesKitting = !chart.isFormalKit && back.some(({ thread }) => stopsCounting(thread));
     const kitting = losesKitting
       ? `, and skeins you have for ${them} don't count as kitted until then`
       : "";
