@@ -31,8 +31,8 @@ interface SupplyTableDataRowProps {
   onBackToCalculated?: (row: SupplyRow) => void;
   /** Gives up a need she typed for all the projects that share the row */
   onUseWorkedOut?: (row: SupplyRow) => Promise<void>;
-  /** Set where the project shares its supplies: unticking one then takes the remove button's place */
-  tick?: { projectName: string; onUntick: (row: SupplyRow) => Promise<void> };
+  /** Set where the project shares its supplies: its tick then takes the remove button's place */
+  tick?: { projectName: string; onChoose: (row: SupplyRow, isUsed: boolean) => Promise<void> };
 }
 
 export function SupplyTableDataRow({
@@ -66,7 +66,7 @@ export function SupplyTableDataRow({
                 supply={row}
                 projectName={tick.projectName}
                 isUsed
-                onChange={() => tick.onUntick(row)}
+                onChange={(isUsed) => tick.onChoose(row, isUsed)}
               />
             )}
             <ColorSwatch hexColor={row.hexColor} size="sm" />

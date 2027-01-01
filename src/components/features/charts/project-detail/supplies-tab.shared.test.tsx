@@ -465,6 +465,26 @@ describe("which shared colours the project uses", () => {
     expect(refresh).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ["740 Tangerine", "t2", true],
+    ["310 Black", "t1", false],
+  ])("takes back a tap on %s made again before it has saved", async (name, supplyId, first) => {
+    let save: (answer: unknown) => void = () => {};
+    chooseSharedSupplies.mockReturnValueOnce(new Promise((resolve) => (save = resolve)));
+    tab({ sharedSupplies: [shared(), TANGERINE] });
+
+    await userEvent.click(tick(name));
+    await userEvent.click(tick(name));
+    save({ success: true });
+
+    await waitFor(() =>
+      expect(chooseSharedSupplies.mock.calls).toEqual([
+        choice(first, { kind: "thread", supplyId }),
+        choice(!first, { kind: "thread", supplyId }),
+      ]),
+    );
+  });
+
   it("says so when a tick cannot reach the server", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     chooseSharedSupplies.mockRejectedValue(new Error("offline"));

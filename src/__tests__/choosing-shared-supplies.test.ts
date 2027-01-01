@@ -2,8 +2,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import { assertFailure, assertSuccess, unvalidatedPayload } from "@/__tests__/mocks";
 import {
   addOneOfEachSupply,
-  KINDS,
   sharedSupplyFixtures,
+  type Kind,
 } from "@/__tests__/shared-supply-fixtures";
 import { startStatsDatabase, type StatsDatabase } from "@/__tests__/stats-database";
 
@@ -13,6 +13,7 @@ import { startStatsDatabase, type StatsDatabase } from "@/__tests__/stats-databa
  */
 
 let database: StatsDatabase;
+const KINDS: Kind[] = ["thread", "bead", "specialty"];
 const { supplyIds, addLine, project, sharing, haves } = sharedSupplyFixtures(() => database);
 
 vi.mock("@/lib/auth", () => ({
@@ -29,6 +30,8 @@ const { chooseSharedSupplies } = await import("@/lib/actions/shared-supply-actio
 const { addToSharedProjects } = await import("@/lib/actions/shared-project-actions");
 const { addBeadToProject, addSpecialtyToProject, addThreadToProject } =
   await import("@/lib/actions/supply-actions");
+const { SharedSuppliesAdapter } =
+  await import("@/components/features/shared-projects/shared-supplies-adapter");
 const { getSharedSupplyList } = await import("@/lib/queries/shared-supply-list");
 const { revalidateTag } = await import("next/cache");
 
@@ -171,6 +174,30 @@ describe("the shared supplies one project uses", () => {
       isNeedOverridden: false,
       quantityAcquired: 1,
     });
+  });
+
+  it("ticks a colour she made here and unticked, once its stitches are added", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json([])),
+    );
+    const shared = await sharing("bead", [{}]);
+    const [{ id }] = shared.projects;
+    const tab = new SharedSuppliesAdapter(id, () => {}, shared.id);
+    const { brandId } = await database.prisma.thread.findFirstOrThrow();
+    const made = await tab.createSupply("THREAD", {
+      name: "Moss",
+      code: "9999",
+      brandId,
+      brandName: "DMC",
+      colorFamily: "GREEN",
+    });
+
+    assertSuccess(await tab.choose([{ kind: "thread", supplyId: made.id }], false));
+    assertSuccess(await tab.addThread(made.id, 500, 1));
+
+    expect(await threadOf(id)).toMatchObject({ notInUse: false, stitchCount: 500 });
+    vi.unstubAllGlobals();
   });
 
   it("refuses another user's, a project outside these, and a supply off the list", async () => {

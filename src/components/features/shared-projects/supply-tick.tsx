@@ -17,6 +17,7 @@ export function SupplyTick({
   supply: { code: string; name: string };
   projectName: string;
   isUsed: boolean;
+  /** Told what the box now says, which a second tap before the first has saved turns back */
   onChange: (isUsed: boolean) => Promise<void>;
 }) {
   const [, startTransition] = useTransition();
@@ -67,12 +68,12 @@ export function NotInUseRows({
   supplies,
   projectName,
   columns,
-  onTick,
+  onChoose,
 }: {
   supplies: SharedSupplyRow[];
   projectName: string;
   columns: number;
-  onTick: (supplies: SharedSupplyRow[]) => Promise<void>;
+  onChoose: (supplies: SharedSupplyRow[], isUsed: boolean) => Promise<void>;
 }) {
   return (
     <>
@@ -81,7 +82,7 @@ export function NotInUseRows({
         label={`Not in ${projectName}`}
         count={supplies.length}
         columns={columns}
-        action={<TickAllButton onClick={() => onTick(supplies)}>Select all</TickAllButton>}
+        action={<TickAllButton onClick={() => onChoose(supplies, true)}>Select all</TickAllButton>}
       />
       {supplies.map((supply) => (
         <tr key={`${supply.kind}:${supply.supplyId}`}>
@@ -91,7 +92,7 @@ export function NotInUseRows({
                 supply={supply}
                 projectName={projectName}
                 isUsed={false}
-                onChange={() => onTick([supply])}
+                onChange={(isUsed) => onChoose([supply], isUsed)}
               />
               <span className="flex min-w-0 items-center gap-2 opacity-60">
                 <ColorSwatch hexColor={supply.hexColor} size="sm" />

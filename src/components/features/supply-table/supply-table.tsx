@@ -248,19 +248,19 @@ export function SupplyTable({
     },
     [adapter],
   );
-  const untick = (rows: SupplyRow[]) =>
+  const chooseRows = (rows: SupplyRow[], isUsed: boolean) =>
     choose(
       rows.flatMap(({ shared }) => shared ?? []),
-      false,
+      isUsed,
     );
   const tick = sharing && {
     projectName: sharing.projectName,
-    onUntick: (row: SupplyRow) => untick([row]),
+    onChoose: (row: SupplyRow, isUsed: boolean) => chooseRows([row], isUsed),
   };
   const deselectAll = (label: string, rows: SupplyRow[]) =>
     sharing &&
     rows.length > 0 && (
-      <TickAllButton onClick={() => untick(rows)}>
+      <TickAllButton onClick={() => chooseRows(rows, false)}>
         Deselect all <span className="sr-only">{label}</span>
       </TickAllButton>
     );
@@ -404,7 +404,7 @@ export function SupplyTable({
                 supplies={notInUse}
                 projectName={sharing.projectName}
                 columns={SUPPLY_TABLE_COLUMNS}
-                onTick={(supplies) => choose(supplies, true)}
+                onChoose={choose}
               />
             )}
 

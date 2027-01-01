@@ -4,7 +4,6 @@ import type { StatsDatabase } from "@/__tests__/stats-database";
 /** Projects sharing one supply of any kind, on the real database, for the tests of what they share. */
 
 export type Kind = "thread" | "bead" | "specialty";
-export const KINDS: Kind[] = ["thread", "bead", "specialty"];
 
 interface Line {
   need?: number | null;

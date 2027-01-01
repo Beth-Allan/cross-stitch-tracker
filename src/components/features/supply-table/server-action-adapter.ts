@@ -245,6 +245,11 @@ export class ServerActionAdapter implements SupplyTableAdapter {
     return { success: false, error: result.error };
   }
 
+  /** The next add of this supply goes the usual way, and not onto the link made with it. */
+  protected forgetCreatedLink(type: SupplyType, supplyId: string): void {
+    this.createdLinks.delete(createdKey(type, supplyId));
+  }
+
   prepareSearch(): void {
     this.searchList.prepare();
   }

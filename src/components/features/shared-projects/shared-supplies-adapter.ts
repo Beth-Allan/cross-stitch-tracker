@@ -51,7 +51,14 @@ export class SharedSuppliesAdapter extends ServerActionAdapter {
   ): Promise<Result> {
     const choice = { projectId: this.projectId, supplies, isUsed };
     const result = await chooseSharedSupplies(this.sharedProjectsId, choice);
-    if (result.success) this.refreshFn();
+    if (!result.success) return result;
+    if (!isUsed) {
+      // Stitches typed for it next must tick it again, which filling in its link would not
+      for (const { kind, supplyId } of supplies) {
+        this.forgetCreatedLink(kind.toUpperCase() as SupplyType, supplyId);
+      }
+    }
+    this.refreshFn();
     return result;
   }
 
