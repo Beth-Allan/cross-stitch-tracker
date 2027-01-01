@@ -367,6 +367,8 @@ variable it loads. Never consumed.
 
 **Standing recurrence — the restore drill (quarterly; first run W-7, 2026-12-04; next due 2027-03-04 as M-D1).** It sits at the bottom of the queue because rows run in order, and **a date-driven row sinks**: M-4 went overdue that way. So every `/cleanup`, and every `/progress` from February 2027, names M-D1's date; within a month of it, `/cleanup` moves the row up and `/progress` asks Beth to. Its brief briefs and queues M-D2.
 
+**M-6: bring main into each waiting Dependabot branch before opening its preview** (comment `@dependabot rebase`). Previews share one database, and since G-5 (2027-01-01) it has no `Fabric.linkedProjectId`, which a branch cut before G-4 still reads: its fabric pages and the click-through fail there, and the update is not why.
+
 **Standing recurrence — dependency maintenance (~monthly; last run M-5, 2026-12-06; next due 2027-01-24 as M-6).** `npm audit` plus a
 dependency review, in **its own session, never as a side effect of other work** (protocol §9).
 **P10 did not consume this row** — it was the audit's urgent one-off patch pass, which left the

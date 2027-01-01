@@ -242,6 +242,18 @@ describe("deleteFabric", () => {
   });
 });
 
+describe("the link itself", () => {
+  it("goes when its piece is deleted, and the project stays", async () => {
+    await database.prisma.fabric.delete({ where: { id: "aida" } });
+    expect(
+      await database.prisma.project.findUnique({
+        where: { id: "sampler" },
+        select: { id: true, fabricId: true },
+      }),
+    ).toEqual({ id: "sampler", fabricId: null });
+  });
+});
+
 describe("createChart", () => {
   it("puts a new project on a spare piece", async () => {
     assertSuccess(await createChart(chartForm("new", "spare")));

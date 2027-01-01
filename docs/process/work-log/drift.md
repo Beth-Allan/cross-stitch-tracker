@@ -41,6 +41,20 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2027-01-01 · D-192 · The seven tests of the old fabric link go with it — ruled at `/work-item G-5`
+
+**What needed a ruling.** G-5 drops the old column and the triggers that carried its writes across. Seven tests in
+`fabric-link-database.test.ts` write to that column, so they cannot run without it: one that G-4 copied every old link,
+six that a later write to the old column still arrived.
+
+**Surfaced to Beth** as two choices: remove the seven (recommended; every test of linking, moving and removing fabric in
+the app stays), or keep them, and the unused column with them.
+
+**Her ruling, 2027-01-01.** "Yes, remove the 7 (Recommended)".
+
+**What it changed.** The file is gone. Its eighth test, that a project survives its piece being deleted, moved to
+`fabric-links.test.ts` with its title.
+
 ### 2027-01-01 · D-191 · G-4's count of the links is made on the preview copy, before the merge — ruled at `/review G-4`
 
 **What contradicted what.** G-4's done-when has the `/review` session count the fabric links in both columns on the
