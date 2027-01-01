@@ -368,8 +368,9 @@ rules.
     only, and its skeins stayed with another project that lists it. The tick has since taken the
     button's place.
 29. "Deselect all" (C13) is on the Beads and Specialty headings too, and each unticks what is under its
-    own heading. "Select all" ticks everything under "Not in", whatever kind it is. Found at G-11b, as
-    30 was.
+    own heading. "Select all" ticks everything under "Not in", whatever kind it is. Found at G-11b
+    and put to her with its preview, as 30 was; her word on both and the whole preview, 2027-01-01:
+    "Move it to live, please".
 30. With a single project in the shared projects, the card's second line (§4) stops at "stays on the
     shared list", with no "for the others", and with no colour on the list yet it is left off.
 
