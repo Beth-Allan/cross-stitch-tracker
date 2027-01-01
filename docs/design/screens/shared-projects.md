@@ -403,7 +403,8 @@ rules.
 38. A design with no width and height has no size (§7, §8): its row in the list reads "No width and height recorded",
     and under the drawing "Not drawn, with no width and height recorded: Castle." A piece not measured yet leaves
     "Piece 18" x 27"" off the list, and the designs are drawn without it, with "This piece isn't measured yet, so it
-    isn't drawn." Found at G-7.
+    isn't drawn." Found at G-7 and put to her with its preview; her word on both and the whole preview, 2027-01-01:
+    "Yes, I'm happy with the choices and you can put it live."
 
 ## Not drawn
 
