@@ -15,12 +15,12 @@ import type {
   ProjectBead,
   ProjectSpecialty,
   FabricBrand,
-  Fabric,
   StorageLocation,
   StitchingApp,
   StitchSession,
 } from "@/generated/prisma/client";
 import type { DesignerWithStats, DesignerChart } from "@/types/designer";
+import type { Fabric } from "@/types/fabric";
 import type { GenreWithStats, GenreChart } from "@/types/genre";
 import type { SessionPartStitches } from "@/types/session";
 import type {
@@ -214,6 +214,7 @@ export function createMockProject(overrides?: Partial<Project>): Project {
     partsSumKept: null,
     groupId: null,
     groupJoinedAt: null,
+    fabricId: null,
     startingStitches: 0,
     stitchesCompleted: 0,
     createdAt: new Date(),
@@ -482,8 +483,13 @@ export function createMockProjectForNeeds(
  */
 export function createNeedsReworkTx(project = createMockProjectForNeeds()) {
   return {
-    project: { findUnique: vi.fn().mockResolvedValue(project) },
+    project: {
+      findUnique: vi.fn().mockResolvedValue(project),
+      update: vi.fn(),
+      updateMany: vi.fn().mockResolvedValue({ count: 1 }),
+    },
     projectThread: { updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
+    $queryRaw: vi.fn(),
   };
 }
 
@@ -774,6 +780,9 @@ export function createMockStitchSession(
 const nothingLogged = async () => ({ _sum: { stitchCount: null } });
 const noProgress = async () => ({ stitchesCompleted: 0 });
 
+/** A conditional write that found its row. */
+const oneRow = async () => ({ count: 1 });
+
 /**
  * Creates a mock Prisma client object for use inside vi.mock("@/lib/db") factories.
  * Returns an object matching the prisma client shape used in server actions.
@@ -797,7 +806,7 @@ export function createMockPrisma() {
       findFirst: vi.fn(),
       findMany: vi.fn(),
       update: vi.fn(noProgress) as Mock,
-      updateMany: vi.fn(),
+      updateMany: vi.fn(oneRow) as Mock,
       count: vi.fn(),
       aggregate: vi.fn(),
       groupBy: vi.fn(),
@@ -946,6 +955,7 @@ export function createMockPrisma() {
     },
     fabric: {
       create: vi.fn(),
+      findFirst: vi.fn(),
       findMany: vi.fn(),
       findUnique: vi.fn(),
       update: vi.fn(),

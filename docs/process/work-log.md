@@ -44,7 +44,7 @@ CLAUDE.md's "Session discipline".
 The queue is **Beth's to reorder anytime** — say the word in any session, or at `/cleanup`.
 `/progress` reads this queue and never changes it. **Opus is the default** lane; a row says when it is another (protocol §1).
 
-1. `/work-item G-4` — **fabric moves to the project**; then G-5 to G-8 (D-184)
+1. `/work-item G-5` — **the old fabric link goes**; then its `/review`, then G-6 to G-8 (D-184)
 2. `/plan-feature statistics` — **More interesting statistics**, its own stage, after SALs and series (backlog)
 3. `/cleanup` — **the second half: eleven short questions**, written out (`notes.md`, "The rest of the 2026-12-25 cleanup"). The last is where F-31 to F-36 belong
 4. `/design-session` — **DS-1, the foundation session** — palette, type and token direction (D-06); output becomes D-1. **Lane: Fable.** Also carries P14's image question and D-23's Safari date-box question (backlog)
@@ -120,11 +120,8 @@ Briefs: `docs/process/build-plan.md`. Finished lines leave after 30 days (above)
   - **`/tweak`: Most Stitched Genres counts stitches done** (D-149, D-157) · reviewed · 2026-12-28 · Opus 5.6 · PR #343
   - **`/tweak`: kit up first** (D-158) · reviewed · 2026-12-28 · Opus 5.6 · PR #344
   - **F-31** to **F-36** six small-fault items (D-132) · queued
-  - **F-37** "Caught up" on a SAL's own page (D-175, D-176) · built · 2026-12-30 · Opus 5.6 · PR #381
-  - **F-37b** the same on the cards · built · 2026-12-30 · Opus 5.6 · PR #382
-  - **F-38** the logging box asks which part stitches are for (D-177) · built · 2026-12-30 · Opus 5.6 · PR #383
-  - **F-38b** the Parts card says how many stitches have no part (D-177) · built · 2026-12-30 · Opus 5.6 · PR #384
-  - **F-38c** giving a session to a part asks before it takes another part's stitches (D-178) · built · 2026-12-30 · Opus 5.6 · PR #385
+  - **F-37**, **F-37b** "Caught up" on a SAL's own page and the cards (D-175, D-176) · built · 2026-12-30 · Opus 5.6 · PR #381, #382
+  - **F-38** to **F-38c** which part stitches are for: the logging box, the Parts card, a session given to a part (D-177, D-178) · built · 2026-12-30 · Opus 5.6 · PR #383 to #385
 - **Stage R — process-enabling fixes** · R-1, R-2 and R-3 finished; their lines have left. Nothing live.
 - **Stage C — the supply catalogues**
   - **C-1** the catalogue loader · reviewed · 2026-12-03 · Opus 5.5 · PR #163
@@ -147,6 +144,7 @@ Briefs: `docs/process/build-plan.md`. Finished lines leave after 30 days (above)
   - **C-4** the rest of the brands she buys · not yet briefed
 - **Stage S — SALs and sets, in parts** (D-139) · sealed 2026-12-30 · PR #380. Its item lines are in `journal/2026-12.md`; the next `/cleanup` moves its briefs to `build-plan-finished.md`.
 - **Stage G — shared projects** (D-148) · the rest queued
+  - **G-4** fabric moves to the project (D-190, D-191) · reviewed · 2027-01-01 · Fable 5.2 · PR #405
   - **G-12** to **G-15** kitting, shopping, cards · built · 2027-01-01 · Opus 5.6 · PR #401 to #404
   - **G-11b** its ticks (D-188) · built · 2027-01-01 · Opus 5.6 · PR #400
   - **G-11** the Supplies tab · built · 2026-12-31 · Opus 5.6 · PR #399

@@ -159,7 +159,7 @@ describe("getSharedFigures", () => {
         type: "Aida",
         colorFamily: "White",
         colorType: "White",
-        linkedProject: { connect: { id: other } },
+        linkedProjects: { connect: { id: other } },
         brand: { connectOrCreate: { where: { name: "Fabric" }, create: { name: "Fabric" } } },
       },
     });

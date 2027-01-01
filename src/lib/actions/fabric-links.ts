@@ -1,0 +1,73 @@
+import type { Prisma } from "@/generated/prisma/client";
+import { FABRIC_ALREADY_LINKED, PROJECT_HAS_FABRIC } from "@/lib/utils/action-errors";
+
+/**
+ * Who may be on a piece of fabric: one piece to a project and, for now, one project to a piece. The
+ * link sits on the project (`Project.fabricId`), where the database would let a piece hold several
+ * and would let one piece silently replace another, so each writer asks here first.
+ *
+ * It lives outside the action files because an export from one of those is an address anyone can
+ * call.
+ */
+
+/** Thrown inside a transaction so it rolls back, then returned as its own message. */
+export class FabricLinkError extends Error {}
+
+/**
+ * Makes a second write to the same piece wait for this one to finish, so two projects cannot both
+ * find it free. A writer that holds projects too (`holdProject`) holds them first, always, so two
+ * saves can only wait for each other, never lock.
+ *
+ * Safe as raw SQL: the id is a bound parameter, and it changes nothing.
+ */
+export async function holdFabric(
+  tx: Pick<Prisma.TransactionClient, "$queryRaw">,
+  fabricId: string,
+): Promise<void> {
+  await tx.$queryRaw`SELECT "id" FROM "Fabric" WHERE "id" = ${fabricId} FOR NO KEY UPDATE`;
+}
+
+/** A piece has no owner of its own: it is another user's when a project of theirs is on it. */
+export function isAnotherUsers(projectsOnIt: { userId: string }[], userId: string): boolean {
+  return projectsOnIt.some((project) => project.userId !== userId);
+}
+
+/**
+ * Throws unless the piece is hers and free to join `projectId`: spare, or already on that project.
+ * A piece on another of her projects is refused rather than moved: a form left open from before the
+ * move would otherwise take it, and the project it left would keep figures worked out for it.
+ */
+export async function assertFabricCanLink(
+  tx: Prisma.TransactionClient,
+  fabricId: string,
+  userId: string,
+  projectId: string,
+): Promise<void> {
+  await holdFabric(tx, fabricId);
+  const piece = await tx.fabric.findUnique({
+    where: { id: fabricId },
+    select: { linkedProjects: { select: { id: true, userId: true } } },
+  });
+  if (!piece || isAnotherUsers(piece.linkedProjects, userId)) {
+    throw new Error("Fabric not found");
+  }
+  if (piece.linkedProjects.some(({ id }) => id !== projectId)) {
+    throw new FabricLinkError(FABRIC_ALREADY_LINKED);
+  }
+}
+
+/**
+ * Puts a piece on a project for the fabric form, which never replaces a project's piece with
+ * another: it throws instead. The check is part of the write, so two saves cannot both pass it.
+ */
+export async function linkUnlessProjectHasFabric(
+  tx: Prisma.TransactionClient,
+  fabricId: string,
+  projectId: string,
+): Promise<void> {
+  const { count } = await tx.project.updateMany({
+    where: { id: projectId, OR: [{ fabricId: null }, { fabricId }] },
+    data: { fabricId },
+  });
+  if (count === 0) throw new FabricLinkError(PROJECT_HAS_FABRIC);
+}

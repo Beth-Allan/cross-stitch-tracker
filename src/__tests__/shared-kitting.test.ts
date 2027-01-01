@@ -144,7 +144,7 @@ async function project(name: string, { threads = {}, bead, charm }: Lines, group
       type: "Aida",
       colorFamily: "White",
       colorType: "White",
-      linkedProjectId: projectId,
+      linkedProjects: { connect: { id: projectId } },
     },
   });
   return { chartId, projectId };

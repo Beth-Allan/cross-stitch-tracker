@@ -2222,7 +2222,7 @@ describe("pattern-dive-actions", () => {
       );
       expect(mockPrisma.fabric.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
-          where: { OR: [{ linkedProject: { userId: "user-1" } }, { linkedProjectId: null }] },
+          where: { linkedProjects: { every: { userId: "user-1" } } },
         }),
       );
     });
@@ -2365,14 +2365,14 @@ describe("pattern-dive-actions", () => {
       mockPrisma.project.findUnique.mockResolvedValue({
         userId: "other-user",
         chartId: "c1",
-        fabric: null,
+        fabricId: null,
       });
 
       const { assignFabricToProject } = await import("./pattern-dive-actions");
       const result = await assignFabricToProject("fabric-1", "project-1");
 
       expect(result).toEqual({ success: false, error: "Project not found" });
-      expect(mockPrisma.fabric.update).not.toHaveBeenCalled();
+      expect(mockPrisma.project.update).not.toHaveBeenCalled();
     });
 
     it("returns error when project not found", async () => {
@@ -2412,14 +2412,12 @@ describe("pattern-dive-actions", () => {
       mockPrisma.project.findUnique.mockResolvedValue({
         userId: "user-1",
         chartId: "c1",
-        fabric: null,
+        fabricId: null,
       });
       const txMock = {
-        fabric: {
-          findUnique: vi.fn().mockResolvedValue({ linkedProjectId: null }),
-          update: vi.fn().mockResolvedValue({}),
-        },
-        project: { findUnique: vi.fn() },
+        fabric: { findUnique: vi.fn().mockResolvedValue({ linkedProjects: [] }) },
+        project: { findUnique: vi.fn(), update: vi.fn().mockResolvedValue({}) },
+        $queryRaw: vi.fn(),
       };
       mockPrisma.$transaction.mockImplementation(
         async (fn: (tx: typeof txMock) => Promise<unknown>) => fn(txMock),
@@ -2429,24 +2427,21 @@ describe("pattern-dive-actions", () => {
       const result = await assignFabricToProject("fabric-1", "project-1");
 
       expect(result).toEqual({ success: true });
-      expect(txMock.fabric.update).toHaveBeenCalledWith({
-        where: { id: "fabric-1" },
-        data: { linkedProjectId: "project-1" },
-      });
+      expect(txMock.project.update.mock.calls).toEqual([
+        [{ where: { id: "project-1" }, data: { fabricId: "fabric-1" } }],
+      ]);
     });
 
     it("unlinks previous fabric if one was linked", async () => {
       mockPrisma.project.findUnique.mockResolvedValue({
         userId: "user-1",
         chartId: "c1",
-        fabric: { id: "old-fabric" },
+        fabricId: "old-fabric",
       });
       const txMock = {
-        fabric: {
-          findUnique: vi.fn().mockResolvedValue({ linkedProjectId: null }),
-          update: vi.fn().mockResolvedValue({}),
-        },
-        project: { findUnique: vi.fn() },
+        fabric: { findUnique: vi.fn().mockResolvedValue({ linkedProjects: [] }) },
+        project: { findUnique: vi.fn(), update: vi.fn().mockResolvedValue({}) },
+        $queryRaw: vi.fn(),
       };
       mockPrisma.$transaction.mockImplementation(
         async (fn: (tx: typeof txMock) => Promise<unknown>) => fn(txMock),
@@ -2457,32 +2452,23 @@ describe("pattern-dive-actions", () => {
 
       expect(result).toEqual({ success: true });
 
-      // First call unlinks the old fabric
-      expect(txMock.fabric.update).toHaveBeenCalledWith({
-        where: { id: "old-fabric" },
-        data: { linkedProjectId: null },
-      });
-
-      // Second call links the new fabric
-      expect(txMock.fabric.update).toHaveBeenCalledWith({
-        where: { id: "new-fabric" },
-        data: { linkedProjectId: "project-1" },
-      });
+      // The project names one piece, so the new one in its place is both the unlink and the link
+      expect(txMock.project.update.mock.calls).toEqual([
+        [{ where: { id: "project-1" }, data: { fabricId: "new-fabric" } }],
+      ]);
     });
 
     it("wraps unlink and link in a $transaction", async () => {
       // Setup: project with existing fabric
       const txMock = {
-        fabric: {
-          findUnique: vi.fn().mockResolvedValue({ linkedProjectId: null }),
-          update: vi.fn().mockResolvedValue({}),
-        },
-        project: { findUnique: vi.fn() },
+        fabric: { findUnique: vi.fn().mockResolvedValue({ linkedProjects: [] }) },
+        project: { findUnique: vi.fn(), update: vi.fn().mockResolvedValue({}) },
+        $queryRaw: vi.fn(),
       };
       mockPrisma.project.findUnique.mockResolvedValue({
         userId: "user-1",
         chartId: "c1",
-        fabric: { id: "old-fabric" },
+        fabricId: "old-fabric",
       });
       mockPrisma.$transaction.mockImplementation(
         async (fn: (tx: typeof txMock) => Promise<unknown>) => fn(txMock),
@@ -2493,30 +2479,25 @@ describe("pattern-dive-actions", () => {
 
       expect(result).toEqual({ success: true });
       expect(mockPrisma.$transaction).toHaveBeenCalled();
-      // Verify unlink old fabric inside tx
-      expect(txMock.fabric.update).toHaveBeenCalledWith({
-        where: { id: "old-fabric" },
-        data: { linkedProjectId: null },
-      });
-      // Verify link new fabric inside tx
-      expect(txMock.fabric.update).toHaveBeenCalledWith({
-        where: { id: "new-fabric" },
-        data: { linkedProjectId: "project-1" },
-      });
+      // Both halves of the swap are one write, inside tx
+      expect(txMock.project.update.mock.calls).toEqual([
+        [{ where: { id: "project-1" }, data: { fabricId: "new-fabric" } }],
+      ]);
     });
 
     it("rejects when fabric is already linked to another project", async () => {
       mockPrisma.project.findUnique.mockResolvedValue({
         userId: "user-1",
         chartId: "c1",
-        fabric: null,
+        fabricId: null,
       });
       // Fabric already linked to a different project
       const txMock = {
         fabric: {
-          findUnique: vi.fn().mockResolvedValue({ linkedProjectId: "other-project" }),
-          update: vi.fn(),
+          findUnique: vi.fn().mockResolvedValue({ linkedProjects: [{ id: "other-project" }] }),
         },
+        project: { update: vi.fn() },
+        $queryRaw: vi.fn(),
       };
       mockPrisma.$transaction.mockImplementation(
         async (fn: (tx: typeof txMock) => Promise<unknown>) => fn(txMock),
@@ -2529,22 +2510,19 @@ describe("pattern-dive-actions", () => {
         success: false,
         error: "Fabric is already assigned to another project",
       });
-      // Should NOT have called fabric.update for linking
-      expect(txMock.fabric.update).not.toHaveBeenCalled();
+      expect(txMock.project.update).not.toHaveBeenCalled();
     });
 
     it("revalidates paths after linking", async () => {
       mockPrisma.project.findUnique.mockResolvedValue({
         userId: "user-1",
         chartId: "c1",
-        fabric: null,
+        fabricId: null,
       });
       const txMock = {
-        fabric: {
-          findUnique: vi.fn().mockResolvedValue({ linkedProjectId: null }),
-          update: vi.fn().mockResolvedValue({}),
-        },
-        project: { findUnique: vi.fn() },
+        fabric: { findUnique: vi.fn().mockResolvedValue({ linkedProjects: [] }) },
+        project: { findUnique: vi.fn(), update: vi.fn().mockResolvedValue({}) },
+        $queryRaw: vi.fn(),
       };
       mockPrisma.$transaction.mockImplementation(
         async (fn: (tx: typeof txMock) => Promise<unknown>) => fn(txMock),
@@ -2561,15 +2539,19 @@ describe("pattern-dive-actions", () => {
     function txLinkingFabric(linkedProjectId: string | null = null) {
       return {
         fabric: {
-          findUnique: vi.fn().mockResolvedValue({ linkedProjectId }),
-          update: vi.fn().mockResolvedValue({}),
+          findUnique: vi.fn().mockResolvedValue({
+            linkedProjects: linkedProjectId ? [{ id: linkedProjectId }] : [],
+          }),
         },
         project: {
+          update: vi.fn().mockResolvedValue({}),
+          updateMany: vi.fn(),
           findUnique: vi
             .fn()
             .mockResolvedValue(createMockProjectForNeeds({ fabric: { count: 18 } })),
         },
         projectThread: { updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
+        $queryRaw: vi.fn(),
       };
     }
 
@@ -2577,7 +2559,7 @@ describe("pattern-dive-actions", () => {
       mockPrisma.project.findUnique.mockResolvedValue({
         userId: "user-1",
         chartId: "c1",
-        fabric: null,
+        fabricId: null,
       });
       const txMock = txLinkingFabric();
       mockPrisma.$transaction.mockImplementation(
@@ -2600,7 +2582,7 @@ describe("pattern-dive-actions", () => {
       mockPrisma.project.findUnique.mockResolvedValue({
         userId: "user-1",
         chartId: "c1",
-        fabric: null,
+        fabricId: null,
       });
       const txMock = txLinkingFabric();
       mockPrisma.$transaction.mockImplementation(
@@ -2610,14 +2592,35 @@ describe("pattern-dive-actions", () => {
       const { assignFabricToProject } = await import("./pattern-dive-actions");
       await assignFabricToProject("fabric-1", "project-1");
 
-      expectReworkAfter(txMock.fabric.update, txMock);
+      expectReworkAfter(txMock.project.update, txMock);
+    });
+
+    // Two saves at once would otherwise both find the piece free and leave it on two projects
+    it("holds the project, then the piece, before reading who is on it", async () => {
+      mockPrisma.project.findUnique.mockResolvedValue({
+        userId: "user-1",
+        chartId: "c1",
+        fabricId: null,
+      });
+      const txMock = txLinkingFabric();
+      mockPrisma.$transaction.mockImplementation(
+        async (fn: (tx: typeof txMock) => Promise<unknown>) => fn(txMock),
+      );
+
+      const { assignFabricToProject } = await import("./pattern-dive-actions");
+      await assignFabricToProject("fabric-1", "project-1");
+
+      expect(txMock.$queryRaw.mock.calls.map(([, id]) => id)).toEqual(["project-1", "fabric-1"]);
+      expect(txMock.$queryRaw.mock.invocationCallOrder[1]).toBeLessThan(
+        txMock.fabric.findUnique.mock.invocationCallOrder[0],
+      );
     });
 
     it("leaves the needs alone when the project already holds that fabric", async () => {
       mockPrisma.project.findUnique.mockResolvedValue({
         userId: "user-1",
         chartId: "c1",
-        fabric: { id: "fabric-1" },
+        fabricId: "fabric-1",
       });
       const txMock = txLinkingFabric("project-1");
       mockPrisma.$transaction.mockImplementation(
@@ -2635,7 +2638,7 @@ describe("pattern-dive-actions", () => {
       mockPrisma.project.findUnique.mockResolvedValue({
         userId: "user-1",
         chartId: "c1",
-        fabric: null,
+        fabricId: null,
       });
       const txMock = txLinkingFabric();
       mockPrisma.$transaction.mockImplementation(
@@ -2653,7 +2656,7 @@ describe("pattern-dive-actions", () => {
       mockPrisma.project.findUnique.mockResolvedValue({
         userId: "user-1",
         chartId: "c1",
-        fabric: null,
+        fabricId: null,
       });
       const txMock = txLinkingFabric("other-project");
       mockPrisma.$transaction.mockImplementation(
@@ -2672,7 +2675,7 @@ describe("pattern-dive-actions", () => {
       mockPrisma.project.findUnique.mockResolvedValue({
         userId: "user-1",
         chartId: "c1",
-        fabric: null,
+        fabricId: null,
       });
       const txMock = txLinkingFabric();
       txMock.projectThread.updateMany.mockRejectedValueOnce(new Error("DB down"));
@@ -2705,14 +2708,14 @@ describe("pattern-dive-actions", () => {
       mockPrisma.project.findUnique.mockResolvedValue({
         userId: "other-user",
         chartId: "c1",
-        fabric: { id: "fabric-1" },
+        fabricId: "fabric-1",
       });
 
       const { unassignFabricFromProject } = await import("./pattern-dive-actions");
       const result = await unassignFabricFromProject("project-1");
 
       expect(result).toEqual({ success: false, error: "Project not found" });
-      expect(mockPrisma.fabric.update).not.toHaveBeenCalled();
+      expect(mockPrisma.project.update).not.toHaveBeenCalled();
     });
 
     it("returns an error when the project does not exist", async () => {
@@ -2736,19 +2739,18 @@ describe("pattern-dive-actions", () => {
       mockPrisma.project.findUnique.mockResolvedValue({
         userId: "user-1",
         chartId: "c1",
-        fabric: { id: "fabric-1" },
+        fabricId: "fabric-1",
         projectThreads: [],
       });
-      mockPrisma.fabric.update.mockResolvedValue({});
 
       const { revalidatePath } = await import("next/cache");
       const { unassignFabricFromProject } = await import("./pattern-dive-actions");
       const result = await unassignFabricFromProject("project-1");
 
       expect(result).toEqual({ success: true });
-      expect(mockPrisma.fabric.update).toHaveBeenCalledWith({
-        where: { id: "fabric-1" },
-        data: { linkedProjectId: null },
+      expect(mockPrisma.project.update).toHaveBeenCalledWith({
+        where: { id: "project-1" },
+        data: { fabricId: null },
       });
       expect(revalidatePath).toHaveBeenCalledWith("/charts/c1");
       expect(revalidatePath).toHaveBeenCalledWith("/charts");
@@ -2758,23 +2760,23 @@ describe("pattern-dive-actions", () => {
       mockPrisma.project.findUnique.mockResolvedValue({
         userId: "user-1",
         chartId: "c1",
-        fabric: null,
+        fabricId: null,
       });
 
       const { unassignFabricFromProject } = await import("./pattern-dive-actions");
       const result = await unassignFabricFromProject("project-1");
 
       expect(result).toEqual({ success: true });
-      expect(mockPrisma.fabric.update).not.toHaveBeenCalled();
+      expect(mockPrisma.project.update).not.toHaveBeenCalled();
     });
 
     it("returns an error instead of throwing when the write fails", async () => {
       mockPrisma.project.findUnique.mockResolvedValue({
         userId: "user-1",
         chartId: "c1",
-        fabric: { id: "fabric-1" },
+        fabricId: "fabric-1",
       });
-      mockPrisma.fabric.update.mockRejectedValueOnce(new Error("DB down"));
+      mockPrisma.project.update.mockRejectedValueOnce(new Error("DB down"));
       vi.spyOn(console, "error").mockImplementation(() => {});
 
       const { unassignFabricFromProject } = await import("./pattern-dive-actions");
@@ -2785,7 +2787,7 @@ describe("pattern-dive-actions", () => {
 
     function mockProjectLosingFabric(saved: number) {
       mockPrisma.project.findUnique
-        .mockResolvedValueOnce({ userId: "user-1", chartId: "c1", fabric: { id: "fabric-1" } })
+        .mockResolvedValueOnce({ userId: "user-1", chartId: "c1", fabricId: "fabric-1" })
         .mockResolvedValueOnce(
           createMockProjectForNeeds({
             projectThreads: [
@@ -2796,7 +2798,6 @@ describe("pattern-dive-actions", () => {
             ],
           }),
         );
-      mockPrisma.fabric.update.mockResolvedValue({});
       mockPrisma.projectThread.updateMany.mockResolvedValue({ count: 1 });
     }
 
@@ -2804,16 +2805,15 @@ describe("pattern-dive-actions", () => {
       mockPrisma.project.findUnique.mockResolvedValueOnce({
         userId: "user-1",
         chartId: "c1",
-        fabric: { id: "fabric-1" },
+        fabricId: "fabric-1",
       });
       const tx = createNeedsReworkTx();
-      const fabric = { update: vi.fn().mockResolvedValue({}) };
-      mockTransaction(mockPrisma, { ...tx, fabric });
+      mockTransaction(mockPrisma, tx);
 
       const { unassignFabricFromProject } = await import("./pattern-dive-actions");
       await unassignFabricFromProject("project-1");
 
-      expectReworkAfter(fabric.update, tx);
+      expectReworkAfter(tx.project.update, tx);
     });
 
     it("reworks the project's calculated needs at the no-fabric default", async () => {
@@ -2845,7 +2845,7 @@ describe("pattern-dive-actions", () => {
       mockPrisma.project.findUnique.mockResolvedValue({
         userId: "other-user",
         chartId: "c1",
-        fabric: { id: "fabric-1" },
+        fabricId: "fabric-1",
       });
 
       const { revalidateTag } = await import("next/cache");

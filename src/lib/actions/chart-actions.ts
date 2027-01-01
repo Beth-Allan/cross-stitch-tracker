@@ -6,7 +6,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { requireAuth } from "@/lib/auth-guard";
 import { prisma } from "@/lib/db";
 import { EMPTY_PROJECT_SUPPLIES, summariseProjectSupplies } from "@/lib/queries/project-supplies";
-import { FABRIC_ALREADY_LINKED, firstValidationMessage } from "@/lib/utils/action-errors";
+import { firstValidationMessage } from "@/lib/utils/action-errors";
 import { discardStoredObjects } from "@/lib/r2";
 import {
   verifyNewChartFiles,
@@ -17,6 +17,7 @@ import {
   COVER_WARNING,
   optimizeCoverImage,
 } from "@/lib/actions/storage/cover-optimization";
+import { assertFabricCanLink, FabricLinkError } from "@/lib/actions/fabric-links";
 import { holdProject, writeThenRecalculate } from "@/lib/actions/project-progress";
 import {
   addTo,
@@ -43,37 +44,6 @@ import { loadPartFigures } from "@/lib/queries/part-stitches";
 import { PART_FIGURES_SELECT, PARTS_ORDER } from "@/lib/utils/logging-parts";
 import { PARTS_OUT_SELECT } from "@/lib/utils/parts-out";
 import { FINISHED_PARTS_COUNT } from "@/lib/utils/parts-tally";
-
-/** Thrown inside a transaction so it rolls back, then returned as its own message. */
-class FabricAlreadyLinkedError extends Error {
-  constructor() {
-    super(FABRIC_ALREADY_LINKED);
-  }
-}
-
-/**
- * Throws unless the fabric is hers and free to join `projectId` — unlinked, or already on
- * that project. A fabric on another of her projects is refused rather than moved, as
- * `assignFabricToProject` does: a form left open from before the move would otherwise take
- * it, and the project it left would keep figures worked out for it.
- */
-async function assertFabricCanLink(
-  tx: Prisma.TransactionClient,
-  fabricId: string,
-  userId: string,
-  projectId: string | null,
-) {
-  const target = await tx.fabric.findUnique({
-    where: { id: fabricId },
-    select: { linkedProjectId: true, linkedProject: { select: { userId: true } } },
-  });
-  if (!target || (target.linkedProject && target.linkedProject.userId !== userId)) {
-    throw new Error("Fabric not found");
-  }
-  if (target.linkedProjectId && target.linkedProjectId !== projectId) {
-    throw new FabricAlreadyLinkedError();
-  }
-}
 
 /**
  * Whether the count typed for a chart is an approximate one. A chart with no count stores none and
@@ -155,10 +125,10 @@ async function createChartAndProject(
 
   // Link fabric to the new project if provided
   if (project.fabricId && result.project) {
-    await assertFabricCanLink(tx, project.fabricId, userId, null);
-    await tx.fabric.update({
-      where: { id: project.fabricId },
-      data: { linkedProjectId: result.project.id },
+    await assertFabricCanLink(tx, project.fabricId, userId, result.project.id);
+    await tx.project.update({
+      where: { id: result.project.id },
+      data: { fabricId: project.fabricId },
     });
   }
 
@@ -319,7 +289,7 @@ export async function createChart(formData: NewChartInput) {
     if (error instanceof z.ZodError) {
       return { success: false as const, error: firstValidationMessage(error) };
     }
-    if (error instanceof FabricAlreadyLinkedError || error instanceof CannotShareError) {
+    if (error instanceof FabricLinkError || error instanceof CannotShareError) {
       return { success: false as const, error: error.message };
     }
     console.error("createChart error:", error);
@@ -411,7 +381,7 @@ export async function createChartWithSupplies(
     if (error instanceof z.ZodError) {
       return { success: false as const, error: firstValidationMessage(error) };
     }
-    if (error instanceof FabricAlreadyLinkedError || error instanceof CannotShareError) {
+    if (error instanceof FabricLinkError || error instanceof CannotShareError) {
       return { success: false as const, error: error.message };
     }
     console.error("createChartWithSupplies error:", error);
@@ -501,29 +471,22 @@ export async function updateChart(chartId: string, formData: ChartFormInput) {
       });
 
       // Left out (the edit screen has no fabric picker), the project keeps its fabric.
-      const currentFabric = await tx.fabric.findUnique({
-        where: { linkedProjectId: existingProjectId },
+      const currentFabric = await tx.fabric.findFirst({
+        where: { linkedProjects: { some: { id: existingProjectId } } },
+        select: { id: true },
       });
-      const fabricSent = project.fabricId !== undefined;
-
-      // Unlink old fabric if changed
-      if (fabricSent && currentFabric && currentFabric.id !== project.fabricId) {
-        await tx.fabric.update({
-          where: { id: currentFabric.id },
-          data: { linkedProjectId: null },
+      const fabricChanged =
+        project.fabricId !== undefined && project.fabricId !== (currentFabric?.id ?? null);
+      if (fabricChanged) {
+        if (project.fabricId) {
+          await assertFabricCanLink(tx, project.fabricId, user.id, existingProjectId);
+        }
+        await tx.project.update({
+          where: { id: existingProjectId },
+          data: { fabricId: project.fabricId },
         });
       }
 
-      // Link new fabric if provided and different from current
-      if (project.fabricId && project.fabricId !== currentFabric?.id) {
-        await assertFabricCanLink(tx, project.fabricId, user.id, existingProjectId);
-        await tx.fabric.update({
-          where: { id: project.fabricId },
-          data: { linkedProjectId: existingProjectId },
-        });
-      }
-
-      const fabricChanged = fabricSent && (currentFabric?.id ?? null) !== project.fabricId;
       const settingSent = [
         project.strandCount,
         project.overCount,
@@ -556,7 +519,7 @@ export async function updateChart(chartId: string, formData: ChartFormInput) {
     if (error instanceof z.ZodError) {
       return { success: false as const, error: firstValidationMessage(error) };
     }
-    if (error instanceof FabricAlreadyLinkedError || error instanceof CannotShareError) {
+    if (error instanceof FabricLinkError || error instanceof CannotShareError) {
       return { success: false as const, error: error.message };
     }
     console.error("updateChart error:", error);

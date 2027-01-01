@@ -1,6 +1,9 @@
-import type { Fabric, FabricBrand } from "@/generated/prisma/client";
+import type { Fabric as FabricRow, FabricBrand } from "@/generated/prisma/client";
 
-export type { Fabric, FabricBrand };
+export type { FabricBrand };
+
+/** A piece as its screens read it: its own columns, and the project it is on, if any. */
+export type Fabric = FabricRow & { linkedProjectId: string | null };
 
 export type FabricWithBrand = Fabric & { brand: FabricBrand };
 

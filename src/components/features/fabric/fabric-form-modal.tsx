@@ -96,10 +96,13 @@ export function FabricFormModal({
     }
   }
 
-  // Filled when the form opens, or its fabric is another one or a newer save of the same one. A
+  // Filled when the form opens, or its fabric is another one, a newer save of the same one, or now
+  // on another project, which is saved on the project and leaves the fabric's own date alone. A
   // refreshed brand list alone never refills it: adding a brand from inside the form refreshes
   // that, and would wipe what Beth has typed
-  const fabricVersion = fabric ? `${fabric.id}-${fabric.updatedAt.getTime()}` : "new";
+  const fabricVersion = fabric
+    ? `${fabric.id}-${fabric.updatedAt.getTime()}-${fabric.linkedProjectId}`
+    : "new";
   const openFor = open ? fabricVersion : null;
   const [filledFor, setFilledFor] = useState<string | null>(null);
   if (openFor !== filledFor) {

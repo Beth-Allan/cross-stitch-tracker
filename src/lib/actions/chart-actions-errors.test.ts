@@ -305,7 +305,7 @@ describe("createChart fabric ownership", () => {
     mockPrisma.chart.create.mockResolvedValueOnce({ id: "new-chart-1", project: { id: "proj-1" } });
     // Fabric is linked to another user's project
     mockPrisma.fabric.findUnique.mockResolvedValueOnce({
-      linkedProject: { userId: "other-user" },
+      linkedProjects: [{ id: "proj-theirs", userId: "other-user" }],
     });
 
     const formData = {
@@ -322,8 +322,7 @@ describe("createChart fabric ownership", () => {
     const { revalidateTag } = await import("next/cache");
     mockPrisma.chart.create.mockResolvedValueOnce({ id: "new-chart-1", project: { id: "proj-1" } });
     mockPrisma.fabric.findUnique.mockResolvedValueOnce({
-      linkedProjectId: "proj-other",
-      linkedProject: { userId: "user-1" },
+      linkedProjects: [{ id: "proj-other", userId: "user-1" }],
     });
 
     const result = await createChart({
@@ -335,7 +334,7 @@ describe("createChart fabric ownership", () => {
       success: false,
       error: "Fabric is already assigned to another project",
     });
-    expect(mockPrisma.fabric.update).not.toHaveBeenCalled();
+    expect(mockPrisma.project.update).not.toHaveBeenCalled();
     expect(vi.mocked(revalidateTag)).not.toHaveBeenCalled();
   });
 });
@@ -350,7 +349,7 @@ describe("updateChart stitch count (D-82)", () => {
       coverImageUrl: null,
       project: { id: "proj-1", userId: "user-1" },
     });
-    mockPrisma.fabric.findUnique.mockResolvedValueOnce(null);
+    mockPrisma.fabric.findFirst.mockResolvedValueOnce(null);
     mockPrisma.chart.update.mockResolvedValueOnce({ id: "chart-1" });
   });
 
@@ -407,20 +406,26 @@ describe("updateChart fabric link/unlink", () => {
     });
   });
 
-  function mockChartWithProject() {
+  /** Her chart, whose project is on `fabricId` when it is saved. */
+  function mockChartWithProject(fabricId: string | null = null) {
     mockPrisma.chart.findUnique.mockResolvedValueOnce({
       coverImageUrl: null,
       project: { id: "proj-1", userId: "user-1" },
     });
     mockPrisma.chart.update.mockResolvedValueOnce({ id: "chart-1" });
+    mockPrisma.fabric.findFirst.mockResolvedValueOnce(fabricId && { id: fabricId });
   }
+
+  /** What the save wrote to the project's fabric: nothing else it writes there names one. */
+  const fabricWrites = () =>
+    mockPrisma.project.update.mock.calls
+      .map(([write]) => write)
+      .filter(({ data }) => "fabricId" in data);
 
   it("reworks the project's calculated needs when a fabric is linked", async () => {
     const { updateChart } = await import("./chart-actions");
     mockChartWithProject();
-    mockPrisma.fabric.findUnique.mockResolvedValueOnce(null);
-    mockPrisma.fabric.findUnique.mockResolvedValueOnce({ linkedProject: null });
-    mockPrisma.fabric.update.mockResolvedValueOnce({});
+    mockPrisma.fabric.findUnique.mockResolvedValueOnce({ linkedProjects: [] });
     mockPrisma.project.findUnique.mockResolvedValueOnce(
       createMockProjectForNeeds({ fabric: { count: 18 } }),
     );
@@ -448,11 +453,8 @@ describe("updateChart fabric link/unlink", () => {
     });
     const tx = createNeedsReworkTx(createMockProjectForNeeds({ fabric: { count: 18 } }));
     const fabric = {
-      findUnique: vi
-        .fn()
-        .mockResolvedValueOnce(null)
-        .mockResolvedValueOnce({ linkedProject: null }),
-      update: vi.fn().mockResolvedValue({}),
+      findFirst: vi.fn().mockResolvedValueOnce(null),
+      findUnique: vi.fn().mockResolvedValueOnce({ linkedProjects: [] }),
     };
     const chart = { update: vi.fn().mockResolvedValue({ id: "chart-1" }) };
     mockTransaction(mockPrisma, {
@@ -469,14 +471,13 @@ describe("updateChart fabric link/unlink", () => {
       project: { ...validFormData.project, fabricId: "fabric-new" },
     });
 
-    expectReworkAfter(fabric.update, tx);
+    expect(fabricWrites()).toHaveLength(1);
+    expectReworkAfter(mockPrisma.project.update, tx);
   });
 
   it("reworks the project's calculated needs when the fabric is taken off", async () => {
     const { updateChart } = await import("./chart-actions");
-    mockChartWithProject();
-    mockPrisma.fabric.findUnique.mockResolvedValueOnce({ id: "fabric-old" });
-    mockPrisma.fabric.update.mockResolvedValueOnce({});
+    mockChartWithProject("fabric-old");
     mockPrisma.project.findUnique.mockResolvedValueOnce(
       createMockProjectForNeeds({
         projectThreads: [
@@ -500,7 +501,6 @@ describe("updateChart fabric link/unlink", () => {
   it("reworks the needs when the form sends a setting", async () => {
     const { updateChart } = await import("./chart-actions");
     mockChartWithProject();
-    mockPrisma.fabric.findUnique.mockResolvedValueOnce(null);
     mockPrisma.project.findUnique.mockResolvedValueOnce(
       createMockProjectForNeeds({ wastePercent: 0 }),
     );
@@ -519,8 +519,7 @@ describe("updateChart fabric link/unlink", () => {
 
   it("leaves the needs alone on a save that changes neither fabric nor settings", async () => {
     const { updateChart } = await import("./chart-actions");
-    mockChartWithProject();
-    mockPrisma.fabric.findUnique.mockResolvedValueOnce({ id: "fabric-kept" });
+    mockChartWithProject("fabric-kept");
 
     await updateChart("chart-1", {
       ...validFormData,
@@ -536,16 +535,9 @@ describe("updateChart fabric link/unlink", () => {
 
   it("links a new fabric when no previous fabric exists", async () => {
     const { updateChart } = await import("./chart-actions");
-    mockPrisma.chart.findUnique.mockResolvedValueOnce({
-      coverImageUrl: null,
-      project: { id: "proj-1", userId: "user-1" },
-    });
-    mockPrisma.chart.update.mockResolvedValueOnce({ id: "chart-1" });
-    // No current fabric linked
-    mockPrisma.fabric.findUnique.mockResolvedValueOnce(null);
-    // Ownership check for new fabric — unlinked fabric (no linkedProject)
-    mockPrisma.fabric.findUnique.mockResolvedValueOnce({ linkedProject: null });
-    mockPrisma.fabric.update.mockResolvedValueOnce({});
+    mockChartWithProject();
+    // Ownership check for new fabric: no project is on it
+    mockPrisma.fabric.findUnique.mockResolvedValueOnce({ linkedProjects: [] });
 
     const formData = {
       ...validFormData,
@@ -555,27 +547,31 @@ describe("updateChart fabric link/unlink", () => {
 
     expect(result.success).toBe(true);
     // Should link the new fabric
-    expect(mockPrisma.fabric.update).toHaveBeenCalledWith({
-      where: { id: "fabric-new" },
-      data: { linkedProjectId: "proj-1" },
+    expect(fabricWrites()).toEqual([{ where: { id: "proj-1" }, data: { fabricId: "fabric-new" } }]);
+  });
+
+  // Two saves at once would otherwise both find the piece free and leave it on two projects
+  it("holds the project, then the piece, before reading who is on it", async () => {
+    const { updateChart } = await import("./chart-actions");
+    mockChartWithProject();
+    mockPrisma.fabric.findUnique.mockResolvedValueOnce({ linkedProjects: [] });
+
+    await updateChart("chart-1", {
+      ...validFormData,
+      project: { ...validFormData.project, fabricId: "fabric-new" },
     });
+
+    expect(mockPrisma.$queryRaw.mock.calls.map(([, id]) => id)).toEqual(["proj-1", "fabric-new"]);
+    expect(mockPrisma.$queryRaw.mock.invocationCallOrder[1]).toBeLessThan(
+      mockPrisma.fabric.findUnique.mock.invocationCallOrder[0],
+    );
   });
 
   it("swaps fabric A for fabric B (unlinks A, links B)", async () => {
     const { updateChart } = await import("./chart-actions");
-    mockPrisma.chart.findUnique.mockResolvedValueOnce({
-      coverImageUrl: null,
-      project: { id: "proj-1", userId: "user-1" },
-    });
-    mockPrisma.chart.update.mockResolvedValueOnce({ id: "chart-1" });
-    // Current fabric is A
-    mockPrisma.fabric.findUnique.mockResolvedValueOnce({
-      id: "fabric-A",
-      linkedProjectId: "proj-1",
-    });
-    // Ownership check for new fabric B — unlinked
-    mockPrisma.fabric.findUnique.mockResolvedValueOnce({ linkedProject: null });
-    mockPrisma.fabric.update.mockResolvedValue({});
+    mockChartWithProject("fabric-A");
+    // Ownership check for new fabric B: no project is on it
+    mockPrisma.fabric.findUnique.mockResolvedValueOnce({ linkedProjects: [] });
 
     const formData = {
       ...validFormData,
@@ -584,31 +580,13 @@ describe("updateChart fabric link/unlink", () => {
     const result = await updateChart("chart-1", formData);
 
     expect(result.success).toBe(true);
-    // Should unlink A then link B
-    const fabricUpdateCalls = mockPrisma.fabric.update.mock.calls;
-    expect(fabricUpdateCalls[0][0]).toEqual({
-      where: { id: "fabric-A" },
-      data: { linkedProjectId: null },
-    });
-    expect(fabricUpdateCalls[1][0]).toEqual({
-      where: { id: "fabric-B" },
-      data: { linkedProjectId: "proj-1" },
-    });
+    // The project names one piece, so B in A's place is both halves of the swap
+    expect(fabricWrites()).toEqual([{ where: { id: "proj-1" }, data: { fabricId: "fabric-B" } }]);
   });
 
   it("removes the fabric link when the save sends no fabric (null)", async () => {
     const { updateChart } = await import("./chart-actions");
-    mockPrisma.chart.findUnique.mockResolvedValueOnce({
-      coverImageUrl: null,
-      project: { id: "proj-1", userId: "user-1" },
-    });
-    mockPrisma.chart.update.mockResolvedValueOnce({ id: "chart-1" });
-    // Current fabric linked
-    mockPrisma.fabric.findUnique.mockResolvedValueOnce({
-      id: "fabric-old",
-      linkedProjectId: "proj-1",
-    });
-    mockPrisma.fabric.update.mockResolvedValueOnce({});
+    mockChartWithProject("fabric-old");
 
     const result = await updateChart("chart-1", {
       ...validFormData,
@@ -616,27 +594,17 @@ describe("updateChart fabric link/unlink", () => {
     });
 
     expect(result.success).toBe(true);
-    // Should unlink old fabric
-    expect(mockPrisma.fabric.update).toHaveBeenCalledWith({
-      where: { id: "fabric-old" },
-      data: { linkedProjectId: null },
-    });
-    // Should NOT link a new fabric (only 1 fabric.update call)
-    expect(mockPrisma.fabric.update).toHaveBeenCalledTimes(1);
+    expect(fabricWrites()).toEqual([{ where: { id: "proj-1" }, data: { fabricId: null } }]);
   });
 
   it("keeps the fabric link, and the needs, when the save leaves the fabric out", async () => {
     const { updateChart } = await import("./chart-actions");
-    mockChartWithProject();
-    mockPrisma.fabric.findUnique.mockResolvedValueOnce({
-      id: "fabric-linked-since",
-      linkedProjectId: "proj-1",
-    });
+    mockChartWithProject("fabric-linked-since");
 
     const result = await updateChart("chart-1", validFormData);
 
     expect(result.success).toBe(true);
-    expect(mockPrisma.fabric.update).not.toHaveBeenCalled();
+    expect(fabricWrites()).toEqual([]);
     expect(mockPrisma.projectThread.updateMany).not.toHaveBeenCalled();
   });
 
@@ -644,10 +612,8 @@ describe("updateChart fabric link/unlink", () => {
     const { updateChart } = await import("./chart-actions");
     const { revalidateTag } = await import("next/cache");
     mockChartWithProject();
-    mockPrisma.fabric.findUnique.mockResolvedValueOnce(null);
     mockPrisma.fabric.findUnique.mockResolvedValueOnce({
-      linkedProjectId: "proj-other",
-      linkedProject: { userId: "user-1" },
+      linkedProjects: [{ id: "proj-other", userId: "user-1" }],
     });
 
     const result = await updateChart("chart-1", {
@@ -659,7 +625,7 @@ describe("updateChart fabric link/unlink", () => {
       success: false,
       error: "Fabric is already assigned to another project",
     });
-    expect(mockPrisma.fabric.update).not.toHaveBeenCalled();
+    expect(fabricWrites()).toEqual([]);
     expect(vi.mocked(revalidateTag)).not.toHaveBeenCalled();
   });
 });

@@ -3786,18 +3786,29 @@ ruling it says so, and DS-8 puts it to her.
   project that has a piece and for a piece on another project; another user's piece and project are
   refused by each writer and returned by no reader; no code reads or writes the old fields; the gate is green with
   no test's expectation loosened; the `/review` session, after the merge is live, counts the links in
-  both columns and records that the counts match (counts only: the repository is public).
+  both columns and records that the counts match (counts only: the repository is public). **D-191
+  (2027-01-01), "Count on the preview copy (Recommended)":** no session holds production's key (D-37), so
+  the count is made on the preview copy before the merge, and the live build's log shows the migration ran.
 
 ### G-5 The old fabric link goes — **gated (`prisma/schema.prisma`, `prisma/migrations/`); `/review G-5`; nothing visible**
 
 - **Goal:** one source of truth for a project's fabric: the unused column, and whatever kept it in step,
   are dropped.
-- **Evidence:** G-4, merged and live, and its recorded count.
-- **Standard:** drops the old column, its unique index and G-4's mirror, nothing else.
+- **Evidence:** G-4, merged and live, and its recorded count: 6 links in each column on the preview copy, matching
+  link for link (D-191: "Count on the preview copy (Recommended)"; the live database is not counted, D-37).
+- **Standard:** drops the old column, its unique index and G-4's mirror (the triggers
+  `Fabric_old_link_added` and `Fabric_old_link_changed`, and the function `copy_old_fabric_link`),
+  nothing else. In the schema they are `oldLinkedProject`, `oldLinkedProjectId` and `oldFabric`.
 - **Traps:** ① It does not copy the links again: the new column is the truth (the plan's review). ② Between this migration
   and the new deployment going live, the outgoing code still names the dropped column, so its fabric
-  reads fail for those seconds unless G-4 left the field out of every read: find out which, and if they
-  fail, say so in the PR and merge when Beth is not using the app.
+  reads fail for those seconds unless G-4 left the field out of every read. **It did**: the field is
+  `@ignore`d, so the app's client has no name for the column and no read asks for it (run at G-4 with the
+  column dropped from a throwaway database: every fabric read and write still worked). ③ **The name
+  `linkedProjectId` outlives the column**: it is also the fabric form's own field
+  (`validations/fabric.ts`, `types/fabric.ts`, `withLinkedProject` in `fabric-actions.ts`,
+  `fabric-form-modal.tsx`), which stays until G-6. The column is only what the schema maps to that name,
+  and the SQL in G-4's migration and in `fabric-link-database.test.ts`, which writes the old column and
+  goes with it (Beth's word first, `test-removal.md`).
 - **Done-when:** a search finds the old column in no code or schema; the migration replays clean; the
   gate is green.
 
@@ -3806,7 +3817,8 @@ ruling it says so, and DS-8 puts it to her.
 - **Goal:** from the group's page Beth links one piece to all its projects or to some; the fabric's
   page and form show every project on it; and editing or deleting a shared piece is safe for all of them.
 - **Evidence:** G-R6 · D-148 ② (2026-12-27): "Nothing changes (Recommended)" · ⑤: "Yes, allow both (Recommended)" ·
-  `fabric-form-modal.tsx` holds one project and `updateFabric` writes one link; `updateFabric` and
+  `fabric-form-modal.tsx` holds one project and `updateFabric` writes one link; `withLinkedProject`
+  (`fabric-actions.ts`) hands the screens the first project on a piece and drops the rest; `updateFabric` and
   `deleteFabric` rework one project's needs · `fabric-detail.tsx` shows one project · DS-8's canon: §7's
   card and "Fabric for…" box, §8's "Linked Projects", §9, §2's line about fabric, and calls 3, 12, 16, 18
   and 20 · D-181 (2026-12-31), her picks: "6B" and "8A".

@@ -51,6 +51,10 @@ export function isNoMatchingRowError(error: unknown): boolean {
  */
 export const FABRIC_ALREADY_LINKED = "Fabric is already assigned to another project";
 
+/** Why the fabric form cannot put a piece on a project: the project already has one. */
+export const PROJECT_HAS_FABRIC =
+  "This project already has fabric linked. Edit the existing fabric instead.";
+
 /**
  * Why a colour's code or brand cannot change: its maker's list owns them. Shared by the
  * thread and bead edits so the two read alike.

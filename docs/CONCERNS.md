@@ -29,17 +29,17 @@ typecheck, test, and ship. Reviewing an action means checking the first line, ev
 
 ### What the schema scopes, and what it does not
 
-Of eighteen models, **three carry a `userId`**: `Project`, `StorageLocation`, `StitchingApp`.
-Ownership everywhere else is **transitive through `Project`** — sessions via `projectId`, chart
+Of 28 models, **four carry a `userId`**: `Project`, `ProjectGroup`, `StorageLocation`,
+`StitchingApp`. Ownership everywhere else is **transitive through `Project`** — sessions via `projectId`, chart
 files via `chart.project`, supplies via the three junction tables — and the action layer does walk
 those relations (`chart-actions.ts` selects `{ project: { select: { userId: true } } }` before a
 destructive chart mutation; `chart-file-actions.ts` checks `file.chart.project?.userId`).
 
 **Two relations are optional, and that is where the scoping actually stops.** `Chart.project` is
-`Project?` and `Fabric.linkedProjectId` is nullable, so an unattached chart or an unlinked fabric
-has **no ownership path at all** — which is why `fabric-actions.ts` queries
-`OR: [{ linkedProjectId: null }, { linkedProject: { userId } }]`, deliberately returning the
-ownerless arm. **`Designer`, `Series`, `Genre` and the supply and fabric catalogues
+`Project?` and `Fabric.linkedProjects` can be empty (the link is `Project.fabricId`), so an
+unattached chart or a piece of fabric no project is on has **no ownership path at all** — which is
+why `fabric-actions.ts` queries `linkedProjects: { every: { userId } }`, true of a piece no project
+is on, deliberately returning the ownerless ones with hers. **`Designer`, `Series`, `Genre` and the supply and fabric catalogues
 (`SupplyBrand`, `Thread`, `Bead`, `SpecialtyItem`, `FabricBrand`) carry no owner by design**, and
 `ChartFile` is owned only through the chain above.
 

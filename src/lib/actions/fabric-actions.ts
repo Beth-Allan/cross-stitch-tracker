@@ -3,6 +3,13 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import { requireAuth } from "@/lib/auth-guard";
+import {
+  FabricLinkError,
+  holdFabric,
+  isAnotherUsers,
+  linkUnlessProjectHasFabric,
+} from "@/lib/actions/fabric-links";
+import { holdProject } from "@/lib/actions/project-progress";
 import { reworkCalculatedNeeds } from "@/lib/actions/thread-need-rework";
 import { prisma } from "@/lib/db";
 import { firstValidationMessage, isDuplicateKeyError } from "@/lib/utils/action-errors";
@@ -74,17 +81,26 @@ export async function getFabricBrands() {
   });
 }
 
-// Fabric has no direct userId — ownership is inferred through linkedProject.userId.
-// Unlinked fabrics (linkedProjectId=null) are accessible to all authenticated users.
-// Mutations verify ownership of both the fabric's existing link and any incoming linkedProjectId.
-// Note: chart-actions.ts also performs fabric ownership checks when linking/unlinking in transactions.
+// Fabric has no direct userId — ownership is inferred through the projects on it (`linkedProjects`).
+// A piece no project is on is accessible to all authenticated users.
+// Mutations verify ownership of both the projects already on the piece and the one it is put on.
+// Note: chart-actions.ts and pattern-dive-actions.ts also put projects on fabric, with their own checks.
+
+/** A piece as its screens read it: with the one project it is on, or none. */
+function withLinkedProject<Piece extends { linkedProjects: { id: string }[] }>({
+  linkedProjects,
+  ...fabric
+}: Piece) {
+  const linkedProject: Piece["linkedProjects"][number] | null = linkedProjects[0] ?? null;
+  return { ...fabric, linkedProject, linkedProjectId: linkedProject?.id ?? null };
+}
 
 export async function createFabric(formData: FabricInput) {
   const user = await requireAuth();
 
   try {
     const validated = fabricSchema.parse(formData);
-    const { linkedProjectId } = validated;
+    const { linkedProjectId, ...piece } = validated;
 
     let linkedChartId: string | null = null;
     if (linkedProjectId) {
@@ -99,8 +115,11 @@ export async function createFabric(formData: FabricInput) {
     }
 
     const fabric = await prisma.$transaction(async (tx) => {
-      const created = await tx.fabric.create({ data: validated });
-      if (linkedProjectId) await reworkCalculatedNeeds(tx, linkedProjectId);
+      const created = await tx.fabric.create({ data: piece });
+      if (linkedProjectId) {
+        await linkUnlessProjectHasFabric(tx, created.id, linkedProjectId);
+        await reworkCalculatedNeeds(tx, linkedProjectId);
+      }
       return created;
     });
     revalidatePath("/fabric");
@@ -115,11 +134,8 @@ export async function createFabric(formData: FabricInput) {
     if (error instanceof z.ZodError) {
       return { success: false as const, error: firstValidationMessage(error) };
     }
-    if (isDuplicateKeyError(error)) {
-      return {
-        success: false as const,
-        error: "This project already has fabric linked. Edit the existing fabric instead.",
-      };
+    if (error instanceof FabricLinkError) {
+      return { success: false as const, error: error.message };
     }
     console.error("createFabric error:", error);
     return { success: false as const, error: "Failed to create fabric" };
@@ -134,20 +150,20 @@ export async function updateFabric(id: string, formData: FabricInput) {
       where: { id },
       select: {
         count: true,
-        linkedProjectId: true,
-        linkedProject: { select: { userId: true, chartId: true } },
+        linkedProjects: { select: { id: true, userId: true, chartId: true } },
       },
     });
-    if (existing?.linkedProject && existing.linkedProject.userId !== user.id) {
+    const wasOn = existing?.linkedProjects ?? [];
+    if (isAnotherUsers(wasOn, user.id)) {
       return { success: false as const, error: "Fabric not found" };
     }
 
-    const validated = fabricSchema.parse(formData);
+    const { linkedProjectId, ...piece } = fabricSchema.parse(formData);
 
     let incomingChartId: string | null = null;
-    if (validated.linkedProjectId) {
+    if (linkedProjectId) {
       const project = await prisma.project.findUnique({
-        where: { id: validated.linkedProjectId },
+        where: { id: linkedProjectId },
         select: { userId: true, chartId: true },
       });
       if (!project || project.userId !== user.id) {
@@ -157,29 +173,37 @@ export async function updateFabric(id: string, formData: FabricInput) {
     }
 
     // A project this fabric leaves goes back to the default count, so it is reworked too
+    const before = wasOn.map((project) => project.id);
+    const after = linkedProjectId ? [linkedProjectId] : [];
+    const projectIds = [...new Set([...before, ...after])].sort();
     const needsCanMove =
-      existing?.linkedProjectId !== validated.linkedProjectId ||
-      existing?.count !== validated.count;
-    const projectIds = needsCanMove
-      ? new Set([existing?.linkedProjectId, validated.linkedProjectId].filter((id) => id != null))
-      : new Set<string>();
+      existing?.count !== piece.count ||
+      projectIds.some((projectId) => before.includes(projectId) !== after.includes(projectId));
+    const projectsToRework = needsCanMove ? projectIds : [];
 
     const fabric = await prisma.$transaction(async (tx) => {
+      for (const projectId of projectIds) await holdProject(tx, projectId);
+      await holdFabric(tx, id);
+      await tx.project.updateMany({
+        where: { fabricId: id, userId: user.id, id: { notIn: after } },
+        data: { fabricId: null },
+      });
+      if (linkedProjectId) await linkUnlessProjectHasFabric(tx, id, linkedProjectId);
       const updated = await tx.fabric.update({
         where: { id },
-        data: validated,
+        data: piece,
       });
-      for (const projectId of projectIds) {
+      for (const projectId of projectsToRework) {
         await reworkCalculatedNeeds(tx, projectId);
       }
       return updated;
     });
     revalidatePath("/fabric");
     revalidatePath(`/fabric/${id}`);
-    for (const chartId of new Set([existing?.linkedProject?.chartId, incomingChartId])) {
+    for (const chartId of new Set([...wasOn.map((project) => project.chartId), incomingChartId])) {
       if (chartId) revalidatePath(`/charts/${chartId}`);
     }
-    if (projectIds.size > 0) {
+    if (projectsToRework.length > 0) {
       revalidatePath("/charts");
       revalidateTag("stats", { expire: 0 });
     }
@@ -189,11 +213,8 @@ export async function updateFabric(id: string, formData: FabricInput) {
     if (error instanceof z.ZodError) {
       return { success: false as const, error: firstValidationMessage(error) };
     }
-    if (isDuplicateKeyError(error)) {
-      return {
-        success: false as const,
-        error: "This project already has fabric linked. Edit the existing fabric instead.",
-      };
+    if (error instanceof FabricLinkError) {
+      return { success: false as const, error: error.message };
     }
     console.error("updateFabric error:", error);
     return { success: false as const, error: "Failed to update fabric" };
@@ -206,23 +227,22 @@ export async function deleteFabric(id: string) {
   try {
     const existing = await prisma.fabric.findUnique({
       where: { id },
-      select: {
-        linkedProjectId: true,
-        linkedProject: { select: { userId: true, chartId: true } },
-      },
+      select: { linkedProjects: { select: { id: true, userId: true, chartId: true } } },
     });
-    if (existing?.linkedProject && existing.linkedProject.userId !== user.id) {
+    const wasOn = existing?.linkedProjects ?? [];
+    if (isAnotherUsers(wasOn, user.id)) {
       return { success: false as const, error: "Fabric not found" };
     }
 
     await prisma.$transaction(async (tx) => {
+      for (const project of wasOn) await holdProject(tx, project.id);
       await tx.fabric.delete({ where: { id } });
-      if (existing?.linkedProjectId) await reworkCalculatedNeeds(tx, existing.linkedProjectId);
+      for (const project of wasOn) await reworkCalculatedNeeds(tx, project.id);
     });
     revalidatePath("/fabric");
-    if (existing?.linkedProject) {
+    if (wasOn.length > 0) {
       revalidatePath("/charts");
-      revalidatePath(`/charts/${existing.linkedProject.chartId}`);
+      for (const project of wasOn) revalidatePath(`/charts/${project.chartId}`);
       revalidateTag("stats", { expire: 0 });
     }
     revalidatePath("/shopping");
@@ -240,7 +260,7 @@ export async function getFabric(id: string) {
     where: { id },
     include: {
       brand: true,
-      linkedProject: {
+      linkedProjects: {
         include: {
           chart: { select: { id: true, name: true, stitchesWide: true, stitchesHigh: true } },
         },
@@ -248,11 +268,11 @@ export async function getFabric(id: string) {
     },
   });
 
-  if (fabric?.linkedProject && fabric.linkedProject.userId !== user.id) {
+  if (!fabric || isAnotherUsers(fabric.linkedProjects, user.id)) {
     return null;
   }
 
-  return fabric;
+  return withLinkedProject(fabric);
 }
 
 export async function getUnassignedFabrics(currentProjectId?: string) {
@@ -261,11 +281,11 @@ export async function getUnassignedFabrics(currentProjectId?: string) {
   return await prisma.fabric.findMany({
     where: {
       OR: [
-        { linkedProjectId: null },
-        ...(currentProjectId ? [{ linkedProjectId: currentProjectId }] : []),
+        { linkedProjects: { none: {} } },
+        ...(currentProjectId ? [{ linkedProjects: { some: { id: currentProjectId } } }] : []),
       ],
       NOT: {
-        linkedProject: { userId: { not: user.id } },
+        linkedProjects: { some: { userId: { not: user.id } } },
       },
     },
     include: { brand: true },
@@ -276,14 +296,14 @@ export async function getUnassignedFabrics(currentProjectId?: string) {
 export async function getFabrics() {
   const user = await requireAuth();
 
-  return await prisma.fabric.findMany({
-    where: {
-      OR: [{ linkedProjectId: null }, { linkedProject: { userId: user.id } }],
-    },
+  const fabrics = await prisma.fabric.findMany({
+    // Hers and the spare ones: no project of anyone else's is on them
+    where: { linkedProjects: { every: { userId: user.id } } },
     include: {
       brand: true,
-      linkedProject: { include: { chart: { select: { name: true } } } },
+      linkedProjects: { include: { chart: { select: { name: true } } } },
     },
     orderBy: { name: "asc" },
   });
+  return fabrics.map(withLinkedProject);
 }
