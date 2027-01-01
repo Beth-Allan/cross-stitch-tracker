@@ -18,13 +18,16 @@ function sharedLines(
   shared: SharedShoppingEntry[],
   kind: "threads" | "beads" | "specialty",
 ): ShoppingLine[] {
-  return shared.flatMap(({ sharedProjectsId, name, [kind]: needs }) =>
+  return shared.flatMap(({ sharedProjectsId, name, projects, [kind]: needs }) =>
     needs.map((need: SharedShoppingNeed) => ({
       ...need,
       junctionId: `${sharedProjectsId}:${need.supplyId}`,
       projectId: sharedProjectsId,
       projectName: name,
       isShared: true,
+      // With one project sharing, its reason comes without a name, and the line's is not its own
+      soFar:
+        need.soFar && projects.length === 1 ? `${projects[0].name}: ${need.soFar}` : need.soFar,
     })),
   );
 }

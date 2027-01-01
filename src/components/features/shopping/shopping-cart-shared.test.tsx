@@ -345,6 +345,15 @@ describe("shared projects in By Supply Type", () => {
     expect(screen.getByText(soFar)).toBeInTheDocument();
   });
 
+  it("name the project in a reason when it is the only one sharing", () => {
+    renderCart({
+      projects: [sharedProject("guitar", "Guitar")],
+      threads: [{ ...black, soFar: "1 of 3 parts in. More may be needed." }],
+      fabrics: [],
+    });
+    expect(screen.getByText("Guitar: 1 of 3 parts in. More may be needed.")).toBeInTheDocument();
+  });
+
   it("name them under each of their projects that needs fabric", () => {
     renderCart();
     expect(screen.getAllByText("64 × 50 stitches · one of Day of the Dead Trio")).toHaveLength(2);
@@ -367,5 +376,19 @@ describe("shared projects on the Shopping List tab", () => {
       "Fabric for Sugar Skull — 64 x 50 stitches · Day of the Dead Trio1 piece",
       "Fabric for Guitar — 64 x 50 stitches · Day of the Dead Trio1 piece",
     ]);
+  });
+
+  it("bring a colour crossed off back when they need more of it", async () => {
+    localStorage.setItem(SELECTED, JSON.stringify(["sugar", "guitar", "marigold"]));
+    const { user, unmount } = renderCart();
+    await user.click(screen.getByRole("tab", { name: /Shopping List/ }));
+    await user.click(screen.getByRole("button", { name: /DMC 310/ }));
+    expect(screen.getByRole("button", { name: /DMC 310/, pressed: true })).toBeInTheDocument();
+    unmount();
+
+    const { user: later } = renderCart({ threads: [{ ...black, quantityRequired: 3 }] });
+    await later.click(screen.getByRole("tab", { name: /Shopping List/ }));
+
+    expect(screen.getByRole("button", { name: /DMC 310/, pressed: false })).toBeInTheDocument();
   });
 });

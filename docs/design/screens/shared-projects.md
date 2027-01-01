@@ -202,9 +202,7 @@ G-R3 ②). `s=supplies&v=top&st=typed`
 - **Shopping List:** one line per colour for the shared projects together: "DMC 444 Lemon Dark — Day
   of the Dead Trio", "1 skein".
 - A colour in no project (13A) is on none of the three.
-- **The session's calls at G-14:** the entry is ticked while any of its projects was ticked before they
-  shared, and its tick then takes them all off or on; "Search projects" finds it by its own name or by
-  a project's.
+- Calls 31 and 32 are about this section.
 
 ## 7. Fabric on the shared page
 
@@ -379,6 +377,9 @@ rules.
     "Move it to live, please".
 30. With a single project in the shared projects, the card's second line (§4) stops at "stays on the
     shared list", with no "for the others", and with no colour on the list yet it is left off.
+31. The shopping list's entry is ticked while any of its projects was ticked before they shared, and its
+    tick then takes them all off or on (§6). Found at G-14, as 32 was.
+32. "Search projects" on the shopping list finds the entry by its own name or by a project's (§6).
 
 ## Not drawn
 
