@@ -80,7 +80,10 @@ interface FabricFormModalProps {
   onOpenChange: (open: boolean) => void;
   fabric: Fabric | null;
   fabricBrands: FabricBrandWithCounts[];
-  projects: Array<{ id: string; chartName: string }>;
+  /** The projects a piece can go on. Left out, the form does not ask. */
+  projects?: Array<{ id: string; chartName: string }>;
+  /** Runs once a new piece is saved, with its id */
+  onAdded?: (fabricId: string) => void;
 }
 
 export function FabricFormModal({
@@ -89,6 +92,7 @@ export function FabricFormModal({
   fabric,
   fabricBrands,
   projects,
+  onAdded,
 }: FabricFormModalProps) {
   const router = useRouter();
   const isEditing = !!fabric;
@@ -224,6 +228,7 @@ export function FabricFormModal({
         if (result.success) {
           toast.success(isEditing ? "Fabric updated" : "Fabric added");
           router.refresh();
+          if (!isEditing) onAdded?.(result.fabric.id);
           onOpenChange(false);
         } else {
           if (result.error?.includes("already has fabric linked")) {
@@ -380,7 +385,7 @@ export function FabricFormModal({
 
           {isOnSeveral ? (
             <ProjectsOnPiece projects={fabric.linkedProjects} />
-          ) : (
+          ) : projects ? (
             <FormField label="Linked Project" htmlFor="fabric-linked-project">
               <select
                 id="fabric-linked-project"
@@ -396,7 +401,7 @@ export function FabricFormModal({
                 ))}
               </select>
             </FormField>
-          )}
+          ) : null}
 
           <label className="flex cursor-pointer items-center gap-3">
             <input

@@ -4,7 +4,8 @@ type Success<Result> = Extract<Result, { success: true }>;
 
 /**
  * What a box needs read as it opens, so that it is never older than the box. `data` is null until it
- * comes. `read` runs once: the box's contents unmount when it closes.
+ * comes. `read` runs once, since the box's contents unmount when it closes, and again on `reread`,
+ * which keeps what was read before in view until the new answer comes.
  */
 export function useBoxRead<Result extends { success: true } | { success: false; error: string }>(
   read: () => Promise<Result>,
@@ -12,6 +13,7 @@ export function useBoxRead<Result extends { success: true } | { success: false; 
 ) {
   const [data, setData] = useState<Success<Result> | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [reads, setReads] = useState(0);
 
   useEffect(() => {
     let isClosed = false;
@@ -31,7 +33,7 @@ export function useBoxRead<Result extends { success: true } | { success: false; 
       isClosed = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [reads]);
 
-  return { data, error };
+  return { data, error, reread: () => setReads((count) => count + 1) };
 }

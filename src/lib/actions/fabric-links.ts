@@ -3,7 +3,7 @@ import { FABRIC_ALREADY_LINKED, PROJECT_HAS_FABRIC } from "@/lib/utils/action-er
 
 /**
  * Who may join a piece of fabric: one piece to a project, and a piece another project is on is
- * refused. The link sits on the project (`Project.fabricId`), where the database would let any piece
+ * refused, unless the two share supplies and she links them from their own page. The link sits on the project (`Project.fabricId`), where the database would let any piece
  * hold several and would let one piece silently replace another, so each writer asks here first.
  *
  * It lives outside the action files because an export from one of those is an address anyone can
@@ -54,6 +54,30 @@ export async function assertFabricCanLink(
   if (piece.linkedProjects.some(({ id }) => id !== projectId)) {
     throw new FabricLinkError(FABRIC_ALREADY_LINKED);
   }
+}
+
+/**
+ * Holds a piece, and throws unless it is hers and free to join these shared projects: spare, or with
+ * one of them on it already. A project that has left them keeps its piece, so it may be on it too.
+ */
+export async function assertFabricCanBeShared(
+  tx: Prisma.TransactionClient,
+  fabricId: string,
+  userId: string,
+  sharedProjectsId: string,
+): Promise<void> {
+  await holdFabric(tx, fabricId);
+  const piece = await tx.fabric.findUnique({
+    where: { id: fabricId },
+    select: { linkedProjects: { select: { userId: true, groupId: true } } },
+  });
+  if (!piece || isAnotherUsers(piece.linkedProjects, userId)) {
+    throw new FabricLinkError("Fabric not found");
+  }
+  const isFree =
+    piece.linkedProjects.length === 0 ||
+    piece.linkedProjects.some(({ groupId }) => groupId === sharedProjectsId);
+  if (!isFree) throw new FabricLinkError(FABRIC_ALREADY_LINKED);
 }
 
 /**

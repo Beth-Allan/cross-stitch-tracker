@@ -24,6 +24,8 @@ vi.mock("@/lib/actions/shared-project-actions", () => ({
   stopSharing: (...args: unknown[]) => stopSharing(...args),
 }));
 
+vi.mock("@/lib/actions/shared-fabric-actions", () => ({}));
+vi.mock("@/lib/actions/fabric-actions", () => ({}));
 vi.mock("@/lib/actions/shared-supply-actions", () => ({}));
 vi.mock("@/lib/actions/supply-actions", () => ({}));
 
@@ -40,6 +42,7 @@ const TRIO: SharedProjects = {
       status: "IN_PROGRESS",
       percent: 40,
       coverKey: "covers/c1/thumb.webp",
+      fabric: null,
     },
     {
       id: "p2",
@@ -48,6 +51,7 @@ const TRIO: SharedProjects = {
       status: "FINISHED",
       percent: 100,
       coverKey: null,
+      fabric: null,
     },
   ],
 };
@@ -87,7 +91,8 @@ describe("the shared projects' page", () => {
     page({ ...TRIO, projects: TRIO.projects.slice(0, 1) });
 
     expect(screen.getByText("1 project · one supply list")).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Fabric" })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Fabric" })).toBeVisible();
+    expect(screen.queryByText(/Stitched size/)).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Shared projects actions" }));
     const items = await screen.findAllByRole("menuitem");
     expect(items.map((item) => item.textContent)).toEqual(["Rename", "Stop sharing…"]);

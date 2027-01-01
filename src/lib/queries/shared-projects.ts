@@ -14,9 +14,36 @@ import { brandWithLine } from "@/lib/utils/supply-label";
 import type {
   ProjectWithLines,
   SharedLine,
+  SharedPiece,
   SharedProjects,
   SharedProjectsToJoin,
 } from "@/types/shared-projects";
+
+const PIECE_SELECT = {
+  id: true,
+  name: true,
+  count: true,
+  type: true,
+  shortestEdgeInches: true,
+  longestEdgeInches: true,
+  brand: { select: { name: true } },
+  linkedProjects: {
+    orderBy: [{ groupJoinedAt: { sort: "asc", nulls: "last" } }, { id: "asc" }],
+    select: { id: true, chart: { select: { name: true } } },
+  },
+} as const satisfies Prisma.FabricSelect;
+
+function sharedPiece({
+  brand,
+  linkedProjects,
+  ...piece
+}: Prisma.FabricGetPayload<{ select: typeof PIECE_SELECT }>): SharedPiece {
+  return {
+    ...piece,
+    brand: brand.name,
+    projects: linkedProjects.map(({ id, chart }) => ({ id, name: chart.name })),
+  };
+}
 
 /** Her shared projects, or null when they are missing or someone else's. */
 export async function getSharedProjects(
@@ -34,6 +61,7 @@ export async function getSharedProjects(
           id: true,
           status: true,
           stitchesCompleted: true,
+          fabric: { select: PIECE_SELECT },
           ...PROJECT_PARTS_SELECT,
           chart: {
             select: {
@@ -63,8 +91,28 @@ export async function getSharedProjects(
         ? 100
         : calculateProgressPercent(project.stitchesCompleted, chartTotalStitches(chart, project)),
       coverKey: listCoverKey(chart),
+      fabric: project.fabric && sharedPiece(project.fabric),
     })),
   };
+}
+
+/** The pieces these shared projects can go on: those any of them is on first, then her spare ones. */
+export async function getPiecesFor(
+  userId: string,
+  sharedProjectsId: string,
+): Promise<SharedPiece[]> {
+  const isOnThem = { linkedProjects: { some: { userId, groupId: sharedProjectsId } } };
+  const pieces = await prisma.fabric.findMany({
+    where: {
+      OR: [{ linkedProjects: { none: {} } }, isOnThem],
+      NOT: { linkedProjects: { some: { userId: { not: userId } } } },
+    },
+    orderBy: [{ name: "asc" }, { id: "asc" }],
+    select: PIECE_SELECT,
+  });
+  const isSpare = (piece: (typeof pieces)[number]) => piece.linkedProjects.length === 0;
+
+  return [...pieces.filter((piece) => !isSpare(piece)), ...pieces.filter(isSpare)].map(sharedPiece);
 }
 
 /** The shared projects she has, by name, for a chart she is adding to pick from. */

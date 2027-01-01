@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Link2 } from "lucide-react";
 import { InfoCard } from "@/components/features/charts/info-card";
+import { whatIsShared } from "@/lib/utils/shared-fabric";
 import { sharedProjectsPath } from "@/lib/utils/shared-projects";
 import type { SharedProjects } from "@/types/shared-projects";
 import { SmallCover } from "./small-cover";
@@ -34,7 +35,7 @@ export function SharedProjectsCard({
       }
     >
       <p className="text-foreground text-sm font-medium wrap-anywhere">{shared.name}</p>
-      <p className="text-muted-foreground text-xs">One supply list</p>
+      <p className="text-muted-foreground text-xs">{whatIsShared(shared.projects)}</p>
       {others.length > 0 && (
         <ul aria-label="The other projects" className="mt-2">
           {others.map((project) => (

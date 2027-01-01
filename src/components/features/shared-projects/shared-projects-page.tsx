@@ -4,6 +4,7 @@ import { ProgressBar } from "@/components/features/charts/progress-bar";
 import { FINISHED_STATUSES } from "@/lib/utils/series-progress";
 import { STATUS_CONFIG } from "@/lib/utils/status";
 import type { SharedProject, SharedProjects, SharedSupplyRow } from "@/types/shared-projects";
+import { SharedFabricCard } from "./shared-fabric-card";
 import { SharedProjectsHeader } from "./shared-projects-header";
 import { SharedSupplyTable } from "./shared-supply-table";
 import { SmallCover } from "./small-cover";
@@ -36,6 +37,11 @@ export function SharedProjectsPage({
           ))}
         </ul>
       </section>
+      <SharedFabricCard
+        sharedProjectsId={shared.id}
+        projects={shared.projects}
+        imageUrls={imageUrls}
+      />
       <section>
         <h2 className="font-heading text-foreground mb-3 text-base font-semibold">Supplies</h2>
         <SharedSupplyTable
