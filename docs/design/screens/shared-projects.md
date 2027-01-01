@@ -384,7 +384,8 @@ rules.
 33. A piece keeps its projects when one leaves or sharing ends (§11), so the projects on a piece may no longer
     all share. Edit Fabric then reads, under their names, "They don't all share supplies now. To take one off
     this piece, change the fabric on its Supplies tab.", and the piece's page lists them without "Shared
-    projects: …" (§8, §9). Found at G-6.
+    projects: …" (§8, §9). Found at G-6 and put to her in a picture with its preview; her word on both,
+    2027-01-01: "Yes, you can put it live".
 
 ## Not drawn
 
