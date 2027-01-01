@@ -291,7 +291,7 @@ describe("a piece several projects are on", () => {
     });
   });
 
-  it("works every project's needs again when its count changes", async () => {
+  it("updateFabric works every project's needs again when its count changes, and calls revalidateTag('stats')", async () => {
     vi.mocked(revalidateTag).mockClear();
 
     assertSuccess(await updateFabric("aida", pieceData("aida", 14)));
@@ -320,7 +320,7 @@ describe("a piece several projects are on", () => {
     expect((await getFabric("aida"))?.name).toBe("aida");
   });
 
-  it("frees every project when it is deleted, and works their needs again", async () => {
+  it("deleteFabric frees every project, works their needs again, and calls revalidateTag('stats')", async () => {
     vi.mocked(revalidateTag).mockClear();
 
     assertSuccess(await deleteFabric("aida"));

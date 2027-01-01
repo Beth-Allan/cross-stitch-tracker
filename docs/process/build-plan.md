@@ -3670,10 +3670,10 @@ ruling it says so, and DS-8 puts it to her.
   shows neither 1A nor 1B (call 22).
   Deleting a group's last project deletes the group. **Joining writes no supply line** (D-180 ③; call 2:
   the lines a project has stay in use). Supplies and fabric on the group's page arrive
-  with G-6 and G-10 and are left off until then; no project's figures change in this item. **Left off
+  with G-6b and G-10 and are left off until then; no project's figures change in this item. **Left off
   with them (G-R10), each added by the item named:** "Stop sharing…" and "Stop sharing supplies…" (G-3);
   the Overview card's words about fabric, so
-  its line reads "One supply list" (G-6). Everything else is as drawn, the words that say the lists are
+  its line reads "One supply list" (G-6b). Everything else is as drawn, the words that say the lists are
   one included (D-184 ②, 2026-12-31: "As drawn, I'll know (Recommended)"): until G-10 they run ahead of
   the figures, and each preview's note says so.
 - **Done-when:** test-first: create with a name, rename, add a project, each project's supply lines
