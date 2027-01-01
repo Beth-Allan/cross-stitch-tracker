@@ -3799,8 +3799,13 @@ ruling it says so, and DS-8 puts it to her.
 - **Traps:** ① It does not copy the links again: the new column is the truth (the plan's review). ② Between this migration
   and the new deployment going live, the outgoing code still names the dropped column, so its fabric
   reads fail for those seconds unless G-4 left the field out of every read. **It did**: the field is
-  `@ignore`d, so the app's client has no name for the column and no read asks for it. Confirm that before
-  the merge; were it not so, say so in the PR and merge when Beth is not using the app.
+  `@ignore`d, so the app's client has no name for the column and no read asks for it (run at G-4 with the
+  column dropped from a throwaway database: every fabric read and write still worked). ③ **The name
+  `linkedProjectId` outlives the column**: it is also the fabric form's own field
+  (`validations/fabric.ts`, `types/fabric.ts`, `withLinkedProject` in `fabric-actions.ts`,
+  `fabric-form-modal.tsx`), which stays until G-6. The column is only what the schema maps to that name,
+  and the SQL in G-4's migration and in `fabric-link-database.test.ts`, which writes the old column and
+  goes with it (Beth's word first, `test-removal.md`).
 - **Done-when:** a search finds the old column in no code or schema; the migration replays clean; the
   gate is green.
 
@@ -3809,7 +3814,8 @@ ruling it says so, and DS-8 puts it to her.
 - **Goal:** from the group's page Beth links one piece to all its projects or to some; the fabric's
   page and form show every project on it; and editing or deleting a shared piece is safe for all of them.
 - **Evidence:** G-R6 · D-148 ② (2026-12-27): "Nothing changes (Recommended)" · ⑤: "Yes, allow both (Recommended)" ·
-  `fabric-form-modal.tsx` holds one project and `updateFabric` writes one link; `updateFabric` and
+  `fabric-form-modal.tsx` holds one project and `updateFabric` writes one link; `withLinkedProject`
+  (`fabric-actions.ts`) hands the screens the first project on a piece and drops the rest; `updateFabric` and
   `deleteFabric` rework one project's needs · `fabric-detail.tsx` shows one project · DS-8's canon: §7's
   card and "Fabric for…" box, §8's "Linked Projects", §9, §2's line about fabric, and calls 3, 12, 16, 18
   and 20 · D-181 (2026-12-31), her picks: "6B" and "8A".

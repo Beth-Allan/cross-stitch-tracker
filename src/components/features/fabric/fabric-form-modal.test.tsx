@@ -239,6 +239,26 @@ describe("FabricFormModal", () => {
     expect(screen.getByLabelText(/Count/i)).toHaveValue("32");
   });
 
+  it("takes up a project link made elsewhere while the form is open", () => {
+    // Linking saves the project, not the piece, so the piece's own date stays as it was
+    const saved = createMockFabric({ linkedProjectId: null });
+    const modal = (fabric: typeof saved) => (
+      <FabricFormModal
+        open={true}
+        onOpenChange={vi.fn()}
+        fabric={fabric}
+        fabricBrands={mockBrands}
+        projects={mockProjects}
+      />
+    );
+    const { rerender } = render(modal(saved));
+    expect(screen.getByLabelText(/Linked Project/i)).toHaveValue("");
+
+    rerender(modal({ ...saved, linkedProjectId: mockProjects[0].id }));
+
+    expect(screen.getByLabelText(/Linked Project/i)).toHaveValue(mockProjects[0].id);
+  });
+
   describe("brand selection via SearchableSelect", () => {
     it("renders a searchable brand selector with brand options", () => {
       render(
