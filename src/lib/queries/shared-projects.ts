@@ -29,7 +29,11 @@ const PIECE_SELECT = {
   brand: { select: { name: true } },
   linkedProjects: {
     orderBy: [{ groupJoinedAt: { sort: "asc", nulls: "last" } }, { id: "asc" }],
-    select: { id: true, chart: { select: { name: true } } },
+    select: {
+      id: true,
+      overCount: true,
+      chart: { select: { name: true, stitchesWide: true, stitchesHigh: true } },
+    },
   },
 } as const satisfies Prisma.FabricSelect;
 
@@ -41,7 +45,7 @@ function sharedPiece({
   return {
     ...piece,
     brand: brand.name,
-    projects: linkedProjects.map(({ id, chart }) => ({ id, name: chart.name })),
+    projects: linkedProjects.map(({ id, overCount, chart }) => ({ id, overCount, ...chart })),
   };
 }
 

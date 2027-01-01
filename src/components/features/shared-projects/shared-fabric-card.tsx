@@ -4,9 +4,9 @@ import { useState } from "react";
 import { Ruler } from "lucide-react";
 import { InfoCard } from "@/components/features/charts/info-card";
 import { Button } from "@/components/ui/button";
-import { piecesWithSeveral, pieceSpec } from "@/lib/utils/shared-fabric";
-import { nameList } from "@/lib/utils/shared-projects";
-import type { SharedProject } from "@/types/shared-projects";
+import { piecesWithSeveral, pieceSize, pieceSpec } from "@/lib/utils/shared-fabric";
+import { formatSize, stitchedSize } from "@/lib/utils/stitched-size";
+import type { SharedPiece, SharedProject } from "@/types/shared-projects";
 import { SharedFabricDialog, type FabricTarget } from "./shared-fabric-dialog";
 import { SmallCover } from "./small-cover";
 
@@ -34,17 +34,17 @@ export function SharedFabricCard({
   return (
     <InfoCard icon={Ruler} title="Fabric">
       {shared.map((piece) => (
-        <div key={piece.id} className="mb-4 flex items-start justify-between gap-3 last:mb-0">
-          <div className="min-w-0 wrap-anywhere">
-            <p className="text-foreground text-sm font-medium">{piece.name}</p>
-            <p className="text-muted-foreground text-xs">
-              {piece.brand} · {pieceSpec(piece)}
-            </p>
-            <p className="text-foreground mt-1 text-xs">
-              {nameList(piece.projects.map(({ name }) => name))}
-            </p>
+        <div key={piece.id} className="mb-4 last:mb-0">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0 wrap-anywhere">
+              <p className="text-foreground text-sm font-medium">{piece.name}</p>
+              <p className="text-muted-foreground text-xs">
+                {piece.brand} · {pieceSpec(piece)}
+              </p>
+            </div>
+            <ChangeButton label={`Change ${piece.name}`} onClick={() => openFor({ piece })} />
           </div>
-          <ChangeButton label={`Change ${piece.name}`} onClick={() => openFor({ piece })} />
+          <SizesOnPiece piece={piece} />
         </div>
       ))}
       {others.length > 0 && (
@@ -99,6 +99,49 @@ export function SharedFabricCard({
         />
       )}
     </InfoCard>
+  );
+}
+
+/** Each design's stitched size on a piece several projects are on. Whether they fit is hers to judge. */
+function SizesOnPiece({ piece }: { piece: SharedPiece }) {
+  const size = pieceSize(piece);
+  const titleId = `sizes-on-${piece.id}`;
+
+  return (
+    <div className="border-border bg-muted/30 mt-3 rounded-lg border">
+      <div className="border-border text-muted-foreground flex flex-wrap items-center justify-between gap-x-4 border-b px-3 py-2 text-xs font-semibold tracking-wider uppercase">
+        <span id={titleId}>Stitched size on this piece</span>
+        {size && <span>Piece {size}</span>}
+      </div>
+      <ul aria-labelledby={titleId}>
+        {piece.projects.map(({ id, name, ...design }) => {
+          const stitched = stitchedSize(design, piece.count);
+          return (
+            <li
+              key={id}
+              className="border-border/60 flex items-center justify-between gap-3 border-b px-3 py-2 last:border-b-0"
+            >
+              <div className="min-w-0">
+                <p className="text-foreground truncate text-sm font-medium">{name}</p>
+                <p className="text-muted-foreground text-xs">
+                  {stitched
+                    ? `${design.stitchesWide} x ${design.stitchesHigh} stitches${design.overCount === 2 ? " · over 2" : ""}`
+                    : "No width and height recorded"}
+                </p>
+              </div>
+              {stitched && (
+                <span className="text-foreground shrink-0 font-mono text-sm tabular-nums">
+                  {formatSize(stitched)}
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      <p className="text-muted-foreground border-border border-t px-3 py-2 text-xs">
+        Stitched size only, with no margin added.
+      </p>
+    </div>
   );
 }
 

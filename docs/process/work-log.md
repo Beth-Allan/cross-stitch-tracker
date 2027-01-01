@@ -44,7 +44,7 @@ CLAUDE.md's "Session discipline".
 The queue is **Beth's to reorder anytime** — say the word in any session, or at `/cleanup`.
 `/progress` reads this queue and never changes it. **Opus is the default** lane; a row says when it is another (protocol §1).
 
-1. `/work-item G-7` — **each design's size on a shared piece**; then G-8 (D-184)
+1. `/work-item G-8` — **a shared piece in the chart form and Pattern Dive** (D-184)
 2. `/plan-feature statistics` — **More interesting statistics**, its own stage, after SALs and series (backlog)
 3. `/cleanup` — **the second half: eleven short questions**, written out (`notes.md`, "The rest of the 2026-12-25 cleanup"). The last is where F-31 to F-36 belong
 4. `/design-session` — **DS-1, the foundation session** — palette, type and token direction (D-06); output becomes D-1. **Lane: Fable.** Also carries P14's image question and D-23's Safari date-box question (backlog)
@@ -144,7 +144,7 @@ Briefs: `docs/process/build-plan.md`. Finished lines leave after 30 days (above)
   - **C-4** the rest of the brands she buys · not yet briefed
 - **Stage S — SALs and sets, in parts** (D-139) · sealed 2026-12-30 · PR #380. Its item lines are in `journal/2026-12.md`; the next `/cleanup` moves its briefs to `build-plan-finished.md`.
 - **Stage G — shared projects** (D-148) · the rest queued
-  - **G-6**, **G-6b** a piece with several projects · built · 2027-01-01 · Opus 5.6 · PR #407, #408
+  - **G-6**, **G-6b**, **G-7** a piece with several projects · built · 2027-01-01 · Opus 5.6 · PR #407 to #409
   - **G-4**, **G-5** fabric moves to the project (D-190 to D-192) · reviewed · 2027-01-01 · Fable 5.2 · PR #405, #406
   - **G-12** to **G-15** kitting, shopping, cards · built · 2027-01-01 · Opus 5.6 · PR #401 to #404
   - **G-11b** its ticks (D-188) · built · 2027-01-01 · Opus 5.6 · PR #400

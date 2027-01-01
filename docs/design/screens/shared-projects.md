@@ -392,13 +392,19 @@ rules.
     on a project's own piece opens "Fabric for Guitar" with that piece picked and nobody else ticked. Found at G-6b
     and put to her with its preview, as 35 to 37 were; her word on all four and the whole preview, 2027-01-01: "Yes,
     you're good to go ahead".
-35. Until the list of sizes (G-7), the Fabric card names who is on a shared piece in one line under it.
+35. Until the list of sizes, the Fabric card named who is on a shared piece in one line under it. The list (G-7) has
+    since taken its place.
 36. In the box, a piece's line ends "· with Marigolds" where it has projects on it, as §10's does. Once such a piece is
     picked, they show ticked and fixed, with "Marigolds is on this piece already, and Sugar Skull joins it." A project
     that ticking would take off another piece says "On White Aida now".
 37. A piece may still hold a project that no longer shares (call 33). The Fabric card names it with the others, and
     "Change" says "Castle is on this piece too, but doesn't share supplies now. To take it off, change the fabric on
     its Supplies tab." Another shared project can still join that piece.
+38. A design with no width and height has no size (§7, §8): its row in the list reads "No width and height recorded",
+    and under the drawing "Not drawn, with no width and height recorded: Castle." A piece not measured yet leaves
+    "Piece 18" x 27"" off the list, and the designs are drawn without it, with "This piece isn't measured yet, so it
+    isn't drawn." Found at G-7 and put to her with its preview; her word on both and the whole preview, 2027-01-01:
+    "Yes, I'm happy with the choices and you can put it live."
 
 ## Not drawn
 
@@ -446,5 +452,5 @@ supplies before fabric, D-184).
 | §8 "Linked Projects", §9, call 20's delete box, call 33                                                              | G-6        |
 | §7's card and "Fabric for…" box, calls 12, 16 and 34 to 37                                                           | G-6b       |
 | §2's line about fabric once pieces can be shared (call 3)                                                            | G-6b       |
-| §7's sizes list, §8 "Sizes" to scale, calls 14 and 18                                                                | G-7        |
+| §7's sizes list, §8 "Sizes" to scale, calls 14, 18 and 38                                                            | G-7        |
 | §10, and the same on the Add Chart form, calls 19 and 23                                                             | G-8        |

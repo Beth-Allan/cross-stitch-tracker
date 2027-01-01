@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { render, screen, userEvent } from "@/__tests__/test-utils";
+import { render, screen, userEvent, within } from "@/__tests__/test-utils";
 import { FabricDetail } from "./fabric-detail";
 import { createMockFabric, createMockFabricBrand } from "@/__tests__/mocks";
 import type { FabricWithProjects, FabricBrandWithCounts } from "@/types/fabric";
@@ -245,6 +245,87 @@ describe("FabricDetail", () => {
 
       expect(screen.queryByText(/Size Calculator/i)).not.toBeInTheDocument();
       expect(screen.queryByText(/Fits|Too small/)).not.toBeInTheDocument();
+    });
+
+    describe("Sizes", () => {
+      // 126 x 70 stitches on 14 count over 1 are 9 x 5 inches; 64 x 50 are 4.6 x 3.6
+      const wide = on("Wide");
+      wide.chart.stitchesWide = 126;
+      wide.chart.stitchesHigh = 70;
+      const unsized = on("Unsized");
+      unsized.chart.stitchesWide = 0;
+
+      const drawing = () => within(screen.getByRole("group", { name: /drawn to one scale/ }));
+      const designs = () => drawing().getAllByRole("listitem");
+      const sizeOf = (shape: HTMLElement) => [
+        parseFloat(shape.style.width),
+        parseFloat(shape.style.height),
+      ];
+
+      it("says each design's stitched size, and that whether they fit is hers to judge", () => {
+        open([wide, { ...on("Skull"), overCount: 2 }]);
+
+        expect(screen.getByRole("heading", { name: "Sizes" })).toBeVisible();
+        expect(screen.getByText(/that is yours to judge/)).toBeVisible();
+        // Over 2 on 14 count is 7 stitches to the inch: 64 and 50 are 9.14 and 7.14 inches
+        expect(designs().map((row) => row.textContent)).toEqual([
+          'Wide9.0" x 5.0"',
+          'Skull9.2" x 7.2"',
+        ]);
+      });
+
+      it("draws the piece and every design at one scale", () => {
+        open([wide, on("Skull")]);
+
+        const piece = sizeOf(drawing().getByTestId("piece-to-scale"));
+        const [first, second] = drawing().getAllByTestId("design-to-scale").map(sizeOf);
+        // The piece is 18 x 24 inches
+        expect(first[0] / piece[0]).toBeCloseTo(9 / 18);
+        expect(first[1] / piece[1]).toBeCloseTo(5 / 24);
+        expect(second[0] / piece[0]).toBeCloseTo(64 / 14 / 18);
+        expect(second[1] / piece[1]).toBeCloseTo(50 / 14 / 24);
+      });
+
+      it("names a design with no width recorded instead of drawing it", () => {
+        open([wide, unsized]);
+
+        expect(designs()).toHaveLength(1);
+        expect(
+          screen.getByText("Not drawn, with no width and height recorded: Unsized."),
+        ).toBeVisible();
+      });
+
+      it("draws the piece alone when no design has a size", () => {
+        open([unsized, { ...unsized, id: "Other", chart: { ...unsized.chart, name: "Other" } }]);
+
+        expect(screen.getByTestId("piece-to-scale")).toHaveTextContent('This piece18" x 24"');
+        expect(screen.queryByTestId("design-to-scale")).not.toBeInTheDocument();
+        expect(screen.getByText(/Unsized and Other\.$/)).toBeVisible();
+      });
+
+      it("draws the designs alone when the piece is not measured", () => {
+        render(
+          <FabricDetail
+            fabric={makeFabricWithProjects({
+              linkedProjects: [wide, on("Skull")],
+              longestEdgeInches: 0,
+            })}
+            fabricBrands={mockBrands}
+            projects={mockProjects}
+          />,
+        );
+
+        expect(screen.getAllByTestId("design-to-scale")).toHaveLength(2);
+        expect(screen.queryByTestId("piece-to-scale")).not.toBeInTheDocument();
+        expect(screen.getByText(/This piece isn't measured yet/)).toBeVisible();
+      });
+
+      it("keeps the Size Calculator for a piece with one project", () => {
+        open([wide]);
+
+        expect(screen.getByRole("heading", { name: "Size Calculator" })).toBeVisible();
+        expect(screen.queryByRole("heading", { name: "Sizes" })).not.toBeInTheDocument();
+      });
     });
 
     it("names them all before it is deleted", async () => {

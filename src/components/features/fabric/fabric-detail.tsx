@@ -10,7 +10,9 @@ import { Badge } from "@/components/ui/badge";
 import { FabricDeleteDialog } from "./fabric-delete-dialog";
 import { FabricFormModal } from "./fabric-form-modal";
 import { FabricSizeCalculator } from "./fabric-size-calculator";
+import { SizesToScale } from "./sizes-to-scale";
 import { deleteFabric } from "@/lib/actions/fabric-actions";
+import { pieceSize } from "@/lib/utils/shared-fabric";
 import { sharedByAll, sharedProjectsPath } from "@/lib/utils/shared-projects";
 import type { FabricWithProjects, FabricBrandWithCounts } from "@/types/fabric";
 
@@ -31,7 +33,7 @@ export function FabricDetail({ fabric, fabricBrands, projects }: FabricDetailPro
   // One design's fit is judged; with more on the piece, whether they fit is hers to judge
   const onlyProject = linkedProjects.length === 1 ? linkedProjects[0] : null;
   const shared = linkedProjects.length > 1 ? sharedByAll(linkedProjects) : null;
-  const hasDimensions = fabric.shortestEdgeInches > 0 && fabric.longestEdgeInches > 0;
+  const size = pieceSize(fabric);
 
   async function handleDelete() {
     try {
@@ -96,13 +98,7 @@ export function FabricDetail({ fabric, fabricBrands, projects }: FabricDetailPro
           <MetadataField label="Colour Family">{fabric.colorFamily}</MetadataField>
           <MetadataField label="Colour Type">{fabric.colorType}</MetadataField>
           <MetadataField label="Dimensions">
-            {hasDimensions ? (
-              <span>
-                {fabric.shortestEdgeInches}&quot; x {fabric.longestEdgeInches}&quot;
-              </span>
-            ) : (
-              <span className="text-muted-foreground italic">Not measured</span>
-            )}
+            {size ?? <span className="text-muted-foreground italic">Not measured</span>}
           </MetadataField>
           <MetadataField label="Need to Buy">
             {fabric.needToBuy ? (
@@ -154,6 +150,18 @@ export function FabricDetail({ fabric, fabricBrands, projects }: FabricDetailPro
               // Prisma types overCount as Int; the write boundary constrains it to 1 | 2.
               overCount: onlyProject.overCount as 1 | 2,
             }}
+          />
+        )}
+        {linkedProjects.length > 1 && (
+          <SizesToScale
+            fabric={fabric}
+            designs={linkedProjects.map(({ id, overCount, chart }) => ({
+              id,
+              overCount,
+              name: chart.name,
+              stitchesWide: chart.stitchesWide,
+              stitchesHigh: chart.stitchesHigh,
+            }))}
           />
         )}
       </div>

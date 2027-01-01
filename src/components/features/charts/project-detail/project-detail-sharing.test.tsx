@@ -162,9 +162,10 @@ it("names the shared projects on the Overview, with the others and a way to thei
   );
 });
 
-const SKULL = { id: "p1", name: "Sugar Skull" };
-const MARIGOLDS = { id: "p2", name: "Marigolds" };
-const CASTLE = { id: "p9", name: "Castle" };
+const DESIGN = { stitchesWide: 64, stitchesHigh: 50, overCount: 2 };
+const SKULL = { ...DESIGN, id: "p1", name: "Sugar Skull" };
+const MARIGOLDS = { ...DESIGN, id: "p2", name: "Marigolds" };
+const CASTLE = { ...DESIGN, id: "p9", name: "Castle" };
 
 it.each([
   [
