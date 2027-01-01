@@ -141,6 +141,7 @@ export function transformToGalleryCard(
     hasDigitalCopy: (chart._count?.files ?? 0) > 0,
     seriesId: chart.series?.id ?? null,
     seriesName: chart.series?.name ?? null,
+    sharedProjectsName: chart.project?.group?.name ?? null,
     dateAdded: chart.dateAdded,
   };
 }

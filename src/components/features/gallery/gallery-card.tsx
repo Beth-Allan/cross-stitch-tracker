@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { FileText, Sparkles } from "lucide-react";
+import { FileText, Link2, Sparkles } from "lucide-react";
 import { KitUpFirstBag } from "@/components/features/charts/kit-up-first-bag";
 import { PartsOutProgress } from "@/components/features/charts/parts-out-progress";
 import { StartNextStar } from "@/components/features/charts/start-next-star";
@@ -145,9 +145,11 @@ function FinishedFooter({ card }: { card: GalleryCardData }) {
 
 interface GalleryCardProps {
   card: GalleryCardData;
+  /** Only Browse says what a project shares with; the dashboard draws this card without it. */
+  namesSharedProjects?: boolean;
 }
 
-export function GalleryCard({ card }: GalleryCardProps) {
+export function GalleryCard({ card, namesSharedProjects = false }: GalleryCardProps) {
   const [imgFailed, setImgFailed] = useState(false);
 
   const coverUrl = useSteadyImageUrl(card.coverImageUrl);
@@ -226,6 +228,14 @@ export function GalleryCard({ card }: GalleryCardProps) {
         >
           {formatDesignerAndSeries(card)}
         </p>
+
+        {namesSharedProjects && card.sharedProjectsName && (
+          <p className="text-muted-foreground flex items-center gap-1 text-xs">
+            <Link2 className="size-3.5 shrink-0" aria-hidden="true" />
+            <span className="sr-only">Shared projects: </span>
+            <span className="truncate">{card.sharedProjectsName}</span>
+          </p>
+        )}
 
         {card.statusGroup !== "wip" && (
           <p className="text-muted-foreground text-xs">

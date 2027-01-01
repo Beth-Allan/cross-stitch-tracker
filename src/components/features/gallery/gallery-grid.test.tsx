@@ -6,8 +6,17 @@ import type { GalleryCardData, SortField, SortDir } from "./gallery-types";
 
 // Mock GalleryCard to avoid deep rendering
 vi.mock("./gallery-card", () => ({
-  GalleryCard: ({ card }: { card: GalleryCardData }) => (
-    <div data-testid={`gallery-card-${card.chartId}`}>{card.name}</div>
+  GalleryCard: ({
+    card,
+    namesSharedProjects,
+  }: {
+    card: GalleryCardData;
+    namesSharedProjects?: boolean;
+  }) => (
+    <div data-testid={`gallery-card-${card.chartId}`}>
+      {card.name}
+      {namesSharedProjects && <span>{card.sharedProjectsName}</span>}
+    </div>
   ),
 }));
 
@@ -169,6 +178,24 @@ describe("GalleryGrid", () => {
       expect(screen.queryByText("Caught up")).not.toBeInTheDocument();
       expect(screen.getAllByText("75% of the parts out")).toHaveLength(times);
       expect(barValues()).toEqual(["75", "25"]);
+    });
+  });
+
+  describe("a project that shares supplies", () => {
+    const props = {
+      ...defaultProps,
+      cards: [createMockGalleryCard({ name: "Guitar", sharedProjectsName: "Trio" })],
+    };
+
+    it("is named on its card, and not marked in the list or the table", () => {
+      const { rerender } = render(<GalleryGrid {...props} view="gallery" />);
+      expect(screen.getByText("Trio")).toBeInTheDocument();
+
+      for (const view of ["list", "table"] as const) {
+        rerender(<GalleryGrid {...props} view={view} />);
+        expect(screen.getByRole("link", { name: "Guitar" })).toBeInTheDocument();
+        expect(screen.queryByText("Trio")).not.toBeInTheDocument();
+      }
     });
   });
 

@@ -133,7 +133,7 @@ function GalleryView({ cards }: { cards: GalleryCardData[] }) {
     >
       {cards.map((card) => (
         <div key={card.chartId} role="listitem">
-          <GalleryCard card={card} />
+          <GalleryCard card={card} namesSharedProjects />
         </div>
       ))}
     </div>

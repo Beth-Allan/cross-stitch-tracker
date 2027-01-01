@@ -621,6 +621,7 @@ export function createMockGalleryCard(
     hasDigitalCopy: false,
     seriesId: null,
     seriesName: null,
+    sharedProjectsName: null,
     dateAdded: new Date("2026-01-15"),
     ...overrides,
   };

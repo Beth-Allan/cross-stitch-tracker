@@ -112,6 +112,30 @@ describe("GalleryCard", () => {
     });
   });
 
+  describe("a project that shares supplies", () => {
+    const shared = createMockGalleryCard({
+      designerName: "Sample Designer",
+      sharedProjectsName: "Day of the Dead Trio",
+    });
+
+    it("names its shared projects under the designer, with the share icon", () => {
+      render(<GalleryCard card={shared} namesSharedProjects />);
+
+      const line = screen.getByText("Day of the Dead Trio").closest("p")!;
+      expect(line.previousElementSibling).toHaveTextContent("Sample Designer");
+      expect(line.querySelector("svg.lucide-link-2")).toBeInTheDocument();
+    });
+
+    it("has no such line when it shares with nothing", () => {
+      const { container } = render(
+        <GalleryCard card={{ ...shared, sharedProjectsName: null }} namesSharedProjects />,
+      );
+
+      expect(screen.queryByText(/shared projects/i)).not.toBeInTheDocument();
+      expect(container.querySelector("svg.lucide-link-2")).toBeNull();
+    });
+  });
+
   describe("a SAL waiting for its next part", () => {
     it("says Caught up over a full bar, and a second bar for the whole design", () => {
       render(<GalleryCard card={createMockGalleryCard({ ...sal, partsOut: CAUGHT_UP })} />);

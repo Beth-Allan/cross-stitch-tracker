@@ -30,6 +30,14 @@ describe("StartNextSection", () => {
     );
   });
 
+  it("does not mark a shared project", () => {
+    const card = createMockGalleryCard({ name: "Guitar", sharedProjectsName: "Trio" });
+    render(<StartNextSection cards={[card]} />);
+
+    expect(screen.getByRole("link", { name: "Guitar" })).toBeInTheDocument();
+    expect(screen.queryByText("Trio")).toBeNull();
+  });
+
   it("says how to fill it when nothing is starred", () => {
     render(<StartNextSection cards={[]} />);
 
