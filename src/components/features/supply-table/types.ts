@@ -6,6 +6,7 @@
  * creation-flow adapters).
  */
 
+import type { SharedSupplyRow } from "@/types/shared-projects";
 import type { ColorFamily, SkeinLine, StrandCount, SupplyBrandWithLines } from "@/types/supply";
 
 export type SupplyType = "THREAD" | "BEAD" | "SPECIALTY";
@@ -88,6 +89,21 @@ export interface SupplyRow {
    */
   discontinued?: boolean;
   substituteNote?: string | null;
+  /**
+   * The figures of all the projects that share it, shown in place of `need`, `have` and `soFar`,
+   * which stay the project's own. Absent where the project shares with nothing.
+   */
+  shared?: SharedSupplyRow;
+}
+
+/** What a row shows, and what the totals count. */
+export function shownFigures({ need, have, soFar, shared }: SupplyRow): {
+  need: number | null;
+  have: number;
+  /** Why the need may still grow; empty when it is final */
+  soFar: string[];
+} {
+  return shared ?? { need, have, soFar: soFar ? [soFar] : [] };
 }
 
 /**
@@ -144,9 +160,12 @@ export interface CreateSupplyData {
   colorFamily?: ColorFamily;
 }
 
-/** `have` is the figure a have was saved as, where that can be less than the one sent. */
+/**
+ * `have` is the figure a have was saved as, where that can be less than the one sent, and `need` the
+ * need that counts once hers is saved, where that can be more.
+ */
 export type Result =
-  { success: true; id?: string; have?: number } | { success: false; error: string };
+  { success: true; id?: string; have?: number; need?: number } | { success: false; error: string };
 
 /**
  * Adapter interface abstracting data operations for the supply table.
@@ -177,6 +196,8 @@ export interface SupplyTableAdapter {
   ): Promise<Result>;
   /** Hands a thread's need back to the calculator: saves `need` and clears the typed mark. */
   backToCalculated(junctionId: string, need: number): Promise<Result>;
+  /** Drops a need she typed for all the projects that share a row. Absent where none can. */
+  backToWorkedOut?(junctionId: string): Promise<Result>;
   remove(type: SupplyType, junctionId: string): Promise<Result>;
   /** Loads what `searchSupplies` searches, ahead of the typing; again when it may be out of date. */
   prepareSearch(): void;
@@ -198,6 +219,8 @@ export interface SupplyTableProps {
   specialty: SupplyRow[];
   adapter: SupplyTableAdapter;
   calcParams?: Partial<CalcParams>;
+  /** Marks Need and Have as shared: the rows then carry the shared figures */
+  marksShared?: boolean;
   existingSupplyIds?: Set<string>;
   /**
    * The parts that use a row, by its id. Removing a row that has any asks first, names them and says

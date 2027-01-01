@@ -94,17 +94,22 @@ export async function saveSharedHave(sharedProjectsId: string, input: SharedHave
   }
 }
 
-/** Saves a need of hers for every project that shares, which then wins over the worked-out one. */
+/**
+ * Saves a need of hers for every project that shares, which then wins over the worked-out one, and
+ * answers with the need that counts: more, where the worked-out one has risen since her page was read.
+ */
 export async function saveSharedNeed(sharedProjectsId: string, input: SharedNeedInput) {
   const user = await requireAuth();
 
   try {
     const id = sharedProjectsIdSchema.parse(sharedProjectsId);
     const validated = sharedNeedSchema.parse(input);
-    await prisma.$transaction((tx) => saveNeedForAll(tx, user.id, id, validated, validated));
+    const need = await prisma.$transaction((tx) =>
+      saveNeedForAll(tx, user.id, id, validated, validated),
+    );
 
     refreshSupplies(id);
-    return { success: true as const };
+    return { success: true as const, need: need ?? validated.need };
   } catch (error) {
     return failure("saveSharedNeed", error);
   }

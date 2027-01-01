@@ -15,6 +15,7 @@ const mockGetProjectSessionStats = vi.fn();
 const mockGetActiveProjectsForPicker = vi.fn();
 const mockGetProjectCompletionEstimate = vi.fn();
 const mockGetSharedProjects = vi.fn();
+const mockGetSharedSupplyList = vi.fn();
 const mockNotFound = vi.fn(() => {
   throw new Error("NEXT_NOT_FOUND");
 });
@@ -48,6 +49,9 @@ vi.mock("@/lib/queries/stats/completion-estimates", () => ({
 }));
 vi.mock("@/lib/queries/shared-projects", () => ({
   getSharedProjects: (...args: unknown[]) => mockGetSharedProjects(...args),
+}));
+vi.mock("@/lib/queries/shared-supply-list", () => ({
+  getSharedSupplyList: (...args: unknown[]) => mockGetSharedSupplyList(...args),
 }));
 vi.mock("@/components/features/charts/project-detail/project-detail-page", () => ({
   ProjectDetailPage: () => null,
@@ -157,6 +161,26 @@ describe("ChartDetailPage — honest failure states", () => {
     expect(mockGetPresignedImageUrls).toHaveBeenCalledWith(
       expect.arrayContaining(["covers/c2/thumb.webp"]),
     );
+  });
+
+  it("reads the shared supply list for a project that shares, and none for one that does not", async () => {
+    const supplies = [{ kind: "thread", supplyId: "t1" }];
+    mockGetSharedSupplyList.mockResolvedValue(supplies);
+
+    expect(await renderDetailProps()).toMatchObject({ sharedSupplies: [] });
+    expect(mockGetSharedSupplyList).not.toHaveBeenCalled();
+
+    mockGetChart.mockResolvedValue({
+      id: "chart-1",
+      name: "Autumn Sampler",
+      coverImageUrl: null,
+      coverThumbnailUrl: null,
+      project: { id: "proj-1", groupId: "g1", ...NO_PARTS },
+    });
+    mockGetSharedProjects.mockResolvedValue({ id: "g1", name: "Trio", projects: [] });
+
+    expect(await renderDetailProps()).toMatchObject({ sharedSupplies: supplies });
+    expect(mockGetSharedSupplyList).toHaveBeenCalledWith("user-1", "g1");
   });
 
   it("sends null sessions — not an empty list — when the session query fails", async () => {

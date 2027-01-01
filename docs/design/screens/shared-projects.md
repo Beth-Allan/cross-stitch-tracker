@@ -357,6 +357,14 @@ rules.
     picked name arrives with the ticks on a project's Supplies tab. The table below names the item
     for each. Every other sentence goes in as drawn from the start, those that say the lists are one
     included: Beth's ruling D-184 ②, "As drawn, I'll know (Recommended)".
+26. A need she typed on a project before it shared is counted in the shared one, so on that project's
+    tab its round arrow stays in place of the worked-out mark: "Back to calculated: 1 sk for this
+    project" (§5). Found at G-11, and put to her on its preview, as 27 and 28 were; her word on the
+    whole preview, 2027-01-01: "it's good to take from preview to live".
+27. With a single project in the shared projects, §4's card reads "No other project shares these
+    supplies yet. Stitches are this project's own."
+28. Until the ticks (G-11b), a row's remove button on a project's tab takes the colour off that project
+    only, and its skeins stay with another project that lists it, as with an untick (call 4).
 
 ## Not drawn
 
@@ -395,8 +403,9 @@ supplies before fabric, D-184).
 | §3's search row, "Before any colour", the footer's "A new colour counts…", adding and removing a colour              | G-10b      |
 | §1's sentence about adding colours on the shared page (call 25)                                                      | G-10b      |
 | Every other reader of a supply line skips an unticked one (call 4; G-R1)                                             | G-16       |
-| §4, §5 on a project's tab, call 15                                                                                   | G-11       |
-| §1's sentence under a picked name (call 25)                                                                          | G-11       |
+| §4's card (first line), §5 on a project's tab, C11                                                                   | G-11       |
+| §4's ticks, C12 to C14                                                                                               | G-11b      |
+| §1's sentence under a picked name (call 25)                                                                          | G-11b      |
 | Call 13                                                                                                              | G-12       |
 | §6, call 24                                                                                                          | G-13, G-14 |
 | §12                                                                                                                  | G-15       |

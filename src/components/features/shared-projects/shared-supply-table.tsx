@@ -5,8 +5,6 @@ import { Fragment, useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { ColorSwatch } from "@/components/features/supplies/color-swatch";
 import { DiscontinuedLine } from "@/components/features/supplies/discontinued-mark";
-import { WorkedOutMark } from "@/components/features/supply-table/auto-calc-sparkle";
-import { BackToCalculated } from "@/components/features/supply-table/back-to-calculated";
 import { EditableNumber } from "@/components/features/supply-table/editable-number";
 import { sayIfHeld } from "@/components/features/supply-table/say-if-held";
 import { haveOfNeed, StatusDonut } from "@/components/features/supply-table/status-donut";
@@ -17,7 +15,6 @@ import {
   UNIT_LABELS,
   type SupplyType,
 } from "@/components/features/supply-table/types";
-import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   backToWorkedOut,
@@ -27,7 +24,7 @@ import {
 import type { SharedSupplyRow } from "@/types/shared-projects";
 import { RemoveSharedSupplyDialog } from "./remove-shared-supply-dialog";
 import { SharedAddRow } from "./shared-add-row";
-import { nameList } from "./stopping-dialog";
+import { RisenNeedRow, SharedNeedMark } from "./shared-need";
 
 const SECTIONS = [
   { kind: "thread", label: "Thread", icon: CircleDot },
@@ -45,13 +42,13 @@ const COLUMNS = [
 const CELL_CLASS = "border-muted border-b px-3 py-[5px]";
 const NUMBER_CELL_CLASS = `${CELL_CLASS} [font-variant-numeric:tabular-nums]`;
 
-type Saved = { success: true; have?: number } | { success: false; error: string };
+type Saved = { success: true; have?: number; need?: number } | { success: false; error: string };
 
 /** Answers with whether it was saved, or the figure it was saved as, for the box she typed in. */
 async function save(write: () => Promise<Saved>): Promise<boolean | number> {
   try {
     const result = await write();
-    if (result.success) return result.have ?? true;
+    if (result.success) return result.have ?? result.need ?? true;
     toast.error(result.error);
   } catch (error) {
     console.error("Saving a shared supply failed:", error);
@@ -157,8 +154,8 @@ function SharedSupplyTableRow({
   supply: SharedSupplyRow;
   onRemove: () => void;
 }) {
-  const [isSaving, startTransition] = useTransition();
-  const { kind, supplyId, code, workedOut, typed, need, have, isUsed, mustChoose, soFar } = supply;
+  const [, startTransition] = useTransition();
+  const { kind, supplyId, code, workedOut, need, have, isUsed, soFar } = supply;
   const key = { kind, supplyId };
   const unit = UNIT_LABELS[kind.toUpperCase() as SupplyType];
   const status = { have, need, soFar: soFar[0] };
@@ -170,10 +167,9 @@ function SharedSupplyTableRow({
     if (typeof saved === "number") sayIfHeld(value, saved);
     return saved;
   };
-  const useWorkedOut = () =>
-    startTransition(async () => {
-      await save(() => backToWorkedOut(sharedProjectsId, key));
-    });
+  const useWorkedOut = async () => {
+    await save(() => backToWorkedOut(sharedProjectsId, key));
+  };
 
   return (
     <>
@@ -216,16 +212,11 @@ function SharedSupplyTableRow({
                 {soFar.length > 0 && " so far"}
               </span>
             )}
-            {isUsed && typed === null && (
-              <WorkedOutMark
-                hint={need === null ? "Not calculated yet" : "Added up from the projects"}
-              />
-            )}
-            {isUsed && typed !== null && !mustChoose && workedOut !== null && (
-              <BackToCalculated
-                code={code}
-                figure={`${workedOut} ${unit}`}
-                onClick={useWorkedOut}
+            {isUsed && (
+              <SharedNeedMark
+                supply={supply}
+                unit={unit}
+                onUseWorkedOut={() => startTransition(useWorkedOut)}
               />
             )}
           </div>
@@ -257,53 +248,12 @@ function SharedSupplyTableRow({
         </td>
       </tr>
 
-      {mustChoose && typed !== null && workedOut !== null && (
-        <tr>
-          <td
-            colSpan={COLUMNS.length}
-            className="border-muted bg-warning-muted border-b px-3 py-2.5"
-          >
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-              <p className="text-warning-muted-foreground min-w-0 flex-1 basis-56 text-sm">
-                {riseInWords(supply.joinedSince, { typed, workedOut })}
-              </p>
-              <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={isSaving}
-                  onClick={() =>
-                    startTransition(async () => {
-                      await saveNeed(typed);
-                    })
-                  }
-                  className="min-h-11 md:min-h-0"
-                >
-                  Keep my {typed}
-                </Button>
-                <Button
-                  size="sm"
-                  disabled={isSaving}
-                  onClick={useWorkedOut}
-                  className="min-h-11 md:min-h-0"
-                >
-                  Use {workedOut}
-                </Button>
-              </div>
-            </div>
-          </td>
-        </tr>
-      )}
+      <RisenNeedRow
+        supply={supply}
+        columns={COLUMNS.length}
+        onKeep={saveNeed}
+        onUseWorkedOut={useWorkedOut}
+      />
     </>
   );
-}
-
-/** The larger of the two counts until she chooses, so the last sentence says which that is. */
-function riseInWords(
-  joinedSince: string[],
-  { typed, workedOut }: { typed: number; workedOut: number },
-): string {
-  const since = joinedSince.length > 0 ? `, since ${nameList(joinedSince)} joined` : "";
-  const counting = workedOut > typed ? workedOut : `your ${typed}`;
-  return `Your number is ${typed}. The app now works out ${workedOut}${since}. It is counting ${counting} until you choose.`;
 }

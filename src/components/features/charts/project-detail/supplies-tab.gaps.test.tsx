@@ -36,6 +36,7 @@ vi.mock("@/components/features/supply-table/server-action-adapter", async (impor
   };
 });
 
+vi.mock("@/lib/actions/shared-supply-actions", () => ({}));
 vi.mock("@/lib/actions/supply-actions", () => ({
   addThreadToProject: vi.fn(() => Promise.resolve({ success: true, record: { id: "new-1" } })),
   addBeadToProject: vi.fn(() => Promise.resolve({ success: true, record: { id: "new-2" } })),

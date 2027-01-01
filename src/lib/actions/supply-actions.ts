@@ -45,7 +45,7 @@ import {
 } from "@/lib/utils/action-errors";
 import type { SkeinLine } from "@/types/supply";
 import { holdProject } from "./project-progress";
-import { removingLines } from "./shared-project-members";
+import { removeFromOne } from "./shared-project-members";
 import { saveLineHave } from "./shared-supplies";
 import { HAS_STITCHES, reworkLineNeeds, reworkNeedFromParts } from "./thread-need-rework";
 import { customBrandName } from "@/lib/utils/supply-label";
@@ -1017,20 +1017,6 @@ export async function updateProjectSupplyQuantity(
   }
 }
 
-/** What she typed for a shared supply goes with its last line, so a project that shares holds them. */
-async function removeLine(
-  userId: string,
-  sharedProjectsId: string | null,
-  remove: (db: Prisma.TransactionClient) => Promise<unknown>,
-) {
-  if (!sharedProjectsId) await remove(prisma);
-  else {
-    await prisma.$transaction((tx) =>
-      removingLines(tx, userId, sharedProjectsId, () => remove(tx)),
-    );
-  }
-}
-
 export async function removeProjectThread(id: string) {
   const user = await requireAuth();
 
@@ -1043,9 +1029,14 @@ export async function removeProjectThread(id: string) {
       return { success: false as const, error: "Supply not found" };
     }
 
-    await removeLine(user.id, record.project.groupId, (db) =>
-      db.projectThread.delete({ where: { id } }),
-    );
+    const { groupId } = record.project;
+    if (groupId) {
+      await prisma.$transaction((tx) =>
+        removeFromOne(tx, user.id, groupId, { kind: "thread", id }),
+      );
+    } else {
+      await prisma.projectThread.delete({ where: { id } });
+    }
     revalidatePath("/charts");
     revalidatePath("/shopping");
     revalidateTag("stats", { expire: 0 });
@@ -1071,9 +1062,12 @@ export async function removeProjectBead(id: string) {
       return { success: false as const, error: "Supply not found" };
     }
 
-    await removeLine(user.id, record.project.groupId, (db) =>
-      db.projectBead.delete({ where: { id } }),
-    );
+    const { groupId } = record.project;
+    if (groupId) {
+      await prisma.$transaction((tx) => removeFromOne(tx, user.id, groupId, { kind: "bead", id }));
+    } else {
+      await prisma.projectBead.delete({ where: { id } });
+    }
     revalidatePath("/charts");
     revalidatePath("/shopping");
     revalidateTag("stats", { expire: 0 });
@@ -1099,9 +1093,14 @@ export async function removeProjectSpecialty(id: string) {
       return { success: false as const, error: "Supply not found" };
     }
 
-    await removeLine(user.id, record.project.groupId, (db) =>
-      db.projectSpecialty.delete({ where: { id } }),
-    );
+    const { groupId } = record.project;
+    if (groupId) {
+      await prisma.$transaction((tx) =>
+        removeFromOne(tx, user.id, groupId, { kind: "specialty", id }),
+      );
+    } else {
+      await prisma.projectSpecialty.delete({ where: { id } });
+    }
     revalidatePath("/charts");
     revalidatePath("/shopping");
     revalidateTag("stats", { expire: 0 });

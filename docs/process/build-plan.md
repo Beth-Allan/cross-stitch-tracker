@@ -3410,7 +3410,7 @@ ticked once, and may sit on one piece of fabric. Her Day of the Dead trio, cut a
 the first. A project that shares with nothing looks and works exactly as it does today.
 
 **Order (Beth's ruling D-184, 2026-12-31: "Supplies first (Recommended)"):** DS-8 → DS-8b → G-1 → G-2 → G-2b → G-3,
-then the supplies side G-9 → G-10 → G-10b → G-16 → G-11 → G-12 → G-13 → G-14, then G-15, then the fabric side
+then the supplies side G-9 → G-10 → G-10b → G-16 → G-11 → G-11b → G-12 → G-13 → G-14, then G-15, then the fabric side
 G-4 → G-8. DS-8 goes first because a layout can ask for a column and a second migration is a second `/review`.
 The fabric side was first only while the supplies side waited for S-11, which changes how a colour's
 stitches are counted and what the shopping list marks; Stage S was sealed on 2026-12-30, and the shared
@@ -3465,7 +3465,7 @@ ruling it says so, and DS-8 puts it to her.
   colour the project has no line for reads as unticked too, and ticking it makes the line. **Every
   reader of a project's supply lines skips a line not in use,** with the exceptions `docs/ARCHITECTURE.md`
   gives ("Supply lines a project does not use", the rule's home; D-187), Stage
-  G's or not: G-16 finds them by search, before G-11 lets her untick (known on 2026-12-31:
+  G's or not: G-16 finds them by search, before G-11b lets her untick (known on 2026-12-31:
   `queries/stats/thread-insights.ts`, which is review-gated, `project-dashboard-actions.ts`, and a
   part's colours in `part-colours.ts`). The
   session's calls: a project is in one group at most; a group of one is allowed; a
@@ -3701,7 +3701,7 @@ ruling it says so, and DS-8 puts it to her.
   ticked, with the sentence beside it; a kit sent as sharing is refused with it (G-R7). **Joining writes
   no supply line** (D-180 ③; call 2: the lines a project has stay in use). **Left off (G-R10), each added
   by the item named:** "and the colours are added once, on the shared page" (G-10b); the sentence under a
-  picked name about the project's Supplies tab (G-11). Everything else is as drawn (D-184 ②: "As drawn,
+  picked name about the project's Supplies tab (G-11b). Everything else is as drawn (D-184 ②: "As drawn,
   I'll know (Recommended)"), and the preview's note says the figures are still each project's own until
   G-10.
 - **Done-when:** test-first: a chart saved from the form starting new shared projects, and one joining
@@ -3730,7 +3730,7 @@ ruling it says so, and DS-8 puts it to her.
   names what will
   read differently: each project's need is its own again. The boxes' words about a shared need are as
   drawn, though G-9 and G-10 land after this item (D-184 ②, 2026-12-31: "As drawn, I'll know
-  (Recommended)"). No line is unticked until G-11, so the tests
+  (Recommended)"). No line is unticked until G-11b, so the tests
   make their own.
 - **Done-when:** test-first: leave and end each leave the rows G-R1 says, with every project's ticked
   supply
@@ -3983,30 +3983,44 @@ ruling it says so, and DS-8 puts it to her.
   worked-out figure; another user's group refused; the stats tag is revalidated by each write
   (`testing-requirements.md`); she has seen the preview and said yes.
 
-### G-11 A shared project's Supplies tab reads the shared figures — **ungated; UI-touching; preview before merge; from DS-8's canon; runs after G-10b and G-16**
+### G-11 A shared project's Supplies tab reads the shared figures — **ungated; UI-touching; preview before merge; from DS-8's canon; runs after G-10b and G-16; the ticks split off as G-11b, 2026-12-31**
 
 - **Goal:** on a shared project's own page, need and have are the shared ones, marked as shared, while
-  stitches per colour stay the project's own, and Beth ticks which of the shared colours this project
-  uses.
-- **Evidence:** G-R1, G-R3, G-R4 · D-148 ③: each project's own Supplies tab "would still list its
-  colours, marked as shared with the set" · `project-detail/supplies-tab.tsx`, `status-donut.tsx`,
-  `supply-table/`, and its save in `supply-actions.ts` · DS-8's canon: §4, §5, calls 4, 9, 15 and 25 ·
-  D-180 ① (2026-12-31): "I think 4C is the best for how my brain wants to do things." · D-180 ③: "Start
-  unticked, but with a select/deselect all for easy unticking/ticking" · D-181 (2026-12-31), her picks:
-  "12A (but only for sets, not for series), 13A" · G-16, which has made every other reader skip an
-  unticked line.
+  stitches per colour stay the project's own.
+- **Evidence:** G-R1, G-R3, G-R4 · D-148 ③: each project's own Supplies tab "would still list its colours,
+  marked as shared with the set" · DS-8's canon: §4's card (its first line), §5, calls 9 and 15's C11 ·
+  the first look's drawing of the tab without ticks, `s=supplies&v=top`, `st=typed`.
 - **Standard:** a have or a need typed here is the shared one, through G-10's writes. Changing a
-  colour's stitch count here moves the worked-out shared need. **The tab is 4C,** as §4 gives it: the
-  card that says "shared" once, a tick box on every row, the unticked colours under "Not in" with who
-  does use each, "Select all" and "Deselect all", the footer, the just-joined state and the phone row. A
-  tick is the project's own line (call 4): unticking marks it not in use and keeps its stitches and
-  skeins, ticking a colour the project has no line for makes one, and there is no remove button here. A
-  colour added from the search row goes on the shared list ticked for this project only (12A), one
-  already on the shared list reads there as added, as today, and one
-  unticked from its last project stays on the shared list (13A). The sentence G-2b left off under a
-  picked name on the Add Chart form goes on in this item (G-R10). The size check may split the ticks off
-  from the tab's reading of the shared figures. An unshared project's tab is
-  unchanged.
+  colour's stitch count here moves the worked-out shared need. The card says "shared" once and links to
+  the shared page; the Need and Have headings carry the share icon from 768px up; §5's row asks her to
+  choose. **Left off (G-R10), each added by G-11b:** the tick boxes, "Not in", the two buttons, the
+  card's second line, the footer's "5 of 6 shared colours". Until then the row's remove button stays, and
+  the search row adds a colour to this project as it did. Three cases
+  the canon had not drawn are its calls 26 to 28. An unshared project's tab is unchanged.
+- **Done-when:** test-first: the tab and its ring show the shared need and have with the mark; a have
+  typed here shows on the group's page and on another member's tab; a stitch count changed here changes
+  the shared need by G-R3; each write revalidates the stats tag (`testing-requirements.md`) and refuses
+  another user's project; an unshared project's tab renders as before; she has seen the preview and said
+  yes.
+
+### G-11b Ticking the colours a shared project uses — **ungated; UI-touching; preview before merge; from DS-8's canon; split from G-11 at its size check, 2026-12-31; runs after G-11**
+
+- **Goal:** on a shared project's Supplies tab, Beth ticks which of the shared colours this project uses.
+- **Evidence:** G-R1, G-R3, G-R4 · DS-8's canon: §4, calls 4, 15 and 25 · D-180 ① (2026-12-31): "I think
+  4C is the best for how my brain wants to do things." · D-180 ③: "Start unticked, but with a
+  select/deselect all for easy unticking/ticking" · D-181 (2026-12-31), her picks: "12A (but only for
+  sets, not for series), 13A" · G-16, which has made every other reader skip an unticked line.
+- **What G-11 left ready:** `supplies-tab.tsx` is handed the whole shared list (`sharedSupplies`, each with
+  its `usedBy`) and shows only the project's own lines from it; `shared-supplies-note.tsx` is the card,
+  short of its second line; `shared-supplies-adapter.ts` is where the tab's shared writes go.
+- **Standard:** **the tab is 4C,** as §4 gives it: a tick box on every row, the unticked colours under
+  "Not in" with who does use each, "Select all" and "Deselect all", the footer, the card's second line, the
+  just-joined state and the phone row. A tick is the project's own line (call 4): unticking marks it not
+  in use and keeps its stitches and skeins, ticking a colour the project has no line for makes one, and
+  there is no remove button here. A colour added from the search row goes on the shared list ticked for
+  this project only (12A), one already on the shared list reads there as added, and one unticked from its
+  last project stays on the shared list (13A). The sentence G-2b left off under a picked name on the Add
+  Chart form goes on in this item (G-R10).
 - **Traps:** ① (G-3's review, 2026-12-31) once a colour can be unticked, deleting a shared project's chart deletes the
   skeins on its unticked lines, where taking the project out first leaves them with the others (D-183 ③). No
   ruling covers a delete: ask Beth before this item merges.
@@ -4015,16 +4029,13 @@ ruling it says so, and DS-8 puts it to her.
   ③ (G-16) `coloursInUse` (`project-detail/part-colours.ts`) already keeps an unticked colour from the
   rest of the project's page. The Supplies tab is handed every line, and its counts take in
   them all until this item splits them.
-- **Done-when:** test-first: the tab and its ring show the shared need and have with the mark; a have
-  typed here shows on the group's page and on another member's tab; a stitch count changed here changes
-  the shared need by G-R3; a project that has just joined lists every shared colour under "Not in",
+- **Done-when:** test-first: a project that has just joined lists every shared colour under "Not in",
   none ticked; a tick on a colour it has no line for makes the line and the shared need rises by G-R3;
   an untick keeps the line's stitches and skeins, and ticking again shows them; "Select all" and
   "Deselect all" each do it in one write; a colour added from the search row is ticked here and reads
   "Not in" on another member's tab; each write revalidates the stats tag (`testing-requirements.md`)
-  and refuses another user's project;
-  an unshared project's tab renders as before; she has seen the preview and
-  said yes.
+  and refuses another user's project; an unshared project's tab renders as before; she has seen the
+  preview and said yes.
 
 ### G-12 Kitting marks read the shared figures — **ungated; UI-touching; preview before merge; runs after G-9**
 
@@ -4113,7 +4124,7 @@ ruling it says so, and DS-8 puts it to her.
 
 ### G-16 Every other reader of a supply line skips one not in use — **gated (`src/lib/queries/stats/`); `/review G-16`; nothing visible; runs after G-10b and before G-11; briefed 2026-12-31 by DS-8b**
 
-- **Goal:** before G-11 lets Beth untick a colour, everything that reads a project's supply lines, but
+- **Goal:** before G-11b lets Beth untick a colour, everything that reads a project's supply lines, but
   the Supplies tab's own list, leaves an unticked one out, so a colour she says a project does not use shows in
   none of that project's figures.
 - **Evidence:** G-R1, which sets the rule and names three readers known on 2026-12-31
@@ -4125,9 +4136,9 @@ ruling it says so, and DS-8 puts it to her.
   `queries/supply-catalog.ts`, `remove-part-changes.ts`, `supplies-tab.tsx`, the chart's edit page.
 - **Standard:** every read of the three line tables is found by search and listed in the PR as one of
   three: it now skips a line not in use; it counts every line, because it adds up a have (G-R4) or keeps
-  a line's own saved figures in step; or it is the Supplies tab's own list, which G-11 changes to show an
+  a line's own saved figures in step; or it is the Supplies tab's own list, which G-11b changes to show an
   unticked colour under "Not in". **Today's kitting and shopping-list reads skip too:** G-12 to G-14
-  land after G-11, and until they do those screens show each project's own figures, which must already
+  land after G-11b, and until they do those screens show each project's own figures, which must already
   leave out a colour she unticked. No line is unticked yet, so no figure on screen changes.
 - **Done-when:** test-first, for each reader changed: a project with one line in use and one not gives
   the figure of the first alone; a read that adds up a have still counts both; the PR's list names every
