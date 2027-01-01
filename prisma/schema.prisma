@@ -159,7 +159,6 @@ model Project {
   /// writers hold the piece and check (`src/lib/actions/fabric-links.ts`).
   fabric               Fabric?            @relation(fields: [fabricId], references: [id])
   fabricId             String?
-  oldFabric            Fabric?            @relation("OldFabricLink") @ignore
   createdAt            DateTime           @default(now())
   updatedAt            DateTime           @updatedAt
 
@@ -587,10 +586,6 @@ model Fabric {
   longestEdgeInches  Float       @default(0)
   needToBuy          Boolean     @default(false)
   linkedProjects     Project[]
-  /// Where the link was kept before `Project.fabricId`. Nothing in the app can read or write it, and
-  /// a trigger only its migration holds copies any write an older deployment makes to it across.
-  oldLinkedProject   Project?    @relation("OldFabricLink", fields: [oldLinkedProjectId], references: [id]) @ignore
-  oldLinkedProjectId String?     @unique @map("linkedProjectId") @ignore
   createdAt          DateTime    @default(now())
   updatedAt          DateTime    @updatedAt
 
