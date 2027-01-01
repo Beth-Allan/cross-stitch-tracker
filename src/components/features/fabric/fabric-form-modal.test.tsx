@@ -2,7 +2,7 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, waitFor, userEvent } from "@/__tests__/test-utils";
 import { FabricFormModal } from "./fabric-form-modal";
 import { createMockFabric, createMockFabricBrand } from "@/__tests__/mocks";
-import type { FabricBrandWithCounts } from "@/types/fabric";
+import type { FabricBrandWithCounts, LinkedProject } from "@/types/fabric";
 
 const mockCreateFabric = vi.fn();
 const mockUpdateFabric = vi.fn();
@@ -37,6 +37,12 @@ const mockProjects = [
   { id: "proj-1", chartName: "Dragon Queen" },
   { id: "proj-2", chartName: "Autumn Leaves" },
 ];
+
+const TRIO = { id: "trio", name: "Day of the Dead Trio" };
+
+function linked(id: string, name: string, group: LinkedProject["group"] = null): LinkedProject {
+  return { id, chart: { name }, group };
+}
 
 describe("FabricFormModal", () => {
   beforeEach(() => {
@@ -121,8 +127,8 @@ describe("FabricFormModal", () => {
       shortestEdgeInches: 18,
       longestEdgeInches: 24,
       needToBuy: false,
-      linkedProjectId: null,
       photoUrl: null,
+      linkedProjects: [],
       createdAt: new Date(),
       updatedAt: new Date(),
     };
@@ -155,8 +161,8 @@ describe("FabricFormModal", () => {
       shortestEdgeInches: 18,
       longestEdgeInches: 24,
       needToBuy: false,
-      linkedProjectId: null,
       photoUrl: null,
+      linkedProjects: [],
       createdAt: new Date(),
       updatedAt: new Date(),
     };
@@ -241,7 +247,7 @@ describe("FabricFormModal", () => {
 
   it("takes up a project link made elsewhere while the form is open", () => {
     // Linking saves the project, not the piece, so the piece's own date stays as it was
-    const saved = createMockFabric({ linkedProjectId: null });
+    const saved = createMockFabric({ linkedProjects: [] });
     const modal = (fabric: typeof saved) => (
       <FabricFormModal
         open={true}
@@ -254,9 +260,65 @@ describe("FabricFormModal", () => {
     const { rerender } = render(modal(saved));
     expect(screen.getByLabelText(/Linked Project/i)).toHaveValue("");
 
-    rerender(modal({ ...saved, linkedProjectId: mockProjects[0].id }));
+    rerender(modal({ ...saved, linkedProjects: [linked("proj-1", "Dragon Queen")] }));
 
     expect(screen.getByLabelText(/Linked Project/i)).toHaveValue(mockProjects[0].id);
+  });
+
+  describe("a piece several projects are on", () => {
+    const edit = (linkedProjects: LinkedProject[]) =>
+      render(
+        <FabricFormModal
+          open={true}
+          onOpenChange={vi.fn()}
+          fabric={createMockFabric({ id: "f1", linkedProjects })}
+          fabricBrands={mockBrands}
+          projects={mockProjects}
+        />,
+      );
+
+    it("names them, offers no list, and links to where they are changed", () => {
+      edit([
+        linked("p1", "Sugar Skull", TRIO),
+        linked("p2", "Marigolds", TRIO),
+        linked("p3", "Guitar", TRIO),
+      ]);
+
+      const field = screen.getByRole("group", { name: "Linked Projects" });
+      expect(field).toHaveTextContent(
+        "Sugar Skull, Marigolds and GuitarShared projects. To change which are on this piece, open Day of the Dead Trio.",
+      );
+      expect(screen.getByRole("link", { name: "Day of the Dead Trio" })).toHaveAttribute(
+        "href",
+        "/charts/shared/trio",
+      );
+      expect(screen.queryByRole("combobox", { name: /Linked Project/ })).not.toBeInTheDocument();
+    });
+
+    it("says where to change them once they no longer all share", () => {
+      edit([linked("p1", "Sugar Skull", TRIO), linked("p3", "Guitar")]);
+
+      expect(screen.getByRole("group", { name: "Linked Projects" })).toHaveTextContent(
+        "Sugar Skull and GuitarThey don't all share supplies now. To take one off this piece, change the fabric on its Supplies tab.",
+      );
+      expect(screen.queryByRole("link")).not.toBeInTheDocument();
+    });
+
+    it("saves a new size without saying which projects are on it", async () => {
+      const user = userEvent.setup();
+      mockUpdateFabric.mockResolvedValueOnce({ success: true });
+      edit([linked("p1", "Sugar Skull", TRIO), linked("p2", "Marigolds", TRIO)]);
+
+      await user.clear(screen.getByLabelText(/Longest Edge/));
+      await user.type(screen.getByLabelText(/Longest Edge/), "27");
+      await user.click(screen.getByRole("button", { name: "Save Changes" }));
+
+      await waitFor(() => expect(mockUpdateFabric).toHaveBeenCalledTimes(1));
+      const [id, sent] = mockUpdateFabric.mock.calls[0];
+      expect(id).toBe("f1");
+      expect(sent.longestEdgeInches).toBe(27);
+      expect(sent.linkedProjectId).toBeUndefined();
+    });
   });
 
   describe("brand selection via SearchableSelect", () => {

@@ -4,7 +4,7 @@ import { assertFailure, assertSuccess, DMC_LINE } from "@/__tests__/mocks";
 
 /**
  * Which piece of fabric each project is on, after every writer and by every reader: one piece to a
- * project and one project to a piece, and another user's of either refused. On a real database,
+ * project, a piece already on another project refused, and another user's of either refused. On a real database,
  * because the database no longer refuses a second link by itself: a mock would pass without the
  * checks that took its place.
  *
@@ -27,6 +27,7 @@ vi.mock("next/cache", () => ({
   unstable_cache: (read: () => unknown) => read,
 }));
 
+const { revalidateTag } = await import("next/cache");
 const { createFabric, updateFabric, deleteFabric, getFabric, getFabrics, getUnassignedFabrics } =
   await import("@/lib/actions/fabric-actions");
 const { createChart, updateChart } = await import("@/lib/actions/chart-actions");
@@ -38,6 +39,7 @@ const {
 } = await import("@/lib/actions/pattern-dive-actions");
 
 const ON_ANOTHER = "Fabric is already assigned to another project";
+const ON_SEVERAL = "This fabric is on several projects now. Reload the page to see them.";
 const HAS_ONE = "This project already has fabric linked. Edit the existing fabric instead.";
 
 let brandId: string;
@@ -209,6 +211,11 @@ describe("updateFabric", () => {
     expect(await state()).toEqual({ ...UNTOUCHED, sampler: "aida 13" });
   });
 
+  it("keeps the link when the project is left out", async () => {
+    assertSuccess(await updateFabric("aida", pieceData("aida", 14)));
+    expect(await state()).toEqual({ ...UNTOUCHED, sampler: "aida 13" });
+  });
+
   it("takes a piece off its project", async () => {
     assertSuccess(await updateFabric("aida", onProject("aida", null)));
     expect(await state()).toEqual({ ...UNTOUCHED, sampler: "none 13" });
@@ -251,6 +258,98 @@ describe("the link itself", () => {
         select: { id: true, fabricId: true },
       }),
     ).toEqual({ id: "sampler", fabricId: null });
+  });
+});
+
+describe("a piece several projects are on", () => {
+  /** `guitar`, finished, and `skull` join `sampler` on `aida`: the three of them share supplies. */
+  beforeEach(async () => {
+    await project("guitar", "aida");
+    await project("skull", "aida");
+    await database.prisma.project.update({ where: { id: "guitar" }, data: { status: "FINISHED" } });
+    const { id: groupId } = await database.prisma.projectGroup.create({
+      data: { id: "trio", userId: "user-1", name: "Trio" },
+    });
+    for (const [order, id] of ["skull", "sampler", "guitar"].entries()) {
+      await database.prisma.project.update({
+        where: { id },
+        data: { groupId, groupJoinedAt: new Date(1_000 * (order + 1)) },
+      });
+    }
+  });
+
+  const ALL_THREE = { ...UNTOUCHED, guitar: "aida 10", skull: "aida 10" };
+  const names = (fabric: { linkedProjects: { chart: { name: string } }[] } | null | undefined) =>
+    fabric?.linkedProjects.map(({ chart }) => chart.name);
+
+  it("keeps every link when a new size is saved", async () => {
+    assertSuccess(await updateFabric("aida", { ...pieceData("aida"), longestEdgeInches: 27 }));
+
+    expect(await state()).toEqual(ALL_THREE);
+    expect(await database.prisma.fabric.findUnique({ where: { id: "aida" } })).toMatchObject({
+      longestEdgeInches: 27,
+    });
+  });
+
+  it("updateFabric works every project's needs again when its count changes, and calls revalidateTag('stats')", async () => {
+    vi.mocked(revalidateTag).mockClear();
+
+    assertSuccess(await updateFabric("aida", pieceData("aida", 14)));
+
+    expect(await state()).toEqual({
+      ...UNTOUCHED,
+      sampler: "aida 13",
+      guitar: "aida 13",
+      skull: "aida 13",
+    });
+    expect(revalidateTag).toHaveBeenCalledWith("stats", { expire: 0 });
+  });
+
+  it("keeps every link when a form from before it was shared still names one of them", async () => {
+    assertSuccess(await updateFabric("aida", onProject("aida", "sampler")));
+    expect(await state()).toEqual(ALL_THREE);
+  });
+
+  it("refuses to move it or take it off them all, and changes nothing", async () => {
+    for (const elsewhere of ["castle", null]) {
+      const result = await updateFabric("aida", onProject("renamed", elsewhere, 14));
+      assertFailure(result);
+      expect(result.error).toBe(ON_SEVERAL);
+    }
+    expect(await state()).toEqual(ALL_THREE);
+    expect((await getFabric("aida"))?.name).toBe("aida");
+  });
+
+  it("deleteFabric frees every project, works their needs again, and calls revalidateTag('stats')", async () => {
+    vi.mocked(revalidateTag).mockClear();
+
+    assertSuccess(await deleteFabric("aida"));
+
+    expect(await state()).toEqual({
+      ...UNTOUCHED,
+      sampler: "none 13",
+      guitar: "none 13",
+      skull: "none 13",
+    });
+    expect(revalidateTag).toHaveBeenCalledWith("stats", { expire: 0 });
+  });
+
+  it("is read with every project on it in the order they joined, a finished one included", async () => {
+    const inOrder = ["skull", "sampler", "guitar"];
+    const piece = await getFabric("aida");
+
+    expect(names(piece)).toEqual(inOrder);
+    expect(piece?.linkedProjects[0].group).toEqual({ id: "trio", name: "Trio" });
+    expect(names((await getFabrics()).find(({ id }) => id === "aida"))).toEqual(inOrder);
+  });
+
+  it("is another user's when any project on it is, whoever else is", async () => {
+    await project("stranger-two", "aida", "user-2");
+
+    assertFailure(await updateFabric("aida", pieceData("aida", 14)));
+    assertFailure(await deleteFabric("aida"));
+    expect(await getFabric("aida")).toBeNull();
+    expect(await state()).toEqual({ ...ALL_THREE, "stranger-two": "aida 10" });
   });
 });
 
@@ -346,20 +445,19 @@ describe("the readers", () => {
   it("lists her pieces and the spare ones, each with its project, and never another user's", async () => {
     const fabrics = await getFabrics();
 
-    expect(fabrics.map(({ id, linkedProjectId }) => [id, linkedProjectId])).toEqual([
-      ["aida", "sampler"],
-      ["linen", "garden"],
-      ["spare", null],
+    expect(fabrics.map(({ id, linkedProjects }) => [id, ids(linkedProjects)])).toEqual([
+      ["aida", ["sampler"]],
+      ["linen", ["garden"]],
+      ["spare", []],
     ]);
-    expect(fabrics[0].linkedProject?.chart.name).toBe("sampler");
+    expect(fabrics[0].linkedProjects[0].chart.name).toBe("sampler");
   });
 
   it("opens her piece with its project's chart, and not another user's piece", async () => {
     expect(await getFabric("aida")).toMatchObject({
-      linkedProjectId: "sampler",
-      linkedProject: { id: "sampler", chart: { id: "sampler-chart", stitchesWide: 100 } },
+      linkedProjects: [{ id: "sampler", chart: { id: "sampler-chart", stitchesWide: 100 } }],
     });
-    expect(await getFabric("spare")).toMatchObject({ linkedProjectId: null, linkedProject: null });
+    expect(await getFabric("spare")).toMatchObject({ linkedProjects: [] });
     expect(await getFabric("theirs")).toBeNull();
   });
 

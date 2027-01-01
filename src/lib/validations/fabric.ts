@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { optionalChoice, optionalUrl, wholeNumber } from "@/lib/validations/fields";
+import { optionalChoiceKeptWhenLeftOut, optionalUrl, wholeNumber } from "@/lib/validations/fields";
 import {
   FABRIC_COLOR_FAMILIES,
   FABRIC_COLOR_TYPES,
@@ -30,7 +30,7 @@ export const fabricSchema = z.object({
   shortestEdgeInches: z.number().min(0).default(0),
   longestEdgeInches: z.number().min(0).default(0),
   needToBuy: z.boolean().default(false),
-  linkedProjectId: optionalChoice(),
+  linkedProjectId: optionalChoiceKeptWhenLeftOut(),
 });
 
 export type FabricInput = z.input<typeof fabricSchema>;

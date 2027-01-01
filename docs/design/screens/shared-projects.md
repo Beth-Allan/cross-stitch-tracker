@@ -381,6 +381,11 @@ rules.
     tick then takes them all off or on (§6). Found at G-14 and put to her with its preview, as 32 was;
     her word on both and the whole preview, 2027-01-01: "Yes, you're good to go live".
 32. "Search projects" on the shopping list finds the entry by its own name or by a project's (§6).
+33. A piece keeps its projects when one leaves or sharing ends (§11), so the projects on a piece may no longer
+    all share. Edit Fabric then reads, under their names, "They don't all share supplies now. To take one off
+    this piece, change the fabric on its Supplies tab.", and the piece's page lists them without "Shared
+    projects: …" (§8, §9). Found at G-6 and put to her in a picture with its preview; her word on both,
+    2027-01-01: "Yes, you can put it live".
 
 ## Not drawn
 
@@ -425,7 +430,8 @@ supplies before fabric, D-184).
 | Call 13                                                                                                              | G-12       |
 | §6, call 24                                                                                                          | G-13, G-14 |
 | §12                                                                                                                  | G-15       |
-| §7's card and "Fabric for…" box, §8 "Linked Projects", §9, calls 12, 16 and 20's delete box                          | G-6        |
-| §2's line about fabric once pieces can be shared (call 3)                                                            | G-6        |
+| §8 "Linked Projects", §9, call 20's delete box, call 33                                                              | G-6        |
+| §7's card and "Fabric for…" box, calls 12 and 16                                                                     | G-6b       |
+| §2's line about fabric once pieces can be shared (call 3)                                                            | G-6b       |
 | §7's sizes list, §8 "Sizes" to scale, calls 14 and 18                                                                | G-7        |
 | §10, and the same on the Add Chart form, calls 19 and 23                                                             | G-8        |

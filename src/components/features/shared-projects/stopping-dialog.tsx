@@ -15,9 +15,6 @@ import {
 import { FIGURES_FAILED } from "@/lib/utils/shared-projects";
 import { useBoxRead } from "./use-box-read";
 
-/** The names as the drawings join them: "Sugar Skull, Marigolds and Guitar". */
-export const nameList = (names: string[]) => new Intl.ListFormat("en-GB").format(names);
-
 interface StoppingDialogProps<Figures> {
   open: boolean;
   onOpenChange: (open: boolean) => void;

@@ -51,6 +51,10 @@ export function isNoMatchingRowError(error: unknown): boolean {
  */
 export const FABRIC_ALREADY_LINKED = "Fabric is already assigned to another project";
 
+/** Why an old fabric form cannot move a piece: several projects have come to be on it since. */
+export const FABRIC_ON_SEVERAL =
+  "This fabric is on several projects now. Reload the page to see them.";
+
 /** Why the fabric form cannot put a piece on a project: the project already has one. */
 export const PROJECT_HAS_FABRIC =
   "This project already has fabric linked. Edit the existing fabric instead.";

@@ -4,8 +4,8 @@ import { CircleOff } from "lucide-react";
 import { useOptimistic, useTransition } from "react";
 import { ColorSwatch } from "@/components/features/supplies/color-swatch";
 import { SupplyTableSectionDivider } from "@/components/features/supply-table/supply-table-section-divider";
+import { nameList } from "@/lib/utils/shared-projects";
 import type { SharedSupplyRow } from "@/types/shared-projects";
-import { nameList } from "./stopping-dialog";
 
 /** Whether one project uses a supply on the shared list. */
 export function SupplyTick({

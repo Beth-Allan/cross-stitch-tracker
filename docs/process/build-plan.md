@@ -3414,7 +3414,7 @@ then the supplies side G-9 → G-10 → G-10b → G-16 → G-11 → G-11b → G-
 G-4 → G-8. DS-8 goes first because a layout can ask for a column and a second migration is a second `/review`.
 The fabric side was first only while the supplies side waited for S-11, which changes how a colour's
 stitches are counted and what the shopping list marks; Stage S was sealed on 2026-12-30, and the shared
-supply list is where her colours go (D-179 ⑤). Until G-6 a piece of fabric holds one project, as today.
+supply list is where her colours go (D-179 ⑤). Until G-6b a piece of fabric holds one project, as today.
 Nothing here blocks her adding charts: the
 trio goes in as three projects today. **It arrives in steps, and every step's figures are true:** from
 G-2 the three are grouped and named; the screens read the shared need one by one from G-10 to G-14,
@@ -3605,7 +3605,7 @@ ruling it says so, and DS-8 puts it to her.
 - **Standard:** every brief from G-2 to G-14 is re-read against the canon and corrected where it
   disagrees, in the brief's five-part shape, with each ruling it now rests on quoted. Known to move, as a
   start and not the list: G-2 gains the Add Chart box and both ways in (§1); G-3 builds 10B's table and
-  D-183 ③; G-6 builds the Fabric card's rows and the "Fabric for…" box; G-7 draws to scale on the piece's
+  D-183 ③; G-6b builds the Fabric card's rows and the "Fabric for…" box; G-7 draws to scale on the piece's
   page; G-8 gains "Shared piece" and the offer; G-9 counts ticked lines in the need and every line in the
   have; G-10 gains adding and removing a colour on the shared page (12A, 13A) and loses "each of the four
   paths" where unticking is not one; G-11 gains the ticks, "Not in", the two buttons and the search row, and G-R1's duty to make
@@ -3670,10 +3670,10 @@ ruling it says so, and DS-8 puts it to her.
   shows neither 1A nor 1B (call 22).
   Deleting a group's last project deletes the group. **Joining writes no supply line** (D-180 ③; call 2:
   the lines a project has stay in use). Supplies and fabric on the group's page arrive
-  with G-6 and G-10 and are left off until then; no project's figures change in this item. **Left off
+  with G-6b and G-10 and are left off until then; no project's figures change in this item. **Left off
   with them (G-R10), each added by the item named:** "Stop sharing…" and "Stop sharing supplies…" (G-3);
   the Overview card's words about fabric, so
-  its line reads "One supply list" (G-6). Everything else is as drawn, the words that say the lists are
+  its line reads "One supply list" (G-6b). Everything else is as drawn, the words that say the lists are
   one included (D-184 ②, 2026-12-31: "As drawn, I'll know (Recommended)"): until G-10 they run ahead of
   the figures, and each preview's note says so.
 - **Done-when:** test-first: create with a name, rename, add a project, each project's supply lines
@@ -3747,7 +3747,7 @@ ruling it says so, and DS-8 puts it to her.
 ### G-4 A project's fabric is read from the project — **gated (`prisma/schema.prisma`, `prisma/migrations/`); `/review G-4`; nothing visible changes**
 
 - **Goal:** the link between a project and its piece moves onto the project, copied from the old one,
-  so a piece can later hold several projects (G-6). On screen nothing changes: one piece, one project.
+  so a piece can later hold several projects (G-6b). On screen nothing changes: one piece, one project.
 - **Evidence:** G-R6 · today `Fabric.linkedProjectId` is `@unique` on the fabric, `ON DELETE SET NULL`
   in the baseline migration, and `Project.fabric` is its back-relation · the writers: `createFabric`,
   `updateFabric`, `deleteFabric` (`fabric-actions.ts`), `createChartAndProject`, `updateChart`,
@@ -3812,35 +3812,53 @@ ruling it says so, and DS-8 puts it to her.
 - **Done-when:** a search finds the old column in no code or schema; the migration replays clean; the
   gate is green.
 
-### G-6 One piece of fabric on several shared projects — **ungated; UI-touching; preview before merge; from DS-8's canon**
+### G-6 A piece several projects are on is safe to edit and delete — **G-6b split off (2027-01-01, the size check); ungated; UI-touching; preview before merge; from DS-8's canon**
 
-- **Goal:** from the group's page Beth links one piece to all its projects or to some; the fabric's
-  page and form show every project on it; and editing or deleting a shared piece is safe for all of them.
-- **Evidence:** G-R6 · D-148 ② (2026-12-27): "Nothing changes (Recommended)" · ⑤: "Yes, allow both (Recommended)" ·
+- **Goal:** the fabric's page and form show every project on a piece, and editing or deleting one that several
+  are on is safe for all of them, before G-6b lets her put them there.
+- **Evidence:** G-R6 · D-148 ② (2026-12-27): "Nothing changes (Recommended)" ·
   `fabric-form-modal.tsx` holds one project and `updateFabric` writes one link; `withLinkedProject`
-  (`fabric-actions.ts`) hands the screens the first project on a piece and drops the rest; `updateFabric` and
-  `deleteFabric` rework one project's needs · `fabric-detail.tsx` shows one project · DS-8's canon: §7's
-  card and "Fabric for…" box, §8's "Linked Projects", §9, §2's line about fabric, and calls 3, 12, 16, 18
-  and 20 · D-181 (2026-12-31), her picks: "6B" and "8A".
+  (`fabric-actions.ts`) hands the screens the first project on a piece and drops the rest · `fabric-detail.tsx`
+  shows one project · DS-8's canon: §8's "Linked Projects", §9, and calls 18 and 20 · D-181 (2026-12-31), her
+  pick: "8A".
+- **Standard:** saving the fabric form for a piece with several projects keeps every link; changing its count,
+  or deleting it, reworks every project on it. A finished project stays listed on its piece (②). In Edit Fabric
+  a piece with several projects names them and has no list to pick from (8A), and the delete box names them all.
+  The piece's page lists every project on it and links to the shared page. It gives no verdict on fit for a
+  piece with more than one project (④); its "Sizes" are G-7's and are left off until it lands (G-R10).
+- **Done-when:** test-first: the form saved with a new size keeps all three links; its count changed reworks
+  all three; the piece deleted frees and reworks all three; Edit Fabric names a piece's projects and offers no
+  list; another user's piece refused, when any one project on it is theirs; each write revalidates the stats tag
+  (`testing-requirements.md`); the fabric page lists them, a finished one included; she has seen the preview and
+  said yes.
+
+### G-6b One piece of fabric on several shared projects — **split from G-6 (2027-01-01, the size check); ungated; UI-touching; preview before merge; from DS-8's canon**
+
+- **Goal:** from the group's page Beth links one piece to all its projects or to some, and each project's
+  Overview card says how their fabric stands.
+- **Evidence:** G-R6 · D-148 ② (2026-12-27): "Nothing changes (Recommended)" · ⑤: "Yes, allow both (Recommended)" ·
+  built on G-6: `getFabric` and `getFabrics` hand over `linkedProjects`, and the form and the delete box already
+  say several · `assertFabricCanLink` (`fabric-links.ts`) refuses a piece any other project is on ·
+  `shared-projects-page.tsx` has no Fabric card, and `shared-projects-card.tsx` always reads "One supply list" ·
+  DS-8's canon: §7's card and "Fabric for…" box, §2's line about fabric, and calls 3, 12, 16 and 33 · D-181
+  (2026-12-31), her pick: "6B".
 - **Standard:** linking reworks each project's worked-out thread needs at the piece's count, as linking
-  does today, and takes each off any piece it had. Saving the fabric form for a piece with several
-  projects keeps every link; changing its count, or deleting it, reworks every project on it. A finished
-  project stays listed on its piece (②). The refusal for a piece outside the group stands (G-R6). **She
+  does today, and takes each off any piece it had. The refusal for a piece outside the group stands (G-R6). **She
   never states "one piece for all" or "a piece each": the Fabric card reads it from the links (6B),** with
   a row for each project that has no shared piece; "Fabric for…" opens with nothing picked or ticked and
-  offers her spare pieces and any piece another of these shared projects is on (call 16). In Edit Fabric a
-  shared piece's projects are named and are not a list to pick from (8A), and the delete box names them
-  all. The piece's page lists every project on it and links to the shared page. Each project's Overview
+  offers her spare pieces and any piece another of these shared projects is on (call 16). Each project's Overview
   card now reads its line about fabric from the links, in call 3's three wordings. The card's list of
-  sizes and the piece's "Sizes" are G-7's and are left off until it lands (G-R10).
+  sizes is G-7's and is left off until it lands (G-R10).
+- **Traps:** ① Edit Fabric already sends her to the shared page "to change which are on this piece", so the
+  card's "Change" must be able to take a project off a piece as well as add one. ② A project that has left the
+  group keeps its piece (G-R6), so a piece may hold one from outside: the card must not drop it.
 - **Done-when:** test-first: one piece linked to three shared projects reworks all three's needs; a
-  project outside the group refused with today's sentence; the form saved with a new size keeps all
-  three links; its count changed reworks all three; the piece deleted frees and reworks all three;
+  project outside the group refused with today's sentence;
   "Fabric for…" opens with nothing picked or ticked, a piece saved with one other ticked links those two
   and leaves the third as it was, and the Fabric card then shows the shared piece above the third's row;
-  Edit Fabric names a shared piece's projects and offers no list; the Overview card's three wordings;
+  "Change" takes one project off the piece and leaves the others on it; the Overview card's three wordings;
   another user's group or piece refused; each write revalidates the stats tag
-  (`testing-requirements.md`); the fabric page lists them, a finished one included; she has seen the preview and said yes.
+  (`testing-requirements.md`); she has seen the preview and said yes.
 
 ### G-7 The sizes of the designs on a shared piece — **ungated unless it changes `fabric-calculator.ts`; UI-touching; preview before merge; from DS-8's canon**
 

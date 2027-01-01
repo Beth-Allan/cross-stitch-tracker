@@ -2,20 +2,26 @@ import type { Fabric as FabricRow, FabricBrand } from "@/generated/prisma/client
 
 export type { FabricBrand };
 
-/** A piece as its screens read it: its own columns, and the project it is on, if any. */
-export type Fabric = FabricRow & { linkedProjectId: string | null };
+/** A project on a piece, with the shared projects it is in, if any. */
+export interface LinkedProject {
+  id: string;
+  chart: { name: string };
+  group: { id: string; name: string } | null;
+}
+
+/** A piece as its screens read it: its own columns, and every project on it. */
+export type Fabric = FabricRow & { linkedProjects: LinkedProject[] };
 
 export type FabricWithBrand = Fabric & { brand: FabricBrand };
 
 export type FabricBrandWithCounts = FabricBrand & { _count: { fabrics: number } };
 
-export type FabricWithProject = Fabric & {
+export type FabricWithProjects = FabricRow & {
   brand: FabricBrand;
-  linkedProject: {
-    id: string;
+  linkedProjects: (LinkedProject & {
     overCount: number;
     chart: { id: string; name: string; stitchesWide: number; stitchesHigh: number };
-  } | null;
+  })[];
 };
 
 export const FABRIC_COUNTS = [14, 16, 18, 20, 22, 25, 28, 30, 32, 36, 40] as const;
