@@ -242,11 +242,11 @@ export interface SharedShoppingEntry {
   sharedProjectsId: string;
   name: string;
   /** Every project in it, finished or not, in the order they joined */
-  projects: Pick<SharedProject, "id" | "name" | "status" | "coverKey">[];
+  projects: (Pick<SharedProject, "id" | "name" | "status" | "coverKey"> & { hasFabric: boolean })[];
   threads: SharedShoppingNeed[];
   beads: SharedShoppingNeed[];
   specialty: SharedShoppingNeed[];
-  /** One for each unfinished project with no piece of its own */
+  /** One for each unfinished project with no piece, once its chart's size is known */
   fabrics: ShoppingFabricNeed[];
 }
 

@@ -831,6 +831,15 @@ describe("shopping-cart-actions", () => {
     });
   });
 
+  describe("getShoppingList", () => {
+    it("rejects unauthenticated calls, and reads nothing", async () => {
+      mockAuth.mockResolvedValueOnce(null);
+      const { getShoppingList } = await import("./shopping-cart-actions");
+      await expect(getShoppingList()).rejects.toThrow("Unauthorized");
+      expect(mockPrisma.project.findMany).not.toHaveBeenCalled();
+    });
+  });
+
   describe("updateSupplyAcquired", () => {
     it("rejects unauthenticated calls", async () => {
       mockAuth.mockResolvedValueOnce(null);

@@ -203,6 +203,7 @@ export async function getShoppingList(): Promise<ShoppingList> {
             id: true,
             status: true,
             chart: { select: { name: true, coverImageUrl: true, coverThumbnailUrl: true } },
+            fabric: { select: { id: true } },
           },
         },
       },
@@ -217,10 +218,12 @@ export async function getShoppingList(): Promise<ShoppingList> {
       return {
         sharedProjectsId: id,
         name,
-        projects: projects.map(({ chart, ...project }) => ({
-          ...project,
+        projects: projects.map(({ id, status, chart, fabric }) => ({
+          id,
+          status,
           name: chart.name,
           coverKey: listCoverKey(chart),
+          hasFabric: fabric !== null,
         })),
         threads: needsOf("thread"),
         beads: needsOf("bead"),

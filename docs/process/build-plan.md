@@ -4102,6 +4102,7 @@ ruling it says so, and DS-8 puts it to her.
   out. **The "Kit up first" bag on a shared project's row switches here too** (`getShoppingCartData`): since
   G-12 every other screen offers it by the shared figures (`summariseSharedSupplies`), and this page kept
   the project's own so that its row, "1 item needed" and the bag, would not disagree with itself.
+  G-13's entry (`getShoppingList`) gives its projects no bag, so this item adds it there.
   **The size check may split By Supply Type's typed total off**, since the views still agree
   without it.
 - **Done-when:** test-first: the By Project view and the Shopping List tab show the group once with its

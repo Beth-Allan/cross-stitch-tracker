@@ -120,6 +120,7 @@ describe("shared projects on the shopping list", () => {
         name,
         status: "UNSTARTED",
         coverKey: `covers/${name}`,
+        hasFabric: false,
       })),
     );
     // 2,700 stitches are 1.695 skeins, where the three lines rounded up alone are 3
@@ -201,6 +202,24 @@ describe("shared projects on the shopping list", () => {
       { projectId: marigold, projectName: "Marigold", ...line },
     ]);
     expect(unshared.fabrics).toEqual([]);
+  });
+
+  it("say which has no piece, even where its size is not known", async () => {
+    const trio = await group();
+    await onFabric(await project("Sugar Skull", trio));
+    const guitar = await project("Guitar", trio);
+    await database.prisma.chart.updateMany({
+      where: { project: { id: guitar } },
+      data: { stitchesWide: 0, stitchesHigh: 0 },
+    });
+
+    const [entry] = (await getShoppingList()).shared;
+
+    expect(entry.fabrics).toEqual([]);
+    expect(entry.projects).toMatchObject([
+      { name: "Sugar Skull", hasFabric: true },
+      { name: "Guitar", hasFabric: false },
+    ]);
   });
 
   it("leave out a colour none of them uses, and keep an unticked line's skeins in the have", async () => {
