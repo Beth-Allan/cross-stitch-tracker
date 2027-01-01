@@ -21,8 +21,8 @@ import { holdProject, writeThenRecalculate } from "@/lib/actions/project-progres
 import {
   addTo,
   CannotShareError,
+  deletingOne,
   startWith,
-  takingOut,
 } from "@/lib/actions/shared-project-members";
 import { reworkCalculatedNeeds } from "@/lib/actions/thread-need-rework";
 import { batchSupplySchema, chartFormSchema, newChartSchema } from "@/lib/validations/chart";
@@ -611,8 +611,9 @@ export async function deleteChart(chartId: string) {
       });
       const groupId = held?.groupId ?? null;
       const deleteRow = () => tx.chart.delete({ where: { id: chartId } });
-      if (groupId) await takingOut(tx, user.id, groupId, deleteRow);
-      else await deleteRow();
+      if (groupId) {
+        await deletingOne(tx, user.id, { sharedProjectsId: groupId, projectId }, deleteRow);
+      } else await deleteRow();
       return groupId;
     });
 

@@ -103,12 +103,16 @@ describe("Shares supplies with, on the Add Chart form", () => {
     ]);
   });
 
-  it("joins the ones picked by name, and says nothing yet about its Supplies tab", async () => {
+  it("joins the ones picked by name, and says what its Supplies tab will list", async () => {
     const user = await filledIn();
     await pick(user, /Day of the Dead Trio/);
 
     expect(box()).toHaveTextContent("Day of the Dead Trio");
-    expect(screen.queryByText(/Supplies tab/)).not.toBeInTheDocument();
+    expect(box()).toHaveAccessibleDescription(
+      expect.stringContaining(
+        "Marigolds' Supplies tab will list every colour on Day of the Dead Trio's list, none ticked yet. Tick the ones it uses.",
+      ),
+    );
 
     await create(user);
     await waitFor(() => expect(mockCreateChart).toHaveBeenCalledTimes(1));

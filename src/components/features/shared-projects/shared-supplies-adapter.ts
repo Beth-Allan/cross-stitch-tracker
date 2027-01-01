@@ -4,10 +4,11 @@ import { ServerActionAdapter } from "@/components/features/supply-table/server-a
 import type { Result, SupplyType } from "@/components/features/supply-table/types";
 import {
   backToWorkedOut,
+  chooseSharedSupplies,
   saveSharedHave,
   saveSharedNeed,
 } from "@/lib/actions/shared-supply-actions";
-import type { SharedSupplyRow } from "@/types/shared-projects";
+import type { SharedLine, SharedSupplyRow } from "@/types/shared-projects";
 
 /**
  * A project's supplies while it shares them: a need or a have typed on its tab is saved for all the
@@ -42,6 +43,23 @@ export class SharedSuppliesAdapter extends ServerActionAdapter {
     return this.saveFor(junctionId, ({ kind, supplyId }) =>
       backToWorkedOut(this.sharedProjectsId, { kind, supplyId }),
     );
+  }
+
+  async choose(
+    supplies: Pick<SharedLine, "kind" | "supplyId">[],
+    isUsed: boolean,
+  ): Promise<Result> {
+    const choice = { projectId: this.projectId, supplies, isUsed };
+    const result = await chooseSharedSupplies(this.sharedProjectsId, choice);
+    if (!result.success) return result;
+    if (!isUsed) {
+      // Stitches typed for it next must tick it again, which filling in its link would not
+      for (const { kind, supplyId } of supplies) {
+        this.forgetCreatedLink(kind.toUpperCase() as SupplyType, supplyId);
+      }
+    }
+    this.refreshFn();
+    return result;
   }
 
   private async saveFor(

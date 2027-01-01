@@ -26,6 +26,7 @@ const {
   stopSharing,
   takeOutOfSharedProjects,
 } = await import("@/lib/actions/shared-project-actions");
+const { deleteChart } = await import("@/lib/actions/chart-actions");
 const { revalidatePath, revalidateTag } = await import("next/cache");
 
 const KINDS = ["thread", "bead", "specialty"] as const;
@@ -324,6 +325,49 @@ describe("takeOutOfSharedProjects", () => {
         ["/shopping"],
       ]),
     );
+  });
+});
+
+describe("deleteChart, for a project that shares", () => {
+  const deleteProject = async (id: string) => {
+    const { chartId } = await database.prisma.project.findUniqueOrThrow({ where: { id } });
+    return deleteChart(chartId);
+  };
+
+  it.each(KINDS)("leaves what is in hand on an unticked %s with the others", async (kind) => {
+    const { skull, marigolds, guitar } = await trio();
+    await line(kind, skull, 2, { notInUse: true });
+    await line(kind, marigolds, 3);
+    await line(kind, guitar, 1, { notInUse: true });
+
+    assertSuccess(await deleteProject(guitar));
+
+    expect(await linesOf(kind, { skull, marigolds, guitar })).toEqual([
+      ["skull", 2, "unticked"],
+      ["marigolds", 4, "ticked"],
+    ]);
+  });
+
+  it("takes what is in hand on a ticked line with it", async () => {
+    const { skull, marigolds, guitar } = await trio();
+    await line("thread", skull, 2);
+    await line("thread", guitar, 1);
+
+    assertSuccess(await deleteProject(guitar));
+
+    expect(await linesOf("thread", { skull, marigolds, guitar })).toEqual([["skull", 2, "ticked"]]);
+  });
+
+  it("takes everything with the last project sharing", async () => {
+    const { id, skull, marigolds, guitar } = await trio();
+    assertSuccess(await takeOutOfSharedProjects(id, skull));
+    assertSuccess(await takeOutOfSharedProjects(id, marigolds));
+    await line("thread", guitar, 1, { notInUse: true });
+
+    assertSuccess(await deleteProject(guitar));
+
+    expect(await database.prisma.projectThread.count()).toBe(0);
+    expect(await database.prisma.projectGroup.count()).toBe(0);
   });
 });
 

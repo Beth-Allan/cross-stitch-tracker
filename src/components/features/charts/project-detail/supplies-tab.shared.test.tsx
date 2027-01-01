@@ -15,10 +15,12 @@ import type { ProjectDetailProps } from "./types";
 const saveSharedHave = vi.fn();
 const saveSharedNeed = vi.fn();
 const backToWorkedOut = vi.fn();
+const chooseSharedSupplies = vi.fn();
 vi.mock("@/lib/actions/shared-supply-actions", () => ({
   saveSharedHave: (...args: unknown[]) => saveSharedHave(...args),
   saveSharedNeed: (...args: unknown[]) => saveSharedNeed(...args),
   backToWorkedOut: (...args: unknown[]) => backToWorkedOut(...args),
+  chooseSharedSupplies: (...args: unknown[]) => chooseSharedSupplies(...args),
 }));
 const updateProjectSupplyQuantity = vi.fn();
 vi.mock("@/lib/actions/supply-actions", () => ({
@@ -122,7 +124,7 @@ const only = (count: number): SharedProjects => ({
 });
 
 function tab({
-  line = black(),
+  line = black() as ReturnType<typeof black> | null,
   beads = [] as (typeof BEAD_LINE)[],
   sharedWith = TRIO as SharedProjects | null,
   sharedSupplies = [shared()],
@@ -130,7 +132,7 @@ function tab({
   render(
     <SuppliesTab
       project={PROJECT}
-      supplies={{ threads: [line], beads, specialty: [] }}
+      supplies={{ threads: line ? [line] : [], beads, specialty: [] }}
       sharedWith={sharedWith}
       sharedSupplies={sharedSupplies}
     />,
@@ -149,6 +151,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   saveSharedNeed.mockResolvedValue({ success: true });
   backToWorkedOut.mockResolvedValue({ success: true });
+  chooseSharedSupplies.mockResolvedValue({ success: true });
   updateProjectSupplyQuantity.mockResolvedValue({ success: true });
 });
 
@@ -341,6 +344,199 @@ describe("a shared project's Supplies tab", () => {
   });
 });
 
+describe("which shared colours the project uses", () => {
+  /** On the shared list, and with no line of this project's */
+  const TANGERINE = shared({
+    supplyId: "t2",
+    code: "740",
+    name: "Tangerine",
+    usedBy: "Marigolds · Guitar",
+    removing: { from: ["Marigolds", "Guitar"], need: false, stitches: false, parts: false },
+  });
+  const CREAM = shared({
+    kind: "bead",
+    supplyId: "b1",
+    code: "00123",
+    name: "Cream",
+    need: 0,
+    usedBy: "Not in any project",
+    isUsed: false,
+  });
+  const BLACK_UNTICKED = black({ notInUse: true });
+  const tick = (name: string) =>
+    screen.getByRole("checkbox", { name: `${name} is in Sugar Skull` });
+  /** Each heading in the table's body with its count, as it reads */
+  const headings = () =>
+    screen
+      .getAllByRole("row")
+      .map((row) => row.textContent ?? "")
+      .filter((text) => /^(Thread|Beads|Specialty|Not in Sugar Skull)\d/.test(text));
+  const choice = (isUsed: boolean, ...supplies: { kind: string; supplyId: string }[]) => [
+    "g1",
+    { projectId: "p1", supplies, isUsed },
+  ];
+
+  it("ticks the ones it uses, and lists the rest below with who uses each", () => {
+    tab({ sharedSupplies: [shared(), TANGERINE, CREAM] });
+
+    expect(headings()).toEqual(["Thread1Deselect all Thread", "Not in Sugar Skull2Select all"]);
+    expect(tick("310 Black")).toBeChecked();
+    expect(tick("740 Tangerine")).not.toBeChecked();
+    expect(screen.getByText("Used by Marigolds and Guitar")).toBeInTheDocument();
+    expect(screen.getByText("No project uses it")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Need for 740" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Remove/ })).not.toBeInTheDocument();
+    expect(screen.getByText("1 of 3 shared supplies")).toBeInTheDocument();
+    expect(screen.getByText("Total: 3 skeins needed")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "A tick means Sugar Skull uses the colour. A colour without one stays on the shared list for the others.",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("ticks nothing for a project that has just joined, and says what to do", () => {
+    tab({ line: null, sharedSupplies: [shared(), TANGERINE] });
+
+    expect(headings()).toEqual(["Thread0", "Not in Sugar Skull2Select all"]);
+    expect(screen.getByText("0 of 2 shared colours")).toBeInTheDocument();
+    expect(screen.getByText("Total: 0 skeins needed")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Every colour on the shared list is below, not ticked yet. Tick the ones Sugar Skull uses.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("No supplies added yet")).not.toBeInTheDocument();
+  });
+
+  it("says nothing of ticks while the shared list is empty", () => {
+    tab({ line: null, sharedSupplies: [] });
+
+    expect(screen.getByText("No supplies added yet")).toBeInTheDocument();
+    expect(screen.queryByText(/[Tt]ick/)).not.toBeInTheDocument();
+  });
+
+  it("names no others where the project shares alone", () => {
+    tab({ sharedWith: only(1) });
+    expect(
+      screen.getByText(
+        "A tick means Sugar Skull uses the colour. A colour without one stays on the shared list.",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("lists an unticked line of its own with the rest, out of its figures", () => {
+    tab({ line: BLACK_UNTICKED, sharedSupplies: [shared(), TANGERINE] });
+
+    expect(headings()).toEqual(["Thread0", "Not in Sugar Skull2Select all"]);
+    expect(tick("310 Black")).not.toBeChecked();
+    expect(screen.queryByRole("button", { name: "Stitches for 310" })).not.toBeInTheDocument();
+  });
+
+  it("ticks one, and unticks one", async () => {
+    tab({ sharedSupplies: [shared(), TANGERINE] });
+
+    await userEvent.click(tick("740 Tangerine"));
+    expect(chooseSharedSupplies).toHaveBeenLastCalledWith(
+      ...choice(true, { kind: "thread", supplyId: "t2" }),
+    );
+    await waitFor(() => expect(refresh).toHaveBeenCalledTimes(1));
+
+    await userEvent.click(tick("310 Black"));
+    expect(chooseSharedSupplies).toHaveBeenLastCalledWith(
+      ...choice(false, { kind: "thread", supplyId: "t1" }),
+    );
+    expect(updateProjectSupplyQuantity).not.toHaveBeenCalled();
+  });
+
+  it("shows a tick at once, and takes it back with why when it is refused", async () => {
+    let refuse: (answer: unknown) => void = () => {};
+    chooseSharedSupplies.mockReturnValue(new Promise((resolve) => (refuse = resolve)));
+    tab({ sharedSupplies: [shared(), TANGERINE] });
+
+    await userEvent.click(tick("740 Tangerine"));
+    expect(tick("740 Tangerine")).toBeChecked();
+
+    refuse({ success: false, error: "That is no longer on the shared list. Reload the page." });
+    await waitFor(() => expect(tick("740 Tangerine")).not.toBeChecked());
+    expect(toastError).toHaveBeenCalledWith(
+      "That is no longer on the shared list. Reload the page.",
+    );
+    expect(refresh).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["740 Tangerine", "t2", true],
+    ["310 Black", "t1", false],
+  ])("takes back a tap on %s made again before it has saved", async (name, supplyId, first) => {
+    let save: (answer: unknown) => void = () => {};
+    chooseSharedSupplies.mockReturnValueOnce(new Promise((resolve) => (save = resolve)));
+    tab({ sharedSupplies: [shared(), TANGERINE] });
+
+    await userEvent.click(tick(name));
+    await userEvent.click(tick(name));
+    save({ success: true });
+
+    await waitFor(() =>
+      expect(chooseSharedSupplies.mock.calls).toEqual([
+        choice(first, { kind: "thread", supplyId }),
+        choice(!first, { kind: "thread", supplyId }),
+      ]),
+    );
+  });
+
+  it("says so when a tick cannot reach the server", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    chooseSharedSupplies.mockRejectedValue(new Error("offline"));
+    tab({ sharedSupplies: [shared(), TANGERINE] });
+
+    await userEvent.click(tick("740 Tangerine"));
+
+    await waitFor(() => expect(toastError).toHaveBeenCalledWith("Couldn't save that. Try again."));
+    expect(tick("740 Tangerine")).not.toBeChecked();
+  });
+
+  it("offers a colour on the shared list as one added already, ticked or not", async () => {
+    const found = { id: "t2", type: "THREAD", code: "740", name: "Tangerine", brandName: "DMC" };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        Response.json([{ ...found, lineName: null, brandId: "dmc", hexColor: null, line: null }]),
+      ),
+    );
+    tab({ sharedSupplies: [shared(), TANGERINE] });
+
+    await userEvent.type(screen.getByPlaceholderText("Search by code or name..."), "740");
+
+    expect(await screen.findByRole("option", { name: /740/ })).toHaveTextContent(/Added$/);
+    vi.unstubAllGlobals();
+  });
+
+  it("selects all that are left in one write, whatever kind each is", async () => {
+    tab({ sharedSupplies: [shared(), TANGERINE, CREAM] });
+
+    await userEvent.click(box("Select all"));
+
+    expect(chooseSharedSupplies.mock.calls).toEqual([
+      choice(true, { kind: "thread", supplyId: "t2" }, { kind: "bead", supplyId: "b1" }),
+    ]);
+  });
+
+  it("deselects all under a heading in one write", async () => {
+    tab({ beads: [BEAD_LINE], sharedSupplies: [shared(), CREAM] });
+
+    await userEvent.click(box("Deselect all Thread"));
+    expect(chooseSharedSupplies.mock.calls).toEqual([
+      choice(false, { kind: "thread", supplyId: "t1" }),
+    ]);
+
+    await userEvent.click(box("Deselect all Beads"));
+    expect(chooseSharedSupplies).toHaveBeenLastCalledWith(
+      ...choice(false, { kind: "bead", supplyId: "b1" }),
+    );
+  });
+});
+
 describe("a project that shares with nothing", () => {
   it("shows its own figures with no word of sharing", () => {
     tab({ sharedWith: null, sharedSupplies: [] });
@@ -350,5 +546,8 @@ describe("a project that shares with nothing", () => {
     expect(screen.getByLabelText("Auto-calculated from the stitch count")).toBeInTheDocument();
     expect(screen.queryByLabelText("Shared")).not.toBeInTheDocument();
     expect(screen.queryByText(/are shared with/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+    expect(box("Remove 310")).toBeInTheDocument();
+    expect(screen.getByText("1 colour added")).toBeInTheDocument();
   });
 });

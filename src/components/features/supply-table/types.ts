@@ -6,7 +6,7 @@
  * creation-flow adapters).
  */
 
-import type { SharedSupplyRow } from "@/types/shared-projects";
+import type { SharedLine, SharedSupplyRow } from "@/types/shared-projects";
 import type { ColorFamily, SkeinLine, StrandCount, SupplyBrandWithLines } from "@/types/supply";
 
 export type SupplyType = "THREAD" | "BEAD" | "SPECIALTY";
@@ -198,6 +198,8 @@ export interface SupplyTableAdapter {
   backToCalculated(junctionId: string, need: number): Promise<Result>;
   /** Drops a need she typed for all the projects that share a row. Absent where none can. */
   backToWorkedOut?(junctionId: string): Promise<Result>;
+  /** Ticks or unticks supplies on the shared list for the project, in one write. Absent where none is. */
+  choose?(supplies: Pick<SharedLine, "kind" | "supplyId">[], isUsed: boolean): Promise<Result>;
   remove(type: SupplyType, junctionId: string): Promise<Result>;
   /** Loads what `searchSupplies` searches, ahead of the typing; again when it may be out of date. */
   prepareSearch(): void;
@@ -219,8 +221,15 @@ export interface SupplyTableProps {
   specialty: SupplyRow[];
   adapter: SupplyTableAdapter;
   calcParams?: Partial<CalcParams>;
-  /** Marks Need and Have as shared: the rows then carry the shared figures */
-  marksShared?: boolean;
+  /**
+   * Set where projects share the rows, which then carry the shared figures: Need and Have are marked
+   * as shared, and a tick for whether this project uses a supply takes the remove button's place.
+   */
+  sharing?: {
+    projectName: string;
+    /** On the shared list, and not ticked for this project */
+    notInUse: SharedSupplyRow[];
+  };
   existingSupplyIds?: Set<string>;
   /**
    * The parts that use a row, by its id. Removing a row that has any asks first, names them and says

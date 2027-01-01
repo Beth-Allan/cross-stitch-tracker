@@ -118,17 +118,20 @@ function sortSupplyRows(items: SupplyRow[], sortOption: SupplySortOption): Suppl
 }
 
 /**
- * Gives a shared project's rows the figures all the projects have between them. The two lists are
- * read side by side, so a line added or removed between them is in only one, and waits for the next.
+ * The rows a shared project uses, with the figures all the projects have between them. The two lists
+ * are read side by side, so a line added or removed between them is in only one, and waits for the
+ * next.
  */
 function withShared(
   rows: SupplyRow[],
   kind: SharedLine["kind"],
   sharedSupplies: SharedSupplyRow[] | null,
+  unusedIds: Set<string>,
 ): SupplyRow[] {
   if (!sharedSupplies) return rows;
   const ofKind = sharedSupplies.filter((supply) => supply.kind === kind);
   return rows.flatMap((row) => {
+    if (unusedIds.has(row.id)) return [];
     const shared = ofKind.find(({ supplyId }) => supplyId === row.supplyId);
     return shared ? [{ ...row, shared }] : [];
   });
@@ -274,6 +277,10 @@ export function SuppliesTab({
   );
 
   const { parts, partsExpected } = project;
+  const unusedIds = useMemo(() => {
+    const lines = [...supplies.threads, ...supplies.beads, ...supplies.specialty];
+    return new Set(lines.filter(({ notInUse }) => notInUse).map(({ id }) => id));
+  }, [supplies]);
 
   // Transform + sort supply rows (parent pre-sorts, table is sort-unaware)
   const threads = useMemo(
@@ -283,27 +290,42 @@ export function SuppliesTab({
           supplies.threads.map((pt) => threadToSupplyRow(pt, { parts, partsExpected })),
           "thread",
           sharedSupplies,
+          unusedIds,
         ),
         sortOption,
       ),
-    [supplies.threads, parts, partsExpected, sharedSupplies, sortOption],
+    [supplies.threads, parts, partsExpected, sharedSupplies, unusedIds, sortOption],
   );
   const beads = useMemo(
     () =>
       sortSupplyRows(
-        withShared(supplies.beads.map(beadToSupplyRow), "bead", sharedSupplies),
+        withShared(supplies.beads.map(beadToSupplyRow), "bead", sharedSupplies, unusedIds),
         sortOption,
       ),
-    [supplies.beads, sharedSupplies, sortOption],
+    [supplies.beads, sharedSupplies, unusedIds, sortOption],
   );
   const specialty = useMemo(
     () =>
       sortSupplyRows(
-        withShared(supplies.specialty.map(specialtyToSupplyRow), "specialty", sharedSupplies),
+        withShared(
+          supplies.specialty.map(specialtyToSupplyRow),
+          "specialty",
+          sharedSupplies,
+          unusedIds,
+        ),
         sortOption,
       ),
-    [supplies.specialty, sharedSupplies, sortOption],
+    [supplies.specialty, sharedSupplies, unusedIds, sortOption],
   );
+
+  const sharing = useMemo(() => {
+    if (!sharedWith) return undefined;
+    const used = new Set([...threads, ...beads, ...specialty].map(({ shared }) => shared));
+    return {
+      projectName: sharedWith.projects.find(({ id }) => id === project.id)?.name ?? "this project",
+      notInUse: sharedList.filter((supply) => !used.has(supply)),
+    };
+  }, [sharedWith, sharedList, project.id, threads, beads, specialty]);
 
   const partsUsing = useCallback(
     (rowId: string) =>
@@ -315,7 +337,16 @@ export function SuppliesTab({
 
   return (
     <div className="space-y-4">
-      {sharedWith && <SharedSuppliesNote shared={sharedWith} projectId={project.id} />}
+      {sharedWith && sharing && (
+        <SharedSuppliesNote
+          shared={sharedWith}
+          project={{ id: project.id, name: sharing.projectName }}
+          ticks={{
+            listed: sharedList.length,
+            used: sharedList.length - sharing.notInUse.length,
+          }}
+        />
+      )}
       {onShareSupplies && (
         <div className="border-border flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-dashed p-3">
           <p className="text-muted-foreground min-w-0 flex-1 basis-56 text-sm">
@@ -375,7 +406,7 @@ export function SuppliesTab({
         adapter={adapter}
         calcParams={calcParams}
         partsUsing={partsUsing}
-        marksShared={sharedWith !== null}
+        sharing={sharing}
       />
     </div>
   );

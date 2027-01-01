@@ -283,7 +283,8 @@ G-R3 ②). `s=supplies&v=top&st=typed`
   still sharing (made for it, unticked, where none has one, so the colour stays on the shared list),
   and the table's "Stays" column counts them. When sharing stops, such skeins go to a project that
   is ticked for the colour. Where no project is, the box says so in place of "Nothing is lost.",
-  naming the colour and how many skeins will no longer be recorded.
+  naming the colour and how many skeins will no longer be recorded. Deleting a project's chart leaves
+  them with the others in the same way (D-188), unless it is the last one sharing.
 - No fabric link changes either way (D-148 ②, C7).
 
 ## 12. Cards elsewhere
@@ -363,8 +364,15 @@ rules.
     whole preview, 2027-01-01: "it's good to take from preview to live".
 27. With a single project in the shared projects, §4's card reads "No other project shares these
     supplies yet. Stitches are this project's own."
-28. Until the ticks (G-11b), a row's remove button on a project's tab takes the colour off that project
-    only, and its skeins stay with another project that lists it, as with an untick (call 4).
+28. Until the ticks (G-11b), a row's remove button on a project's tab took the colour off that project
+    only, and its skeins stayed with another project that lists it. The tick has since taken the
+    button's place.
+29. "Deselect all" (C13) is on the Beads and Specialty headings too, and each unticks what is under its
+    own heading. "Select all" ticks everything under "Not in", whatever kind it is. Found at G-11b
+    and put to her with its preview, as 30 was; her word on both and the whole preview, 2027-01-01:
+    "Move it to live, please".
+30. With a single project in the shared projects, the card's second line (§4) stops at "stays on the
+    shared list", with no "for the others", and with no colour on the list yet it is left off.
 
 ## Not drawn
 

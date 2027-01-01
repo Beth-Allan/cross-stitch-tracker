@@ -2,6 +2,11 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import { startStatsDatabase, type StatsDatabase } from "@/__tests__/stats-database";
 import { DEFAULT_CALC_PARAMS } from "@/components/features/supply-table/types";
 import { assertFailure, assertSuccess, DMC_LINE, unvalidatedPayload } from "@/__tests__/mocks";
+import {
+  addOneOfEachSupply,
+  sharedSupplyFixtures,
+  type Kind,
+} from "@/__tests__/shared-supply-fixtures";
 
 /**
  * The one supply list shared projects have, on the real database: where a have she types is kept,
@@ -9,6 +14,8 @@ import { assertFailure, assertSuccess, DMC_LINE, unvalidatedPayload } from "@/__
  */
 
 let database: StatsDatabase;
+const KINDS: Kind[] = ["thread", "bead", "specialty"];
+const { supplyIds, addLine, project, sharing, haves } = sharedSupplyFixtures(() => database);
 
 vi.mock("@/lib/auth", () => ({
   auth: vi.fn().mockResolvedValue({ user: { id: "user-1", name: "Test", email: "test@test.com" } }),
@@ -40,42 +47,9 @@ const { SharedSuppliesAdapter } =
 const { getSharedSupplyList } = await import("@/lib/queries/shared-supply-list");
 const { revalidateTag } = await import("next/cache");
 
-type Kind = "thread" | "bead" | "specialty";
-const KINDS: Kind[] = ["thread", "bead", "specialty"];
-const supplyIds = {} as Record<Kind, string>;
-
 beforeAll(async () => {
   database = await startStatsDatabase();
-  const { prisma } = database;
-  const dmc = await prisma.supplyBrand.create({
-    data: { name: "DMC", supplyType: "THREAD", threadLines: { create: DMC_LINE } },
-    include: { threadLines: true },
-  });
-  const black = await prisma.thread.create({
-    data: {
-      brandId: dmc.id,
-      lineId: dmc.threadLines[0].id,
-      colorCode: "310",
-      colorName: "Black",
-      hexColor: "#000000",
-    },
-  });
-  const cream = await prisma.bead.create({
-    data: {
-      productCode: "00123",
-      colorName: "Cream",
-      brand: { create: { name: "Mill Hill", supplyType: "BEAD" } },
-    },
-  });
-  const gold = await prisma.specialtyItem.create({
-    data: {
-      productCode: "002",
-      colorName: "Gold",
-      hexColor: "#d4af37",
-      brand: { create: { name: "Gold brand", supplyType: "SPECIALTY" } },
-    },
-  });
-  Object.assign(supplyIds, { thread: black.id, bead: cream.id, specialty: gold.id });
+  Object.assign(supplyIds, await addOneOfEachSupply(database));
 }, 60_000);
 
 beforeEach(async () => {
@@ -85,65 +59,7 @@ beforeEach(async () => {
 
 afterAll(() => database?.close(), 60_000);
 
-interface Line {
-  need?: number | null;
-  have?: number;
-  notInUse?: boolean;
-}
-
-async function addLine(kind: Kind, projectId: string, { need = 1, have = 0, notInUse }: Line = {}) {
-  const line = { projectId, quantityAcquired: have, notInUse };
-  const { prisma } = database;
-  if (kind === "thread") {
-    return prisma.projectThread.create({
-      data: { ...line, threadId: supplyIds.thread, quantityRequired: need, isNeedOverridden: true },
-    });
-  }
-  const data = { ...line, quantityRequired: need ?? undefined };
-  return kind === "bead"
-    ? prisma.projectBead.create({ data: { ...data, beadId: supplyIds.bead } })
-    : prisma.projectSpecialty.create({ data: { ...data, specialtyItemId: supplyIds.specialty } });
-}
-
-async function project(name: string, userId = "user-1") {
-  const chart = await database.prisma.chart.create({
-    data: { name, project: { create: { userId } } },
-    include: { project: true },
-  });
-  return { chartId: chart.id, id: chart.project!.id };
-}
-
-/** Shared projects with a line each for the supply, in order: "a", "b", "c". */
-async function sharing(kind: Kind, lines: Line[], userId = "user-1") {
-  const { id } = await database.prisma.projectGroup.create({ data: { userId, name: "Trio" } });
-  const projects = [];
-  for (const [index, line] of lines.entries()) {
-    const made = await project("abc"[index], userId);
-    await database.prisma.project.update({
-      where: { id: made.id },
-      data: { groupId: id, groupJoinedAt: new Date(1_000 + index) },
-    });
-    projects.push({ ...made, lineId: (await addLine(kind, made.id, line)).id });
-  }
-  return { id, projects, supply: { kind, supplyId: supplyIds[kind] } };
-}
-
 const ones = [{}, {}, {}];
-
-async function haves(kind: Kind) {
-  const read = {
-    select: { quantityAcquired: true },
-    orderBy: { project: { chart: { name: "asc" } } },
-  } as const;
-  const { prisma } = database;
-  const rows =
-    kind === "thread"
-      ? await prisma.projectThread.findMany(read)
-      : kind === "bead"
-        ? await prisma.projectBead.findMany(read)
-        : await prisma.projectSpecialty.findMany(read);
-  return rows.map(({ quantityAcquired }) => quantityAcquired);
-}
 
 /** The one supply on the shared list. */
 async function row(sharedProjectsId: string) {

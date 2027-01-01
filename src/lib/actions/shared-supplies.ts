@@ -5,11 +5,14 @@ import {
   removingLines,
 } from "@/lib/actions/shared-project-members";
 import { getSupplyWithLines } from "@/lib/queries/shared-figures";
+import { getProjectsWithLines } from "@/lib/queries/shared-projects";
 import { mostToHave, shareOut } from "@/lib/utils/shared-have";
 import type { SharedLine } from "@/types/shared-projects";
 
 /** Why a supply is not added again: a page read before another tab added it still offers it. */
 export const ON_THE_LIST_ALREADY = "That is on the shared list already.";
+
+const OFF_THE_LIST = "That is no longer on the shared list. Reload the page.";
 
 /**
  * What she types for a supply that projects share, and what is on their list. Each write holds the shared projects before it
@@ -80,7 +83,7 @@ async function holdSupply(
 ) {
   await holdHers(tx, userId, sharedProjectsId);
   const shared = await getSupplyWithLines(tx, userId, sharedProjectsId, supply);
-  if (!shared) throw new CannotShareError("That is no longer on the shared list. Reload the page.");
+  if (!shared) throw new CannotShareError(OFF_THE_LIST);
   return shared;
 }
 
@@ -116,6 +119,55 @@ export async function addForAll(
       data: lines.map((line) => ({ ...line, specialtyItemId: supplyId })),
     });
   }
+}
+
+/**
+ * Ticks or unticks supplies on the shared list for one project. An unticked line keeps its stitches
+ * and its have for when it is ticked again; ticking a supply the project has no line for makes one.
+ */
+export async function chooseForOne(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  sharedProjectsId: string,
+  { projectId, supplies, isUsed }: { projectId: string; supplies: Supply[]; isUsed: boolean },
+): Promise<void> {
+  await holdHers(tx, userId, sharedProjectsId);
+  const projects = (await getProjectsWithLines(tx, userId, sharedProjectsId)) ?? [];
+  if (!projects.some(({ id }) => id === projectId)) throw new CannotShareError("Project not found");
+
+  const keyOf = ({ kind, supplyId }: Supply) => `${kind}:${supplyId}`;
+  const listed = new Set(projects.flatMap(({ lines }) => lines.map(keyOf)));
+  if (!supplies.every((supply) => listed.has(keyOf(supply)))) {
+    throw new CannotShareError(OFF_THE_LIST);
+  }
+
+  const idsOf = (kind: Kind) =>
+    supplies.filter((supply) => supply.kind === kind).map(({ supplyId }) => supplyId);
+  const threadIds = idsOf("thread");
+  const beadIds = idsOf("bead");
+  const specialtyItemIds = idsOf("specialty");
+
+  const data = { notInUse: !isUsed };
+  await tx.projectThread.updateMany({ where: { projectId, threadId: { in: threadIds } }, data });
+  await tx.projectBead.updateMany({ where: { projectId, beadId: { in: beadIds } }, data });
+  await tx.projectSpecialty.updateMany({
+    where: { projectId, specialtyItemId: { in: specialtyItemIds } },
+    data,
+  });
+  if (!isUsed) return;
+
+  await tx.projectThread.createMany({
+    data: threadIds.map((threadId) => ({ projectId, threadId })),
+    skipDuplicates: true,
+  });
+  await tx.projectBead.createMany({
+    data: beadIds.map((beadId) => ({ projectId, beadId })),
+    skipDuplicates: true,
+  });
+  await tx.projectSpecialty.createMany({
+    data: specialtyItemIds.map((specialtyItemId) => ({ projectId, specialtyItemId })),
+    skipDuplicates: true,
+  });
 }
 
 /** Takes a supply off every project, ticked or not, and what she typed for it with it. */

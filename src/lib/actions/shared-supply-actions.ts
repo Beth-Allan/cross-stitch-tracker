@@ -5,6 +5,7 @@ import { z } from "zod";
 import { CannotShareError } from "@/lib/actions/shared-project-members";
 import {
   addForAll,
+  chooseForOne,
   ON_THE_LIST_ALREADY,
   removeForAll,
   saveHaveForAll,
@@ -15,10 +16,12 @@ import { prisma } from "@/lib/db";
 import { firstValidationMessage, isDuplicateKeyError } from "@/lib/utils/action-errors";
 import { sharedProjectsPath } from "@/lib/utils/shared-projects";
 import {
+  chooseSuppliesSchema,
   sharedHaveSchema,
   sharedNeedSchema,
   sharedProjectsIdSchema,
   sharedSupplySchema,
+  type ChooseSuppliesInput,
   type SharedHaveInput,
   type SharedNeedInput,
   type SharedSupplyInput,
@@ -59,6 +62,22 @@ export async function addSharedSupply(sharedProjectsId: string, input: SharedSup
       return { success: false as const, error: ON_THE_LIST_ALREADY };
     }
     return failure("addSharedSupply", error, "Couldn't add supply. Try again.");
+  }
+}
+
+/** Ticks or unticks supplies on the shared list for one of the projects, all in one write. */
+export async function chooseSharedSupplies(sharedProjectsId: string, input: ChooseSuppliesInput) {
+  const user = await requireAuth();
+
+  try {
+    const id = sharedProjectsIdSchema.parse(sharedProjectsId);
+    const choice = chooseSuppliesSchema.parse(input);
+    await prisma.$transaction((tx) => chooseForOne(tx, user.id, id, choice));
+
+    refreshSupplies(id);
+    return { success: true as const };
+  } catch (error) {
+    return failure("chooseSharedSupplies", error, "Couldn't save that. Try again.");
   }
 }
 
