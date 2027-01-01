@@ -772,7 +772,22 @@ export async function addThreadToProject(formData: ProjectThreadInput) {
       return { success: false as const, error: "Project not found" };
     }
 
-    const record = await prisma.projectThread.create({ data: validated });
+    const { projectId, threadId, stitchCount, quantityRequired, isNeedOverridden } = validated;
+    const line = await prisma.projectThread.findUnique({
+      where: { projectId_threadId: { projectId, threadId } },
+      select: { id: true, notInUse: true },
+    });
+    const isTyped = stitchCount > 0 || isNeedOverridden;
+    // Unticked on a shared project, it kept its stitches and its have; what she types now is newer
+    const record = line?.notInUse
+      ? await prisma.projectThread.update({
+          where: { id: line.id },
+          data: {
+            notInUse: false,
+            ...(isTyped && { stitchCount, quantityRequired, isNeedOverridden }),
+          },
+        })
+      : await prisma.projectThread.create({ data: validated });
     revalidatePath("/charts");
     revalidatePath("/shopping");
     revalidateTag("stats", { expire: 0 });
@@ -810,7 +825,18 @@ export async function addBeadToProject(formData: ProjectBeadInput) {
       return { success: false as const, error: "Project not found" };
     }
 
-    const record = await prisma.projectBead.create({ data: validated });
+    const { projectId, beadId, quantityRequired } = validated;
+    const line = await prisma.projectBead.findUnique({
+      where: { projectId_beadId: { projectId, beadId } },
+      select: { id: true, notInUse: true },
+    });
+    // As for a thread: 1 is what an add starts at, so only more is a need she typed
+    const record = line?.notInUse
+      ? await prisma.projectBead.update({
+          where: { id: line.id },
+          data: { notInUse: false, ...(quantityRequired > 1 && { quantityRequired }) },
+        })
+      : await prisma.projectBead.create({ data: validated });
     revalidatePath("/charts");
     revalidatePath("/shopping");
     revalidateTag("stats", { expire: 0 });
@@ -848,7 +874,18 @@ export async function addSpecialtyToProject(formData: ProjectSpecialtyInput) {
       return { success: false as const, error: "Project not found" };
     }
 
-    const record = await prisma.projectSpecialty.create({ data: validated });
+    const { projectId, specialtyItemId, quantityRequired } = validated;
+    const line = await prisma.projectSpecialty.findUnique({
+      where: { projectId_specialtyItemId: { projectId, specialtyItemId } },
+      select: { id: true, notInUse: true },
+    });
+    // As for a thread: 1 is what an add starts at, so only more is a need she typed
+    const record = line?.notInUse
+      ? await prisma.projectSpecialty.update({
+          where: { id: line.id },
+          data: { notInUse: false, ...(quantityRequired > 1 && { quantityRequired }) },
+        })
+      : await prisma.projectSpecialty.create({ data: validated });
     revalidatePath("/charts");
     revalidatePath("/shopping");
     revalidateTag("stats", { expire: 0 });

@@ -103,16 +103,21 @@ export async function addTo(
 }
 
 /**
- * Runs a write that takes a project out of its shared projects, and deletes them when it was the last
- * one in. The caller already holds the project.
+ * Runs the write that deletes a project, and deletes its shared projects when it was the last one in.
+ * What its unticked lines hold stays with the others, as when it is taken out. The caller already
+ * holds the project.
  */
-export async function takingOut(
+export async function deletingOne(
   tx: Prisma.TransactionClient,
   userId: string,
-  sharedProjectsId: string,
+  { sharedProjectsId, projectId }: { sharedProjectsId: string; projectId: string },
   write: () => Promise<unknown>,
 ): Promise<void> {
   await holdSharedProjects(tx, userId, sharedProjectsId);
+  const projects = (await getProjectsWithLines(tx, userId, sharedProjectsId)) ?? [];
+  const leaving = projects.filter(({ id }) => id === projectId);
+  const staying = projects.filter(({ id }) => id !== projectId);
+  if (staying.length > 0) await clearUntickedLines(tx, { leaving, staying });
   await write();
   await tx.projectGroup.deleteMany({
     where: { id: sharedProjectsId, userId, projects: { none: {} } },

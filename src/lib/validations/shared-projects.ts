@@ -41,6 +41,19 @@ export const sharedNeedSchema = sharedSupplySchema.extend({
   against: wholeNumber("Need").min(0).nullable(),
 });
 
+/** A bound on one request, far past the colours one shared list has */
+const MAX_SUPPLIES_PER_CHOICE = 5_000;
+
+/** The supplies on the shared list that one project now uses, or no longer does. */
+export const chooseSuppliesSchema = z.object({
+  projectId: projectIdSchema,
+  supplies: z
+    .array(sharedSupplySchema)
+    .min(1, "Pick at least one colour")
+    .max(MAX_SUPPLIES_PER_CHOICE, "That is too many colours to change at once"),
+  isUsed: z.boolean(),
+});
+
 /** What a new chart shares supplies with, or null on its own. */
 export const sharesWithSchema = z
   .discriminatedUnion("kind", [
@@ -55,5 +68,6 @@ export type StartSharedProjectsInput = z.input<typeof startSharedProjectsSchema>
 export type AddToSharedProjectsInput = z.input<typeof addToSharedProjectsSchema>;
 export type RenameSharedProjectsInput = z.input<typeof renameSharedProjectsSchema>;
 export type SharedSupplyInput = z.input<typeof sharedSupplySchema>;
+export type ChooseSuppliesInput = z.input<typeof chooseSuppliesSchema>;
 export type SharedHaveInput = z.input<typeof sharedHaveSchema>;
 export type SharedNeedInput = z.input<typeof sharedNeedSchema>;

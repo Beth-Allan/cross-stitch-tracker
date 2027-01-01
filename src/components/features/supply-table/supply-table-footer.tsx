@@ -10,6 +10,8 @@ interface SupplyTableFooterProps {
   isSoFar?: boolean;
   /** The shared list counts what is on it, and says whom a new colour counts for */
   isShared?: boolean;
+  /** On a shared project's own table, what the shared list holds: the counts are then out of it */
+  sharedList?: { supplies: number; isMixed: boolean };
 }
 
 export function SupplyTableFooter({
@@ -21,6 +23,7 @@ export function SupplyTableFooter({
   unknownNeedCount,
   isSoFar = false,
   isShared = false,
+  sharedList,
 }: SupplyTableFooterProps) {
   const totalCount = threadCount + beadCount + specialtyCount;
   // "Colours" and "skeins" describe threads alone, so a table with no thread reads as a mixed one
@@ -31,9 +34,9 @@ export function SupplyTableFooter({
     <div className="border-border text-muted-foreground flex items-center justify-between gap-3 border-t px-4 py-3 text-sm">
       <div className="flex flex-wrap items-center gap-x-4">
         <span>
-          {isMixed
-            ? `${totalCount} ${totalCount === 1 ? "supply" : "supplies"}${added}`
-            : `${totalCount} ${totalCount === 1 ? "colour" : "colours"}${added}`}
+          {sharedList
+            ? `${totalCount} of ${sharedList.supplies} shared ${nounFor(sharedList.supplies, sharedList.isMixed)}`
+            : `${totalCount} ${nounFor(totalCount, isMixed)}${added}`}
         </span>
         <span>
           {totalLabel(isMixed, totalSkeinsNeeded, totalItemsNeeded, unknownNeedCount, isSoFar)}
@@ -46,6 +49,11 @@ export function SupplyTableFooter({
       </span>
     </div>
   );
+}
+
+function nounFor(count: number, isMixed: boolean): string {
+  if (isMixed) return count === 1 ? "supply" : "supplies";
+  return count === 1 ? "colour" : "colours";
 }
 
 function totalLabel(

@@ -41,6 +41,21 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2027-01-01 · D-188 · Deleting a shared project's chart leaves the skeins of a colour it does not use with the others — ruled at `/work-item G-11b`
+
+**What needed a ruling.** D-183 ③ keeps a skein recorded on an unticked line with the shared projects when its project is
+taken out of them. Nothing covered deleting the project's chart, which deleted the skein with it. No line could be
+unticked before G-11b, so no skein has been lost this way.
+
+**Surfaced to Beth** as one case: DMC 740 unticked on Guitar, 1 skein recorded there, Guitar's chart deleted. It stays
+with the others, as when Guitar is taken out (recommended: she still owns the thread), or it is deleted with the chart.
+She was told that a colour Guitar does use still goes with it, and that the last project sharing takes everything.
+
+**Her ruling, 2027-01-01.** "Stays with the others (Recommended)".
+
+**What it changes.** `deletingOne` (`shared-project-members.ts`) moves those skeins before the chart goes, to the project
+call 21 of the canon names, and a colour only its unticked line kept on the shared list stays there. G-R4 says so.
+
 ### 2026-12-31 · D-187 · A deletion's warning still counts a colour the project does not use, and the finished projects' count test expects the new count — ruled at `/work-item G-16`
 
 **What needed a ruling.** Two places where G-16's brief did not fit the code. **(a)** It promised that "no existing test's

@@ -3508,7 +3508,8 @@ ruling it says so, and DS-8 puts it to her.
   joining, leaving and ending move nothing and lose nothing: a project leaves with what its own ticked
   lines hold. **One exception, Beth's ruling D-183 ③ (2026-12-31): "Stays with the Trio (Recommended)".**
   Skeins on a leaving project's unticked line stay with the group, moved in the same transaction (the
-  canon's §11 says where, and what the box says when sharing stops and no project uses the colour). A have typed for the shared line is shared out across those lines: each filled to its own need,
+  canon's §11 says where, and what the box says when sharing stops and no project uses the colour);
+  deleting the project's chart leaves them the same way (D-188, 2027-01-01). A have typed for the shared line is shared out across those lines: each filled to its own need,
   known needs first; what is left over goes to a line of unknown need, which has no ceiling, and
   otherwise onto the first line; taking away works back the same way. The limit is on the total,
   against the shared need, and not on each line (G-10); a supply no project is ticked for has no limit,
@@ -4021,9 +4022,9 @@ ruling it says so, and DS-8 puts it to her.
   this project only (12A), one already on the shared list reads there as added, and one unticked from its
   last project stays on the shared list (13A). The sentence G-2b left off under a picked name on the Add
   Chart form goes on in this item (G-R10).
-- **Traps:** ① (G-3's review, 2026-12-31) once a colour can be unticked, deleting a shared project's chart deletes the
-  skeins on its unticked lines, where taking the project out first leaves them with the others (D-183 ③). No
-  ruling covers a delete: ask Beth before this item merges.
+- **Traps:** ① (G-3's review, 2026-12-31) once a colour can be unticked, deleting a shared project's chart deleted the
+  skeins on its unticked lines, where taking the project out first leaves them with the others (D-183 ③).
+  **Ruled 2027-01-01 (D-188): they stay with the others**, and this item builds it.
   ② (G-16) The search in a part's colours box offers an unticked colour as one not on the project yet,
   and adding it is refused as "already linked to this project": picking it there must tick the project's line.
   ③ (G-16) `coloursInUse` (`project-detail/part-colours.ts`) already keeps an unticked colour from the

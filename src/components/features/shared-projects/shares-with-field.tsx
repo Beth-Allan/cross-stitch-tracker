@@ -18,6 +18,8 @@ import type { SharedProjectsToJoin } from "@/types/shared-projects";
 const ALONE = "alone";
 const NEW = "new";
 
+const possessive = (name: string) => (/s$/i.test(name) ? `${name}'` : `${name}'s`);
+
 /** Tall enough to tap on a phone */
 const ROW = "min-h-11 py-1.5 md:min-h-0";
 
@@ -41,6 +43,13 @@ export function SharesWithField({
   const id = useId();
   const nameId = `${id}-name`;
   const kitNoteId = `${id}-kit`;
+  const joining =
+    value?.kind === "existing" ? sharedProjects.find(({ id }) => id === value.id) : undefined;
+  const hint =
+    value === null
+      ? "Every chart starts on its own. The list offers the shared projects you already have, and a way to start new ones."
+      : joining &&
+        `${possessive(chartName.trim() || "This chart")} Supplies tab will list every colour on ${possessive(joining.name)} list, none ticked yet. Tick the ones it uses.`;
   const picked = value?.kind === "existing" ? value.id : (value?.kind ?? ALONE);
 
   function handlePick(next: string | null) {
@@ -56,11 +65,7 @@ export function SharesWithField({
         label="Shares supplies with"
         icon={Link2}
         htmlFor={id}
-        hint={
-          value === null
-            ? "Every chart starts on its own. The list offers the shared projects you already have, and a way to start new ones."
-            : undefined
-        }
+        hint={hint}
         error={errors.sharesWith}
       >
         <Select
@@ -77,11 +82,7 @@ export function SharesWithField({
             className="border-border bg-background w-full px-3 data-[size=default]:h-9"
             aria-invalid={!!errors.sharesWith}
             aria-describedby={
-              errors.sharesWith
-                ? `${id}-error`
-                : value === null
-                  ? `${id}-hint ${kitNoteId}`
-                  : kitNoteId
+              errors.sharesWith ? `${id}-error` : hint ? `${id}-hint ${kitNoteId}` : kitNoteId
             }
           >
             <SelectValue className="min-w-0 truncate" />

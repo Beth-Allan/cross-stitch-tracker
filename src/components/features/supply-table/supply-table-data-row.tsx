@@ -11,6 +11,7 @@ import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "@/comp
 import { shownFigures, UNIT_LABELS, type SupplyRow, type SupplyType } from "./types";
 import { brandWithLine } from "@/lib/utils/supply-label";
 import { RisenNeedRow, SharedNeedMark } from "@/components/features/shared-projects/shared-need";
+import { SupplyTick } from "@/components/features/shared-projects/supply-tick";
 
 /** How many columns the table has, for a row that spans them all. */
 export const SUPPLY_TABLE_COLUMNS = 7;
@@ -30,6 +31,8 @@ interface SupplyTableDataRowProps {
   onBackToCalculated?: (row: SupplyRow) => void;
   /** Gives up a need she typed for all the projects that share the row */
   onUseWorkedOut?: (row: SupplyRow) => Promise<void>;
+  /** Set where the project shares its supplies: unticking one then takes the remove button's place */
+  tick?: { projectName: string; onUntick: (row: SupplyRow) => Promise<void> };
 }
 
 export function SupplyTableDataRow({
@@ -40,6 +43,7 @@ export function SupplyTableDataRow({
   calculatedNeed,
   onBackToCalculated,
   onUseWorkedOut,
+  tick,
 }: SupplyTableDataRowProps) {
   const showStitches = row.type === "THREAD";
   const { shared } = row;
@@ -57,9 +61,19 @@ export function SupplyTableDataRow({
       <tr className={`group ${isNew ? "animate-slide-in" : ""}`}>
         <td className="border-muted border-b px-3 py-[5px]">
           <div className="flex items-center gap-2">
+            {tick && (
+              <SupplyTick
+                supply={row}
+                projectName={tick.projectName}
+                isUsed
+                onChange={() => tick.onUntick(row)}
+              />
+            )}
             <ColorSwatch hexColor={row.hexColor} size="sm" />
             {(row.brandName || row.lineName) && (
-              <span className="text-muted-foreground text-xs whitespace-nowrap">
+              <span
+                className={`text-muted-foreground text-xs whitespace-nowrap ${tick ? "hidden sm:inline" : ""}`}
+              >
                 {brandWithLine(row.brandName, row.lineName)}
               </span>
             )}
@@ -148,13 +162,15 @@ export function SupplyTableDataRow({
         </td>
 
         <td className="border-muted w-8 border-b py-[5px]">
-          <button
-            onClick={() => onDelete(row.type, row.id)}
-            className="hover:text-destructive hover:bg-destructive/8 rounded p-0.5 opacity-0 transition-all group-hover:opacity-100 focus:opacity-100"
-            aria-label={`Remove ${row.code}`}
-          >
-            <Trash2 className="text-muted-foreground h-3.5 w-3.5" />
-          </button>
+          {!tick && (
+            <button
+              onClick={() => onDelete(row.type, row.id)}
+              className="hover:text-destructive hover:bg-destructive/8 rounded p-0.5 opacity-0 transition-all group-hover:opacity-100 focus:opacity-100"
+              aria-label={`Remove ${row.code}`}
+            >
+              <Trash2 className="text-muted-foreground h-3.5 w-3.5" />
+            </button>
+          )}
         </td>
       </tr>
       {shared && (

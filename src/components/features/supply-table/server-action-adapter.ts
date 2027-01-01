@@ -51,7 +51,7 @@ export class ServerActionAdapter implements SupplyTableAdapter {
   private readonly searchList = new SupplySearchList();
 
   constructor(
-    private projectId: string,
+    protected projectId: string,
     protected refreshFn: () => void,
   ) {}
 

@@ -4,7 +4,7 @@ import { useState, useCallback, useTransition, useMemo, useEffect, useRef } from
 import { CircleDot, Gem, Link2, Sparkles, Package } from "lucide-react";
 import { toast } from "sonner";
 import { SupplyTableAddRow } from "./supply-table-add-row";
-import { SupplyTableDataRow } from "./supply-table-data-row";
+import { SUPPLY_TABLE_COLUMNS, SupplyTableDataRow } from "./supply-table-data-row";
 import { SupplyTableSectionDivider } from "./supply-table-section-divider";
 import { SupplyTableFooter } from "./supply-table-footer";
 import { sayIfHeld } from "./say-if-held";
@@ -12,6 +12,8 @@ import { RemoveSupplyDialog } from "./remove-supply-dialog";
 import { calculatedNeedFor, threadNeed } from "./thread-need";
 import { tooBigToSave } from "@/lib/validations/fields";
 import { EmptyState } from "@/components/ui/empty-state";
+import { NotInUseRows, TickAllButton } from "@/components/features/shared-projects/supply-tick";
+import type { SharedSupplyRow } from "@/types/shared-projects";
 import type { PartUsing, SupplyRow, SupplyTableProps, SupplyType } from "./types";
 import { DEFAULT_CALC_PARAMS, HEADER_CLASS, shownFigures } from "./types";
 
@@ -24,6 +26,8 @@ interface SentStitchCount {
   saved: Promise<boolean | number>;
   settled: boolean;
 }
+
+const NONE_LEFT_OUT: SharedSupplyRow[] = [];
 
 const FIELD_LABELS = { stitchCount: "Stitch count", need: "Need", have: "Have" } as const;
 
@@ -46,11 +50,12 @@ export function SupplyTable({
   specialty,
   adapter,
   calcParams,
-  marksShared = false,
+  sharing,
   existingSupplyIds,
   partsUsing,
   isLoading,
 }: SupplyTableInternalProps) {
+  const notInUse = sharing?.notInUse ?? NONE_LEFT_OUT;
   const [newRowIds, setNewRowIds] = useState<Set<string>>(new Set());
   const [, startTransition] = useTransition();
   // The question outlives its closing, so its words stay put while the box fades out
@@ -128,8 +133,9 @@ export function SupplyTable({
     for (const row of threads) ids.add(row.supplyId);
     for (const row of beads) ids.add(row.supplyId);
     for (const row of specialty) ids.add(row.supplyId);
+    for (const { supplyId } of notInUse) ids.add(supplyId);
     return ids;
-  }, [existingSupplyIds, threads, beads, specialty]);
+  }, [existingSupplyIds, threads, beads, specialty, notInUse]);
 
   const totalCount = threads.length + beads.length + specialty.length;
 
@@ -229,6 +235,36 @@ export function SupplyTable({
     [adapter],
   );
 
+  const choose = useCallback(
+    async (supplies: SharedSupplyRow[], isUsed: boolean) => {
+      try {
+        const keys = supplies.map(({ kind, supplyId }) => ({ kind, supplyId }));
+        const result = await adapter.choose?.(keys, isUsed);
+        if (result && !result.success) toast.error(result.error);
+      } catch (error) {
+        console.error("Choosing a project's shared supplies failed:", error);
+        toast.error("Couldn't save that. Try again.");
+      }
+    },
+    [adapter],
+  );
+  const untick = (rows: SupplyRow[]) =>
+    choose(
+      rows.flatMap(({ shared }) => shared ?? []),
+      false,
+    );
+  const tick = sharing && {
+    projectName: sharing.projectName,
+    onUntick: (row: SupplyRow) => untick([row]),
+  };
+  const deselectAll = (label: string, rows: SupplyRow[]) =>
+    sharing &&
+    rows.length > 0 && (
+      <TickAllButton onClick={() => untick(rows)}>
+        Deselect all <span className="sr-only">{label}</span>
+      </TickAllButton>
+    );
+
   const removeRow = useCallback(
     (type: SupplyType, junctionId: string) => {
       startTransition(async () => {
@@ -264,7 +300,7 @@ export function SupplyTable({
     rows.reduce((sum, row) => sum + (shownFigures(row).need ?? 0), 0);
   const unknownNeedCount = threads.filter((row) => shownFigures(row).need === null).length;
   const heading = (label: string) =>
-    marksShared ? (
+    sharing ? (
       <span className="flex items-center gap-1">
         <Link2 role="img" aria-label="Shared" className="hidden size-3 shrink-0 md:block" />
         {label}
@@ -279,7 +315,7 @@ export function SupplyTable({
         <table className="w-full border-collapse text-sm" style={{ tableLayout: "fixed" }}>
           <thead>
             <tr className="bg-card">
-              <th scope="col" style={{ width: "41%" }} className={HEADER_CLASS}>
+              <th scope="col" style={{ width: sharing ? "44%" : "41%" }} className={HEADER_CLASS}>
                 Colour
               </th>
               <th scope="col" style={{ width: "14%" }} className={HEADER_CLASS}>
@@ -306,7 +342,13 @@ export function SupplyTable({
               onRowAdded={handleRowAdded}
             />
 
-            <SupplyTableSectionDivider icon={CircleDot} label="Thread" count={threads.length} />
+            <SupplyTableSectionDivider
+              icon={CircleDot}
+              label="Thread"
+              count={threads.length}
+              showsNone={totalCount === 0 && notInUse.length > 0}
+              action={deselectAll("Thread", threads)}
+            />
             {threads.map((row) => (
               <SupplyTableDataRow
                 key={row.id}
@@ -314,13 +356,19 @@ export function SupplyTable({
                 onUpdateQuantity={handleUpdateQuantity}
                 onDelete={handleDelete}
                 onUseWorkedOut={handleUseWorkedOut}
+                tick={tick}
                 isNew={newRowIds.has(row.id)}
                 calculatedNeed={calculatedNeedFor(row, mergedCalcParams)}
                 onBackToCalculated={handleBackToCalculated}
               />
             ))}
 
-            <SupplyTableSectionDivider icon={Gem} label="Beads" count={beads.length} />
+            <SupplyTableSectionDivider
+              icon={Gem}
+              label="Beads"
+              count={beads.length}
+              action={deselectAll("Beads", beads)}
+            />
             {beads.map((row) => (
               <SupplyTableDataRow
                 key={row.id}
@@ -328,11 +376,17 @@ export function SupplyTable({
                 onUpdateQuantity={handleUpdateQuantity}
                 onDelete={handleDelete}
                 onUseWorkedOut={handleUseWorkedOut}
+                tick={tick}
                 isNew={newRowIds.has(row.id)}
               />
             ))}
 
-            <SupplyTableSectionDivider icon={Sparkles} label="Specialty" count={specialty.length} />
+            <SupplyTableSectionDivider
+              icon={Sparkles}
+              label="Specialty"
+              count={specialty.length}
+              action={deselectAll("Specialty", specialty)}
+            />
             {specialty.map((row) => (
               <SupplyTableDataRow
                 key={row.id}
@@ -340,11 +394,21 @@ export function SupplyTable({
                 onUpdateQuantity={handleUpdateQuantity}
                 onDelete={handleDelete}
                 onUseWorkedOut={handleUseWorkedOut}
+                tick={tick}
                 isNew={newRowIds.has(row.id)}
               />
             ))}
 
-            {totalCount === 0 && !isLoading && (
+            {sharing && notInUse.length > 0 && (
+              <NotInUseRows
+                supplies={notInUse}
+                projectName={sharing.projectName}
+                columns={SUPPLY_TABLE_COLUMNS}
+                onTick={(supplies) => choose(supplies, true)}
+              />
+            )}
+
+            {totalCount === 0 && notInUse.length === 0 && !isLoading && (
               <tr>
                 <td colSpan={7}>
                   <EmptyState
@@ -396,6 +460,13 @@ export function SupplyTable({
         totalItemsNeeded={needed(allRows)}
         unknownNeedCount={unknownNeedCount}
         isSoFar={allRows.some((row) => shownFigures(row).soFar.length > 0)}
+        sharedList={
+          sharing && {
+            supplies: totalCount + notInUse.length,
+            isMixed:
+              beads.length + specialty.length > 0 || notInUse.some(({ kind }) => kind !== "thread"),
+          }
+        }
       />
       {removal && (
         <RemoveSupplyDialog
