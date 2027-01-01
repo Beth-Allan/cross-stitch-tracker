@@ -145,7 +145,7 @@ Briefs: `docs/process/build-plan.md`. Finished lines leave after 30 days (above)
 - **Stage S — SALs and sets, in parts** (D-139) · sealed 2026-12-30 · PR #380. Its item lines are in `journal/2026-12.md`; the next `/cleanup` moves its briefs to `build-plan-finished.md`.
 - **Stage G — shared projects** (D-148) · the rest queued
   - **G-4** fabric moves to the project (D-190, D-191) · reviewed · 2027-01-01 · Fable 5.2 · PR #405
-  - **G-5** the old fabric link goes (D-192) · built, awaiting review · 2027-01-01 · Opus 5.6 · PR #PRNUM
+  - **G-5** the old fabric link goes (D-192) · built, awaiting review · 2027-01-01 · Opus 5.6 · PR #406
   - **G-12** to **G-15** kitting, shopping, cards · built · 2027-01-01 · Opus 5.6 · PR #401 to #404
   - **G-11b** its ticks (D-188) · built · 2027-01-01 · Opus 5.6 · PR #400
   - **G-11** the Supplies tab · built · 2026-12-31 · Opus 5.6 · PR #399
