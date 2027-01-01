@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
@@ -17,14 +18,14 @@ import { SearchableSelect } from "@/components/features/charts/form-primitives/s
 import { InlineBrandDialog } from "@/components/features/shared/inline-brand-dialog";
 import { createFabric, updateFabric, createFabricBrand } from "@/lib/actions/fabric-actions";
 import { optionFrom } from "@/lib/utils/select-option";
+import { nameList, sharedByAll, sharedProjectsPath } from "@/lib/utils/shared-projects";
 import {
   FABRIC_COUNTS,
   FABRIC_TYPES,
   FABRIC_COLOR_FAMILIES,
   FABRIC_COLOR_TYPES,
 } from "@/types/fabric";
-import type { Fabric } from "@/types/fabric";
-import type { FabricBrandWithCounts } from "@/types/fabric";
+import type { Fabric, FabricBrandWithCounts, LinkedProject } from "@/types/fabric";
 
 /**
  * A stored value the app's own lists do not contain, as an extra option.
@@ -37,6 +38,41 @@ import type { FabricBrandWithCounts } from "@/types/fabric";
 function UnlistedOption({ options, value }: { options: readonly string[]; value: string }) {
   if (optionFrom(options, value)) return null;
   return <option value={value}>{value} (not recognised)</option>;
+}
+
+/** The projects on a piece with several: named, and changed elsewhere. */
+function ProjectsOnPiece({ projects }: { projects: LinkedProject[] }) {
+  const shared = sharedByAll(projects);
+
+  return (
+    <div role="group" aria-labelledby="fabric-linked-projects">
+      <p
+        id="fabric-linked-projects"
+        className="text-muted-foreground text-xs leading-none font-medium tracking-wider uppercase"
+      >
+        Linked Projects
+      </p>
+      <div className="bg-muted/50 border-border mt-1.5 rounded-lg border px-3 py-2 text-sm wrap-anywhere">
+        <p className="text-foreground">{nameList(projects.map(({ chart }) => chart.name))}</p>
+        <p className="text-muted-foreground mt-0.5 text-xs">
+          {shared ? (
+            <>
+              Shared projects. To change which are on this piece, open{" "}
+              <Link
+                href={sharedProjectsPath(shared.id)}
+                className="text-primary font-medium hover:underline"
+              >
+                {shared.name}
+              </Link>
+              .
+            </>
+          ) : (
+            "They don't all share supplies now. To take one off this piece, change the fabric on its Supplies tab."
+          )}
+        </p>
+      </div>
+    </div>
+  );
 }
 
 interface FabricFormModalProps {
@@ -56,6 +92,7 @@ export function FabricFormModal({
 }: FabricFormModalProps) {
   const router = useRouter();
   const isEditing = !!fabric;
+  const isOnSeveral = fabric !== null && fabric.linkedProjects.length > 1;
   const [isPending, startTransition] = useTransition();
 
   const [name, setName] = useState("");
@@ -101,7 +138,7 @@ export function FabricFormModal({
   // refreshed brand list alone never refills it: adding a brand from inside the form refreshes
   // that, and would wipe what Beth has typed
   const fabricVersion = fabric
-    ? `${fabric.id}-${fabric.updatedAt.getTime()}-${fabric.linkedProjectId}`
+    ? [fabric.id, fabric.updatedAt.getTime(), ...fabric.linkedProjects.map(({ id }) => id)].join()
     : "new";
   const openFor = open ? fabricVersion : null;
   const [filledFor, setFilledFor] = useState<string | null>(null);
@@ -119,7 +156,7 @@ export function FabricFormModal({
           fabric.shortestEdgeInches > 0 ? String(fabric.shortestEdgeInches) : "",
         );
         setLongestEdgeInches(fabric.longestEdgeInches > 0 ? String(fabric.longestEdgeInches) : "");
-        setLinkedProjectId(fabric.linkedProjectId);
+        setLinkedProjectId(fabric.linkedProjects[0]?.id ?? null);
         setNeedToBuy(fabric.needToBuy);
       } else {
         setName("");
@@ -173,7 +210,8 @@ export function FabricFormModal({
       colorType: narrowedColorType,
       shortestEdgeInches: shortestEdgeInches ? Number(shortestEdgeInches) : 0,
       longestEdgeInches: longestEdgeInches ? Number(longestEdgeInches) : 0,
-      linkedProjectId: linkedProjectId || null,
+      // Left out, the piece keeps every project on it
+      linkedProjectId: isOnSeveral ? undefined : linkedProjectId,
       needToBuy,
     };
 
@@ -340,21 +378,25 @@ export function FabricFormModal({
             </FormField>
           </div>
 
-          <FormField label="Linked Project" htmlFor="fabric-linked-project">
-            <select
-              id="fabric-linked-project"
-              value={linkedProjectId ?? ""}
-              onChange={(e) => setLinkedProjectId(e.target.value || null)}
-              className="border-input bg-background text-foreground focus-visible:border-ring focus-visible:ring-ring/50 flex h-8 w-full rounded-lg border px-3 text-sm transition-colors outline-none focus-visible:ring-3"
-            >
-              <option value="">Unassigned</option>
-              {projects.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.chartName}
-                </option>
-              ))}
-            </select>
-          </FormField>
+          {isOnSeveral ? (
+            <ProjectsOnPiece projects={fabric.linkedProjects} />
+          ) : (
+            <FormField label="Linked Project" htmlFor="fabric-linked-project">
+              <select
+                id="fabric-linked-project"
+                value={linkedProjectId ?? ""}
+                onChange={(e) => setLinkedProjectId(e.target.value || null)}
+                className="border-input bg-background text-foreground focus-visible:border-ring focus-visible:ring-ring/50 flex h-8 w-full rounded-lg border px-3 text-sm transition-colors outline-none focus-visible:ring-3"
+              >
+                <option value="">Unassigned</option>
+                {projects.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.chartName}
+                  </option>
+                ))}
+              </select>
+            </FormField>
+          )}
 
           <label className="flex cursor-pointer items-center gap-3">
             <input

@@ -27,3 +27,14 @@ export function sharedProjectsPath(sharedProjectsId: string): string {
 export function projectCount(count: number): string {
   return `${count} ${count === 1 ? "project" : "projects"}`;
 }
+
+/** The names as the drawings join them: "Sugar Skull, Marigolds and Guitar". */
+export const nameList = (names: string[]) => new Intl.ListFormat("en-GB").format(names);
+
+/** The shared projects that every one of these is in, or null when they are not all in the same ones. */
+export function sharedByAll<Shared extends { id: string }>(
+  projects: { group: Shared | null }[],
+): Shared | null {
+  const shared = projects[0]?.group ?? null;
+  return projects.every(({ group }) => group?.id === shared?.id) ? shared : null;
+}

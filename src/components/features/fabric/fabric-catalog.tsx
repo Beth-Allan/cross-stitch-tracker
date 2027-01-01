@@ -8,19 +8,11 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { FabricDeleteDialog } from "./fabric-delete-dialog";
 import { FabricFormModal } from "./fabric-form-modal";
 import { FabricBrandList } from "./fabric-brand-list";
 import { deleteFabric } from "@/lib/actions/fabric-actions";
 import type { FabricWithBrand, FabricBrandWithCounts } from "@/types/fabric";
-import { useTransition } from "react";
 
 type SortKey = "name" | "brand" | "count" | "type" | "colorFamily" | "dimensions";
 type SortDir = "asc" | "desc";
@@ -65,58 +57,6 @@ function SortableHeader({
           ))}
       </span>
     </th>
-  );
-}
-
-function FabricDeleteDialog({
-  open,
-  onOpenChange,
-  fabric,
-  onConfirm,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  fabric: FabricWithBrand | null;
-  onConfirm: () => Promise<void>;
-}) {
-  const [isPending, startTransition] = useTransition();
-
-  function handleConfirm() {
-    startTransition(async () => {
-      try {
-        await onConfirm();
-        onOpenChange(false);
-      } catch (error) {
-        console.error("Delete fabric confirmation failed:", error);
-        // caller handles error via toast
-      }
-    });
-  }
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle className="font-heading text-lg font-semibold">Delete Fabric?</DialogTitle>
-          <DialogDescription>
-            {`Delete "${fabric?.name ?? ""}"? This will unlink it from its project.`}
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => onOpenChange(false)}
-            disabled={isPending}
-          >
-            Cancel
-          </Button>
-          <Button type="button" variant="destructive" onClick={handleConfirm} disabled={isPending}>
-            {isPending ? "Deleting..." : "Delete"}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
   );
 }
 

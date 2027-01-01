@@ -2,8 +2,9 @@
 
 import { ColorSwatch } from "@/components/features/supplies/color-swatch";
 import { getTakingOut, takeOutOfSharedProjects } from "@/lib/actions/shared-project-actions";
+import { nameList } from "@/lib/utils/shared-projects";
 import type { TakingOut } from "@/types/shared-projects";
-import { nameList, StoppingDialog } from "./stopping-dialog";
+import { StoppingDialog } from "./stopping-dialog";
 
 interface TakeOutDialogProps {
   open: boolean;

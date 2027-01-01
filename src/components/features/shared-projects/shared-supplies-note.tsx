@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { Link2 } from "lucide-react";
-import { sharedProjectsPath } from "@/lib/utils/shared-projects";
+import { nameList, sharedProjectsPath } from "@/lib/utils/shared-projects";
 import type { SharedProjects } from "@/types/shared-projects";
-import { nameList } from "./stopping-dialog";
 
 /**
  * Says once, at the top of a shared project's Supplies tab, which of its numbers are shared, and

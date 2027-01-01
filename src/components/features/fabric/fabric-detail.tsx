@@ -1,27 +1,23 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { Fragment, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Pencil, Trash2, ChevronRight } from "lucide-react";
+import { ChevronRight, Link2, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { FabricDeleteDialog } from "./fabric-delete-dialog";
 import { FabricFormModal } from "./fabric-form-modal";
 import { FabricSizeCalculator } from "./fabric-size-calculator";
 import { deleteFabric } from "@/lib/actions/fabric-actions";
-import type { FabricWithProject, FabricBrandWithCounts } from "@/types/fabric";
+import { sharedByAll, sharedProjectsPath } from "@/lib/utils/shared-projects";
+import type { FabricWithProjects, FabricBrandWithCounts } from "@/types/fabric";
+
+const PROJECT_LINK = "text-primary hover:text-primary/80 font-medium transition-colors";
 
 interface FabricDetailProps {
-  fabric: FabricWithProject;
+  fabric: FabricWithProjects;
   fabricBrands: FabricBrandWithCounts[];
   projects: Array<{ id: string; chartName: string }>;
 }
@@ -31,6 +27,10 @@ export function FabricDetail({ fabric, fabricBrands, projects }: FabricDetailPro
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
 
+  const { linkedProjects } = fabric;
+  // One design's fit is judged; with more on the piece, whether they fit is hers to judge
+  const onlyProject = linkedProjects.length === 1 ? linkedProjects[0] : null;
+  const shared = linkedProjects.length > 1 ? sharedByAll(linkedProjects) : null;
   const hasDimensions = fabric.shortestEdgeInches > 0 && fabric.longestEdgeInches > 0;
 
   async function handleDelete() {
@@ -115,21 +115,33 @@ export function FabricDetail({ fabric, fabricBrands, projects }: FabricDetailPro
               </Badge>
             )}
           </MetadataField>
-          <MetadataField label="Linked Project">
-            {fabric.linkedProject ? (
-              <Link
-                href={`/charts/${fabric.linkedProject.chart.id}`}
-                className="text-primary hover:text-primary/80 text-sm font-medium transition-colors"
-              >
-                {fabric.linkedProject.chart.name}
-              </Link>
-            ) : (
-              <span className="text-muted-foreground">Unassigned</span>
+          <MetadataField label="Linked Projects" className="col-span-2">
+            <p className="wrap-anywhere">
+              {linkedProjects.length === 0 && (
+                <span className="text-muted-foreground">Unassigned</span>
+              )}
+              {linkedProjects.map(({ id, chart }, index) => (
+                <Fragment key={id}>
+                  {index > 0 && ", "}
+                  <Link href={`/charts/${chart.id}`} className={PROJECT_LINK}>
+                    {chart.name}
+                  </Link>
+                </Fragment>
+              ))}
+            </p>
+            {shared && (
+              <p className="text-muted-foreground mt-1 text-xs wrap-anywhere">
+                <Link2 aria-hidden="true" className="mr-1 inline size-3 align-[-0.125em]" />
+                Shared projects:{" "}
+                <Link href={sharedProjectsPath(shared.id)} className={PROJECT_LINK}>
+                  {shared.name}
+                </Link>
+              </p>
             )}
           </MetadataField>
         </div>
 
-        {fabric.linkedProject && (
+        {onlyProject && (
           <FabricSizeCalculator
             fabric={{
               count: fabric.count,
@@ -137,10 +149,10 @@ export function FabricDetail({ fabric, fabricBrands, projects }: FabricDetailPro
               longestEdgeInches: fabric.longestEdgeInches,
             }}
             project={{
-              stitchesWide: fabric.linkedProject.chart.stitchesWide,
-              stitchesHigh: fabric.linkedProject.chart.stitchesHigh,
+              stitchesWide: onlyProject.chart.stitchesWide,
+              stitchesHigh: onlyProject.chart.stitchesHigh,
               // Prisma types overCount as Int; the write boundary constrains it to 1 | 2.
-              overCount: fabric.linkedProject.overCount as 1 | 2,
+              overCount: onlyProject.overCount as 1 | 2,
             }}
           />
         )}
@@ -157,72 +169,28 @@ export function FabricDetail({ fabric, fabricBrands, projects }: FabricDetailPro
       <FabricDeleteDialog
         open={deleteDialogOpen}
         onOpenChange={setDeleteDialogOpen}
-        fabricName={fabric.name}
+        fabric={fabric}
         onConfirm={handleDelete}
       />
     </div>
   );
 }
 
-function MetadataField({ label, children }: { label: string; children: React.ReactNode }) {
+function MetadataField({
+  label,
+  className,
+  children,
+}: {
+  label: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
   return (
-    <div>
+    <div className={className}>
       <p className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
         {label}
       </p>
       <div className="text-foreground mt-1 text-sm">{children}</div>
     </div>
-  );
-}
-
-function FabricDeleteDialog({
-  open,
-  onOpenChange,
-  fabricName,
-  onConfirm,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  fabricName: string;
-  onConfirm: () => Promise<void>;
-}) {
-  const [isPending, startTransition] = useTransition();
-
-  function handleConfirm() {
-    startTransition(async () => {
-      try {
-        await onConfirm();
-        onOpenChange(false);
-      } catch (error) {
-        console.error("Delete fabric confirmation failed:", error);
-        // caller handles error via toast
-      }
-    });
-  }
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle className="font-heading text-lg font-semibold">Delete Fabric?</DialogTitle>
-          <DialogDescription>
-            {`Delete "${fabricName}"? This will unlink it from its project.`}
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => onOpenChange(false)}
-            disabled={isPending}
-          >
-            Cancel
-          </Button>
-          <Button type="button" variant="destructive" onClick={handleConfirm} disabled={isPending}>
-            {isPending ? "Deleting..." : "Delete"}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
   );
 }

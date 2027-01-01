@@ -4,8 +4,8 @@ import { useTransition } from "react";
 import { WorkedOutMark } from "@/components/features/supply-table/auto-calc-sparkle";
 import { BackToCalculated } from "@/components/features/supply-table/back-to-calculated";
 import { Button } from "@/components/ui/button";
+import { nameList } from "@/lib/utils/shared-projects";
 import type { SharedSupplyRow } from "@/types/shared-projects";
-import { nameList } from "./stopping-dialog";
 
 /** Beside a shared need: whether the app worked it out, or the way back from one she typed. */
 export function SharedNeedMark({

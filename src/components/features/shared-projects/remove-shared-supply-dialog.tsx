@@ -13,8 +13,8 @@ import {
 import { removeSharedSupply } from "@/lib/actions/shared-supply-actions";
 import { formatNumber } from "@/lib/utils/format-number";
 import { unitOf } from "@/lib/utils/shared-lines";
+import { nameList } from "@/lib/utils/shared-projects";
 import type { SharedSupplyRow } from "@/types/shared-projects";
-import { nameList } from "./stopping-dialog";
 
 interface RemoveSharedSupplyDialogProps {
   open: boolean;

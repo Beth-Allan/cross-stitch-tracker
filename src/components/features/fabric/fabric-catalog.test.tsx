@@ -176,6 +176,24 @@ describe("FabricCatalog", () => {
     expect(deleteButtons.length).toBeGreaterThanOrEqual(1);
   });
 
+  it("names every project a piece is on before it is deleted", async () => {
+    const shared = {
+      ...mockFabrics[0],
+      linkedProjects: ["Skull", "Guitar"].map((name) => ({
+        id: name,
+        chart: { name },
+        group: null,
+      })),
+    };
+    render(<FabricCatalog fabrics={[shared]} fabricBrands={mockBrands} projects={mockProjects} />);
+
+    await userEvent.click(screen.getAllByRole("button", { name: "Delete White Aida 14ct" })[0]);
+
+    expect(
+      screen.getByText('Delete "White Aida 14ct"? This will unlink it from Skull and Guitar.'),
+    ).toBeInTheDocument();
+  });
+
   it("renders Add Fabric button", () => {
     render(
       <FabricCatalog fabrics={mockFabrics} fabricBrands={mockBrands} projects={mockProjects} />,

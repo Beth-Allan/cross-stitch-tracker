@@ -1,8 +1,8 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { render, screen } from "@/__tests__/test-utils";
+import { render, screen, userEvent } from "@/__tests__/test-utils";
 import { FabricDetail } from "./fabric-detail";
 import { createMockFabric, createMockFabricBrand } from "@/__tests__/mocks";
-import type { FabricWithProject, FabricBrandWithCounts } from "@/types/fabric";
+import type { FabricWithProjects, FabricBrandWithCounts } from "@/types/fabric";
 
 const mockUpdateFabric = vi.fn();
 const mockDeleteFabric = vi.fn();
@@ -26,7 +26,7 @@ const mockBrands: FabricBrandWithCounts[] = [{ ...mockBrand, _count: { fabrics: 
 
 const mockProjects = [{ id: "proj-1", chartName: "Dragon Queen" }];
 
-function makeFabricWithProject(overrides?: Partial<FabricWithProject>): FabricWithProject {
+function makeFabricWithProjects(overrides?: Partial<FabricWithProjects>): FabricWithProjects {
   return {
     ...createMockFabric({
       id: "f1",
@@ -39,10 +39,9 @@ function makeFabricWithProject(overrides?: Partial<FabricWithProject>): FabricWi
       shortestEdgeInches: 18,
       longestEdgeInches: 24,
       needToBuy: false,
-      linkedProjectId: null,
     }),
     brand: mockBrand,
-    linkedProject: null,
+    linkedProjects: [],
     ...overrides,
   };
 }
@@ -53,7 +52,7 @@ describe("FabricDetail", () => {
   });
 
   it("renders fabric name, brand, count, type, color info", () => {
-    const fabric = makeFabricWithProject();
+    const fabric = makeFabricWithProjects();
     render(<FabricDetail fabric={fabric} fabricBrands={mockBrands} projects={mockProjects} />);
 
     // Name appears in breadcrumb + heading
@@ -67,13 +66,15 @@ describe("FabricDetail", () => {
   });
 
   it("shows linked project name when assigned", () => {
-    const fabric = makeFabricWithProject({
-      linkedProjectId: "proj-1",
-      linkedProject: {
-        id: "proj-1",
-        overCount: 1,
-        chart: { id: "chart-1", name: "Dragon Queen", stitchesWide: 200, stitchesHigh: 150 },
-      },
+    const fabric = makeFabricWithProjects({
+      linkedProjects: [
+        {
+          group: null,
+          id: "proj-1",
+          overCount: 1,
+          chart: { id: "chart-1", name: "Dragon Queen", stitchesWide: 200, stitchesHigh: 150 },
+        },
+      ],
     });
     render(<FabricDetail fabric={fabric} fabricBrands={mockBrands} projects={mockProjects} />);
 
@@ -81,22 +82,24 @@ describe("FabricDetail", () => {
   });
 
   it("shows 'Unassigned' when no linked project", () => {
-    const fabric = makeFabricWithProject({ linkedProject: null });
+    const fabric = makeFabricWithProjects({ linkedProjects: [] });
     render(<FabricDetail fabric={fabric} fabricBrands={mockBrands} projects={mockProjects} />);
 
     expect(screen.getByText("Unassigned")).toBeInTheDocument();
   });
 
   it("shows size calculator with 'Fits' when fabric is large enough", () => {
-    const fabric = makeFabricWithProject({
+    const fabric = makeFabricWithProjects({
       shortestEdgeInches: 24,
       longestEdgeInches: 30,
-      linkedProjectId: "proj-1",
-      linkedProject: {
-        id: "proj-1",
-        overCount: 1,
-        chart: { id: "chart-1", name: "Dragon Queen", stitchesWide: 200, stitchesHigh: 150 },
-      },
+      linkedProjects: [
+        {
+          group: null,
+          id: "proj-1",
+          overCount: 1,
+          chart: { id: "chart-1", name: "Dragon Queen", stitchesWide: 200, stitchesHigh: 150 },
+        },
+      ],
     });
     render(<FabricDetail fabric={fabric} fabricBrands={mockBrands} projects={mockProjects} />);
 
@@ -106,15 +109,17 @@ describe("FabricDetail", () => {
   });
 
   it("shows size calculator with 'Too small' when fabric is too small", () => {
-    const fabric = makeFabricWithProject({
+    const fabric = makeFabricWithProjects({
       shortestEdgeInches: 10,
       longestEdgeInches: 12,
-      linkedProjectId: "proj-1",
-      linkedProject: {
-        id: "proj-1",
-        overCount: 1,
-        chart: { id: "chart-1", name: "Dragon Queen", stitchesWide: 200, stitchesHigh: 150 },
-      },
+      linkedProjects: [
+        {
+          group: null,
+          id: "proj-1",
+          overCount: 1,
+          chart: { id: "chart-1", name: "Dragon Queen", stitchesWide: 200, stitchesHigh: 150 },
+        },
+      ],
     });
     render(<FabricDetail fabric={fabric} fabricBrands={mockBrands} projects={mockProjects} />);
 
@@ -123,15 +128,17 @@ describe("FabricDetail", () => {
   });
 
   it("sizes the project at the effective count when it is stitched over two", () => {
-    const fabric = makeFabricWithProject({
+    const fabric = makeFabricWithProjects({
       shortestEdgeInches: 24,
       longestEdgeInches: 30,
-      linkedProjectId: "proj-1",
-      linkedProject: {
-        id: "proj-1",
-        overCount: 2,
-        chart: { id: "chart-1", name: "Dragon Queen", stitchesWide: 200, stitchesHigh: 150 },
-      },
+      linkedProjects: [
+        {
+          group: null,
+          id: "proj-1",
+          overCount: 2,
+          chart: { id: "chart-1", name: "Dragon Queen", stitchesWide: 200, stitchesHigh: 150 },
+        },
+      ],
     });
     render(<FabricDetail fabric={fabric} fabricBrands={mockBrands} projects={mockProjects} />);
 
@@ -141,15 +148,17 @@ describe("FabricDetail", () => {
   });
 
   it("says on the fabric page when the project is stitched over two", () => {
-    const fabric = makeFabricWithProject({
+    const fabric = makeFabricWithProjects({
       shortestEdgeInches: 40,
       longestEdgeInches: 50,
-      linkedProjectId: "proj-1",
-      linkedProject: {
-        id: "proj-1",
-        overCount: 2,
-        chart: { id: "chart-1", name: "Dragon Queen", stitchesWide: 200, stitchesHigh: 150 },
-      },
+      linkedProjects: [
+        {
+          group: null,
+          id: "proj-1",
+          overCount: 2,
+          chart: { id: "chart-1", name: "Dragon Queen", stitchesWide: 200, stitchesHigh: 150 },
+        },
+      ],
     });
     render(<FabricDetail fabric={fabric} fabricBrands={mockBrands} projects={mockProjects} />);
 
@@ -158,15 +167,17 @@ describe("FabricDetail", () => {
   });
 
   it("says nothing about over-count when the project is stitched over one", () => {
-    const fabric = makeFabricWithProject({
+    const fabric = makeFabricWithProjects({
       shortestEdgeInches: 24,
       longestEdgeInches: 30,
-      linkedProjectId: "proj-1",
-      linkedProject: {
-        id: "proj-1",
-        overCount: 1,
-        chart: { id: "chart-1", name: "Dragon Queen", stitchesWide: 200, stitchesHigh: 150 },
-      },
+      linkedProjects: [
+        {
+          group: null,
+          id: "proj-1",
+          overCount: 1,
+          chart: { id: "chart-1", name: "Dragon Queen", stitchesWide: 200, stitchesHigh: 150 },
+        },
+      ],
     });
     render(<FabricDetail fabric={fabric} fabricBrands={mockBrands} projects={mockProjects} />);
 
@@ -175,13 +186,15 @@ describe("FabricDetail", () => {
   });
 
   it("does not render size calculator when project has no stitch dimensions", () => {
-    const fabric = makeFabricWithProject({
-      linkedProjectId: "proj-1",
-      linkedProject: {
-        id: "proj-1",
-        overCount: 1,
-        chart: { id: "chart-1", name: "Dragon Queen", stitchesWide: 0, stitchesHigh: 0 },
-      },
+    const fabric = makeFabricWithProjects({
+      linkedProjects: [
+        {
+          group: null,
+          id: "proj-1",
+          overCount: 1,
+          chart: { id: "chart-1", name: "Dragon Queen", stitchesWide: 0, stitchesHigh: 0 },
+        },
+      ],
     });
     render(<FabricDetail fabric={fabric} fabricBrands={mockBrands} projects={mockProjects} />);
 
@@ -190,8 +203,79 @@ describe("FabricDetail", () => {
     expect(screen.queryByText("Size Calculator")).not.toBeInTheDocument();
   });
 
+  describe("a piece several projects are on", () => {
+    const TRIO = { id: "trio", name: "Day of the Dead Trio" };
+    const on = (name: string, group: typeof TRIO | null = TRIO) => ({
+      id: name,
+      overCount: 1,
+      group,
+      chart: { id: `${name}-chart`, name, stitchesWide: 64, stitchesHigh: 50 },
+    });
+    const open = (linkedProjects: FabricWithProjects["linkedProjects"]) =>
+      render(
+        <FabricDetail
+          fabric={makeFabricWithProjects({ linkedProjects })}
+          fabricBrands={mockBrands}
+          projects={mockProjects}
+        />,
+      );
+
+    it("lists them all as links, with a link to their shared page", () => {
+      open([on("Skull"), on("Marigolds"), on("Guitar")]);
+
+      expect(screen.getByText("Linked Projects")).toBeInTheDocument();
+      for (const name of ["Skull", "Marigolds", "Guitar"]) {
+        expect(screen.getByRole("link", { name })).toHaveAttribute("href", `/charts/${name}-chart`);
+      }
+      expect(screen.getByRole("link", { name: "Day of the Dead Trio" })).toHaveAttribute(
+        "href",
+        "/charts/shared/trio",
+      );
+    });
+
+    it("names no shared projects once they do not all share", () => {
+      open([on("Skull"), on("Guitar", null)]);
+
+      expect(screen.getByRole("link", { name: "Guitar" })).toBeInTheDocument();
+      expect(screen.queryByText(/Shared projects/)).not.toBeInTheDocument();
+    });
+
+    it("gives no verdict on fit", () => {
+      open([on("Skull"), on("Guitar")]);
+
+      expect(screen.queryByText(/Size Calculator/i)).not.toBeInTheDocument();
+      expect(screen.queryByText(/Fits|Too small/)).not.toBeInTheDocument();
+    });
+
+    it("names them all before it is deleted", async () => {
+      open([on("Skull"), on("Marigolds"), on("Guitar")]);
+
+      await userEvent.click(screen.getByRole("button", { name: "Delete" }));
+
+      expect(
+        screen.getByText(
+          'Delete "White Aida 14ct"? This will unlink it from Skull, Marigolds and Guitar.',
+        ),
+      ).toBeInTheDocument();
+    });
+  });
+
+  it("says nothing about a project when it deletes a piece none is on", async () => {
+    render(
+      <FabricDetail
+        fabric={makeFabricWithProjects()}
+        fabricBrands={mockBrands}
+        projects={mockProjects}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Delete" }));
+
+    expect(screen.getByText('Delete "White Aida 14ct"?')).toBeInTheDocument();
+  });
+
   it("shows edit and delete buttons", () => {
-    const fabric = makeFabricWithProject();
+    const fabric = makeFabricWithProjects();
     render(<FabricDetail fabric={fabric} fabricBrands={mockBrands} projects={mockProjects} />);
 
     expect(screen.getByRole("button", { name: /Edit/i })).toBeInTheDocument();
@@ -199,7 +283,7 @@ describe("FabricDetail", () => {
   });
 
   it("shows breadcrumb with link back to /fabric", () => {
-    const fabric = makeFabricWithProject();
+    const fabric = makeFabricWithProjects();
     render(<FabricDetail fabric={fabric} fabricBrands={mockBrands} projects={mockProjects} />);
 
     const breadcrumbLink = screen.getByRole("link", { name: "Fabric" });

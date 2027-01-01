@@ -328,9 +328,7 @@ describe("fabric-actions", () => {
         userId: "user-1",
         chartId: "chart-1",
       });
-      mockPrisma.fabric.create.mockResolvedValueOnce(
-        createMockFabric({ linkedProjectId: "proj-1" }),
-      );
+      mockPrisma.fabric.create.mockResolvedValueOnce(createMockFabric({}));
       const { createFabric } = await import("./fabric-actions");
 
       await createFabric(dataWithProject);
@@ -343,9 +341,7 @@ describe("fabric-actions", () => {
       mockPrisma.project.findUnique
         .mockResolvedValueOnce({ userId: "user-1", chartId: "chart-1" })
         .mockResolvedValueOnce(createMockProjectForNeeds({ fabric: { count: 18 } }));
-      mockPrisma.fabric.create.mockResolvedValueOnce(
-        createMockFabric({ linkedProjectId: "proj-1" }),
-      );
+      mockPrisma.fabric.create.mockResolvedValueOnce(createMockFabric({}));
       mockPrisma.projectThread.updateMany.mockResolvedValueOnce({ count: 1 });
       const { createFabric } = await import("./fabric-actions");
 
@@ -378,9 +374,7 @@ describe("fabric-actions", () => {
       mockPrisma.project.findUnique
         .mockResolvedValueOnce({ userId: "user-1", chartId: "chart-1" })
         .mockResolvedValueOnce(createMockProjectForNeeds({ fabric: { count: 18 } }));
-      mockPrisma.fabric.create.mockResolvedValueOnce(
-        createMockFabric({ linkedProjectId: "proj-1" }),
-      );
+      mockPrisma.fabric.create.mockResolvedValueOnce(createMockFabric({}));
       mockPrisma.projectThread.updateMany.mockResolvedValueOnce({ count: 1 });
       const { revalidateTag } = await import("next/cache");
       const { createFabric } = await import("./fabric-actions");
@@ -470,9 +464,7 @@ describe("fabric-actions", () => {
 
     it("allows create when linkedProjectId belongs to authenticated user", async () => {
       mockPrisma.project.findUnique.mockResolvedValueOnce({ userId: "user-1" });
-      mockPrisma.fabric.create.mockResolvedValueOnce(
-        createMockFabric({ name: "Test", linkedProjectId: "proj-1" }),
-      );
+      mockPrisma.fabric.create.mockResolvedValueOnce(createMockFabric({ name: "Test" }));
       const { createFabric } = await import("./fabric-actions");
 
       const result = await createFabric({ ...validFabricData, linkedProjectId: "proj-1" });
@@ -824,9 +816,7 @@ describe("fabric-actions", () => {
 
     it("allows update when the incoming linkedProjectId belongs to the authenticated user", async () => {
       mockPrisma.project.findUnique.mockResolvedValueOnce({ userId: "user-1" });
-      mockPrisma.fabric.update.mockResolvedValueOnce(
-        createMockFabric({ id: "fabric-1", linkedProjectId: "proj-1" }),
-      );
+      mockPrisma.fabric.update.mockResolvedValueOnce(createMockFabric({ id: "fabric-1" }));
       const { updateFabric } = await import("./fabric-actions");
 
       const result = await updateFabric("fabric-1", {
@@ -959,7 +949,7 @@ describe("fabric-actions", () => {
   describe("getFabric", () => {
     it("returns fabric with brand and linked project details", async () => {
       const fabricWithRelations = {
-        ...createMockFabric({ id: "fabric-1", linkedProjectId: "proj-1" }),
+        ...createMockFabric({ id: "fabric-1" }),
         brand: createMockFabricBrand({ id: "fb-1", name: "Zweigart" }),
         linkedProjects: [
           {
@@ -976,14 +966,16 @@ describe("fabric-actions", () => {
 
       expect(result).not.toBeNull();
       expect(result!.brand.name).toBe("Zweigart");
-      expect(result!.linkedProject).not.toBeNull();
-      expect(result!.linkedProject!.chart.name).toBe("Test Chart");
+      expect(result!.linkedProjects).toHaveLength(1);
+      expect(result!.linkedProjects[0].chart.name).toBe("Test Chart");
       expect(mockPrisma.fabric.findUnique).toHaveBeenCalledWith({
         where: { id: "fabric-1" },
         include: {
           brand: true,
           linkedProjects: {
+            orderBy: [{ groupJoinedAt: { sort: "asc", nulls: "last" } }, { id: "asc" }],
             include: {
+              group: { select: { id: true, name: true } },
               chart: { select: { id: true, name: true, stitchesWide: true, stitchesHigh: true } },
             },
           },
@@ -993,7 +985,7 @@ describe("fabric-actions", () => {
 
     it("returns null when linked project belongs to another user", async () => {
       const fabricWithRelations = {
-        ...createMockFabric({ id: "fabric-1", linkedProjectId: "proj-1" }),
+        ...createMockFabric({ id: "fabric-1" }),
         brand: createMockFabricBrand({ id: "fb-1", name: "Zweigart" }),
         linkedProjects: [
           {
@@ -1052,7 +1044,13 @@ describe("fabric-actions", () => {
         where: { linkedProjects: { every: { userId: "user-1" } } },
         include: {
           brand: true,
-          linkedProjects: { include: { chart: { select: { name: true } } } },
+          linkedProjects: {
+            orderBy: [{ groupJoinedAt: { sort: "asc", nulls: "last" } }, { id: "asc" }],
+            include: {
+              group: { select: { id: true, name: true } },
+              chart: { select: { name: true } },
+            },
+          },
         },
         orderBy: { name: "asc" },
       });
@@ -1093,7 +1091,7 @@ describe("fabric-actions", () => {
     it("includes currentProjectId fabric in results", async () => {
       mockPrisma.fabric.findMany.mockResolvedValueOnce([
         {
-          ...createMockFabric({ id: "fabric-1", linkedProjectId: "proj-1" }),
+          ...createMockFabric({ id: "fabric-1" }),
           brand: createMockFabricBrand({ name: "Zweigart" }),
         },
       ]);

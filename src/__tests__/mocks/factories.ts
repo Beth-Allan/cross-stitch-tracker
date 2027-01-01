@@ -559,7 +559,7 @@ export function createMockFabric(overrides?: Partial<Fabric>): Fabric {
     shortestEdgeInches: 18,
     longestEdgeInches: 24,
     needToBuy: false,
-    linkedProjectId: null,
+    linkedProjects: [],
     createdAt: new Date(),
     updatedAt: new Date(),
     ...overrides,
