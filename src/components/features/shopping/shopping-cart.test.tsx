@@ -12,6 +12,8 @@ vi.mock("@/lib/actions/shopping-cart-actions", () => ({
   updateSupplyAcquired: vi.fn().mockResolvedValue({ success: true }),
 }));
 
+vi.mock("@/lib/actions/shared-supply-actions", () => ({ saveSharedHave: vi.fn() }));
+
 vi.mock("sonner", () => ({
   toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
 }));
@@ -228,50 +230,50 @@ const mockData: ShoppingCartData = {
 
 describe("ShoppingCart", () => {
   it("renders 2 tabs (Projects and Shopping List)", () => {
-    render(<ShoppingCart data={mockData} imageUrls={{}} />);
+    render(<ShoppingCart data={{ unshared: mockData, shared: [] }} imageUrls={{}} />);
     expect(screen.getByText("Projects")).toBeInTheDocument();
     expect(screen.getByText(/Shopping List/)).toBeInTheDocument();
   });
 
   it("renders view toggle with By Project and By Supply Type", () => {
-    render(<ShoppingCart data={mockData} imageUrls={{}} />);
+    render(<ShoppingCart data={{ unshared: mockData, shared: [] }} imageUrls={{}} />);
     expect(screen.getByText("By Project")).toBeInTheDocument();
     expect(screen.getByText("By Supply Type")).toBeInTheDocument();
   });
 
   it("defaults to By Project view", () => {
-    render(<ShoppingCart data={mockData} imageUrls={{}} />);
+    render(<ShoppingCart data={{ unshared: mockData, shared: [] }} imageUrls={{}} />);
     const byProjectBtn = screen.getByText("By Project");
     expect(byProjectBtn).toHaveAttribute("aria-pressed", "true");
   });
 
   it("shows project accordion in By Project view", () => {
-    render(<ShoppingCart data={mockData} imageUrls={{}} />);
+    render(<ShoppingCart data={{ unshared: mockData, shared: [] }} imageUrls={{}} />);
     expect(screen.getByText("Forest Sampler")).toBeInTheDocument();
     expect(screen.getByText("Ocean Waves")).toBeInTheDocument();
   });
 
   it("renders ShoppingForBar with empty state when no projects selected", () => {
-    render(<ShoppingCart data={mockData} imageUrls={{}} />);
+    render(<ShoppingCart data={{ unshared: mockData, shared: [] }} imageUrls={{}} />);
     expect(screen.getByText(/No projects selected/)).toBeInTheDocument();
   });
 
   it("shopping list tab shows disabled opacity when no projects selected", () => {
-    render(<ShoppingCart data={mockData} imageUrls={{}} />);
+    render(<ShoppingCart data={{ unshared: mockData, shared: [] }} imageUrls={{}} />);
     const listTab = screen.getByText(/Shopping List/).closest("button");
     expect(listTab?.className).toContain("opacity-50");
   });
 
   it("shows ShoppingForBar with selected project names", () => {
     localStore["shopping-cart-selected-projects"] = JSON.stringify(["p1"]);
-    render(<ShoppingCart data={mockData} imageUrls={{}} />);
+    render(<ShoppingCart data={{ unshared: mockData, shared: [] }} imageUrls={{}} />);
     expect(screen.getByText("Shopping for:")).toBeInTheDocument();
     expect(screen.getByLabelText("Remove Forest Sampler")).toBeInTheDocument();
   });
 
   it("opens an unticked project's row to its own supplies, and leaves the list to ticked ones", async () => {
     const user = userEvent.setup();
-    render(<ShoppingCart data={mockData} imageUrls={{}} />);
+    render(<ShoppingCart data={{ unshared: mockData, shared: [] }} imageUrls={{}} />);
 
     await user.click(screen.getByRole("button", { name: "Expand Ocean Waves supplies" }));
 
@@ -282,7 +284,7 @@ describe("ShoppingCart", () => {
 
   it("filtering by selected projects returns correct subset", () => {
     localStore["shopping-cart-selected-projects"] = JSON.stringify(["p2"]);
-    render(<ShoppingCart data={mockData} imageUrls={{}} />);
+    render(<ShoppingCart data={{ unshared: mockData, shared: [] }} imageUrls={{}} />);
     expect(screen.getByText("Shopping for:")).toBeInTheDocument();
     expect(screen.getByLabelText("Remove Ocean Waves")).toBeInTheDocument();
   });
@@ -290,7 +292,7 @@ describe("ShoppingCart", () => {
   it("switches to By Supply Type view when toggled", async () => {
     localStore["shopping-cart-selected-projects"] = JSON.stringify(["p1"]);
     const user = userEvent.setup();
-    render(<ShoppingCart data={mockData} imageUrls={{}} />);
+    render(<ShoppingCart data={{ unshared: mockData, shared: [] }} imageUrls={{}} />);
 
     await user.click(screen.getByText("By Supply Type"));
 
@@ -300,7 +302,7 @@ describe("ShoppingCart", () => {
 
   it("persists view mode in localStorage", async () => {
     const user = userEvent.setup();
-    render(<ShoppingCart data={mockData} imageUrls={{}} />);
+    render(<ShoppingCart data={{ unshared: mockData, shared: [] }} imageUrls={{}} />);
 
     await user.click(screen.getByText("By Supply Type"));
 
@@ -310,14 +312,14 @@ describe("ShoppingCart", () => {
   it("restores persisted view mode", () => {
     localStore["shopping-cart-view-mode"] = "by-supply";
     localStore["shopping-cart-selected-projects"] = JSON.stringify(["p1"]);
-    render(<ShoppingCart data={mockData} imageUrls={{}} />);
+    render(<ShoppingCart data={{ unshared: mockData, shared: [] }} imageUrls={{}} />);
     expect(screen.getByText("By Supply Type")).toHaveAttribute("aria-pressed", "true");
   });
 
   describe("Project search", () => {
     it("typing in project search filters displayed projects by name", async () => {
       const user = userEvent.setup();
-      render(<ShoppingCart data={mockData} imageUrls={{}} />);
+      render(<ShoppingCart data={{ unshared: mockData, shared: [] }} imageUrls={{}} />);
 
       const search = screen.getByRole("searchbox", { name: "Search projects" });
       await user.type(search, "Forest");
@@ -330,7 +332,7 @@ describe("ShoppingCart", () => {
     it("project search filters projects in By Supply view too", async () => {
       const user = userEvent.setup();
       localStore["shopping-cart-selected-projects"] = JSON.stringify(["p1", "p2"]);
-      render(<ShoppingCart data={mockData} imageUrls={{}} />);
+      render(<ShoppingCart data={{ unshared: mockData, shared: [] }} imageUrls={{}} />);
 
       const search = screen.getByRole("searchbox", { name: "Search projects" });
       await user.type(search, "Ocean");
@@ -343,7 +345,7 @@ describe("ShoppingCart", () => {
 
     it("clicking 'Select visible' when search is active selects only visible projects", async () => {
       const user = userEvent.setup();
-      render(<ShoppingCart data={mockData} imageUrls={{}} />);
+      render(<ShoppingCart data={{ unshared: mockData, shared: [] }} imageUrls={{}} />);
 
       const search = screen.getByRole("searchbox", { name: "Search projects" });
       await user.type(search, "Ocean");
@@ -358,7 +360,7 @@ describe("ShoppingCart", () => {
     it("selecting projects then searching does not deselect hidden projects", async () => {
       const user = userEvent.setup();
       localStore["shopping-cart-selected-projects"] = JSON.stringify(["p1"]);
-      render(<ShoppingCart data={mockData} imageUrls={{}} />);
+      render(<ShoppingCart data={{ unshared: mockData, shared: [] }} imageUrls={{}} />);
 
       const search = screen.getByRole("searchbox", { name: "Search projects" });
       await user.type(search, "Ocean");
@@ -368,7 +370,7 @@ describe("ShoppingCart", () => {
 
     it("iterative selection works across multiple searches", async () => {
       const user = userEvent.setup();
-      render(<ShoppingCart data={mockData} imageUrls={{}} />);
+      render(<ShoppingCart data={{ unshared: mockData, shared: [] }} imageUrls={{}} />);
 
       const search = screen.getByRole("searchbox", { name: "Search projects" });
       await user.type(search, "Ocean");
@@ -384,7 +386,7 @@ describe("ShoppingCart", () => {
 
     it("'Select all' changes to 'Select visible' when search is active", async () => {
       const user = userEvent.setup();
-      render(<ShoppingCart data={mockData} imageUrls={{}} />);
+      render(<ShoppingCart data={{ unshared: mockData, shared: [] }} imageUrls={{}} />);
 
       expect(screen.getAllByText("Select all").length).toBeGreaterThan(0);
       expect(screen.queryByText("Select visible")).not.toBeInTheDocument();
@@ -398,7 +400,7 @@ describe("ShoppingCart", () => {
     it("SelectionCounter shows filtered/total counts during search", async () => {
       const user = userEvent.setup();
       localStore["shopping-cart-selected-projects"] = JSON.stringify(["p1", "p2"]);
-      render(<ShoppingCart data={mockData} imageUrls={{}} />);
+      render(<ShoppingCart data={{ unshared: mockData, shared: [] }} imageUrls={{}} />);
 
       const search = screen.getByRole("searchbox", { name: "Search projects" });
       await user.type(search, "Ocean");
@@ -410,7 +412,7 @@ describe("ShoppingCart", () => {
     it("clearing search shows all projects with previous selections intact", async () => {
       const user = userEvent.setup();
       localStore["shopping-cart-selected-projects"] = JSON.stringify(["p1"]);
-      render(<ShoppingCart data={mockData} imageUrls={{}} />);
+      render(<ShoppingCart data={{ unshared: mockData, shared: [] }} imageUrls={{}} />);
 
       const search = screen.getByRole("searchbox", { name: "Search projects" });
       await user.type(search, "Forest");
@@ -426,7 +428,9 @@ describe("ShoppingCart", () => {
   describe("Shopping-for bar pill styling (UX-06)", () => {
     it("pill elements have rounded-lg class (not rounded-full)", () => {
       localStore["shopping-cart-selected-projects"] = JSON.stringify(["p1"]);
-      const { container } = render(<ShoppingCart data={mockData} imageUrls={{}} />);
+      const { container } = render(
+        <ShoppingCart data={{ unshared: mockData, shared: [] }} imageUrls={{}} />,
+      );
       const pills = container.querySelectorAll('[class*="bg-selected"]');
       const pill = Array.from(pills).find((el) => el.textContent?.includes("Forest Sampler"));
       expect(pill).toBeTruthy();
@@ -436,7 +440,9 @@ describe("ShoppingCart", () => {
 
     it("pill elements have border and border-selected-border classes", () => {
       localStore["shopping-cart-selected-projects"] = JSON.stringify(["p1"]);
-      const { container } = render(<ShoppingCart data={mockData} imageUrls={{}} />);
+      const { container } = render(
+        <ShoppingCart data={{ unshared: mockData, shared: [] }} imageUrls={{}} />,
+      );
       const pills = container.querySelectorAll('[class*="bg-selected"]');
       const pill = Array.from(pills).find((el) => el.textContent?.includes("Forest Sampler"));
       expect(pill).toBeTruthy();
@@ -504,7 +510,7 @@ describe("ShoppingCart", () => {
 
     it("counts it in the Shopping List badge as still to buy", () => {
       localStore["shopping-cart-selected-projects"] = JSON.stringify(["pu"]);
-      render(<ShoppingCart data={unknownData} imageUrls={{}} />);
+      render(<ShoppingCart data={{ unshared: unknownData, shared: [] }} imageUrls={{}} />);
 
       const listTab = screen.getByText(/Shopping List/).closest("button")!;
       expect(within(listTab).getByText("1")).toBeInTheDocument();
@@ -513,7 +519,7 @@ describe("ShoppingCart", () => {
     it("shows it as Unknown on the shopping list", async () => {
       localStore["shopping-cart-selected-projects"] = JSON.stringify(["pu"]);
       const user = userEvent.setup();
-      render(<ShoppingCart data={unknownData} imageUrls={{}} />);
+      render(<ShoppingCart data={{ unshared: unknownData, shared: [] }} imageUrls={{}} />);
 
       await user.click(screen.getByText(/Shopping List/));
 
@@ -533,7 +539,7 @@ describe("ShoppingCart", () => {
       localStore["shopping-cart-selected-projects"] = JSON.stringify(["p1"]);
       vi.mocked(updateSupplyAcquired).mockResolvedValue({ success: true });
       const user = userEvent.setup();
-      render(<ShoppingCart data={mockData} imageUrls={{}} />);
+      render(<ShoppingCart data={{ unshared: mockData, shared: [] }} imageUrls={{}} />);
 
       await user.click(screen.getByText("By Supply Type"));
 
@@ -549,7 +555,7 @@ describe("ShoppingCart", () => {
       localStore["shopping-cart-selected-projects"] = JSON.stringify(["p1"]);
       vi.mocked(updateSupplyAcquired).mockResolvedValue({ success: true });
       const user = userEvent.setup();
-      render(<ShoppingCart data={mockData} imageUrls={{}} />);
+      render(<ShoppingCart data={{ unshared: mockData, shared: [] }} imageUrls={{}} />);
 
       await user.click(screen.getByText("By Supply Type"));
 
@@ -566,7 +572,7 @@ describe("ShoppingCart", () => {
       vi.mocked(toast.success).mockClear();
       vi.mocked(updateSupplyAcquired).mockResolvedValue({ success: true, have: 1 });
       const user = userEvent.setup();
-      render(<ShoppingCart data={mockData} imageUrls={{}} />);
+      render(<ShoppingCart data={{ unshared: mockData, shared: [] }} imageUrls={{}} />);
 
       await user.click(screen.getByText("By Supply Type"));
       await user.click(screen.getAllByRole("button", { name: "Increment quantity" })[0]);
@@ -587,7 +593,7 @@ describe("ShoppingCart", () => {
         error: "DB error",
       });
       const user = userEvent.setup();
-      render(<ShoppingCart data={mockData} imageUrls={{}} />);
+      render(<ShoppingCart data={{ unshared: mockData, shared: [] }} imageUrls={{}} />);
 
       await user.click(screen.getByText("By Supply Type"));
 

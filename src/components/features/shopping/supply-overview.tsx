@@ -7,17 +7,16 @@ import { ColorSwatch } from "@/components/features/supplies/color-swatch";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SearchInput } from "./search-input";
 import { QuantityControl } from "./quantity-control";
-import type { ShoppingSupplyNeed, ShoppingFabricNeed } from "@/types/dashboard";
-import type { OnUpdateAcquired } from "@/types/shopping";
+import type { OnUpdateAcquired, ShoppingFabricLine, ShoppingLine } from "@/types/shopping";
 import { hasCeiling, isStillToBuy } from "@/lib/utils/kitting";
 import { brandWithLine } from "@/lib/utils/supply-label";
 import { DiscontinuedLine } from "@/components/features/supplies/discontinued-mark";
 
 interface SupplyOverviewProps {
-  threads: ShoppingSupplyNeed[];
-  beads: ShoppingSupplyNeed[];
-  specialty: ShoppingSupplyNeed[];
-  fabrics: ShoppingFabricNeed[];
+  threads: ShoppingLine[];
+  beads: ShoppingLine[];
+  specialty: ShoppingLine[];
+  fabrics: ShoppingFabricLine[];
   onUpdateAcquired: OnUpdateAcquired;
   pendingIds: Set<string>;
   failedIds: Set<string>;
@@ -42,10 +41,10 @@ interface AggregatedSupply {
   unknownCount: number;
   /** Why the total may still grow, a line for each project whose parts are not all counted. */
   soFar: string[];
-  items: [ShoppingSupplyNeed, ...ShoppingSupplyNeed[]];
+  items: [ShoppingLine, ...ShoppingLine[]];
 }
 
-function aggregateSupplies(supplies: ShoppingSupplyNeed[]): AggregatedSupply[] {
+function aggregateSupplies(supplies: ShoppingLine[]): AggregatedSupply[] {
   const map = new Map<string, Omit<AggregatedSupply, "soFar">>();
 
   for (const supply of supplies) {
@@ -79,10 +78,10 @@ function aggregateSupplies(supplies: ShoppingSupplyNeed[]): AggregatedSupply[] {
 }
 
 /** How many of `removed` each line gives up: what one holds past its known need goes first. */
-function takeBack(items: ShoppingSupplyNeed[], removed: number): Map<ShoppingSupplyNeed, number> {
-  const shares = new Map<ShoppingSupplyNeed, number>();
+function takeBack(items: ShoppingLine[], removed: number): Map<ShoppingLine, number> {
+  const shares = new Map<ShoppingLine, number>();
   let remaining = removed;
-  const take = (item: ShoppingSupplyNeed, spare: number) => {
+  const take = (item: ShoppingLine, spare: number) => {
     const share = Math.min(spare, remaining);
     if (share <= 0) return;
     shares.set(item, (shares.get(item) ?? 0) + share);
@@ -95,10 +94,11 @@ function takeBack(items: ShoppingSupplyNeed[], removed: number): Map<ShoppingSup
   return shares;
 }
 
-function soFarReasons(items: ShoppingSupplyNeed[]): string[] {
-  return items.flatMap(({ soFar, projectName }) => {
+function soFarReasons(items: ShoppingLine[]): string[] {
+  return items.flatMap(({ soFar, projectName, isShared }) => {
     if (!soFar) return [];
-    return [items.length === 1 ? soFar : `${projectName}: ${soFar}`];
+    // A shared line's reason names its project already
+    return [items.length === 1 || isShared ? soFar : `${projectName}: ${soFar}`];
   });
 }
 
@@ -116,8 +116,8 @@ function isStillNeeded(supply: AggregatedSupply): boolean {
  * rest goes to the first line with no ceiling, which would otherwise take every skein and leave a
  * known need short.
  */
-function shareOut(items: ShoppingSupplyNeed[], added: number): Map<ShoppingSupplyNeed, number> {
-  const shares = new Map<ShoppingSupplyNeed, number>();
+function shareOut(items: ShoppingLine[], added: number): Map<ShoppingLine, number> {
+  const shares = new Map<ShoppingLine, number>();
   let remaining = added;
   for (const item of items) {
     if (item.quantityRequired === null) continue;
@@ -374,7 +374,7 @@ function AggregatedSupplyRow({
   );
 }
 
-function FabricSection({ fabrics }: { fabrics: ShoppingFabricNeed[] }) {
+function FabricSection({ fabrics }: { fabrics: ShoppingFabricLine[] }) {
   return (
     <div>
       <h3 className="font-heading text-foreground mb-2 text-base font-semibold">
@@ -393,6 +393,7 @@ function FabricSection({ fabrics }: { fabrics: ShoppingFabricNeed[] }) {
               <span className="text-foreground text-sm font-semibold">{fabric.projectName}</span>
               <p className="text-muted-foreground mt-1 text-xs">
                 {fabric.stitchesWide} × {fabric.stitchesHigh} stitches
+                {fabric.sharedIn && ` · one of ${fabric.sharedIn.name}`}
               </p>
               <p className="text-warning mt-1 text-xs">Needs fabric</p>
             </div>

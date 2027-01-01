@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, ChevronRight, ShoppingBag } from "lucide-react";
+import { ChevronDown, ChevronRight, Link2, ShoppingBag } from "lucide-react";
 import { FILLED_BAG } from "@/components/features/charts/chart-mark-button";
 import { cn } from "@/lib/utils";
 import { STATUS_CONFIG } from "@/lib/utils/status";
@@ -14,8 +14,13 @@ export const STATUS_GROUP_ORDER: ProjectStatus[] = [
   "KITTED",
 ];
 
-/** A project marked "Kit up first" is under that heading, whatever its status. */
-export type ShoppingGroup = ProjectStatus | "KIT_UP_FIRST";
+/**
+ * Shared projects are under a heading of their own, and a project marked "Kit up first" is under
+ * that one, whatever its status.
+ */
+export type ShoppingGroup = ProjectStatus | "KIT_UP_FIRST" | "SHARED";
+
+const OWN_HEADINGS = { SHARED: "Shared projects", KIT_UP_FIRST: "Kit up first" };
 
 export const SHOPPING_GROUP_ORDER: ShoppingGroup[] = ["KIT_UP_FIRST", ...STATUS_GROUP_ORDER];
 
@@ -36,7 +41,10 @@ export function StatusGroup({
   onSelectAll,
   children,
 }: StatusGroupProps) {
-  const label = group === "KIT_UP_FIRST" ? "Kit up first" : STATUS_CONFIG[group].label;
+  const label =
+    group === "SHARED" || group === "KIT_UP_FIRST"
+      ? OWN_HEADINGS[group]
+      : STATUS_CONFIG[group].label;
 
   return (
     <div role="group" aria-labelledby={`group-${group}`}>
@@ -53,7 +61,9 @@ export function StatusGroup({
           ) : (
             <ChevronRight className="text-muted-foreground h-4 w-4" />
           )}
-          {group === "KIT_UP_FIRST" ? (
+          {group === "SHARED" ? (
+            <Link2 aria-hidden="true" className="text-muted-foreground size-4" />
+          ) : group === "KIT_UP_FIRST" ? (
             <ShoppingBag
               aria-hidden="true"
               strokeWidth={1.75}
@@ -77,7 +87,9 @@ export function StatusGroup({
           type="button"
           onClick={onSelectAll}
           className="text-progress-foreground hover:text-selected-foreground text-xs font-medium transition-colors"
-          aria-label={`Select all ${label} projects`}
+          aria-label={
+            group === "SHARED" ? "Select all shared projects" : `Select all ${label} projects`
+          }
         >
           Select all
         </button>

@@ -41,6 +41,20 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2027-01-01 · D-189 · On the shopping list, each shared project keeps its own "Kit up first" bag, shown once their row is open — ruled at `/work-item G-14`
+
+**What needed a ruling.** Shared projects become one row on the Shopping page, and the bag at the end of a row belongs to
+one project. DS-8's drawing of the row shows no bag, and the brief asks for one without saying where.
+
+**Surfaced to Beth** as three places: one each, listed with its status when the row is opened (recommended: the bags then
+always match Browse, and she can still mark just one); one bag for all of them, filled only when every one is marked; or
+none here.
+
+**Her ruling, 2027-01-01.** "One each, when opened (Recommended)".
+
+**What it changes.** §6 of the canon says so. A marked shared project stays under the "Shared projects" heading, not under
+"Kit up first", since its row stands for all of them.
+
 ### 2027-01-01 · D-188 · Deleting a shared project's chart leaves the skeins of a colour it does not use with the others — ruled at `/work-item G-11b`
 
 **What needed a ruling.** D-183 ③ keeps a skein recorded on an unticked line with the shared projects when its project is

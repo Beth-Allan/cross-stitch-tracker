@@ -242,7 +242,8 @@ export interface SharedShoppingEntry {
   sharedProjectsId: string;
   name: string;
   /** Every project in it, finished or not, in the order they joined */
-  projects: (Pick<SharedProject, "id" | "name" | "status" | "coverKey"> & { hasFabric: boolean })[];
+  projects: (Pick<SharedProject, "id" | "chartId" | "name" | "status" | "coverKey"> &
+    Pick<ShoppingCartProject, "hasFabric" | "canKitUpFirst" | "kitUpFirst">)[];
   threads: SharedShoppingNeed[];
   beads: SharedShoppingNeed[];
   specialty: SharedShoppingNeed[];

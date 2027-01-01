@@ -16,6 +16,7 @@ import type {
   ShoppingList,
 } from "@/types/dashboard";
 import type { SharedSupplyRow } from "@/types/shared-projects";
+import { EMPTY_PROJECT_SUPPLIES, summariseSharedSupplies } from "@/lib/queries/project-supplies";
 import { getSharedSupplyList } from "@/lib/queries/shared-supply-list";
 import { firstValidationMessage } from "@/lib/utils/action-errors";
 import { wholeNumber, ZOD3_WORDING } from "@/lib/validations/fields";
@@ -184,13 +185,14 @@ export async function getShoppingCartData(): Promise<ShoppingCartData> {
 
 /**
  * The shopping list with shared projects as one entry, so a colour they share is bought once. They
- * stay on it until every one is finished. No screen reads it yet.
+ * stay on it until every one is finished.
  */
 export async function getShoppingList(): Promise<ShoppingList> {
   const user = await requireAuth();
 
-  const [cart, groups] = await Promise.all([
+  const [cart, sharedSupplies, groups] = await Promise.all([
     getShoppingCartData(),
+    summariseSharedSupplies({ userId: user.id, groupId: { not: null } }),
     prisma.projectGroup.findMany({
       where: { userId: user.id, projects: { some: { status: { notIn: ["FINISHED", "FFO"] } } } },
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],
@@ -201,8 +203,17 @@ export async function getShoppingList(): Promise<ShoppingList> {
           orderBy: [{ groupJoinedAt: "asc" }, { id: "asc" }],
           select: {
             id: true,
+            chartId: true,
             status: true,
-            chart: { select: { name: true, coverImageUrl: true, coverThumbnailUrl: true } },
+            kitUpFirst: true,
+            chart: {
+              select: {
+                name: true,
+                isFormalKit: true,
+                coverImageUrl: true,
+                coverThumbnailUrl: true,
+              },
+            },
             fabric: { select: { id: true } },
           },
         },
@@ -218,13 +229,25 @@ export async function getShoppingList(): Promise<ShoppingList> {
       return {
         sharedProjectsId: id,
         name,
-        projects: projects.map(({ id, status, chart, fabric }) => ({
-          id,
-          status,
-          name: chart.name,
-          coverKey: listCoverKey(chart),
-          hasFabric: fabric !== null,
-        })),
+        projects: projects.map(({ id, chartId, status, kitUpFirst, chart, fabric }) => {
+          const hasFabric = fabric !== null;
+          const somethingToKit = canKitUpFirst({
+            status,
+            isFormalKit: chart.isFormalKit,
+            hasFabric,
+            supplies: sharedSupplies.get(id) ?? EMPTY_PROJECT_SUPPLIES,
+          });
+          return {
+            id,
+            chartId,
+            status,
+            name: chart.name,
+            coverKey: listCoverKey(chart),
+            hasFabric,
+            canKitUpFirst: somethingToKit,
+            kitUpFirst: kitUpFirst && somethingToKit,
+          };
+        }),
         threads: needsOf("thread"),
         beads: needsOf("bead"),
         specialty: needsOf("specialty"),

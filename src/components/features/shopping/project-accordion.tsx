@@ -1,64 +1,64 @@
 "use client";
 
 import { Fragment, useCallback, useMemo, useState } from "react";
-import { CheckSquare, ChevronRight, Search, Square } from "lucide-react";
+import { Search } from "lucide-react";
 import Image from "next/image";
-import { cn } from "@/lib/utils";
 import { getObjectPositionStyle } from "@/lib/utils/focal-point";
 import { formatNumber } from "@/lib/utils/format-number";
-import { isStillToBuy } from "@/lib/utils/kitting";
+import { isStillToBuy, type SupplyLine } from "@/lib/utils/kitting";
+import { FINISHED_STATUSES } from "@/lib/utils/series-progress";
 import { KitUpFirstBag } from "@/components/features/charts/kit-up-first-bag";
 import { SizeBadge } from "@/components/features/charts/size-badge";
 import { StatusBadge } from "@/components/features/charts/status-badge";
-import { ColorSwatch } from "@/components/features/supplies/color-swatch";
 import { StatusGroup, SHOPPING_GROUP_ORDER, type ShoppingGroup } from "./status-group";
 import { SelectionCounter } from "./selection-counter";
 import { EmptyState } from "@/components/ui/empty-state";
-import { QuantityControl } from "./quantity-control";
-import type {
-  ShoppingCartProject,
-  ShoppingSupplyNeed,
-  ShoppingFabricNeed,
-} from "@/types/dashboard";
-import type { OnUpdateAcquired } from "@/types/shopping";
-import { brandWithLine } from "@/lib/utils/supply-label";
-import { DiscontinuedLine } from "@/components/features/supplies/discontinued-mark";
+import { EntryRow, FabricGroup, SupplyGroup } from "./entry-row";
+import { SharedEntryRow } from "./shared-entry-row";
+import type { SharedShoppingEntry, ShoppingCartProject } from "@/types/dashboard";
+import type { OnUpdateAcquired, ShoppingFabricLine, ShoppingLine } from "@/types/shopping";
 
-function buildIndex<T extends { projectId: string }>(items: T[]): Map<string, T[]> {
+function buildIndex<T>(items: T[], entryIdOf: (item: T) => string): Map<string, T[]> {
   const map = new Map<string, T[]>();
   for (const item of items) {
-    const arr = map.get(item.projectId);
+    const entryId = entryIdOf(item);
+    const arr = map.get(entryId);
     if (arr) arr.push(item);
-    else map.set(item.projectId, [item]);
+    else map.set(entryId, [item]);
   }
   return map;
 }
 
-/** What the row says is left to buy, or null for a project with nothing listed. */
+const entryOfLine = ({ projectId }: ShoppingLine) => projectId;
+const entryOfFabric = ({ sharedIn, projectId }: ShoppingFabricLine) => sharedIn?.id ?? projectId;
+
+/** What a row says is left to buy, or null where nothing is listed. */
 function leftToBuyLabel(
-  project: ShoppingCartProject,
-  supplies: ShoppingSupplyNeed[],
+  supplies: SupplyLine[],
+  { fabrics, hasFabric }: { fabrics: number; hasFabric: boolean },
 ): string | null {
-  const left = supplies.filter(isStillToBuy).length + (project.fabricNeeded ? 1 : 0);
+  const left = supplies.filter(isStillToBuy).length + fabrics;
   if (left > 0) return `${left} item${left !== 1 ? "s" : ""} needed`;
   if (supplies.length === 0) return null;
   // Fabric is a line on the list only once the chart's size is known, so its absence is said here.
-  return project.hasFabric ? "all bought" : "all bought but the fabric";
+  return hasFabric ? "all bought" : "all bought but the fabric";
 }
 
 interface ProjectAccordionProps {
   projects: ShoppingCartProject[];
+  shared: SharedShoppingEntry[];
+  /** What is ticked: a project's id, or shared projects' own */
   selectedIds: Set<string>;
   imageUrls: Record<string, string>;
-  /** Every project's supplies, ticked or not: a row opens to what it needs before it is ticked. */
-  threads: ShoppingSupplyNeed[];
-  beads: ShoppingSupplyNeed[];
-  specialty: ShoppingSupplyNeed[];
-  fabrics: ShoppingFabricNeed[];
-  onToggle: (projectId: string) => void;
+  /** Every row's supplies, ticked or not: it opens to what it needs before it is ticked. */
+  threads: ShoppingLine[];
+  beads: ShoppingLine[];
+  specialty: ShoppingLine[];
+  fabrics: ShoppingFabricLine[];
+  onToggle: (entryId: string) => void;
   onSelectAll: () => void;
   selectAllLabel: string;
-  onSelectGroup: (projectIds: string[]) => void;
+  onSelectGroup: (entryIds: string[]) => void;
   onUpdateAcquired: OnUpdateAcquired;
   pendingIds: Set<string>;
   failedIds: Set<string>;
@@ -73,6 +73,7 @@ interface ProjectAccordionProps {
 
 export function ProjectAccordion({
   projects,
+  shared,
   selectedIds,
   imageUrls,
   threads,
@@ -114,10 +115,38 @@ export function ProjectAccordion({
     return map;
   }, [projects]);
 
-  const threadsByProject = useMemo(() => buildIndex(threads), [threads]);
-  const beadsByProject = useMemo(() => buildIndex(beads), [beads]);
-  const specialtyByProject = useMemo(() => buildIndex(specialty), [specialty]);
-  const fabricsByProject = useMemo(() => buildIndex(fabrics), [fabrics]);
+  const threadsByEntry = useMemo(() => buildIndex(threads, entryOfLine), [threads]);
+  const beadsByEntry = useMemo(() => buildIndex(beads, entryOfLine), [beads]);
+  const specialtyByEntry = useMemo(() => buildIndex(specialty, entryOfLine), [specialty]);
+  const fabricsByEntry = useMemo(() => buildIndex(fabrics, entryOfFabric), [fabrics]);
+
+  const supplyContext = { selectedIds, onUpdateAcquired, pendingIds, failedIds };
+  const suppliesOf = (entryId: string) => (
+    <>
+      <SupplyGroup
+        {...supplyContext}
+        label="Threads"
+        type="thread"
+        supplies={threadsByEntry.get(entryId) ?? []}
+        allSupplies={threads}
+      />
+      <SupplyGroup
+        {...supplyContext}
+        label="Beads"
+        type="bead"
+        supplies={beadsByEntry.get(entryId) ?? []}
+        allSupplies={beads}
+      />
+      <SupplyGroup
+        {...supplyContext}
+        label="Specialty"
+        type="specialty"
+        supplies={specialtyByEntry.get(entryId) ?? []}
+        allSupplies={specialty}
+      />
+      <FabricGroup fabrics={fabricsByEntry.get(entryId) ?? []} />
+    </>
+  );
 
   const counterHeader = (
     <div className="mb-4 flex items-center justify-between">
@@ -138,7 +167,7 @@ export function ProjectAccordion({
     </div>
   );
 
-  if (projects.length === 0) {
+  if (projects.length + shared.length === 0) {
     return (
       <div>
         {counterHeader}
@@ -160,6 +189,43 @@ export function ProjectAccordion({
       {counterHeader}
 
       <div className="flex flex-col gap-4">
+        {shared.length > 0 && (
+          <StatusGroup
+            group="SHARED"
+            count={shared.length}
+            isExpanded={!collapsedGroups.has("SHARED")}
+            onToggle={() => onToggleGroup("SHARED")}
+            onSelectAll={() => onSelectGroup(shared.map((entry) => entry.sharedProjectsId))}
+          >
+            <div className="flex flex-col gap-2">
+              {shared.map((entry) => {
+                const id = entry.sharedProjectsId;
+                return (
+                  <SharedEntryRow
+                    key={id}
+                    entry={entry}
+                    imageUrls={imageUrls}
+                    leftToBuy={leftToBuyLabel(
+                      [...entry.threads, ...entry.beads, ...entry.specialty],
+                      {
+                        fabrics: entry.fabrics.length,
+                        hasFabric: entry.projects.every(
+                          ({ hasFabric, status }) => hasFabric || FINISHED_STATUSES.has(status),
+                        ),
+                      },
+                    )}
+                    isSelected={selectedIds.has(id)}
+                    onToggle={() => onToggle(id)}
+                    isExpanded={expandedIds.has(id)}
+                    onToggleExpand={() => toggleExpand(id)}
+                  >
+                    {suppliesOf(id)}
+                  </SharedEntryRow>
+                );
+              })}
+            </div>
+          </StatusGroup>
+        )}
         {SHOPPING_GROUP_ORDER.map((group) => {
           const groupProjects = groupedProjects.get(group);
           if (!groupProjects || groupProjects.length === 0) return null;
@@ -175,60 +241,34 @@ export function ProjectAccordion({
             >
               <div className="flex flex-col gap-2">
                 {groupProjects.map((project) => {
-                  const isSelected = selectedIds.has(project.projectId);
-                  const isExpanded = expandedIds.has(project.projectId);
                   const imageUrl = imageUrls[project.coverThumbnailUrl ?? ""];
 
-                  const projectThreads = threadsByProject.get(project.projectId) ?? [];
-                  const projectBeads = beadsByProject.get(project.projectId) ?? [];
-                  const projectSpecialty = specialtyByProject.get(project.projectId) ?? [];
-                  const projectFabric = fabricsByProject.get(project.projectId)?.[0];
+                  const projectThreads = threadsByEntry.get(project.projectId) ?? [];
+                  const projectBeads = beadsByEntry.get(project.projectId) ?? [];
+                  const projectSpecialty = specialtyByEntry.get(project.projectId) ?? [];
 
                   const { count: totalStitches, approximate } = project.total;
                   const details = [
                     project.designerName,
-                    leftToBuyLabel(project, [
-                      ...projectThreads,
-                      ...projectBeads,
-                      ...projectSpecialty,
-                    ]),
+                    leftToBuyLabel([...projectThreads, ...projectBeads, ...projectSpecialty], {
+                      fabrics: project.fabricNeeded ? 1 : 0,
+                      hasFabric: project.hasFabric,
+                    }),
                     totalStitches > 0
                       ? `${formatNumber(totalStitches)} stitches${approximate ? " (approx.)" : ""}`
                       : null,
                   ].filter((detail) => detail !== null);
 
                   return (
-                    <div
+                    <EntryRow
                       key={project.projectId}
-                      className={cn(
-                        "overflow-hidden rounded-xl border",
-                        isSelected ? "border-selected-border" : "border-border",
-                      )}
-                    >
-                      <div className="bg-card flex items-center gap-3 p-3">
-                        <button
-                          type="button"
-                          onClick={() => onToggle(project.projectId)}
-                          role="checkbox"
-                          aria-checked={isSelected}
-                          className={cn(
-                            "shrink-0",
-                            isSelected ? "text-progress-foreground" : "text-muted-foreground/40",
-                          )}
-                          aria-label={
-                            isSelected
-                              ? `Deselect ${project.projectName}`
-                              : `Select ${project.projectName}`
-                          }
-                        >
-                          {isSelected ? (
-                            <CheckSquare className="h-5 w-5" />
-                          ) : (
-                            <Square className="h-5 w-5" />
-                          )}
-                        </button>
-
-                        {imageUrl ? (
+                      name={project.projectName}
+                      isSelected={selectedIds.has(project.projectId)}
+                      onToggle={() => onToggle(project.projectId)}
+                      isExpanded={expandedIds.has(project.projectId)}
+                      onToggleExpand={() => toggleExpand(project.projectId)}
+                      cover={
+                        imageUrl ? (
                           <Image
                             src={imageUrl}
                             alt={project.projectName}
@@ -241,40 +281,21 @@ export function ProjectAccordion({
                           />
                         ) : (
                           <div className="bg-muted h-10 w-10 shrink-0 rounded" />
-                        )}
-
-                        <button
-                          type="button"
-                          onClick={() => toggleExpand(project.projectId)}
-                          className="flex min-w-0 flex-1 items-center gap-2 text-left"
-                          aria-expanded={isExpanded}
-                          aria-label={`${isExpanded ? "Collapse" : "Expand"} ${project.projectName} supplies`}
-                        >
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-2">
-                              <span className="text-foreground truncate text-sm font-semibold">
-                                {project.projectName}
-                              </span>
-                              <StatusBadge status={project.status} />
-                            </div>
-                            <div className="text-muted-foreground mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs">
-                              {details.map((detail, index) => (
-                                <Fragment key={detail}>
-                                  {index > 0 && <span aria-hidden="true">·</span>}
-                                  <span>{detail}</span>
-                                </Fragment>
-                              ))}
-                              <SizeBadge total={project.total} />
-                            </div>
-                          </div>
-                          <ChevronRight
-                            className={cn(
-                              "text-muted-foreground h-4 w-4 shrink-0 transition-transform",
-                              isExpanded && "rotate-90",
-                            )}
-                          />
-                        </button>
-
+                        )
+                      }
+                      badge={<StatusBadge status={project.status} />}
+                      details={
+                        <>
+                          {details.map((detail, index) => (
+                            <Fragment key={detail}>
+                              {index > 0 && <span aria-hidden="true">·</span>}
+                              <span>{detail}</span>
+                            </Fragment>
+                          ))}
+                          <SizeBadge total={project.total} />
+                        </>
+                      }
+                      mark={
                         <div className="-my-1 -mr-1 w-11 shrink-0">
                           {project.canKitUpFirst && (
                             <KitUpFirstBag
@@ -284,157 +305,23 @@ export function ProjectAccordion({
                             />
                           )}
                         </div>
-                      </div>
-
-                      {isExpanded && (
-                        <div className="border-border/60 border-t">
-                          {projectThreads.length > 0 && (
-                            <SupplyGroup
-                              label="Threads"
-                              count={projectThreads.length}
-                              supplies={projectThreads}
-                              type="thread"
-                              allSelectedProjectIds={selectedIds}
-                              allSupplies={threads}
-                              onUpdateAcquired={onUpdateAcquired}
-                              pendingIds={pendingIds}
-                              failedIds={failedIds}
-                            />
-                          )}
-                          {projectBeads.length > 0 && (
-                            <SupplyGroup
-                              label="Beads"
-                              count={projectBeads.length}
-                              supplies={projectBeads}
-                              type="bead"
-                              allSelectedProjectIds={selectedIds}
-                              allSupplies={beads}
-                              onUpdateAcquired={onUpdateAcquired}
-                              pendingIds={pendingIds}
-                              failedIds={failedIds}
-                            />
-                          )}
-                          {projectSpecialty.length > 0 && (
-                            <SupplyGroup
-                              label="Specialty"
-                              count={projectSpecialty.length}
-                              supplies={projectSpecialty}
-                              type="specialty"
-                              allSelectedProjectIds={selectedIds}
-                              allSupplies={specialty}
-                              onUpdateAcquired={onUpdateAcquired}
-                              pendingIds={pendingIds}
-                              failedIds={failedIds}
-                            />
-                          )}
-                          {projectFabric && (
-                            <div className="border-border/30 border-t px-4 py-3">
-                              <div className="text-muted-foreground mb-2 text-[11px] font-bold tracking-wider uppercase">
-                                Fabric
-                              </div>
-                              <div className="text-sm">
-                                <span>
-                                  <span className="text-warning font-medium">Needs fabric</span>{" "}
-                                  <span className="text-muted-foreground">
-                                    · {projectFabric.stitchesWide} × {projectFabric.stitchesHigh}{" "}
-                                    stitches
-                                  </span>
-                                </span>
-                              </div>
-                            </div>
-                          )}
-                          {projectThreads.length === 0 &&
-                            projectBeads.length === 0 &&
-                            projectSpecialty.length === 0 &&
-                            !projectFabric && (
-                              <div className="text-muted-foreground px-4 py-6 text-center text-sm">
-                                No supply data for this project
-                              </div>
-                            )}
+                      }
+                    >
+                      {suppliesOf(project.projectId)}
+                      {projectThreads.length +
+                        projectBeads.length +
+                        projectSpecialty.length +
+                        (fabricsByEntry.get(project.projectId)?.length ?? 0) ===
+                        0 && (
+                        <div className="text-muted-foreground px-4 py-6 text-center text-sm">
+                          No supply data for this project
                         </div>
                       )}
-                    </div>
+                    </EntryRow>
                   );
                 })}
               </div>
             </StatusGroup>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-function SupplyGroup({
-  label,
-  count,
-  supplies,
-  type,
-  allSelectedProjectIds,
-  allSupplies,
-  onUpdateAcquired,
-  pendingIds,
-  failedIds,
-}: {
-  label: string;
-  count: number;
-  supplies: ShoppingSupplyNeed[];
-  type: "thread" | "bead" | "specialty";
-  allSelectedProjectIds: Set<string>;
-  allSupplies: ShoppingSupplyNeed[];
-  onUpdateAcquired: OnUpdateAcquired;
-  pendingIds: Set<string>;
-  failedIds: Set<string>;
-}) {
-  return (
-    <div className="border-border/30 border-t px-4 py-3">
-      <div className="text-muted-foreground mb-2 text-[11px] font-bold tracking-wider uppercase">
-        {label} ({count})
-      </div>
-      <div className="flex flex-col gap-0.5">
-        {supplies.map((supply) => {
-          const otherProjects = allSupplies
-            .filter(
-              (s) =>
-                s.supplyId === supply.supplyId &&
-                s.projectId !== supply.projectId &&
-                allSelectedProjectIds.has(s.projectId),
-            )
-            .map((s) => s.projectName);
-
-          return (
-            <div key={supply.junctionId} className="py-1.5">
-              <div className="flex items-center gap-2.5">
-                <ColorSwatch hexColor={supply.hexColor} size="sm" />
-                <div className="min-w-0 flex-1">
-                  <span className="text-foreground text-sm font-medium">
-                    {brandWithLine(supply.brandName, supply.lineName)} {supply.code}
-                  </span>{" "}
-                  <span className="text-muted-foreground text-xs">{supply.colorName}</span>
-                  <DiscontinuedLine
-                    discontinued={supply.discontinued}
-                    substituteNote={supply.substituteNote}
-                  />
-                  {otherProjects.length > 0 && (
-                    <div className="text-progress-foreground mt-0.5 flex items-center gap-1 text-[11px]">
-                      <span className="bg-progress inline-block h-1.5 w-1.5 rounded-full" />
-                      Also in {otherProjects.join(", ")}
-                    </div>
-                  )}
-                </div>
-                <QuantityControl
-                  acquired={supply.quantityAcquired}
-                  required={supply.quantityRequired}
-                  soFar={!!supply.soFar}
-                  isPending={pendingIds.has(supply.junctionId)}
-                  hasError={failedIds.has(supply.junctionId)}
-                  onChange={(newValue) => onUpdateAcquired(type, supply.junctionId, newValue)}
-                />
-              </div>
-              {supply.soFar && (
-                <p className="text-muted-foreground pl-[30px] text-xs">{supply.soFar}</p>
-              )}
-            </div>
           );
         })}
       </div>
