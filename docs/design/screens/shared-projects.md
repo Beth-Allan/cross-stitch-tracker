@@ -388,8 +388,10 @@ rules.
     2027-01-01: "Yes, you can put it live".
 34. "Change" on a piece that several are on opens §7's box under the title "Change Antique White", with that piece
     picked and a tick for every shared project, the ones on it ticked: "Untick one to take it off Antique White."
-    Picking another piece moves those ticked, and one unticked comes off Antique White and has no fabric. "Change" on a project's own piece opens "Fabric for Guitar" with that
-    piece picked and nobody else ticked. Found at G-6b, as 35 to 37 were.
+    Picking another piece moves those ticked, and one unticked comes off Antique White and has no fabric. "Change"
+    on a project's own piece opens "Fabric for Guitar" with that piece picked and nobody else ticked. Found at G-6b
+    and put to her with its preview, as 35 to 37 were; her word on all four and the whole preview, 2027-01-01: "Yes,
+    you're good to go ahead".
 35. Until the list of sizes (G-7), the Fabric card names who is on a shared piece in one line under it.
 36. In the box, a piece's line ends "· with Marigolds" where it has projects on it, as §10's does. Once such a piece is
     picked, they show ticked and fixed, with "Marigolds is on this piece already, and Sugar Skull joins it." A project
