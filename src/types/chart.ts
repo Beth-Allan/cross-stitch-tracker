@@ -64,6 +64,7 @@ export type GalleryProjectData = {
   finishDate: Date | null;
   ffoDate: Date | null;
   fabric: { id: string } | null;
+  group: { name: string } | null;
   partsExpected: number | null;
   parts: PartOut[];
   _count: { parts: number }; // The finished ones: FINISHED_PARTS_COUNT

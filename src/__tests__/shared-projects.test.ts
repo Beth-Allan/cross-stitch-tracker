@@ -21,8 +21,9 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), revalidateTag: vi.fn() }
 
 const { addToSharedProjects, getProjectsToShare, renameSharedProjects, startSharedProjects } =
   await import("@/lib/actions/shared-project-actions");
-const { createChart, createChartWithSupplies, deleteChart, updateChart } =
+const { createChart, createChartWithSupplies, deleteChart, getChartsForGallery, updateChart } =
   await import("@/lib/actions/chart-actions");
+const { transformToGalleryCard } = await import("@/components/features/gallery/gallery-utils");
 const { getSharedProjects, getSharedProjectsToJoin } =
   await import("@/lib/queries/shared-projects");
 const { revalidatePath, revalidateTag } = await import("next/cache");
@@ -293,6 +294,51 @@ describe("renameSharedProjects", () => {
     assertFailure(await renameSharedProjects(id, { name: "   " }));
 
     expect((await getSharedProjects("user-1", id))?.name).toBe("Trio");
+  });
+});
+
+describe("the name on a gallery card", () => {
+  it("is the shared projects' own, on each of them, and on no other project", async () => {
+    const skull = await project("Sugar Skull");
+    const guitar = await project("Guitar");
+    await project("Winter Cottage");
+    await started("Day of the Dead Trio", skull.id, guitar.id);
+    const theirs = await project("Theirs", { userId: "user-2" });
+    const theirGroup = await database.prisma.projectGroup.create({
+      data: { userId: "user-2", name: "Their Trio" },
+    });
+    await database.prisma.project.update({
+      where: { id: theirs.id },
+      data: { groupId: theirGroup.id, groupJoinedAt: new Date(1_000) },
+    });
+
+    const charts = await getChartsForGallery();
+
+    const names = charts.map((chart) => {
+      const { name, sharedProjectsName } = transformToGalleryCard(chart, {});
+      return [name, sharedProjectsName];
+    });
+    expect(Object.fromEntries(names)).toEqual({
+      "Sugar Skull": "Day of the Dead Trio",
+      Guitar: "Day of the Dead Trio",
+      "Winter Cottage": null,
+    });
+  });
+
+  it("is refreshed on Browse when projects start sharing, one joins, and the name changes", async () => {
+    const skull = await project("Sugar Skull");
+    const guitar = await project("Guitar");
+
+    const id = await started("Trio", skull.id);
+    expect(vi.mocked(revalidatePath)).toHaveBeenCalledWith("/charts");
+
+    vi.mocked(revalidatePath).mockClear();
+    assertSuccess(await addToSharedProjects(id, { projectIds: [guitar.id] }));
+    expect(vi.mocked(revalidatePath)).toHaveBeenCalledWith("/charts");
+
+    vi.mocked(revalidatePath).mockClear();
+    assertSuccess(await renameSharedProjects(id, { name: "Day of the Dead" }));
+    expect(vi.mocked(revalidatePath)).toHaveBeenCalledWith("/charts");
   });
 });
 

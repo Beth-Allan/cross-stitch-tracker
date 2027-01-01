@@ -94,6 +94,7 @@ function createMockGalleryChartData(overrides?: Partial<GalleryChartData>): Gall
       ...NO_PARTS,
       _count: { parts: 0 },
       fabric: null,
+      group: null,
       supplies: createProjectSupplies(),
     },
     designer: {

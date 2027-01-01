@@ -843,6 +843,7 @@ export async function getChartsForGallery() {
             finishDate: true,
             ffoDate: true,
             fabric: { select: { id: true } },
+            group: { select: { name: true } },
             partsExpected: true,
             parts: { select: PARTS_OUT_SELECT },
             _count: { select: FINISHED_PARTS_COUNT },

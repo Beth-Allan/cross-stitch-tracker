@@ -66,5 +66,7 @@ export type GalleryCardData = OptionalFocalPoint & {
   hasDigitalCopy: boolean;
   seriesId: string | null;
   seriesName: string | null;
+  /** The name she gave the shared projects this one is in. */
+  sharedProjectsName: string | null;
   dateAdded: Date;
 };

@@ -34,10 +34,16 @@ import {
 } from "@/lib/validations/shared-projects";
 import type { ProjectToShare } from "@/types/shared-projects";
 
-/** Every project's page says what it shares with, so each one there before or after is stale. */
-function refreshMembership(sharedProjectsId: string) {
+/** The pages that say what a project shares with: the shared page, every project's own and Browse. */
+function refreshNames(sharedProjectsId: string) {
   revalidatePath(sharedProjectsPath(sharedProjectsId));
   revalidatePath("/charts/[id]", "page");
+  revalidatePath("/charts");
+}
+
+/** For a write that changes which projects share: the names, and the figures counted from them. */
+function refreshMembership(sharedProjectsId: string) {
+  refreshNames(sharedProjectsId);
   revalidateTag("stats", { expire: 0 });
 }
 
@@ -137,8 +143,7 @@ export async function renameSharedProjects(
     });
     if (count === 0) return { success: false as const, error: "Shared projects not found" };
 
-    revalidatePath(sharedProjectsPath(id));
-    revalidatePath("/charts/[id]", "page");
+    refreshNames(id);
     return { success: true as const };
   } catch (error) {
     return failure("renameSharedProjects", error, "Failed to save the name");
@@ -148,7 +153,6 @@ export async function renameSharedProjects(
 /** As `refreshMembership`, for a write that also moves or removes supply lines. */
 function refreshMembershipAndLines(sharedProjectsId: string) {
   refreshMembership(sharedProjectsId);
-  revalidatePath("/charts");
   revalidatePath("/shopping");
 }
 
