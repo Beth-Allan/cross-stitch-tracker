@@ -41,6 +41,7 @@ function refreshNames(sharedProjectsId: string) {
   revalidatePath("/charts");
 }
 
+/** For a write that changes which projects share: the names, and the figures counted from them. */
 function refreshMembership(sharedProjectsId: string) {
   refreshNames(sharedProjectsId);
   revalidateTag("stats", { expire: 0 });
