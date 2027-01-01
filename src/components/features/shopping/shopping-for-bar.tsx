@@ -1,16 +1,16 @@
 "use client";
 
-import { ShoppingBag, X } from "lucide-react";
+import { Link2, ShoppingBag, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { ShoppingCartProject } from "@/types/dashboard";
+import type { ShoppingEntry } from "@/types/shopping";
 
 interface ShoppingForBarProps {
-  selectedProjects: ShoppingCartProject[];
-  onRemove: (projectId: string) => void;
+  selected: ShoppingEntry[];
+  onRemove: (entryId: string) => void;
   onClearAll: () => void;
 }
 
-export function ShoppingForBar({ selectedProjects, onRemove, onClearAll }: ShoppingForBarProps) {
+export function ShoppingForBar({ selected, onRemove, onClearAll }: ShoppingForBarProps) {
   return (
     <div
       className={cn(
@@ -18,7 +18,7 @@ export function ShoppingForBar({ selectedProjects, onRemove, onClearAll }: Shopp
         "border-border border-b px-4 py-2",
       )}
     >
-      {selectedProjects.length === 0 ? (
+      {selected.length === 0 ? (
         <div className="flex items-center gap-2">
           <ShoppingBag className="text-muted-foreground h-4 w-4" />
           <span className="text-muted-foreground text-sm">
@@ -30,18 +30,19 @@ export function ShoppingForBar({ selectedProjects, onRemove, onClearAll }: Shopp
           <span className="text-muted-foreground mr-0.5 text-xs font-medium tracking-wider uppercase">
             Shopping for:
           </span>
-          {selectedProjects.map((project) => (
+          {selected.map((entry) => (
             // Intentionally deviates from DesignOS rounded-full pills -- squared chips better fit shopping cart UI convention.
             <span
-              key={project.projectId}
+              key={entry.id}
               className="bg-selected text-selected-foreground border-selected-border flex items-center gap-1 rounded-lg border px-3 py-1 text-sm"
             >
-              {project.projectName}
+              {entry.isShared && <Link2 aria-hidden="true" className="size-3.5 shrink-0" />}
+              {entry.name}
               <button
                 type="button"
-                onClick={() => onRemove(project.projectId)}
+                onClick={() => onRemove(entry.id)}
                 className="text-selected-foreground hover:text-foreground focus-visible:ring-ring rounded-sm transition-colors outline-none focus-visible:ring-2"
-                aria-label={`Remove ${project.projectName}`}
+                aria-label={`Remove ${entry.name}`}
               >
                 <X className="h-3.5 w-3.5" />
               </button>

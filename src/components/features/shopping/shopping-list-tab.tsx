@@ -4,16 +4,16 @@ import { useEffect, useState } from "react";
 import { Check, CheckSquare, ShoppingBag, Square, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ColorSwatch } from "@/components/features/supplies/color-swatch";
-import type { ShoppingSupplyNeed, ShoppingFabricNeed } from "@/types/dashboard";
+import type { ShoppingFabricLine, ShoppingLine } from "@/types/shopping";
 import { isStillToBuy } from "@/lib/utils/kitting";
 import { brandWithLine } from "@/lib/utils/supply-label";
 import { DiscontinuedLine } from "@/components/features/supplies/discontinued-mark";
 
 interface ShoppingListTabProps {
-  threads: ShoppingSupplyNeed[];
-  beads: ShoppingSupplyNeed[];
-  specialty: ShoppingSupplyNeed[];
-  fabrics: ShoppingFabricNeed[];
+  threads: ShoppingLine[];
+  beads: ShoppingLine[];
+  specialty: ShoppingLine[];
+  fabrics: ShoppingFabricLine[];
 }
 
 interface ListItem {
@@ -28,10 +28,12 @@ interface ListItem {
   soFar?: string | null;
 }
 
-function toListItem(type: "thread" | "bead" | "specialty", supply: ShoppingSupplyNeed): ListItem {
+function toListItem(type: "thread" | "bead" | "specialty", supply: ShoppingLine): ListItem {
+  // The figure is part of it while it may grow, as a shared one does when another project joins,
+  // so a tick never covers skeins added since
+  const mayGrow = supply.soFar || supply.isShared;
   return {
-    // The figure is part of it while it may grow, so a tick never covers skeins added since
-    key: `${type}-${supply.junctionId}${supply.soFar ? `-${supply.quantityRequired}` : ""}`,
+    key: `${type}-${supply.junctionId}${mayGrow ? `-${supply.quantityRequired}` : ""}`,
     type,
     label: `${brandWithLine(supply.brandName, supply.lineName)} ${supply.code} ${supply.colorName}`,
     detail: supply.projectName,
@@ -43,18 +45,18 @@ function toListItem(type: "thread" | "bead" | "specialty", supply: ShoppingSuppl
   };
 }
 
-function leftToBuy({ quantityRequired, quantityAcquired, unit, soFar }: ShoppingSupplyNeed) {
+function leftToBuy({ quantityRequired, quantityAcquired, unit, soFar }: ShoppingLine) {
   if (quantityRequired === null) return "Unknown";
   // More than the figure can be in hand while it may still grow
   const left = Math.max(0, quantityRequired - quantityAcquired);
-  return `${left} ${unit}${soFar ? " so far" : ""}`;
+  return `${left} ${left === 1 ? unit.replace(/s$/, "") : unit}${soFar ? " so far" : ""}`;
 }
 
 function buildListItems(
-  threads: ShoppingSupplyNeed[],
-  beads: ShoppingSupplyNeed[],
-  specialty: ShoppingSupplyNeed[],
-  fabrics: ShoppingFabricNeed[],
+  threads: ShoppingLine[],
+  beads: ShoppingLine[],
+  specialty: ShoppingLine[],
+  fabrics: ShoppingFabricLine[],
 ): ListItem[] {
   const items: ListItem[] = [
     ...threads.filter(isStillToBuy).map((t) => toListItem("thread", t)),
@@ -68,7 +70,7 @@ function buildListItems(
       key: `fabric-${f.projectId}`,
       type: "fabric",
       label: `Fabric for ${f.projectName}`,
-      detail: `${f.stitchesWide} x ${f.stitchesHigh} stitches`,
+      detail: `${f.stitchesWide} x ${f.stitchesHigh} stitches${f.sharedIn ? ` · ${f.sharedIn.name}` : ""}`,
       quantity: "1 piece",
       hexColor: null,
     });

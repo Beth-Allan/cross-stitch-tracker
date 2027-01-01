@@ -191,6 +191,9 @@ G-R3 ②). `s=supplies&v=top&st=typed`
   with one row per colour and the shared have and need: "2/2", and "3/1" where she has more than
   they need. "Also in Halloween Sampler" under a colour another selected project needs, as today.
   "4 of 5 projects selected" counts each project.
+- **Each project's "Kit up first" bag** is inside the opened entry, above the threads: "Projects (3)",
+  a row for each with its name, its status and its own bag (Beth's ruling D-189, 2027-01-01; not in
+  the drawing). The closed entry has no bag.
 - **Fabric, in that entry (6B):** a line for each project with no piece, "Needs fabric · Sugar Skull
   · 64 × 50 stitches". A project that has a piece has no line. The app never says "one piece for
   all" here.
@@ -199,6 +202,7 @@ G-R3 ②). `s=supplies&v=top&st=typed`
 - **Shopping List:** one line per colour for the shared projects together: "DMC 444 Lemon Dark — Day
   of the Dead Trio", "1 skein".
 - A colour in no project (13A) is on none of the three.
+- Calls 31 and 32 are about this section.
 
 ## 7. Fabric on the shared page
 
@@ -373,6 +377,10 @@ rules.
     "Move it to live, please".
 30. With a single project in the shared projects, the card's second line (§4) stops at "stays on the
     shared list", with no "for the others", and with no colour on the list yet it is left off.
+31. The shopping list's entry is ticked while any of its projects was ticked before they shared, and its
+    tick then takes them all off or on (§6). Found at G-14 and put to her with its preview, as 32 was;
+    her word on both and the whole preview, 2027-01-01: "Yes, you're good to go live".
+32. "Search projects" on the shopping list finds the entry by its own name or by a project's (§6).
 
 ## Not drawn
 

@@ -6,6 +6,10 @@
 
 Rows that have been closed. Kept verbatim; never deleted.
 
+**Closed 2027-01-01 by G-14** (one row). The tab now says "1 skein" and "1 pack", as DS-8's drawing does.
+
+- 2026-12-31 · `src/components/features/shopping/shopping-list-tab.tsx` (`leftToBuy`), with the units from `src/lib/actions/shopping-cart-actions.ts` · **The Shopping List tab says "1 skeins" and "1 packs".** The unit is a fixed plural and the amount left goes in front of it, so one skein left to buy reads "1 skeins". Read in the code while drawing DS-8, whose drawings say "1 skein"; not seen on a screen. Unowned until `/cleanup`. · noticed by `/design-session` DS-8
+
 **Closed 2026-12-28 by `/tweak`, the shopping list's rows** (one row; PR #342, D-156). The row counts only what is still to
 buy, and says "all bought" when nothing is.
 

@@ -66,6 +66,7 @@ function makeThread(overrides?: Partial<ShoppingSupplyNeed>): ShoppingSupplyNeed
 }
 
 const defaultProps = {
+  shared: [],
   selectedIds: new Set<string>(),
   threads: [],
   beads: [],

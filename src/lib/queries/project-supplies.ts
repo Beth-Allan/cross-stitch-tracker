@@ -179,7 +179,7 @@ function rollUp(lines: SupplyLine[]): SupplyRollup {
  * group read can give these. As `getSharedSuppliesInUse`, it answers for every project that shares
  * with one matching `project`.
  */
-async function summariseSharedSupplies(
+export async function summariseSharedSupplies(
   project: Prisma.ProjectWhereInput & { userId: string },
 ): Promise<Map<string, ProjectSupplies>> {
   const inUse = await getSharedSuppliesInUse(prisma, project.userId, project);

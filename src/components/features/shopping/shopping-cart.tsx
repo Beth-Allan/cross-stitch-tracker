@@ -17,9 +17,17 @@ import { SupplyOverview } from "./supply-overview";
 import { ShoppingListTab } from "./shopping-list-tab";
 import { SearchInput } from "./search-input";
 import { sayIfHeld } from "@/components/features/supply-table/say-if-held";
+import { saveSharedHave } from "@/lib/actions/shared-supply-actions";
 import { updateSupplyAcquired } from "@/lib/actions/shopping-cart-actions";
 import { isStillToBuy } from "@/lib/utils/kitting";
-import type { ShoppingCartData } from "@/types/dashboard";
+import {
+  countProjects,
+  sharedNeedsAnything,
+  shoppingEntries,
+  shoppingLines,
+} from "@/lib/utils/shopping-entries";
+import type { ShoppingList } from "@/types/dashboard";
+import type { ShoppingEntry } from "@/types/shopping";
 import type { ShoppingGroup } from "./status-group";
 import { cn } from "@/lib/utils";
 
@@ -93,6 +101,11 @@ function usePersistedViewMode(): [ViewMode, (mode: ViewMode) => void] {
   return [viewMode, setViewMode];
 }
 
+const idsOf = (entries: ShoppingEntry[]) => new Set(entries.map(({ id }) => id));
+
+const projectIdsOf = (entries: ShoppingEntry[]) =>
+  entries.flatMap(({ projects }) => projects.map(({ id }) => id));
+
 function Badge({ count }: { count: number }) {
   if (count === 0) return null;
   return (
@@ -103,24 +116,25 @@ function Badge({ count }: { count: number }) {
 }
 
 interface ShoppingCartProps {
-  data: ShoppingCartData;
+  data: ShoppingList;
   imageUrls: Record<string, string>;
 }
 
 export function ShoppingCart({ data, imageUrls }: ShoppingCartProps) {
-  const projectsWithNeeds = useMemo(
+  const projects = useMemo(
     () =>
-      data.projects.filter(
+      data.unshared.projects.filter(
         (p) => p.threadCount + p.beadCount + p.specialtyCount > 0 || p.fabricNeeded,
       ),
-    [data.projects],
+    [data.unshared.projects],
   );
-  const validProjectIds = useMemo(
-    () => projectsWithNeeds.map((p) => p.projectId),
-    [projectsWithNeeds],
-  );
+  const shared = useMemo(() => data.shared.filter(sharedNeedsAnything), [data.shared]);
+  const lines = useMemo(() => shoppingLines(data), [data]);
+  const entries = useMemo(() => shoppingEntries(shared, projects), [shared, projects]);
+  const validProjectIds = useMemo(() => projectIdsOf(entries), [entries]);
 
-  const [selectedIds, setSelectedIds] = usePersistedSelection(validProjectIds);
+  // Kept as projects, so a tick outlasts starting or stopping to share
+  const [selectedProjectIds, setSelectedProjectIds] = usePersistedSelection(validProjectIds);
   const [viewMode, setViewMode] = usePersistedViewMode();
   const [, startTransition] = useTransition();
   const [pendingIds, setPendingIds] = useState<Set<string>>(new Set());
@@ -129,71 +143,55 @@ export function ShoppingCart({ data, imageUrls }: ShoppingCartProps) {
   const deferredSearch = useDeferredValue(searchQuery);
   const [supplySearchQuery, setSupplySearchQuery] = useState("");
   const [collapsedGroups, setCollapsedGroups] = useState<Set<ShoppingGroup>>(new Set());
-  const filteredProjects = useMemo(() => {
-    if (!deferredSearch) return projectsWithNeeds;
-    const lower = deferredSearch.toLowerCase();
-    return projectsWithNeeds.filter((p) => p.projectName.toLowerCase().includes(lower));
-  }, [projectsWithNeeds, deferredSearch]);
 
-  const filteredProjectIds = useMemo(
-    () => new Set(filteredProjects.map((p) => p.projectId)),
-    [filteredProjects],
+  // Any one of them is enough: a project ticked before it shared is still being shopped for
+  const selected = useMemo(
+    () => entries.filter((entry) => entry.projects.some(({ id }) => selectedProjectIds.has(id))),
+    [entries, selectedProjectIds],
   );
+  const selectedIds = useMemo(() => idsOf(selected), [selected]);
+
+  const visible = useMemo(() => {
+    const lower = deferredSearch.toLowerCase();
+    return entries.filter(({ name, projects }) =>
+      [name, ...projects.map((project) => project.name)].some((found) =>
+        found.toLowerCase().includes(lower),
+      ),
+    );
+  }, [entries, deferredSearch]);
+  const visibleIds = useMemo(() => idsOf(visible), [visible]);
+  const visibleSelected = visible.filter(({ id }) => selectedIds.has(id));
 
   const isSearchActive = deferredSearch.length > 0;
-  const toggleProject = useCallback(
-    (projectId: string) => {
-      setSelectedIds((prev) => {
-        const next = new Set(prev);
-        if (next.has(projectId)) next.delete(projectId);
-        else next.add(projectId);
-        return next;
-      });
-    },
-    [setSelectedIds],
+
+  const select = useCallback(
+    (chosen: ShoppingEntry[]) =>
+      setSelectedProjectIds((prev) => new Set([...prev, ...projectIdsOf(chosen)])),
+    [setSelectedProjectIds],
   );
 
-  const removeProject = useCallback(
-    (projectId: string) => {
-      setSelectedIds((prev) => {
-        const next = new Set(prev);
-        next.delete(projectId);
-        return next;
-      });
-    },
-    [setSelectedIds],
+  const deselect = useCallback(
+    (chosen: ShoppingEntry[]) =>
+      setSelectedProjectIds((prev) => {
+        const dropped = new Set(projectIdsOf(chosen));
+        return new Set([...prev].filter((id) => !dropped.has(id)));
+      }),
+    [setSelectedProjectIds],
   );
+
+  const toggleEntry = (entryId: string) => {
+    const change = selectedIds.has(entryId) ? deselect : select;
+    change(entries.filter(({ id }) => id === entryId));
+  };
+
+  const removeEntry = (entryId: string) => deselect(entries.filter(({ id }) => id === entryId));
 
   const clearAll = useCallback(() => {
-    setSelectedIds(new Set());
-  }, [setSelectedIds]);
+    setSelectedProjectIds(new Set());
+  }, [setSelectedProjectIds]);
 
-  const selectAll = useCallback(() => {
-    setSelectedIds(new Set(validProjectIds));
-  }, [setSelectedIds, validProjectIds]);
-
-  const selectVisible = useCallback(() => {
-    setSelectedIds((prev) => {
-      const next = new Set(prev);
-      for (const p of filteredProjects) {
-        next.add(p.projectId);
-      }
-      return next;
-    });
-  }, [setSelectedIds, filteredProjects]);
-
-  const selectGroup = useCallback(
-    (projectIds: string[]) => {
-      setSelectedIds((prev) => {
-        const next = new Set(prev);
-        for (const id of projectIds) {
-          next.add(id);
-        }
-        return next;
-      });
-    },
-    [setSelectedIds],
-  );
+  const selectGroup = (entryIds: string[]) =>
+    select(entries.filter(({ id }) => entryIds.includes(id)));
 
   const toggleGroup = useCallback((group: ShoppingGroup) => {
     setCollapsedGroups((prev) => {
@@ -203,41 +201,27 @@ export function ShoppingCart({ data, imageUrls }: ShoppingCartProps) {
       return next;
     });
   }, []);
-  const filteredThreads = useMemo(
+
+  const shoppingFor = useMemo(() => {
+    const isIn = (entryId: string) => selectedIds.has(entryId) && visibleIds.has(entryId);
+    return {
+      threads: lines.threads.filter(({ projectId }) => isIn(projectId)),
+      beads: lines.beads.filter(({ projectId }) => isIn(projectId)),
+      specialty: lines.specialty.filter(({ projectId }) => isIn(projectId)),
+      fabrics: lines.fabrics.filter(({ sharedIn, projectId }) => isIn(sharedIn?.id ?? projectId)),
+    };
+  }, [lines, selectedIds, visibleIds]);
+
+  const sharedLines = useMemo(
     () =>
-      data.threads.filter(
-        (t) =>
-          selectedIds.has(t.projectId) && (!isSearchActive || filteredProjectIds.has(t.projectId)),
+      new Map(
+        [...lines.threads, ...lines.beads, ...lines.specialty]
+          .filter(({ isShared }) => isShared)
+          .map((line) => [line.junctionId, line]),
       ),
-    [data.threads, selectedIds, isSearchActive, filteredProjectIds],
+    [lines],
   );
 
-  const filteredBeads = useMemo(
-    () =>
-      data.beads.filter(
-        (b) =>
-          selectedIds.has(b.projectId) && (!isSearchActive || filteredProjectIds.has(b.projectId)),
-      ),
-    [data.beads, selectedIds, isSearchActive, filteredProjectIds],
-  );
-
-  const filteredSpecialty = useMemo(
-    () =>
-      data.specialty.filter(
-        (s) =>
-          selectedIds.has(s.projectId) && (!isSearchActive || filteredProjectIds.has(s.projectId)),
-      ),
-    [data.specialty, selectedIds, isSearchActive, filteredProjectIds],
-  );
-
-  const filteredFabrics = useMemo(
-    () =>
-      data.fabrics.filter(
-        (f) =>
-          selectedIds.has(f.projectId) && (!isSearchActive || filteredProjectIds.has(f.projectId)),
-      ),
-    [data.fabrics, selectedIds, isSearchActive, filteredProjectIds],
-  );
   const handleUpdateAcquired = useCallback(
     (type: "thread" | "bead" | "specialty", junctionId: string, quantity: number) => {
       setFailedIds((prev) => {
@@ -251,7 +235,14 @@ export function ShoppingCart({ data, imageUrls }: ShoppingCartProps) {
 
       startTransition(async () => {
         try {
-          const result = await updateSupplyAcquired(type, junctionId, quantity);
+          const sharedLine = sharedLines.get(junctionId);
+          const result = sharedLine
+            ? await saveSharedHave(sharedLine.projectId, {
+                kind: type,
+                supplyId: sharedLine.supplyId,
+                have: quantity,
+              })
+            : await updateSupplyAcquired(type, junctionId, quantity);
           if (result.success) {
             if (!sayIfHeld(quantity, result.have)) toast.success("Supply quantity updated");
           } else {
@@ -271,33 +262,20 @@ export function ShoppingCart({ data, imageUrls }: ShoppingCartProps) {
         }
       });
     },
-    [],
-  );
-  const selectedProjects = useMemo(
-    () => data.projects.filter((p) => selectedIds.has(p.projectId)),
-    [data.projects, selectedIds],
+    [sharedLines],
   );
 
-  const hasSelection = selectedIds.size > 0;
+  const hasSelection = selected.length > 0;
 
-  const visibleSelectedCount = useMemo(
-    () => filteredProjects.filter((p) => selectedIds.has(p.projectId)).length,
-    [filteredProjects, selectedIds],
-  );
   const listBadge = useMemo(() => {
-    const supplyNeeds = [...filteredThreads, ...filteredBeads, ...filteredSpecialty].filter(
-      isStillToBuy,
-    ).length;
-    const fabricNeeds = filteredFabrics.filter((f) => !f.hasFabric).length;
-    return supplyNeeds + fabricNeeds;
-  }, [filteredThreads, filteredBeads, filteredSpecialty, filteredFabrics]);
+    const { threads, beads, specialty, fabrics } = shoppingFor;
+    const supplyNeeds = [...threads, ...beads, ...specialty].filter(isStillToBuy).length;
+    return supplyNeeds + fabrics.filter((f) => !f.hasFabric).length;
+  }, [shoppingFor]);
+
   return (
     <div>
-      <ShoppingForBar
-        selectedProjects={selectedProjects}
-        onRemove={removeProject}
-        onClearAll={clearAll}
-      />
+      <ShoppingForBar selected={selected} onRemove={removeEntry} onClearAll={clearAll} />
 
       <div className="mt-4">
         <SearchInput
@@ -312,7 +290,7 @@ export function ShoppingCart({ data, imageUrls }: ShoppingCartProps) {
         <TabsList variant="line" className="w-full">
           <TabsTrigger value="projects">
             Projects
-            <Badge count={projectsWithNeeds.length} />
+            <Badge count={entries.length} />
           </TabsTrigger>
           <TabsTrigger value="list" className={cn(!hasSelection && "opacity-50")}>
             Shopping List
@@ -357,15 +335,13 @@ export function ShoppingCart({ data, imageUrls }: ShoppingCartProps) {
 
             {viewMode === "by-project" ? (
               <ProjectAccordion
-                projects={filteredProjects}
+                projects={projects.filter(({ projectId }) => visibleIds.has(projectId))}
+                shared={shared.filter(({ sharedProjectsId }) => visibleIds.has(sharedProjectsId))}
                 selectedIds={selectedIds}
                 imageUrls={imageUrls}
-                threads={data.threads}
-                beads={data.beads}
-                specialty={data.specialty}
-                fabrics={data.fabrics}
-                onToggle={toggleProject}
-                onSelectAll={isSearchActive ? selectVisible : selectAll}
+                {...lines}
+                onToggle={toggleEntry}
+                onSelectAll={() => select(visible)}
                 selectAllLabel={isSearchActive ? "Select visible" : "Select all"}
                 onSelectGroup={selectGroup}
                 onUpdateAcquired={handleUpdateAcquired}
@@ -374,17 +350,14 @@ export function ShoppingCart({ data, imageUrls }: ShoppingCartProps) {
                 collapsedGroups={collapsedGroups}
                 onToggleGroup={toggleGroup}
                 isSearchActive={isSearchActive}
-                selectedCount={selectedIds.size}
-                totalCount={projectsWithNeeds.length}
-                visibleCount={filteredProjects.length}
-                visibleSelectedCount={visibleSelectedCount}
+                selectedCount={countProjects(selected)}
+                totalCount={countProjects(entries)}
+                visibleCount={countProjects(visible)}
+                visibleSelectedCount={countProjects(visibleSelected)}
               />
             ) : (
               <SupplyOverview
-                threads={filteredThreads}
-                beads={filteredBeads}
-                specialty={filteredSpecialty}
-                fabrics={filteredFabrics}
+                {...shoppingFor}
                 onUpdateAcquired={handleUpdateAcquired}
                 pendingIds={pendingIds}
                 failedIds={failedIds}
@@ -395,12 +368,7 @@ export function ShoppingCart({ data, imageUrls }: ShoppingCartProps) {
           </TabsContent>
 
           <TabsContent value="list">
-            <ShoppingListTab
-              threads={filteredThreads}
-              beads={filteredBeads}
-              specialty={filteredSpecialty}
-              fabrics={filteredFabrics}
-            />
+            <ShoppingListTab {...shoppingFor} />
           </TabsContent>
         </div>
       </Tabs>

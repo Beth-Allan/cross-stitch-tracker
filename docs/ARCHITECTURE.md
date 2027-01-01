@@ -121,7 +121,7 @@ Key files:
 - `supply-actions.ts` — Thread/bead/specialty supply mutations
 - `dashboard-actions.ts` — Dashboard data aggregation
 - `stats-actions.ts` — Delegating wrapper for calendar/session stats
-- `shopping-cart-actions.ts` — Shopping list reads and mutations: `getShoppingCartData` is what `/shopping` shows, and `getShoppingList` is the same rows with shared projects as one entry, read by no screen until item G-14
+- `shopping-cart-actions.ts` — Shopping list reads and mutations: `getShoppingList` is what `/shopping` shows, with shared projects as one entry, built on `getShoppingCartData`, which lists every project by its own lines
 - Plus: `designer-actions.ts`, `genre-actions.ts`, `fabric-actions.ts`, `storage/chart-file-actions.ts`, `storage-location-actions.ts`, `stitching-app-actions.ts`, `focal-point-actions.ts`, `pattern-dive-actions.ts`, `project-dashboard-actions.ts`
 
 ### Layer 6: Stats Query Layer (`src/lib/queries/stats/`)
@@ -224,8 +224,8 @@ keeps saved needs in step, a warning of what a removal takes away, and the Suppl
 How kitted a project reads goes by its own lines in use, and on a project that shares supplies each
 line has the shared need and have: `summariseSharedSupplies` (`queries/project-supplies.ts`) for the
 lists of projects, `suppliesToKit` (`project-detail/part-colours.ts`) for the project's own page.
-`src/__tests__/shared-kitting.test.ts` holds them to one answer. The shopping page still judges each
-project by its own lines, until its list shows shared projects as one entry (item G-14).
+`src/__tests__/shared-kitting.test.ts` holds them to one answer. The shopping page takes a shared
+project's from `summariseSharedSupplies` too (`getShoppingList`).
 
 ## Data Flow Patterns
 

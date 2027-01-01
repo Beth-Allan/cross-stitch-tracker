@@ -95,6 +95,9 @@ const onFabric = (linkedProjectId: string) =>
     },
   });
 
+const chartOf = async (id: string) =>
+  (await database.prisma.project.findUniqueOrThrow({ where: { id } })).chartId;
+
 const stitches = (stitchCount: number, quantityAcquired = 0) => ({
   stitchCount,
   quantityRequired: 1,
@@ -109,6 +112,8 @@ describe("shared projects on the shopping list", () => {
       ids.push(await project(name, trio, { black: stitches(900, 1) }));
     }
 
+    const chartIds = await Promise.all(ids.map(chartOf));
+
     const { unshared, shared } = await getShoppingList();
 
     expect(unshared).toEqual({ projects: [], threads: [], beads: [], specialty: [], fabrics: [] });
@@ -121,6 +126,9 @@ describe("shared projects on the shopping list", () => {
         status: "UNSTARTED",
         coverKey: `covers/${name}`,
         hasFabric: false,
+        chartId: chartIds[index],
+        canKitUpFirst: true,
+        kitUpFirst: false,
       })),
     );
     // 2,700 stitches are 1.695 skeins, where the three lines rounded up alone are 3
@@ -220,6 +228,35 @@ describe("shared projects on the shopping list", () => {
       { name: "Sugar Skull", hasFabric: true },
       { name: "Guitar", hasFabric: false },
     ]);
+  });
+
+  it("offer each its bag by what they need between them, and none to a finished one", async () => {
+    const trio = await group();
+    const marked = { kitUpFirst: true };
+    // 1,800 stitches are 1.13 skeins, and Guitar holds both
+    await onFabric(await project("Sugar Skull", trio, { ...marked, black: stitches(900) }));
+    await onFabric(await project("Guitar", trio, { ...marked, black: stitches(900, 2) }));
+    await project("Marigold", trio, { ...marked, black: { ...stitches(0), notInUse: true } });
+    await project("Altar", trio, { ...marked, status: "FINISHED" });
+
+    const [entry] = (await getShoppingList()).shared;
+
+    expect(entry.projects).toMatchObject([
+      { name: "Sugar Skull", canKitUpFirst: false, kitUpFirst: false },
+      { name: "Guitar", canKitUpFirst: false, kitUpFirst: false },
+      { name: "Marigold", canKitUpFirst: true, kitUpFirst: true },
+      { name: "Altar", canKitUpFirst: false, kitUpFirst: false },
+    ]);
+  });
+
+  it("offer the bag to one whose own line is met while they are short between them", async () => {
+    const trio = await group();
+    await onFabric(await project("Sugar Skull", trio, { black: stitches(900, 1) }));
+    await project("Guitar", trio, { black: stitches(900) });
+
+    const [entry] = (await getShoppingList()).shared;
+
+    expect(entry.projects[0]).toMatchObject({ name: "Sugar Skull", canKitUpFirst: true });
   });
 
   it("leave out a colour none of them uses, and keep an unticked line's skeins in the have", async () => {

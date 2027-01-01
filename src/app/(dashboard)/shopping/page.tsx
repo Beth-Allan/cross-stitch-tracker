@@ -1,13 +1,15 @@
-import { getShoppingCartData } from "@/lib/actions/shopping-cart-actions";
+import { getShoppingList } from "@/lib/actions/shopping-cart-actions";
 import { getPresignedImageUrls } from "@/lib/actions/storage/upload-actions";
 import { ShoppingCart } from "@/components/features/shopping/shopping-cart";
 
 export default async function ShoppingPage() {
-  const data = await getShoppingCartData();
+  const data = await getShoppingList();
 
-  // Collect cover thumbnail keys from projects
-  const imageKeys = data.projects.map((p) => p.coverThumbnailUrl).filter(Boolean) as string[];
-  const imageUrls = await getPresignedImageUrls(imageKeys);
+  const coverKeys = [
+    ...data.unshared.projects.map((project) => project.coverThumbnailUrl),
+    ...data.shared.flatMap(({ projects }) => projects.map(({ coverKey }) => coverKey)),
+  ];
+  const imageUrls = await getPresignedImageUrls(coverKeys.filter((key) => key !== null));
 
   return (
     <div className="space-y-6">
