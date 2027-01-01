@@ -121,7 +121,7 @@ Key files:
 - `supply-actions.ts` — Thread/bead/specialty supply mutations
 - `dashboard-actions.ts` — Dashboard data aggregation
 - `stats-actions.ts` — Delegating wrapper for calendar/session stats
-- `shopping-cart-actions.ts` — Shopping list mutations
+- `shopping-cart-actions.ts` — Shopping list reads and mutations: `getShoppingCartData` is what `/shopping` shows, and `getShoppingList` is the same rows with shared projects as one entry, read by no screen until item G-14
 - Plus: `designer-actions.ts`, `genre-actions.ts`, `fabric-actions.ts`, `storage/chart-file-actions.ts`, `storage-location-actions.ts`, `stitching-app-actions.ts`, `focal-point-actions.ts`, `pattern-dive-actions.ts`, `project-dashboard-actions.ts`
 
 ### Layer 6: Stats Query Layer (`src/lib/queries/stats/`)

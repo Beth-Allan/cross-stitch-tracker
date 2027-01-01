@@ -9,7 +9,14 @@ import { soFarOf } from "@/lib/utils/colour-stitches";
 import { canKitUpFirst, hasCeiling } from "@/lib/utils/kitting";
 import { prisma } from "@/lib/db";
 import { mapFocalPoint } from "@/types/focal-point";
-import type { ShoppingCartData } from "@/types/dashboard";
+import type {
+  SharedShoppingEntry,
+  SharedShoppingNeed,
+  ShoppingCartData,
+  ShoppingList,
+} from "@/types/dashboard";
+import type { SharedSupplyRow } from "@/types/shared-projects";
+import { getSharedSupplyList } from "@/lib/queries/shared-supply-list";
 import { firstValidationMessage } from "@/lib/utils/action-errors";
 import { wholeNumber, ZOD3_WORDING } from "@/lib/validations/fields";
 import { lineNameOf } from "@/lib/utils/supply-label";
@@ -173,6 +180,87 @@ export async function getShoppingCartData(): Promise<ShoppingCartData> {
   }));
 
   return { projects: cartProjects, threads, beads, specialty, fabrics };
+}
+
+/**
+ * The shopping list with shared projects as one entry, so a colour they share is bought once. They
+ * stay on it until every one is finished. No screen reads it yet.
+ */
+export async function getShoppingList(): Promise<ShoppingList> {
+  const user = await requireAuth();
+
+  const [cart, groups] = await Promise.all([
+    getShoppingCartData(),
+    prisma.projectGroup.findMany({
+      where: { userId: user.id, projects: { some: { status: { notIn: ["FINISHED", "FFO"] } } } },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      select: {
+        id: true,
+        name: true,
+        projects: {
+          orderBy: [{ groupJoinedAt: "asc" }, { id: "asc" }],
+          select: {
+            id: true,
+            status: true,
+            chart: { select: { name: true, coverImageUrl: true, coverThumbnailUrl: true } },
+          },
+        },
+      },
+    }),
+  ]);
+
+  const shared = await Promise.all(
+    groups.map(async ({ id, name, projects }): Promise<SharedShoppingEntry> => {
+      const supplies = (await getSharedSupplyList(user.id, id)).filter(({ isUsed }) => isUsed);
+      const needsOf = (kind: SharedSupplyRow["kind"]) =>
+        supplies.filter((supply) => supply.kind === kind).map(toSharedNeed);
+      return {
+        sharedProjectsId: id,
+        name,
+        projects: projects.map(({ chart, ...project }) => ({
+          ...project,
+          name: chart.name,
+          coverKey: listCoverKey(chart),
+        })),
+        threads: needsOf("thread"),
+        beads: needsOf("bead"),
+        specialty: needsOf("specialty"),
+        fabrics: projects.flatMap((project) =>
+          cart.fabrics.filter(({ projectId }) => projectId === project.id),
+        ),
+      };
+    }),
+  );
+
+  const sharing = new Set(groups.flatMap(({ projects }) => projects.map(({ id }) => id)));
+  const sharesNothing = ({ projectId }: { projectId: string }) => !sharing.has(projectId);
+  return {
+    unshared: {
+      projects: cart.projects.filter(sharesNothing),
+      threads: cart.threads.filter(sharesNothing),
+      beads: cart.beads.filter(sharesNothing),
+      specialty: cart.specialty.filter(sharesNothing),
+      fabrics: cart.fabrics.filter(sharesNothing),
+    },
+    shared,
+  };
+}
+
+function toSharedNeed(supply: SharedSupplyRow): SharedShoppingNeed {
+  return {
+    supplyId: supply.supplyId,
+    brandName: supply.brand,
+    lineName: null,
+    code: supply.code,
+    colorName: supply.name,
+    hexColor: supply.hexColor,
+    discontinued: supply.discontinued,
+    substituteNote: supply.substituteNote,
+    quantityRequired: supply.need,
+    quantityAcquired: supply.have,
+    soFar: supply.soFar.join(" ") || null,
+    unit: supply.kind === "thread" ? "skeins" : "packs",
+  };
 }
 
 /** Answers with the have it saved where projects share it, which can be less than was asked for. */

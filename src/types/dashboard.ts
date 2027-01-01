@@ -2,6 +2,7 @@ import type { ProjectStatus } from "@/generated/prisma/client";
 import type { OptionalFocalPoint } from "@/types/focal-point";
 import type { PartsOut } from "@/lib/utils/parts-out";
 import type { StitchTotal } from "@/lib/utils/size-category";
+import type { SharedProject } from "@/types/shared-projects";
 
 // ─── Currently Stitching ───────────────────────────────────────────────────
 
@@ -228,4 +229,28 @@ export interface ShoppingCartData {
   beads: ShoppingSupplyNeed[];
   specialty: ShoppingSupplyNeed[];
   fabrics: ShoppingFabricNeed[];
+}
+
+/** One supply for all the projects that share it. `brandName` has its line's name in it already. */
+export type SharedShoppingNeed = Omit<
+  ShoppingSupplyNeed,
+  "junctionId" | "projectId" | "projectName"
+>;
+
+/** Projects that share supplies, as one entry on the shopping list. */
+export interface SharedShoppingEntry {
+  sharedProjectsId: string;
+  name: string;
+  /** Every project in it, finished or not, in the order they joined */
+  projects: Pick<SharedProject, "id" | "name" | "status" | "coverKey">[];
+  threads: SharedShoppingNeed[];
+  beads: SharedShoppingNeed[];
+  specialty: SharedShoppingNeed[];
+  /** One for each unfinished project with no piece of its own */
+  fabrics: ShoppingFabricNeed[];
+}
+
+export interface ShoppingList {
+  unshared: ShoppingCartData;
+  shared: SharedShoppingEntry[];
 }
