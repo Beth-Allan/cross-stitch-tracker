@@ -7,7 +7,7 @@ import { ProjectDetailHero } from "./project-detail-hero";
 import { ProjectTabs } from "./project-tabs";
 import { OverviewTab } from "./overview-tab";
 import { SuppliesTab } from "./supplies-tab";
-import { coloursInUse, projectColours, suppliesToKit } from "./part-colours";
+import { coloursInUse, projectColours, sharedRowOf, suppliesToKit } from "./part-colours";
 import { LastStitchedStrip } from "./last-stitched-strip";
 import { PartsCard } from "./parts-card";
 import { PartsTab } from "./parts-tab";
@@ -100,6 +100,7 @@ export function ProjectDetailPage({
   const [offer, setOffer] = useState<ProjectOffer | null>(null);
   const parts = project?.parts ?? [];
   const inUse = supplies && coloursInUse(supplies, parts);
+  const sharedList = (sharedWith && sharedSupplies) ?? null;
   const hasPartsTab = project !== null && (chart.isSAL || parts.length > 0);
   const lastStitched = lastStitchedPart(parts);
   const loggingParts = partsForLogging(parts);
@@ -166,7 +167,7 @@ export function ProjectDetailPage({
             status: chart.project.status,
             isFormalKit: chart.isFormalKit,
             hasFabric: chart.project.fabric !== null,
-            supplies: suppliesToKit(inUse.supplies, chart.project),
+            supplies: suppliesToKit(inUse.supplies, chart.project, sharedList),
           })
         }
         onStatusChange={handleStatusChange}
@@ -195,6 +196,7 @@ export function ProjectDetailPage({
           <OverviewTab
             chart={chartWithCurrentStatus}
             supplies={inUse && inUse.supplies}
+            sharedSupplies={sharedList}
             sessionCount={sessions?.length ?? null}
             partsCard={
               project &&
@@ -231,7 +233,10 @@ export function ProjectDetailPage({
               parts={inUse?.parts ?? parts}
               partsAsSaved={parts}
               chart={chart}
-              threads={inUse?.supplies.threads ?? []}
+              threads={(inUse?.supplies.threads ?? []).map((thread) => ({
+                ...thread,
+                shared: sharedRowOf(sharedList, "thread", thread.threadId),
+              }))}
               files={chart.files}
               colours={inUse ? projectColours(inUse.supplies) : []}
               imageUrls={imageUrls}

@@ -1,7 +1,8 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db";
+import { getSharedSuppliesInUse } from "@/lib/queries/shared-figures";
 import { soFarOf } from "@/lib/utils/colour-stitches";
-import { isStillToBuy } from "@/lib/utils/kitting";
+import { hasCeiling, isStillToBuy, type SupplyLine } from "@/lib/utils/kitting";
 import type { ProjectSupplies, SupplyRollup } from "@/types/supplies";
 
 // The shapes live in `@/types` and this module reads them, never the other way round: they are
@@ -158,6 +159,50 @@ async function readSoFarLines(project: Prisma.ProjectWhereInput): Promise<SoFarL
   });
 }
 
+/** One junction's lines rolled up by the rule `foldJunction` follows, for lines already in hand. */
+function rollUp(lines: SupplyLine[]): SupplyRollup {
+  return {
+    count: lines.length,
+    inHand: lines.reduce((sum, line) => {
+      if (!isStillToBuy(line)) return sum + 1;
+      return hasCeiling(line) ? sum + line.quantityAcquired / line.quantityRequired : sum;
+    }, 0),
+    unknown: lines.filter(({ quantityRequired }) => quantityRequired === null).length,
+    allFulfilled: !lines.some(isStillToBuy),
+    anyAcquired: lines.some(({ quantityAcquired }) => quantityAcquired > 0),
+  };
+}
+
+/**
+ * The kitting figures of the projects that share supplies: each one's own lines in use, judged by
+ * what all its shared projects need and have of them. A shared need is worked out in code, so no
+ * group read can give these. As `getSharedSuppliesInUse`, it answers for every project that shares
+ * with one matching `project`.
+ */
+async function summariseSharedSupplies(
+  project: Prisma.ProjectWhereInput & { userId: string },
+): Promise<Map<string, ProjectSupplies>> {
+  const inUse = await getSharedSuppliesInUse(prisma, project.userId, project);
+  return new Map(
+    [...inUse].map(([projectId, supplies]) => {
+      const ofKind = (kind: (typeof supplies)[number]["kind"]) =>
+        rollUp(
+          supplies
+            .filter((supply) => supply.kind === kind)
+            .map(({ need, have, soFar }) => ({
+              quantityRequired: need,
+              quantityAcquired: have,
+              soFar: soFar[0]?.reason,
+            })),
+        );
+      return [
+        projectId,
+        { threads: ofKind("thread"), beads: ofKind("bead"), specialty: ofKind("specialty") },
+      ];
+    }),
+  );
+}
+
 /**
  * The kitting figures for every project matching `project`, as a few group rows per project
  * instead of every junction row.
@@ -166,11 +211,12 @@ async function readSoFarLines(project: Prisma.ProjectWhereInput): Promise<SoFarL
  * short, because no single aggregate can both sum a column and count rows against another column.
  * Threads take one more, for the lines whose need is only so far.
  * A line the project does not use is in none of them.
+ * A project that shares its supplies then takes its figures from `summariseSharedSupplies` instead.
  * A project with no supply rows in use is absent from the map; callers fall back to
  * `EMPTY_PROJECT_SUPPLIES`, which is what an empty junction array used to mean.
  */
 export async function summariseProjectSupplies(
-  project: Prisma.ProjectWhereInput,
+  project: Prisma.ProjectWhereInput & { userId: string },
 ): Promise<Map<string, ProjectSupplies>> {
   const used = { project, notInUse: false };
   const [
@@ -181,6 +227,7 @@ export async function summariseProjectSupplies(
     specialtyTotals,
     specialtyShortfalls,
     soFarLines,
+    shared,
   ] = await Promise.all([
     prisma.projectThread.groupBy({
       by: ["projectId"],
@@ -222,6 +269,7 @@ export async function summariseProjectSupplies(
       _sum: { quantityAcquired: true },
     }),
     readSoFarLines(project),
+    summariseSharedSupplies(project),
   ]);
 
   const threads = foldJunction(threadTotals, threadShortfalls, soFarLines);
@@ -236,7 +284,7 @@ export async function summariseProjectSupplies(
       specialty: specialty.get(projectId) ?? EMPTY_ROLLUP,
     });
   }
-  return supplies;
+  return new Map([...supplies, ...shared]);
 }
 
 /** The three junctions as one supply list, which is how the kitting percentage counts them. */

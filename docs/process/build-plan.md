@@ -4099,7 +4099,10 @@ ruling it says so, and DS-8 puts it to her.
   selected counts each. The entry carries G-13's "Needs fabric" lines. A have above the need reads as it
   is ("3/1"). A have typed or ticked on it goes through G-10's write. In By
   Supply Type a group is one entry in a supply's breakdown and one taker when a typed total is shared
-  out. **The size check may split By Supply Type's typed total off**, since the views still agree
+  out. **The "Kit up first" bag on a shared project's row switches here too** (`getShoppingCartData`): since
+  G-12 every other screen offers it by the shared figures (`summariseSharedSupplies`), and this page kept
+  the project's own so that its row, "1 item needed" and the bag, would not disagree with itself.
+  **The size check may split By Supply Type's typed total off**, since the views still agree
   without it.
 - **Done-when:** test-first: the By Project view and the Shopping List tab show the group once with its
   shared lines; the group's entry sits above the status headings, its one tick selects its three projects

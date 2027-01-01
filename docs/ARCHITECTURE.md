@@ -221,6 +221,12 @@ keeps saved needs in step, a warning of what a removal takes away, and the Suppl
 (`getProjectSupplies`), which `coloursInUse` filters for the rest of the project's page.
 `src/__tests__/lines-not-in-use.test.ts` holds the readers to it.
 
+How kitted a project reads goes by its own lines in use, and on a project that shares supplies each
+line has the shared need and have: `summariseSharedSupplies` (`queries/project-supplies.ts`) for the
+lists of projects, `suppliesToKit` (`project-detail/part-colours.ts`) for the project's own page.
+`src/__tests__/shared-kitting.test.ts` holds them to one answer. The shopping page still judges each
+project by its own lines, until its list shows shared projects as one entry (item G-14).
+
 ## Data Flow Patterns
 
 ### Page Renders

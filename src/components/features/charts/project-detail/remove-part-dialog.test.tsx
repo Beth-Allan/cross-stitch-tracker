@@ -133,6 +133,33 @@ describe("the colours counted part by part", () => {
     expect(box).not.toHaveTextContent("kitted");
   });
 
+  describe("on a project that shares the colour", () => {
+    /** Nothing on its own line, and what they need in hand between them, unless told otherwise */
+    const shared = { need: 3, have: 3, typed: null, soFar: [] };
+    const box = (line: Partial<typeof BLACK>, over: Partial<PartFigures["threads"][0]["shared"]>) =>
+      boxFor(counted, {
+        partsExpected: 3,
+        threads: [{ ...BLACK, ...line, shared: { ...shared, ...over } }],
+      });
+
+    it("warns when another project holds the skeins", () => {
+      expect(box({ quantityAcquired: 0 }, {})).toHaveTextContent(
+        `1 ${SO_FAR}, and skeins you have for it don't count as kitted until then.`,
+      );
+    });
+
+    it.each([
+      ["she typed a need for them all", { typed: 3 }],
+      ["another project's line leaves the need unknown", { need: null }],
+      ["another project's colour is so far already", { soFar: ["Guitar: 1 part not counted"] }],
+      ["none of them has any", { have: 0 }],
+    ])("says nothing of kitting when %s", (_, over) => {
+      const asked = box({ quantityAcquired: 2 }, over);
+      expect(asked).toHaveTextContent(`1 ${SO_FAR}.`);
+      expect(asked).not.toHaveTextContent("kitted");
+    });
+  });
+
   it.each([
     ["she expects no number of parts", { threads: [BLACK], partsExpected: null }],
     ["parts were still to come", { threads: [BLACK], partsExpected: 12 }],
