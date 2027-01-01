@@ -3,8 +3,9 @@ import { FABRIC_ALREADY_LINKED, PROJECT_HAS_FABRIC } from "@/lib/utils/action-er
 
 /**
  * Who may join a piece of fabric: one piece to a project, and a piece another project is on is
- * refused, unless the two share supplies and she links them from their own page. The link sits on the project (`Project.fabricId`), where the database would let any piece
- * hold several and would let one piece silently replace another, so each writer asks here first.
+ * refused, unless the two share supplies and she links them from their own page. The link sits on the
+ * project (`Project.fabricId`), where the database would let any piece hold several and would let one
+ * piece silently replace another, so each writer asks here first.
  *
  * It lives outside the action files because an export from one of those is an address anyone can
  * call.

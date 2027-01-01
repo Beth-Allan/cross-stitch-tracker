@@ -59,18 +59,15 @@ const someProjectIds = z
   .max(MAX_PROJECTS_PER_SHARE, "That is too many projects to change at once")
   .default([]);
 
+const PICK_A_PIECE = "Pick a piece of fabric";
+const pieceId = z.string({ error: PICK_A_PIECE }).trim().min(1, PICK_A_PIECE).max(64, PICK_A_PIECE);
+
 /** Which shared projects go on a piece of fabric, and which come off the one her box opened on. */
 export const sharedFabricSchema = z
   .object({
-    fabricId: z
-      .string({ error: "Pick a piece of fabric" })
-      .trim()
-      .min(1, "Pick a piece of fabric")
-      .max(64),
+    fabricId: pieceId,
     putOn: someProjectIds,
-    takeOff: z
-      .object({ fabricId: z.string().trim().min(1).max(64), projectIds: someProjectIds })
-      .optional(),
+    takeOff: z.object({ fabricId: pieceId, projectIds: someProjectIds }).optional(),
   })
   .refine(({ putOn, takeOff }) => putOn.length + (takeOff?.projectIds.length ?? 0) > 0, {
     message: "Pick at least one project",

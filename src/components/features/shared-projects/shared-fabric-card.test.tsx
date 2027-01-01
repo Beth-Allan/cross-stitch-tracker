@@ -35,7 +35,7 @@ const OWN = createMockSharedPiece({
   projects: [GUITAR],
 });
 
-function card(pieces: Record<string, SharedPiece> = {}) {
+function cardOf(pieces: Record<string, SharedPiece>) {
   const projects = [SKULL, MARIGOLDS, GUITAR].map(({ id, name }): SharedProject => ({
     id,
     name,
@@ -45,8 +45,10 @@ function card(pieces: Record<string, SharedPiece> = {}) {
     coverKey: null,
     fabric: pieces[id] ?? null,
   }));
-  render(<SharedFabricCard sharedProjectsId="g1" projects={projects} imageUrls={{}} />);
+  return <SharedFabricCard sharedProjectsId="g1" projects={projects} imageUrls={{}} />;
 }
+
+const card = (pieces: Record<string, SharedPiece> = {}) => render(cardOf(pieces));
 
 const rows = () => screen.queryAllByRole("listitem").map((row) => row.textContent);
 
@@ -211,6 +213,17 @@ describe("“Fabric for…”", () => {
     expect(await box.findByRole("radio", { name: /Platinum/ })).toBeChecked();
     expect(saveSharedFabric).not.toHaveBeenCalled();
   });
+});
+
+it("still saves for the project it opened on when the page refreshes under the box", async () => {
+  const { rerender } = card();
+  const box = await open("Choose fabric for Sugar Skull", "Fabric for Sugar Skull");
+
+  rerender(cardOf({}));
+  await userEvent.click(box.getByRole("radio", { name: /Driftwood/ }));
+  await userEvent.click(box.getByRole("button", { name: "Save" }));
+
+  expect(saveSharedFabric).toHaveBeenCalledWith("g1", { fabricId: "spare", putOn: ["p1"] });
 });
 
 describe("“Change” on a piece they share", () => {

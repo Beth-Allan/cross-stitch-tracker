@@ -125,7 +125,7 @@ function SharedFabricForm({
     e.preventDefault();
     if (pickedId === null) return;
     const isTicked = ({ id }: SharedProject) => ticked.includes(id);
-    const putOn = projects.filter((each) => each === project || isTicked(each));
+    const putOn = projects.filter((each) => each.id === project?.id || isTicked(each));
     const takeOff = openedOn && {
       fabricId: openedOn.id,
       projectIds: projects
