@@ -63,7 +63,7 @@ type Hers = TypedNeed & { updatedAt: Date };
 /** A supply these projects share: its figures, and each project's line for it as they joined. */
 export interface SupplyWithLines {
   figures: SharedSupply;
-  lines: LineWithHave[];
+  lines: (LineWithHave & Pick<LineToAdd, "projectId">)[];
 }
 
 /**
@@ -75,8 +75,28 @@ export async function getSharedFigures(
   userId: string,
   sharedProjectsIds: string[],
 ): Promise<Map<string, SharedSupply[]>> {
-  const groups = await readSupplies(db, userId, sharedProjectsIds);
+  const groups = await readSupplies(db, { userId, id: { in: sharedProjectsIds } });
   return new Map([...groups].map(([id, supplies]) => [id, supplies.map(({ figures }) => figures)]));
+}
+
+/**
+ * The supplies each shared project uses, with the shared figures, by the project's id. It answers
+ * for every project that shares with one matching `project`, whether or not it matches itself. A
+ * project that uses none of the shared supplies has no entry.
+ */
+export async function getSharedSuppliesInUse(
+  db: Pick<Prisma.TransactionClient, "projectGroup">,
+  userId: string,
+  project: Prisma.ProjectWhereInput,
+): Promise<Map<string, SharedSupply[]>> {
+  const groups = await readSupplies(db, { userId, projects: { some: project } });
+  const inUse = new Map<string, SharedSupply[]>();
+  for (const { figures, lines } of [...groups.values()].flat()) {
+    for (const { projectId, notInUse } of lines) {
+      if (!notInUse) inUse.set(projectId, [...(inUse.get(projectId) ?? []), figures]);
+    }
+  }
+  return inUse;
 }
 
 /** One supply on these shared projects' list, or null when it is not there or they are not hers. */
@@ -86,7 +106,7 @@ export async function getSupplyWithLines(
   sharedProjectsId: string,
   { kind, supplyId }: Pick<SharedLine, "kind" | "supplyId">,
 ): Promise<SupplyWithLines | null> {
-  const supplies = (await readSupplies(db, userId, [sharedProjectsId])).get(sharedProjectsId);
+  const supplies = (await readSupplies(db, { userId, id: sharedProjectsId })).get(sharedProjectsId);
   const isIt = ({ figures }: SupplyWithLines) =>
     figures.kind === kind && figures.supplyId === supplyId;
   return supplies?.find(isIt) ?? null;
@@ -94,13 +114,9 @@ export async function getSupplyWithLines(
 
 async function readSupplies(
   db: Pick<Prisma.TransactionClient, "projectGroup">,
-  userId: string,
-  sharedProjectsIds: string[],
+  where: Prisma.ProjectGroupWhereInput & { userId: string },
 ): Promise<Map<string, SupplyWithLines[]>> {
-  const groups = await db.projectGroup.findMany({
-    where: { id: { in: sharedProjectsIds }, userId },
-    select: GROUP_SELECT,
-  });
+  const groups = await db.projectGroup.findMany({ where, select: GROUP_SELECT });
   return new Map(groups.map((group) => [group.id, suppliesOf(group)]));
 }
 

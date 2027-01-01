@@ -1,8 +1,10 @@
 import { colourStitches } from "@/lib/utils/colour-stitches";
+import type { SupplyLine } from "@/lib/utils/kitting";
 import { naturalSortByCode } from "@/lib/utils/natural-sort";
 import { brandWithLine } from "@/lib/utils/supply-label";
 import type { ChangePartColoursInput } from "@/lib/validations/part";
 import type { PartData } from "@/types/chart";
+import type { SharedSupplyRow } from "@/types/shared-projects";
 import type { ProjectDetailProps } from "./types";
 
 /** One of the project's threads, beads or specialty items, by its row on the project's list. */
@@ -127,14 +129,28 @@ export function coloursInUse(supplies: Supplies, parts: PartData[]) {
   };
 }
 
-/** The supplies as the kitting rule reads them: a need that is only so far is still to buy. */
-export function suppliesToKit(supplies: Supplies, project: ProjectParts) {
+/**
+ * The supplies as the kitting rule reads them: a need that is only so far is still to buy, and on a
+ * project that shares supplies each line has the need and have of them all. A line missing from the
+ * shared list was added since that was read, and goes by its own.
+ */
+export function suppliesToKit(
+  supplies: Supplies,
+  project: ProjectParts,
+  sharedSupplies: SharedSupplyRow[] | null,
+) {
+  const figuresOf = (kind: SharedSupplyRow["kind"], id: string, own: SupplyLine): SupplyLine => {
+    const shared = sharedSupplies?.find((each) => each.kind === kind && each.supplyId === id);
+    if (!shared) return own;
+    const { need, have, soFar } = shared;
+    return { quantityRequired: need, quantityAcquired: have, soFar: soFar[0] };
+  };
   return {
-    ...supplies,
-    threads: supplies.threads.map((thread) => ({
-      ...thread,
-      soFar: threadStitches(thread, project).soFar,
-    })),
+    threads: supplies.threads.map((line) =>
+      figuresOf("thread", line.threadId, { ...line, soFar: threadStitches(line, project).soFar }),
+    ),
+    beads: supplies.beads.map((line) => figuresOf("bead", line.beadId, line)),
+    specialty: supplies.specialty.map((line) => figuresOf("specialty", line.specialtyItemId, line)),
   };
 }
 

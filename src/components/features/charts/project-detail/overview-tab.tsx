@@ -23,6 +23,7 @@ import { suppliesToKit } from "./part-colours";
 import { overviewSections, type OverviewSection } from "./types";
 import type { ProjectDetailProps } from "./types";
 import { ChartFileList } from "./chart-file-list";
+import type { SharedSupplyRow } from "@/types/shared-projects";
 
 function formatDateOnly(date: Date | null | undefined): string {
   if (!date) return "-";
@@ -35,6 +36,8 @@ const IN_THE_KIT = "Included in the kit";
 interface OverviewTabProps {
   chart: ProjectDetailProps["chart"];
   supplies: ProjectDetailProps["supplies"];
+  /** The one supply list its shared projects have, on a project that shares supplies */
+  sharedSupplies?: SharedSupplyRow[] | null;
   /** null when the session query failed -- the auto-calculated note is then omitted, not faked */
   sessionCount: number | null;
   /** The first card, on a project that has parts */
@@ -46,6 +49,7 @@ interface OverviewTabProps {
 export function OverviewTab({
   chart,
   supplies,
+  sharedSupplies = null,
   sessionCount,
   partsCard,
   sharedCard,
@@ -149,7 +153,7 @@ export function OverviewTab({
             label="Supplies"
             ready={
               supplies !== null &&
-              areSuppliesReady(suppliesToKit(supplies, project), chart.isFormalKit)
+              areSuppliesReady(suppliesToKit(supplies, project, sharedSupplies), chart.isFormalKit)
             }
             detail={
               supplyCount > 0

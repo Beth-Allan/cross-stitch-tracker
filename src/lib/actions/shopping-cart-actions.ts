@@ -2,10 +2,12 @@
 
 import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
+import type { Prisma } from "@/generated/prisma/client";
 import { saveLineHave, writeHave } from "@/lib/actions/shared-supplies";
 import { requireAuth } from "@/lib/auth-guard";
 import { listCoverKey } from "@/lib/utils/cover-keys";
 import { soFarOf } from "@/lib/utils/colour-stitches";
+import { summariseSharedSupplies } from "@/lib/queries/project-supplies";
 import { canKitUpFirst, hasCeiling } from "@/lib/utils/kitting";
 import { prisma } from "@/lib/db";
 import { mapFocalPoint } from "@/types/focal-point";
@@ -24,11 +26,13 @@ const updateSupplyAcquiredSchema = z.object({
 export async function getShoppingCartData(): Promise<ShoppingCartData> {
   const user = await requireAuth();
 
-  const saved = await prisma.project.findMany({
-    where: {
-      userId: user.id,
-      status: { notIn: ["FINISHED", "FFO"] },
-    },
+  const where = {
+    userId: user.id,
+    status: { notIn: ["FINISHED", "FFO"] },
+  } satisfies Prisma.ProjectWhereInput;
+
+  const readProjects = prisma.project.findMany({
+    where,
     // Unordered, a project could move within its group each time its mark was clicked.
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
     include: {
@@ -66,6 +70,8 @@ export async function getShoppingCartData(): Promise<ShoppingCartData> {
     },
   });
 
+  const [saved, shared] = await Promise.all([readProjects, summariseSharedSupplies(where)]);
+
   const projects = saved.map((p) => ({
     ...p,
     projectThreads: p.projectThreads.map((pt) => ({
@@ -86,7 +92,11 @@ export async function getShoppingCartData(): Promise<ShoppingCartData> {
       status: p.status,
       isFormalKit: p.chart.isFormalKit,
       hasFabric: hasFabric(p),
-      supplies: { threads: p.projectThreads, beads: p.projectBeads, specialty: p.projectSpecialty },
+      supplies: shared.get(p.id) ?? {
+        threads: p.projectThreads,
+        beads: p.projectBeads,
+        specialty: p.projectSpecialty,
+      },
     });
 
   const cartProjects = projects.map((p) => ({

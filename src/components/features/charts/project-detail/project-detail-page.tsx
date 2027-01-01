@@ -100,6 +100,7 @@ export function ProjectDetailPage({
   const [offer, setOffer] = useState<ProjectOffer | null>(null);
   const parts = project?.parts ?? [];
   const inUse = supplies && coloursInUse(supplies, parts);
+  const sharedList = (sharedWith && sharedSupplies) ?? null;
   const hasPartsTab = project !== null && (chart.isSAL || parts.length > 0);
   const lastStitched = lastStitchedPart(parts);
   const loggingParts = partsForLogging(parts);
@@ -166,7 +167,7 @@ export function ProjectDetailPage({
             status: chart.project.status,
             isFormalKit: chart.isFormalKit,
             hasFabric: chart.project.fabric !== null,
-            supplies: suppliesToKit(inUse.supplies, chart.project),
+            supplies: suppliesToKit(inUse.supplies, chart.project, sharedList),
           })
         }
         onStatusChange={handleStatusChange}
@@ -195,6 +196,7 @@ export function ProjectDetailPage({
           <OverviewTab
             chart={chartWithCurrentStatus}
             supplies={inUse && inUse.supplies}
+            sharedSupplies={sharedList}
             sessionCount={sessions?.length ?? null}
             partsCard={
               project &&

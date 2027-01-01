@@ -801,6 +801,7 @@ export function createMockPrisma() {
       aggregate: vi.fn(),
       groupBy: vi.fn(),
     },
+    projectGroup: { findMany: vi.fn().mockResolvedValue([]) },
     projectPart: {
       aggregate: vi.fn(),
       createMany: vi.fn(),
