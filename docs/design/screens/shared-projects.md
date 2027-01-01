@@ -378,7 +378,8 @@ rules.
 30. With a single project in the shared projects, the card's second line (§4) stops at "stays on the
     shared list", with no "for the others", and with no colour on the list yet it is left off.
 31. The shopping list's entry is ticked while any of its projects was ticked before they shared, and its
-    tick then takes them all off or on (§6). Found at G-14, as 32 was.
+    tick then takes them all off or on (§6). Found at G-14 and put to her with its preview, as 32 was;
+    her word on both and the whole preview, 2027-01-01: "Yes, you're good to go live".
 32. "Search projects" on the shopping list finds the entry by its own name or by a project's (§6).
 
 ## Not drawn
