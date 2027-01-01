@@ -1,0 +1,367 @@
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { startStatsDatabase, type StatsDatabase } from "@/__tests__/stats-database";
+import { assertFailure, assertSuccess, DMC_LINE } from "@/__tests__/mocks";
+
+/**
+ * Which piece of fabric each project is on, after every writer and by every reader: one piece to a
+ * project and one project to a piece, and another user's of either refused. On a real database,
+ * because the database no longer refuses a second link by itself: a mock would pass without the
+ * checks that took its place.
+ *
+ * 20,000 stitches with 2 strands over 1 at 20% waste need 13 skeins on 14 count and 10 on 18.
+ */
+
+let database: StatsDatabase;
+
+vi.mock("@/lib/auth", () => ({
+  auth: vi.fn().mockResolvedValue({ user: { id: "user-1", name: "Test", email: "test@test.com" } }),
+}));
+vi.mock("@/lib/db", () => ({
+  get prisma() {
+    return database.prisma;
+  },
+}));
+vi.mock("next/cache", () => ({
+  revalidatePath: vi.fn(),
+  revalidateTag: vi.fn(),
+  unstable_cache: (read: () => unknown) => read,
+}));
+
+const { createFabric, updateFabric, deleteFabric, getFabric, getFabrics, getUnassignedFabrics } =
+  await import("@/lib/actions/fabric-actions");
+const { createChart, updateChart } = await import("@/lib/actions/chart-actions");
+const {
+  assignFabricToProject,
+  unassignFabricFromProject,
+  getFabricRequirements,
+  getStorageGroups,
+} = await import("@/lib/actions/pattern-dive-actions");
+
+const ON_ANOTHER = "Fabric is already assigned to another project";
+const HAS_ONE = "This project already has fabric linked. Edit the existing fabric instead.";
+
+let brandId: string;
+let threadId: string;
+
+beforeAll(async () => {
+  database = await startStatsDatabase();
+  const { prisma } = database;
+  brandId = (await prisma.fabricBrand.create({ data: { name: "Zweigart" } })).id;
+  const brand = await prisma.supplyBrand.create({ data: { name: "DMC", supplyType: "THREAD" } });
+  const line = await prisma.threadLine.create({ data: { brandId: brand.id, ...DMC_LINE } });
+  const thread = await prisma.thread.create({
+    data: { brandId: brand.id, lineId: line.id, colorCode: "310", colorName: "Black" },
+  });
+  threadId = thread.id;
+}, 60_000);
+
+/** Hers: `sampler` on `aida`, `garden` on `linen`, `castle` on nothing, `spare` in the stash. */
+beforeEach(async () => {
+  await database.reset();
+  await database.prisma.fabric.deleteMany();
+  for (const id of ["aida", "linen", "spare", "theirs"]) await piece(id);
+  await project("sampler", "aida");
+  await project("garden", "linen");
+  await project("castle", null);
+  await project("stranger", "theirs", "user-2");
+});
+
+afterAll(() => database?.close(), 60_000);
+
+function piece(id: string) {
+  return database.prisma.fabric.create({ data: { id, ...pieceData(id) } });
+}
+
+function pieceData(name: string, count = 18) {
+  return {
+    name,
+    brandId,
+    count,
+    type: "Aida" as const,
+    colorFamily: "White" as const,
+    colorType: "White" as const,
+    shortestEdgeInches: 30,
+    longestEdgeInches: 40,
+    needToBuy: false,
+  };
+}
+
+/** A project whose saved need is the figure for the piece it is on. */
+function project(id: string, fabricId: string | null, userId = "user-1") {
+  return database.prisma.chart.create({
+    data: {
+      id: `${id}-chart`,
+      name: id,
+      stitchesWide: 100,
+      stitchesHigh: 100,
+      project: {
+        create: {
+          id,
+          userId,
+          fabricId,
+          projectThreads: {
+            create: { threadId, stitchCount: 20_000, quantityRequired: fabricId ? 10 : 13 },
+          },
+        },
+      },
+    },
+  });
+}
+
+const onProject = (name: string, linkedProjectId: string | null, count = 18) => ({
+  ...pieceData(name, count),
+  linkedProjectId,
+});
+
+/** Each project with the name of its piece and the skeins it needs, as `aida 10`. */
+async function state() {
+  const projects = await database.prisma.project.findMany({
+    include: { fabric: true, projectThreads: true, chart: true },
+  });
+  return Object.fromEntries(
+    projects.map(({ chart, fabric, projectThreads }) => [
+      chart.name,
+      [fabric?.name ?? "none", ...projectThreads.map((line) => line.quantityRequired)].join(" "),
+    ]),
+  );
+}
+
+const UNTOUCHED = {
+  sampler: "aida 10",
+  garden: "linen 10",
+  castle: "none 13",
+  stranger: "theirs 10",
+};
+
+const chartForm = (name: string, fabricId: string | null | undefined) => ({
+  chart: {
+    name,
+    designerId: null,
+    coverImageUrl: null,
+    coverThumbnailUrl: null,
+    stitchCount: 10_000,
+    stitchesWide: 100,
+    stitchesHigh: 100,
+    genreIds: [],
+    isPaperChart: false,
+    isFormalKit: false,
+    isSAL: false,
+    kitColorCount: null,
+    notes: null,
+  },
+  project: {
+    status: "UNSTARTED" as const,
+    fabricId,
+    needsOnionSkinning: false,
+    startDate: null,
+    finishDate: null,
+    ffoDate: null,
+    wantToStartNext: false,
+    preferredStartSeason: null,
+    startingStitches: 0,
+  },
+});
+
+describe("createFabric", () => {
+  it("puts a new piece on a project that has none", async () => {
+    assertSuccess(await createFabric(onProject("new", "castle")));
+    expect(await state()).toEqual({ ...UNTOUCHED, castle: "new 10" });
+  });
+
+  it("refuses a project that already has a piece, and adds nothing", async () => {
+    const result = await createFabric(onProject("new", "sampler"));
+
+    assertFailure(result);
+    expect(result.error).toBe(HAS_ONE);
+    expect(await state()).toEqual(UNTOUCHED);
+    expect(await database.prisma.fabric.count({ where: { name: "new" } })).toBe(0);
+  });
+
+  it("refuses another user's project", async () => {
+    const result = await createFabric(onProject("new", "stranger"));
+
+    assertFailure(result);
+    expect(result.error).toBe("Project not found");
+    expect(await state()).toEqual(UNTOUCHED);
+  });
+});
+
+describe("updateFabric", () => {
+  it("moves a piece from one project to another, and works both projects' needs again", async () => {
+    assertSuccess(await updateFabric("aida", onProject("aida", "castle")));
+    expect(await state()).toEqual({ ...UNTOUCHED, sampler: "none 13", castle: "aida 10" });
+  });
+
+  it("refuses to move a piece onto a project that has one, and changes nothing", async () => {
+    const result = await updateFabric("aida", onProject("renamed", "garden", 14));
+
+    assertFailure(result);
+    expect(result.error).toBe(HAS_ONE);
+    expect(await state()).toEqual(UNTOUCHED);
+    expect(await database.prisma.fabric.findUnique({ where: { id: "aida" } })).toMatchObject({
+      name: "aida",
+      count: 18,
+    });
+  });
+
+  it("keeps the link when a piece is saved on its own project", async () => {
+    assertSuccess(await updateFabric("aida", onProject("aida", "sampler", 14)));
+    expect(await state()).toEqual({ ...UNTOUCHED, sampler: "aida 13" });
+  });
+
+  it("takes a piece off its project", async () => {
+    assertSuccess(await updateFabric("aida", onProject("aida", null)));
+    expect(await state()).toEqual({ ...UNTOUCHED, sampler: "none 13" });
+  });
+
+  it("refuses another user's piece and another user's project", async () => {
+    const theirPiece = await updateFabric("theirs", onProject("theirs", "castle"));
+    assertFailure(theirPiece);
+    expect(theirPiece.error).toBe("Fabric not found");
+
+    const theirProject = await updateFabric("spare", onProject("spare", "stranger"));
+    assertFailure(theirProject);
+    expect(theirProject.error).toBe("Project not found");
+
+    expect(await state()).toEqual(UNTOUCHED);
+  });
+});
+
+describe("deleteFabric", () => {
+  it("frees the project and works its needs again", async () => {
+    assertSuccess(await deleteFabric("aida"));
+    expect(await state()).toEqual({ ...UNTOUCHED, sampler: "none 13" });
+  });
+
+  it("refuses another user's piece", async () => {
+    const result = await deleteFabric("theirs");
+
+    assertFailure(result);
+    expect(result.error).toBe("Fabric not found");
+    expect(await state()).toEqual(UNTOUCHED);
+  });
+});
+
+describe("createChart", () => {
+  it("puts a new project on a spare piece", async () => {
+    assertSuccess(await createChart(chartForm("new", "spare")));
+    expect(await state()).toEqual({ ...UNTOUCHED, new: "spare" });
+  });
+
+  it("refuses a piece on another project, and adds no chart", async () => {
+    const result = await createChart(chartForm("new", "aida"));
+
+    assertFailure(result);
+    expect(result.error).toBe(ON_ANOTHER);
+    expect(await state()).toEqual(UNTOUCHED);
+  });
+
+  it("refuses another user's piece", async () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    assertFailure(await createChart(chartForm("new", "theirs")));
+    expect(await state()).toEqual(UNTOUCHED);
+    consoleError.mockRestore();
+  });
+});
+
+describe("updateChart", () => {
+  it("replaces the project's own piece with a spare one, which goes back to the stash", async () => {
+    assertSuccess(await updateChart("sampler-chart", chartForm("sampler", "spare")));
+    expect(await state()).toEqual({ ...UNTOUCHED, sampler: "spare 10" });
+    expect((await getUnassignedFabrics()).map(({ id }) => id)).toEqual(["aida"]);
+  });
+
+  it("refuses a piece on another project, and keeps the project's own", async () => {
+    const result = await updateChart("sampler-chart", chartForm("sampler", "linen"));
+
+    assertFailure(result);
+    expect(result.error).toBe(ON_ANOTHER);
+    expect(await state()).toEqual(UNTOUCHED);
+  });
+
+  it("keeps the piece when the form leaves fabric out, and takes it off when it says none", async () => {
+    assertSuccess(await updateChart("sampler-chart", chartForm("sampler", undefined)));
+    expect(await state()).toEqual(UNTOUCHED);
+
+    assertSuccess(await updateChart("sampler-chart", chartForm("sampler", null)));
+    expect(await state()).toEqual({ ...UNTOUCHED, sampler: "none 13" });
+  });
+
+  it("refuses another user's piece and another user's chart", async () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    assertFailure(await updateChart("sampler-chart", chartForm("sampler", "theirs")));
+    assertFailure(await updateChart("stranger-chart", chartForm("stranger", "spare")));
+    expect(await state()).toEqual(UNTOUCHED);
+    consoleError.mockRestore();
+  });
+});
+
+describe("assignFabricToProject", () => {
+  it("replaces the project's own piece with a spare one", async () => {
+    assertSuccess(await assignFabricToProject("spare", "sampler"));
+    expect(await state()).toEqual({ ...UNTOUCHED, sampler: "spare 10" });
+  });
+
+  it("refuses a piece on another project, and keeps the project's own", async () => {
+    const result = await assignFabricToProject("linen", "sampler");
+
+    assertFailure(result);
+    expect(result.error).toBe(ON_ANOTHER);
+    expect(await state()).toEqual(UNTOUCHED);
+  });
+
+  it("refuses another user's piece, another user's project and a piece that is gone", async () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    assertFailure(await assignFabricToProject("theirs", "castle"));
+    assertFailure(await assignFabricToProject("spare", "stranger"));
+    assertFailure(await assignFabricToProject("gone", "sampler"));
+    expect(await state()).toEqual(UNTOUCHED);
+    consoleError.mockRestore();
+  });
+});
+
+describe("unassignFabricFromProject", () => {
+  it("takes the piece off, and refuses another user's project", async () => {
+    assertSuccess(await unassignFabricFromProject("sampler"));
+    assertFailure(await unassignFabricFromProject("stranger"));
+    expect(await state()).toEqual({ ...UNTOUCHED, sampler: "none 13" });
+  });
+});
+
+describe("the readers", () => {
+  const ids = (rows: { id: string }[]) => rows.map(({ id }) => id).sort();
+
+  it("lists her pieces and the spare ones, each with its project, and never another user's", async () => {
+    const fabrics = await getFabrics();
+
+    expect(fabrics.map(({ id, linkedProjectId }) => [id, linkedProjectId])).toEqual([
+      ["aida", "sampler"],
+      ["linen", "garden"],
+      ["spare", null],
+    ]);
+    expect(fabrics[0].linkedProject?.chart.name).toBe("sampler");
+  });
+
+  it("opens her piece with its project's chart, and not another user's piece", async () => {
+    expect(await getFabric("aida")).toMatchObject({
+      linkedProjectId: "sampler",
+      linkedProject: { id: "sampler", chart: { id: "sampler-chart", stitchesWide: 100 } },
+    });
+    expect(await getFabric("spare")).toMatchObject({ linkedProjectId: null, linkedProject: null });
+    expect(await getFabric("theirs")).toBeNull();
+  });
+
+  it("offers the spare pieces and the project's own, and never another user's", async () => {
+    expect(ids(await getUnassignedFabrics())).toEqual(["spare"]);
+    expect(ids(await getUnassignedFabrics("sampler"))).toEqual(["aida", "spare"]);
+    expect(ids(await getUnassignedFabrics("stranger"))).toEqual(["spare"]);
+  });
+
+  it("matches charts against spare pieces only, and lists no other user's fabric by place", async () => {
+    const rows = await getFabricRequirements();
+    expect(ids(rows.flatMap((row) => row.matchingFabrics))).toEqual(["spare", "spare", "spare"]);
+
+    const items = (await getStorageGroups()).flatMap((group) => group.items);
+    expect(ids(items.filter(({ type }) => type === "fabric"))).toEqual(["aida", "linen", "spare"]);
+  });
+});

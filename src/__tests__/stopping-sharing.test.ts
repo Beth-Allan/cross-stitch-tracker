@@ -78,27 +78,25 @@ beforeEach(async () => {
 afterAll(() => database?.close(), 60_000);
 
 async function project(name: string, { userId = "user-1", hasFabric = false } = {}) {
+  const fabric = hasFabric
+    ? await database.prisma.fabric.create({
+        data: {
+          name: "White Aida",
+          count: 14,
+          type: "Aida",
+          colorFamily: "White",
+          colorType: "White",
+          brand: {
+            connectOrCreate: { where: { name: "Fabric" }, create: { name: "Fabric" } },
+          },
+        },
+      })
+    : null;
   const chart = await database.prisma.chart.create({
     data: {
       name,
       project: {
-        create: {
-          userId,
-          ...(hasFabric && {
-            fabric: {
-              create: {
-                name: "White Aida",
-                count: 14,
-                type: "Aida",
-                colorFamily: "White",
-                colorType: "White",
-                brand: {
-                  connectOrCreate: { where: { name: "Fabric" }, create: { name: "Fabric" } },
-                },
-              },
-            },
-          }),
-        },
+        create: { userId, fabricId: fabric?.id },
       },
     },
     include: { project: true },
@@ -170,7 +168,10 @@ describe("takeOutOfSharedProjects", () => {
     await line("thread", guitar, 2);
     await line("thread", guitar, 0, { supplyId: catalogue.black });
     const lines = await allThreads();
-    const fabrics = await database.prisma.fabric.findMany({ orderBy: { id: "asc" } });
+    const fabrics = await database.prisma.fabric.findMany({
+      include: { linkedProjects: { select: { id: true } } },
+      orderBy: { id: "asc" },
+    });
 
     assertSuccess(await takeOutOfSharedProjects(id, guitar));
 
@@ -178,7 +179,12 @@ describe("takeOutOfSharedProjects", () => {
     expect(lines).toHaveLength(3);
     expect(await allThreads()).toEqual(lines);
     expect(fabrics).toHaveLength(3);
-    expect(await database.prisma.fabric.findMany({ orderBy: { id: "asc" } })).toEqual(fabrics);
+    expect(
+      await database.prisma.fabric.findMany({
+        include: { linkedProjects: { select: { id: true } } },
+        orderBy: { id: "asc" },
+      }),
+    ).toEqual(fabrics);
   });
 
   describe.each(KINDS)("with 1 in hand on an unticked %s", (kind) => {
@@ -407,7 +413,10 @@ describe("stopSharing", () => {
     await line("thread", skull, 1);
     await line("thread", guitar, 2);
     const lines = await allThreads();
-    const fabrics = await database.prisma.fabric.findMany({ orderBy: { id: "asc" } });
+    const fabrics = await database.prisma.fabric.findMany({
+      include: { linkedProjects: { select: { id: true } } },
+      orderBy: { id: "asc" },
+    });
 
     assertSuccess(await stopSharing(id));
 
@@ -415,7 +424,12 @@ describe("stopSharing", () => {
     expect(await groupsOf(skull, marigolds, guitar)).toEqual([null, null, null]);
     expect(lines).toHaveLength(2);
     expect(await allThreads()).toEqual(lines);
-    expect(await database.prisma.fabric.findMany({ orderBy: { id: "asc" } })).toEqual(fabrics);
+    expect(
+      await database.prisma.fabric.findMany({
+        include: { linkedProjects: { select: { id: true } } },
+        orderBy: { id: "asc" },
+      }),
+    ).toEqual(fabrics);
   });
 
   it.each(KINDS)("moves what is on an unticked %s to a project ticked for it", async (kind) => {

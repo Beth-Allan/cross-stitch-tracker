@@ -12,6 +12,8 @@ import {
 import { FINISHED_STATUSES } from "@/lib/utils/series-progress";
 import { partsInLine } from "@/lib/utils/parts-tally";
 import { chartTotalStitches, PROJECT_PARTS_SELECT } from "@/lib/utils/size-category";
+import { FabricLinkError, holdFabric } from "@/lib/actions/fabric-links";
+import { holdProject } from "@/lib/actions/project-progress";
 import { reworkCalculatedNeeds } from "@/lib/actions/thread-need-rework";
 import { countFor } from "@/components/features/supply-table/thread-need";
 import { NOT_STARTED_STATUSES } from "@/lib/utils/status";
@@ -203,7 +205,7 @@ export async function getFabricRequirements(): Promise<FabricRequirementRow[]> {
       },
     }),
     prisma.fabric.findMany({
-      where: { linkedProjectId: null },
+      where: { linkedProjects: { none: {} } },
       select: {
         id: true,
         name: true,
@@ -342,12 +344,8 @@ export async function getStorageGroups(): Promise<StorageGroup[]> {
     }),
     // Fabrics (no storageLocationId -- go into "No Location")
     prisma.fabric.findMany({
-      where: {
-        OR: [
-          { linkedProject: { userId: user.id } },
-          { linkedProjectId: null }, // Unassigned fabrics
-        ],
-      },
+      // Hers and the spare ones: no project of anyone else's is on them
+      where: { linkedProjects: { every: { userId: user.id } } },
       select: {
         id: true,
         name: true,
@@ -407,7 +405,7 @@ export async function getStorageGroups(): Promise<StorageGroup[]> {
 }
 
 /**
- * Links a fabric to a project, unlinking any previously linked fabric.
+ * Puts a project on a piece of fabric, in place of any piece it was on.
  * Verifies project ownership before linking.
  */
 export async function assignFabricToProject(fabricId: string, projectId: string) {
@@ -429,7 +427,7 @@ export async function assignFabricToProject(fabricId: string, projectId: string)
       select: {
         userId: true,
         chartId: true,
-        fabric: { select: { id: true } },
+        fabricId: true,
       },
     });
     if (!project || project.userId !== user.id) {
@@ -437,27 +435,22 @@ export async function assignFabricToProject(fabricId: string, projectId: string)
     }
 
     await prisma.$transaction(async (tx) => {
+      await holdProject(tx, ids.project);
+      await holdFabric(tx, ids.fabric);
       const fabric = await tx.fabric.findUnique({
         where: { id: ids.fabric },
-        select: { linkedProjectId: true },
+        select: { linkedProjects: { select: { id: true } } },
       });
-      if (fabric?.linkedProjectId && fabric.linkedProjectId !== ids.project) {
-        throw new Error("FABRIC_ALREADY_LINKED");
+      if (fabric?.linkedProjects.some(({ id }) => id !== ids.project)) {
+        throw new FabricLinkError(FABRIC_ALREADY_LINKED);
       }
 
-      if (project.fabric && project.fabric.id !== ids.fabric) {
-        await tx.fabric.update({
-          where: { id: project.fabric.id },
-          data: { linkedProjectId: null },
-        });
-      }
-
-      await tx.fabric.update({
-        where: { id: ids.fabric },
-        data: { linkedProjectId: ids.project },
+      await tx.project.update({
+        where: { id: ids.project },
+        data: { fabricId: ids.fabric },
       });
 
-      if (project.fabric?.id !== ids.fabric) {
+      if (project.fabricId !== ids.fabric) {
         await reworkCalculatedNeeds(tx, ids.project);
       }
     });
@@ -468,8 +461,8 @@ export async function assignFabricToProject(fabricId: string, projectId: string)
     revalidateTag("stats", { expire: 0 });
     return { success: true as const };
   } catch (error) {
-    if (error instanceof Error && error.message === "FABRIC_ALREADY_LINKED") {
-      return { success: false as const, error: FABRIC_ALREADY_LINKED };
+    if (error instanceof FabricLinkError) {
+      return { success: false as const, error: error.message };
     }
     console.error("assignFabricToProject error:", error);
     return { success: false as const, error: "Failed to assign fabric" };
@@ -491,19 +484,15 @@ export async function unassignFabricFromProject(projectId: string) {
   try {
     const project = await prisma.project.findUnique({
       where: { id: parsed.data },
-      select: { userId: true, chartId: true, fabric: { select: { id: true } } },
+      select: { userId: true, chartId: true, fabricId: true },
     });
     if (!project || project.userId !== user.id) {
       return { success: false as const, error: "Project not found" };
     }
 
-    const linkedFabric = project.fabric;
-    if (linkedFabric) {
+    if (project.fabricId) {
       await prisma.$transaction(async (tx) => {
-        await tx.fabric.update({
-          where: { id: linkedFabric.id },
-          data: { linkedProjectId: null },
-        });
+        await tx.project.update({ where: { id: parsed.data }, data: { fabricId: null } });
         await reworkCalculatedNeeds(tx, parsed.data);
       });
     }

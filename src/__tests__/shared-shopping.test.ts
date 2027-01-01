@@ -82,7 +82,7 @@ async function project(
   return project!.id;
 }
 
-const onFabric = (linkedProjectId: string) =>
+const onFabric = (projectId: string) =>
   database.prisma.fabric.create({
     data: {
       name: "Aida",
@@ -91,7 +91,7 @@ const onFabric = (linkedProjectId: string) =>
       type: "Aida",
       colorFamily: "White",
       colorType: "White",
-      linkedProjectId,
+      linkedProjects: { connect: { id: projectId } },
     },
   });
 

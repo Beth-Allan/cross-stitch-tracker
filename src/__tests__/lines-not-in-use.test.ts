@@ -140,7 +140,7 @@ async function projectWith({
       type: "Aida",
       colorFamily: "White",
       colorType: "White",
-      linkedProjectId: projectId,
+      linkedProjects: { connect: { id: projectId } },
     },
   });
   const unusedRow = <T extends { notInUse: boolean }>(rows: T[]) =>

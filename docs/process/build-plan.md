@@ -3793,11 +3793,14 @@ ruling it says so, and DS-8 puts it to her.
 - **Goal:** one source of truth for a project's fabric: the unused column, and whatever kept it in step,
   are dropped.
 - **Evidence:** G-4, merged and live, and its recorded count.
-- **Standard:** drops the old column, its unique index and G-4's mirror, nothing else.
+- **Standard:** drops the old column, its unique index and G-4's mirror (the triggers
+  `Fabric_old_link_added` and `Fabric_old_link_changed`, and the function `copy_old_fabric_link`),
+  nothing else. In the schema they are `oldLinkedProject`, `oldLinkedProjectId` and `oldFabric`.
 - **Traps:** ① It does not copy the links again: the new column is the truth (the plan's review). ② Between this migration
   and the new deployment going live, the outgoing code still names the dropped column, so its fabric
-  reads fail for those seconds unless G-4 left the field out of every read: find out which, and if they
-  fail, say so in the PR and merge when Beth is not using the app.
+  reads fail for those seconds unless G-4 left the field out of every read. **It did**: the field is
+  `@ignore`d, so the app's client has no name for the column and no read asks for it. Confirm that before
+  the merge; were it not so, say so in the PR and merge when Beth is not using the app.
 - **Done-when:** a search finds the old column in no code or schema; the migration replays clean; the
   gate is green.
 

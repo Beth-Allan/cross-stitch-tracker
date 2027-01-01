@@ -114,7 +114,7 @@ async function projectWith(
       type: "Aida",
       colorFamily: "White",
       colorType: "White",
-      linkedProjectId: projectId,
+      linkedProjects: { connect: { id: projectId } },
     },
   });
   const colourId = projectThreads.find(({ threadId }) => threadId === soFarThreadId)!.id;

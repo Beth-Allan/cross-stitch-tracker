@@ -419,7 +419,7 @@ describe("seriesId flow-through", () => {
           id: "chart-1",
           project: { id: "proj-1" },
         });
-        mockPrisma.fabric.findUnique.mockResolvedValueOnce(null);
+        mockPrisma.fabric.findFirst.mockResolvedValueOnce(null);
         return fn(mockPrisma);
       },
     );
@@ -474,7 +474,7 @@ describe("calculator settings", () => {
     mockPrisma.$transaction.mockImplementationOnce(
       async (fn: (tx: unknown) => Promise<unknown>) => {
         mockPrisma.chart.update.mockResolvedValueOnce({ id: "chart-1", project: { id: "proj-1" } });
-        mockPrisma.fabric.findUnique.mockResolvedValueOnce(null);
+        mockPrisma.fabric.findFirst.mockResolvedValueOnce(null);
         return fn(mockPrisma);
       },
     );
@@ -789,7 +789,7 @@ describe("chart-actions cache invalidation", () => {
           id: "chart-1",
           project: { id: "proj-1" },
         });
-        mockPrisma.fabric.findUnique.mockResolvedValueOnce(null);
+        mockPrisma.fabric.findFirst.mockResolvedValueOnce(null);
         return fn(mockPrisma);
       },
     );

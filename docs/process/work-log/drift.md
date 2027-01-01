@@ -41,6 +41,14 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2027-01-01 · D-190 · The security checklist names the new place of a fabric's link — ruled at `/work-item G-4`
+
+**What needed a ruling.** G-4 moves the link between a project and its piece of fabric onto the project, and the
+checklist's ownership item named the old column. A change to the checklist is put to her first.
+
+**Her ruling, 2027-01-01.** "Yes, correct it (Recommended)": one sentence names `Fabric.linkedProjects`, and adds that a
+piece is someone else's if any project on it is theirs. Nothing is loosened.
+
 ### 2027-01-01 · D-189 · On the shopping list, each shared project keeps its own "Kit up first" bag, shown once their row is open — ruled at `/work-item G-14`
 
 **What needed a ruling.** Shared projects become one row on the Shopping page, and the bag at the end of a row belongs to
