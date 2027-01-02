@@ -3915,7 +3915,8 @@ ruling it says so, and DS-8 puts it to her.
   piece is not in it today, so a restored draft would drop it · since G-8 `assertFabricCanLink`
   (`fabric-links.ts`) accepts a group-mate's piece for `assignFabricToProject` and `updateChart` · D-148 ⑤
   (2026-12-27): "Yes, allow both (Recommended)" · ④'s first option: "I choose, app shows sizes (Recommended)" ·
-  DS-8's canon: §10's last line, calls 19 and 23; the picker was not drawn ("Not drawn").
+  DS-8's canon: §10's last line, calls 19 and 23; the picker was not drawn ("Not drawn") · D-181 (2026-12-31), on
+  question 9's drawing, which §10 is: "for 9, it looks good".
 - **Standard:** for a project that shares with nothing, both pickers behave as today. For a shared project, each
   piece its group is on is listed first, marked as shared, naming the projects on it; once picked, the design's
   stitched size on it "with no margin added", and that the app doesn't check a shared piece for fit, in §10's

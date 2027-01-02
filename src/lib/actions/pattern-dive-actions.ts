@@ -181,7 +181,7 @@ export async function getWhatsNextProjects(): Promise<WhatsNextProject[]> {
  * no saved count nothing leads, since the calculator's default is not a count she picked.
  *
  * A shared project is also offered every piece another of its shared projects is on, whatever its
- * count and never judged for fit: how several designs sit on one piece is Beth's to say (D-148 ④).
+ * count and never judged for fit: how several designs sit on one piece is Beth's to say.
  */
 export async function getFabricRequirements(): Promise<FabricRequirementRow[]> {
   const user = await requireAuth();
