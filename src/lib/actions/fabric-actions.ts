@@ -164,8 +164,8 @@ export async function updateFabric(id: string, formData: FabricInput) {
     const { fabric, wasOn, isReworked } = await writeHoldingPiece(
       { fabricId: id, userId: user.id, joiningId: linkedProjectId },
       async (tx, held) => {
-        const wasOn = held?.linkedProjects ?? [];
-        const before = wasOn.map((project) => project.id);
+        const projects = held?.linkedProjects ?? [];
+        const before = projects.map((project) => project.id);
         const isOnSeveral = before.length > 1;
         // The form leaves the project out for a piece on several: one sent was picked before it was shared
         if (
@@ -194,7 +194,7 @@ export async function updateFabric(id: string, formData: FabricInput) {
         }
         const fabric = await tx.fabric.update({ where: { id }, data: piece });
         for (const projectId of projectsToRework) await reworkCalculatedNeeds(tx, projectId);
-        return { fabric, wasOn, isReworked: projectsToRework.length > 0 };
+        return { fabric, wasOn: projects, isReworked: projectsToRework.length > 0 };
       },
     );
     revalidatePath("/fabric");

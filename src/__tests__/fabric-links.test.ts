@@ -428,6 +428,7 @@ describe("a save that lands after another changed who is on the piece", () => {
     }
   }
 
+  beforeEach(() => vi.mocked(revalidateTag).mockClear());
   afterEach(() => vi.restoreAllMocks());
 
   it("updateFabric works the needs of a project it takes off, though it joined after the look", async () => {
@@ -436,6 +437,7 @@ describe("a save that lands after another changed who is on the piece", () => {
     assertSuccess(await updateFabric("spare", onProject("spare", null)));
 
     expect(await state()).toEqual(UNTOUCHED);
+    expect(revalidateTag).toHaveBeenCalledWith("stats", { expire: 0 });
   });
 
   it("updateFabric works the needs of a project that joined after the look at a new count", async () => {
@@ -464,6 +466,7 @@ describe("a save that lands after another changed who is on the piece", () => {
     assertSuccess(await deleteFabric("spare"));
 
     expect(await state()).toEqual(UNTOUCHED);
+    expect(revalidateTag).toHaveBeenCalledWith("stats", { expire: 0 });
   });
 
   it("updateFabric and deleteFabric refuse a piece another user's project joined after the look", async () => {
