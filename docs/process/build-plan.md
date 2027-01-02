@@ -4217,15 +4217,16 @@ ruling it says so, and DS-8 puts it to her.
   added that the shared projects' own deletion could trip.
 - **Done-when:** test-first on the embedded Postgres: after a stop no project without shared projects has a
   join time; both readers list A, B, then C in the run above; the migration clears a stray time and touches
-  no project that shares; `npm run check:migrations` is clean; the gate is green.
+  no project that shares; the comment on `Project.fabric` is true of `fabric-links.ts`; `npm run check:migrations`
+  is clean; the gate is green.
 
 ### G-18 Taking a large project out, and a fabric save that decides from what it holds — **from `/stage-review G` (2027-01-02); ungated; nothing visible but two refusals gone**
 
 - **Goal:** taking a project with many unticked colours out, stopping sharing or deleting its chart cannot
   run out of time; picking the piece a project is already on is not refused; a fabric save or delete decides
   from rows it has locked.
-- **Evidence:** G-R4, G-R6 · D-183 ③ (2026-12-31): "Stays with the Trio (Recommended)" · D-188 (2027-01-01):
-  they stay with the others when the chart is deleted · `clearUntickedLines` (`shared-project-members.ts`)
+- **Evidence:** G-R4, G-R6 · D-183 ③ (2026-12-31): "Stays with the Trio (Recommended)" · D-188 (2027-01-01),
+  for a deleted chart's unticked skeins: "Stays with the others (Recommended)" · `clearUntickedLines` (`shared-project-members.ts`)
   writes one delete and up to one upsert for each unticked line, inside Prisma's default 5-second
   transaction (take out and stop in `shared-project-actions.ts`, `deletingOne` in `chart-actions.ts`). G-3
   wrote it when no line could be unticked; G-11b's "Deselect all" puts hundreds one click away. Measured at
@@ -4245,7 +4246,8 @@ ruling it says so, and DS-8 puts it to her.
   fabric reads 13.
 - **Standard:** every write leaves the rows it leaves today: `stopping-sharing.test.ts` and
   `fabric-links.test.ts` pass unchanged. Fewer statements or a longer limit with its reason beside it is the
-  session's choice. The lock order stays projects, shared projects, fabric.
+  session's choice. The lock order stays projects, shared projects, fabric. Three concerns: the size check may
+  split the fabric save off.
 - **Traps:** ① the embedded Postgres has one connection, so two saves cannot be raced (Stage S's review):
   show the re-read with a test that changes the rows between the look and the write.
 - **Done-when:** test-first: a project with 300 unticked lines holding skeins is taken out, and another's
@@ -4253,9 +4255,10 @@ ruling it says so, and DS-8 puts it to her.
   none can outlast its transaction; a stop writes nothing for a line that holds nothing; picking the piece a
   project is on succeeds and changes nothing while all share, after a companion left and after a stop; a
   project outside is still refused; a project linked between a fabric form's look and its save is never
-  taken off with its old needs, and the same for a delete; the ledger's row is closed; the gate is green.
+  taken off with its old needs, and the same for a delete; whether the piece is another user's is asked of
+  the read made inside the transaction, in both; the ledger's row is closed; the gate is green.
 
-### G-19 A have or a need sent from a page opened earlier — **from `/stage-review G` (2027-01-02); ungated; no current screen changes**
+### G-19 A have or a need sent from a page opened earlier — **from `/stage-review G` (2027-01-02); ungated; no screen's layout changes; its new refusal words are shown to Beth at G-22**
 
 - **Goal:** what a page opened before something changed sends lands where G-R4 puts it or is refused, and a
   number refused is refused in Beth's words.
@@ -4298,7 +4301,8 @@ ruling it says so, and DS-8 puts it to her.
   "come through as they do today", takes its expected rows from `getShoppingCartData`, which
   `getShoppingList` itself calls · the five cases below, run at the review at G-R3's settings (DMC, 14
   count, 2 strands, 20% waste) and all passing.
-- **Standard:** tests only, none existing changed. A test that fails here has found a fault: stop and route
+- **Standard:** tests only, and none existing changed but "come through as they do today", which gains
+  literals and loses nothing. A test that fails here has found a fault: stop and route
   it, never bend the test. The five cases, each project with its own fabric unless it says otherwise:
   1. Two sharing, 310 with need 2 and have 2, 321 with nothing: 67%. 321 removed from the shared list: 100%.
      Added again: 67% on both.
@@ -4308,7 +4312,7 @@ ruling it says so, and DS-8 puts it to her.
   3. Three with 2,000 stitches each and no fabric: need 4, a fabric line for each. Two put on a 28-count
      piece over 1: need 3 (2.512), a fabric line for Guitar only, own lines 1, 1 and 2. One taken off: 4, two
      fabric lines. The piece deleted: 4, three lines, own 2, 2 and 2.
-  4. Need 3, have 1. C unticks: 2 and 1. A have of 5 typed: held to 2, on A 1, B 0, C 1 unticked. C leaves: A
+  4. Need 3, have 1 on A's line. C unticks: 2 and 1. A have of 5 typed: held to 2, on A 1, B 0, C 1 unticked. C leaves: A
      2, B 0, C with no line, 2 and 2. C rejoins: 2 and 2; ticks: 3 and 2.
   5. A need of 1 typed against 2: 100%. One leaves: 50% by itself, the other 100%, the typed need kept. The
      last chart deleted: the shared projects and the typed need are gone.
@@ -4333,7 +4337,8 @@ ruling it says so, and DS-8 puts it to her.
   so two brands' 310 read alike · a suspicion to look at first, at 390px in WebKit: the shared list keeps
   the brand and line beside the code (`whitespace-nowrap`), where the tab's phone row drops it (canon §4),
   and a long line name may push into Need.
-- **Standard:** the canon's layout, unchanged; no colour or type. `editable-number.tsx` is shared with every
+- **Standard:** the canon's layout, unchanged; no colour or type, but the number box's size on a phone.
+  `editable-number.tsx` is shared with every
   supply table, so its fix shows on an unshared project too, and the preview's note says so.
 - **Done-when:** test-first: after a tick by keyboard the focus is on that colour's tick in its new place,
   and after an untick the same; after a removal is confirmed it is on the next row's bin, or the search row
@@ -4369,11 +4374,13 @@ ruling it says so, and DS-8 puts it to her.
   to 25; the last table has no row for calls 26 to 32 or D-189's bag; §11 has no words for one project
   stopping.
 - **Standard:** hard rule 4: the words with no record go to Beth on the preview as one list, and her word
-  makes each a call in the canon, as calls 26 to 40 were made. With a shared piece offered, Pattern Dive says
-  nothing of whether a fabric fits; what it says in its place is such a call. A project that shares with
+  makes each a call in the canon, as calls 26 to 40 were made. Pattern Dive's "No fabrics in your
+  stash fit this project…" speaks of her spare pieces, which FAB-006 and FAB-007 still judge; under a shared
+  piece's offer it reads as a verdict on that piece, so what it says there is such a call. "Fabrics That Fit"
+  and its list stay (canon §10). The size check may split the canon's record off. A project that shares with
   nothing reads as today.
-- **Done-when:** test-first: no "fit" sentence shows under a shared piece's offer, and an unshared project
-  with none that fit reads as today; the badge counts each project; the two unruled fabric lines match the
+- **Done-when:** test-first: under a shared piece's offer that one sentence reads as the call she approved, and
+  an unshared project with none that fit reads as today; the badge counts each project; the two unruled fabric lines match the
   canon's; a specialty item carries its description on the shared list, under "Not in" and in both boxes;
   the canon holds a call for each sentence listed, G-19's included, and its stale lines are corrected; she
   has seen the preview, with the list, and said yes.
@@ -4397,7 +4404,7 @@ ruling it says so, and DS-8 puts it to her.
   canon §6: "with the totals added ("2/4")".
 - **Standard:** a colour is still to buy while any entry is short or unknown, whatever the sums say. She can
   record the Sampler's skeins from this view: a total typed higher goes to the entries still short, and the
-  limit is each entry's own, added up. The row's totals stay as drawn; what the row says of the entry still
+  limit is each entry's own, added up (the session's call, after `mostToHave`). The row's totals stay as drawn; what the row says of the entry still
   short is not drawn, so its words are shown to Beth on the preview and recorded as a call (hard rule 4).
   Two projects that share with nothing are read the same way.
 - **Done-when:** test-first: in the run above By Supply Type counts 310 as still needed, is not marked done
@@ -4417,12 +4424,20 @@ ruling it says so, and DS-8 puts it to her.
   the writers") and T-08-16's line number · `getShoppingCartData` (`shopping-cart-actions.ts`) is still
   exported from a `"use server"` file, so it is an endpoint, and its one caller is `getShoppingList` beside
   it · `getShoppingList` reads each lot of shared projects' list by itself (`getSharedSupplyList`, two reads
-  each), where `getSharedFigures` takes a list of ids · `["FINISHED", "FFO"]` written out beside
-  `FINISHED_STATUSES` · the "no longer on the shared list" sentence in two files (`shared-supplies.ts`,
-  `shared-supplies-adapter.ts`).
-- **Standard:** no figure, row or word changes. A test that calls `getShoppingCartData` keeps its title and
+  each), where `getSharedFigures` takes a list of ids · `["FINISHED", "FFO"]` written out twice in
+  `shopping-cart-actions.ts`, where `FINISHED_STATUSES` (`utils/series-progress.ts`) is the list · the "no longer on the shared list" sentence in two files (`shared-supplies.ts`,
+  `shared-supplies-adapter.ts`) · from the review's security pass, older than the stage: `updateFabric`,
+  `deleteFabric`, `getFabric` and `getUnassignedFabrics` (`fabric-actions.ts`) and `removeProjectThread`,
+  `removeProjectBead` and `removeProjectSpecialty` (`supply-actions.ts`) put an id into a query unparsed (each
+  query still holds it to her own rows); Pattern Dive's `idSchema` has no trim or length limit;
+  `updateSupplyAcquired` answers "Record not found" for an id that does not exist and "Unauthorized" for one
+  that is not hers (`docs/process/security-checklist.md` §3: Zod at every boundary).
+- **Standard:** no figure, row or word changes, but that one refusal. A test that calls `getShoppingCartData` keeps its title and
   its assertions wherever the function moves.
-- **Done-when:** each sentence above is true of the code; `getShoppingCartData` is no endpoint;
+- **Done-when:** each sentence above is true of the code; the finished statuses and the
+  "no longer on the shared list" sentence are each written once; each id above is parsed by the rule the
+  stage's own actions use, and a refused shape has its test; `updateSupplyAcquired` gives one sentence for
+  an id that is missing and one that is not hers; `getShoppingCartData` is no endpoint;
   `getShoppingList` returns the rows it returns today (its tests unchanged) in a number of reads that does
   not grow with the lots of shared projects; the gate is green.
 
