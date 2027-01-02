@@ -1,14 +1,17 @@
 "use client";
 
 import { useCallback } from "react";
+import { Link2 } from "lucide-react";
 import { SearchableSelect } from "./searchable-select";
 import { EditableNumber } from "@/components/features/charts/editable-number";
 import { type CalcParams, type FabricOption } from "@/components/features/supply-table/types";
 import { countFor } from "@/components/features/supply-table/thread-need";
 import { isStrandCount } from "@/types/supply";
 import { FABRIC_COUNTS } from "@/types/fabric";
+import { FIT_NOT_CHECKED, sizeOnSharedPiece } from "@/lib/utils/shared-fabric";
+import { formatSize, stitchedSize, type DesignToSize } from "@/lib/utils/stitched-size";
 
-interface CalculatorCardProps {
+export interface CalculatorCardProps {
   calcParams: CalcParams;
   onCalcParamsChange: (params: CalcParams) => void;
   fabricId: string | null;
@@ -17,6 +20,15 @@ interface CalculatorCardProps {
   fabricOptions: FabricOption[] | null;
   /** The project's own count, which the figures go back to when the fabric is cleared. */
   plannedFabricCount: number | null;
+  /** The design that goes on the fabric. Width and height are 0 when not recorded. */
+  design: Omit<DesignToSize, "overCount"> & { name: string };
+}
+
+function sizeOn(fabricCount: number, design: DesignToSize & { name: string }): string {
+  const size = stitchedSize(design, fabricCount);
+  return size
+    ? sizeOnSharedPiece(design.name, `${formatSize(size)} on it`)
+    : `${design.name} has no width and height recorded, so there is no size to show. ${FIT_NOT_CHECKED}`;
 }
 
 export function CalculatorCard({
@@ -26,7 +38,10 @@ export function CalculatorCard({
   onFabricChange,
   fabricOptions,
   plannedFabricCount,
+  design,
 }: CalculatorCardProps) {
+  const picked = fabricOptions?.find(({ value }) => value === fabricId);
+
   const handleFabricSelect = useCallback(
     (value: string | null) => {
       // Clearing must hand back a count too, or the cleared piece's count stays on screen and
@@ -84,6 +99,7 @@ export function CalculatorCard({
           options={(fabricOptions ?? []).map((f) => ({
             value: f.value,
             label: f.label,
+            note: f.sharedNote ? { icon: Link2, text: f.sharedNote } : undefined,
           }))}
           value={fabricId}
           onChange={handleFabricSelect}
@@ -94,6 +110,15 @@ export function CalculatorCard({
               : undefined
           }
         />
+        {picked?.sharedNote && (
+          <div className="text-muted-foreground mt-2 space-y-1 text-xs wrap-anywhere">
+            <p className="flex gap-1.5">
+              <Link2 aria-hidden="true" className="mt-0.5 size-3 shrink-0" />
+              <span>{picked.sharedNote}</span>
+            </p>
+            <p>{sizeOn(picked.count, { ...design, overCount: calcParams.overCount })}</p>
+          </div>
+        )}
       </div>
 
       <div className="flex flex-wrap gap-x-6 gap-y-3">

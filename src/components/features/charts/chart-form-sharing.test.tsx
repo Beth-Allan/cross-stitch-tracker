@@ -1,18 +1,25 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { toast } from "sonner";
-import { createMockChartWithRelations } from "@/__tests__/mocks";
+import {
+  createMockChartWithRelations,
+  createMockFabric,
+  createMockFabricBrand,
+  DMC_LINE,
+} from "@/__tests__/mocks";
 import { render, screen, userEvent, waitFor, within } from "@/__tests__/test-utils";
 import { ChartMergedForm } from "./chart-merged-form";
 import { DRAFT_KEY } from "./use-draft-persistence";
+import type { SharedPiece } from "@/types/shared-projects";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
 const mockCreateChart = vi.fn();
 const mockUpdateChart = vi.fn();
+const mockCreateChartWithSupplies = vi.fn();
 vi.mock("@/lib/actions/chart-actions", () => ({
   createChart: (...args: unknown[]) => mockCreateChart(...args),
   updateChart: (...args: unknown[]) => mockUpdateChart(...args),
-  createChartWithSupplies: vi.fn(),
+  createChartWithSupplies: (...args: unknown[]) => mockCreateChartWithSupplies(...args),
 }));
 vi.mock("@/lib/actions/supply-actions", () => ({
   getSupplyBrands: vi.fn().mockResolvedValue([]),
@@ -41,8 +48,8 @@ const props = {
   stitchingApps: [],
   unassignedFabrics: [],
   sharedProjects: [
-    { id: "trio", name: "Day of the Dead Trio", holds: "Sugar Skull" },
-    { id: "smalls", name: "Woodland Smalls", holds: "4 projects" },
+    { id: "trio", name: "Day of the Dead Trio", holds: "Sugar Skull", pieces: [] as SharedPiece[] },
+    { id: "smalls", name: "Woodland Smalls", holds: "4 projects", pieces: [] as SharedPiece[] },
   ],
 };
 
@@ -212,5 +219,188 @@ describe("Shares supplies with, on the Add Chart form", () => {
     await user.click(screen.getByRole("button", { name: /save changes/i }));
     await waitFor(() => expect(mockUpdateChart).toHaveBeenCalledTimes(1));
     expect(mockUpdateChart.mock.calls[0][1]).not.toHaveProperty("sharesWith");
+  });
+});
+
+describe("the fabric picker on the Add Chart form, for a chart that shares", () => {
+  const onPiece = (name: string) => ({
+    id: name,
+    name,
+    stitchesWide: 64,
+    stitchesHigh: 50,
+    overCount: 2,
+  });
+  const linen: SharedPiece = {
+    id: "linen",
+    name: "Antique White",
+    brand: "Sample Brand",
+    count: 18,
+    type: "Evenweave",
+    shortestEdgeInches: 18,
+    longestEdgeInches: 27,
+    projects: [onPiece("Sugar Skull"), onPiece("Guitar")],
+  };
+  const aida: SharedPiece = {
+    ...linen,
+    id: "aida",
+    name: "White Aida",
+    type: "Aida",
+    projects: [onPiece("Little Fox")],
+  };
+  const spare = {
+    ...createMockFabric({ id: "spare", name: "Roomy Linen", count: 28, type: "Linen" }),
+    brand: createMockFabricBrand({ name: "Zweigart" }),
+  };
+  const sharing = {
+    ...props,
+    unassignedFabrics: [spare],
+    sharedProjects: [
+      { ...props.sharedProjects[0], pieces: [linen] },
+      { ...props.sharedProjects[1], pieces: [aida] },
+    ],
+  };
+  const ON_LINEN = 'Shared piece · 18" x 27" · with Sugar Skull and Guitar';
+  const LINEN = "Antique White - 18ct Evenweave (Sample Brand)";
+  const SPARE = "Roomy Linen - 28ct Linen (Zweigart)";
+
+  const thread = {
+    id: "row-1",
+    supplyId: "t-310",
+    type: "THREAD",
+    code: "310",
+    name: "Black",
+    brandName: "DMC",
+    hexColor: "#000000",
+    stitchCount: 20_000,
+    need: 10,
+    have: 0,
+    isNeedOverridden: false,
+    line: DMC_LINE,
+  };
+
+  function draft(form: object, supplies: object[] = []) {
+    localStorage.setItem(
+      DRAFT_KEY,
+      JSON.stringify({
+        version: 2,
+        form: { name: "Marigolds", stitchesWide: 90, stitchesHigh: 72, ...form },
+        supplies,
+        calcParams: { fabricCount: 18, strandCount: 2, overCount: 1, wastePercent: 20 },
+      }),
+    );
+  }
+  const TRIO = { kind: "existing", id: "trio" };
+
+  async function opened() {
+    const user = userEvent.setup();
+    render(<ChartMergedForm {...sharing} />);
+    await waitFor(() => expect(screen.getByLabelText(/chart name/i)).toHaveValue("Marigolds"));
+    return user;
+  }
+  const calculator = () => within(screen.getByRole("group", { name: "Skein calculator settings" }));
+  const picker = () => calculator().getAllByRole("combobox")[0];
+  const toSupplies = (user: ReturnType<typeof userEvent.setup>) =>
+    user.click(screen.getByRole("button", { name: /add supplies/i }));
+  const offered = async () =>
+    (await screen.findAllByRole("option"))
+      .map((option) => option.textContent)
+      .filter((text) => /ct /.test(text ?? ""));
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorage.clear();
+    mockCreateChart.mockResolvedValue({ success: true, chartId: "new-id" });
+    mockCreateChartWithSupplies.mockResolvedValue({ success: true, chartId: "new-id" });
+  });
+
+  it("offers the piece its shared projects are on first, then the spare ones", async () => {
+    draft({ sharesWith: TRIO });
+    const user = await opened();
+    await toSupplies(user);
+    await user.click(picker());
+
+    expect(await offered()).toEqual([`${LINEN}${ON_LINEN}`, SPARE]);
+  });
+
+  it.each([
+    ["on its own", null],
+    ["starting new shared projects", { kind: "new", name: "Pair" }],
+  ])("offers only the spare ones to a chart %s", async (_which, sharesWith) => {
+    draft({ sharesWith });
+    const user = await opened();
+    await toSupplies(user);
+    await user.click(picker());
+
+    expect(await offered()).toEqual([SPARE]);
+  });
+
+  it("finds a shared piece by a project on it, says the design's size on it, and saves it", async () => {
+    draft({ sharesWith: TRIO });
+    const user = await opened();
+    await toSupplies(user);
+    await user.click(picker());
+    await user.type(await screen.findByPlaceholderText("Search..."), "guitar");
+    await user.click(await screen.findByRole("option", { name: /Antique White/ }));
+
+    expect(picker()).toHaveTextContent(LINEN);
+    expect(calculator().getByText(ON_LINEN)).toBeInTheDocument();
+    expect(
+      calculator().getByText(
+        `Marigolds would be 5.0" x 4.0" on it, with no margin added. The app doesn't check a shared piece for fit.`,
+      ),
+    ).toBeInTheDocument();
+
+    await create(user);
+    await waitFor(() => expect(mockCreateChart).toHaveBeenCalledTimes(1));
+    expect(mockCreateChart.mock.calls[0][0]).toMatchObject({
+      project: { fabricId: "linen" },
+      sharesWith: TRIO,
+    });
+  });
+
+  it("comes back picked with a restored draft", async () => {
+    const warning = vi.spyOn(toast, "warning");
+    draft({ sharesWith: TRIO, fabricId: "linen" });
+    const user = await opened();
+    await toSupplies(user);
+
+    expect(picker()).toHaveTextContent(LINEN);
+    expect(warning).not.toHaveBeenCalled();
+  });
+
+  it("does not come back with a draft that shares with others", async () => {
+    const warning = vi.spyOn(toast, "warning");
+    draft({ sharesWith: { kind: "existing", id: "smalls" }, fabricId: "linen" });
+    const user = await opened();
+    await toSupplies(user);
+
+    expect(picker()).toHaveTextContent("Select fabric...");
+    expect(warning).toHaveBeenCalledWith(expect.stringContaining("fabric no longer available"));
+  });
+
+  it("is unpicked when she changes what the chart shares with, and the figures with it", async () => {
+    const info = vi.spyOn(toast, "info");
+    draft({ sharesWith: TRIO, fabricId: "linen" }, [thread]);
+    const user = await opened();
+    await pick(user, "On its own");
+
+    expect(info).toHaveBeenCalledWith(
+      "Antique White is no longer picked: this chart doesn't share with the projects on it now.",
+    );
+    await create(user);
+    await waitFor(() => expect(mockCreateChartWithSupplies).toHaveBeenCalledTimes(1));
+    const [form, supplies] = mockCreateChartWithSupplies.mock.calls[0];
+    expect(form.project.fabricId).toBeNull();
+    // 20,000 stitches, 2 strands over 1 at 20% waste: 10 skeins on 18 count, 13 on the default 14
+    expect(supplies.threads).toMatchObject([{ stitchCount: 20_000, need: 13 }]);
+  });
+
+  it("leaves a spare piece picked when she changes what the chart shares with", async () => {
+    draft({ sharesWith: TRIO, fabricId: "spare" });
+    const user = await opened();
+    await pick(user, "On its own");
+    await toSupplies(user);
+
+    expect(picker()).toHaveTextContent(SPARE);
   });
 });

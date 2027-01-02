@@ -845,7 +845,8 @@ describe("use-draft-persistence", () => {
         }),
       );
       const { loadDraftV2 } = await import("./use-draft-persistence");
-      return loadDraftV2(createDefaultValues(), [], [], [], [], validIds)!.form.sharesWith;
+      const shared = validIds.map((id) => ({ id, pieceIds: [] }));
+      return loadDraftV2(createDefaultValues(), [], [], [], [], shared)!.form.sharesWith;
     }
 
     it("keeps new shared projects with the name typed so far, and ones she still has", async () => {

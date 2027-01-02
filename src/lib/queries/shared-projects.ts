@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { listCoverKey } from "@/lib/utils/cover-keys";
 import { calculateProgressPercent } from "@/lib/utils/progress";
 import { FINISHED_STATUSES } from "@/lib/utils/series-progress";
+import { piecesOf } from "@/lib/utils/shared-fabric";
 import { projectCount } from "@/lib/utils/shared-projects";
 import {
   chartTotalStitches,
@@ -37,6 +38,13 @@ export const PIECE_SELECT = {
   },
 } as const satisfies Prisma.FabricSelect;
 
+/** A project's piece, or none when another user's project is on it: every other read hides it too. */
+const herPiece = (userId: string) =>
+  ({
+    where: { linkedProjects: { every: { userId } } },
+    select: PIECE_SELECT,
+  }) as const satisfies Prisma.Project$fabricArgs;
+
 export function sharedPiece({
   brand,
   linkedProjects,
@@ -65,7 +73,7 @@ export async function getSharedProjects(
           id: true,
           status: true,
           stitchesCompleted: true,
-          fabric: { select: PIECE_SELECT },
+          fabric: herPiece(userId),
           ...PROJECT_PARTS_SELECT,
           chart: {
             select: {
@@ -119,7 +127,7 @@ export async function getPiecesFor(
   return [...pieces.filter((piece) => !isSpare(piece)), ...pieces.filter(isSpare)].map(sharedPiece);
 }
 
-/** The shared projects she has, by name, for a chart she is adding to pick from. */
+/** The shared projects she has, by name, for a chart she is adding to pick from, each with its fabric. */
 export async function getSharedProjectsToJoin(userId: string): Promise<SharedProjectsToJoin[]> {
   const groups = await prisma.projectGroup.findMany({
     where: { userId },
@@ -127,7 +135,10 @@ export async function getSharedProjectsToJoin(userId: string): Promise<SharedPro
     select: {
       id: true,
       name: true,
-      projects: { select: { chart: { select: { name: true } } } },
+      projects: {
+        orderBy: [{ groupJoinedAt: "asc" }, { id: "asc" }],
+        select: { chart: { select: { name: true } }, fabric: herPiece(userId) },
+      },
     },
   });
 
@@ -135,6 +146,7 @@ export async function getSharedProjectsToJoin(userId: string): Promise<SharedPro
     id,
     name,
     holds: projects.length === 1 ? projects[0].chart.name : projectCount(projects.length),
+    pieces: piecesOf(projects.map(({ fabric }) => ({ fabric: fabric && sharedPiece(fabric) }))),
   }));
 }
 

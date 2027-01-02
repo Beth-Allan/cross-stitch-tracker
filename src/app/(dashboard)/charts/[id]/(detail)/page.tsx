@@ -13,6 +13,7 @@ import { getProjectCompletionEstimate } from "@/lib/queries/stats/completion-est
 import { getSharedProjects } from "@/lib/queries/shared-projects";
 import { getSharedSupplyList } from "@/lib/queries/shared-supply-list";
 import { settled } from "@/lib/utils/settled";
+import { fabricPickerOptions, piecesOf } from "@/lib/utils/shared-fabric";
 import { FINISHED_STATUSES } from "@/lib/utils/series-progress";
 import { chartTotalStitches } from "@/lib/utils/size-category";
 import { ProjectDetailPage } from "@/components/features/charts/project-detail/project-detail-page";
@@ -101,11 +102,12 @@ export default async function ChartDetailPage({ params }: { params: Promise<{ id
     fabricOptions =
       unassignedFabrics === null
         ? null
-        : unassignedFabrics.map((f) => ({
-            value: f.id,
-            label: `${f.brand.name} ${f.name} (${f.count}ct)`,
-            count: f.count,
-          }));
+        : fabricPickerOptions({
+            shared: piecesOf(sharedWith?.projects ?? []),
+            spare: unassignedFabrics,
+            label: ({ brand, name, count }) => `${brand} ${name} (${count}ct)`,
+            projectId: project?.id,
+          });
 
     completionEstimate = completionEstimateState(chart, projectData[3]);
   }

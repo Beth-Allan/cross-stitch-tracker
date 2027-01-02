@@ -54,8 +54,8 @@ function isApproximateCount(chart: ChartFormValidated["chart"]): boolean {
 }
 
 /**
- * Create a chart + project inside an existing transaction, then link fabric
- * and share its supplies if asked. Shared by createChart and createChartWithSupplies to avoid
+ * Create a chart + project inside an existing transaction, then share its supplies
+ * and link fabric if asked. Shared by createChart and createChartWithSupplies to avoid
  * duplicating ~60 lines of creation + ownership logic.
  */
 async function createChartAndProject(
@@ -123,15 +123,6 @@ async function createChartAndProject(
     });
   }
 
-  // Link fabric to the new project if provided
-  if (project.fabricId && result.project) {
-    await assertFabricCanLink(tx, project.fabricId, userId, result.project.id);
-    await tx.project.update({
-      where: { id: result.project.id },
-      data: { fabricId: project.fabricId },
-    });
-  }
-
   if (sharesWith && result.project) {
     const projectIds = [result.project.id];
     if (sharesWith.kind === "new") {
@@ -139,6 +130,15 @@ async function createChartAndProject(
     } else {
       await addTo(tx, userId, { sharedProjectsId: sharesWith.id, projectIds });
     }
+  }
+
+  // After it has joined: a piece its shared projects are on is refused to a project outside them
+  if (project.fabricId && result.project) {
+    await assertFabricCanLink(tx, project.fabricId, userId, result.project.id);
+    await tx.project.update({
+      where: { id: result.project.id },
+      data: { fabricId: project.fabricId },
+    });
   }
 
   return result;

@@ -29,7 +29,7 @@ import type { SharedProjectsToJoin } from "@/types/shared-projects";
 import type { StorageLocationWithStats, StitchingAppWithStats } from "@/types/storage";
 import { PROJECT_STATUSES, STATUS_CONFIG } from "@/lib/utils/status";
 import { expectedParts, useChartForm, type ChartFormValues } from "./use-chart-form";
-import { saveDraftV2, loadDraftV2, clearDraft } from "./use-draft-persistence";
+import { saveDraftV2, loadDraftV2, clearDraft, reworkedRow } from "./use-draft-persistence";
 import { FormField } from "./form-primitives/form-field";
 import { SearchableSelect } from "./form-primitives/searchable-select";
 import { CoverImageUpload } from "./form-primitives/cover-image-upload";
@@ -55,6 +55,9 @@ import {
 import type { SupplyRow, CalcParams } from "@/components/features/supply-table";
 import { MAX_CHART_NAME_LENGTH, MAX_CHART_NOTES_LENGTH } from "@/lib/validations/chart";
 import { LATEST_DATE, tooBigToSave } from "@/lib/validations/fields";
+import type { SharesWith } from "@/lib/validations/shared-projects";
+import { fabricPickerOptions } from "@/lib/utils/shared-fabric";
+import { countFor } from "@/components/features/supply-table/thread-need";
 import { SharesWithField } from "@/components/features/shared-projects/shares-with-field";
 import { SupplySearchList } from "@/components/features/supply-table/supply-search-list";
 import { loadThreadBrands } from "@/components/features/supply-table/thread-brands";
@@ -289,7 +292,7 @@ export function ChartMergedForm({
       storageIds,
       appIds,
       fabricIds,
-      sharedProjects.map(({ id }) => id),
+      sharedProjects.map(({ id, pieces }) => ({ id, pieceIds: pieces.map((piece) => piece.id) })),
     );
     if (!draft) return;
     ownsDraftRef.current = true;
@@ -387,11 +390,36 @@ export function ChartMergedForm({
     label: s.name,
   }));
 
-  const fabricOptions = unassignedFabrics.map((f) => ({
-    value: f.id,
-    label: `${f.name} - ${f.count}ct ${f.type} (${f.brand.name})`,
-    count: f.count,
-  }));
+  const fabricOptionsFor = (sharesWith: SharesWith) =>
+    fabricPickerOptions({
+      shared:
+        sharesWith?.kind === "existing"
+          ? (sharedProjects.find(({ id }) => id === sharesWith.id)?.pieces ?? [])
+          : [],
+      spare: unassignedFabrics,
+      label: ({ name, count, type, brand }) => `${name} - ${count}ct ${type} (${brand})`,
+    });
+  const fabricOptions = fabricOptionsFor(form.values.sharesWith);
+
+  // A piece its shared projects are on is the chart's to take only while it shares with them. The
+  // supplies view, which works the figures out again at a new count, is not open here.
+  const handleSharesWithChange = (next: SharesWith) => {
+    form.setField("sharesWith", next);
+    const { fabricId, plannedFabricCount } = form.values;
+    if (!fabricId || fabricOptionsFor(next).some(({ value }) => value === fabricId)) return;
+
+    const piece = sharedProjects.flatMap(({ pieces }) => pieces).find(({ id }) => id === fabricId);
+    const params = {
+      ...calcParams,
+      fabricCount: countFor({ fabricCount: undefined, plannedFabricCount }),
+    };
+    form.setField("fabricId", null);
+    setCalcParams(params);
+    adapter.loadRows(adapter.getRows().map((row) => reworkedRow(row, params)));
+    toast.info(
+      `${piece?.name ?? "The fabric"} is no longer picked: this chart doesn't share with the projects on it now.`,
+    );
+  };
 
   // One alert, shown in whichever view is open: a refusal raised from the supplies view
   // would otherwise sit hidden in the details view until Beth went back to it.
@@ -628,7 +656,7 @@ export function ChartMergedForm({
             {!isEdit && (
               <SharesWithField
                 value={form.values.sharesWith}
-                onChange={(v) => form.setField("sharesWith", v)}
+                onChange={handleSharesWithChange}
                 sharedProjects={sharedProjects}
                 chartName={form.values.name}
                 errors={{
@@ -835,6 +863,11 @@ export function ChartMergedForm({
                   if (count) setCalcParams((prev) => ({ ...prev, fabricCount: count }));
                 }}
                 fabricOptions={fabricOptions}
+                design={{
+                  name: form.values.name.trim() || "This chart",
+                  stitchesWide: form.values.stitchesWide,
+                  stitchesHigh: form.values.stitchesHigh,
+                }}
               />
             </div>
             <div className="mt-4">

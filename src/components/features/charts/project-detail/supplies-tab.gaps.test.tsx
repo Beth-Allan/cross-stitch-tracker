@@ -143,7 +143,11 @@ describe("SuppliesTab — calcParams error rollback", () => {
       <SuppliesTab
         project={defaultProject}
         supplies={{ threads: [makeThread()], beads: [], specialty: [] }}
-        calculator={{ chartId: "chart-1", fabricOptions: [] }}
+        calculator={{
+          chartId: "chart-1",
+          fabricOptions: [],
+          design: { name: "Test Chart", stitchesWide: 100, stitchesHigh: 100 },
+        }}
       />,
     );
 
@@ -179,7 +183,11 @@ describe("SuppliesTab — calcParams error rollback", () => {
       <SuppliesTab
         project={defaultProject}
         supplies={{ threads: [makeThread()], beads: [], specialty: [] }}
-        calculator={{ chartId: "chart-1", fabricOptions: [] }}
+        calculator={{
+          chartId: "chart-1",
+          fabricOptions: [],
+          design: { name: "Test Chart", stitchesWide: 100, stitchesHigh: 100 },
+        }}
       />,
     );
 

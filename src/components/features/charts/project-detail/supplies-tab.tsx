@@ -17,7 +17,10 @@ import { lineNameOf } from "@/lib/utils/supply-label";
 import { naturalSortByCode } from "@/lib/utils/natural-sort";
 import type { SupplyRow, CalcParams, FabricOption } from "@/components/features/supply-table";
 import { ServerActionAdapter } from "@/components/features/supply-table/server-action-adapter";
-import { CalculatorCard } from "@/components/features/charts/form-primitives/calculator-card";
+import {
+  CalculatorCard,
+  type CalculatorCardProps,
+} from "@/components/features/charts/form-primitives/calculator-card";
 import { updateProjectSettings } from "@/lib/actions/chart-actions";
 import type { UpdateProjectSettingsInput } from "@/lib/validations/supply";
 import {
@@ -36,7 +39,11 @@ import type { SharedLine, SharedProjects, SharedSupplyRow } from "@/types/shared
 interface SuppliesTabProps {
   project: NonNullable<ProjectDetailProps["chart"]["project"]>;
   supplies: NonNullable<ProjectDetailProps["supplies"]>;
-  calculator?: { fabricOptions: FabricOption[] | null; chartId: string };
+  calculator?: {
+    fabricOptions: FabricOption[] | null;
+    chartId: string;
+    design: CalculatorCardProps["design"];
+  };
   /** Left out on a project that shares already, and on a formal kit, which cannot */
   onShareSupplies?: () => void;
   /** The shared projects it is in, itself included, and the one supply list they have */
@@ -371,6 +378,7 @@ export function SuppliesTab({
           onFabricChange={handleFabricChange}
           fabricOptions={calculator.fabricOptions}
           plannedFabricCount={project.plannedFabricCount}
+          design={calculator.design}
         />
       )}
 

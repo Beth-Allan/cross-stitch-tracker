@@ -163,6 +163,43 @@ describe("ChartDetailPage — honest failure states", () => {
     );
   });
 
+  it("offers a shared project the pieces its shared projects are on first, and its own once", async () => {
+    const linen = {
+      id: "f-2",
+      name: "Linen",
+      brand: "Sample Brand",
+      count: 28,
+      shortestEdgeInches: 18,
+      longestEdgeInches: 27,
+      projects: [{ id: "proj-2", name: "Sugar Skull" }],
+    };
+    mockGetChart.mockResolvedValue({
+      id: "chart-1",
+      name: "Autumn Sampler",
+      coverImageUrl: null,
+      coverThumbnailUrl: null,
+      project: { id: "proj-1", groupId: "g1", ...NO_PARTS },
+    });
+    mockGetSharedProjects.mockResolvedValue({
+      id: "g1",
+      name: "Trio",
+      projects: [
+        { id: "proj-1", coverKey: null, fabric: null },
+        { id: "proj-2", coverKey: null, fabric: linen },
+      ],
+    });
+
+    expect((await renderDetailProps()).fabricOptions).toEqual([
+      {
+        value: "f-2",
+        label: "Sample Brand Linen (28ct)",
+        count: 28,
+        sharedNote: 'Shared piece · 18" x 27" · with Sugar Skull',
+      },
+      { value: "f-1", label: "Zweigart Antique White (28ct)", count: 28 },
+    ]);
+  });
+
   it("reads the shared supply list for a project that shares, and none for one that does not", async () => {
     const supplies = [{ kind: "thread", supplyId: "t1" }];
     mockGetSharedSupplyList.mockResolvedValue(supplies);

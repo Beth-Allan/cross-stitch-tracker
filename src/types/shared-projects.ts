@@ -17,6 +17,8 @@ export interface SharedProjectsToJoin {
   name: string;
   /** The project in it while there is one ("Sugar Skull"), then how many ("4 projects") */
   holds: string;
+  /** The pieces of fabric its projects are on, which the chart can go on too */
+  pieces: SharedPiece[];
 }
 
 /** A piece of fabric as the shared projects' page reads it. */

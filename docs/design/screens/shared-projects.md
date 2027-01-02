@@ -410,6 +410,13 @@ rules.
     them gives the size on each by name. A project on a piece with others reads "Shared piece" even when they no longer
     all share (call 33). Found at G-8 and put to her with its preview; her word on all three and the
     whole preview, 2027-01-01: "Yes, I'm happy".
+40. The fabric picker of the Add Chart form and of a project's Supplies tab (§10's last line). A shared piece has a
+    second line in the list, with the share icon: "Shared piece · 18" x 27" · with Sugar Skull and Marigolds". Once it
+    is picked, that line and §10's two sentences stand under the box. A design with no width and height reads "Guitar
+    has no width and height recorded, so there is no size to show." On the Add Chart form, changing "Shares supplies
+    with" unpicks a shared piece the chart can no longer go on, and says so: "Antique White is no longer picked: this
+    chart doesn't share with the projects on it now." A project that shares with nothing keeps today's picker, even on
+    a piece with others (call 33). Found at G-8b and put to her with its preview.
 
 ## Not drawn
 
@@ -424,7 +431,7 @@ rules.
   "Rename" and the pencil edit the name in place, as a project's name is edited.
 - **Beads and specialty items** follow the thread rows on every screen here (D-148 ⑦). The drawings
   show thread only.
-- **The Add Chart form's fabric picker** for a shared project (§10's last line).
+- **The Add Chart form's fabric picker** for a shared project (§10's last line): built as call 40.
 - **The refusals' sentences** when a kit or an already-shared project is sent in some other way than
   the greyed rows of §1, and when a shared project's chart is ticked as a formal kit: the sentences
   of §1's rows.
@@ -459,4 +466,4 @@ supplies before fabric, D-184).
 | §2's line about fabric once pieces can be shared (call 3)                                                            | G-6b       |
 | §7's sizes list, §8 "Sizes" to scale, calls 14, 18 and 38                                                            | G-7        |
 | §10, calls 19, 23 and 39                                                                                             | G-8        |
-| §10's last line: the same in the fabric picker, call 23                                                              | G-8b       |
+| §10's last line: the same in the fabric picker, calls 23 and 40                                                      | G-8b       |

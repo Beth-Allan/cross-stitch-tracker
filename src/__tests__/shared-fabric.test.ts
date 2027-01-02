@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { startStatsDatabase, type StatsDatabase } from "@/__tests__/stats-database";
 import { assertFailure, assertSuccess, DMC_LINE, unvalidatedPayload } from "@/__tests__/mocks";
+import type { SharesWith } from "@/lib/validations/shared-projects";
 
 /**
  * Putting shared projects on a piece of fabric from their own page, and taking them off it, on the
@@ -30,7 +31,9 @@ const { getFabricForSharedProjects, saveSharedFabric } =
   await import("@/lib/actions/shared-fabric-actions");
 const { assignFabricToProject, getFabricRequirements } =
   await import("@/lib/actions/pattern-dive-actions");
-const { getSharedProjects } = await import("@/lib/queries/shared-projects");
+const { createChart, createChartWithSupplies } = await import("@/lib/actions/chart-actions");
+const { getSharedProjects, getSharedProjectsToJoin } =
+  await import("@/lib/queries/shared-projects");
 
 const ON_ANOTHER = "Fabric is already assigned to another project";
 
@@ -298,6 +301,101 @@ describe("a shared project given the piece another of them is on", () => {
 
     expect(await state()).toEqual(before);
     consoleError.mockRestore();
+  });
+});
+
+describe("a chart added with a piece of fabric picked", () => {
+  const joining = (fabricId: string, sharesWith: SharesWith = { kind: "existing", id: "trio" }) =>
+    createChart({
+      chart: { name: "new", stitchesWide: 10, stitchesHigh: 10 },
+      project: { fabricId },
+      sharesWith,
+    });
+  const onPiece = async (id: string) =>
+    (
+      await database.prisma.project.findMany({
+        where: { fabricId: id },
+        select: { chart: { select: { name: true } } },
+      })
+    )
+      .map(({ chart }) => chart.name)
+      .sort();
+
+  it("joins the piece one of its shared projects is on", async () => {
+    assertSuccess(await joining("linen"));
+
+    expect(await onPiece("linen")).toEqual(["guitar", "new"]);
+  });
+
+  it("joins it with supplies too", async () => {
+    assertSuccess(
+      await createChartWithSupplies(
+        {
+          chart: { name: "new", stitchesWide: 10, stitchesHigh: 10 },
+          project: { fabricId: "linen" },
+          sharesWith: { kind: "existing", id: "trio" },
+        },
+        { threads: [] },
+      ),
+    );
+
+    expect(await onPiece("linen")).toEqual(["guitar", "new"]);
+  });
+
+  it("takes a spare piece, sharing or not", async () => {
+    assertSuccess(await joining("spare"));
+    assertSuccess(await joining("evenweave", null));
+
+    expect(await onPiece("spare")).toEqual(["new"]);
+    expect(await onPiece("evenweave")).toEqual(["new"]);
+  });
+
+  it.each<[string, string, SharesWith]>([
+    ["a piece only a project outside them is on", "aida", { kind: "existing", id: "trio" }],
+    ["a shared piece when it is on its own", "linen", null],
+    ["a shared piece when it starts new shared projects", "linen", { kind: "new", name: "Pair" }],
+  ])("is refused %s, and no chart is saved", async (_which, fabricId, sharesWith) => {
+    const result = await joining(fabricId, sharesWith);
+
+    assertFailure(result);
+    expect(result.error).toBe(ON_ANOTHER);
+    expect(await state()).toEqual(UNTOUCHED);
+    expect(await database.prisma.projectGroup.count()).toBe(2);
+    expect(await database.prisma.chart.count({ where: { name: "new" } })).toBe(0);
+  });
+});
+
+describe("the pieces a picker is given for shared projects", () => {
+  const toJoin = async () =>
+    (await getSharedProjectsToJoin("user-1")).map(({ id, pieces }) => [
+      id,
+      pieces.map(({ name, projects }) => [name, ...projects.map((each) => each.name)]),
+    ]);
+
+  it("are those they are on, each once, in the order they joined", async () => {
+    await save("linen", ["marigolds"]);
+    await save("spare", ["skull"]);
+
+    expect(await toJoin()).toEqual([
+      [
+        "trio",
+        [
+          ["spare", "skull"],
+          ["linen", "marigolds", "guitar"],
+        ],
+      ],
+    ]);
+  });
+
+  it("leave out one another user's project is on", async () => {
+    await database.prisma.project.update({
+      where: { id: "stranger" },
+      data: { fabricId: "linen" },
+    });
+
+    expect(await toJoin()).toEqual([["trio", []]]);
+    const shared = await getSharedProjects("user-1", "trio");
+    expect(shared?.projects.map(({ fabric }) => fabric)).toEqual([null, null, null]);
   });
 });
 
