@@ -286,5 +286,10 @@ export async function stopSharingAll(
   if (!projects) throw new CannotShareError("Shared projects not found");
 
   await clearUntickedLines(tx, { leaving: projects, staying: [] });
+  // The delete would clear `groupId` alone, and a join time left behind still sorts a piece's projects
+  await tx.project.updateMany({
+    where: { groupId: sharedProjectsId, userId },
+    data: { groupId: null, groupJoinedAt: null },
+  });
   await tx.projectGroup.delete({ where: { id: sharedProjectsId, userId } });
 }

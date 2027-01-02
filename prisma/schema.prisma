@@ -147,16 +147,18 @@ model Project {
   group                ProjectGroup?      @relation(fields: [groupId, userId], references: [id, userId], onDelete: SetNull, onUpdate: Restrict)
   groupId              String?
   /// When it joined that group: the projects' order in it, and how a need typed before a project
-  /// joined is told from one typed after. A check refuses a group without it. It says nothing once
-  /// `groupId` is null, and deleting a group leaves it.
+  /// joined is told from one typed after. A check refuses a group without it. Clear it with `groupId`:
+  /// a piece of fabric's projects are sorted by it whether they share or not. Deleting a group leaves
+  /// it, so the code that stops sharing clears it first.
   groupJoinedAt        DateTime?
   parts                ProjectPart[]
   projectThreads       ProjectThread[]
   projectBeads         ProjectBead[]
   projectSpecialty     ProjectSpecialty[]
   sessions             StitchSession[]
-  /// The piece it is stitched on. One project to a piece is the code's rule, not the database's: the
-  /// writers hold the piece and check (`src/lib/actions/fabric-links.ts`).
+  /// The piece it is stitched on. Several projects can be on one piece, but one may join a piece
+  /// others are on only while it shares with one of them. That is the code's rule, not the
+  /// database's: the writers hold the piece and check (`src/lib/actions/fabric-links.ts`).
   fabric               Fabric?            @relation(fields: [fabricId], references: [id])
   fabricId             String?
   createdAt            DateTime           @default(now())

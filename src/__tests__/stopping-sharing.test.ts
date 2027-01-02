@@ -27,6 +27,8 @@ const {
   takeOutOfSharedProjects,
 } = await import("@/lib/actions/shared-project-actions");
 const { deleteChart } = await import("@/lib/actions/chart-actions");
+const { getFabric } = await import("@/lib/actions/fabric-actions");
+const { getSharedProjects } = await import("@/lib/queries/shared-projects");
 const { revalidatePath, revalidateTag } = await import("next/cache");
 
 const KINDS = ["thread", "bead", "specialty"] as const;
@@ -464,6 +466,28 @@ describe("stopSharing", () => {
     expect(await database.prisma.projectGroup.count()).toBe(0);
     expect(await groupsOf(skull)).toEqual([null]);
     expect(await allThreads()).toEqual([]);
+  });
+
+  it("leaves no join time behind, so two that share again come before one that does not", async () => {
+    const { prisma } = database;
+    const { id, skull, marigolds, guitar } = await trio({ hasFabric: true });
+    const { fabricId } = await prisma.project.findUniqueOrThrow({ where: { id: skull } });
+    await prisma.project.updateMany({ data: { fabricId } });
+
+    assertSuccess(await stopSharing(id));
+
+    expect(
+      await prisma.project.count({ where: { groupId: null, groupJoinedAt: { not: null } } }),
+    ).toBe(0);
+
+    // Joined in the opposite order to the one they were made in, which is what ties fall back to
+    const again = await startSharedProjects({ name: "Pair", projectIds: [guitar, marigolds] });
+    assertSuccess(again);
+    const inOrder = [guitar, marigolds, skull];
+    const piece = await getFabric(fabricId!);
+    expect(piece?.linkedProjects.map((each) => each.id)).toEqual(inOrder);
+    const shared = await getSharedProjects("user-1", again.sharedProjectsId);
+    expect(shared?.projects[0].fabric?.projects.map((each) => each.id)).toEqual(inOrder);
   });
 
   it("refuses another user's shared projects", async () => {
