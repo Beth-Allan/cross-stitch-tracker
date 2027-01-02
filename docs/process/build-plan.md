@@ -4198,6 +4198,249 @@ ruling it says so, and DS-8 puts it to her.
   the figure of the first alone; a read that adds up a have still counts both; the PR's list names every
   read found and which of the three it is; no existing test's expectation changes; the gate is green.
 
+### G-17 A project that stopped sharing keeps no join time — **from `/stage-review G` (2027-01-02); gated (`prisma/schema.prisma`, `prisma/migrations/`); `/review G-17`; nothing visible but an order**
+
+- **Goal:** the projects on a piece of fabric are listed in the order the screens say, after sharing has
+  stopped as well as after one project is taken out.
+- **Evidence:** G-R9 · D-185 (2026-12-31): "Order they joined (Recommended)" · `stopSharingAll`
+  (`shared-project-members.ts`) deletes the shared projects, and the key clears `groupId` alone
+  (`20261231190000_shared_projects_joined_at`, its first note), where `takeOut` clears `groupJoinedAt` too ·
+  the two readers that sort by it without asking whether the project still shares: `ON_A_PIECE`
+  (`fabric-actions.ts`: "shared ones in the order they joined, then the rest") and the piece's projects in
+  `queries/shared-projects.ts` · run at the review through the real actions: A, B and C on one piece,
+  sharing stopped, A and B share again: the piece lists C, A, B; with C taken out instead it lists A, B, C ·
+  `prisma/schema.prisma`, the comment on `Project.fabric`: "One project to a piece is the code's rule", false
+  since G-6b.
+- **Standard:** stopping clears the time in the transaction that stops. Rows already left with one are
+  cleared by a migration that changes data only. It is an order and nothing else: no figure or link is wrong
+  today and none changes. The schema's comment says what `fabric-links.ts` holds now. No database check is
+  added that the shared projects' own deletion could trip.
+- **Done-when:** test-first on the embedded Postgres: after a stop no project without shared projects has a
+  join time; both readers list A, B, then C in the run above; the migration clears a stray time and touches
+  no project that shares; the comment on `Project.fabric` is true of `fabric-links.ts`; `npm run check:migrations`
+  is clean; the gate is green.
+
+### G-18 Taking a large project out, and a fabric save that decides from what it holds — **from `/stage-review G` (2027-01-02); ungated; nothing visible but two refusals gone**
+
+- **Goal:** taking a project with many unticked colours out, stopping sharing or deleting its chart cannot
+  run out of time; picking the piece a project is already on is not refused; a fabric save or delete decides
+  from rows it has locked.
+- **Evidence:** G-R4, G-R6 · D-183 ③ (2026-12-31): "Stays with the Trio (Recommended)" · D-188 (2027-01-01),
+  for a deleted chart's unticked skeins: "Stays with the others (Recommended)" · `clearUntickedLines` (`shared-project-members.ts`)
+  writes one delete and up to one upsert for each unticked line, inside Prisma's default 5-second
+  transaction (take out and stop in `shared-project-actions.ts`, `deletingOne` in `chart-actions.ts`). G-3
+  wrote it when no line could be unticked; G-11b's "Deselect all" puts hundreds one click away. Measured at
+  the review: 200 unticked lines of 1 skein took 379 ms on the embedded Postgres, which has no network. The
+  repo's own precedents: `countStitches` in `part-colours.ts` ("a write for each colour of a large part
+  would outlast the transaction") and `LINE_REWORK_TIMEOUT_MS` in `supply-actions.ts` · on a stop nothing
+  stays, so the upsert also runs for a line holding nothing, as an increment of 0 · `assertFabricCanLink`
+  (`fabric-links.ts`): its comment says a piece "already on that project" is free to join, and the code
+  refuses whenever another project is on the piece and none of them shares with this one. Reached from the
+  Supplies tab's picker (`handleFabricChange` in `supplies-tab.tsx` has no "unchanged" check, where
+  `updateChart` has `fabricChanged`): run at the review, after a companion was taken out and after a stop,
+  `assignFabricToProject` for the project's own piece answered "Fabric is already assigned to another
+  project" · the maintenance ledger, 2027-01-01, `fabric-actions.ts`: `updateFabric` and `deleteFabric` read
+  who is on the piece before their transaction, and so does the rework test in `assignFabricToProject`. Run
+  at the review by committing between the look and the write: two shared projects put on a spare piece in
+  the gap were taken off by a save naming a third, their needs left at 10 (the 18-count figure) where no
+  fabric reads 13.
+- **Standard:** every write leaves the rows it leaves today: `stopping-sharing.test.ts` and
+  `fabric-links.test.ts` pass unchanged. Fewer statements or a longer limit with its reason beside it is the
+  session's choice. The lock order stays projects, shared projects, fabric. Three concerns: the size check may
+  split the fabric save off.
+- **Traps:** ① the embedded Postgres has one connection, so two saves cannot be raced (Stage S's review):
+  show the re-read with a test that changes the rows between the look and the write.
+- **Done-when:** test-first: a project with 300 unticked lines holding skeins is taken out, and another's
+  sharing stopped, and another's chart deleted, each leaving the rows today's rules give, and the PR says why
+  none can outlast its transaction; a stop writes nothing for a line that holds nothing; picking the piece a
+  project is on succeeds and changes nothing while all share, after a companion left and after a stop; a
+  project outside is still refused; a project linked between a fabric form's look and its save is never
+  taken off with its old needs, and the same for a delete; whether the piece is another user's is asked of
+  the read made inside the transaction, in both; the ledger's row is closed; the gate is green.
+
+### G-19 A have or a need sent from a page opened earlier — **from `/stage-review G` (2027-01-02); ungated; no screen's layout changes; its new refusal words are shown to Beth at G-22**
+
+- **Goal:** what a page opened before something changed sends lands where G-R4 puts it or is refused, and a
+  number refused is refused in Beth's words.
+- **Evidence:** G-R3 ②: the line "never asks for less than it should" · G-R4: an unticked line "takes no
+  part in a share-out while a ticked line exists" · `saveLineHave` (`shared-supplies.ts`) writes the line it
+  is handed, ticked or not. Run at the review: Marigolds ticked (need 1, have 0), Skull unticked;
+  `updateSupplyAcquired` for Skull's line with 4 answered 1 and put it on Skull's unticked line. The total
+  and its limit were right · `shared-supplies-adapter.ts` sends the shared projects' id and the supply, and
+  neither `saveHaveForAll` nor `saveNeedForAll` asks whether the project whose tab it was typed on still
+  shares. Read, not run: Guitar's tab open at a have of 5, Guitar taken out in another window (it leaves
+  with 1, the others hold 4), 6 typed on the old tab becomes the others' total · `saveNeedForAll` stores
+  `against` as the page sent it: the page shows 6, a project leaves elsewhere (4), she types 3, kept against
+  6; the project rejoins (6) and the line counts 3 with no question · `validations/shared-projects.ts`:
+  `.min(0)` on a have and `.min(1)` on a need carry no message, so a toast shows the library's own English;
+  `.claude/rules/form-patterns.md`, "A built-in message a screen can show is spelled out", whose words are
+  Beth's (D-131).
+- **Standard:** totals and limits are unchanged. A tab whose project has left is refused with a sentence
+  that tells her to reload, after `ONLY_ONE_LEFT`'s pattern (`utils/shared-projects.ts`); the new sentences
+  are the session's call and G-22 puts them to her with the rest.
+- **Done-when:** test-first: the Skull run puts the skein on Marigolds' ticked line; with no line ticked the
+  named line takes it as today; a have and a need from a project that has left are refused, write nothing
+  and refresh nothing; a need typed against a figure higher than the server's is kept against the server's,
+  and the rejoin then asks her to choose; a have of -1 and a need of 0 are refused in words that name the
+  box; each write's stats-tag test still passes; the gate is green.
+
+### G-20 Tests for what shared projects rely on — **from `/stage-review G` (2027-01-02); ungated; tests only; runs after G-17 to G-19**
+
+- **Goal:** the guards and the two rules no test would miss are pinned, and five cases where the stage's
+  items meet become tests.
+- **Evidence:** `.claude/rules/testing-requirements.md`: "Server actions — auth guard" · the sixteen new
+  actions (`shared-project-actions.ts` 8, `shared-supply-actions.ts` 6, `shared-fabric-actions.ts` 2): their
+  test files stand `@/lib/auth` in as always signed in, and none has a signed-out test. Run at the review
+  with no one signed in: all sixteen threw "Unauthorized" before touching the database.
+  `shopping-cart-actions.test.ts` has the pattern · found by taking a line out: `ownNeed === null ||` in
+  `add` (`utils/shared-have.ts`), G-R4's "what is left over goes to a line of unknown need": every test puts
+  the unknown line first, where it is also the first line. Run: lines of need 1 and unknown, a have of 9,
+  gives 1 and 8 · `!notInUse` in `joinedAfter` (`queries/shared-figures.ts`): no test has a project that
+  joined since and is unticked. Run: typed 1 against 2, Guitar joins then unticks, another line rises:
+  worked out 4, she must choose, and no project is named as having joined · `shared-shopping.test.ts`,
+  "come through as they do today", takes its expected rows from `getShoppingCartData`, which
+  `getShoppingList` itself calls · the five cases below, run at the review at G-R3's settings (DMC, 14
+  count, 2 strands, 20% waste) and all passing.
+- **Standard:** tests only, and none existing changed but "come through as they do today", which gains
+  literals and loses nothing. A test that fails here has found a fault: stop and route
+  it, never bend the test. The five cases, each project with its own fabric unless it says otherwise:
+  1. Two sharing, 310 with need 2 and have 2, 321 with nothing: 67%. 321 removed from the shared list: 100%.
+     Added again: 67% on both.
+  2. Three on one 18-count piece, 20,000 stitches each (10 skeins). Guitar is taken out and stays on the
+     piece; its chart form saved with that piece, and with the fabric left out, changes nothing; a project
+     outside is refused the piece; the count changed to 14 reworks all three to 13.
+  3. Three with 2,000 stitches each and no fabric: need 4, a fabric line for each. Two put on a 28-count
+     piece over 1: need 3 (2.512), a fabric line for Guitar only, own lines 1, 1 and 2. One taken off: 4, two
+     fabric lines. The piece deleted: 4, three lines, own 2, 2 and 2.
+  4. Need 3, have 1 on A's line. C unticks: 2 and 1. A have of 5 typed: held to 2, on A 1, B 0, C 1 unticked. C leaves: A
+     2, B 0, C with no line, 2 and 2. C rejoins: 2 and 2; ticks: 3 and 2.
+  5. A need of 1 typed against 2: 100%. One leaves: 50% by itself, the other 100%, the typed need kept. The
+     last chart deleted: the shared projects and the typed need are gone.
+- **Done-when:** each of the sixteen has a signed-out test naming its action and showing nothing was read;
+  the two lines are pinned, and the PR says each test fails with its line out; the five cases are tests on
+  the embedded Postgres with the figures above as literals; "as they do today" has literals of its own.
+
+### G-21 The keyboard and touch on the shared lists — **from `/stage-review G` (2027-01-02); ungated; UI-touching; preview before merge; from DS-8's canon**
+
+- **Goal:** ticking, removing and typing on the shared list and a shared project's Supplies tab keep the
+  keyboard's place and can be done by touch.
+- **Evidence:** S-18 (PR #374) and its `useHandBack` (`components/hooks/use-keyboard-place.ts`), which the
+  Stage G screens do not use · a "Not in" row (`supply-tick.tsx`, keyed by supply) is taken away on a tick
+  and a data row (`supply-table-data-row.tsx`, keyed by line) appears elsewhere, so the keyboard drops to the
+  top of the page after every tick: the first job on a project that has just joined (canon §4) · the shared
+  list's bin is gone when its box closes (`shared-supply-table.tsx`, `remove-shared-supply-dialog.tsx`) ·
+  "Choose" becomes "Change", another element, once a first piece is saved (`shared-fabric-card.tsx`) ·
+  `supply-table/editable-number.tsx`: the box is 14px, so iPhone Safari zooms on every need or have; Enter
+  and Escape take the box away and focus nothing; its button is about 20 by 24px. Older, and the only way to
+  type a figure on the shared list · `back-to-calculated.tsx`: a 16px target that acts at once, and on the
+  shared list drops the need typed for every project · "Remove 310" and a tick's name leave out the brand,
+  so two brands' 310 read alike · a suspicion to look at first, at 390px in WebKit: the shared list keeps
+  the brand and line beside the code (`whitespace-nowrap`), where the tab's phone row drops it (canon §4),
+  and a long line name may push into Need.
+- **Standard:** the canon's layout, unchanged; no colour or type, but the number box's size on a phone.
+  `editable-number.tsx` is shared with every
+  supply table, so its fix shows on an unshared project too, and the preview's note says so.
+- **Done-when:** test-first: after a tick by keyboard the focus is on that colour's tick in its new place,
+  and after an untick the same; after a removal is confirmed it is on the next row's bin, or the search row
+  when none is left; after a first piece is saved it is on "Change"; Enter and Escape in a number box put it
+  back on the box's button; the number box is 16px below 768px; back-to-worked-out is 44px by touch; the bin's
+  and the tick's names carry the brand; the PR says what the 390px look showed; she has seen the preview and
+  said yes.
+
+### G-22 Shared-project words that disagree, and the canon's record of them — **from `/stage-review G` (2027-01-02); ungated; UI-touching; preview before merge; from DS-8's canon; runs after G-19**
+
+- **Goal:** each thing is said one way, nothing on screen contradicts the canon, and every sentence the
+  build added is on record as a call Beth has seen.
+- **Evidence:** D-148 ④ (2026-12-27), the option she took: "I choose, app shows sizes (Recommended)" · D-181
+  ② (2026-12-31): "Keep it as ruled" · `fabric-requirements-tab.tsx` prints "No fabrics in your stash fit
+  this project. Check the size reference below to know what to buy." directly under a shared piece it offers
+  with "The app doesn't check a shared piece for fit." (canon §10) · canon §6: "4 of 5 projects selected"
+  counts each project, and the tab's badge beside it counts entries (`shopping-cart.tsx`): the Trio and two
+  others read "Projects 3" over "0 of 5 projects selected"; before the stage the badge counted projects · a
+  shared project's missing fabric is worded three ways: the canon's "Needs fabric · Sugar Skull · 64 × 50
+  stitches" (`entry-row.tsx`), "64 × 50 stitches · one of Day of the Dead Trio" (`supply-overview.tsx`) and
+  "64 x 50 stitches · Day of the Dead Trio" (`shopping-list-tab.tsx`), the last two in no canon or ruling · a
+  specialty item reads "colour — description" on a project's tab and the colour alone on the shared list
+  (`queries/shared-projects.ts`), so also under "Not in" and in the remove and stop boxes · words on screen
+  with no canon line or call: "… is on the shared list." (`shared-add-row.tsx`); "The need you typed goes
+  too.", "the stitches you typed", "its ticks on parts" (`remove-shared-supply-dialog.tsx`); "That is more
+  than your shared projects need between them, so the extra wasn't saved." (`say-if-held.ts`); "Added up from
+  the projects" (`shared-need.tsx`); "…, with no colours on it yet." (`take-out-dialog.tsx`); the one-project
+  "Stop sharing <name>?" and "No other project shares with this one any more. Reload the page, then stop
+  sharing."; "No spare fabric in your stash" and "On this piece" (`shared-fabric-dialog.tsx`); the share icon
+  on the shopping-for chip; "Draft restored on its own (its shared projects are no longer there)"; "It is
+  counting your 5 until you choose." (G-10's brief alone) · the canon's stale lines: call 25 says two §1
+  sentences "arrive with" later items; the calls' opening says Beth "was not asked about each" and names 22
+  to 25; the last table has no row for calls 26 to 32 or D-189's bag; §11 has no words for one project
+  stopping.
+- **Standard:** hard rule 4: the words with no record go to Beth on the preview as one list, and her word
+  makes each a call in the canon, as calls 26 to 40 were made. Pattern Dive's "No fabrics in your
+  stash fit this project…" speaks of her spare pieces, which FAB-006 and FAB-007 still judge; under a shared
+  piece's offer it reads as a verdict on that piece, so what it says there is such a call. "Fabrics That Fit"
+  and its list stay (canon §10). The size check may split the canon's record off. A project that shares with
+  nothing reads as today.
+- **Done-when:** test-first: under a shared piece's offer that one sentence reads as the call she approved, and
+  an unshared project with none that fit reads as today; the badge counts each project; the two unruled fabric lines match the
+  canon's; a specialty item carries its description on the shared list, under "Not in" and in both boxes;
+  the canon holds a call for each sentence listed, G-19's included, and its stale lines are corrected; she
+  has seen the preview, with the list, and said yes.
+
+### G-23 By Supply Type reads each project by itself — **from `/stage-review G` (2027-01-02; D-193); ungated; UI-touching; preview before merge**
+
+- **Goal:** the shopping list's three views agree when one entry holds more of a colour than it needs and
+  another still needs it.
+- **Evidence:** D-193 (2027-01-02): "Each project by itself (Recommended)". The option: By Supply Type stops
+  letting one project's spare skeins cover another's need, and shows the colour as still needing 2 for the
+  Sampler, the same as the other two views and the kitting marks; to use the spare ones she lowers the
+  shared have and types them on the Sampler · `aggregateSupplies` and `isStillNeeded`
+  (`shopping/supply-overview.tsx`) add every entry's need and every entry's have and judge the sums;
+  `quantity-control.tsx` holds a typed total to the larger of the two and greys "+" once they meet · run at
+  the review, from the database to the drawn page: the Trio at 3/1 (500 stitches and 1 skein each, bought
+  before sharing) and a Sampler at 0/2 read "3/3" in By Supply Type, marked done, "+" greyed, no "still
+  needed"; the tab's badge beside it read "Shopping List 1" and that tab "DMC 310 Black — Sampler, 2 skeins"
+  · the same happened before the stage with two projects that share with nothing; sharing makes it usual,
+  since projects that each had a skein hold more than they need together (the canon's own "3/1") · G-14's
+  done-when, which stands: a total of 3 typed from nothing gives the shared projects 1 and the project 2 ·
+  canon §6: "with the totals added ("2/4")".
+- **Standard:** a colour is still to buy while any entry is short or unknown, whatever the sums say. She can
+  record the Sampler's skeins from this view: a total typed higher goes to the entries still short, and the
+  limit is each entry's own, added up (the session's call, after `mostToHave`). The row's totals stay as drawn; what the row says of the entry still
+  short is not drawn, so its words are shown to Beth on the preview and recorded as a call (hard rule 4).
+  Two projects that share with nothing are read the same way.
+- **Done-when:** test-first: in the run above By Supply Type counts 310 as still needed, is not marked done
+  and "+" works; a total of 5 typed puts 2 on the Sampler and leaves the Trio's 3; the heading's count and
+  the Shopping List badge agree; two unshared projects at 3/1 and 0/2 read the same way; G-14's tests pass
+  unchanged; she has seen the preview and said yes.
+
+### G-24 Behind-the-scenes tidying after shared projects, and the docs that describe them — **from `/stage-review G` (2027-01-02); ungated; nothing visible**
+
+- **Goal:** the docs say what Stage G built, and the shopping list's read has no leftover door or needless
+  round trips.
+- **Evidence:** sentences now false: `docs/ARCHITECTURE.md`, "One project to a piece is held here, not by
+  the database", "(Stage G adds the fabric)", "Sixteen domain-scoped directories" (17, and `shared-projects/`
+  is not listed), and its lists of validations and types, which lack the new files; `docs/STRUCTURE.md` has
+  no `charts/shared/[id]` or `shared-projects/` and says "31 files" where there are 32; `SECURITY.md`,
+  T-08-17 ("checks that no other project is on the fabric"), T-04-11 ("One project to a piece is enforced by
+  the writers") and T-08-16's line number · `getShoppingCartData` (`shopping-cart-actions.ts`) is still
+  exported from a `"use server"` file, so it is an endpoint, and its one caller is `getShoppingList` beside
+  it · `getShoppingList` reads each lot of shared projects' list by itself (`getSharedSupplyList`, two reads
+  each), where `getSharedFigures` takes a list of ids · `["FINISHED", "FFO"]` written out twice in
+  `shopping-cart-actions.ts`, where `FINISHED_STATUSES` (`utils/series-progress.ts`) is the list · the "no longer on the shared list" sentence in two files (`shared-supplies.ts`,
+  `shared-supplies-adapter.ts`) · from the review's security pass, older than the stage: `updateFabric`,
+  `deleteFabric`, `getFabric` and `getUnassignedFabrics` (`fabric-actions.ts`) and `removeProjectThread`,
+  `removeProjectBead` and `removeProjectSpecialty` (`supply-actions.ts`) put an id into a query unparsed (each
+  query still holds it to her own rows); Pattern Dive's `idSchema` has no trim or length limit;
+  `updateSupplyAcquired` answers "Record not found" for an id that does not exist and "Unauthorized" for one
+  that is not hers (`docs/process/security-checklist.md` §3: Zod at every boundary).
+- **Standard:** no figure, row or word changes, but that one refusal. A test that calls `getShoppingCartData` keeps its title and
+  its assertions wherever the function moves.
+- **Done-when:** each sentence above is true of the code; the finished statuses and the
+  "no longer on the shared list" sentence are each written once; each id above is parsed by the rule the
+  stage's own actions use, and a refused shape has its test; `updateSupplyAcquired` gives one sentence for
+  an id that is missing and one that is not hers; `getShoppingCartData` is no endpoint;
+  `getShoppingList` returns the rows it returns today (its tests unchanged) in a number of reads that does
+  not grow with the lots of shared projects; the gate is green.
+
 ## Stage M — maintenance recurrences (created at the 2026-10-24 `/cleanup`)
 
 The work log's standing ~monthly dependency recurrence (protocol §9) had no runnable brief, so it

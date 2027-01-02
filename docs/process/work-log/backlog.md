@@ -424,6 +424,30 @@ to S-21 and ledger rows. For `/cleanup`, or `/tweak` if Beth wants one.
   see on its preview" paragraphs as if pending. Each PR's preview is where she saw them; `/walkthrough S`
   is the moment to mark them seen.
 
+## From `/stage-review G`, 2027-01-02 — ideas, none applied
+
+What ten readers of the whole stage would make better. Each is smaller than a fault: the faults became G-17
+to G-24 and ledger rows. For `/cleanup`, or `/tweak` if Beth wants one.
+
+- **A piece with projects from two lots of shared projects.** A project that leaves keeps its piece (G-R6); if
+  it then shares with other projects, they can join that piece too, so one piece holds projects of both. The
+  "Change" box then says some "don't share supplies now", which is not quite it. Run at the review. Hers to
+  rule if it ever looks wrong.
+- **The take-out and stop boxes say nothing of stitches typed for a colour the project was unticked for.**
+  The line goes with the project's place (D-183 ③), and the stitches and part ticks on it go too; canon §4
+  keeps them only while it shares.
+- **The Share supplies and Add project boxes** read every project and sign a cover address for each, every
+  time they open.
+- **A screen reader is not told** when the shared list's totals change after a save, when a stopping box's
+  description arrives late, or when the picker's size sentence appears.
+- **`stitchedSize` has no guard for a piece count of 0** (it would print "Infinity"). The fabric form
+  refuses a count below 1; the database has no check.
+- **`refreshSupplies` names three pages** and not the project's own, the dashboard or the fabric pages.
+  Nothing is stale today, because Next 16 refreshes every page on any revalidate (its own "TODO: only
+  revalidate if the path matches"); read it again at the next Next.js upgrade.
+- **`lib` reads from `components`** in two new places (`queries/shared-figures.ts`, `utils/shared-fabric.ts`);
+  the pattern is older.
+
 ## Deferred hardening
 
 Not wishes, not warts — hardening Beth has explicitly deferred, recorded so it is findable.
