@@ -334,6 +334,43 @@ describe("a piece several projects are on", () => {
     expect(revalidateTag).toHaveBeenCalledWith("stats", { expire: 0 });
   });
 
+  describe("picked again for a project already on it", () => {
+    const pickAgain = async () => {
+      assertSuccess(await assignFabricToProject("aida", "sampler"));
+      expect(await state()).toEqual(ALL_THREE);
+    };
+    const leaves = (ids: string[]) =>
+      database.prisma.project.updateMany({
+        where: { id: { in: ids } },
+        data: { groupId: null, groupJoinedAt: null },
+      });
+
+    it("is accepted and changes nothing while they all share", pickAgain);
+
+    it("is accepted and changes nothing once it has left the others", async () => {
+      await leaves(["sampler"]);
+      await pickAgain();
+    });
+
+    it("is accepted and changes nothing once the others have left it", async () => {
+      await leaves(["skull", "guitar"]);
+      await pickAgain();
+    });
+
+    it("is accepted and changes nothing once sharing has stopped", async () => {
+      await leaves(["skull", "sampler", "guitar"]);
+      await pickAgain();
+    });
+
+    it("is still refused for a project outside", async () => {
+      const result = await assignFabricToProject("aida", "castle");
+
+      assertFailure(result);
+      expect(result.error).toBe(ON_ANOTHER);
+      expect(await state()).toEqual(ALL_THREE);
+    });
+  });
+
   it("is read with every project on it in the order they joined, a finished one included", async () => {
     const inOrder = ["skull", "sampler", "guitar"];
     const piece = await getFabric("aida");

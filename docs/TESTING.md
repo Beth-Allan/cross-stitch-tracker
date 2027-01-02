@@ -137,7 +137,8 @@ Every catalogue fixture added to `prisma/fixtures/` gets a test here, not in a f
 builds it from the real migrations and seeds sessions (about two seconds a file, no Docker).
 Use it where the arithmetic happens in the database: a mocked `$queryRaw` hands back whatever the
 test wrote, so it could never disagree with the SQL. `largestRead()` is the most rows any one query
-returned, which is how a test holds a query to a bounded read. It also tests what the database
+returned, which is how a test holds a query to a bounded read, and `queries()` how many were made, which
+holds a write over many rows to a few statements. It also tests what the database
 itself refuses and what a delete takes with it (`parts-database.test.ts`,
 `shared-projects-database.test.ts`), what a migration leaves on rows already there (its `rowsBefore`
 option, in the second of those), and the order
