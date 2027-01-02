@@ -205,7 +205,12 @@ describe("a shared project's Supplies tab", () => {
 
     await type("Have for 310", "9");
 
-    expect(saveSharedHave).toHaveBeenCalledWith("g1", { kind: "thread", supplyId: "t1", have: 9 });
+    expect(saveSharedHave).toHaveBeenCalledWith("g1", {
+      kind: "thread",
+      supplyId: "t1",
+      projectId: "p1",
+      have: 9,
+    });
     await waitFor(() => expect(box("Have for 310")).toHaveTextContent("3"));
     expect(toastInfo).toHaveBeenCalled();
     expect(refresh).toHaveBeenCalled();
@@ -231,6 +236,7 @@ describe("a shared project's Supplies tab", () => {
     expect(saveSharedNeed).toHaveBeenCalledWith("g1", {
       kind: "thread",
       supplyId: "t1",
+      projectId: "p1",
       need: 5,
       against: 3,
     });
@@ -255,7 +261,12 @@ describe("a shared project's Supplies tab", () => {
 
     expect(box("Need for 00123")).toHaveTextContent("4");
     await type("Have for 00123", "1");
-    expect(saveSharedHave).toHaveBeenCalledWith("g1", { kind: "bead", supplyId: "b1", have: 1 });
+    expect(saveSharedHave).toHaveBeenCalledWith("g1", {
+      kind: "bead",
+      supplyId: "b1",
+      projectId: "p1",
+      have: 1,
+    });
   });
 
   it("saves a stitch count on the project's own line, with the project's own need", async () => {
@@ -276,7 +287,11 @@ describe("a shared project's Supplies tab", () => {
     expect(screen.queryByLabelText("Added up from the projects")).not.toBeInTheDocument();
     await userEvent.click(box("Back to calculated for 310"));
 
-    expect(backToWorkedOut).toHaveBeenCalledWith("g1", { kind: "thread", supplyId: "t1" });
+    expect(backToWorkedOut).toHaveBeenCalledWith("g1", {
+      kind: "thread",
+      supplyId: "t1",
+      projectId: "p1",
+    });
     await waitFor(() => expect(refresh).toHaveBeenCalled());
   });
 
@@ -312,12 +327,17 @@ describe("a shared project's Supplies tab", () => {
     expect(saveSharedNeed).toHaveBeenCalledWith("g1", {
       kind: "thread",
       supplyId: "t1",
+      projectId: "p1",
       need: 2,
       against: 3,
     });
     await waitFor(() => expect(box("Use 3")).toBeEnabled());
     await userEvent.click(box("Use 3"));
-    expect(backToWorkedOut).toHaveBeenCalledWith("g1", { kind: "thread", supplyId: "t1" });
+    expect(backToWorkedOut).toHaveBeenCalledWith("g1", {
+      kind: "thread",
+      supplyId: "t1",
+      projectId: "p1",
+    });
   });
 
   it("says why a shared need may still grow, and leaves an unknown one out of the total", () => {

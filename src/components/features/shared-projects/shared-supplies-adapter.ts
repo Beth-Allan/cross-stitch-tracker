@@ -32,7 +32,7 @@ export class SharedSuppliesAdapter extends ServerActionAdapter {
     if (field === "stitchCount") return super.updateQuantity(type, junctionId, field, value);
 
     return this.saveFor(junctionId, ({ kind, supplyId, workedOut }) => {
-      const supply = { kind, supplyId };
+      const supply = { kind, supplyId, projectId: this.projectId };
       return field === "have"
         ? saveSharedHave(this.sharedProjectsId, { ...supply, have: value })
         : saveSharedNeed(this.sharedProjectsId, { ...supply, need: value, against: workedOut });
@@ -41,7 +41,7 @@ export class SharedSuppliesAdapter extends ServerActionAdapter {
 
   backToWorkedOut(junctionId: string): Promise<Result> {
     return this.saveFor(junctionId, ({ kind, supplyId }) =>
-      backToWorkedOut(this.sharedProjectsId, { kind, supplyId }),
+      backToWorkedOut(this.sharedProjectsId, { kind, supplyId, projectId: this.projectId }),
     );
   }
 

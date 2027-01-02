@@ -21,10 +21,12 @@ import {
   sharedNeedSchema,
   sharedProjectsIdSchema,
   sharedSupplySchema,
+  typedSupplySchema,
   type ChooseSuppliesInput,
   type SharedHaveInput,
   type SharedNeedInput,
   type SharedSupplyInput,
+  type TypedSupplyInput,
 } from "@/lib/validations/shared-projects";
 
 function refreshSupplies(sharedProjectsId: string) {
@@ -135,12 +137,12 @@ export async function saveSharedNeed(sharedProjectsId: string, input: SharedNeed
 }
 
 /** Drops the need she typed, so the worked-out one counts again. */
-export async function backToWorkedOut(sharedProjectsId: string, input: SharedSupplyInput) {
+export async function backToWorkedOut(sharedProjectsId: string, input: TypedSupplyInput) {
   const user = await requireAuth();
 
   try {
     const id = sharedProjectsIdSchema.parse(sharedProjectsId);
-    const supply = sharedSupplySchema.parse(input);
+    const supply = typedSupplySchema.parse(input);
     await prisma.$transaction((tx) => saveNeedForAll(tx, user.id, id, supply, null));
 
     refreshSupplies(id);

@@ -34,9 +34,16 @@ export const sharedSupplySchema = z.object({
   kind: z.enum(["thread", "bead", "specialty"]),
   supplyId: z.string().trim().min(1).max(64),
 });
-export const sharedHaveSchema = sharedSupplySchema.extend({ have: wholeNumber("Have").min(0) });
-export const sharedNeedSchema = sharedSupplySchema.extend({
-  need: wholeNumber("Need").min(1),
+
+/** A supply, and the project whose own tab she is on, which must still share: absent on a shared page */
+export const typedSupplySchema = sharedSupplySchema.extend({
+  projectId: projectIdSchema.optional(),
+});
+export const sharedHaveSchema = typedSupplySchema.extend({
+  have: wholeNumber("Have").min(0, "Have can't be below zero."),
+});
+export const sharedNeedSchema = typedSupplySchema.extend({
+  need: wholeNumber("Need").min(1, "Need must be at least 1"),
   /** The worked-out need her screen showed as she typed: null when it was unknown */
   against: wholeNumber("Need").min(0).nullable(),
 });
@@ -87,6 +94,7 @@ export type StartSharedProjectsInput = z.input<typeof startSharedProjectsSchema>
 export type AddToSharedProjectsInput = z.input<typeof addToSharedProjectsSchema>;
 export type RenameSharedProjectsInput = z.input<typeof renameSharedProjectsSchema>;
 export type SharedSupplyInput = z.input<typeof sharedSupplySchema>;
+export type TypedSupplyInput = z.input<typeof typedSupplySchema>;
 export type ChooseSuppliesInput = z.input<typeof chooseSuppliesSchema>;
 export type SharedFabricInput = z.input<typeof sharedFabricSchema>;
 export type SharedHaveInput = z.input<typeof sharedHaveSchema>;
