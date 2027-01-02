@@ -390,6 +390,20 @@ describe("updateChart", () => {
     expect(await state()).toEqual(UNTOUCHED);
   });
 
+  it("accepts the piece a project it shares with is on, which stays on it", async () => {
+    await database.prisma.projectGroup.create({
+      data: { id: "pair", userId: "user-1", name: "Pair" },
+    });
+    await database.prisma.project.updateMany({
+      where: { chart: { name: { in: ["sampler", "garden"] } } },
+      data: { groupId: "pair", groupJoinedAt: new Date(1_000) },
+    });
+
+    assertSuccess(await updateChart("sampler-chart", chartForm("sampler", "linen")));
+
+    expect(await state()).toEqual({ ...UNTOUCHED, sampler: "linen 10" });
+  });
+
   it("keeps the piece when the form leaves fabric out, and takes it off when it says none", async () => {
     assertSuccess(await updateChart("sampler-chart", chartForm("sampler", undefined)));
     expect(await state()).toEqual(UNTOUCHED);

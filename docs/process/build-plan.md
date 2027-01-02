@@ -3887,29 +3887,47 @@ ruling it says so, and DS-8 puts it to her.
   piece with one project still shows the Size Calculator and its verdict; she has seen the preview and
   said yes.
 
-### G-8 The other fabric doors accept a shared piece — **ungated; UI-touching; preview before merge; from DS-8's canon**
+### G-8 Pattern Dive accepts a shared piece — **ungated; UI-touching; preview before merge; from DS-8's canon; split at its size check, 2027-01-01: the pickers are G-8b**
 
-- **Goal:** the chart form's fabric picker and Pattern Dive's Fabric Requirements tab each let a shared
-  project take the piece another project of its group is on, and still refuse a piece from outside.
-- **Evidence:** G-R6 · `calculator-card.tsx` (the chart form and the Supplies tab) and
-  `fabric-requirements-tab.tsx` with `getFabricRequirements` · `getUnassignedFabrics`, which feeds the
-  picker and the ids a restored draft may keep (`use-draft-persistence.ts`, `chart-merged-form.tsx`): a
-  group-mate's piece is not in it today, so a restored draft would drop it · FAB-006, FAB-007, FAB-009 ·
-  D-148 ⑤ (2026-12-27): "Yes, allow both (Recommended)" · ④'s first option: "I choose, app shows sizes
-  (Recommended)" · DS-8's canon: §10, calls 19 and 23 · D-181 (2026-12-31), on question 9's drawing: "for
-  9, it looks good".
-- **Standard:** for a project that shares with nothing, every door behaves as today. For a shared
-  project, the piece its group is on is offered, marked as shared and without a fit verdict; spare
-  pieces are offered under today's rules. The mark is "Shared piece", where an unshared project reads
-  "Fabric fits" or "Fabric too small". The offer comes first, above "Fabrics That Fit", naming the
-  projects already on the piece and the design's stitched size on it by G-7's sum, "with no margin added".
-  Where the group's projects are on more than one piece, each is offered (call 23). The chart form's
-  picker was not drawn: it says the same, in §10's words.
-- **Done-when:** test-first, each door: a group-mate's piece accepted; a piece on a project outside the
-  group refused with today's sentence; a project on a piece with others reads "Shared piece" and no
-  verdict; the offer names the projects on the piece and the design's size on it; a restored draft keeps
-  a group-mate's piece; an unshared
-  project's offers and refusals unchanged; she has seen the preview and said yes.
+- **Goal:** Pattern Dive's Fabric Requirements tab lets a shared project take the piece another project of its
+  group is on, and still refuses a piece from outside.
+- **Evidence:** G-R6 · `fabric-requirements-tab.tsx` with `getFabricRequirements` and `assignFabricToProject` ·
+  FAB-006, FAB-007, FAB-009 · D-148 ⑤ (2026-12-27): "Yes, allow both (Recommended)" · ④'s first option: "I
+  choose, app shows sizes (Recommended)" · DS-8's canon: §10, calls 19 and 23 · D-181 (2026-12-31), on question
+  9's drawing: "for 9, it looks good".
+- **Standard:** for a project that shares with nothing, the tab behaves as today. For a shared project, the piece
+  its group is on is offered, marked as shared and without a fit verdict; spare pieces are offered under
+  today's rules. The mark is "Shared piece", where an unshared project reads "Fabric fits" or "Fabric too small".
+  The offer comes first, above "Fabrics That Fit", naming the projects already on the piece and the design's
+  stitched size on it by G-7's sum, "with no margin added". Where the group's projects are on more than one
+  piece, each is offered (call 23).
+- **Done-when:** test-first: a group-mate's piece accepted; a piece on a project outside the group refused with
+  today's sentence; a project on a piece with others reads "Shared piece" and no verdict; the offer names the
+  projects on the piece and the design's size on it; an unshared project's offers and refusals unchanged; she has
+  seen the preview and said yes.
+
+### G-8b The fabric pickers offer a shared piece — **ungated; UI-touching; preview before merge; from DS-8's canon; split from G-8 on 2027-01-01**
+
+- **Goal:** the fabric picker on the Add Chart form and on a project's Supplies tab lets a shared project take the
+  piece another project of its group is on.
+- **Evidence:** G-R6 · `calculator-card.tsx`, the one picker of both screens · `getUnassignedFabrics`, which feeds
+  it and the ids a restored draft may keep (`use-draft-persistence.ts`, `chart-merged-form.tsx`): a group-mate's
+  piece is not in it today, so a restored draft would drop it · since G-8 `assertFabricCanLink`
+  (`fabric-links.ts`) accepts a group-mate's piece for `assignFabricToProject` and `updateChart` · D-148 ⑤
+  (2026-12-27): "Yes, allow both (Recommended)" · ④'s first option: "I choose, app shows sizes (Recommended)" ·
+  DS-8's canon: §10's last line, calls 19 and 23; the picker was not drawn ("Not drawn").
+- **Standard:** for a project that shares with nothing, both pickers behave as today. For a shared project, each
+  piece its group is on is listed first, marked as shared, naming the projects on it; once picked, the design's
+  stitched size on it "with no margin added", and that the app doesn't check a shared piece for fit, in §10's
+  words. Spare pieces follow as today.
+- **Traps:** ① `createChartAndProject` links the fabric before the new project joins its shared projects, so
+  `assertFabricCanLink` refuses a group-mate's piece there until the order is turned round. ② On the Add Chart form
+  the group is whatever "Shares with" says now: a picked group-mate's piece must not outlive a change of it. ③ A
+  design with no width and height has no size (call 38).
+- **Done-when:** test-first, both screens: a group-mate's piece offered and accepted, a new chart's included; a piece
+  on a project outside the group neither offered nor accepted; the words name the projects on the piece and the
+  design's size on it; a restored draft keeps a group-mate's piece; an unshared project's picker unchanged; she has
+  seen the preview and said yes.
 
 ### G-9 A shared line's need and have: the sum — **gated (`src/lib/utils/skein-calculator.ts`); `/review G-9`; nothing visible; runs after S-11**
 

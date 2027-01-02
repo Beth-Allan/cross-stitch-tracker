@@ -19,7 +19,7 @@ import type {
   SharedProjectsToJoin,
 } from "@/types/shared-projects";
 
-const PIECE_SELECT = {
+export const PIECE_SELECT = {
   id: true,
   name: true,
   count: true,
@@ -37,7 +37,7 @@ const PIECE_SELECT = {
   },
 } as const satisfies Prisma.FabricSelect;
 
-function sharedPiece({
+export function sharedPiece({
   brand,
   linkedProjects,
   ...piece

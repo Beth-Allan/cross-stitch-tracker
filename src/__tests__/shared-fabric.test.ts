@@ -28,7 +28,8 @@ vi.mock("next/cache", () => ({
 const { revalidateTag } = await import("next/cache");
 const { getFabricForSharedProjects, saveSharedFabric } =
   await import("@/lib/actions/shared-fabric-actions");
-const { assignFabricToProject } = await import("@/lib/actions/pattern-dive-actions");
+const { assignFabricToProject, getFabricRequirements } =
+  await import("@/lib/actions/pattern-dive-actions");
 const { getSharedProjects } = await import("@/lib/queries/shared-projects");
 
 const ON_ANOTHER = "Fabric is already assigned to another project";
@@ -253,6 +254,119 @@ describe("a project outside the shared projects", () => {
     assertFailure(result);
     expect(result.error).toBe(ON_ANOTHER);
     expect(await state()).toEqual(before);
+  });
+});
+
+describe("a shared project given the piece another of them is on", () => {
+  it("joins it, leaves the other on it, and has its needs worked again", async () => {
+    assertSuccess(await assignFabricToProject("linen", "skull"));
+
+    expect(await state()).toEqual({ ...UNTOUCHED, skull: "linen 10" });
+    expect(revalidateTag).toHaveBeenCalledWith("stats", { expire: 0 });
+  });
+
+  it("is still refused a piece that only a project outside them is on", async () => {
+    const result = await assignFabricToProject("aida", "skull");
+
+    assertFailure(result);
+    expect(result.error).toBe(ON_ANOTHER);
+    expect(await state()).toEqual(UNTOUCHED);
+  });
+
+  it("is refused the piece of one that has stopped sharing", async () => {
+    await database.prisma.project.update({
+      where: { id: "guitar" },
+      data: { groupId: null, groupJoinedAt: null },
+    });
+
+    const result = await assignFabricToProject("linen", "skull");
+
+    assertFailure(result);
+    expect(result.error).toBe(ON_ANOTHER);
+    expect(await state()).toEqual(UNTOUCHED);
+  });
+
+  it("is refused a piece another user's project is on too", async () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    await database.prisma.project.update({
+      where: { id: "stranger" },
+      data: { fabricId: "linen" },
+    });
+    const before = await state();
+
+    assertFailure(await assignFabricToProject("linen", "skull"));
+
+    expect(await state()).toEqual(before);
+    consoleError.mockRestore();
+  });
+});
+
+describe("getFabricRequirements", () => {
+  /** Each project's row: the shared pieces it is offered, each with who is on it, and its spare ones. */
+  async function offers() {
+    await database.prisma.chart.updateMany({ data: { stitchesWide: 90, stitchesHigh: 72 } });
+    const rows = await getFabricRequirements();
+    return Object.fromEntries(
+      rows.map((row) => [
+        row.chartName,
+        {
+          shared: row.sharedPieces.map(({ name, projects }) => [
+            name,
+            ...projects.map((each) => each.name),
+          ]),
+          fits: row.matchingFabrics.map(({ name }) => name).sort(),
+          isOnSharedPiece: row.isOnSharedPiece,
+        },
+      ]),
+    );
+  }
+  const SPARES = ["evenweave", "spare"];
+
+  it("offers a shared project the piece another of them is on, and nobody else", async () => {
+    expect(await offers()).toEqual({
+      skull: { shared: [["linen", "guitar"]], fits: SPARES, isOnSharedPiece: false },
+      marigolds: { shared: [["linen", "guitar"]], fits: SPARES, isOnSharedPiece: false },
+      guitar: { shared: [], fits: SPARES, isOnSharedPiece: false },
+      castle: { shared: [], fits: SPARES, isOnSharedPiece: false },
+    });
+  });
+
+  it("offers each piece they are on once, in the order they joined, but never a project's own", async () => {
+    await save("linen", ["marigolds", "guitar"]);
+    await save("spare", ["skull"]);
+
+    expect(await offers()).toMatchObject({
+      skull: { shared: [["linen", "marigolds", "guitar"]], isOnSharedPiece: false },
+      marigolds: { shared: [["spare", "skull"]], isOnSharedPiece: true },
+      guitar: { shared: [["spare", "skull"]], isOnSharedPiece: true },
+    });
+
+    await save("evenweave", ["marigolds"]);
+    await database.prisma.project.update({ where: { id: "guitar" }, data: { fabricId: null } });
+
+    expect((await offers()).guitar.shared).toEqual([
+      ["spare", "skull"],
+      ["evenweave", "marigolds"],
+    ]);
+  });
+
+  it("still reads as a shared piece for one that has stopped sharing but is on it", async () => {
+    await save("linen", ["skull"]);
+    await database.prisma.project.update({
+      where: { id: "guitar" },
+      data: { groupId: null, groupJoinedAt: null },
+    });
+
+    expect((await offers()).guitar).toEqual({ shared: [], fits: SPARES, isOnSharedPiece: true });
+  });
+
+  it("offers no piece another user's project is on", async () => {
+    await database.prisma.project.update({
+      where: { id: "stranger" },
+      data: { fabricId: "linen" },
+    });
+
+    expect((await offers()).skull.shared).toEqual([]);
   });
 });
 

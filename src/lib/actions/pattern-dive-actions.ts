@@ -3,7 +3,6 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { requireAuth } from "@/lib/auth-guard";
 import { listCoverKey } from "@/lib/utils/cover-keys";
-import { FABRIC_ALREADY_LINKED } from "@/lib/utils/action-errors";
 import {
   calculateFormalKitPercent,
   calculateKittingPercent,
@@ -12,7 +11,7 @@ import {
 import { FINISHED_STATUSES } from "@/lib/utils/series-progress";
 import { partsInLine } from "@/lib/utils/parts-tally";
 import { chartTotalStitches, PROJECT_PARTS_SELECT } from "@/lib/utils/size-category";
-import { FabricLinkError, holdFabric } from "@/lib/actions/fabric-links";
+import { assertFabricCanLink, FabricLinkError } from "@/lib/actions/fabric-links";
 import { holdProject } from "@/lib/actions/project-progress";
 import { reworkCalculatedNeeds } from "@/lib/actions/thread-need-rework";
 import { countFor } from "@/components/features/supply-table/thread-need";
@@ -23,9 +22,11 @@ import {
   summariseProjectSupplies,
   totalSupplyRollup,
 } from "@/lib/queries/project-supplies";
+import { PIECE_SELECT, sharedPiece } from "@/lib/queries/shared-projects";
 import { calculateRequiredFabricSize, classifyFabricFit } from "@/lib/utils/fabric-calculator";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
+import type { SharedPiece } from "@/types/shared-projects";
 import type { WhatsNextProject, FabricRequirementRow, StorageGroup } from "@/types/session";
 
 const idSchema = z.string().min(1);
@@ -34,6 +35,21 @@ const idSchema = z.string().min(1);
 function leadWith<T extends { count: number }>(count: number | null, pieces: T[]): T[] {
   if (count === null) return pieces;
   return [...pieces.filter((f) => f.count === count), ...pieces.filter((f) => f.count !== count)];
+}
+
+/** The pieces the projects it shares with are on, each once, its own left out. */
+function piecesToJoin({
+  fabric: own,
+  group,
+}: {
+  fabric: { id: string } | null;
+  group: { projects: { fabric: Parameters<typeof sharedPiece>[0] | null }[] } | null;
+}): SharedPiece[] {
+  const pieces = new Map<string, SharedPiece>();
+  for (const { fabric } of group?.projects ?? []) {
+    if (fabric && fabric.id !== own?.id) pieces.set(fabric.id, sharedPiece(fabric));
+  }
+  return [...pieces.values()];
 }
 
 /** Beth's line for "kitted enough to start": a last thread or two may still be to buy. */
@@ -163,6 +179,9 @@ export async function getWhatsNextProjects(): Promise<WhatsNextProject[]> {
  * first, in both lists, and every other piece that fits after them: the saved count is the one
  * Beth means to stitch at, but a piece of another count that fits is still hers to choose. With
  * no saved count nothing leads, since the calculator's default is not a count she picked.
+ *
+ * A shared project is also offered every piece another of its shared projects is on, whatever its
+ * count and never judged for fit: how several designs sit on one piece is Beth's to say (D-148 ④).
  */
 export async function getFabricRequirements(): Promise<FabricRequirementRow[]> {
   const user = await requireAuth();
@@ -198,6 +217,16 @@ export async function getFabricRequirements(): Promise<FabricRequirementRow[]> {
                 shortestEdgeInches: true,
                 longestEdgeInches: true,
                 brand: { select: { name: true } },
+                linkedProjects: { select: { id: true } },
+              },
+            },
+            group: {
+              select: {
+                projects: {
+                  where: { fabric: { linkedProjects: { every: { userId: user.id } } } },
+                  orderBy: [{ groupJoinedAt: "asc" }, { id: "asc" }],
+                  select: { fabric: { select: PIECE_SELECT } },
+                },
               },
             },
           },
@@ -320,6 +349,8 @@ export async function getFabricRequirements(): Promise<FabricRequirementRow[]> {
         matchingFabrics: leadWith(leadCount, matchingFabrics),
         overOneOnlyFabrics: leadWith(leadCount, overOneOnlyFabrics),
         unmeasuredCandidateCount: candidates.unmeasuredCount,
+        sharedPieces: piecesToJoin(p),
+        isOnSharedPiece: (p.fabric?.linkedProjects.length ?? 0) > 1,
       };
     });
 }
@@ -436,14 +467,7 @@ export async function assignFabricToProject(fabricId: string, projectId: string)
 
     await prisma.$transaction(async (tx) => {
       await holdProject(tx, ids.project);
-      await holdFabric(tx, ids.fabric);
-      const fabric = await tx.fabric.findUnique({
-        where: { id: ids.fabric },
-        select: { linkedProjects: { select: { id: true } } },
-      });
-      if (fabric?.linkedProjects.some(({ id }) => id !== ids.project)) {
-        throw new FabricLinkError(FABRIC_ALREADY_LINKED);
-      }
+      await assertFabricCanLink(tx, ids.fabric, user.id, ids.project);
 
       await tx.project.update({
         where: { id: ids.project },
