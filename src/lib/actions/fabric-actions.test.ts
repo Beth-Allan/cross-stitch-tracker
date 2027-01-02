@@ -283,6 +283,11 @@ describe("fabric-actions", () => {
     });
   });
 
+  /** Both reads of a piece: who to hold, before the transaction, then who is on it once held. */
+  function mockPieceRead(piece: { count?: number; linkedProjects: object[] }) {
+    mockPrisma.fabric.findUnique.mockResolvedValueOnce(piece).mockResolvedValueOnce(piece);
+  }
+
   describe("createFabric", () => {
     const validFabricData = {
       name: "White Aida 14ct",
@@ -533,11 +538,7 @@ describe("fabric-actions", () => {
 
       await updateFabric("fabric-1", { ...validUpdateData, linkedProjectId: "proj-new" });
 
-      const held = mockPrisma.$queryRaw.mock.calls.map(([sql, id]) => [
-        sql.join("?").match(/FROM "(\w+)"/)[1],
-        id,
-      ]);
-      expect(held).toEqual([
+      expect(rowsHeld()).toEqual([
         ["Project", "proj-new"],
         ["Project", "proj-old"],
         ["Fabric", "fabric-1"],
@@ -545,6 +546,37 @@ describe("fabric-actions", () => {
       expect(mockPrisma.$queryRaw.mock.invocationCallOrder[2]).toBeLessThan(
         mockPrisma.project.updateMany.mock.invocationCallOrder[0],
       );
+    });
+
+    /** Each row held, in order, as its table and id. */
+    const rowsHeld = () =>
+      mockPrisma.$queryRaw.mock.calls.map(([sql, id]) => [
+        sql.join("?").match(/FROM "(\w+)"/)[1],
+        id,
+      ]);
+
+    // Holding the late one after the piece would let two saves lock against each other
+    it("starts again when a project joined since the look, and holds it before the piece", async () => {
+      const late = { count: 16, linkedProjects: [ownProject("proj-a"), ownProject("proj-b")] };
+      mockPrisma.fabric.findUnique
+        .mockResolvedValueOnce({ linkedProjects: [{ id: "proj-b" }] })
+        .mockResolvedValueOnce(late)
+        .mockResolvedValueOnce(late);
+      mockPrisma.fabric.update.mockResolvedValueOnce(createMockFabric({ id: "fabric-1" }));
+      const { linkedProjectId: _, ...size } = validUpdateData;
+      const { updateFabric } = await import("./fabric-actions");
+
+      assertSuccess(await updateFabric("fabric-1", size));
+
+      expect(rowsHeld()).toEqual([
+        ["Project", "proj-b"],
+        ["Fabric", "fabric-1"],
+        ["Project", "proj-a"],
+        ["Project", "proj-b"],
+        ["Fabric", "fabric-1"],
+      ]);
+      expect(mockPrisma.$transaction).toHaveBeenCalledTimes(2);
+      expect(mockPrisma.fabric.update).toHaveBeenCalledTimes(1);
     });
 
     it("returns P2002 error for duplicate linkedProjectId", async () => {
@@ -576,9 +608,7 @@ describe("fabric-actions", () => {
     });
 
     it("rejects update when fabric is linked to another user's project", async () => {
-      mockPrisma.fabric.findUnique.mockResolvedValueOnce({
-        linkedProjects: [{ id: "proj-theirs", userId: "other-user" }],
-      });
+      mockPieceRead({ linkedProjects: [{ id: "proj-theirs", userId: "other-user" }] });
       const { updateFabric } = await import("./fabric-actions");
 
       const result = await updateFabric("fabric-1", validUpdateData);
@@ -589,12 +619,14 @@ describe("fabric-actions", () => {
     });
 
     function mockFabricHeldBy(linkedProjectId: string | null, count = 14) {
-      mockPrisma.fabric.findUnique.mockResolvedValueOnce({
+      mockPieceRead({
         count,
-        linkedProjects: linkedProjectId
-          ? [{ id: linkedProjectId, userId: "user-1", chartId: "chart-old" }]
-          : [],
+        linkedProjects: linkedProjectId ? [ownProject(linkedProjectId)] : [],
       });
+    }
+
+    function ownProject(id: string) {
+      return { id, userId: "user-1", chartId: "chart-old" };
     }
 
     it("reworks the linked project's calculated needs when the count changes", async () => {
@@ -687,13 +719,17 @@ describe("fabric-actions", () => {
     });
 
     it("updates the fabric first, then reworks inside the same transaction", async () => {
-      mockFabricHeldBy("proj-1", 14);
+      const piece = { count: 14, linkedProjects: [ownProject("proj-1")] };
+      mockPrisma.fabric.findUnique.mockResolvedValueOnce(piece);
       mockPrisma.project.findUnique.mockResolvedValueOnce({
         userId: "user-1",
         chartId: "chart-old",
       });
       const tx = createNeedsReworkTx(createMockProjectForNeeds({ fabric: { count: 18 } }));
-      const fabric = { update: vi.fn().mockResolvedValue(createMockFabric({ id: "fabric-1" })) };
+      const fabric = {
+        findUnique: vi.fn().mockResolvedValue(piece),
+        update: vi.fn().mockResolvedValue(createMockFabric({ id: "fabric-1" })),
+      };
       mockTransaction(mockPrisma, { ...tx, fabric });
       const { updateFabric } = await import("./fabric-actions");
 
@@ -831,7 +867,7 @@ describe("fabric-actions", () => {
 
   describe("deleteFabric", () => {
     function mockLinkedFabric() {
-      mockPrisma.fabric.findUnique.mockResolvedValueOnce({
+      mockPieceRead({
         linkedProjects: [{ id: "proj-1", userId: "user-1", chartId: "chart-1" }],
       });
       mockPrisma.fabric.delete.mockResolvedValueOnce(createMockFabric({ id: "fabric-1" }));
@@ -861,11 +897,13 @@ describe("fabric-actions", () => {
     });
 
     it("deletes the fabric first, then reworks inside the same transaction", async () => {
-      mockPrisma.fabric.findUnique.mockResolvedValueOnce({
-        linkedProjects: [{ id: "proj-1", userId: "user-1", chartId: "chart-1" }],
-      });
+      const piece = { linkedProjects: [{ id: "proj-1", userId: "user-1", chartId: "chart-1" }] };
+      mockPrisma.fabric.findUnique.mockResolvedValueOnce(piece);
       const tx = createNeedsReworkTx();
-      const fabric = { delete: vi.fn().mockResolvedValue(createMockFabric({ id: "fabric-1" })) };
+      const fabric = {
+        findUnique: vi.fn().mockResolvedValue(piece),
+        delete: vi.fn().mockResolvedValue(createMockFabric({ id: "fabric-1" })),
+      };
       mockTransaction(mockPrisma, { ...tx, fabric });
       const { deleteFabric } = await import("./fabric-actions");
 
@@ -885,9 +923,7 @@ describe("fabric-actions", () => {
     });
 
     it("leaves every need alone when the fabric was in the stash", async () => {
-      mockPrisma.fabric.findUnique.mockResolvedValueOnce({
-        linkedProjects: [],
-      });
+      mockPieceRead({ linkedProjects: [] });
       mockPrisma.fabric.delete.mockResolvedValueOnce(createMockFabric({ id: "fabric-1" }));
       const { revalidateTag } = await import("next/cache");
       const { deleteFabric } = await import("./fabric-actions");
@@ -933,9 +969,7 @@ describe("fabric-actions", () => {
     });
 
     it("rejects delete when fabric is linked to another user's project", async () => {
-      mockPrisma.fabric.findUnique.mockResolvedValueOnce({
-        linkedProjects: [{ id: "proj-theirs", userId: "other-user" }],
-      });
+      mockPieceRead({ linkedProjects: [{ id: "proj-theirs", userId: "other-user" }] });
       const { deleteFabric } = await import("./fabric-actions");
 
       const result = await deleteFabric("fabric-1");

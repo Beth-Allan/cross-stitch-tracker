@@ -6,11 +6,10 @@ import type { Prisma } from "@/generated/prisma/client";
 import { requireAuth } from "@/lib/auth-guard";
 import {
   FabricLinkError,
-  holdFabric,
   isAnotherUsers,
   linkUnlessProjectHasFabric,
+  writeHoldingPiece,
 } from "@/lib/actions/fabric-links";
-import { holdProject } from "@/lib/actions/project-progress";
 import { reworkCalculatedNeeds } from "@/lib/actions/thread-need-rework";
 import { prisma } from "@/lib/db";
 import {
@@ -148,18 +147,6 @@ export async function updateFabric(id: string, formData: FabricInput) {
   const user = await requireAuth();
 
   try {
-    const existing = await prisma.fabric.findUnique({
-      where: { id },
-      select: {
-        count: true,
-        linkedProjects: { select: { id: true, userId: true, chartId: true } },
-      },
-    });
-    const wasOn = existing?.linkedProjects ?? [];
-    if (isAnotherUsers(wasOn, user.id)) {
-      return { success: false as const, error: "Fabric not found" };
-    }
-
     const { linkedProjectId, ...piece } = fabricSchema.parse(formData);
 
     let incomingChartId: string | null = null;
@@ -174,47 +161,48 @@ export async function updateFabric(id: string, formData: FabricInput) {
       incomingChartId = project.chartId;
     }
 
-    const before = wasOn.map((project) => project.id);
-    const isOnSeveral = before.length > 1;
-    // The form leaves the project out for a piece on several: one sent was picked before it was shared
-    if (isOnSeveral && linkedProjectId !== undefined && !before.includes(linkedProjectId ?? "")) {
-      return { success: false as const, error: FABRIC_ON_SEVERAL };
-    }
+    const { fabric, wasOn, isReworked } = await writeHoldingPiece(
+      { fabricId: id, userId: user.id, joiningId: linkedProjectId },
+      async (tx, held) => {
+        const wasOn = held?.linkedProjects ?? [];
+        const before = wasOn.map((project) => project.id);
+        const isOnSeveral = before.length > 1;
+        // The form leaves the project out for a piece on several: one sent was picked before it was shared
+        if (
+          isOnSeveral &&
+          linkedProjectId !== undefined &&
+          !before.includes(linkedProjectId ?? "")
+        ) {
+          throw new FabricLinkError(FABRIC_ON_SEVERAL);
+        }
 
-    const keepsLinks = isOnSeveral || linkedProjectId === undefined;
-    const after = keepsLinks ? before : linkedProjectId ? [linkedProjectId] : [];
-    // A project this fabric leaves goes back to the default count, so it is reworked too
-    const projectIds = [...new Set([...before, ...after])].sort();
-    const needsCanMove =
-      existing?.count !== piece.count ||
-      projectIds.some((projectId) => before.includes(projectId) !== after.includes(projectId));
-    const projectsToRework = needsCanMove ? projectIds : [];
+        const keepsLinks = isOnSeveral || linkedProjectId === undefined;
+        const after = keepsLinks ? before : linkedProjectId ? [linkedProjectId] : [];
+        // A project this fabric leaves goes back to the default count, so it is reworked too
+        const projectIds = [...new Set([...before, ...after])].sort();
+        const needsCanMove =
+          held?.count !== piece.count ||
+          projectIds.some((projectId) => before.includes(projectId) !== after.includes(projectId));
+        const projectsToRework = needsCanMove ? projectIds : [];
 
-    const fabric = await prisma.$transaction(async (tx) => {
-      for (const projectId of projectIds) await holdProject(tx, projectId);
-      await holdFabric(tx, id);
-      if (!keepsLinks) {
-        await tx.project.updateMany({
-          where: { fabricId: id, userId: user.id, id: { notIn: after } },
-          data: { fabricId: null },
-        });
-        if (linkedProjectId) await linkUnlessProjectHasFabric(tx, id, linkedProjectId);
-      }
-      const updated = await tx.fabric.update({
-        where: { id },
-        data: piece,
-      });
-      for (const projectId of projectsToRework) {
-        await reworkCalculatedNeeds(tx, projectId);
-      }
-      return updated;
-    });
+        if (!keepsLinks) {
+          await tx.project.updateMany({
+            where: { fabricId: id, userId: user.id, id: { notIn: after } },
+            data: { fabricId: null },
+          });
+          if (linkedProjectId) await linkUnlessProjectHasFabric(tx, id, linkedProjectId);
+        }
+        const fabric = await tx.fabric.update({ where: { id }, data: piece });
+        for (const projectId of projectsToRework) await reworkCalculatedNeeds(tx, projectId);
+        return { fabric, wasOn, isReworked: projectsToRework.length > 0 };
+      },
+    );
     revalidatePath("/fabric");
     revalidatePath(`/fabric/${id}`);
     for (const chartId of new Set([...wasOn.map((project) => project.chartId), incomingChartId])) {
       if (chartId) revalidatePath(`/charts/${chartId}`);
     }
-    if (projectsToRework.length > 0) {
+    if (isReworked) {
       revalidatePath("/charts");
       revalidateTag("stats", { expire: 0 });
     }
@@ -236,20 +224,11 @@ export async function deleteFabric(id: string) {
   const user = await requireAuth();
 
   try {
-    const existing = await prisma.fabric.findUnique({
-      where: { id },
-      select: { linkedProjects: { select: { id: true, userId: true, chartId: true } } },
-    });
-    const wasOn = existing?.linkedProjects ?? [];
-    if (isAnotherUsers(wasOn, user.id)) {
-      return { success: false as const, error: "Fabric not found" };
-    }
-
-    await prisma.$transaction(async (tx) => {
-      const projectIds = wasOn.map((project) => project.id).sort();
-      for (const projectId of projectIds) await holdProject(tx, projectId);
+    const wasOn = await writeHoldingPiece({ fabricId: id, userId: user.id }, async (tx, held) => {
+      const projects = held?.linkedProjects ?? [];
       await tx.fabric.delete({ where: { id } });
-      for (const projectId of projectIds) await reworkCalculatedNeeds(tx, projectId);
+      for (const project of projects) await reworkCalculatedNeeds(tx, project.id);
+      return projects;
     });
     revalidatePath("/fabric");
     if (wasOn.length > 0) {
@@ -260,6 +239,9 @@ export async function deleteFabric(id: string) {
     revalidatePath("/shopping");
     return { success: true as const };
   } catch (error) {
+    if (error instanceof FabricLinkError) {
+      return { success: false as const, error: error.message };
+    }
     console.error("deleteFabric error:", error);
     return { success: false as const, error: "Failed to delete fabric" };
   }

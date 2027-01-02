@@ -458,7 +458,6 @@ export async function assignFabricToProject(fabricId: string, projectId: string)
       select: {
         userId: true,
         chartId: true,
-        fabricId: true,
       },
     });
     if (!project || project.userId !== user.id) {
@@ -467,16 +466,14 @@ export async function assignFabricToProject(fabricId: string, projectId: string)
 
     await prisma.$transaction(async (tx) => {
       await holdProject(tx, ids.project);
-      await assertFabricCanLink(tx, ids.fabric, user.id, ids.project);
+      const { isAlreadyOn } = await assertFabricCanLink(tx, ids.fabric, user.id, ids.project);
 
       await tx.project.update({
         where: { id: ids.project },
         data: { fabricId: ids.fabric },
       });
 
-      if (project.fabricId !== ids.fabric) {
-        await reworkCalculatedNeeds(tx, ids.project);
-      }
+      if (!isAlreadyOn) await reworkCalculatedNeeds(tx, ids.project);
     });
 
     revalidatePath(`/charts/${project.chartId}`);

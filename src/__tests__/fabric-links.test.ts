@@ -1,4 +1,14 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+  type MockInstance,
+} from "vitest";
 import { startStatsDatabase, type StatsDatabase } from "@/__tests__/stats-database";
 import { assertFailure, assertSuccess, DMC_LINE } from "@/__tests__/mocks";
 
@@ -387,6 +397,101 @@ describe("a piece several projects are on", () => {
     assertFailure(await deleteFabric("aida"));
     expect(await getFabric("aida")).toBeNull();
     expect(await state()).toEqual({ ...ALL_THREE, "stranger-two": "aida 10" });
+  });
+});
+
+describe("a save that lands after another changed who is on the piece", () => {
+  /**
+   * Runs the change once the action has looked at the rows and before its transaction starts. The
+   * database has one connection, so two saves cannot be raced.
+   */
+  function betweenLookAndWrite(change: () => Promise<unknown>) {
+    const { prisma } = database;
+    const start = prisma.$transaction.bind(prisma) as (write: unknown) => Promise<unknown>;
+    const spy = vi.spyOn(prisma, "$transaction") as unknown as MockInstance<typeof start>;
+    spy.mockImplementationOnce(async (write) => {
+      await change();
+      return start(write);
+    });
+  }
+
+  /** Puts projects on a piece with the need worked out for it, as the page that links them does. */
+  async function goesOn(fabricId: string, ids: string[], quantityRequired = 10) {
+    for (const id of ids) {
+      await database.prisma.project.update({
+        where: { id },
+        data: {
+          fabricId,
+          projectThreads: { updateMany: { where: {}, data: { quantityRequired } } },
+        },
+      });
+    }
+  }
+
+  afterEach(() => vi.restoreAllMocks());
+
+  it("updateFabric works the needs of a project it takes off, though it joined after the look", async () => {
+    betweenLookAndWrite(() => goesOn("spare", ["castle"]));
+
+    assertSuccess(await updateFabric("spare", onProject("spare", null)));
+
+    expect(await state()).toEqual(UNTOUCHED);
+  });
+
+  it("updateFabric works the needs of a project that joined after the look at a new count", async () => {
+    betweenLookAndWrite(() => goesOn("spare", ["castle"]));
+
+    assertSuccess(await updateFabric("spare", pieceData("spare", 14)));
+
+    expect(await state()).toEqual({ ...UNTOUCHED, castle: "spare 13" });
+  });
+
+  it("updateFabric refuses to take off two that joined after the look, and changes nothing", async () => {
+    await project("guitar", null);
+    await project("skull", null);
+    betweenLookAndWrite(() => goesOn("spare", ["guitar", "skull"]));
+
+    const result = await updateFabric("spare", onProject("renamed", "castle"));
+
+    assertFailure(result);
+    expect(result.error).toBe(ON_SEVERAL);
+    expect(await state()).toEqual({ ...UNTOUCHED, guitar: "spare 10", skull: "spare 10" });
+  });
+
+  it("deleteFabric works the needs of a project that joined after the look", async () => {
+    betweenLookAndWrite(() => goesOn("spare", ["castle"]));
+
+    assertSuccess(await deleteFabric("spare"));
+
+    expect(await state()).toEqual(UNTOUCHED);
+  });
+
+  it("updateFabric and deleteFabric refuse a piece another user's project joined after the look", async () => {
+    await project("stranger-two", null, "user-2");
+    betweenLookAndWrite(() => goesOn("spare", ["stranger-two"]));
+    const saved = await updateFabric("spare", onProject("renamed", "castle", 14));
+    assertFailure(saved);
+    expect(saved.error).toBe("Fabric not found");
+
+    await database.prisma.project.update({
+      where: { id: "stranger-two" },
+      data: { fabricId: null },
+    });
+    betweenLookAndWrite(() => goesOn("spare", ["stranger-two"]));
+    const deleted = await deleteFabric("spare");
+    assertFailure(deleted);
+    expect(deleted.error).toBe("Fabric not found");
+
+    expect(await state()).toEqual({ ...UNTOUCHED, "stranger-two": "spare 10" });
+  });
+
+  it("assignFabricToProject works the needs again when the project changed piece after the look", async () => {
+    await database.prisma.fabric.update({ where: { id: "spare" }, data: { count: 14 } });
+    betweenLookAndWrite(() => goesOn("spare", ["sampler"], 13));
+
+    assertSuccess(await assignFabricToProject("aida", "sampler"));
+
+    expect(await state()).toEqual(UNTOUCHED);
   });
 });
 

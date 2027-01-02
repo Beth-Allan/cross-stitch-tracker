@@ -6,6 +6,11 @@
 
 Rows that have been closed. Kept verbatim; never deleted.
 
+**Closed 2027-01-02 by G-18b** (one row; PR #416). A fabric save or delete now decides from who is on the piece once the
+piece and its projects are held, and starts again when one joined since it looked.
+
+- 2027-01-01 · `src/lib/actions/fabric-actions.ts` (`updateFabric`, `deleteFabric`), `pattern-dive-actions.ts` (`assignFabricToProject`) · **A project put on a piece in the same instant as the piece is saved or deleted can keep thread needs worked out for the wrong count.** Each reads who is on the piece before its transaction starts, and reworks only those: a project linked in between is taken off with no rework. It needs two saves within a moment of each other. Older than G-4, which kept the order. Read from the code. **Fix:** read the piece's projects once it is held, check whose they are there too (the check of another user's piece is made on the same early read), and rework those; `deleteFabric` then holds them in sorted order as `updateFabric` does, which matters once a piece holds several. G-6 took the sorted order and left the early read (2027-01-01): a second read inside the transaction means re-mocking some fifteen tests of `fabric-actions.test.ts`. · noticed by G-4's layer-1 checklist pass (Opus 5.6); the last two points by `/review G-4` · **Queued as G-18b** (split from G-18) at `/stage-review G` (2027-01-02), where it was run: two shared projects put on a spare piece between the look and the write were taken off with needs of 10 where no fabric reads 13.
+
 **Closed 2027-01-01 by G-14** (one row). The tab now says "1 skein" and "1 pack", as DS-8's drawing does.
 
 - 2026-12-31 · `src/components/features/shopping/shopping-list-tab.tsx` (`leftToBuy`), with the units from `src/lib/actions/shopping-cart-actions.ts` · **The Shopping List tab says "1 skeins" and "1 packs".** The unit is a fixed plural and the amount left goes in front of it, so one skein left to buy reads "1 skeins". Read in the code while drawing DS-8, whose drawings say "1 skein"; not seen on a screen. Unowned until `/cleanup`. · noticed by `/design-session` DS-8
