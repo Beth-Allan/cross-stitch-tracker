@@ -33,6 +33,8 @@ export interface FabricOption {
   value: string;
   label: string;
   count: number;
+  /** On a piece other projects are on: its size and who they are */
+  sharedNote?: string;
 }
 
 /**

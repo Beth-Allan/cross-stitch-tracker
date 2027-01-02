@@ -257,7 +257,9 @@ export function ProjectDetailPage({
               sharedWith={sharedWith}
               sharedSupplies={sharedSupplies}
               calculator={
-                fabricOptions !== undefined ? { fabricOptions, chartId: chart.id } : undefined
+                fabricOptions !== undefined
+                  ? { fabricOptions, chartId: chart.id, design: chart }
+                  : undefined
               }
             />
           ) : (

@@ -200,7 +200,7 @@ export function loadDraftV2(
   validStorageIds: string[],
   validAppIds: string[],
   validFabricIds: string[] = [],
-  validSharedProjectsIds: string[] = [],
+  sharedProjects: { id: string; pieceIds: string[] }[] = [],
 ): { form: ChartFormValues; supplies: SupplyRow[]; calcParams: CalcParams } | null {
   try {
     const raw = localStorage.getItem(DRAFT_KEY);
@@ -234,7 +234,16 @@ export function loadDraftV2(
     if (merged.stitchingAppId && !validAppIds.includes(merged.stitchingAppId)) {
       merged.stitchingAppId = null;
     }
-    merged.sharesWith = restoredSharing(merged.sharesWith, validSharedProjectsIds);
+    merged.sharesWith = restoredSharing(
+      merged.sharesWith,
+      sharedProjects.map(({ id }) => id),
+    );
+    const { sharesWith } = merged;
+    const sharedPieceIds =
+      sharesWith?.kind === "existing"
+        ? sharedProjects.find(({ id }) => id === sharesWith.id)?.pieceIds
+        : undefined;
+    const offeredFabricIds = [...validFabricIds, ...(sharedPieceIds ?? [])];
     if (merged.plannedFabricCount !== null && !isOfferedCount(merged.plannedFabricCount)) {
       merged.plannedFabricCount = null;
     }
@@ -245,7 +254,7 @@ export function loadDraftV2(
     // let go like one that has gone: she picks it again, and the figures are its own
     const fabricGone =
       merged.fabricId !== null &&
-      (savedCount === undefined || !validFabricIds.includes(merged.fabricId));
+      (savedCount === undefined || !offeredFabricIds.includes(merged.fabricId));
     if (fabricGone) merged.fabricId = null;
 
     const calcParams: CalcParams = {
@@ -317,8 +326,8 @@ function restoredCount(
   return countFor({ fabricCount: undefined, plannedFabricCount: form.plannedFabricCount });
 }
 
-/** A calculated thread line worked out again at the restored count; a typed need keeps its figure. */
-function reworkedRow(row: SupplyRow, calcParams: CalcParams): SupplyRow {
+/** A calculated thread line worked out again at other settings; a typed need keeps its figure. */
+export function reworkedRow(row: SupplyRow, calcParams: CalcParams): SupplyRow {
   if (row.type !== "THREAD" || row.isNeedOverridden || row.stitchCount <= 0) return row;
   const need = threadNeed(row.stitchCount, calcParams, row.line);
   return need === null ? row : { ...row, need };

@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { ChevronDown, Plus, X } from "lucide-react";
+import { ChevronDown, Plus, X, type LucideIcon } from "lucide-react";
 import {
   Command,
   CommandEmpty,
@@ -17,6 +17,8 @@ import { cn } from "@/lib/utils";
 interface SelectOption {
   value: string;
   label: string;
+  /** A second line under the label, which a search matches too */
+  note?: { icon: LucideIcon; text: string };
 }
 
 interface SearchableSelectProps {
@@ -84,7 +86,7 @@ export function SearchableSelect({
                 {options.map((option) => (
                   <CommandItem
                     key={option.value}
-                    value={option.label}
+                    value={option.note ? `${option.label} ${option.note.text}` : option.label}
                     data-checked={value === option.value ? "true" : undefined}
                     onSelect={() => {
                       onChange(option.value);
@@ -93,7 +95,17 @@ export function SearchableSelect({
                     }}
                     className={cn(value === option.value && "bg-primary/10 text-primary")}
                   >
-                    {option.label}
+                    {option.note ? (
+                      <span className="min-w-0 wrap-anywhere">
+                        {option.label}
+                        <span className="text-muted-foreground flex gap-1.5 text-xs">
+                          <option.note.icon aria-hidden="true" className="mt-0.5 size-3" />
+                          <span>{option.note.text}</span>
+                        </span>
+                      </span>
+                    ) : (
+                      option.label
+                    )}
                   </CommandItem>
                 ))}
               </CommandGroup>

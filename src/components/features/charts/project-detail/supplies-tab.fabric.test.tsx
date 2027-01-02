@@ -9,6 +9,7 @@ import { NO_PARTS } from "@/__tests__/mocks";
 import { act, render, screen, userEvent } from "@/__tests__/test-utils";
 import { SuppliesTab } from "./supplies-tab";
 import type { ProjectDetailProps } from "./types";
+import type { FabricOption } from "@/components/features/supply-table";
 import type { ProjectThreadWithThread } from "@/types/supply";
 import {
   createMockProjectThread,
@@ -68,6 +69,7 @@ const fabricOptions = [
   { value: "fab-28", label: "28ct Cashel Linen", count: 28 },
   { value: "fab-18", label: "18ct Aida", count: 18 },
 ];
+const design = { name: "Guitar", stitchesWide: 62, stitchesHigh: 50 };
 
 const baseProject: NonNullable<ProjectDetailProps["chart"]["project"]> = {
   id: "proj-1",
@@ -93,12 +95,16 @@ const linenOnProject = {
   fabric: { id: "fab-28", name: "Cashel Linen", count: 28, brand: { name: "Zweigart" } },
 };
 
-function tab(project: typeof baseProject, threads: ProjectThreadWithThread[] = []) {
+function tab(
+  project: typeof baseProject,
+  threads: ProjectThreadWithThread[] = [],
+  options: FabricOption[] = fabricOptions,
+) {
   return (
     <SuppliesTab
       project={project}
       supplies={{ threads, beads: [], specialty: [] }}
-      calculator={{ chartId: "chart-1", fabricOptions }}
+      calculator={{ chartId: "chart-1", fabricOptions: options, design }}
     />
   );
 }
@@ -161,6 +167,27 @@ describe("SuppliesTab — the calculator's fabric picker", () => {
     await act(save.settle);
     expect(screen.getByTestId("fabric-select")).toHaveValue("");
     expect(fabricCount()).toHaveTextContent("14");
+  });
+
+  it("picking a shared piece attaches it, and says the design's size on it", async () => {
+    const user = userEvent.setup();
+    const { assignFabricToProject } = await import("@/lib/actions/pattern-dive-actions");
+    const save = heldSave();
+    vi.mocked(assignFabricToProject).mockReturnValueOnce(save.promise);
+    const shared = {
+      value: "fab-shared",
+      label: "Antique White",
+      count: 28,
+      sharedNote: "Shared piece · with Sugar Skull",
+    };
+    render(tab(baseProject, [], [shared, ...fabricOptions]));
+
+    await user.selectOptions(screen.getByTestId("fabric-select"), "fab-shared");
+
+    expect(vi.mocked(assignFabricToProject)).toHaveBeenCalledWith("fab-shared", "proj-1");
+    expect(screen.getByText("Shared piece · with Sugar Skull")).toBeInTheDocument();
+    expect(screen.getByText(/^Guitar would be 4\.5" x 3\.6" on it/)).toBeInTheDocument();
+    await act(save.settle);
   });
 
   it("when attaching is refused, says why and goes back to what was saved", async () => {

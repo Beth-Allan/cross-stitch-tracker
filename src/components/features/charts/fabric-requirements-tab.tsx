@@ -15,7 +15,7 @@ import { toast } from "sonner";
 import type { FabricRequirementCandidate, FabricRequirementRow } from "@/types/session";
 import { FABRIC_COUNTS, type FabricCount } from "@/types/fabric";
 import { assignFabricToProject } from "@/lib/actions/pattern-dive-actions";
-import { pieceSpec } from "@/lib/utils/shared-fabric";
+import { pieceSpec, sizeOnSharedPiece } from "@/lib/utils/shared-fabric";
 import { nameList } from "@/lib/utils/shared-projects";
 import { formatSize, stitchedSize } from "@/lib/utils/stitched-size";
 import type { SharedPiece } from "@/types/shared-projects";
@@ -132,7 +132,7 @@ function SharedPieceOffer({
         ))}
       </div>
       <p className="text-muted-foreground mt-2 text-xs wrap-anywhere">
-        {`${row.chartName} would be ${sizesOn(row, pieces)}, with no margin added. The app doesn't check a shared piece for fit.`}
+        {sizeOnSharedPiece(row.chartName, sizesOn(row, pieces))}
       </p>
     </div>
   );

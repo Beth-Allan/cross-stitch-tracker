@@ -844,7 +844,11 @@ describe("SuppliesTab", () => {
         <SuppliesTab
           project={defaultProject}
           supplies={{ threads: [makeThread()], beads: [], specialty: [] }}
-          calculator={{ fabricOptions: [], chartId: "test-chart-id" }}
+          calculator={{
+            fabricOptions: [],
+            chartId: "test-chart-id",
+            design: { name: "Test Chart", stitchesWide: 100, stitchesHigh: 100 },
+          }}
         />,
       );
       expect(screen.getByTestId("calculator-card")).toBeInTheDocument();
@@ -875,6 +879,7 @@ describe("SuppliesTab", () => {
           supplies={{ threads: [makeThread()], beads: [], specialty: [] }}
           calculator={{
             fabricOptions: [{ value: "fab-1", label: "Zweigart Aida (18ct)", count: 18 }],
+            design: { name: "Test Chart", stitchesWide: 100, stitchesHigh: 100 },
             chartId: "test-chart-id",
           }}
         />,
@@ -894,7 +899,11 @@ describe("SuppliesTab", () => {
         <SuppliesTab
           project={defaultProject}
           supplies={{ threads: [makeThread()], beads: [], specialty: [] }}
-          calculator={{ fabricOptions, chartId: "test-chart-id" }}
+          calculator={{
+            fabricOptions,
+            chartId: "test-chart-id",
+            design: { name: "Test Chart", stitchesWide: 100, stitchesHigh: 100 },
+          }}
         />,
       );
       expect(screen.getByTestId("calc-fabric-options")).toHaveTextContent("2");

@@ -81,6 +81,7 @@ describe("CalculatorCard", () => {
     onFabricChange: vi.fn(),
     fabricOptions: defaultFabricOptions,
     plannedFabricCount: null as number | null,
+    design: { name: "Guitar", stitchesWide: 62, stitchesHigh: 50 },
   };
 
   beforeEach(() => {
@@ -249,6 +250,54 @@ describe("CalculatorCard", () => {
     });
     expect(group).toBeInTheDocument();
   });
+
+  describe("a piece several projects are on", () => {
+    const note = 'Shared piece · 18" x 27" · with Sugar Skull and Marigolds';
+    const shared = { value: "fab-3", label: "Antique White", count: 28, sharedNote: note };
+    const onIt = {
+      ...defaultProps,
+      fabricOptions: [shared, ...defaultFabricOptions],
+      fabricId: "fab-3",
+      calcParams: { ...defaultCalcParams, fabricCount: 28, overCount: 2 as const },
+    };
+
+    it("says who is on it, the design's size on it, and that fit is not checked", () => {
+      render(<CalculatorCard {...onIt} />);
+
+      expect(screen.getByText(note)).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          `Guitar would be 4.5" x 3.6" on it, with no margin added. The app doesn't check a shared piece for fit.`,
+        ),
+      ).toBeInTheDocument();
+    });
+
+    it("gives the size over 1 once over 1 is picked", () => {
+      render(<CalculatorCard {...onIt} calcParams={{ ...onIt.calcParams, overCount: 1 }} />);
+
+      expect(screen.getByText(/Guitar would be 2\.3" x 1\.8" on it/)).toBeInTheDocument();
+    });
+
+    it("gives no size for a design with no width and height", () => {
+      render(
+        <CalculatorCard {...onIt} design={{ name: "Guitar", stitchesWide: 0, stitchesHigh: 50 }} />,
+      );
+
+      expect(
+        screen.getByText(
+          "Guitar has no width and height recorded, so there is no size to show. The app doesn't check a shared piece for fit.",
+        ),
+      ).toBeInTheDocument();
+    });
+
+    it("says nothing for a spare piece, or before one is picked", () => {
+      const { rerender } = render(<CalculatorCard {...onIt} fabricId="fab-1" />);
+      expect(screen.queryByText(/shared piece/i)).not.toBeInTheDocument();
+
+      rerender(<CalculatorCard {...onIt} fabricId={null} />);
+      expect(screen.queryByText(/shared piece/i)).not.toBeInTheDocument();
+    });
+  });
 });
 
 describe("CalculatorCard — fabric list failed to load", () => {
@@ -260,6 +309,7 @@ describe("CalculatorCard — fabric list failed to load", () => {
       wastePercent: 20,
     } as CalcParams,
     plannedFabricCount: null,
+    design: { name: "Guitar", stitchesWide: 62, stitchesHigh: 50 },
     onCalcParamsChange: vi.fn(),
     fabricId: null as string | null,
     onFabricChange: vi.fn(),
