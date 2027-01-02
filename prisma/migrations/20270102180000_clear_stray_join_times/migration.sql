@@ -5,9 +5,19 @@
 
   Data only, and an order is all it changes. A project that shares keeps its time. Code from before
   this change already meets projects without one, so it runs as well after this as before.
+
+  The rows are held in id order first, as the app's saves hold them. The update alone would take them
+  in any order and could deadlock with a save of a piece two of them are on, and a migration that
+  fails stops every later deploy.
 */
 
 BEGIN;
+
+SELECT "id" FROM "Project"
+WHERE "groupId" IS NULL
+  AND "groupJoinedAt" IS NOT NULL
+ORDER BY "id"
+FOR NO KEY UPDATE;
 
 UPDATE "Project"
 SET "groupJoinedAt" = NULL
