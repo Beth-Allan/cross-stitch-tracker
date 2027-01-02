@@ -41,6 +41,25 @@ on over-logging — was ruled **warn but allow** at the 2026-08-17 `/cleanup`; s
 
 ## Ruled
 
+### 2027-01-02 · D-193 · On the shopping list, one project's spare skeins do not cover another's need — ruled at `/stage-review G`
+
+**What needed a ruling.** Two views of the shopping list disagree when one entry holds more of a colour than it needs
+and another still needs it. Run at the stage review: the Day of the Dead Trio at 3 skeins of DMC 310 against a need of
+1 (each project had 1 before they shared) and a Sampler at 0 against 2. By Project and the Shopping List tab say buy 2
+for the Sampler. By Supply Type adds every need and every have (3 and 3), marks the colour done and will not take the
+Sampler's skeins. The sum is older than Stage G (two projects that share with nothing did the same); sharing makes it
+usual, and G-14's Standard says the three views "must agree". The app keeps a have on a project and has no stash count
+(plan §4.2), so it cannot know the spare skeins are free.
+
+**Surfaced to Beth** as three choices: each project by itself (recommended), so By Supply Type shows the colour as still
+needing 2 for the Sampler like the other views and the kitting marks, and she moves spare skeins by typing them; spare
+skeins count everywhere, the first step of the stash count the plan leaves out, planned at `/plan-feature`; or park it
+for `/cleanup`.
+
+**Her ruling, 2027-01-02.** "Each project by itself (Recommended)".
+
+**What it changed.** Item G-23, queued. Nothing in D-148 ③ or the canon's §6, whose totals stay as drawn.
+
 ### 2027-01-01 · D-192 · The seven tests of the old fabric link go with it — ruled at `/work-item G-5`
 
 **What needed a ruling.** G-5 drops the old column and the triggers that carried its writes across. Seven tests in

@@ -44,22 +44,31 @@ CLAUDE.md's "Session discipline".
 The queue is **Beth's to reorder anytime** — say the word in any session, or at `/cleanup`.
 `/progress` reads this queue and never changes it. **Opus is the default** lane; a row says when it is another (protocol §1).
 
-1. `/stage-review G` — **shared projects, reviewed whole**. **Lane: Fable**
-2. `/plan-feature statistics` — **More interesting statistics**, its own stage, after SALs and series (backlog)
-3. `/cleanup` — **the second half: eleven short questions**, written out (`notes.md`, "The rest of the 2026-12-25 cleanup"). The last is where F-31 to F-36 belong
-4. `/design-session` — **DS-1, the foundation session** — palette, type and token direction (D-06); output becomes D-1. **Lane: Fable.** Also carries P14's image question and D-23's Safari date-box question (backlog)
-5. `/work-item F-15` — **test-date cleanup** — test fixtures stop using times the app never stores
-6. `/work-item F-30` — **Every test starts with clean stand-ins** (D-122)
-7. `/review F-30` — merges F-30 — **Lane: Fable**
-8. `/work-item F-31` — **A cover you just changed is never lost** (D-132)
-9. `/work-item F-32` — **Small faults on charts and the error screen**: eight fixes
-10. `/work-item F-33` — **Small faults in stitching sessions**: four fixes
-11. `/work-item F-34` — **The shopping bar stops covering the page**, and Quick Add's links open their forms
-12. `/work-item F-35` — **Small faults in supplies and fabric**: six fixes
-13. `/work-item F-36` — **Behind-the-scenes tidying**: nothing changes on screen
-14. `/work-item M-6` — **Dependency maintenance, January** — **due 2027-01-24**
-15. `/work-item M-D1` — **Restore drill, March 2027** — **due 2027-03-04**. Opens by asking Beth for three screenshots.
-16. `/work-item C-3` — **The Anchor catalogue** (D-42) — opens with one licence question for Beth. Merges on her word. Last, by Beth's word
+1. `/work-item G-17` — **Stopping sharing clears the join order**
+2. `/review G-17` — merges G-17 — **Lane: Fable**
+3. `/work-item G-18` — **Taking a large project out; fabric saves**
+4. `/work-item G-19` — **A have or need from an old page**
+5. `/work-item G-20` — **Tests where the shared items meet**
+6. `/work-item G-21` — **Keyboard and touch on the shared lists**
+7. `/work-item G-22` — **Shared-project words that disagree**
+8. `/work-item G-23` — **By Supply Type reads each project by itself** (D-193)
+9. `/work-item G-24` — **Tidying and docs after shared projects**
+10. `/walkthrough G` — **Beth walks through shared projects**, after G-24
+11. `/plan-feature statistics` — **More interesting statistics**, its own stage, after SALs and series (backlog)
+12. `/cleanup` — **the second half: eleven short questions**, written out (`notes.md`, "The rest of the 2026-12-25 cleanup"). The last is where F-31 to F-36 belong
+13. `/design-session` — **DS-1, the foundation session** — palette, type and token direction (D-06); output becomes D-1. **Lane: Fable.** Also carries P14's image question and D-23's Safari date-box question (backlog)
+14. `/work-item F-15` — **test-date cleanup** — test fixtures stop using times the app never stores
+15. `/work-item F-30` — **Every test starts with clean stand-ins** (D-122)
+16. `/review F-30` — merges F-30 — **Lane: Fable**
+17. `/work-item F-31` — **A cover you just changed is never lost** (D-132)
+18. `/work-item F-32` — **Small faults on charts and the error screen**: eight fixes
+19. `/work-item F-33` — **Small faults in stitching sessions**: four fixes
+20. `/work-item F-34` — **The shopping bar stops covering the page**, and Quick Add's links open their forms
+21. `/work-item F-35` — **Small faults in supplies and fabric**: six fixes
+22. `/work-item F-36` — **Behind-the-scenes tidying**: nothing changes on screen
+23. `/work-item M-6` — **Dependency maintenance, January** — **due 2027-01-24**
+24. `/work-item M-D1` — **Restore drill, March 2027** — **due 2027-03-04**. Opens by asking Beth for three screenshots.
+25. `/work-item C-3` — **The Anchor catalogue** (D-42) — opens with one licence question for Beth. Merges on her word. Last, by Beth's word
 
 **Standing recurrences** (detail in `work-log/notes.md`, "Stage M — the two standing recurrences"): **dependency maintenance**, about monthly, in its own session, each run briefing the next as `M-<n>` — last M-5 (2026-12-06), next M-6, due 2027-01-24; from 2027-01-05 every `/cleanup` and `/progress` names M-6's date and asks Beth to move it up. **The restore drill**, quarterly — next M-D1, due 2027-03-04; a date-driven row sinks, so from February 2027 every `/cleanup` and `/progress` names M-D1's date, and within a month of it `/cleanup` moves the row up and `/progress` asks her to.
 
@@ -77,12 +86,7 @@ Briefs: `docs/process/build-plan.md`. Finished lines leave after 30 days (above)
   - **P9d** the indexes, unique names and value checks (split from P9c; D-119) · reviewed · 2026-12-23 · Fable 5.2 · PR #260
 - **Stage F — post-audit fixes** · F-1, F-2, F-4, F-5, F-6, F-7, F-16a and F-19 finished, F-3 rerouted to DS-2; their lines have left. Live:
   - **F-8** housekeeping batch (18 ledger rows) · built · 2026-12-23 · Opus 5.6 · PR #265
-  - **F-9** auth slivers (D-86, D-123) · reviewed · 2026-12-24 · Fable 5.2 · PR #274
-  - **F-10** calculator hygiene (D-88) · reviewed · 2026-12-24 · Fable 5.2 · PR #275
-  - **F-11** chart-form file verification (F-11b split off; D-124, D-125) · reviewed · 2026-12-24 · Fable 5.2 · PR #276
-  - **F-11b** session photos belong to their session (split from F-11; D-126) · reviewed · 2026-12-24 · Fable 5.2 · PR #277
-  - **F-12** storage that goes silent is given up on (D-89) · reviewed · 2026-12-24 · Fable 5.2 · PR #278
-  - **F-13** the storage family in its own folder (D-127) · reviewed · 2026-12-24 · Fable 5.2 · PR #279
+  - **F-9** to **F-13** auth slivers, calculator hygiene, file checks, session photos, storage (D-86, D-88, D-89, D-123 to D-127) · reviewed · 2026-12-24 · Fable 5.2 · PR #274 to #279
   - **F-14** three small visible fixes (D-26) · built · 2026-12-24 · Opus 5.6 · PR #281
   - **F-15** calendar-date test fixtures · queued
   - **F-16b** the brand form: a thread brand's lines (F-16c split off; D-112) · built · 2026-12-16 · Opus 5.5 · PR #251
@@ -143,18 +147,12 @@ Briefs: `docs/process/build-plan.md`. Finished lines leave after 30 days (above)
   - **C-4a** Weeks Dye Works' floss (split from C-4; D-138) · built · 2026-12-26 · Opus 5.6 · PR #304
   - **C-4** the rest of the brands she buys · not yet briefed
 - **Stage S — SALs and sets, in parts** (D-139) · sealed 2026-12-30 · PR #380. Its item lines are in `journal/2026-12.md`; the next `/cleanup` moves its briefs to `build-plan-finished.md`.
-- **Stage G — shared projects** (D-148) · all built
-  - **G-6** to **G-8b** a piece with several projects · built · 2027-01-01 · Opus 5.6 · PR #407 to #411
+- **Stage G — shared projects** (D-148) · reviewed whole 2027-01-02 (D-193): eight fixes, then `/walkthrough G`
+  - **G-17** to **G-24** the stage review's fixes · queued
+  - **G-6** to **G-8b**, **G-11b** to **G-15** · built · 2027-01-01 · Opus 5.6 · PR #400 to #404, #407 to #411
   - **G-4**, **G-5** fabric moves to the project (D-190 to D-192) · reviewed · 2027-01-01 · Fable 5.2 · PR #405, #406
-  - **G-12** to **G-15** kitting, shopping, cards · built · 2027-01-01 · Opus 5.6 · PR #401 to #404
-  - **G-11b** its ticks (D-188) · built · 2027-01-01 · Opus 5.6 · PR #400
-  - **G-11** the Supplies tab · built · 2026-12-31 · Opus 5.6 · PR #399
-  - **G-16** unused colours (D-187) · reviewed · 2026-12-31 · Fable 5.2 · PR #398
-  - **G-10**, **G-10b** the shared list · built · 2026-12-31 · Opus 5.6 · PR #396, #397
-  - **G-9** the shared need and have · reviewed · 2026-12-31 · Fable 5.2 · PR #395
-  - **G-3** leaving and ending · built · 2026-12-31 · Opus 5.6 · PR #394
-  - **G-2**, **G-2b** making shared projects · built · 2026-12-31 · Opus 5.6 · PR #392, #393
-  - **G-1** the shared-projects tables (D-185) · reviewed · 2026-12-31 · Fable 5.2 · PR #391
+  - **G-2** to **G-3**, **G-10**, **G-10b**, **G-11** · built · 2026-12-31 · Opus 5.6 · PR #392 to #394, #396, #397, #399
+  - **G-1**, **G-9**, **G-16** (D-185, D-187) · reviewed · 2026-12-31 · Fable 5.2 · PR #391, #395, #398
   - **DS-8**, **DS-8b** the canon (D-179 to D-184) · built · 2026-12-31 · Fable 5.2 · PR #389, #390
 - **Stage M — maintenance recurrences** · M-1 and M-2 finished; their lines have left. Live:
   - **M-3** Vitest 3 → 5 (D-121) · built · 2026-12-23 · Opus 5.6 · PR #269
