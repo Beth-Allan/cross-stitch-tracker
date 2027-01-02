@@ -408,7 +408,8 @@ rules.
 39. In Pattern Dive a shared project that has its own fabric is offered the others' piece too, as it is offered spare
     ones. When they are on several pieces, the heading reads "The pieces its shared projects are on" and one line under
     them gives the size on each by name. A project on a piece with others reads "Shared piece" even when they no longer
-    all share (call 33). Found at G-8 and put to her with its preview.
+    all share (call 33). Found at G-8 and put to her with its preview; her word on all three and the
+    whole preview, 2027-01-01: "Yes, I'm happy".
 
 ## Not drawn
 
