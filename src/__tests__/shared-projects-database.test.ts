@@ -9,6 +9,7 @@ import { startStatsDatabase, type StatsDatabase } from "@/__tests__/stats-databa
  */
 
 const MIGRATION = "20261231182353_shared_projects";
+const CLEARS_JOIN_TIMES = "20270102180000_clear_stray_join_times";
 
 let database: StatsDatabase;
 
@@ -240,6 +241,39 @@ describe.each(TABLES)("a need typed for a group, in $table", (kind) => {
     expect(await kind.count()).toBe(0);
     expect(await database.prisma.projectGroup.count()).toBe(1);
   });
+});
+
+describe("a join time left from before stopping cleared it", () => {
+  it("is cleared by the migration, which leaves every project that shares as it was", async () => {
+    const before = await startStatsDatabase({
+      migration: CLEARS_JOIN_TIMES,
+      sql: [
+        `INSERT INTO "ProjectGroup" ("id", "userId", "name", "updatedAt")
+         VALUES ('g', 'user-1', 'Trio', now())`,
+        `INSERT INTO "Chart" ("id", "name", "updatedAt")
+         VALUES ('c1', 'Stopped', now()), ('c2', 'Sharing', now()), ('c3', 'Never shared', now())`,
+        `INSERT INTO "Project" ("id", "chartId", "userId", "groupId", "groupJoinedAt", "updatedAt")
+         VALUES ('stopped', 'c1', 'user-1', NULL, '2026-12-31 18:00:00', '2026-12-31 19:00:00'),
+                ('sharing', 'c2', 'user-1', 'g', '2026-12-31 18:00:00', '2026-12-31 19:00:00'),
+                ('never', 'c3', 'user-1', NULL, NULL, '2026-12-31 19:00:00')`,
+      ],
+    });
+    try {
+      const projects = await before.prisma.project.findMany({
+        orderBy: { id: "asc" },
+        select: { id: true, groupId: true, groupJoinedAt: true, updatedAt: true },
+      });
+
+      const updatedAt = new Date("2026-12-31T19:00:00Z");
+      expect(projects).toEqual([
+        { id: "never", groupId: null, groupJoinedAt: null, updatedAt },
+        { id: "sharing", groupId: "g", groupJoinedAt: JOINED, updatedAt },
+        { id: "stopped", groupId: null, groupJoinedAt: null, updatedAt },
+      ]);
+    } finally {
+      await before.close();
+    }
+  }, 60_000);
 });
 
 describe("a supply line is in use unless it is marked otherwise", () => {
