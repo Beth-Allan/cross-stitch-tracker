@@ -171,8 +171,15 @@ describe("ChartDetailPage — honest failure states", () => {
       count: 28,
       shortestEdgeInches: 18,
       longestEdgeInches: 27,
-      projects: [{ id: "proj-2", name: "Sugar Skull" }],
+      projects: [
+        { id: "proj-2", name: "Sugar Skull" },
+        { id: "proj-1", name: "Autumn Sampler" },
+      ],
     };
+    mockGetUnassignedFabrics.mockResolvedValue([
+      { id: "f-1", name: "Antique White", count: 28, brand: { name: "Zweigart" } },
+      { id: "f-2", name: "Linen", count: 28, brand: { name: "Sample Brand" } },
+    ]);
     mockGetChart.mockResolvedValue({
       id: "chart-1",
       name: "Autumn Sampler",
@@ -184,7 +191,7 @@ describe("ChartDetailPage — honest failure states", () => {
       id: "g1",
       name: "Trio",
       projects: [
-        { id: "proj-1", coverKey: null, fabric: null },
+        { id: "proj-1", coverKey: null, fabric: linen },
         { id: "proj-2", coverKey: null, fabric: linen },
       ],
     });
