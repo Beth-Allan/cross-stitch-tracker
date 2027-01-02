@@ -4251,7 +4251,7 @@ ruling it says so, and DS-8 puts it to her.
 ### G-18b A fabric save that decides from what it holds — **split from G-18 on 2027-01-02 (the size check); from `/stage-review G`; ungated; nothing visible**
 
 - **Goal:** a fabric save or delete decides from rows it has locked.
-- **Evidence:** the maintenance ledger, 2027-01-01, `fabric-actions.ts`: `updateFabric` and `deleteFabric` read
+- **Evidence:** G-R6 · the maintenance ledger, 2027-01-01, `fabric-actions.ts`: `updateFabric` and `deleteFabric` read
   who is on the piece before their transaction, and so does the rework test in `assignFabricToProject`
   (`pattern-dive-actions.ts`), which compares the piece picked with the one read before it. Run
   at the review by committing between the look and the write: two shared projects put on a spare piece in
