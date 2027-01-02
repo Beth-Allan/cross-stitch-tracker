@@ -70,9 +70,11 @@ export async function startStatsDatabase(rowsBefore?: { migration: string; sql: 
   }
 
   let largestRead = 0;
+  let queries = 0;
   const prisma = base.$extends({
     query: {
       async $allOperations({ args, query }) {
+        queries += 1;
         const result: unknown = await query(args);
         if (Array.isArray(result)) largestRead = Math.max(largestRead, result.length);
         return result;
@@ -86,10 +88,14 @@ export async function startStatsDatabase(rowsBefore?: { migration: string; sql: 
     /** The most rows any one query has handed back to the app since the last `reset`. */
     largestRead: () => largestRead,
 
+    /** How many queries the app has made since the last `reset`. */
+    queries: () => queries,
+
     async reset() {
       await base.chart.deleteMany();
       await base.projectGroup.deleteMany();
       largestRead = 0;
+      queries = 0;
     },
 
     async seed(sessions: SeedSession[]) {

@@ -4220,11 +4220,10 @@ ruling it says so, and DS-8 puts it to her.
   no project that shares; the comment on `Project.fabric` is true of `fabric-links.ts`; `npm run check:migrations`
   is clean; the gate is green.
 
-### G-18 Taking a large project out, and a fabric save that decides from what it holds — **from `/stage-review G` (2027-01-02); ungated; nothing visible but two refusals gone**
+### G-18 Taking a large project out, and picking a piece it is already on — **from `/stage-review G` (2027-01-02); ungated; nothing visible but two refusals gone; split at its size check, 2027-01-02: the fabric save and delete are G-18b**
 
 - **Goal:** taking a project with many unticked colours out, stopping sharing or deleting its chart cannot
-  run out of time; picking the piece a project is already on is not refused; a fabric save or delete decides
-  from rows it has locked.
+  run out of time; picking the piece a project is already on is not refused.
 - **Evidence:** G-R4, G-R6 · D-183 ③ (2026-12-31): "Stays with the Trio (Recommended)" · D-188 (2027-01-01),
   for a deleted chart's unticked skeins: "Stays with the others (Recommended)" · `clearUntickedLines` (`shared-project-members.ts`)
   writes one delete and up to one upsert for each unticked line, inside Prisma's default 5-second
@@ -4239,24 +4238,35 @@ ruling it says so, and DS-8 puts it to her.
   Supplies tab's picker (`handleFabricChange` in `supplies-tab.tsx` has no "unchanged" check, where
   `updateChart` has `fabricChanged`): run at the review, after a companion was taken out and after a stop,
   `assignFabricToProject` for the project's own piece answered "Fabric is already assigned to another
-  project" · the maintenance ledger, 2027-01-01, `fabric-actions.ts`: `updateFabric` and `deleteFabric` read
-  who is on the piece before their transaction, and so does the rework test in `assignFabricToProject`. Run
-  at the review by committing between the look and the write: two shared projects put on a spare piece in
-  the gap were taken off by a save naming a third, their needs left at 10 (the 18-count figure) where no
-  fabric reads 13.
+  project".
 - **Standard:** every write leaves the rows it leaves today: `stopping-sharing.test.ts` and
   `fabric-links.test.ts` pass unchanged. Fewer statements or a longer limit with its reason beside it is the
-  session's choice. The lock order stays projects, shared projects, fabric. Three concerns: the size check may
-  split the fabric save off.
-- **Traps:** ① the embedded Postgres has one connection, so two saves cannot be raced (Stage S's review):
-  show the re-read with a test that changes the rows between the look and the write.
+  session's choice. The lock order stays projects, shared projects, fabric.
 - **Done-when:** test-first: a project with 300 unticked lines holding skeins is taken out, and another's
   sharing stopped, and another's chart deleted, each leaving the rows today's rules give, and the PR says why
   none can outlast its transaction; a stop writes nothing for a line that holds nothing; picking the piece a
   project is on succeeds and changes nothing while all share, after a companion left and after a stop; a
-  project outside is still refused; a project linked between a fabric form's look and its save is never
-  taken off with its old needs, and the same for a delete; whether the piece is another user's is asked of
-  the read made inside the transaction, in both; the ledger's row is closed; the gate is green.
+  project outside is still refused; the gate is green.
+
+### G-18b A fabric save that decides from what it holds — **split from G-18 on 2027-01-02 (the size check); from `/stage-review G`; ungated; nothing visible**
+
+- **Goal:** a fabric save or delete decides from rows it has locked.
+- **Evidence:** G-R6 · the maintenance ledger, 2027-01-01, `fabric-actions.ts`: `updateFabric` and `deleteFabric` read
+  who is on the piece before their transaction, and so does the rework test in `assignFabricToProject`
+  (`pattern-dive-actions.ts`), which compares the piece picked with the one read before it. Run
+  at the review by committing between the look and the write: two shared projects put on a spare piece in
+  the gap were taken off by a save naming a third, their needs left at 10 (the 18-count figure) where no
+  fabric reads 13.
+- **Standard:** every write leaves the rows it leaves today: `fabric-links.test.ts` passes unchanged. The lock
+  order stays projects, shared projects, fabric.
+- **Traps:** ① the embedded Postgres has one connection, so two saves cannot be raced (Stage S's review):
+  show the re-read with a test that changes the rows between the look and the write. ② a second read inside
+  the transaction means re-mocking some fifteen tests of `fabric-actions.test.ts` (the ledger's row).
+- **Done-when:** test-first: a project linked between a fabric form's look and its save is never
+  taken off with its old needs, and the same for a delete; `assignFabricToProject` asks whether the piece
+  changed of the project it holds; whether the piece is another user's is asked of
+  the read made inside the transaction, in both the save and the delete; the ledger's row is closed; the gate
+  is green.
 
 ### G-19 A have or a need sent from a page opened earlier — **from `/stage-review G` (2027-01-02); ungated; no screen's layout changes; its new refusal words are shown to Beth at G-22**
 

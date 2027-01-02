@@ -61,11 +61,12 @@ export async function assertFabricCanLink(
   if (!piece || isAnotherUsers(piece.linkedProjects, userId)) {
     throw new Error("Fabric not found");
   }
-  const others = piece.linkedProjects.filter(({ id }) => id !== projectId);
-  const sharesWithOne = others.some(({ group }) => group && group.projects.length > 0);
-  if (others.length > 0 && !sharesWithOne) {
-    throw new FabricLinkError(FABRIC_ALREADY_LINKED);
-  }
+  const isFree =
+    piece.linkedProjects.length === 0 ||
+    piece.linkedProjects.some(
+      ({ id, group }) => id === projectId || (group && group.projects.length > 0),
+    );
+  if (!isFree) throw new FabricLinkError(FABRIC_ALREADY_LINKED);
 }
 
 /**

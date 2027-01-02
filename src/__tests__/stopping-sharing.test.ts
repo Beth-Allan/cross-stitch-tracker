@@ -158,6 +158,15 @@ async function linesOf(kind: Kind, projects: Record<string, string>) {
 
 const allThreads = () => database.prisma.projectThread.findMany({ orderBy: { id: "asc" } });
 
+async function allLines() {
+  const { prisma } = database;
+  return {
+    threads: await allThreads(),
+    beads: await prisma.projectBead.findMany({ orderBy: { id: "asc" } }),
+    specialty: await prisma.projectSpecialty.findMany({ orderBy: { id: "asc" } }),
+  };
+}
+
 async function groupsOf(...projectIds: string[]) {
   const projects = await database.prisma.project.findMany({ where: { id: { in: projectIds } } });
   return projectIds.map((id) => projects.find((each) => each.id === id)?.groupId);
@@ -445,6 +454,20 @@ describe("stopSharing", () => {
     expect(await linesOf(kind, { skull, marigolds, guitar })).toEqual([["marigolds", 3, "ticked"]]);
   });
 
+  it.each(KINDS)(
+    "writes to no other project for an unticked %s that holds nothing",
+    async (kind) => {
+      const { id, skull, marigolds } = await trio();
+      await line(kind, marigolds, 3);
+      const before = await allLines();
+      await line(kind, skull, 0, { notInUse: true });
+
+      assertSuccess(await stopSharing(id));
+
+      expect(await allLines()).toEqual(before);
+    },
+  );
+
   it("leaves no unticked line where no project is ticked for the colour", async () => {
     const { id, skull, guitar } = await trio();
     await line("thread", skull, 1, { notInUse: true });
@@ -534,5 +557,103 @@ describe("getStoppingSharing", () => {
     expect(
       result.stopping.unrecorded.map(({ label, name, inHand }) => [label, name, inHand]),
     ).toEqual([["Thread brand 740", "Tangerine", 3]]);
+  });
+});
+
+/**
+ * One unticked line at a time, a project this size would be hundreds of writes, each a trip to the
+ * database, inside a transaction that is given five seconds.
+ */
+describe("a project with 300 unticked colours holding skeins", () => {
+  const COLOURS = 300;
+  let colours: string[];
+
+  beforeAll(async () => {
+    const { prisma } = database;
+    const { brandId, lineId } = await prisma.thread.findUniqueOrThrow({
+      where: { id: catalogue.thread },
+    });
+    const created = await prisma.thread.createManyAndReturn({
+      data: Array.from({ length: COLOURS }, (_, index) => ({
+        brandId,
+        lineId,
+        colorCode: `X${index}`,
+        colorName: `Colour ${index}`,
+      })),
+      select: { id: true },
+    });
+    colours = created.map(({ id }) => id);
+  });
+
+  const list = (projectId: string, supplyIds: string[], have: number, notInUse: boolean) =>
+    database.prisma.projectThread.createMany({
+      data: supplyIds.map((threadId) => ({
+        projectId,
+        threadId,
+        quantityAcquired: have,
+        notInUse,
+      })),
+    });
+
+  /**
+   * Guitar has every colour unticked with 2 skeins. Marigolds is ticked for the first hundred with
+   * 3, Skull has the second hundred unticked with 1, and no other project lists the third.
+   */
+  async function bigTrio() {
+    const shared = await trio();
+    await list(shared.guitar, colours, 2, true);
+    await list(shared.marigolds, colours.slice(0, 100), 3, false);
+    await list(shared.skull, colours.slice(100, 200), 1, true);
+    return shared;
+  }
+
+  /** How many of a project's lines read alike, as `{ "ticked 5": 100 }`. */
+  async function tally(projectId: string) {
+    const rows = await database.prisma.projectThread.findMany({ where: { projectId } });
+    const words = rows.map(
+      (row) => `${row.notInUse ? "unticked" : "ticked"} ${row.quantityAcquired}`,
+    );
+    return Object.fromEntries(
+      [...new Set(words)].map((word) => [word, words.filter((each) => each === word).length]),
+    );
+  }
+
+  /** The queries a write makes, which must not grow with the lines it moves. */
+  async function queriesOf(write: () => Promise<{ success: boolean }>) {
+    const before = database.queries();
+    expect((await write()).success).toBe(true);
+    return database.queries() - before;
+  }
+
+  it("is taken out, its skeins left with the others", async () => {
+    const { id, skull, marigolds, guitar } = await bigTrio();
+
+    expect(await queriesOf(() => takeOutOfSharedProjects(id, guitar))).toBeLessThan(30);
+
+    expect(await tally(guitar)).toEqual({});
+    expect(await tally(marigolds)).toEqual({ "ticked 5": 100 });
+    expect(await tally(skull)).toEqual({ "unticked 3": 100, "unticked 2": 100 });
+  });
+
+  it("is deleted, its skeins left with the others", async () => {
+    const { skull, marigolds, guitar } = await bigTrio();
+    const { chartId } = await database.prisma.project.findUniqueOrThrow({ where: { id: guitar } });
+
+    expect(await queriesOf(() => deleteChart(chartId))).toBeLessThan(30);
+
+    expect(await tally(guitar)).toEqual({});
+    expect(await tally(marigolds)).toEqual({ "ticked 5": 100 });
+    expect(await tally(skull)).toEqual({ "unticked 3": 100, "unticked 2": 100 });
+  });
+
+  it("stops sharing, its skeins and another's moved to the project ticked for each", async () => {
+    const { id, skull, marigolds, guitar } = await bigTrio();
+    await list(skull, colours.slice(0, 50), 1, true);
+
+    expect(await queriesOf(() => stopSharing(id))).toBeLessThan(30);
+
+    expect(await tally(guitar)).toEqual({});
+    expect(await tally(skull)).toEqual({});
+    expect(await tally(marigolds)).toEqual({ "ticked 6": 50, "ticked 5": 50 });
   });
 });

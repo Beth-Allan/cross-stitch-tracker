@@ -44,7 +44,7 @@ CLAUDE.md's "Session discipline".
 The queue is **Beth's to reorder anytime** — say the word in any session, or at `/cleanup`.
 `/progress` reads this queue and never changes it. **Opus is the default** lane; a row says when it is another (protocol §1).
 
-1. `/work-item G-18` — **Taking a large project out; fabric saves**
+1. `/work-item G-18b` — **Fabric saves decide from what they hold**
 2. `/work-item G-19` — **A have or need from an old page**
 3. `/work-item G-20` — **Tests where the shared items meet**
 4. `/work-item G-21` — **Keyboard and touch on the shared lists**
@@ -147,7 +147,8 @@ Briefs: `docs/process/build-plan.md`. Finished lines leave after 30 days (above)
 - **Stage S — SALs and sets, in parts** (D-139) · sealed 2026-12-30 · PR #380. Its item lines are in `journal/2026-12.md`; the next `/cleanup` moves its briefs to `build-plan-finished.md`.
 - **Stage G — shared projects** (D-148) · reviewed whole 2027-01-02 (D-193): eight fixes, then `/walkthrough G`
   - **G-17** · reviewed · 2027-01-02 · Fable 5.2 · PR #413
-  - **G-18** to **G-24** the stage review's fixes · queued
+  - **G-18** · built · 2027-01-02 · Opus 5.6 · PR #415
+  - **G-18b** to **G-24** the stage review's fixes · queued
   - **G-6** to **G-8b**, **G-11b** (D-188), **G-12** to **G-15** · built · 2027-01-01 · Opus 5.6 · PR #400 to #404, #407 to #411
   - **G-4**, **G-5** fabric moves to the project (D-190 to D-192) · reviewed · 2027-01-01 · Fable 5.2 · PR #405, #406
   - **G-2** to **G-3**, **G-10**, **G-10b**, **G-11** · built · 2026-12-31 · Opus 5.6 · PR #392 to #394, #396, #397, #399

@@ -1,4 +1,4 @@
-import type { Prisma } from "@/generated/prisma/client";
+import { Prisma } from "@/generated/prisma/client";
 import { getProjectsWithLines } from "@/lib/queries/shared-projects";
 import { lineFor, whoTakesOver } from "@/lib/utils/shared-lines";
 import { ONLY_ONE_LEFT, whyCannotShare } from "@/lib/utils/shared-projects";
@@ -147,19 +147,30 @@ async function forgetUnlistedNeeds(tx: Prisma.TransactionClient, groupId: string
   });
 }
 
-/** Removes a supply's line, and answers with what it held at that moment. */
-async function removeLine(
+/** Where each kind's lines are kept, and the column that names their supply: fixed words, never input. */
+const LINES = {
+  thread: { table: Prisma.raw(`"ProjectThread"`), supplyId: Prisma.raw(`"threadId"`) },
+  bead: { table: Prisma.raw(`"ProjectBead"`), supplyId: Prisma.raw(`"beadId"`) },
+  specialty: { table: Prisma.raw(`"ProjectSpecialty"`), supplyId: Prisma.raw(`"specialtyItemId"`) },
+};
+
+/**
+ * Removes lines of one kind, and answers with what each held at that moment. One statement however
+ * many there are, as in `giveTo`: a write for each line of a large project would outlast the
+ * transaction.
+ *
+ * Safe as raw SQL: the ids are a bound parameter, and every caller has read them as her own.
+ */
+async function removeLines(
   tx: Prisma.TransactionClient,
-  { kind, id }: Pick<SharedLine, "kind" | "id">,
-): Promise<number> {
-  const removed = { where: { id }, select: { quantityAcquired: true } };
-  const { quantityAcquired } =
-    kind === "thread"
-      ? await tx.projectThread.delete(removed)
-      : kind === "bead"
-        ? await tx.projectBead.delete(removed)
-        : await tx.projectSpecialty.delete(removed);
-  return quantityAcquired;
+  kind: SharedLine["kind"],
+  ids: string[],
+): Promise<Map<string, number>> {
+  if (ids.length === 0) return new Map();
+  const removed = await tx.$queryRaw<{ id: string; quantityAcquired: number }[]>`
+    DELETE FROM ${LINES[kind].table} WHERE "id" = ANY(${ids})
+    RETURNING "id", "quantityAcquired"`;
+  return new Map(removed.map(({ id, quantityAcquired }) => [id, quantityAcquired]));
 }
 
 /**
@@ -177,45 +188,75 @@ export async function removeFromOne(
   const isRemoved = ({ kind, id }: SharedLine) => kind === removed.kind && id === removed.id;
   const line = projects.flatMap(({ lines }) => lines).find(isRemoved);
 
-  const inHand = await removeLine(tx, removed);
+  const inHand = (await removeLines(tx, removed.kind, [removed.id])).get(removed.id) ?? 0;
   if (line && inHand > 0) {
     const others = projects.filter(
       (project) => !project.lines.some(isRemoved) && lineFor(project, line),
     );
     const takesOver = whoTakesOver(line, { leaving: [], staying: others });
-    if (takesOver) await giveTo(tx, takesOver.id, line, inHand);
+    if (takesOver) {
+      const { kind, supplyId } = line;
+      await giveTo(tx, kind, [{ projectId: takesOver.id, supplyId, inHand }]);
+    }
   }
   await forgetUnlistedNeeds(tx, sharedProjectsId);
 }
 
-/** Adds to what a project has of a supply, on a new unticked line where it lists none. */
-async function giveTo(
-  tx: Prisma.TransactionClient,
-  projectId: string,
-  { kind, supplyId }: SharedLine,
-  inHand: number,
-) {
-  const update = { quantityAcquired: { increment: inHand } };
-  const create = { projectId, quantityAcquired: inHand, notInUse: true };
+/** What a project takes over of one supply. */
+interface Gift {
+  projectId: string;
+  supplyId: string;
+  inHand: number;
+}
+
+/**
+ * Adds to what projects have of supplies of one kind, on a new unticked line where one lists none.
+ * Two gifts of the same supply to the same project are added together.
+ */
+async function giveTo(tx: Prisma.TransactionClient, kind: SharedLine["kind"], gifts: Gift[]) {
+  if (gifts.length === 0) return;
+
+  const unticked = gifts.map(({ projectId, supplyId }) => ({
+    projectId,
+    supplyId,
+    notInUse: true,
+  }));
   if (kind === "thread") {
-    await tx.projectThread.upsert({
-      where: { projectId_threadId: { projectId, threadId: supplyId } },
-      update,
-      create: { ...create, threadId: supplyId },
+    await tx.projectThread.createMany({
+      data: unticked.map(({ supplyId: threadId, ...line }) => ({ ...line, threadId })),
+      skipDuplicates: true,
     });
   } else if (kind === "bead") {
-    await tx.projectBead.upsert({
-      where: { projectId_beadId: { projectId, beadId: supplyId } },
-      update,
-      create: { ...create, beadId: supplyId },
+    await tx.projectBead.createMany({
+      data: unticked.map(({ supplyId: beadId, ...line }) => ({ ...line, beadId })),
+      skipDuplicates: true,
     });
   } else {
-    await tx.projectSpecialty.upsert({
-      where: { projectId_specialtyItemId: { projectId, specialtyItemId: supplyId } },
-      update,
-      create: { ...create, specialtyItemId: supplyId },
+    await tx.projectSpecialty.createMany({
+      data: unticked.map(({ supplyId: specialtyItemId, ...line }) => ({
+        ...line,
+        specialtyItemId,
+      })),
+      skipDuplicates: true,
     });
   }
+
+  // Safe as raw SQL: every value is a bound parameter, and every caller has read the projects as hers
+  await tx.$executeRaw`
+    UPDATE ${LINES[kind].table} AS line
+    SET "quantityAcquired" = line."quantityAcquired" + given.in_hand,
+        "updatedAt" = now() AT TIME ZONE 'UTC'
+    FROM (
+      SELECT project_id, supply_id, sum(in_hand)::int AS in_hand
+      FROM unnest(
+        ${gifts.map(({ projectId }) => projectId)}::text[],
+        ${gifts.map(({ supplyId }) => supplyId)}::text[],
+        ${gifts.map(({ inHand }) => inHand)}::int[]
+      ) AS gift(project_id, supply_id, in_hand)
+      GROUP BY project_id, supply_id
+      HAVING sum(in_hand) > 0
+    ) AS given
+    WHERE line."projectId" = given.project_id AND line.${LINES[kind].supplyId} = given.supply_id`;
 }
 
 /**
@@ -227,14 +268,26 @@ async function clearUntickedLines(
   tx: Prisma.TransactionClient,
   projects: { leaving: ProjectWithLines[]; staying: ProjectWithLines[] },
 ) {
-  const unticked = projects.leaving.flatMap(({ lines }) => lines.filter((line) => line.notInUse));
-  for (const line of unticked) {
-    const inHand = await removeLine(tx, line);
-    const isStillListed = projects.staying.some((project) => lineFor(project, line));
-    const takesOver = whoTakesOver(line, projects);
-    if (takesOver && (inHand > 0 || !isStillListed)) {
-      await giveTo(tx, takesOver.id, line, inHand);
-    }
+  const { leaving, staying } = projects;
+  const unticked = leaving.flatMap(({ lines }) => lines.filter((line) => line.notInUse));
+  const mustStayListed = (line: SharedLine) =>
+    staying.length > 0 && !staying.some((project) => lineFor(project, line));
+
+  for (const kind of ["thread", "bead", "specialty"] as const) {
+    const lines = unticked.filter((line) => line.kind === kind);
+    const held = await removeLines(
+      tx,
+      kind,
+      lines.map(({ id }) => id),
+    );
+    const gifts = lines.flatMap((line): Gift[] => {
+      const inHand = held.get(line.id) ?? 0;
+      const takesOver = whoTakesOver(line, projects);
+      return takesOver && (inHand > 0 || mustStayListed(line))
+        ? [{ projectId: takesOver.id, supplyId: line.supplyId, inHand }]
+        : [];
+    });
+    await giveTo(tx, kind, gifts);
   }
 }
 
