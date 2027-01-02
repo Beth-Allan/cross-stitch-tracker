@@ -416,7 +416,8 @@ rules.
     has no width and height recorded, so there is no size to show." On the Add Chart form, changing "Shares supplies
     with" unpicks a shared piece the chart can no longer go on, and says so: "Antique White is no longer picked: this
     chart doesn't share with the projects on it now." A project that shares with nothing keeps today's picker, even on
-    a piece with others (call 33). Found at G-8b and put to her with its preview.
+    a piece with others (call 33). Found at G-8b and put to her with its preview; her word, 2027-01-02: "please put
+    g-8b on live".
 
 ## Not drawn
 
