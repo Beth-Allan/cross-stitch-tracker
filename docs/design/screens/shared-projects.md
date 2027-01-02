@@ -405,6 +405,11 @@ rules.
     "Piece 18" x 27"" off the list, and the designs are drawn without it, with "This piece isn't measured yet, so it
     isn't drawn." Found at G-7 and put to her with its preview; her word on both and the whole preview, 2027-01-01:
     "Yes, I'm happy with the choices and you can put it live."
+39. In Pattern Dive a shared project that has its own fabric is offered the others' piece too, as it is offered spare
+    ones. When they are on several pieces, the heading reads "The pieces its shared projects are on" and one line under
+    them gives the size on each by name. A project on a piece with others reads "Shared piece" even when they no longer
+    all share (call 33). Found at G-8 and put to her with its preview; her word on all three and the
+    whole preview, 2027-01-01: "Yes, I'm happy".
 
 ## Not drawn
 
@@ -453,4 +458,5 @@ supplies before fabric, D-184).
 | §7's card and "Fabric for…" box, calls 12, 16 and 34 to 37                                                           | G-6b       |
 | §2's line about fabric once pieces can be shared (call 3)                                                            | G-6b       |
 | §7's sizes list, §8 "Sizes" to scale, calls 14, 18 and 38                                                            | G-7        |
-| §10, and the same on the Add Chart form, calls 19 and 23                                                             | G-8        |
+| §10, calls 19, 23 and 39                                                                                             | G-8        |
+| §10's last line: the same in the fabric picker, call 23                                                              | G-8b       |

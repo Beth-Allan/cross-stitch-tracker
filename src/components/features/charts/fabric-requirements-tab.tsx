@@ -2,11 +2,23 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import { Check, AlertTriangle, Package, ChevronDown, ChevronRight, Info } from "lucide-react";
+import {
+  Check,
+  AlertTriangle,
+  Package,
+  ChevronDown,
+  ChevronRight,
+  Info,
+  Link2,
+} from "lucide-react";
 import { toast } from "sonner";
 import type { FabricRequirementCandidate, FabricRequirementRow } from "@/types/session";
 import { FABRIC_COUNTS, type FabricCount } from "@/types/fabric";
 import { assignFabricToProject } from "@/lib/actions/pattern-dive-actions";
+import { pieceSpec } from "@/lib/utils/shared-fabric";
+import { nameList } from "@/lib/utils/shared-projects";
+import { formatSize, stitchedSize } from "@/lib/utils/stitched-size";
+import type { SharedPiece } from "@/types/shared-projects";
 import {
   FABRIC_MARGIN_INCHES,
   calculateEffectiveCount,
@@ -56,8 +68,88 @@ function CandidateDetails({
   );
 }
 
+function AssignButton({
+  fabricName,
+  disabled,
+  onClick,
+}: {
+  fabricName: string;
+  disabled: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={`Assign ${fabricName}`}
+      disabled={disabled}
+      onClick={onClick}
+      className="shrink-0 cursor-pointer rounded-full border border-emerald-300 px-3 py-1 text-xs font-medium text-emerald-700 transition-colors hover:bg-emerald-50 disabled:opacity-50 dark:border-emerald-700 dark:text-emerald-300 dark:hover:bg-emerald-950/40"
+    >
+      Assign
+    </button>
+  );
+}
+
+/** The pieces this project's shared projects are on. Whether it fits on one with them is hers to judge. */
+function SharedPieceOffer({
+  row,
+  isPending,
+  onAssign,
+}: {
+  row: FabricRequirementRow;
+  isPending: boolean;
+  onAssign: (fabricId: string) => void;
+}) {
+  const pieces = row.sharedPieces;
+  const isOnlyOne = pieces.length === 1;
+
+  return (
+    <div className="mb-4">
+      <h4 className="text-muted-foreground mb-3 text-xs font-semibold tracking-wider uppercase">
+        {isOnlyOne
+          ? "The piece its shared projects are on"
+          : "The pieces its shared projects are on"}
+      </h4>
+      <div className="flex flex-col gap-2">
+        {pieces.map((piece) => (
+          <div
+            key={piece.id}
+            className="border-border bg-muted/30 flex items-center gap-3 rounded-lg border p-3"
+          >
+            <Link2 aria-hidden="true" className="text-muted-foreground h-4 w-4 shrink-0" />
+            <div className="min-w-0 flex-1 wrap-anywhere">
+              <p className="text-foreground text-sm font-medium">{piece.name}</p>
+              <p className="text-muted-foreground text-xs">
+                {`${piece.brand} · ${pieceSpec(piece)} · with ${nameList(piece.projects.map(({ name }) => name))}`}
+              </p>
+            </div>
+            <AssignButton
+              fabricName={piece.name}
+              disabled={isPending}
+              onClick={() => onAssign(piece.id)}
+            />
+          </div>
+        ))}
+      </div>
+      <p className="text-muted-foreground mt-2 text-xs wrap-anywhere">
+        {`${row.chartName} would be ${sizesOn(row, pieces)}, with no margin added. The app doesn't check a shared piece for fit.`}
+      </p>
+    </div>
+  );
+}
+
+/** The design's stitched size on each piece: `4.4" x 3.6" on it`, each piece named when there are several. */
+function sizesOn(row: FabricRequirementRow, pieces: SharedPiece[]): string {
+  return nameList(
+    pieces.flatMap((piece) => {
+      const size = stitchedSize(row, piece.count);
+      return size ? [`${formatSize(size)} on ${pieces.length === 1 ? "it" : piece.name}`] : [];
+    }),
+  );
+}
+
 function StatusIcon({ row }: { row: FabricRequirementRow }) {
-  if (row.assignedFabric && !fabricFits(row)) {
+  if (row.assignedFabric && !row.isOnSharedPiece && !fabricFits(row)) {
     return (
       <AlertTriangle
         data-testid={`status-icon-${row.chartId}`}
@@ -293,7 +385,12 @@ export function FabricRequirementsTab({ rows, imageUrls }: FabricRequirementsTab
                   </div>
 
                   <div className="hidden shrink-0 sm:block">
-                    {row.assignedFabric ? (
+                    {row.isOnSharedPiece ? (
+                      <span className="bg-muted text-muted-foreground inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs">
+                        <Link2 aria-hidden="true" className="size-3" />
+                        Shared piece
+                      </span>
+                    ) : row.assignedFabric ? (
                       <span
                         className={`rounded-full px-2 py-0.5 text-xs ${
                           fabricFits(row)
@@ -331,6 +428,14 @@ export function FabricRequirementsTab({ rows, imageUrls }: FabricRequirementsTab
                       </div>
                     )}
 
+                    {row.sharedPieces.length > 0 && (
+                      <SharedPieceOffer
+                        row={row}
+                        isPending={isPending}
+                        onAssign={(fabricId) => handleAssign(fabricId, row.projectId)}
+                      />
+                    )}
+
                     {row.matchingFabrics.length > 0 ? (
                       <div>
                         <h4 className="text-muted-foreground mb-3 text-xs font-semibold tracking-wider uppercase">
@@ -349,17 +454,11 @@ export function FabricRequirementsTab({ rows, imageUrls }: FabricRequirementsTab
 
                               <CandidateDetails fabric={fabric} />
 
-                              <button
-                                type="button"
+                              <AssignButton
+                                fabricName={fabric.name}
                                 disabled={isPending}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleAssign(fabric.id, row.projectId);
-                                }}
-                                className="shrink-0 cursor-pointer rounded-full border border-emerald-300 px-3 py-1 text-xs font-medium text-emerald-700 transition-colors hover:bg-emerald-50 disabled:opacity-50 dark:border-emerald-700 dark:text-emerald-300 dark:hover:bg-emerald-950/40"
-                              >
-                                Assign
-                              </button>
+                                onClick={() => handleAssign(fabric.id, row.projectId)}
+                              />
                             </div>
                           ))}
                         </div>

@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { toast } from "sonner";
 import { act, render, screen, fireEvent, waitFor, within } from "@/__tests__/test-utils";
 import type { FabricRequirementRow } from "@/types/session";
+import type { SharedPiece } from "@/types/shared-projects";
 import { FabricRequirementsTab } from "./fabric-requirements-tab";
 
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
@@ -49,9 +50,29 @@ function makeRow(overrides: Partial<FabricRequirementRow> = {}): FabricRequireme
     matchingFabrics: [],
     overOneOnlyFabrics: [],
     unmeasuredCandidateCount: 0,
+    sharedPieces: [],
+    isOnSharedPiece: false,
     ...overrides,
   };
 }
+
+const onPiece = (name: string) => ({
+  id: name,
+  name,
+  stitchesWide: 64,
+  stitchesHigh: 50,
+  overCount: 2,
+});
+const antiqueWhite: SharedPiece = {
+  id: "fab-shared",
+  name: "Antique White",
+  brand: "Sample Brand",
+  count: 28,
+  type: "Evenweave",
+  shortestEdgeInches: 18,
+  longestEdgeInches: 27,
+  projects: [onPiece("Sugar Skull"), onPiece("Marigolds")],
+};
 
 describe("FabricRequirementsTab", () => {
   it("renders project rows with fabric size requirements", () => {
@@ -659,6 +680,104 @@ describe("FabricRequirementsTab", () => {
 
     expect(screen.getByText("Roomy Linen")).toBeInTheDocument();
     expect(screen.queryByText(/over 1/i)).not.toBeInTheDocument();
+  });
+
+  describe("a piece several projects are on", () => {
+    const spare = {
+      id: "fab-spare",
+      name: "Roomy Linen",
+      brandName: "Zweigart",
+      count: 28,
+      shortestEdgeInches: 30,
+      longestEdgeInches: 40,
+    };
+    // 62 and 50 stitches over 2 on 28 count: 4.43 and 3.57 inches
+    const guitar = makeRow({
+      chartName: "Guitar",
+      projectId: "guitar",
+      stitchesWide: 62,
+      stitchesHigh: 50,
+      overCount: 2,
+      requiredWidth: null,
+      requiredHeight: null,
+      sharedPieces: [antiqueWhite],
+      matchingFabrics: [spare],
+    });
+
+    it.each([
+      ["big enough", 40],
+      ["too small", 1],
+    ])("reads Shared piece with no verdict, though it is %s", (_which, edge) => {
+      const row = makeRow({
+        isOnSharedPiece: true,
+        assignedFabric: { ...spare, shortestEdgeInches: edge, longestEdgeInches: edge },
+      });
+      render(<FabricRequirementsTab rows={[row]} imageUrls={{}} />);
+      fireEvent.click(screen.getByText("All Projects"));
+
+      expect(screen.getByText("Shared piece")).toBeInTheDocument();
+      expect(screen.queryByText(/Fabric fits|Fabric too small/)).not.toBeInTheDocument();
+      expect(screen.getByTestId("status-icon-chart-1")).toHaveClass("text-emerald-500");
+    });
+
+    it("is offered first, with who is on it and the design's size, and no verdict", () => {
+      render(<FabricRequirementsTab rows={[guitar]} imageUrls={{}} />);
+      expect(screen.getByText("Needs fabric")).toBeInTheDocument();
+      fireEvent.click(screen.getByText("Guitar"));
+
+      expect(screen.getAllByRole("heading", { level: 4 }).map((h) => h.textContent)).toEqual([
+        "The piece its shared projects are on",
+        "Fabrics That Fit",
+      ]);
+      expect(
+        screen.getByText(
+          'Sample Brand · 28ct Evenweave · 18" x 27" · with Sugar Skull and Marigolds',
+        ),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          `Guitar would be 4.5" x 3.6" on it, with no margin added. The app doesn't check a shared piece for fit.`,
+        ),
+      ).toBeInTheDocument();
+    });
+
+    it("is assigned from its own button", async () => {
+      const { assignFabricToProject } = await import("@/lib/actions/pattern-dive-actions");
+      render(<FabricRequirementsTab rows={[guitar]} imageUrls={{}} />);
+      fireEvent.click(screen.getByText("Guitar"));
+      fireEvent.click(screen.getByRole("button", { name: "Assign Antique White" }));
+
+      await waitFor(() =>
+        expect(assignFabricToProject).toHaveBeenCalledWith("fab-shared", "guitar"),
+      );
+    });
+
+    it("gives the design's size on each when they are on more than one", () => {
+      const aida = {
+        ...antiqueWhite,
+        id: "fab-aida",
+        name: "White Aida",
+        count: 20,
+        projects: [onPiece("Castle")],
+      };
+      const row = { ...guitar, sharedPieces: [antiqueWhite, aida] };
+      render(<FabricRequirementsTab rows={[row]} imageUrls={{}} />);
+      fireEvent.click(screen.getByText("Guitar"));
+
+      expect(screen.getByText("The pieces its shared projects are on")).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          `Guitar would be 4.5" x 3.6" on Antique White and 6.2" x 5.0" on White Aida, with no margin added. The app doesn't check a shared piece for fit.`,
+        ),
+      ).toBeInTheDocument();
+    });
+
+    it("is not offered to a project that shares with nothing", () => {
+      render(<FabricRequirementsTab rows={[makeRow()]} imageUrls={{}} />);
+      fireEvent.click(screen.getByText("Test Pattern"));
+
+      expect(screen.queryByText(/shared/i)).not.toBeInTheDocument();
+    });
   });
 
   it("renders empty state", () => {

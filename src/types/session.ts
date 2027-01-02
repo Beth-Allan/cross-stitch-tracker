@@ -1,5 +1,6 @@
 import type { ProjectStatus } from "@/generated/prisma/client";
 import type { SessionListParams } from "@/lib/validations/session";
+import type { SharedPiece } from "@/types/shared-projects";
 
 // ─── Parts in the Logging Box ───────────────────────────────────────────────
 
@@ -124,6 +125,8 @@ export interface FabricRequirementRow {
   matchingFabrics: FabricRequirementCandidate[]; // Fit at the project's own over-count
   overOneOnlyFabrics: FabricRequirementCandidate[]; // FAB-007: shown with the qualifier, never counted as fitting
   unmeasuredCandidateCount: number; // Stash pieces with no size recorded, so not judged either way
+  sharedPieces: SharedPiece[]; // Those the projects it shares with are on, its own left out; never judged for fit
+  isOnSharedPiece: boolean; // Another project is on its fabric too, so it gets no verdict on fit
 }
 
 export interface FabricRequirementCandidate {

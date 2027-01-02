@@ -3,9 +3,9 @@ import { FABRIC_ALREADY_LINKED, PROJECT_HAS_FABRIC } from "@/lib/utils/action-er
 
 /**
  * Who may join a piece of fabric: one piece to a project, and a piece another project is on is
- * refused, unless the two share supplies and she links them from their own page. The link sits on the
- * project (`Project.fabricId`), where the database would let any piece hold several and would let one
- * piece silently replace another, so each writer asks here first.
+ * refused, unless the two are shared projects together. The link sits on the project
+ * (`Project.fabricId`), where the database would let any piece hold several and would let one piece
+ * silently replace another, so each writer asks here first.
  *
  * It lives outside the action files because an export from one of those is an address anyone can
  * call.
@@ -34,9 +34,10 @@ export function isAnotherUsers(projectsOnIt: { userId: string }[], userId: strin
 }
 
 /**
- * Throws unless the piece is hers and free to join `projectId`: spare, or already on that project.
- * A piece on another of her projects is refused rather than moved: a form left open from before the
- * move would otherwise take it, and the project it left would keep figures worked out for it.
+ * Throws unless the piece is hers and free to join `projectId`: spare, already on that project, or
+ * with one it shares with on it. A piece on any other of her projects is refused rather than moved: a
+ * form left open from before the move would otherwise take it, and the project it left would keep
+ * figures worked out for it.
  */
 export async function assertFabricCanLink(
   tx: Prisma.TransactionClient,
@@ -47,12 +48,22 @@ export async function assertFabricCanLink(
   await holdFabric(tx, fabricId);
   const piece = await tx.fabric.findUnique({
     where: { id: fabricId },
-    select: { linkedProjects: { select: { id: true, userId: true } } },
+    select: {
+      linkedProjects: {
+        select: {
+          id: true,
+          userId: true,
+          group: { select: { projects: { where: { id: projectId }, select: { id: true } } } },
+        },
+      },
+    },
   });
   if (!piece || isAnotherUsers(piece.linkedProjects, userId)) {
     throw new Error("Fabric not found");
   }
-  if (piece.linkedProjects.some(({ id }) => id !== projectId)) {
+  const others = piece.linkedProjects.filter(({ id }) => id !== projectId);
+  const sharesWithOne = others.some(({ group }) => group && group.projects.length > 0);
+  if (others.length > 0 && !sharesWithOne) {
     throw new FabricLinkError(FABRIC_ALREADY_LINKED);
   }
 }

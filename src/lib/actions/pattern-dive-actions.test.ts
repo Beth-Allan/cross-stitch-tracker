@@ -835,6 +835,7 @@ describe("pattern-dive-actions", () => {
             id: "p1",
             overCount: 1,
             fabric: {
+              linkedProjects: [{ id: "on-it" }],
               id: "f1",
               name: "White Aida",
               count: 14,
@@ -897,6 +898,7 @@ describe("pattern-dive-actions", () => {
             id: "p1",
             overCount: 1,
             fabric: {
+              linkedProjects: [{ id: "on-it" }],
               id: "f1",
               name: "White Aida",
               count: 14,
@@ -936,6 +938,7 @@ describe("pattern-dive-actions", () => {
             id: "p1",
             overCount: 1,
             fabric: {
+              linkedProjects: [{ id: "on-it" }],
               id: "f-assigned",
               name: "Assigned Fabric",
               count: 14,
@@ -1036,6 +1039,7 @@ describe("pattern-dive-actions", () => {
             id: "p1",
             overCount: 1,
             fabric: {
+              linkedProjects: [{ id: "on-it" }],
               id: "f-assigned",
               name: "Assigned",
               count: 14,
@@ -1359,6 +1363,7 @@ describe("pattern-dive-actions", () => {
         mockPrisma.chart.findMany.mockResolvedValue([
           ownCountChart(1, 18, {
             id: "f-linked",
+            linkedProjects: [{ id: "on-it" }],
             name: "Linked Evenweave",
             count: 28,
             shortestEdgeInches: 20,
@@ -1382,6 +1387,7 @@ describe("pattern-dive-actions", () => {
         mockPrisma.chart.findMany.mockResolvedValue([
           ownCountChart(1, 18, {
             id: "f-linked",
+            linkedProjects: [{ id: "on-it" }],
             name: "Uncounted Linen",
             count: 0,
             shortestEdgeInches: 20,
@@ -1416,6 +1422,7 @@ describe("pattern-dive-actions", () => {
             id: "p1",
             overCount: 1,
             fabric: {
+              linkedProjects: [{ id: "on-it" }],
               id: "f-assigned",
               name: "Assigned 14ct",
               count: 14,
@@ -1537,6 +1544,7 @@ describe("pattern-dive-actions", () => {
             id: "p1",
             overCount: 1,
             fabric: {
+              linkedProjects: [{ id: "on-it" }],
               id: "f-assigned",
               name: "Bad Data",
               count: 0,
@@ -1581,6 +1589,7 @@ describe("pattern-dive-actions", () => {
             id: "p1",
             overCount: 1,
             fabric: {
+              linkedProjects: [{ id: "on-it" }],
               id: "f-assigned",
               name: "Assigned",
               count: 14,
@@ -1649,6 +1658,7 @@ describe("pattern-dive-actions", () => {
             id: "p1",
             overCount: 2,
             fabric: {
+              linkedProjects: [{ id: "on-it" }],
               id: "f1",
               name: "28ct Linen",
               count: 28,
@@ -1683,6 +1693,7 @@ describe("pattern-dive-actions", () => {
             id: "p1",
             overCount: 1,
             fabric: {
+              linkedProjects: [{ id: "on-it" }],
               id: "f1",
               name: "28ct Aida",
               count: 28,
@@ -1948,6 +1959,7 @@ describe("pattern-dive-actions", () => {
           id: projectId,
           overCount: 1,
           fabric: {
+            linkedProjects: [{ id: "on-it" }],
             id: `f-assigned-${id}`,
             name: "Assigned 14ct",
             count: 14,
@@ -2000,6 +2012,7 @@ describe("pattern-dive-actions", () => {
             id: "p2",
             overCount: 1,
             fabric: {
+              linkedProjects: [{ id: "on-it" }],
               id: "f-assigned",
               name: "Assigned 14ct",
               count: 14,
@@ -2051,6 +2064,7 @@ describe("pattern-dive-actions", () => {
             id: "p1",
             overCount: 1,
             fabric: {
+              linkedProjects: [{ id: "on-it" }],
               id: "f-assigned",
               name: "Assigned 14ct",
               count: 14,
@@ -2096,6 +2110,7 @@ describe("pattern-dive-actions", () => {
             id: "p1",
             overCount: 1,
             fabric: {
+              linkedProjects: [{ id: "on-it" }],
               id: "f-assigned",
               name: "Assigned 14ct",
               count: 14,
@@ -2148,6 +2163,7 @@ describe("pattern-dive-actions", () => {
             id: "p1",
             overCount: 2,
             fabric: {
+              linkedProjects: [{ id: "on-it" }],
               id: "f-assigned",
               name: "Assigned 28ct",
               count: 28,
@@ -2494,7 +2510,9 @@ describe("pattern-dive-actions", () => {
       // Fabric already linked to a different project
       const txMock = {
         fabric: {
-          findUnique: vi.fn().mockResolvedValue({ linkedProjects: [{ id: "other-project" }] }),
+          findUnique: vi.fn().mockResolvedValue({
+            linkedProjects: [{ id: "other-project", userId: "user-1", group: null }],
+          }),
         },
         project: { update: vi.fn() },
         $queryRaw: vi.fn(),
@@ -2540,7 +2558,9 @@ describe("pattern-dive-actions", () => {
       return {
         fabric: {
           findUnique: vi.fn().mockResolvedValue({
-            linkedProjects: linkedProjectId ? [{ id: linkedProjectId }] : [],
+            linkedProjects: linkedProjectId
+              ? [{ id: linkedProjectId, userId: "user-1", group: null }]
+              : [],
           }),
         },
         project: {
