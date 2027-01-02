@@ -6,13 +6,16 @@ import {
 } from "@/lib/actions/shared-project-members";
 import { getSupplyWithLines } from "@/lib/queries/shared-figures";
 import { getProjectsWithLines } from "@/lib/queries/shared-projects";
-import { mostToHave, shareOut } from "@/lib/utils/shared-have";
+import { mostToHave, shareOut, type LineWithHave } from "@/lib/utils/shared-have";
 import type { SharedLine } from "@/types/shared-projects";
 
 /** Why a supply is not added again: a page read before another tab added it still offers it. */
 export const ON_THE_LIST_ALREADY = "That is on the shared list already.";
 
 const OFF_THE_LIST = "That is no longer on the shared list. Reload the page.";
+
+/** Said to a page of a project's own that was opened before it stopped sharing. */
+const NO_LONGER_SHARES = "The project no longer shares these supplies. Reload the page.";
 
 /**
  * What she types for a supply that projects share, and what is on their list. Each write holds the shared projects before it
@@ -42,10 +45,21 @@ async function supplyOf(tx: Prisma.TransactionClient, { kind, id }: LineHave): P
   return (await tx.projectSpecialty.findUniqueOrThrow(where)).specialtyItemId;
 }
 
+/** Shares a total out across the projects' own lines. */
+async function writeShares(
+  tx: Prisma.TransactionClient,
+  kind: Kind,
+  lines: LineWithHave[],
+  total: number,
+): Promise<void> {
+  for (const [id, have] of shareOut(lines, total)) await writeHave(tx, { kind, id, have });
+}
+
 /**
  * Saves a have on one project's own line, once `writeRest` has saved whatever else came with it, and
  * answers with what was saved. The limit is on all the projects' haves together, so a leftover one
- * line holds for the others is not cut back. The caller has checked the line is hers.
+ * line holds for the others is not cut back. A line unticked since her page was read takes no part
+ * while another is ticked, so the change is shared out instead. The caller has checked the line is hers.
  */
 export async function saveLineHave(
   tx: Prisma.TransactionClient,
@@ -65,14 +79,27 @@ export async function saveLineHave(
 
   const onOthers = shared.figures.have - now.have;
   const have = Math.min(line.have, mostToHave(shared.lines, shared.figures) - onOthers);
-  await writeHave(tx, { ...line, have });
+  const isLeftOut = now.notInUse && shared.lines.some(({ notInUse }) => !notInUse);
+  if (isLeftOut) await writeShares(tx, line.kind, shared.lines, onOthers + have);
+  else await writeHave(tx, { ...line, have });
   return have;
 }
 
-async function holdHers(tx: Prisma.TransactionClient, userId: string, sharedProjectsId: string) {
-  if (!(await holdSharedProjects(tx, userId, sharedProjectsId))) {
-    throw new CannotShareError("Shared projects not found");
+/** `projectId` is the project whose own page she is on, when it is one: it must still share here. */
+async function holdHers(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  sharedProjectsId: string,
+  projectId?: string,
+) {
+  const isHeld = await holdSharedProjects(tx, userId, sharedProjectsId);
+  if (projectId !== undefined) {
+    const where = { id: projectId, userId, groupId: sharedProjectsId };
+    if (!isHeld || (await tx.project.count({ where })) === 0) {
+      throw new CannotShareError(NO_LONGER_SHARES);
+    }
   }
+  if (!isHeld) throw new CannotShareError("Shared projects not found");
 }
 
 async function holdSupply(
@@ -80,8 +107,9 @@ async function holdSupply(
   userId: string,
   sharedProjectsId: string,
   supply: Supply,
+  projectId?: string,
 ) {
-  await holdHers(tx, userId, sharedProjectsId);
+  await holdHers(tx, userId, sharedProjectsId, projectId);
   const shared = await getSupplyWithLines(tx, userId, sharedProjectsId, supply);
   if (!shared) throw new CannotShareError(OFF_THE_LIST);
   return shared;
@@ -131,9 +159,8 @@ export async function chooseForOne(
   sharedProjectsId: string,
   { projectId, supplies, isUsed }: { projectId: string; supplies: Supply[]; isUsed: boolean },
 ): Promise<void> {
-  await holdHers(tx, userId, sharedProjectsId);
+  await holdHers(tx, userId, sharedProjectsId, projectId);
   const projects = (await getProjectsWithLines(tx, userId, sharedProjectsId)) ?? [];
-  if (!projects.some(({ id }) => id === projectId)) throw new CannotShareError("Project not found");
 
   const keyOf = ({ kind, supplyId }: Supply) => `${kind}:${supplyId}`;
   const listed = new Set(projects.flatMap(({ lines }) => lines.map(keyOf)));
@@ -196,30 +223,38 @@ export async function saveHaveForAll(
   tx: Prisma.TransactionClient,
   userId: string,
   sharedProjectsId: string,
-  { have, ...supply }: Supply & { have: number },
+  { have, projectId, ...supply }: Supply & { have: number; projectId?: string },
 ): Promise<number> {
-  const { figures, lines } = await holdSupply(tx, userId, sharedProjectsId, supply);
+  const { figures, lines } = await holdSupply(tx, userId, sharedProjectsId, supply, projectId);
   const total = Math.min(have, mostToHave(lines, figures));
-  for (const [id, lineHave] of shareOut(lines, total)) {
-    await writeHave(tx, { kind: supply.kind, id, have: lineHave });
-  }
+  await writeShares(tx, supply.kind, lines, total);
   return total;
 }
 
 /**
- * Keeps a need of hers, or drops it when null. It is kept with the worked-out need her screen showed,
- * which a page left open may have shown lower than it is by now: she is then still asked about the rise.
+ * The worked-out need hers is kept with: the lower of what her page showed and what it is now, so a
+ * page left open never hides a rise from her. Unknown on either side is unknown, which asks the soonest.
+ */
+function keptAgainst(shown: number | null, now: number | null): number | null {
+  return shown === null || now === null ? null : Math.min(shown, now);
+}
+
+/**
+ * Keeps a need of hers, or drops it when null, with the worked-out need `keptAgainst` gives.
  * Answers with the need that counts, which is then the larger of the two.
  */
 export async function saveNeedForAll(
   tx: Prisma.TransactionClient,
   userId: string,
   groupId: string,
-  { kind, supplyId }: Supply,
+  { kind, supplyId, projectId }: Supply & { projectId?: string },
   typed: { need: number; against: number | null } | null,
 ): Promise<number | null> {
-  await holdSupply(tx, userId, groupId, { kind, supplyId });
-  const hers = typed && { typedNeed: typed.need, workedOutNeed: typed.against };
+  const { figures } = await holdSupply(tx, userId, groupId, { kind, supplyId }, projectId);
+  const hers = typed && {
+    typedNeed: typed.need,
+    workedOutNeed: keptAgainst(typed.against, figures.workedOut),
+  };
 
   if (kind === "thread") {
     const key = { groupId, threadId: supplyId };

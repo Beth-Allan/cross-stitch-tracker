@@ -4379,7 +4379,9 @@ ruling it says so, and DS-8 puts it to her.
   "Stop sharing <name>?" and "No other project shares with this one any more. Reload the page, then stop
   sharing."; "No spare fabric in your stash" and "On this piece" (`shared-fabric-dialog.tsx`); the share icon
   on the shopping-for chip; "Draft restored on its own (its shared projects are no longer there)"; "It is
-  counting your 5 until you choose." (G-10's brief alone) · the canon's stale lines: call 25 says two §1
+  counting your 5 until you choose." (G-10's brief alone) · G-19's refusals: "The project no longer shares
+  these supplies. Reload the page.", "Have can't be below zero." and "Need must be at least 1"
+  (`shared-supplies.ts`, `validations/shared-projects.ts`) · the canon's stale lines: call 25 says two §1
   sentences "arrive with" later items; the calls' opening says Beth "was not asked about each" and names 22
   to 25; the last table has no row for calls 26 to 32 or D-189's bag; §11 has no words for one project
   stopping.

@@ -132,7 +132,10 @@ describe("saveSharedHave", () => {
 
     assertFailure(await saveSharedHave(theirs.id, { ...theirs.supply, have: 1 }));
     assertFailure(await saveSharedHave(mine.id, { ...theirs.supply, have: 1 }));
-    assertFailure(await saveSharedHave(mine.id, { ...mine.supply, have: -1 }));
+    expect(await saveSharedHave(mine.id, { ...mine.supply, have: -1 })).toEqual({
+      success: false,
+      error: "Have can't be below zero.",
+    });
     assertFailure(await saveSharedHave(mine.id, unvalidatedPayload({ kind: "fabric" })));
     expect([...(await haves("thread")), ...(await haves("bead"))]).toEqual([0, 0, 0, 0, 0, 0]);
     expect(vi.mocked(revalidateTag)).not.toHaveBeenCalled();
@@ -172,6 +175,36 @@ describe("a have typed on one project's own line", () => {
     expect(await haves(kind)).toEqual([3, 0, 0]);
   });
 
+  it.each(KINDS)(
+    "puts a %s on the ticked line, from a page read before the untick",
+    async (kind) => {
+      const { projects } = await sharing(kind, [{}, { notInUse: true }]);
+      const skull = projects[1];
+
+      expect(await updateSupplyAcquired(kind, skull.lineId, 4)).toEqual({ success: true, have: 1 });
+      expect(await haves(kind)).toEqual([1, 0]);
+    },
+  );
+
+  it("draws the unticked line down last, from the same page", async () => {
+    const { projects } = await sharing("thread", [{ have: 1 }, { have: 2, notInUse: true }]);
+
+    assertSuccess(
+      await updateProjectSupplyQuantity(projects[1].lineId, "thread", { quantityAcquired: 1 }),
+    );
+    expect(await haves("thread")).toEqual([0, 2]);
+  });
+
+  it("stays on the line it was typed on with none ticked", async () => {
+    const { projects } = await sharing("thread", [{ notInUse: true }, { notInUse: true }]);
+
+    expect(await updateSupplyAcquired("thread", projects[1].lineId, 4)).toEqual({
+      success: true,
+      have: 4,
+    });
+    expect(await haves("thread")).toEqual([0, 4]);
+  });
+
   it("updateSupplyAcquired calls revalidateTag('stats') for a shared line", async () => {
     const { projects } = await sharing("thread", ones);
     assertSuccess(await updateSupplyAcquired("thread", projects[0].lineId, 1));
@@ -199,11 +232,13 @@ describe("a have typed on one project's own line", () => {
 });
 
 describe("a shared project's own Supplies tab", () => {
+  const refreshed = vi.fn();
+
   /** The tab as one of the projects opens it, on its line for the supply */
   async function tabOf(sharedProjectsId: string, lineId: string, listedOn = sharedProjectsId) {
-    const adapter = new SharedSuppliesAdapter("unused", () => {}, sharedProjectsId);
-    adapter.setCalcParams(DEFAULT_CALC_PARAMS);
     const line = await database.prisma.projectThread.findUniqueOrThrow({ where: { id: lineId } });
+    const adapter = new SharedSuppliesAdapter(line.projectId, refreshed, sharedProjectsId);
+    adapter.setCalcParams(DEFAULT_CALC_PARAMS);
     adapter.setRows([
       {
         id: lineId,
@@ -286,6 +321,36 @@ describe("a shared project's own Supplies tab", () => {
     expect(await getSharedSupplyList("user-1", id)).toEqual([]);
   });
 
+  it.each([
+    ["taken out", (id: string, projectId: string) => takeOutOfSharedProjects(id, projectId)],
+    ["let go as sharing stopped", (id: string) => stopSharing(id)],
+  ])("refuses what is typed there once the project is %s", async (_, leave) => {
+    const { id, projects } = await sharing("thread", [{ have: 1 }, { have: 1 }, {}]);
+    const { lineId, id: projectId } = projects[0];
+    const tab = await tabOf(id, lineId);
+    assertSuccess(await saveSharedNeed(id, { ...(await row(id)), need: 5, against: 3 }));
+    assertSuccess(await leave(id, projectId));
+    const kept = await typedNeeds();
+    vi.mocked(revalidateTag).mockClear();
+    refreshed.mockClear();
+
+    const refused = {
+      success: false,
+      error: "The project no longer shares these supplies. Reload the page.",
+    };
+    const black = { kind: "thread" as const, supplyId: supplyIds.thread };
+    expect(await tab.updateQuantity("THREAD", lineId, "have", 3)).toEqual(refused);
+    expect(await tab.updateQuantity("THREAD", lineId, "need", 9)).toEqual(refused);
+    expect(await tab.backToWorkedOut(lineId)).toEqual(refused);
+    expect(await tab.choose([black], false)).toEqual(refused);
+
+    expect(await haves("thread")).toEqual([1, 1, 0]);
+    expect(await typedNeeds()).toBe(kept);
+    expect(await database.prisma.projectThread.count({ where: { notInUse: true } })).toBe(0);
+    expect(refreshed).not.toHaveBeenCalled();
+    expect(vi.mocked(revalidateTag)).not.toHaveBeenCalled();
+  });
+
   it("refuses another user's shared projects", async () => {
     const theirs = await sharing("thread", ones, "user-2");
     const mine = await sharing("thread", ones);
@@ -343,6 +408,40 @@ describe("a need she types for them all", () => {
     expect(await row(id)).toMatchObject({ workedOut: 7, typed: 2, need: 7, mustChoose: true });
   });
 
+  it("asks when a project that left before the page was read again comes back", async () => {
+    const { id, supply, projects } = await sharing("thread", [
+      { need: 2 },
+      { need: 2 },
+      { need: 2 },
+    ]);
+    // Her page still shows the 6 of all three; the two left need 4
+    assertSuccess(await takeOutOfSharedProjects(id, projects[2].id));
+    assertSuccess(await saveSharedNeed(id, { ...supply, need: 3, against: 6 }));
+    expect(await row(id)).toMatchObject({ workedOut: 4, need: 3, mustChoose: false });
+
+    assertSuccess(await addToSharedProjects(id, { projectIds: [projects[2].id] }));
+
+    expect(await row(id)).toMatchObject({
+      workedOut: 6,
+      typed: 3,
+      need: 6,
+      mustChoose: true,
+      joinedSince: ["c"],
+    });
+  });
+
+  it("asks once an unknown need is known and higher, whatever an older page showed", async () => {
+    const { id, supply, projects } = await sharing("thread", [{ need: 3 }, { need: null }]);
+    assertSuccess(await saveSharedNeed(id, { ...supply, need: 3, against: 6 }));
+    expect(await row(id)).toMatchObject({ workedOut: null, need: 3, mustChoose: false });
+
+    await database.prisma.projectThread.update({
+      where: { id: projects[1].lineId },
+      data: { quantityRequired: 2 },
+    });
+    expect(await row(id)).toMatchObject({ workedOut: 5, typed: 3, need: 5, mustChoose: true });
+  });
+
   it("names no project when one already there needs more", async () => {
     const { id, supply, projects } = await sharing("thread", ones);
     assertSuccess(await saveSharedNeed(id, { ...supply, need: 2, against: 3 }));
@@ -360,7 +459,10 @@ describe("a need she types for them all", () => {
     assertFailure(await saveSharedNeed(theirs.id, { ...theirs.supply, need: 1, against: 3 }));
     assertFailure(await backToWorkedOut(theirs.id, theirs.supply));
     assertFailure(await saveSharedNeed(mine.id, { ...theirs.supply, need: 1, against: 3 }));
-    assertFailure(await saveSharedNeed(mine.id, { ...mine.supply, need: 0, against: 3 }));
+    expect(await saveSharedNeed(mine.id, { ...mine.supply, need: 0, against: 3 })).toEqual({
+      success: false,
+      error: "Need must be at least 1",
+    });
     expect(await typedNeeds()).toBe(0);
     expect(vi.mocked(revalidateTag)).not.toHaveBeenCalled();
   });
